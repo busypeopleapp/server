@@ -1,8 +1,19 @@
-# Community Server
+<p align="center">
+  <img src=".github/assets/logo.svg" alt="BusyPeople" width="120">
+</p>
+
+<h1 align="center">BusyPeople Server</h1>
+
+<p align="center">
+  <a href="https://github.com/busypeopleapp/server/actions/workflows/checks.yml"><img src="https://github.com/busypeopleapp/server/actions/workflows/checks.yml/badge.svg?branch=main" alt="Checks"></a>
+  <a href="https://github.com/busypeopleapp/server/releases/latest"><img src="https://img.shields.io/github/v/release/busypeopleapp/server" alt="Latest release"></a>
+  <a href="https://pkg.go.dev/busypeople.tech/server"><img src="https://pkg.go.dev/badge/busypeople.tech/server.svg" alt="Go Reference"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
+</p>
 
 The API server of BusyPeople, an open source workspace for teams that you can host yourself: projects and tasks, documents, chats, calls and calendars in one place. You can use it, deploy it, change it and contribute to it under the [MIT License](LICENSE.md).
 
-This repository is the Go backend: the REST API, the realtime events, the media servers of calls, and an [MCP server](internal/pkg/mcp/README.md) that lets AI apps work in a workspace. The web app is in [`community/web`](https://github.com/busypeopleapp/web).
+This repository is the Go backend: the REST API, the realtime events, the media servers of calls, and an [MCP server](internal/pkg/mcp/README.md) that lets AI apps work in a workspace. The web app is in [`busypeopleapp/web`](https://github.com/busypeopleapp/web).
 
 - **Run your own instance:** follow the [Docker Compose example](deployments/compose/README.md), then [deploy the web app](https://github.com/busypeopleapp/web/blob/main/apps/web/DEPLOYMENT.md).
 - **Develop:** start with the quick start below, then read [CONTRIBUTING.md](CONTRIBUTING.md).
