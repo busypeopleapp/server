@@ -56,6 +56,7 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	// Literal paths first, so OPTIONS preflights bind to the right template.
 	r.RegisterGetRoute(server)
 	r.RegisterPostRoute(server)
+	r.RegisterPutUploadRoute(server)
 
 	// Wildcard paths.
 	r.RegisterGetByIDRoute(server)

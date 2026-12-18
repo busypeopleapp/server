@@ -42,4 +42,5 @@ type Files interface {
 	GetVariants(ctx context.Context, file types.IDV7, tx ...pgx.Tx) ([]*filesPkg.Variant, error)
 	List(ctx context.Context, params filesPkg.ListParams) ([]*filesPkg.File, int64, error)
 	Upload(ctx context.Context, id types.IDV7, body io.Reader) (*filesPkg.File, error)
+	UploadWithToken(ctx context.Context, token string, body io.Reader) (*filesPkg.File, error)
 }

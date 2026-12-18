@@ -341,7 +341,7 @@ type commentWriter struct {
 
 // newCommentWriter starts writing comments for a call.
 func (h *Handler) newCommentWriter(ctx context.Context, c *Caller) (*commentWriter, error) {
-	links, err := h.documents.LinkBase(ctx, c.Workspace.ID())
+	links, err := h.linkBase(ctx, c)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read the link base: %w", err)
 	}

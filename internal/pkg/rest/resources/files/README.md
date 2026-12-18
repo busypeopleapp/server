@@ -45,6 +45,7 @@ A member's profile picture is a file ([files](../../../files/README.md#profile-p
 | GET    | `/files/{id}`                         | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`     | Get a file's metadata and renditions |
 | PUT    | `/files/{id}/content`                 | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`     | Upload a registered file's content   |
 | GET    | `/files/{id}/content`                 | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`     | Download a file's content            |
+| PUT    | `/files/uploads/{token}`              | Upload link token only ([`MaybeAuthenticatedUser`](../../middlewares/auth/README.md)) | `200` | Upload a registered file's content through an upload link |
 | GET    | `/files/{id}/variants/{kind}/{width}` | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`     | Download a generated rendition       |
 | DELETE | `/files/{id}`                         | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `204`     | Delete a file and its renditions     |
 
@@ -98,6 +99,21 @@ The raw bytes are sent as the request body — **not** as JSON and not as `multi
 
 Nothing in the transport layer caps the body: the domain re-reads the instance ceiling and stops one byte past it, which keeps the limit in a single place and lets an oversized upload be refused with the right error rather than a truncated read.
 
+## PUT /uploads/{token} — Upload content through an upload link
+
+An app given an upload link (MCP tool `create_upload`, see [mcp](../../../mcp/README.md)) sends the raw bytes there, as with `PUT /{id}/content`. The token is the only credential: it names the file and the size it declared, and is signed by the server ([upload links](../../../files/README.md#upload-links)). The body is checked like any upload's, and may not pass the declared size. A file takes its content once, so the link works once.
+
+| Field   | Source | Type     | Required | Description               |
+|---------|--------|----------|----------|---------------------------|
+| `token` | path   | `string` | yes      | Token of the upload link  |
+
+| Status | Condition                                                             |
+|--------|-----------------------------------------------------------------------|
+| `404`  | Token invalid or expired, or its file gone                            |
+| `409`  | The file already has its content                                      |
+| `413`  | Body exceeds the declared size or `files.max_upload_size`             |
+| `415`  | Content sniffs as a refused type, or contradicts an image declaration |
+
 ## GET /{id}/content — Download content
 
 Streams the stored bytes. Responses carry `X-Content-Type-Options: nosniff` and a `Content-Disposition` of `attachment` for everything except raster images (`image/avif`, `image/gif`, `image/jpeg`, `image/png`, `image/webp`), which may be served `inline` so `<img>` tags work. SVG is excluded: it is an image that can script.
@@ -137,7 +153,7 @@ Removes the file, its renditions and their bytes, refunding the storage counter.
 
 ## Timeouts
 
-Both content routes set a 30-minute route timeout. Streaming happens *after* the handler returns, so the route timeout — not the read timeout — is what bounds a transfer.
+The content routes (and the upload link route) set a 30-minute route timeout. Streaming happens *after* the handler returns, so the route timeout — not the read timeout — is what bounds a transfer.
 
 ## Integrations
 

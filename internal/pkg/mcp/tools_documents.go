@@ -278,7 +278,7 @@ func (h *Handler) getDocument(ctx context.Context, c *Caller, in GetDocumentInpu
 	if err != nil {
 		return Document{}, nil, fmt.Errorf("failed to read the document's content: %w", err)
 	}
-	links, err := h.documents.LinkBase(ctx, c.Workspace.ID())
+	links, err := h.linkBase(ctx, c)
 	if err != nil {
 		return Document{}, nil, fmt.Errorf("failed to read the link base: %w", err)
 	}
@@ -300,12 +300,14 @@ func (h *Handler) createDocument(
 		return Document{}, nil, documentError(err)
 	}
 	d, err := h.documents.Import(ctx, documents.ImportParams{
-		Workspace: c.Workspace.ID(),
-		Folder:    nf,
-		Name:      strings.TrimSpace(in.Name),
-		Format:    documents.ImportMarkdown,
-		Content:   in.Markdown,
-		Actor:     new(c.User.ID()),
+		Workspace:   c.Workspace.ID(),
+		Folder:      nf,
+		Name:        strings.TrimSpace(in.Name),
+		Format:      documents.ImportMarkdown,
+		Content:     in.Markdown,
+		Actor:       new(c.User.ID()),
+		ImageWidths: true,
+		StrictFiles: true,
 	})
 	if err != nil {
 		return Document{}, nil, documentError(err)
@@ -427,7 +429,7 @@ func (h *Handler) contentMarkdown(ctx context.Context, c *Caller, id types.IDV7)
 	if err != nil {
 		return "", fmt.Errorf("failed to read the document's content: %w", err)
 	}
-	links, err := h.documents.LinkBase(ctx, c.Workspace.ID())
+	links, err := h.linkBase(ctx, c)
 	if err != nil {
 		return "", fmt.Errorf("failed to read the link base: %w", err)
 	}
@@ -458,7 +460,7 @@ func (h *Handler) editedBlocks(
 	if err != nil {
 		return nil, documentError(err)
 	}
-	links, err := h.documents.LinkBase(ctx, c.Workspace.ID())
+	links, err := h.linkBase(ctx, c)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read the link base: %w", err)
 	}
@@ -486,12 +488,23 @@ func (h *Handler) editedBlocks(
 	return blocks, nil
 }
 
+// linkBase is where the links of the Markdown tools read and write point:
+// the workspace's, an image's display width included.
+func (h *Handler) linkBase(ctx context.Context, c *Caller) (documents.LinkBase, error) {
+	links, err := h.documents.LinkBase(ctx, c.Workspace.ID())
+	if err != nil {
+		return documents.LinkBase{}, err
+	}
+	links.ImageWidths = true
+	return links, nil
+}
+
 // markdownBlocks converts Markdown into the blocks of a document.
 func (h *Handler) markdownBlocks(ctx context.Context, c *Caller, markdown string) ([]documents.NewBlock, error) {
 	if strings.TrimSpace(markdown) == "" {
 		return nil, nil
 	}
-	links, err := h.documents.LinkBase(ctx, c.Workspace.ID())
+	links, err := h.linkBase(ctx, c)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read the link base: %w", err)
 	}
@@ -613,7 +626,7 @@ func documentError(err error) error {
 	case errors.Is(err, documents.ErrInvalidDocumentName):
 		return Invalid("invalid document name")
 	case errors.Is(err, documents.ErrInvalidBlock):
-		return Invalid("this content cannot go in this document")
+		return Invalid("this content cannot go in this document: %s", invalidBlockReason(err))
 	case errors.Is(err, projects.ErrProjectArchived):
 		return Denied("the project is archived: it is read-only")
 	default:
@@ -621,17 +634,28 @@ func documentError(err error) error {
 	}
 }
 
-// pageResolver is what Markdown written through MCP may reference: no
-// file or message embed, the tasks the user can see, for the to-dos'
+// invalidBlockReason is what a documents.ErrInvalidBlock says of the
+// block at fault, such as "file <id> does not exist".
+func invalidBlockReason(err error) string {
+	if _, reason, ok := strings.Cut(err.Error(), documents.ErrInvalidBlock.Error()+": "); ok {
+		return reason
+	}
+	return "a block is invalid"
+}
+
+// pageResolver is what Markdown written through MCP may reference: files,
+// no message embed, the tasks the user can see, for the to-dos'
 // `{task=...}` links, and the workspace's custom emoji.
 type pageResolver struct {
 	h *Handler
 	c *Caller
 }
 
-// ImportFile accepts no file.
+// ImportFile accepts every file: saving the content checks each one, and
+// refuses a file the document may not hold with an error naming it,
+// rather than keeping its link's text.
 func (pageResolver) ImportFile(context.Context, documents.BlockType, string) (bool, error) {
-	return false, nil
+	return true, nil
 }
 
 // ImportMessages accepts no message.

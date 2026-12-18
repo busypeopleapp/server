@@ -382,3 +382,73 @@ func Test_ConvertImport_BusyPeopleMarkdown(t *testing.T) {
 		assert.Contains(t, string(raw), `"heading"`)
 	})
 }
+
+func Test_ConvertImport_FileLinks(t *testing.T) {
+	image, attachment := types.NewIDV7Random().String(), types.NewIDV7Random().String()
+	resolver := fakeResolver{files: map[string]bool{image: true, attachment: true}}
+	links := documents.LinkBase{Domain: "busypeople.example", Workspace: types.NewIDV7Random()}
+	convert := func(t *testing.T, markdown string, links documents.LinkBase) string {
+		t.Helper()
+		raw, _, err := documents.ConvertImport(t.Context(), documents.ImportMarkdown, markdown, links, resolver)
+		require.NoError(t, err)
+		return string(raw)
+	}
+	doc := func(blocks ...string) string {
+		return `{"type":"doc","content":[` + strings.Join(blocks, ",") + `]}`
+	}
+
+	t.Run("short file links become images and attachments", func(t *testing.T) {
+		markdown := "![Logo](file:" + image + ` "Our logo")` + "\n\n[report.pdf](file:" + strings.ToUpper(
+			attachment,
+		) + ")"
+		assert.JSONEq(t, doc(
+			`{"type":"image","attrs":{"busypeople.file":"`+image+`","alt":"Logo","title":"Our logo"}}`,
+			`{"type":"attachment","attrs":{"busypeople.file":"`+attachment+`","name":"report.pdf"}}`,
+		), convert(t, markdown, links))
+	})
+
+	t.Run("a short link that is not a file id stays text", func(t *testing.T) {
+		assert.JSONEq(t, doc(
+			`{"type":"paragraph","content":[{"type":"text","text":"x"}]}`,
+		), convert(t, "[x](file:x)", links))
+	})
+
+	t.Run("a width after an image is its display width, when the links read widths", func(t *testing.T) {
+		withWidths := links
+		withWidths.ImageWidths = true
+		assert.JSONEq(t, doc(
+			`{"type":"image","attrs":{"busypeople.file":"`+image+`","alt":"Logo","displayWidth":320}}`,
+		), convert(t, "![Logo](file:"+image+"){width=320}", withWidths))
+	})
+
+	t.Run("without widths, a width after an image leaves a paragraph", func(t *testing.T) {
+		raw := convert(t, "![Logo](file:"+image+"){width=320}", links)
+		assert.NotContains(t, raw, `"type":"image"`)
+		assert.Contains(t, raw, "{width=320}")
+	})
+
+	t.Run("an invalid width leaves a paragraph", func(t *testing.T) {
+		withWidths := links
+		withWidths.ImageWidths = true
+		for _, width := range []string{"{width=0}", "{width=-3}", "{width=wide}", "{width=320} more"} {
+			raw := convert(t, "![Logo](file:"+image+")"+width, withWidths)
+			assert.NotContains(t, raw, `"type":"image"`, width)
+		}
+	})
+
+	t.Run("a width is written back when the links ask for it", func(t *testing.T) {
+		block := json.RawMessage(
+			`{"type":"image","attrs":{"busypeople.file":"` + image + `","alt":"Logo","displayWidth":320}}`,
+		)
+		withWidths := links
+		withWidths.ImageWidths = true
+		md := documents.BlockMarkdownLinks(block, withWidths)
+		assert.Equal(
+			t,
+			"![Logo](x-busypeople:file:busypeople.example:"+links.Workspace.String()+":"+image+"){width=320}",
+			md,
+		)
+		assert.JSONEq(t, doc(string(block)), convert(t, md, withWidths))
+		assert.Equal(t, "![Logo](file:"+image+")", documents.BlockMarkdown(block))
+	})
+}

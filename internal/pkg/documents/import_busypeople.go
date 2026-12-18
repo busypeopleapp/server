@@ -7,6 +7,7 @@ import (
 	"maps"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -70,6 +71,8 @@ var (
 	summaryPattern = regexp.MustCompile(`(?is)<summary>(.*?)</summary>`)
 	// detailsOpenPattern opens a details element.
 	detailsOpenPattern = regexp.MustCompile(`(?i)^\s*<details[\s>]`)
+	// imageWidthPattern is the display width written after an image.
+	imageWidthPattern = regexp.MustCompile(`^\{width=([1-9][0-9]{0,8})\}$`)
 	// breakPattern is a line break tag.
 	breakPattern = regexp.MustCompile(`(?i)^<br\s*/?>$`)
 	// calloutAliases maps GitHub's alerts to callout variants.
@@ -268,10 +271,45 @@ func (c *mdConverter) paragraphBlock(p ast.Node) pmNode {
 		return pmNode{keyType: nodeTableOfContents}
 	}
 	fallback := paragraph(c.inline(p, nil))
-	if node := c.embed(soleChild(p), fallback); node != nil {
-		return node
+	child, width := c.sizedImage(p)
+	node := c.embed(child, fallback)
+	if node == nil {
+		return fallback
 	}
-	return fallback
+	if attrs, ok := node[keyAttrs].(pmNode); ok && width > 0 && node[keyType] == nodeImage {
+		attrs[attrDisplayWidth] = width
+	}
+	return node
+}
+
+// sizedImage is a paragraph's only child, as soleChild, or, when the
+// links read widths ([LinkBase.ImageWidths]), an image followed by
+// `{width=N}` and that width.
+func (c *mdConverter) sizedImage(p ast.Node) (ast.Node, int64) {
+	if !c.links.ImageWidths {
+		return soleChild(p), 0
+	}
+	image, ok := p.FirstChild().(*ast.Image)
+	if !ok || image.NextSibling() == nil {
+		return soleChild(p), 0
+	}
+	var b strings.Builder
+	for n := image.NextSibling(); n != nil; n = n.NextSibling() {
+		t, isText := n.(*ast.Text)
+		if !isText {
+			return soleChild(p), 0
+		}
+		b.Write(t.Segment.Value(c.source))
+	}
+	m := imageWidthPattern.FindStringSubmatch(strings.TrimSpace(b.String()))
+	if m == nil {
+		return soleChild(p), 0
+	}
+	width, err := strconv.ParseInt(m[1], 10, 32)
+	if err != nil {
+		return soleChild(p), 0
+	}
+	return image, width
 }
 
 // embed is the block a lone link or image stands for; nil when none.
@@ -632,13 +670,16 @@ type importResolver struct {
 	q         repository.TXQuerier
 	files     *fileResolver
 	workspace types.IDV7
+	// strict refuses a file that may not be embedded, rather than keeping
+	// its link's text.
+	strict bool
 }
 
 // ImportFile tells whether a file of the workspace may be embedded.
 func (r *importResolver) ImportFile(ctx context.Context, t BlockType, file string) (bool, error) {
 	node := map[string]any{keyType: string(t), keyAttrs: map[string]any{BlockFileAttr: file}}
 	_, err := r.files.resolve(ctx, t, node)
-	if errors.Is(err, ErrInvalidBlock) {
+	if errors.Is(err, ErrInvalidBlock) && !r.strict {
 		return false, nil
 	}
 	return err == nil, err

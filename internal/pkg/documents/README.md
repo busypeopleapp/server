@@ -375,7 +375,7 @@ Markdown imports also read what the Markdown export writes, so an export imports
 | A paragraph holding only `[#page](x-busypeople:page:...)`                           | `pageLink`                                                                                     |                                     |
 | A paragraph holding only `[event](x-busypeople:event:...:<id>[/<occurrence>])`      | `eventCard`                                                                                    |                                     |
 | A paragraph holding only `[message](x-busypeople:message:...)`                      | `messageQuote`, for a message of a chat of the workspace that is not private, else text        |                                     |
-| A paragraph holding only `[<name>](x-busypeople:file:...)` or `![alt](... "title")` | `attachment` or `image`, for a file of the workspace (checked like a save, never fetched)      |                                     |
+| A paragraph holding only `[<name>](x-busypeople:file:...)` or `![alt](... "title")` | `attachment` or `image`, for a file of the workspace (checked like a save, never fetched); the short `file:<id>` too |                                     |
 | `[@member]`, `[@group]`, `[#page]`, `[%project]`, `[$task]` links inline            | `mention`                                                                                      |                                     |
 | `:shortcode:` of a live custom emoji of the workspace                               | `customEmoji` (see [Custom emoji](#custom-emoji))                                              |                                     |
 | `- [ ] text {task=<id or #123>}` (end of a to-do's first line)                      | `taskItem` linked to the task (see [Linked to-dos](#linked-to-dos))                            |                                     |
@@ -386,7 +386,7 @@ Markdown imports also read what the Markdown export writes, so an export imports
 | `<br>` in a table cell                                                              | `hardBreak`                                                                                    |                                     |
 | A bold paragraph right before a diagram, image, table or widget                     | That block's title                                                                             |                                     |
 
-A link must name this instance's domain and the page's workspace, with UUID ids; otherwise, like the short `<kind>:<id>` links, its label stays text. Ordered lists keep their start. Not read back: date mentions (plain text), titles of code and math blocks, descriptions, columns, cell attributes and highlight colours.
+A link must name this instance's domain and the page's workspace, with UUID ids; otherwise, like the short `<kind>:<id>` links (but a file's `file:<id>`), its label stays text. A file the import may not embed stays its link's text, unless `ImportParams.StrictFiles` asks to refuse it (`ErrInvalidBlock`, naming the file). With `LinkBase.ImageWidths` (the MCP tools set it, and `ImportParams.ImageWidths` for `Import`), an image's display width is written after it, `![alt](...){width=320}`, and read back; otherwise Markdown leaves it out, as in `text_content`, diffs and exports. Ordered lists keep their start. Not read back: date mentions (plain text), titles of code and math blocks, descriptions, columns, cell attributes and highlight colours.
 
 ## Guests
 

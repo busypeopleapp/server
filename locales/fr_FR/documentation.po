@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 17:01+0100\n"
+"POT-Creation-Date: 2026-12-18 17:01+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -809,7 +809,7 @@ msgstr ""
 msgid "Announce a restore"
 msgstr "Annoncer une restauration"
 
-#: internal/pkg/rest/resources/files/inputs.go:36
+#: internal/pkg/rest/resources/files/inputs.go:37
 msgid "Announced size of the content, in bytes"
 msgstr "Taille annoncée du contenu, en octets"
 
@@ -1538,7 +1538,7 @@ msgstr "Discussion quittée"
 msgid "Chat messages"
 msgstr "Messages de discussion"
 
-#: internal/pkg/rest/resources/files/inputs.go:39
+#: internal/pkg/rest/resources/files/inputs.go:40
 msgid ""
 "Chat the file is for; only its members read it, and it is left out of the "
 "workspace's file list"
@@ -1769,8 +1769,13 @@ msgid "Connection identifier"
 msgstr "Identifiant de la connexion"
 
 #: internal/pkg/rest/resources/files/route_put_content.go:90
+#: internal/pkg/rest/resources/files/route_put_upload.go:77
 msgid "Content does not match an accepted media type"
 msgstr "Le contenu ne correspond à aucun type de média accepté"
+
+#: internal/pkg/rest/resources/files/route_put_upload.go:72
+msgid "Content exceeds the declared size or the maximum upload size"
+msgstr "Le contenu dépasse la taille déclarée ou la taille maximale d’envoi"
 
 #: internal/pkg/rest/resources/files/route_put_content.go:85
 msgid "Content exceeds the maximum upload size"
@@ -2273,7 +2278,7 @@ msgstr "Jour de la semaine où commencent les sprints (monday ... sunday)"
 msgid "Decisions"
 msgstr "Décisions"
 
-#: internal/pkg/rest/resources/files/inputs.go:35
+#: internal/pkg/rest/resources/files/inputs.go:36
 msgid "Declared media type of the content"
 msgstr "Type de média déclaré du contenu"
 
@@ -3241,6 +3246,7 @@ msgstr ""
 "ses événements, ainsi que son empreinte, à renvoyer lors de l’ajout."
 
 #: internal/pkg/rest/resources/files/route_put_content.go:80
+#: internal/pkg/rest/resources/files/route_put_upload.go:67
 msgid "File already has its content"
 msgstr "Le fichier a déjà son contenu"
 
@@ -3253,7 +3259,7 @@ msgstr "Contenu du fichier"
 msgid "File deleted"
 msgstr "Fichier supprimé"
 
-#: internal/pkg/rest/resources/files/inputs.go:34
+#: internal/pkg/rest/resources/files/inputs.go:35
 #: internal/pkg/rest/resources/files/outputs.go:21
 msgid "File display name"
 msgstr "Nom d’affichage du fichier"
@@ -3282,11 +3288,11 @@ msgstr ""
 "Fichiers à joindre, dans l’ordre : fichiers enregistrés par l’appelant pour "
 "cette discussion (POST /files avec chat) et envoyés"
 
-#: internal/pkg/rest/resources/files/inputs.go:15
+#: internal/pkg/rest/resources/files/inputs.go:16
 msgid "Filter by media type tree, e.g. image/"
 msgstr "Filtrer par arborescence de types de média, par exemple image/"
 
-#: internal/pkg/rest/resources/files/inputs.go:16
+#: internal/pkg/rest/resources/files/inputs.go:17
 msgid "Filter by status"
 msgstr "Filtrer par statut"
 
@@ -4534,11 +4540,11 @@ msgid "Identifier of the factor"
 msgstr "Identifiant du facteur"
 
 #: internal/pkg/rest/resources/chats/outputs.go:176
-#: internal/pkg/rest/resources/files/inputs.go:24
-#: internal/pkg/rest/resources/files/inputs.go:53
-#: internal/pkg/rest/resources/files/inputs.go:60
-#: internal/pkg/rest/resources/files/inputs.go:67
+#: internal/pkg/rest/resources/files/inputs.go:25
+#: internal/pkg/rest/resources/files/inputs.go:54
+#: internal/pkg/rest/resources/files/inputs.go:69
 #: internal/pkg/rest/resources/files/inputs.go:76
+#: internal/pkg/rest/resources/files/inputs.go:85
 msgid "Identifier of the file"
 msgstr "Identifiant du fichier"
 
@@ -5803,7 +5809,7 @@ msgstr ""
 "ou la ressource de la route pour un simple {id} (projects, chats, documents, "
 "calendars, files...)"
 
-#: internal/pkg/rest/resources/files/inputs.go:68
+#: internal/pkg/rest/resources/files/inputs.go:77
 #: internal/pkg/rest/resources/files/outputs.go:42
 msgid "Kind of rendition"
 msgstr "Type de rendu"
@@ -6379,7 +6385,7 @@ msgstr "Liste des membres de l’espace de travail"
 msgid "List of workspaces"
 msgstr "Liste des espaces de travail"
 
-#: internal/pkg/rest/resources/files/inputs.go:17
+#: internal/pkg/rest/resources/files/inputs.go:18
 msgid "List oldest first instead of newest"
 msgstr "Lister du plus ancien au plus récent plutôt que l’inverse"
 
@@ -11473,7 +11479,7 @@ msgstr ""
 "utilisateurs donnés, et triés par nom, date d’arrivée ou administrateurs en "
 "premier. Les membres retirés sont exclus."
 
-#: internal/pkg/rest/resources/files/inputs.go:14
+#: internal/pkg/rest/resources/files/inputs.go:15
 msgid "Search files by name"
 msgstr "Rechercher des fichiers par nom"
 
@@ -12575,6 +12581,15 @@ msgstr ""
 "Transmet les octets bruts d’un fichier préalablement enregistré ; le corps "
 "est envoyé tel quel, pas en JSON"
 
+#: internal/pkg/rest/resources/files/route_put_upload.go:80
+msgid ""
+"Streams the raw bytes of a registered file to the upload link an app was "
+"given for it (MCP tool create_upload). The link's token is the only "
+"credential: it names the file and the size it declared, works once and "
+"expires (setting files.upload_url_duration). The body is sent verbatim, not "
+"as JSON, and may not pass the declared size."
+msgstr "Envoie les octets bruts d’un fichier enregistré au lien d’envoi donné à une application pour ce fichier (outil MCP create_upload). Le jeton du lien est le seul identifiant : il désigne le fichier et la taille déclarée, ne sert qu’une fois et expire (réglage files.upload_url_duration). Le corps est envoyé tel quel, pas en JSON, et ne peut pas dépasser la taille déclarée."
+
 #: internal/pkg/rest/resterrors/errors.go:136
 msgid "Structured values of some errors"
 msgstr "Valeurs structurées de certaines erreurs"
@@ -13287,7 +13302,8 @@ msgstr "Le user agent du navigateur quand il a été mis en confiance"
 
 #: internal/pkg/rest/resources/guest/inputs.go:33
 msgid "The browser's user agent: kept on the guest's session"
-msgstr "L’agent utilisateur du navigateur : conservé avec la session de l’invité"
+msgstr ""
+"L’agent utilisateur du navigateur : conservé avec la session de l’invité"
 
 #: internal/pkg/rest/resources/sessions/inputs.go:44
 #: internal/pkg/rest/resources/users/inputs.go:89
@@ -14093,7 +14109,7 @@ msgstr "Le flux, sans son URL"
 msgid "The figures of the period"
 msgstr "Les chiffres de la période"
 
-#: internal/pkg/rest/resources/files/inputs.go:42
+#: internal/pkg/rest/resources/files/inputs.go:43
 msgid ""
 "The file is a call background image (JPEG, PNG or WebP, up to 10 MB): read "
 "by its uploader, or the workspace once shared, and left out of the "
@@ -15378,6 +15394,10 @@ msgstr "La tâche mise à jour"
 msgid "The updated task status"
 msgstr "Le statut de tâche mis à jour"
 
+#: internal/pkg/rest/resources/files/route_put_upload.go:62
+msgid "The upload link is invalid or expired, or its file is gone"
+msgstr "Le lien d’envoi est invalide ou expiré, ou son fichier n’existe plus"
+
 #: internal/pkg/rest/resources/users/outputs.go:93
 msgid "The user has a second factor"
 msgstr "L’utilisateur a un second facteur"
@@ -15780,6 +15800,10 @@ msgstr "Basculer l’indicateur privé"
 #: internal/pkg/rest/resources/users/inputs.go:87
 msgid "Token of the invitation link"
 msgstr "Jeton du lien d’invitation"
+
+#: internal/pkg/rest/resources/files/inputs.go:62
+msgid "Token of the upload link"
+msgstr "Jeton du lien d’envoi"
 
 #: internal/pkg/rest/resources/sessions/route_post.go:109
 msgid ""
@@ -16399,7 +16423,12 @@ msgstr ""
 msgid "Upload a file's content"
 msgstr "Envoyer le contenu d’un fichier"
 
+#: internal/pkg/rest/resources/files/route_put_upload.go:79
+msgid "Upload a file's content through an upload link"
+msgstr "Envoyer le contenu d’un fichier par un lien d’envoi"
+
 #: internal/pkg/rest/resources/files/route_put_content.go:70
+#: internal/pkg/rest/resources/files/route_put_upload.go:57
 msgid "Uploaded file"
 msgstr "Fichier envoyé"
 
@@ -17956,7 +17985,7 @@ msgstr ""
 msgid "Width of the image, in pixels"
 msgstr "Largeur de l’image, en pixels"
 
-#: internal/pkg/rest/resources/files/inputs.go:69
+#: internal/pkg/rest/resources/files/inputs.go:78
 msgid "Width of the rendition"
 msgstr "Largeur du rendu"
 

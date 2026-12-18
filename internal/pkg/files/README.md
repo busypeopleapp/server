@@ -30,6 +30,8 @@ Nothing is credited to the storage counter until the row actually flips, and `Ma
 | `GetVariants`          | Lists every rendition of a file                                                                                                                                                                              |
 | `List`                 | Paginated list of a workspace's files, with name, media-type and status filters; chat files, call backgrounds, profile pictures and custom emoji left out                                                    |
 | `Upload`               | Streams a `pending` file's bytes into storage and marks the row `ready`                                                                                                                                      |
+| `UploadToken`          | Signs an upload link token for a `pending` file (see [Upload links](#upload-links))                                                                                                                          |
+| `UploadWithToken`      | Streams the bytes of the file a token names, as `Upload`, at most its declared size                                                                                                                          |
 | `CleanupPendingOnce`   | Runs one abandoned-upload sweep; exported so tests can drive it without the ticker                                                                                                                           |
 | `StorageUsed`          | Bytes a workspace stores (pending files at their declared size), as the storage quota of its plan counts them                                                                                                |
 
@@ -80,7 +82,14 @@ Nothing is credited to the storage counter until the row actually flips, and `Ma
 | `ErrQuota`              | Storing the file would exceed the workspace's storage quota                                                    |
 | `ErrTooLarge`           | File exceeds the instance's maximum upload size                                                                |
 | `ErrUnsupportedMIME`    | Media type is refused by the allowlist or the built-in deny list                                               |
+| `ErrInvalidUploadToken` | Upload token malformed, forged, expired, or for a file whose declared size changed                             |
 | `ErrWorkspaceFilesLeft` | `DeleteWorkspaceFiles` listed files it could not read (a replica behind the primary): a later run deletes them |
+
+## Upload links
+
+An upload link lets an app send a file's content without other credentials: the MCP tool `create_upload` gives one out, and the [files resource](../rest/resources/files/README.md) takes the content at `PUT /files/uploads/{token}`. `UploadToken` signs, with HMAC-SHA256 and the `files.upload_url_secret` setting, the file's id, the size it declared and an expiry (`files.upload_url_duration`, one hour by default, a minute to a day). `UploadWithToken` checks the signature and the expiry, then that the file still declares that size, and uploads the body as `Upload` does, its ceiling lowered to the declared size: a heavier body is `ErrTooLarge`. Nothing is stored for a token: a file takes its content once (`ErrNotPending`), so a token works once.
+
+The secret is generated at the first start, when the setting is empty (`OnStart` hook). Changing it voids every link given out.
 
 ## Access rules
 
@@ -201,7 +210,7 @@ Declared in [metrics.go](metrics.go) (`bp_files_<category>_...`).
 |-------------------------------------------------------|---------------------------------------------------------------------------------|
 | [`IntegrationEvents`](../integrationevents/README.md) | Library files ready or deleted, told to the workspace's integrations (`file.*`) |
 | [`Plans`](../plans/README.md)                         | Per-workspace storage limits                                                    |
-| [`Settings`](../settings/README.md)                   | Upload ceiling, media-type allowlist, thumbnail config                          |
+| [`Settings`](../settings/README.md)                   | Upload ceiling, media-type allowlist, thumbnail config, upload link secret     |
 | [`Storage`](../storage/README.md)                     | Storage rows and their live drivers                                             |
 | [`Workspaces`](../workspaces/README.md)               | Workspace storage and plan assignment                                           |
 | [`db.Handler`](../db/README.md)                       | Database access                                                                 |
