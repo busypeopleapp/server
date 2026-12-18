@@ -63,6 +63,7 @@ func (h *Handler) registerTools(full, read *sdk.Server) {
 	h.registerChannelTools(full, read)
 	h.registerNotificationTools(full, read)
 	h.registerEmojiTools(full, read)
+	h.registerFileTools(full, read)
 }
 
 // registerContextTools adds the tools on the user and the workspace.

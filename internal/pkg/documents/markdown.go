@@ -458,14 +458,22 @@ func todoFirstLine(line, task string) string {
 }
 
 // renderImage emits `![alt](file:<id> "title")`, the title only when
-// set. Alt and title are part of the rendition so that editing them is
-// seen as a change to the block.
+// set, then `{width=N}` for a display width when the links ask for it
+// ([LinkBase.ImageWidths]). Alt and title are part of the rendition so
+// that editing them is seen as a change to the block.
 func (r mdRenderer) renderImage(attrs map[string]json.RawMessage, b *strings.Builder) {
 	writeAll(b, "![", attrString(attrs, "alt"), "](", r.fileURI(attrs))
 	if title := attrString(attrs, keyTitle); title != "" {
 		writeAll(b, " ", strconv.Quote(title))
 	}
 	b.WriteByte(')')
+	if !r.links.ImageWidths {
+		return
+	}
+	var width int64
+	if err := json.Unmarshal(attrs[attrDisplayWidth], &width); err == nil && width > 0 {
+		writeAll(b, "{width=", strconv.FormatInt(width, 10), "}")
+	}
 }
 
 // fileURI is the link target of a file block: a link to its file.

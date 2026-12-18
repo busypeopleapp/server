@@ -111,11 +111,14 @@ func New(
 	}
 }
 
-// registerHooks wires the abandoned-upload cleaner into the application
-// lifecycle.
+// registerHooks wires the upload link secret check and the
+// abandoned-upload cleaner into the application lifecycle.
 func registerHooks(lc fx.Lifecycle, i *Instance) {
 	lc.Append(fx.Hook{
-		OnStart: func(_ context.Context) error {
+		OnStart: func(ctx context.Context) error {
+			if err := i.ensureUploadSecret(ctx); err != nil {
+				return err
+			}
 			i.startPendingCleaner()
 			return nil
 		},

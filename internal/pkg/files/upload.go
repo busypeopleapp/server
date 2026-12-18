@@ -45,7 +45,13 @@ const sniffLen = 512
 // survives. Nothing is credited to the storage counter until the row
 // actually flips, so a retry cannot double-count.
 func (i *Instance) Upload(ctx context.Context, id types.IDV7, body io.Reader) (*File, error) {
-	file, err := i.upload(ctx, id, body)
+	return i.meteredUpload(ctx, id, body, 0)
+}
+
+// meteredUpload is [Instance.Upload], counted in the upload metrics. A
+// positive limit caps the body below the instance ceiling.
+func (i *Instance) meteredUpload(ctx context.Context, id types.IDV7, body io.Reader, limit int64) (*File, error) {
+	file, err := i.upload(ctx, id, body, limit)
 	switch {
 	case err == nil:
 		UploadsTotal.Inc("ok")
@@ -61,7 +67,7 @@ func (i *Instance) Upload(ctx context.Context, id types.IDV7, body io.Reader) (*
 	return file, err
 }
 
-func (i *Instance) upload(ctx context.Context, id types.IDV7, body io.Reader) (*File, error) {
+func (i *Instance) upload(ctx context.Context, id types.IDV7, body io.Reader, limit int64) (*File, error) {
 	f, err := i.Get(ctx, id)
 	if err != nil {
 		return nil, err
@@ -84,6 +90,9 @@ func (i *Instance) upload(ctx context.Context, id types.IDV7, body io.Reader) (*
 	maxSize, err := i.maxUploadSize(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if limit > 0 {
+		maxSize = min(maxSize, limit)
 	}
 
 	// One byte past the ceiling is enough to prove the body is over it.

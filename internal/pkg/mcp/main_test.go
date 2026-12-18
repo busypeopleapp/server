@@ -18,6 +18,7 @@ import (
 	"busypeople.tech/server/internal/pkg/mcp"
 	"busypeople.tech/server/internal/pkg/oauth"
 	"busypeople.tech/server/internal/pkg/projects"
+	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/users"
 	"busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/pkg/types"
@@ -55,6 +56,7 @@ type mocks struct {
 	notifications     *mcpMocks.Notifications
 	emoji             *mcpMocks.Emoji
 	guests            *mcpMocks.Guests
+	files             *mcpMocks.Files
 	cache             *cachestoreMocks.Storer
 	db                pgxmock.PgxConnIface
 	// calls are the tool calls recorded.
@@ -78,6 +80,7 @@ func getHandler(t testing.TB) (*mcp.Handler, *mocks) {
 		notifications:     mcpMocks.NewNotifications(t),
 		emoji:             mcpMocks.NewEmoji(t),
 		guests:            mcpMocks.NewGuests(t),
+		files:             mcpMocks.NewFiles(t),
 		cache:             cachestoreMocks.NewStorer(t),
 	}
 	database, _, write := testhelpers.GetTestDB(t)
@@ -98,9 +101,11 @@ func getHandler(t testing.TB) (*mcp.Handler, *mocks) {
 		m.notifications,
 		m.emoji,
 		m.guests,
+		m.files,
 		database,
 		m.cache,
 		zap.NewNop(),
+		rest.Config{PublicURL: "https://api.example/"},
 	)
 	// A task's family is the task as given, unless a test says otherwise.
 	m.projects.On("TaskFamily", mock.Anything, mock.Anything).Return(

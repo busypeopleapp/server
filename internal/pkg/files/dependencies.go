@@ -2,6 +2,7 @@ package files
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -30,8 +31,12 @@ type Settings interface {
 	GetBool(ctx context.Context, category, key settings.Key, forceRefresh ...bool) (bool, error)
 	// GetInt64 retrieves an int64 setting.
 	GetInt64(ctx context.Context, category, key settings.Key, forceRefresh ...bool) (int64, error)
+	// GetDuration retrieves a duration setting.
+	GetDuration(ctx context.Context, category, key settings.Key, forceRefresh ...bool) (time.Duration, error)
 	// GetString retrieves a string setting.
 	GetString(ctx context.Context, category, key settings.Key, forceRefresh ...bool) (string, error)
+	// Set changes a setting.
+	Set(ctx context.Context, category, key settings.Key, value any) error
 }
 
 // Storage is the subset of the storage handler used by the files module.

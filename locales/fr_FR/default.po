@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 17:01+0100\n"
+"POT-Creation-Date: 2026-12-18 17:01+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -31,11 +31,11 @@ msgstr[1] "%d éléments"
 msgid "%q: invalid value: %w"
 msgstr "%q : valeur invalide : %w"
 
-#: internal/pkg/calendars/notifications.go:71
+#: internal/pkg/calendars/notifications.go:77
 msgid "%s accepted %s"
 msgstr "%s a accepté %s"
 
-#: internal/pkg/calendars/notifications.go:75
+#: internal/pkg/calendars/notifications.go:81
 msgid "%s answered maybe to %s"
 msgstr "%s a répondu peut-être à %s"
 
@@ -59,7 +59,7 @@ msgstr "%s a commenté dans %s"
 msgid "%s commented on #%d %s"
 msgstr "%s a commenté #%d %s"
 
-#: internal/pkg/calendars/notifications.go:73
+#: internal/pkg/calendars/notifications.go:79
 msgid "%s declined %s"
 msgstr "%s a refusé %s"
 
@@ -67,7 +67,7 @@ msgstr "%s a refusé %s"
 msgid "%s deleted your emoji :%s:"
 msgstr "%s a supprimé votre emoji :%s:"
 
-#: internal/pkg/calendars/notifications.go:47
+#: internal/pkg/calendars/notifications.go:53
 msgid "%s invited you to %s"
 msgstr "%s vous a invité à %s"
 
@@ -220,10 +220,14 @@ msgstr "%s a modifié %s"
 msgid "%s was updated"
 msgstr "%s a été modifiée"
 
+#: internal/pkg/calendars/notifications.go:103
+msgid "%s was waiting in the call of %s"
+msgstr ""
+
 #: internal/pkg/settings/list.go:138 internal/pkg/settings/list.go:171
 #: internal/pkg/settings/list.go:176 internal/pkg/settings/list.go:215
 #: internal/pkg/settings/list.go:219 internal/pkg/settings/list.go:236
-#: internal/pkg/rest/resources/files/errors.go:259
+#: internal/pkg/rest/resources/files/errors.go:261
 #: internal/pkg/rest/resources/projects/module.go:282
 #: internal/pkg/rest/resources/projects/module.go:329
 #, go-format
@@ -1162,7 +1166,7 @@ msgstr ""
 msgid "Busy"
 msgstr "Occupé"
 
-#: internal/pkg/calendars/notifications.go:210
+#: internal/pkg/calendars/notifications.go:300
 msgid "Calendar"
 msgstr "Calendrier"
 
@@ -1274,7 +1278,7 @@ msgstr "Titre"
 msgid "Image"
 msgstr "Image"
 
-#: internal/pkg/calendars/notifications.go:45
+#: internal/pkg/calendars/notifications.go:51
 msgid "Invitation to %s"
 msgstr "Invitation à %s"
 
@@ -2123,7 +2127,7 @@ msgstr "échec de l’appel aux calendriers : %w"
 msgid "calendar does not exist"
 msgstr "le calendrier n’existe pas"
 
-#: internal/pkg/calendars/module.go:60
+#: internal/pkg/calendars/module.go:61
 msgid "calendars are disabled"
 msgstr "les calendriers sont désactivés"
 
@@ -2337,7 +2341,7 @@ msgstr "décodage des paramètres: %w"
 msgid "decryption failed: invalid ciphertext or key"
 msgstr "le déchiffrement a échoué : texte chiffré ou clé invalide"
 
-#: internal/pkg/calendars/module.go:79
+#: internal/pkg/calendars/module.go:80
 msgid "default calendar cannot be deleted"
 msgstr "le calendrier par défaut ne peut pas être supprimé"
 
@@ -2510,7 +2514,7 @@ msgstr "l’événement n’accepte pas de réponse"
 msgid "event has no call"
 msgstr "l’événement n’a pas d’appel"
 
-#: internal/pkg/calendars/module.go:102
+#: internal/pkg/calendars/module.go:103
 msgid "event overlaps another one"
 msgstr "l’événement en chevauche un autre"
 
@@ -2545,7 +2549,7 @@ msgstr "jeton expiré"
 msgid "exports are stopping"
 msgstr "les exports s'arrêtent"
 
-#: internal/pkg/calendars/module.go:66
+#: internal/pkg/calendars/module.go:67
 msgid "external calendar sync is disabled"
 msgstr "la synchronisation externe des agendas est désactivée"
 
@@ -2555,7 +2559,7 @@ msgstr ""
 "la synchronisation externe des agendas est désactivée dans cet espace de "
 "travail"
 
-#: internal/pkg/calendars/module.go:63
+#: internal/pkg/calendars/module.go:64
 #: internal/pkg/rest/resources/calendars/module.go:241
 msgid "external calendar sync is not in the workspace's plan"
 msgstr ""
@@ -2984,7 +2988,7 @@ msgstr "échec de la vérification de l’administrateur du groupe : %w"
 msgid "failed to check the member: %w"
 msgstr "échec de la vérification du membre : %w"
 
-#: internal/pkg/guests/events.go:173
+#: internal/pkg/guests/events.go:191
 #, go-format
 msgid "failed to check the organizer is a member: %w"
 msgstr "impossible de vérifier si l’organisateur est membre : %w"
@@ -3604,7 +3608,7 @@ msgstr ""
 msgid "failed to embed the logo: %w"
 msgstr "impossible d'intégrer le logo : %w"
 
-#: internal/pkg/documents/import.go:186
+#: internal/pkg/documents/import.go:194
 #, go-format
 msgid "failed to encode Markdown: %w"
 msgstr "échec de l’encodage du Markdown : %w"
@@ -3624,7 +3628,7 @@ msgstr "échec de l'encodage d'un commentaire : %w"
 msgid "failed to encode a jpeg picture: %w"
 msgstr "impossible d'encoder une image JPEG : %w"
 
-#: internal/pkg/chats/calls_events.go:315 internal/pkg/calendars/module.go:288
+#: internal/pkg/chats/calls_events.go:315 internal/pkg/calendars/module.go:292
 #, go-format
 msgid "failed to encode a live calendar event: %w"
 msgstr "échec de l’encodage d’un événement de calendrier en direct : %w"
@@ -3688,7 +3692,7 @@ msgstr "échec de l’encodage de l’objet d’un événement : %w"
 msgid "failed to encode an event: %w"
 msgstr "échec de l’encodage d’un événement : %w"
 
-#: internal/pkg/documents/import.go:162
+#: internal/pkg/documents/import.go:170
 #, go-format
 msgid "failed to encode an import: %w"
 msgstr "échec de l'encodage d'un import : %w"
@@ -4081,6 +4085,11 @@ msgstr "impossible de générer les spécifications pour la route [%s %s] : %w"
 msgid "failed to generate the recovery mail: %w"
 msgstr "impossible de générer l’e-mail de récupération : %w"
 
+#: internal/pkg/files/upload_url.go:93
+#, go-format
+msgid "failed to generate the upload link secret: %w"
+msgstr "impossible de générer le secret des liens d’envoi : %w"
+
 #: internal/pkg/realtime/ticket.go:106
 #, go-format
 msgid "failed to generate ticket: %w"
@@ -4410,7 +4419,7 @@ msgstr "impossible de récupérer le propriétaire précédent : %w"
 msgid "failed to get the requester: %w"
 msgstr "échec de la lecture du demandeur : %w"
 
-#: internal/pkg/mcp/tools_context.go:87
+#: internal/pkg/mcp/tools_context.go:88
 #, go-format
 msgid "failed to get the user's names: %w"
 msgstr "échec de la lecture des noms de l’utilisateur : %w"
@@ -5005,7 +5014,7 @@ msgstr "échec du chargement du quota de l’espace de travail : %w"
 #: internal/pkg/notifications/digest.go:204 internal/pkg/guests/calls.go:93
 #: internal/pkg/guests/invitations.go:173 internal/pkg/guests/sessions.go:188
 #: internal/pkg/calendars/attendees.go:730
-#: internal/pkg/calendars/calls_guests.go:164
+#: internal/pkg/calendars/calls_guests.go:165
 #: internal/pkg/calendars/external.go:647
 #, go-format
 msgid "failed to load the workspace: %w"
@@ -5100,6 +5109,11 @@ msgstr "impossible de déplacer la tâche : %w"
 msgid "failed to notify a comment: %w"
 msgstr "échec de la notification d'un commentaire : %w"
 
+#: internal/pkg/calendars/notifications.go:152
+#, go-format
+msgid "failed to notify a guest waiting: %w"
+msgstr ""
+
 #: internal/pkg/documents/mentions.go:136
 #, go-format
 msgid "failed to notify a mention: %w"
@@ -5127,8 +5141,8 @@ msgstr "échec de la notification d'une revue : %w"
 msgid "failed to notify a task comment: %w"
 msgstr "échec de la notification d'un commentaire de tâche : %w"
 
-#: internal/pkg/calendars/notifications.go:167
-#: internal/pkg/calendars/notifications.go:193
+#: internal/pkg/calendars/notifications.go:257
+#: internal/pkg/calendars/notifications.go:283
 #, go-format
 msgid "failed to notify an answer: %w"
 msgstr "échec de la notification d'une réponse : %w"
@@ -5143,7 +5157,7 @@ msgstr "échec de la notification d'une approbation : %w"
 msgid "failed to notify an emoji deletion: %w"
 msgstr "impossible de notifier la suppression d’un emoji : %w"
 
-#: internal/pkg/calendars/notifications.go:133
+#: internal/pkg/calendars/notifications.go:223
 #, go-format
 msgid "failed to notify an invitation: %w"
 msgstr "échec de la notification d'une invitation : %w"
@@ -5494,6 +5508,7 @@ msgstr "impossible d'analyser le template HTML : %w"
 #: internal/pkg/rest/resources/files/route_get_variant.gen.go:55
 #: internal/pkg/rest/resources/files/route_post.gen.go:35
 #: internal/pkg/rest/resources/files/route_put_content.gen.go:44
+#: internal/pkg/rest/resources/files/route_put_upload.gen.go:33
 #: internal/pkg/rest/resources/guest/route_call.gen.go:36
 #: internal/pkg/rest/resources/guest/route_call.gen.go:63
 #: internal/pkg/rest/resources/guest/route_call.gen.go:90
@@ -5787,7 +5802,7 @@ msgstr "échec de la publication du message %s : %w"
 msgid "failed to publish a change of a call: %w"
 msgstr "échec de la publication d’un changement d’un appel : %w"
 
-#: internal/pkg/calendars/module.go:295
+#: internal/pkg/calendars/module.go:299
 #, go-format
 msgid "failed to publish a live calendar event: %w"
 msgstr "échec de la publication d’un événement de calendrier en direct : %w"
@@ -6034,7 +6049,7 @@ msgstr "échec de la mise en file d’une invitation : %w"
 msgid "failed to queue the chat email: %w"
 msgstr "échec de la mise en file de l’email de discussion : %w"
 
-#: internal/pkg/calendars/calls_guests.go:182
+#: internal/pkg/calendars/calls_guests.go:183
 #, go-format
 msgid "failed to queue the link of a call: %w"
 msgstr "échec de la mise en file du lien d’un appel : %w"
@@ -6146,8 +6161,8 @@ msgstr "échec de la lecture d’une URL de configuration : %w"
 msgid "failed to read a stored manifest: %w"
 msgstr "échec de la lecture d’un manifeste enregistré : %w"
 
-#: internal/pkg/documents/import_busypeople.go:714
-#: internal/pkg/mcp/tools_documents.go:674
+#: internal/pkg/documents/import_busypeople.go:755
+#: internal/pkg/mcp/tools_documents.go:698
 #, go-format
 msgid "failed to read a to-do's task: %w"
 msgstr "échec de la lecture de la tâche d’une tâche à cocher : %w"
@@ -6208,7 +6223,7 @@ msgstr "impossible de lire les mots de passe communs embarqués : %w"
 msgid "failed to read event: %w"
 msgstr "échec de la lecture de l'événement : %w"
 
-#: internal/pkg/files/upload.go:264
+#: internal/pkg/files/upload.go:273
 #, go-format
 msgid "failed to read file content: %w"
 msgstr "impossible de lire le contenu du fichier : %w"
@@ -6266,7 +6281,7 @@ msgstr "échec de la lecture du statut de présence : %w"
 msgid "failed to read presence: %w"
 msgstr "échec de la lecture de la présence : %w"
 
-#: internal/pkg/documents/import_busypeople.go:664
+#: internal/pkg/documents/import_busypeople.go:705
 #, go-format
 msgid "failed to read quoted messages: %w"
 msgstr "impossible de lire les messages cités : %w"
@@ -6441,8 +6456,8 @@ msgstr "échec de la lecture du document de métadonnées du client : %w"
 msgid "failed to read the comment's content: %w"
 msgstr "échec de la lecture du contenu du commentaire : %w"
 
-#: internal/pkg/documents/import_busypeople.go:677
-#: internal/pkg/mcp/tools_documents.go:647
+#: internal/pkg/documents/import_busypeople.go:718
+#: internal/pkg/mcp/tools_documents.go:671
 #, go-format
 msgid "failed to read the custom emoji: %w"
 msgstr "impossible de lire les emoji personnalisés : %w"
@@ -6464,7 +6479,7 @@ msgid "failed to read the default storage: %w"
 msgstr "impossible de lire l’espace de stockage par défaut : %w"
 
 #: internal/pkg/mcp/tools_documents.go:279
-#: internal/pkg/mcp/tools_documents.go:428
+#: internal/pkg/mcp/tools_documents.go:430
 #, go-format
 msgid "failed to read the document's content: %w"
 msgstr "échec de la lecture du contenu du document : %w"
@@ -6553,7 +6568,7 @@ msgstr ""
 msgid "failed to read the instance's %s switch: %w"
 msgstr "impossible de lire l’interrupteur %s de l’instance : %w"
 
-#: internal/pkg/documents/markdown_links.go:29
+#: internal/pkg/documents/markdown_links.go:34
 #, go-format
 msgid "failed to read the instance's domain: %w"
 msgstr "impossible de lire le domaine de l'instance : %w"
@@ -6574,9 +6589,9 @@ msgid "failed to read the latest version: %w"
 msgstr "échec de la lecture de la dernière version : %w"
 
 #: internal/pkg/mcp/tools_documents.go:283
-#: internal/pkg/mcp/tools_documents.go:432
-#: internal/pkg/mcp/tools_documents.go:463
-#: internal/pkg/mcp/tools_documents.go:496
+#: internal/pkg/mcp/tools_documents.go:434
+#: internal/pkg/mcp/tools_documents.go:465
+#: internal/pkg/mcp/tools_documents.go:509 internal/pkg/mcp/tools_files.go:182
 #: internal/pkg/mcp/tools_task_comments.go:346
 #, go-format
 msgid "failed to read the link base: %w"
@@ -6736,6 +6751,16 @@ msgstr "échec de la lecture de la durée de conservation de la corbeille : %w"
 msgid "failed to read the trust days: %w"
 msgstr "impossible de lire le nombre de jours de confiance : %w"
 
+#: internal/pkg/files/upload_url.go:47
+#, go-format
+msgid "failed to read the upload link duration: %w"
+msgstr "impossible de lire la durée des liens d’envoi : %w"
+
+#: internal/pkg/files/upload_url.go:86 internal/pkg/files/upload_url.go:155
+#, go-format
+msgid "failed to read the upload link secret: %w"
+msgstr "impossible de lire le secret des liens d’envoi : %w"
+
 #: internal/pkg/rest/resources/saas/route_usage.go:20
 #, go-format
 msgid "failed to read the usage: %w"
@@ -6804,7 +6829,7 @@ msgstr ""
 #: internal/pkg/workspacesettings/get.go:239
 #: internal/pkg/workspacesettings/set.go:58
 #: internal/pkg/workspacesettings/set.go:125
-#: internal/pkg/guests/availability.go:55 internal/pkg/calendars/module.go:213
+#: internal/pkg/guests/availability.go:55 internal/pkg/calendars/module.go:217
 #: internal/pkg/oauth/resources.go:173
 #: internal/pkg/integrations/integration.go:141
 #: internal/pkg/connections/methods.go:181
@@ -6825,7 +6850,7 @@ msgid "failed to read the workspace's second factor setting: %w"
 msgstr ""
 "impossible de lire le paramètre de second facteur de l’espace de travail : %w"
 
-#: internal/pkg/calendars/external.go:202 internal/pkg/calendars/module.go:234
+#: internal/pkg/calendars/external.go:202 internal/pkg/calendars/module.go:238
 #: internal/pkg/oauth/tokens.go:232 internal/pkg/signin/flow.go:221
 #, go-format
 msgid "failed to read the workspace: %w"
@@ -6846,13 +6871,13 @@ msgstr "échec de la lecture de l’activation de %s : %w"
 msgid "failed to read whether Swagger is served: %w"
 msgstr "échec de la lecture de l'activation de Swagger : %w"
 
-#: internal/pkg/calendars/module.go:206
+#: internal/pkg/calendars/module.go:210
 #, go-format
 msgid "failed to read whether calendar sync is enabled: %w"
 msgstr ""
 "échec de la lecture de l’activation de la synchronisation des agendas : %w"
 
-#: internal/pkg/calendars/module.go:188
+#: internal/pkg/calendars/module.go:192
 #, go-format
 msgid "failed to read whether calendars are enabled: %w"
 msgstr "échec de la lecture de l’activation des calendriers : %w"
@@ -7271,7 +7296,7 @@ msgstr "échec de la recherche de documents : %w"
 msgid "failed to search groups: %w"
 msgstr "échec de la recherche des groupes : %w"
 
-#: internal/pkg/mcp/tools_context.go:121
+#: internal/pkg/mcp/tools_context.go:122
 #, go-format
 msgid "failed to search members: %w"
 msgstr "échec de la recherche de membres : %w"
@@ -7434,7 +7459,7 @@ msgstr "impossible de configurer WebAuthn : %w"
 msgid "failed to set user names: %w"
 msgstr "échec de l’enregistrement des noms de l’utilisateur : %w"
 
-#: internal/pkg/calendars/calls_guests.go:116
+#: internal/pkg/calendars/calls_guests.go:117
 #, go-format
 msgid "failed to set who joins the call of an event: %w"
 msgstr "échec de la définition de qui rejoint l’appel d’un événement : %w"
@@ -7453,6 +7478,11 @@ msgstr "impossible de se connecter à l’annuaire : %w"
 #, go-format
 msgid "failed to sign the Apple client secret: %w"
 msgstr "impossible de signer le secret client Apple : %w"
+
+#: internal/pkg/mcp/tools_files.go:135
+#, go-format
+msgid "failed to sign the upload link: %w"
+msgstr "impossible de signer le lien d’envoi : %w"
 
 #: internal/pkg/turn/module.go:154
 #, go-format
@@ -7496,7 +7526,7 @@ msgstr "impossible d’enregistrer une image : %w"
 msgid "failed to store an avatar: %w"
 msgstr "impossible d'enregistrer un avatar : %w"
 
-#: internal/pkg/files/upload.go:111
+#: internal/pkg/files/upload.go:120
 #, go-format
 msgid "failed to store file content: %w"
 msgstr "impossible d'enregistrer le contenu du fichier : %w"
@@ -7515,6 +7545,11 @@ msgstr "impossible d’enregistrer la base GeoIP : %w"
 #, go-format
 msgid "failed to store the GeoIP state: %w"
 msgstr "impossible d’enregistrer l’état GeoIP : %w"
+
+#: internal/pkg/files/upload_url.go:103
+#, go-format
+msgid "failed to store the upload link secret: %w"
+msgstr "impossible d’enregistrer le secret des liens d’envoi : %w"
 
 #: internal/pkg/files/thumbnail.go:205
 #, go-format
@@ -8710,7 +8745,7 @@ msgstr "champ WorkspaceID : %w"
 msgid "file content is not available yet"
 msgstr "le contenu du fichier n'est pas encore disponible"
 
-#: internal/pkg/rest/resources/files/errors.go:243
+#: internal/pkg/rest/resources/files/errors.go:245
 msgid "file exceeds the maximum upload size"
 msgstr "le fichier dépasse la taille maximale d'envoi"
 
@@ -8731,7 +8766,7 @@ msgid "file is too large"
 msgstr "le fichier est trop volumineux"
 
 #: internal/pkg/files/create.go:20
-#: internal/pkg/rest/resources/files/errors.go:239
+#: internal/pkg/rest/resources/files/errors.go:241
 msgid "file name is invalid"
 msgstr "le nom du fichier est invalide"
 
@@ -8763,7 +8798,7 @@ msgstr "les dossiers sont imbriqués trop profondément"
 msgid "folders cannot be nested deeper"
 msgstr "les dossiers ne peuvent pas être imbriqués plus profondément"
 
-#: internal/pkg/calendars/module.go:77
+#: internal/pkg/calendars/module.go:78
 msgid "forbidden"
 msgstr "interdit"
 
@@ -9203,7 +9238,7 @@ msgstr ""
 "identifiant de tableau invalide : utilisez des lettres minuscules, des "
 "chiffres et des tirets simples"
 
-#: internal/pkg/calendars/module.go:87
+#: internal/pkg/calendars/module.go:88
 msgid "invalid calendar"
 msgstr "calendrier invalide"
 
@@ -9342,7 +9377,7 @@ msgstr "appareil de chiffrement de bout en bout invalide"
 msgid "invalid envelope"
 msgstr "enveloppe invalide"
 
-#: internal/pkg/calendars/module.go:90
+#: internal/pkg/calendars/module.go:91
 msgid "invalid event"
 msgstr "événement invalide"
 
@@ -9547,7 +9582,7 @@ msgstr "nplurals invalide dans l'entrée Plural-Forms : %w"
 msgid "invalid oauth resource registration"
 msgstr "enregistrement de ressource oauth invalide"
 
-#: internal/pkg/calendars/module.go:96
+#: internal/pkg/calendars/module.go:97
 msgid "invalid occurrence"
 msgstr "occurrence invalide"
 
@@ -9650,7 +9685,7 @@ msgstr "message cité invalide"
 msgid "invalid rabbitMQ configuration: %w"
 msgstr "configuration RabbitMQ invalide : %w"
 
-#: internal/pkg/calendars/module.go:99
+#: internal/pkg/calendars/module.go:100
 msgid "invalid range"
 msgstr "période invalide"
 
@@ -9662,7 +9697,7 @@ msgstr "rangs invalides"
 msgid "invalid realtime ticket"
 msgstr "ticket temps réel invalide"
 
-#: internal/pkg/calendars/module.go:93
+#: internal/pkg/calendars/module.go:94
 msgid "invalid recurrence"
 msgstr "répétition invalide"
 
@@ -9795,12 +9830,12 @@ msgstr "activité de fil invalide"
 msgid "invalid thread root"
 msgstr "message de départ du fil invalide"
 
-#: internal/pkg/settings/files.go:46
+#: internal/pkg/settings/files.go:55
 #, go-format
 msgid "invalid thumbnail width %q: %w"
 msgstr "largeur de miniature invalide %q : %w"
 
-#: internal/pkg/settings/files.go:49
+#: internal/pkg/settings/files.go:58
 #, go-format
 msgid "invalid thumbnail width %q: must be greater than zero"
 msgstr "largeur de miniature invalide %q : doit être supérieure à zéro"
@@ -9825,6 +9860,10 @@ msgstr "proxy de confiance %q invalide : %w"
 #, go-format
 msgid "invalid trusted proxy %q: not an IP address or a CIDR"
 msgstr "proxy de confiance %q invalide : ni une adresse IP ni un CIDR"
+
+#: internal/pkg/files/upload_url.go:23
+msgid "invalid upload token"
+msgstr "jeton d’envoi invalide"
 
 #: internal/pkg/auth/one_time_token.go:31
 msgid "invalid usage"
@@ -10018,7 +10057,7 @@ msgstr "manifeste inaccessible"
 msgid "marshal settings: %w"
 msgstr "décodage des paramètres: %w"
 
-#: internal/pkg/settings/files.go:89
+#: internal/pkg/settings/files.go:98
 msgid "maximum upload size must be greater than zero"
 msgstr "la taille maximale d'envoi doit être supérieure à zéro"
 
@@ -10119,6 +10158,7 @@ msgstr "identifiants manquants"
 #: internal/pkg/rest/resources/workspaces/route_emoji.go:43
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:132
 #: internal/pkg/rest/resources/files/route_put_content.go:37
+#: internal/pkg/rest/resources/files/route_put_upload.go:24
 msgid "missing request body"
 msgstr "corps de requête manquant"
 
@@ -10311,7 +10351,7 @@ msgstr "aucun second facteur"
 
 #: internal/pkg/rest/resources/workspaces/route_emoji.go:137
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:168
-#: internal/pkg/rest/resources/files/errors.go:257
+#: internal/pkg/rest/resources/files/errors.go:259
 msgid "no storage is available to hold this file"
 msgstr "aucun espace de stockage n'est disponible pour ce fichier"
 
@@ -10339,7 +10379,7 @@ msgstr "bloc inexistant"
 msgid "no such board"
 msgstr "tableau introuvable"
 
-#: internal/pkg/calendars/module.go:69
+#: internal/pkg/calendars/module.go:70
 msgid "no such calendar"
 msgstr "calendrier introuvable"
 
@@ -10388,7 +10428,7 @@ msgstr "domaine inexistant"
 msgid "no such emoji"
 msgstr "emoji introuvable"
 
-#: internal/pkg/calendars/module.go:72
+#: internal/pkg/calendars/module.go:73
 msgid "no such event"
 msgstr "événement introuvable"
 
@@ -10413,7 +10453,7 @@ msgstr "fichier introuvable"
 msgid "no such file in the page"
 msgstr "fichier introuvable dans la page"
 
-#: internal/pkg/rest/resources/files/errors.go:237
+#: internal/pkg/rest/resources/files/errors.go:239
 msgid "no such file rendition"
 msgstr "rendu de fichier introuvable"
 
@@ -10497,7 +10537,7 @@ msgstr "ressource oauth inexistante"
 msgid "no such plan"
 msgstr "forfait inexistant"
 
-#: internal/pkg/projects/get.go:18 internal/pkg/calendars/module.go:75
+#: internal/pkg/projects/get.go:18 internal/pkg/calendars/module.go:76
 msgid "no such project"
 msgstr "projet introuvable"
 
@@ -10575,6 +10615,10 @@ msgstr "aucune mise à jour en attente d’approbation"
 #: internal/pkg/rest/resources/integrations/route_admin.go:352
 msgid "no update waits for approval"
 msgstr "aucune mise à jour n’attend d’approbation"
+
+#: internal/pkg/files/upload_url.go:158
+msgid "no upload link secret"
+msgstr "aucun secret pour les liens d’envoi"
 
 #: internal/pkg/oauth/logos.go:214
 #, go-format
@@ -10660,7 +10704,7 @@ msgstr "ni membre du projet ni administrateur de l'espace de travail"
 msgid "not a string, a number nor a boolean"
 msgstr "ni une chaîne, ni un nombre, ni un booléen"
 
-#: internal/pkg/mcp/tools_documents.go:682
+#: internal/pkg/mcp/tools_documents.go:706
 msgid "not a task reference"
 msgstr "pas une référence de tâche"
 
@@ -12225,15 +12269,15 @@ msgstr ""
 "cette fonctionnalité est désactivée dans l'espace de travail, ou absente de "
 "son offre"
 
-#: internal/pkg/rest/resources/files/errors.go:253
+#: internal/pkg/rest/resources/files/errors.go:255
 msgid "this file already has its content"
 msgstr "ce fichier a déjà son contenu"
 
-#: internal/pkg/rest/resources/files/errors.go:255
+#: internal/pkg/rest/resources/files/errors.go:257
 msgid "this file has no content yet"
 msgstr "ce fichier n'a pas encore de contenu"
 
-#: internal/pkg/rest/resources/files/errors.go:251
+#: internal/pkg/rest/resources/files/errors.go:253
 msgid "this file is attached to a message; delete the message instead"
 msgstr "ce fichier est joint à un message ; supprimez plutôt le message"
 
@@ -12261,7 +12305,7 @@ msgstr "ce type de fournisseur d’identité est désactivé sur cette instance"
 msgid "this kind of second factor is turned off"
 msgstr "ce type de second facteur est désactivé"
 
-#: internal/pkg/rest/resources/files/errors.go:245
+#: internal/pkg/rest/resources/files/errors.go:247
 msgid "this media type is not accepted"
 msgstr "ce type de média n'est pas accepté"
 
@@ -12317,6 +12361,10 @@ msgstr "ce code est celui d’un emoji standard"
 #: internal/pkg/rest/resources/workspaces/route_emoji.go:129
 msgid "this shortcode is used, or was used by a deleted emoji"
 msgstr "ce code est utilisé, ou l’a été par un emoji supprimé"
+
+#: internal/pkg/rest/resources/files/errors.go:237
+msgid "this upload link is invalid or expired"
+msgstr "ce lien d’envoi est invalide ou expiré"
 
 #: internal/pkg/rest/resources/chats/module.go:193
 msgid "this visibility is not allowed"
@@ -12390,7 +12438,7 @@ msgstr "trop de tentatives"
 msgid "too many backgrounds"
 msgstr "trop de fonds"
 
-#: internal/pkg/calendars/module.go:82
+#: internal/pkg/calendars/module.go:83
 msgid "too many calendars"
 msgstr "trop de calendriers"
 
@@ -12424,7 +12472,7 @@ msgstr "trop de réactions différentes"
 msgid "too many domains"
 msgstr "trop de domaines"
 
-#: internal/pkg/calendars/module.go:84
+#: internal/pkg/calendars/module.go:85
 msgid "too many events"
 msgstr "trop d’événements"
 
@@ -12890,6 +12938,10 @@ msgstr "type non supporté : %s"
 msgid "unterminated string"
 msgstr "chaîne non terminée"
 
+#: internal/pkg/settings/files.go:183
+msgid "upload link duration must be between one minute and a day"
+msgstr "la durée des liens d’envoi doit être comprise entre une minute et un jour"
+
 #: internal/pkg/storage/storer/s3.go:255
 #, go-format
 msgid "upload part %d: %w"
@@ -12899,7 +12951,7 @@ msgstr "envoi de la partie %d : %w"
 msgid "uploaded content does not match an accepted media type"
 msgstr "le contenu envoyé ne correspond à aucun type de média accepté"
 
-#: internal/pkg/rest/resources/files/errors.go:248
+#: internal/pkg/rest/resources/files/errors.go:250
 msgid "uploaded content does not match its declared media type"
 msgstr "le contenu envoyé ne correspond pas au type de média déclaré"
 
@@ -13065,7 +13117,7 @@ msgstr "l’espace de stockage de l'espace de travail est déjà configuré"
 
 #: internal/pkg/rest/resources/workspaces/route_emoji.go:135
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:166
-#: internal/pkg/rest/resources/files/errors.go:241
+#: internal/pkg/rest/resources/files/errors.go:243
 msgid "workspace storage quota is reached"
 msgstr "le quota de stockage de l'espace de travail est atteint"
 
@@ -13916,7 +13968,7 @@ msgstr ""
 "Jetons des applications que les membres connectent à leurs espaces de "
 "travail (comme les assistants IA via MCP), et historique de leurs appels"
 
-#: internal/pkg/settings/files.go:63
+#: internal/pkg/settings/files.go:72
 msgctxt "setting category description"
 msgid "User-uploaded files settings"
 msgstr "Réglages des fichiers envoyés par les utilisateurs"
@@ -13998,7 +14050,7 @@ msgctxt "setting category title"
 msgid "External people"
 msgstr "Personnes externes"
 
-#: internal/pkg/settings/files.go:59
+#: internal/pkg/settings/files.go:68
 msgctxt "setting category title"
 msgid "Files"
 msgstr "Fichiers"
@@ -14200,7 +14252,7 @@ msgctxt "setting description"
 msgid "Chats: channels, groups, direct messages, threads and calls"
 msgstr "Discussions : canaux, groupes, messages directs, fils et appels"
 
-#: internal/pkg/settings/files.go:103
+#: internal/pkg/settings/files.go:112
 msgctxt "setting description"
 msgid ""
 "Comma-separated list of accepted media types (empty allows all but the built-"
@@ -14210,7 +14262,7 @@ msgstr ""
 "accepté sauf la liste de refus intégrée) ; un /* final autorise toute une "
 "arborescence, comme image/*"
 
-#: internal/pkg/settings/files.go:131
+#: internal/pkg/settings/files.go:140
 msgctxt "setting description"
 msgid "Comma-separated widths, in pixels, generated for each uploaded image"
 msgstr ""
@@ -14411,6 +14463,11 @@ msgstr ""
 "secondes : au-delà, la base est considérée hors service, ou saturée quand "
 "son pool n’a plus de connexion libre"
 
+#: internal/pkg/settings/files.go:176
+msgctxt "setting description"
+msgid "How long a link to upload a file's content stays valid"
+msgstr "Durée pendant laquelle un lien d’envoi du contenu d’un fichier reste valide"
+
 #: internal/pkg/health/healthsettings/settings.go:107
 msgctxt "setting description"
 msgid ""
@@ -14582,7 +14639,7 @@ msgstr ""
 "Langue des comptes créés en invitant des personnes dans l’espace de travail "
 "(par ex. en_US, fr_FR) ; la personne qui invite peut en choisir une autre"
 
-#: internal/pkg/settings/files.go:82
+#: internal/pkg/settings/files.go:91
 msgctxt "setting description"
 msgid "Largest accepted size, in bytes, for a single uploaded file"
 msgstr "Taille maximale acceptée, en octets, pour un fichier envoyé"
@@ -15153,6 +15210,13 @@ msgstr ""
 "Secret partagé avec le serveur TURN, dont sont dérivés les identifiants "
 "d’appel de courte durée"
 
+#: internal/pkg/settings/files.go:158
+msgctxt "setting description"
+msgid ""
+"Secret signing the links apps upload a file's content to, generated at the "
+"first start"
+msgstr "Secret qui signe les liens où les applications envoient le contenu d’un fichier, généré au premier démarrage"
+
 #: internal/pkg/auth/module.go:168
 msgctxt "setting description"
 msgid "Secret used to generate JWT tokens for sessions (min 256 bits)"
@@ -15191,7 +15255,7 @@ msgctxt "setting description"
 msgid "Several members editing a page at once"
 msgstr "Plusieurs membres modifiant une page en même temps"
 
-#: internal/pkg/settings/files.go:117
+#: internal/pkg/settings/files.go:126
 msgctxt "setting description"
 msgid "Should scaled-down previews be generated for uploaded images"
 msgstr "Des aperçus réduits doivent-ils être générés pour les images envoyées"
@@ -15427,7 +15491,7 @@ msgctxt "setting title"
 msgid "Allowed email domains"
 msgstr "Domaines d’e-mail autorisés"
 
-#: internal/pkg/settings/files.go:99
+#: internal/pkg/settings/files.go:108
 msgctxt "setting title"
 msgid "Allowed media types"
 msgstr "Types de média autorisés"
@@ -15621,7 +15685,7 @@ msgctxt "setting title"
 msgid "Free slot length"
 msgstr "Durée de créneau libre"
 
-#: internal/pkg/settings/files.go:113
+#: internal/pkg/settings/files.go:122
 msgctxt "setting title"
 msgid "Generate thumbnails"
 msgstr "Générer des miniatures"
@@ -15788,7 +15852,7 @@ msgctxt "setting title"
 msgid "MaxMind license key"
 msgstr "Clé de licence MaxMind"
 
-#: internal/pkg/settings/files.go:78
+#: internal/pkg/settings/files.go:87
 msgctxt "setting title"
 msgid "Maximum upload size"
 msgstr "Taille maximale d'envoi"
@@ -16112,7 +16176,7 @@ msgctxt "setting title"
 msgid "Swagger UI"
 msgstr "Interface Swagger"
 
-#: internal/pkg/settings/files.go:127
+#: internal/pkg/settings/files.go:136
 msgctxt "setting title"
 msgid "Thumbnail widths"
 msgstr "Largeurs des miniatures"
@@ -16141,6 +16205,16 @@ msgstr "Navigateurs de confiance"
 msgctxt "setting title"
 msgid "Trusted browsers, at most"
 msgstr "Navigateurs de confiance, au plus"
+
+#: internal/pkg/settings/files.go:172
+msgctxt "setting title"
+msgid "Upload link duration"
+msgstr "Durée des liens d’envoi"
+
+#: internal/pkg/settings/files.go:154
+msgctxt "setting title"
+msgid "Upload link secret"
+msgstr "Secret des liens d’envoi"
 
 #: internal/pkg/documents/settings_plan.go:144
 #: internal/pkg/documents/settings_plan.go:238
@@ -16182,6 +16256,11 @@ msgstr "Changer cette valeur va invalider tous les jeton uniques existants"
 msgctxt "setting warning"
 msgid "Changing this value will invalidate all existing sessions"
 msgstr "Changer cette valeur va invalider toutes les sessions existantes"
+
+#: internal/pkg/settings/files.go:162
+msgctxt "setting warning"
+msgid "Changing this value will invalidate all the upload links given out"
+msgstr "Modifier cette valeur invalidera tous les liens d’envoi déjà donnés"
 
 #: internal/pkg/workspaces/settings.go:61
 msgctxt "setting warning"

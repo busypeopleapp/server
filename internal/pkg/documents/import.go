@@ -54,6 +54,12 @@ type ImportParams struct {
 	Format  ImportFormat
 	Content string
 	Actor   *types.IDV7
+	// ImageWidths reads an image's display width written after it (see
+	// [LinkBase.ImageWidths]).
+	ImageWidths bool
+	// StrictFiles refuses a file the page may not embed with
+	// [ErrInvalidBlock], instead of keeping its link's text.
+	StrictFiles bool
 }
 
 // Keys and names of ProseMirror nodes, as imports build them.
@@ -88,12 +94,14 @@ func (i *Instance) Import(ctx context.Context, params ImportParams) (Document, e
 	if err != nil {
 		return Document{}, err
 	}
+	links.ImageWidths = params.ImageWidths
 	var out Document
 	err = i.write(ctx, nil, func(q repository.TXQuerier, tx pgx.Tx) error {
 		resolver := &importResolver{
 			q:         q,
 			workspace: params.Workspace,
 			files:     &fileResolver{i: i, tx: tx, workspace: params.Workspace, cache: map[types.IDV7]*files.File{}},
+			strict:    params.StrictFiles,
 		}
 		raw, title, errConvert := ConvertImport(ctx, params.Format, params.Content, links, resolver)
 		if errConvert != nil {

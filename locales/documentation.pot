@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 17:01+0100\n"
+"POT-Creation-Date: 2026-12-18 17:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -531,7 +531,7 @@ msgstr ""
 msgid "Announce a restore"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:36
+#: internal/pkg/rest/resources/files/inputs.go:37
 msgid "Announced size of the content, in bytes"
 msgstr ""
 
@@ -1014,7 +1014,7 @@ msgstr ""
 msgid "Chat messages"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:39
+#: internal/pkg/rest/resources/files/inputs.go:40
 msgid "Chat the file is for; only its members read it, and it is left out of the workspace's file list"
 msgstr ""
 
@@ -1180,7 +1180,12 @@ msgid "Connection identifier"
 msgstr ""
 
 #: internal/pkg/rest/resources/files/route_put_content.go:90
+#: internal/pkg/rest/resources/files/route_put_upload.go:77
 msgid "Content does not match an accepted media type"
+msgstr ""
+
+#: internal/pkg/rest/resources/files/route_put_upload.go:72
+msgid "Content exceeds the declared size or the maximum upload size"
 msgstr ""
 
 #: internal/pkg/rest/resources/files/route_put_content.go:85
@@ -1530,7 +1535,7 @@ msgstr ""
 msgid "Decisions"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:35
+#: internal/pkg/rest/resources/files/inputs.go:36
 msgid "Declared media type of the content"
 msgstr ""
 
@@ -2263,6 +2268,7 @@ msgid "Fetches and checks an integration's manifest, adding nothing, for an admi
 msgstr ""
 
 #: internal/pkg/rest/resources/files/route_put_content.go:80
+#: internal/pkg/rest/resources/files/route_put_upload.go:67
 msgid "File already has its content"
 msgstr ""
 
@@ -2275,7 +2281,7 @@ msgstr ""
 msgid "File deleted"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:34
+#: internal/pkg/rest/resources/files/inputs.go:35
 #: internal/pkg/rest/resources/files/outputs.go:21
 msgid "File display name"
 msgstr ""
@@ -2300,11 +2306,11 @@ msgstr ""
 msgid "Files to attach, in order: files the caller registered for this chat (POST /files with chat) and uploaded"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:15
+#: internal/pkg/rest/resources/files/inputs.go:16
 msgid "Filter by media type tree, e.g. image/"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:16
+#: internal/pkg/rest/resources/files/inputs.go:17
 msgid "Filter by status"
 msgstr ""
 
@@ -3256,11 +3262,11 @@ msgid "Identifier of the factor"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:176
-#: internal/pkg/rest/resources/files/inputs.go:24
-#: internal/pkg/rest/resources/files/inputs.go:53
-#: internal/pkg/rest/resources/files/inputs.go:60
-#: internal/pkg/rest/resources/files/inputs.go:67
+#: internal/pkg/rest/resources/files/inputs.go:25
+#: internal/pkg/rest/resources/files/inputs.go:54
+#: internal/pkg/rest/resources/files/inputs.go:69
 #: internal/pkg/rest/resources/files/inputs.go:76
+#: internal/pkg/rest/resources/files/inputs.go:85
 msgid "Identifier of the file"
 msgstr ""
 
@@ -4268,7 +4274,7 @@ msgstr ""
 msgid "Kind of object: the path parameter's name without _id (task for {task_id}), or the route's resource for a plain {id} (projects, chats, documents, calendars, files...)"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:68
+#: internal/pkg/rest/resources/files/inputs.go:77
 #: internal/pkg/rest/resources/files/outputs.go:42
 msgid "Kind of rendition"
 msgstr ""
@@ -4740,7 +4746,7 @@ msgstr ""
 msgid "List of workspaces"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:17
+#: internal/pkg/rest/resources/files/inputs.go:18
 msgid "List oldest first instead of newest"
 msgstr ""
 
@@ -8263,7 +8269,7 @@ msgstr ""
 msgid "Search active members of the session workspace, optionally filtered by name, email or admin role, leaving out the members of a group, a project or a chat, or given users, and sorted by name, join date or admins first. Removed members are left out."
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:14
+#: internal/pkg/rest/resources/files/inputs.go:15
 msgid "Search files by name"
 msgstr ""
 
@@ -9062,6 +9068,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/files/route_put_content.go:93
 msgid "Streams the raw bytes of a previously registered file; the body is sent verbatim, not as JSON"
+msgstr ""
+
+#: internal/pkg/rest/resources/files/route_put_upload.go:80
+msgid "Streams the raw bytes of a registered file to the upload link an app was given for it (MCP tool create_upload). The link's token is the only credential: it names the file and the size it declared, works once and expires (setting files.upload_url_duration). The body is sent verbatim, not as JSON, and may not pass the declared size."
 msgstr ""
 
 #: internal/pkg/rest/resterrors/errors.go:136
@@ -10172,7 +10182,7 @@ msgstr ""
 msgid "The figures of the period"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:42
+#: internal/pkg/rest/resources/files/inputs.go:43
 msgid "The file is a call background image (JPEG, PNG or WebP, up to 10 MB): read by its uploader, or the workspace once shared, and left out of the workspace's file list"
 msgstr ""
 
@@ -11145,6 +11155,10 @@ msgstr ""
 msgid "The updated task status"
 msgstr ""
 
+#: internal/pkg/rest/resources/files/route_put_upload.go:62
+msgid "The upload link is invalid or expired, or its file is gone"
+msgstr ""
+
 #: internal/pkg/rest/resources/users/outputs.go:93
 msgid "The user has a second factor"
 msgstr ""
@@ -11453,6 +11467,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/users/inputs.go:87
 msgid "Token of the invitation link"
+msgstr ""
+
+#: internal/pkg/rest/resources/files/inputs.go:62
+msgid "Token of the upload link"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/route_post.go:109
@@ -11942,7 +11960,12 @@ msgstr ""
 msgid "Upload a file's content"
 msgstr ""
 
+#: internal/pkg/rest/resources/files/route_put_upload.go:79
+msgid "Upload a file's content through an upload link"
+msgstr ""
+
 #: internal/pkg/rest/resources/files/route_put_content.go:70
+#: internal/pkg/rest/resources/files/route_put_upload.go:57
 msgid "Uploaded file"
 msgstr ""
 
@@ -13129,7 +13152,7 @@ msgstr ""
 msgid "Width of the image, in pixels"
 msgstr ""
 
-#: internal/pkg/rest/resources/files/inputs.go:69
+#: internal/pkg/rest/resources/files/inputs.go:78
 msgid "Width of the rendition"
 msgstr ""
 

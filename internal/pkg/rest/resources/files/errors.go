@@ -233,6 +233,8 @@ func mapFileError(ctx context.Context, err error, wrap string) error {
 	switch {
 	case errors.Is(err, filesPkg.ErrNoSuchFile):
 		return resterrors.NewNotFound(loc.Get("no such file"))
+	case errors.Is(err, filesPkg.ErrInvalidUploadToken):
+		return resterrors.NewNotFound(loc.Get("this upload link is invalid or expired"))
 	case errors.Is(err, filesPkg.ErrNoSuchVariant):
 		return resterrors.NewNotFound(loc.Get("no such file rendition"))
 	case errors.Is(err, filesPkg.ErrNameInvalid):

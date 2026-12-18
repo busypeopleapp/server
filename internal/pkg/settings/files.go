@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"busypeople.tech/server/internal/pkg/i18n"
 )
@@ -29,6 +30,14 @@ const (
 	// pixels, generated for each uploaded image.
 	// Setting type: string.
 	FilesThumbnailWidths Key = "files.thumbnail_widths"
+	// FilesUploadURLSecret is the secret signing upload links, generated
+	// at the first start.
+	// Setting type: string.
+	//nolint:gosec // It's not hardcoded.
+	FilesUploadURLSecret Key = "files.upload_url_secret"
+	// FilesUploadURLDuration defines how long an upload link stays valid.
+	// Setting type: duration.
+	FilesUploadURLDuration Key = "files.upload_url_duration"
 )
 
 // validateThumbnailWidths rejects a widths list that would produce no
@@ -52,6 +61,7 @@ func validateThumbnailWidths(value string) error {
 	return nil
 }
 
+//nolint:funlen // Settings init is verbose but simple.
 func init() {
 	if err := RegisterCategory(
 		CategoryRegisterParams{
@@ -135,6 +145,45 @@ func init() {
 			Validator: func(_ context.Context, _ *Instance, value any) error {
 				v, _ := value.(string)
 				return validateThumbnailWidths(v)
+			},
+		},
+		RegisterParams{
+			Key:       FilesUploadURLSecret,
+			Category:  FilesCategory,
+			Default:   "",
+			Sensitive: true,
+			Title: i18n.DefaultLocale.GetC(
+				SETTING_TITLE_CONTEXT,
+				"Upload link secret",
+			),
+			Description: i18n.DefaultLocale.GetC(
+				SETTING_DESCRIPTION_CONTEXT,
+				"Secret signing the links apps upload a file's content to, generated at the first start",
+			),
+			Warning: i18n.DefaultLocale.GetC(
+				SETTING_WARNING_CONTEXT,
+				"Changing this value will invalidate all the upload links given out",
+			),
+		},
+		RegisterParams{
+			Key:      FilesUploadURLDuration,
+			Category: FilesCategory,
+			Default:  time.Hour,
+			Public:   true,
+			Title: i18n.DefaultLocale.GetC(
+				SETTING_TITLE_CONTEXT,
+				"Upload link duration",
+			),
+			Description: i18n.DefaultLocale.GetC(
+				SETTING_DESCRIPTION_CONTEXT,
+				"How long a link to upload a file's content stays valid",
+			),
+			Validator: func(_ context.Context, _ *Instance, value any) error {
+				v, _ := value.(time.Duration)
+				if v < time.Minute || v > 24*time.Hour {
+					return errors.New("upload link duration must be between one minute and a day")
+				}
+				return nil
 			},
 		},
 	); err != nil {

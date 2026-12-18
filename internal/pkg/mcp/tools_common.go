@@ -45,8 +45,15 @@ const MarkdownGuide = "Task descriptions and pages (documents) are rich Markdown
 	"- [TOC] alone on a line for a table of contents;\n" +
 	"- math: LaTeX between $$ lines for a block, or $x^2$ inline (no space inside the dollars);\n" +
 	"- the workspace's custom emoji as :shortcode: (list_emoji lists them), not right after a letter or digit;\n" +
+	"- images and attached files of the workspace: upload the file first with upload_file (5 MiB at " +
+	"most, its content in base64) or create_upload (larger files, sent with an HTTP PUT), then write the " +
+	"Markdown it returns alone in its paragraph: ![alt](file:<id> \"title\") for an image (PNG, JPEG, GIF " +
+	"or WebP), its display width in pixels after it if wanted (![alt](file:<id>){width=320}), and " +
+	"[name](file:<id>) for an attachment; reads give them back as x-busypeople:file:... links, written back " +
+	"as they are. Comments take images, not attachments. A file that is not a ready file of the workspace " +
+	"is refused with an error naming it;\n" +
 	"- a bold paragraph right before a diagram, table or image becomes its title.\n" +
-	"Raw HTML other than the above is dropped, and images are kept as links."
+	"Raw HTML other than the above is dropped, and images from other sites are kept as links."
 
 // UserRef designates a user.
 type UserRef struct {

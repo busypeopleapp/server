@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -12,6 +13,7 @@ import (
 	"busypeople.tech/server/internal/pkg/customemoji"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/documents"
+	"busypeople.tech/server/internal/pkg/files"
 	"busypeople.tech/server/internal/pkg/labels"
 	"busypeople.tech/server/internal/pkg/notifications"
 	"busypeople.tech/server/internal/pkg/oauth"
@@ -447,4 +449,13 @@ type Guests interface {
 type Notifications interface {
 	List(ctx context.Context, params notifications.ListParams) ([]notifications.Notification, int64, error)
 	MarkRead(ctx context.Context, workspace, user types.IDV7, ids []types.IDV7) (int64, error)
+}
+
+// Files is the subset of the files handler the file tools use.
+type Files interface {
+	Create(ctx context.Context, params files.CreateParams) (*files.File, error)
+	Upload(ctx context.Context, id types.IDV7, body io.Reader) (*files.File, error)
+	UploadToken(ctx context.Context, f *files.File) (string, time.Time, error)
+	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (*files.File, error)
+	Delete(ctx context.Context, id types.IDV7) error
 }

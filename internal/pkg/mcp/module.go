@@ -9,6 +9,7 @@ package mcp
 
 import (
 	"net/http"
+	"strings"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"go.uber.org/fx"
@@ -20,6 +21,7 @@ import (
 	"busypeople.tech/server/internal/pkg/customemoji"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/documents"
+	"busypeople.tech/server/internal/pkg/files"
 	"busypeople.tech/server/internal/pkg/guests"
 	"busypeople.tech/server/internal/pkg/labels"
 	"busypeople.tech/server/internal/pkg/log"
@@ -35,6 +37,11 @@ import (
 	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/version"
 )
+
+// MaxRequestBody is the largest request the MCP server reads, in bytes:
+// room for upload_file's content (MaxInlineUpload), in base64, and the
+// JSON around it.
+const MaxRequestBody = 8 << 20
 
 // Module is the fx module of the MCP server.
 var Module = fx.Module("mcp",
@@ -56,6 +63,7 @@ var Module = fx.Module("mcp",
 			new(*notifications.Instance),
 			new(*customemoji.Instance),
 			new(*guests.Instance),
+			new(*files.Instance),
 		),
 	)),
 	fx.Invoke(register),
@@ -78,9 +86,12 @@ type Handler struct {
 	notifications     Notifications
 	emoji             Emoji
 	guests            Guests
+	files             Files
 	db                db.Handler
 	cache             cachestore.Storer
 	logger            *zap.Logger
+	// publicURL is where the API is reached, for upload links.
+	publicURL string
 	// tools are the names of the registered tools: the only values of the
 	// tool label of the metrics.
 	tools map[string]struct{}
@@ -107,9 +118,11 @@ func New(
 	n Notifications,
 	em Emoji,
 	g Guests,
+	f Files,
 	database db.Handler,
 	cache cachestore.Storer,
 	logger *zap.Logger,
+	restCfg rest.Config,
 ) *Handler {
 	h := &Handler{
 		oauth:             o,
@@ -127,14 +140,18 @@ func New(
 		notifications:     n,
 		emoji:             em,
 		guests:            g,
+		files:             f,
 		db:                database,
 		cache:             cache,
 		logger:            log.ComponentLogger(logger, "mcp"),
+		publicURL:         strings.TrimSuffix(restCfg.PublicURL, "/"),
 		tools:             map[string]struct{}{},
 	}
 	full, read := newServer(), newServer()
 	h.registerTools(full, read)
-	opts := &sdk.StreamableHTTPOptions{Stateless: true, JSONResponse: true, DisableLocalhostProtection: true}
+	opts := &sdk.StreamableHTTPOptions{
+		Stateless: true, JSONResponse: true, DisableLocalhostProtection: true, MaxRequestBodyBytes: MaxRequestBody,
+	}
 	h.full = sdk.NewStreamableHTTPHandler(func(*http.Request) *sdk.Server { return full }, opts)
 	h.read = sdk.NewStreamableHTTPHandler(func(*http.Request) *sdk.Server { return read }, opts)
 	return h

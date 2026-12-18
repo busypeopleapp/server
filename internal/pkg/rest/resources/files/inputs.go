@@ -1,6 +1,7 @@
 package files
 
 import (
+	"busypeople.tech/server/internal/pkg/rest/middlewares/auth"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
 	"busypeople.tech/server/internal/pkg/rest/route"
 	"busypeople.tech/server/pkg/types"
@@ -51,6 +52,14 @@ type PutContentInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
 	ID types.IDV7 `path:"id" description:"Identifier of the file"`
+}
+
+// PutUploadInput is the input for uploading a pending file's bytes
+// through an upload link: its token is the only credential.
+type PutUploadInput struct {
+	auth.MaybeAuthenticatedUser
+
+	Token string `path:"token" validate:"required,max=512" description:"Token of the upload link"`
 }
 
 // GetContentInput is the input for downloading a file's bytes.
