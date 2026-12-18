@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### documentation
 - logo, title and badges in the README ([#2](https://github.com/busypeopleapp/server/issues/2)) ([993fa34](https://github.com/busypeopleapp/server/commit/993fa34bbb01aa6a30e67f59d25728f6ba57cb9a))
 
+### Feat
+
+#### mcp
+- images and files in pages, task descriptions and comments ([#4](https://github.com/busypeopleapp/server/issues/4)) ([3c2ef38](https://github.com/busypeopleapp/server/commit/3c2ef3899a70f5cf7eb5a93c193d7391a571bdfb))
+
 
 <a name="v1.0.0"></a>
 
