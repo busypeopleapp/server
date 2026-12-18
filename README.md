@@ -31,7 +31,7 @@ go run cmd/server/main.go        # run
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fork the project, work on a branch and open a pull request; `main` is protected, a maintainer must approve it and its checks (`make generate`, `make lint`, `make test`) must pass before merging, and a workflow regenerates `CHANGELOG.md` after each merge.
 
-Only BusyPeople maintainers publish releases; contributors have nothing to do for them. A release is a run of the `Release` workflow on `main` (`gh workflow run release.yml -f version=v1.2.3`, see [Releases](CONTRIBUTING.md#releases)). The changelog and release workflows commit to `main` and tag as the organization's release bot GitHub App (`RELEASE_BOT_APP_ID` variable and `RELEASE_BOT_PRIVATE_KEY` secret), the only actor allowed past the protection of `main`.
+Only BusyPeople maintainers publish releases; contributors have nothing to do for them. A release is a run of the `Release` workflow on `main` (`gh workflow run release.yml -f version=v1.2.3`, see [Releases](CONTRIBUTING.md#releases)). The changelog and release workflows commit to `main` and tag as the organization's release bot GitHub App (`RELEASE_BOT_CLIENT_ID` variable and `RELEASE_BOT_PRIVATE_KEY` secret), the only actor allowed past the protection of `main`.
 
 ## Requirements
 
