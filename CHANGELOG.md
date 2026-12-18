@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.1.0"></a>
+
+## [v1.1.0] - 2026-12-18
+
 ### Ci
 - drop a GitLab mention ([#3](https://github.com/busypeopleapp/server/issues/3)) ([d7fd7c8](https://github.com/busypeopleapp/server/commit/d7fd7c8b877479854ed6498580bd1bb388d07609))
 
@@ -24,7 +28,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### mcp
 - images and files in pages, task descriptions and comments ([#4](https://github.com/busypeopleapp/server/issues/4)) ([3c2ef38](https://github.com/busypeopleapp/server/commit/3c2ef3899a70f5cf7eb5a93c193d7391a571bdfb))
 
-
 <a name="v1.0.0"></a>
 
 ## v1.0.0 - 2026-12-18
@@ -37,4 +40,5 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.1.0...HEAD
+[v1.1.0]: https://github.com/busypeopleapp/server/compare/v1.0.0...v1.1.0
