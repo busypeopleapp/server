@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Ci
+
+#### tooling
+- authenticate the release bot by its client ID ([#1](https://github.com/busypeopleapp/server/issues/1)) ([774e6ca](https://github.com/busypeopleapp/server/commit/774e6cad21f4f6a67e069db6c49d1037ff5335bd))
+
+
 <a name="v1.0.0"></a>
 
 ## v1.0.0 - 2026-12-18
