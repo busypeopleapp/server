@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Ci
+- drop a GitLab mention ([#3](https://github.com/busypeopleapp/server/issues/3)) ([d7fd7c8](https://github.com/busypeopleapp/server/commit/d7fd7c8b877479854ed6498580bd1bb388d07609))
 
 #### tooling
 - authenticate the release bot by its client ID ([#1](https://github.com/busypeopleapp/server/issues/1)) ([774e6ca](https://github.com/busypeopleapp/server/commit/774e6cad21f4f6a67e069db6c49d1037ff5335bd))
