@@ -1,0 +1,262 @@
+# integration
+
+The Go SDK of BusyPeople [integrations](../../internal/pkg/integrations/README.md): services run outside BusyPeople that join workspaces as bots. It is a Go module of its own, `busypeople.tech/server/pkg/integration`, tagged `pkg/integration/vX.Y.Z`: importing it pulls none of the server's dependencies, only the standard library and `github.com/gorilla/websocket`.
+
+```sh
+go get busypeople.tech/server/pkg/integration
+```
+
+| Part                  | Does                                                                                                                   |
+|-----------------------|------------------------------------------------------------------------------------------------------------------------|
+| [Bot](#a-bot)         | An `http.Handler` serving the manifest, the setup page and the webhook; dispatches the events to its handlers          |
+| [Setup](#setup)       | Exchanges the setup code for the installation's credentials, keeps them in a `Store`, sends the admin back             |
+| [Tokens](#tokens)     | Gets the access tokens (OAuth `client_credentials`), renews them before they expire and once when refused              |
+| [REST](#rest-client)  | `Client.Do` for any route open to integrations, typed calls for the common ones, typed errors                          |
+| [Webhooks](#webhooks) | Checks the signature and the timestamp, runs the handlers then answers, drops duplicates                               |
+| [Stream](#websocket)  | The realtime WebSocket per installation: tickets, pings, reconnection with backoff, catch-up from the last event, gaps |
+| [Mentions](#mentions) | `bot.mentioned` with its author read, the request without the bot's own mention, and a reply in the right place        |
+| [Fake server](#tests) | `integrationtest`: the server's endpoints in memory, to test an integration without a server                           |
+
+## A bot
+
+The smallest integration answers "Hello, <name>!" when someone mentions it ([examples/hello](examples/hello/main.go)):
+
+```go
+manifest := integration.Manifest{
+	Name:        "Hello",
+	Description: map[string]string{"en_US": "Answers \"Hello, <name>!\" when mentioned"},
+	HomepageURL: "https://hello.example.com",
+	TermsURL:    "https://hello.example.com/terms",
+	PrivacyURL:  "https://hello.example.com/privacy",
+	Publisher:   integration.Publisher{Name: "Hello Inc", Email: "dev@hello.example.com"},
+	Support:     integration.Support{Email: "help@hello.example.com"},
+	BaseURL:     "https://hello.example.com",
+	Scopes:      []integration.Scope{integration.ChatsRead, integration.ChatsWrite},
+}
+if err := manifest.Validate(); err != nil {
+	log.Fatal(err)
+}
+bot := integration.New(manifest, integration.FileStore("installations.json"))
+
+bot.OnMention(func(ctx context.Context, m *integration.Mention) error {
+	return m.Reply(ctx, "Hello, "+m.Author.Name+"!")
+})
+
+log.Fatal(http.ListenAndServe(":8080", bot))
+```
+
+The bot serves three paths under `BaseURL` (which may have a path of its own):
+
+| Path             | Serves                                                                                                     |
+|------------------|------------------------------------------------------------------------------------------------------------|
+| `/manifest.json` | The manifest: `Manifest`'s fields, `setup_url`, `webhook_url` (webhook delivery), and the handlers' events |
+| `/setup`         | The `setup_url`: exchanges the code, saves the credentials in the store, sends the admin back              |
+| `/events`        | The `webhook_url`, with webhook delivery only: checks the signature and calls the handlers                 |
+
+### The manifest
+
+The server refuses a manifest without the fields it requires: `Validate` tells which are missing, before an admin tries to add the bot. It does not check their form, which the server checks when it reads the manifest (https URLs, lengths, SPDX expression, country codes).
+
+| Field                                   | Required         | What                                                                                                                 |
+|-----------------------------------------|------------------|----------------------------------------------------------------------------------------------------------------------|
+| `Name`                                  | yes              | The bot's display name (64 characters), its mention handle derived from it                                           |
+| `Description`                           | yes              | What it does, per locale code (`en_US`, `fr_FR`): `en_US` required, 500 characters each. Unknown locales are ignored |
+| `Summary`                               | no               | A one-line tagline per locale, `en_US` required when given, 120 characters each                                      |
+| `HomepageURL`, `TermsURL`, `PrivacyURL` | yes              | Its site, terms of service and privacy policy                                                                        |
+| `Publisher`                             | yes              | `Name` and `Email` (how the workspace admins reach you), and an optional `URL`                                       |
+| `Support`                               | yes              | Where its users get help: `URL`, `Email` or both                                                                     |
+| `License`                               | no               | An SPDX license expression (`MIT`, `MIT OR Apache-2.0`); empty when not open source                                  |
+| `SourceURL`                             | with a `License` | Its source code                                                                                                      |
+| `DocumentationURL`, `ChangelogURL`      | no               | How to use it, and its changes                                                                                       |
+| `Categories`                            | no               | 3 at most, among the `Category...` constants                                                                         |
+| `Screenshots`                           | no               | 5 at most: a `URL` and a `Caption` per locale                                                                        |
+| `Pricing`                               | no               | `PricingFree`, `PricingFreemium` or `PricingPaid`                                                                    |
+| `DataLocations`                         | no               | The countries it keeps its data in, ISO 3166-1 alpha-2 codes (`FR`, `US`)                                            |
+| `LogoURL`                               | no               | The bot's picture                                                                                                    |
+| `BaseURL`, `Scopes`                     | yes              | Where the bot is reached, and what it may read and write                                                             |
+
+When a new manifest changes `TermsURL`, `PrivacyURL`, `License` or `Publisher`, the server tells the workspace admins.
+
+`ManifestHandler`, `SetupHandler` and `WebhookHandler` give each alone, to mount them in another router. To try it, run it behind https, then a workspace admin adds `https://hello.example.com/manifest.json` and anyone writes "@hello" in a channel the bot was added to.
+
+### The same bot over the WebSocket
+
+With `Delivery: integration.WebSocket`, the manifest names no `webhook_url`, so the server sends no webhooks: `Stream` opens the connections itself, and nothing but the manifest and the setup page has to be reachable ([examples/hello-ws](examples/hello-ws/main.go)). The handlers do not change.
+
+```go
+manifest.Delivery = integration.WebSocket
+bot := integration.New(manifest, integration.FileStore("installations.json"))
+
+bot.OnMention(func(ctx context.Context, m *integration.Mention) error {
+	return m.Reply(ctx, "Hello, "+m.Author.Name+"!")
+})
+
+// Serves /manifest.json and /setup only.
+go func() { log.Fatal(http.ListenAndServe(":8080", bot)) }()
+
+// One socket per installation, new ones included.
+log.Fatal(bot.Stream(context.Background()))
+```
+
+## Setup
+
+1. A workspace admin adds the manifest's URL; the server sends their browser to `setup_url` with `code` (single use, 5 minutes), `installation`, `api_url` and `return_url`.
+2. The setup page checks `api_url` (`WithAPIURLCheck`; by default https, or http on a loopback address), then posts the code to `<api_url>/integrations/exchange` (`Exchange`, also usable alone).
+3. The answer is the `Installation`: its id (the OAuth `client_id`), `client_secret`, `signing_secret`, `token_url`, `api_url`, workspace, bot, scopes and events. It is refused when it names another installation than the one asked, another API, or a token URL outside the API; and when the store already holds that installation id for another API (`ErrOtherServer`), so a forged setup cannot replace a real installation's credentials.
+4. The store saves it, `WithOnInstall` runs, the stream opens its socket, and the browser goes back to `return_url`.
+
+A rotated secret runs the same flow again: the new credentials replace the old ones. The setup page is public: an integration serving known servers only should restrict `WithAPIURLCheck` to them.
+
+### Stores
+
+| Store              | Keeps                                                                                                    |
+|--------------------|----------------------------------------------------------------------------------------------------------|
+| `NewMemoryStore()` | Installations and last event ids in memory, lost at exit                                                 |
+| `FileStore(path)`  | Installations and last event ids in a JSON file (mode `0600`, replaced atomically); not encrypted        |
+| Yours              | Implement `Store` (`Save`, `Get`, `Delete`, `List`), and `CursorStore` to resume streams after a restart |
+
+The credentials let anyone act as the bot: a store writing them anywhere should encrypt them.
+
+## Tokens
+
+Each `Client` gets its access tokens from the installation's `token_url` (`grant_type=client_credentials`, the id and secret in HTTP Basic), keeps the current one, and asks for a new one 5 minutes before it expires (tokens last an hour). Concurrent calls share one request. A call answered `401` renews the token and is made once more.
+
+| Token endpoint answer     | Error                                     | Means                                         |
+|---------------------------|-------------------------------------------|-----------------------------------------------|
+| `401 invalid_client`      | `*TokenError` matching `ErrInvalidClient` | Removed, or secret rotated: stop until set up |
+| `400 unauthorized_client` | `*TokenError` matching `ErrUnavailable`   | Integrations are off: try again later         |
+
+## REST client
+
+`bot.Client(ctx, installation)`, or `e.Client()` in a handler, calls the API as the installation's bot. `Do(ctx, method, path, in, out)` calls any route open to integrations (the server's OpenAPI spec gives each one's `x-integration-scope`), with `in` as the JSON body and the answer decoded into `out`. The typed calls cover the common ones:
+
+| Method           | Route                                                                  | Scope         |
+|------------------|------------------------------------------------------------------------|---------------|
+| `PostMessage`    | `POST /chats/{id}/messages` (makes the message's UUIDv7 id when empty) | `chats:write` |
+| `CommentTask`    | `POST /projects/{id}/tasks/{task}/threads[/{thread}/comments]`         | `tasks:write` |
+| `CommentPage`    | `POST /documents/{id}/threads[/{thread}/comments]`                     | `pages:write` |
+| `GetTask`        | `GET /projects/{id}/tasks/{task}`                                      | `tasks:read`  |
+| `GetMember`      | `GET /workspaces/members/{user}`                                       | none          |
+| `GetMembers`     | `GET /workspaces/members_batch` (50 at most)                           | none          |
+| `ListMembers`    | `GET /workspaces/members` (`text`, `kind`, `Range`)                    | none          |
+| `Me`             | The bot's own member                                                   | none          |
+| `RealtimeTicket` | `POST /realtime/tickets`                                               | none          |
+
+Comments are ProseMirror documents: `CommentDoc` makes one from plain text (paragraphs, line breaks, `<@user id>` mentions), as `CommentTask` and `CommentPage` do. Messages take Markdown.
+
+An error answer is an `*APIError` (`Status`, `Type`, `Message`, `Details`, `Fields`, `RetryAfter`), matching with `errors.Is`:
+
+| Answer                  | Matches           | Notes                                                                     |
+|-------------------------|-------------------|---------------------------------------------------------------------------|
+| `403 IntegrationScope`  | `ErrScope`        | `MissingScope()` names the scope; none for a route closed to integrations |
+| `403 IntegrationsOff`   | `ErrUnavailable`  | A switch is off (instance, plan or workspace): nothing is lost meanwhile  |
+| `429 RateLimit`         | `ErrRateLimited`  | `RetryAfter`; `WithRateLimitRetries(n, maxWait)` waits and tries again    |
+| `401 BadAuthentication` | `ErrUnauthorized` | After the renewed token was refused too                                   |
+| `404`                   | `ErrNotFound`     | Nothing there, or nothing the bot sees                                    |
+| `501 NoRealtime`        | `ErrNoRealtime`   | The server has no WebSocket (no cache store)                              |
+
+The typed subset is written by hand rather than generated from the OpenAPI spec: a generated client of every route open to integrations would bring a code generator's runtime and thousands of lines for routes most integrations never call, while `Do` reaches all of them.
+
+## Webhooks
+
+The server posts each event to `webhook_url`, signed with the installation's signing secret:
+
+| Header                      | Value                                                 |
+|-----------------------------|-------------------------------------------------------|
+| `X-BusyPeople-Event`        | The event type                                        |
+| `X-BusyPeople-Event-Id`     | The event id, the same on each attempt                |
+| `X-BusyPeople-Installation` | The installation's id                                 |
+| `X-BusyPeople-Timestamp`    | When it was signed, in Unix seconds                   |
+| `X-BusyPeople-Signature`    | `v1=` and the hex HMAC-SHA256 of `<timestamp>.<body>` |
+
+The webhook handler reads the signing secret of the installation named, checks the signature in constant time and the timestamp within 5 minutes (`VerifySignature`; `Sign` signs as the server does), and checks the event is that installation's. It runs the handlers, at most 16 events at a time (`WithWebhookConcurrency`, the others waiting), then answers `200`. A process that stops while handling an event never answered it, so the server delivers it again: no event is lost.
+
+> **Handle a webhook event within 10 seconds.** The server waits 10 s for the answer, wait for a free slot included; past it, it counts the attempt as failed and delivers the event again later (from 30 s, doubling up to 1 hour, for 24 hours; after 24 hours of failures it pauses the webhook). Hand longer work over to a queue or a goroutine of yours and return. A handler finishing late still counts: the next attempt finds the event handled and answers `200` at once.
+
+Handler errors go to `WithErrorHandler` (logged by default), and the webhook still answers `200`: a bad event would fail again. A handler that wants the event again later (a service of its own down) returns an error wrapping `ErrRetry`: the webhook answers `503` and the server delivers it again. Over the WebSocket, `ErrRetry` is only reported. The server delivers at least once: the `Deduper` (`WithDeduper`; by default the last 10,000 ids in memory) drops an event already handled, by webhook or socket; an event is remembered only once handled, so make handlers safe to run twice. A forged or replayed request answers `401`.
+
+## WebSocket
+
+`Stream` opens one socket per installation of the store, and one more for each installation set up while it runs; it returns when its context ends. Each socket:
+
+1. gets a ticket (`POST /realtime/tickets`) with the installation's token;
+2. opens `GET /realtime?ticket=...&last_event_id=<last event handled>`;
+3. hands the `integration.event` frames to the handlers, in order, keeping each event's id as the last one once handled (in the store when it is a `CursorStore`, so a restart resumes within the server's 7 days of retention);
+4. calls the `OnGap` handlers on `integration.gap`: the last id is no longer stored, events may be missing, read the state through the API; live events follow;
+5. pings every 25 s and answers the server's pings; 60 s of silence closes it.
+
+| Close                                       | The stream                                                                     |
+|---------------------------------------------|--------------------------------------------------------------------------------|
+| `4401` removed or secret rotated            | Gets a new token: `invalid_client` stops the socket until the setup runs again |
+| `4403` integrations off, workspace deleted  | Tries again after 30 s, doubling up to 10 minutes                              |
+| `4429` more than 5 sockets                  | Same as `4403`                                                                 |
+| `1011` catch-up failed, `1001` server stops | Reconnects after 1 s, doubling up to 5 minutes, from the last event            |
+| Connection lost                             | Same as `1001`                                                                 |
+
+Delays vary by 20%, and start over once a socket stayed open a minute. `installation.deleted` (or the socket's `4401` and `invalid_client`) ends an installation's socket; the SDK deletes a deleted installation from the store after its handlers.
+
+## Events
+
+Each `On...` method adds its event to the manifest and receives it typed; `On(type, fn)` receives any event raw (`Event.Object`, `Event.Decode`), for types the SDK does not know yet. Every event has its `ID`, `Type`, `Time`, `Integration`, `Workspace`, `Actor` (`person` or `bot`, nil for the system), `Changes` and `Client()`. The objects are described in the [integrations README](../../internal/pkg/integrations/README.md#events).
+
+| Event                                                   | Handler                                                                      | Typed as             | Object                                |
+|---------------------------------------------------------|------------------------------------------------------------------------------|----------------------|---------------------------------------|
+| `bot.mentioned`                                         | `OnMention`                                                                  | `Mention`            | See [Mentions](#mentions)             |
+| `task.created`, `task.updated`, `task.assigned`         | `OnTaskCreated`, `OnTaskUpdated`, `OnTaskAssigned`                           | `TaskEvent`          | `Task`                                |
+| `task.deleted`                                          | `OnTaskDeleted`                                                              | `TaskDeletedEvent`   | `TaskRef` (`id`, `project`)           |
+| `task.commented`                                        | `OnTaskCommented`                                                            | `TaskCommentedEvent` | `Task`, `Thread`                      |
+| `message.created`, `message.updated`, `message.deleted` | `OnMessageCreated`, `OnMessageUpdated`, `OnMessageDeleted`                   | `MessageEvent`       | `Message`                             |
+| `chat.member_added`, `chat.member_removed`              | `OnChatMemberAdded`, `OnChatMemberRemoved`                                   | `ChatMembersEvent`   | `Chat`, `Users`                       |
+| `page.created`, `page.updated`                          | `OnPageCreated`, `OnPageUpdated`                                             | `PageEvent`          | `Page`                                |
+| `page.commented`                                        | `OnPageCommented`                                                            | `PageCommentedEvent` | `Page`, `Thread`, `Comment`           |
+| `event.created`, `event.updated`, `event.invited`       | `OnCalendarEventCreated`, `OnCalendarEventUpdated`, `OnCalendarEventInvited` | `CalendarEventEvent` | `CalendarEvent`                       |
+| `file.created`, `file.deleted`                          | `OnFileCreated`, `OnFileDeleted`                                             | `FileEvent`          | `File`                                |
+| `installation.updated`, `installation.deleted`          | `OnInstallationUpdated`, `OnInstallationDeleted`                             | `InstallationEvent`  | `InstallationObject` (scopes, events) |
+
+The SDK keeps an `installation.updated`'s scopes and events in the store, and deletes the installation on `installation.deleted`, after the handlers.
+
+## Mentions
+
+`OnMention` receives `bot.mentioned` as a `Mention`: `Where` (`message`, `task_comment` or `page_comment`), `Text` (Markdown, mentions written `<@user id>`), `Mentions`, and where it is (`Chat`, `ThreadRoot` and `Message`; `Project` and `Task`; `Page`; `Thread` and `Comment`). Its `Author` is read through the API before the handler runs (`Author.Name`: first and last names, else nickname); only its `UserID` is set when that failed, none when the author's account is gone.
+
+- `Request()` is the text without the bot's own mentions: what is asked.
+- `Reply(ctx, text)` answers where it was asked: a message in `ThreadRoot`'s thread, or a comment in the task's or page's thread.
+
+## Tests
+
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `AddMember`, `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+
+## Options
+
+| Option                             | Default                    | Does                                                        |
+|------------------------------------|----------------------------|-------------------------------------------------------------|
+| `WithHTTPClient(c)`                | 30 s timeout               | Setup, tokens, REST, and the WebSocket's TLS configuration  |
+| `WithLogger(l)`                    | Text on stderr             | Where the SDK logs                                          |
+| `WithRateLimitRetries(n, maxWait)` | No retry                   | Waits a `429`'s `Retry-After` (at most `maxWait`) `n` times |
+| `WithDeduper(d)`                   | 10,000 ids in memory       | Drops the events already handled                            |
+| `WithAPIURLCheck(fn)`              | https, or http on loopback | Accepts the `api_url` of a setup                            |
+| `WithOnInstall(fn)`                | None                       | Runs after a setup saved the credentials                    |
+| `WithErrorHandler(fn)`             | Logs                       | Receives the handlers' errors                               |
+| `WithWebhookConcurrency(n)`        | 16                         | Webhook events handled at once; the others wait             |
+
+## Developing a bot locally
+
+A production server only takes https manifests on public addresses. A development server lets your bot run on your machine once an instance admin turns on the instance setting `integrations.allow_local` (category `integrations`): the manifest, setup page and webhook may then be plain http on `localhost` or your network.
+
+1. Turn on `integrations.enabled` and `integrations.allow_local` (instance), then the integrations of your workspace (workspace setting `integrations.enabled`).
+2. Run your bot with `BaseURL: "http://localhost:8080"` (the examples read `BASE_URL`): `BASE_URL=http://localhost:8080 go run ./examples/hello-ws`.
+3. In the web app, add the integration with the manifest URL `http://localhost:8080/manifest.json`, approve it, and follow the setup: the browser goes to your bot's setup page, which exchanges the code with the server and sends you back.
+4. Mention the bot (`@hello`) in a channel it is a member of, or open a direct chat with it.
+
+With [`WebSocket`](#websocket) delivery, nothing has to reach your bot but the browser during the setup. With webhooks, the server must reach your bot's address: `localhost` when both run on the same machine.
+
+## Development
+
+The module is checked from the repository's root: `make sdk-lint` (`go mod tidy`, golangci-lint with the root's configuration, funclayout, licenses) and `make sdk-test` (tests with the race detector), both part of `make lint` and `make test`, so of CI. Releases are tagged `pkg/integration/vX.Y.Z`; the server's own pipeline and version ignore those tags.
+
+## Dependencies
+
+| Dependency                     | Description                         |
+|--------------------------------|-------------------------------------|
+| Standard library               | HTTP, JSON, HMAC, logs (`log/slog`) |
+| `github.com/gorilla/websocket` | The realtime WebSocket client       |

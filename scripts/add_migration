@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+
+name=""
+if [ $# -eq 0 ]
+    then
+        read -p "Migration name ? " name 
+    else
+        name="$@"
+fi
+
+name=`echo "$name" | iconv -t ascii//TRANSLIT | sed -r 's/[~\^]+//g' | sed -r 's/[^a-zA-Z0-9]+/-/g' | sed -r 's/^-+\|-+$//g' | tr A-Z a-z`
+GOOSE_DRIVER=postgres go tool goose -dir db/migrations/ create $name sql

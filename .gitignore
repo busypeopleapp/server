@@ -1,0 +1,23 @@
+.env
+configs/goose.env
+dist/*
+locales/**/*~
+locales/**/*.mo
+coverage.out
+
+# Generated code: run `make generate` after cloning
+*.gen.go
+*.sql.go
+*.enum.go
+*.pb.go
+
+# Generators built by `make go-generate` (see scripts/README.md)
+/.bin/
+
+# Binaries built at the repository root
+/inputs
+/sfu
+/turn
+
+# Local tool binaries
+/.bin/

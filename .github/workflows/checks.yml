@@ -1,0 +1,148 @@
+# Pull request checks: generate the code, then lint and test it. The
+# ruleset of main requires the `checks` job only, which sums up the others:
+# a pull request that changes no code (documentation, skills, CI or
+# deployment files only) skips generate, lint and test, and `checks` still
+# succeeds. A pull request changing the images' files also builds the
+# binaries and the three images, without publishing them.
+#
+# Pull requests from forks run with a read-only token and no secret. The
+# organization asks a maintainer to approve the run of an outside
+# contributor's workflow first.
+name: Checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+      image: ${{ steps.diff.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # The files that generate, lint and test read (the GitLab pipeline's
+      # .code-changes), and the images' own files.
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          files=$(git diff --name-only "$BASE"...HEAD)
+          printf '%s\n' "$files"
+          code='\.(go|sql|golden|tpl)$|(^|/)testdata/|^go\.(mod|sum)$|^pkg/integration/go\.(mod|sum)$|^Makefile$|^configs/(golangci|mockery|sqlc)\.yaml$|^locales/|^internal/pkg/mailing/templates/|^thirdparty/'
+          image='^deployments/Dockerfile$|^\.dockerignore$'
+          echo "code=$(printf '%s\n' "$files" | grep -qE "$code" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "image=$(printf '%s\n' "$files" | grep -qE "$image" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  generate:
+    needs: changes
+    if: needs.changes.outputs.code == 'true' || needs.changes.outputs.image == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: make deps generate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated
+          retention-days: 1
+          path: |
+            **/*.gen.go
+            **/*.sql.go
+            **/*.enum.go
+            **/*.pb.go
+
+  lint:
+    needs: [changes, generate]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generated
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: golangci-lint-${{ hashFiles('go.sum', 'configs/golangci.yaml') }}
+          restore-keys: golangci-lint-
+      - run: make lint
+      # `make lint` formats the code: fail if that changed a tracked file.
+      - run: git diff --exit-code
+
+  test:
+    needs: [changes, generate]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      # The JUnit reports: the server's, and the SDKs' (report-sdk-<sdk>.xml).
+      JUNIT_FILE: report.xml
+      SDK_JUNIT_FILE: report-sdk.xml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generated
+      - run: make test
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit
+          retention-days: 7
+          path: |
+            report.xml
+            report-sdk-*.xml
+
+  # A pull request changing the images' files builds them, to catch a broken
+  # Dockerfile before a release. Nothing is pushed.
+  images:
+    needs: [changes, generate]
+    if: needs.changes.outputs.image == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generated
+      - run: make image-binaries VERSION="pr-${{ github.event.pull_request.number }}" BUILD="${{ github.sha }}"
+      - run: |
+          for target in server sfu turn; do
+            docker build --platform linux/amd64 --file deployments/Dockerfile --target "$target" \
+              --build-arg VERSION="pr-${{ github.event.pull_request.number }}" \
+              --build-arg REVISION="${{ github.sha }}" .
+          done
+
+  # The only check the ruleset of main requires: succeeds when every job
+  # above succeeded or was skipped.
+  checks:
+    needs: [changes, generate, lint, test, images]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success | skipped) ;; *) exit 1 ;; esac
+          done

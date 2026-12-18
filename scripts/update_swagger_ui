@@ -1,0 +1,107 @@
+#!/usr/bin/env sh
+# Updates the Swagger UI embedded in thirdparty/swagger/ to the latest
+# swagger-ui-dist release on npm, when it is newer than the one in
+# thirdparty/swagger/VERSION.
+#
+# It keeps only the files the documentation page loads, plus the license
+# files, and adapts the two files the server customizes:
+#   - index.html loads its assets from /swagger/ (the release uses relative
+#     paths);
+#   - swagger-initializer.js points to {{specs}}, which the server replaces
+#     with the URL of its OpenAPI specification.
+#
+# Usage: ./scripts/update_swagger_ui [--force]
+#   --force  reinstalls the latest release even when it is the current one.
+# Needs curl, tar, sed, and openssl to check the package's integrity.
+
+set -eu
+
+registry="https://registry.npmjs.org/swagger-ui-dist/latest"
+dir="thirdparty/swagger"
+force=""
+if [ "${1:-}" = "--force" ]; then
+    force="yes"
+fi
+
+cd "$(dirname "$0")/.."
+
+# The files of the release the server serves, and the license files.
+kept="
+LICENSE
+NOTICE
+favicon-16x16.png
+favicon-32x32.png
+index.css
+index.html
+oauth2-redirect.html
+oauth2-redirect.js
+swagger-initializer.js
+swagger-ui-bundle.js
+swagger-ui-bundle.js.LICENSE.txt
+swagger-ui-standalone-preset.js
+swagger-ui-standalone-preset.js.LICENSE.txt
+swagger-ui.css
+"
+
+meta=$(curl -fsSL "$registry")
+tarball=$(printf '%s' "$meta" | sed -n 's/.*"tarball":"\([^"]*\)".*/\1/p')
+integrity=$(printf '%s' "$meta" | sed -n 's/.*"integrity":"sha512-\([^"]*\)".*/\1/p')
+latest=$(printf '%s' "$tarball" | sed -n 's/.*swagger-ui-dist-\(.*\)\.tgz$/\1/p')
+if [ -z "$tarball" ] || [ -z "$latest" ]; then
+    echo "update_swagger_ui: cannot read the latest release from $registry" >&2
+    exit 1
+fi
+
+current=$(cat "$dir/VERSION" 2> /dev/null || echo "unknown")
+if [ "$latest" = "$current" ] && [ -z "$force" ]; then
+    echo ">> Swagger UI $current is the latest release"
+    exit 0
+fi
+echo ">> Updating Swagger UI from $current to $latest"
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+curl -fsSL "$tarball" -o "$tmp/package.tgz"
+if [ -n "$integrity" ]; then
+    sum=$(openssl dgst -sha512 -binary "$tmp/package.tgz" | openssl base64 -A)
+    if [ "$sum" != "$integrity" ]; then
+        echo "update_swagger_ui: the package does not match its published integrity" >&2
+        exit 1
+    fi
+fi
+mkdir "$tmp/extract"
+tar -xzf "$tmp/package.tgz" -C "$tmp/extract"
+src="$tmp/extract/package"
+
+for file in $kept; do
+    if [ ! -f "$src/$file" ]; then
+        echo "update_swagger_ui: $file is missing from the release, check the kept files" >&2
+        exit 1
+    fi
+done
+
+# Relative asset paths of index.html become /swagger/ ones.
+sed -E 's#(href|src)="(\./)?([^/":][^":]*)"#\1="/swagger/\3"#g' "$src/index.html" > "$tmp/index.html"
+# The example specification becomes the server's placeholder.
+sed -E 's#url: "[^"]*"#url: "{{specs}}"#' "$src/swagger-initializer.js" > "$tmp/swagger-initializer.js"
+if ! grep -q 'url: "{{specs}}"' "$tmp/swagger-initializer.js"; then
+    echo "update_swagger_ui: swagger-initializer.js has no url to replace, check the release" >&2
+    exit 1
+fi
+if grep -Eq '(href|src)="\./' "$tmp/index.html"; then
+    echo "update_swagger_ui: index.html still has relative paths, check the release" >&2
+    exit 1
+fi
+
+rm -rf "$dir"
+mkdir -p "$dir"
+for file in $kept; do
+    case "$file" in
+        index.html | swagger-initializer.js) cp "$tmp/$file" "$dir/$file" ;;
+        *) cp "$src/$file" "$dir/$file" ;;
+    esac
+done
+echo "$latest" > "$dir/VERSION"
+
+echo ">> Swagger UI $latest installed in $dir; check /swagger, then commit"

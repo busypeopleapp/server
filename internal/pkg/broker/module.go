@@ -1,0 +1,139 @@
+// Package broker provides the AMQP1.0 messages broker handling for the BusyPeople application.
+package broker
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"sync"
+	"time"
+
+	"go.uber.org/fx"
+	"go.uber.org/zap"
+
+	"busypeople.tech/server/internal/pkg/broker/messages"
+	"busypeople.tech/server/internal/pkg/db"
+	"busypeople.tech/server/internal/pkg/health"
+	"busypeople.tech/server/pkg/config"
+)
+
+var (
+	// ErrNoSuchChannel is returned when trying to use a channel that does not exists.
+	ErrNoSuchChannel = errors.New("no such channel")
+	// ErrPublish is returned when a message cannot be published.
+	ErrPublish = errors.New("failed to publish message")
+	// ErrPermanent is returned when a message cannot be published permanently.
+	ErrPermanent = errors.New("failed to publish message, error is permanent")
+	// ErrDriver is returned when the broker driver error occurs.
+	ErrDriver = errors.New("broker driver error")
+	// ErrRoutingKey is returned when a message published on a routed
+	// channel has no routing key, or one published on another channel has
+	// one.
+	ErrRoutingKey = errors.New("routing key required on routed channels only")
+	// ErrNotRouted is returned when subscribing to a channel that is not
+	// routed.
+	ErrNotRouted = errors.New("channel is not routed")
+	// ErrNotStarted is returned when using the driver before the broker
+	// started.
+	ErrNotStarted = errors.New("broker is not started")
+)
+
+// Instance holds a message broker.
+type Instance struct {
+	db               db.Handler
+	driver           Driver
+	handlers         map[Channel]map[messages.Type][]*registeredHandler[any]
+	handlersMtx      sync.RWMutex
+	logger           *zap.Logger
+	outboxTicker     *time.Ticker
+	runningCtx       context.Context
+	runningCtxCancel context.CancelCauseFunc
+	senders          map[Channel]Sender
+	sendersMtx       sync.RWMutex
+	// backlog is the outbox's last read backlog, for metrics.
+	backlog outboxBacklog
+}
+
+// Module is the fx module for the broker.
+var Module = fx.Module("broker",
+	fx.Provide(newConfig),
+	fx.Provide(New),
+	fx.Invoke(registerHooks),
+	health.Register(newHealthCheck),
+)
+
+// ReceiveOnly makes the process consume only the given channels, for a
+// process that handles only some messages (the SFU): consuming a shared
+// queue it has no handler for would requeue every message of it.
+func ReceiveOnly(channels ...Channel) fx.Option {
+	return fx.Decorate(func(cfg Config) Config {
+		cfg.Receive = channels
+		return cfg
+	})
+}
+
+// New creates a new broker instance.
+func New(db db.Handler, logger *zap.Logger) *Instance {
+	runningCtx, runningCtxCancel := context.WithCancelCause(context.Background())
+	return &Instance{
+		db:               db,
+		handlers:         make(map[Channel]map[messages.Type][]*registeredHandler[any]),
+		handlersMtx:      sync.RWMutex{},
+		logger:           logger.With(zap.String("component", "message broker")),
+		runningCtx:       runningCtx,
+		runningCtxCancel: runningCtxCancel,
+		senders:          make(map[Channel]Sender),
+		sendersMtx:       sync.RWMutex{},
+	}
+}
+
+// newConfig parses the broker configuration from the environment.
+func newConfig() (Config, error) {
+	return config.Parse[Config]("BROKER")
+}
+
+// registerHooks wires the broker driver and outbox into the application lifecycle.
+func registerHooks(lc fx.Lifecycle, instance *Instance, cfg Config) {
+	lc.Append(fx.Hook{
+		OnStart: func(ctx context.Context) error {
+			var driver Driver
+			var err error
+			switch cfg.Driver {
+			case "rabbitmq":
+				driver, err = newRabbit(ctx, instance.runningCtx, instance.logger)
+			case "servicebus":
+				driver, err = newServiceBus(ctx, instance.runningCtx, instance.logger)
+			default:
+				return fmt.Errorf("unknown broker driver: %s", cfg.Driver)
+			}
+			if err != nil {
+				return fmt.Errorf("failed to create broker driver: %w", err)
+			}
+			instance.driver = driver
+
+			if err = instance.createSenders(ctx); err != nil {
+				return err
+			}
+			if err = instance.createReceivers(ctx, cfg.Receive); err != nil {
+				return err
+			}
+
+			if err = instance.startOutbox(instance.runningCtx, cfg); err != nil {
+				return err
+			}
+
+			return nil
+		},
+
+		OnStop: func(ctx context.Context) error {
+			instance.logger.Info("stopping broker")
+			instance.UnregisterHandlers()
+			instance.runningCtxCancel(errors.New("broker is stopping"))
+			if instance.outboxTicker != nil {
+				instance.outboxTicker.Stop()
+			}
+			instance.driver.Stop(ctx)
+			return nil
+		},
+	})
+}

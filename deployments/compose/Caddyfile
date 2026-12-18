@@ -1,0 +1,10 @@
+# TLS with Let's Encrypt for DOMAIN, proxied to the server
+# (REST, realtime and SFU WebSockets alike).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy server:8000
+}

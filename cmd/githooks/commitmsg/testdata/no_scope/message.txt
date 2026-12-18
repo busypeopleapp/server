@@ -1,0 +1,1 @@
+fix: resolve crash on startup

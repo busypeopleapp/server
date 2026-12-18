@@ -1,0 +1,431 @@
+package chats
+
+import (
+	"time"
+
+	"busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
+	"busypeople.tech/server/internal/pkg/rest/route"
+	"busypeople.tech/server/pkg/types"
+)
+
+// GetChatsInput lists the caller's chats.
+type GetChatsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Kind         string `description:"Only chats of this kind"              query:"kind"          validate:"omitempty,oneof=direct group channel topic"`
+	WithHidden   bool   `description:"Also return the chats the caller hid" query:"with_hidden"`
+	WithArchived bool   `description:"Also return archived chats"           query:"with_archived"`
+}
+
+// GetDirectoryInput lists the public channels of the workspace.
+type GetDirectoryInput struct {
+	workspace.AuthenticatedWorkspaceUser
+	route.PaginationInput
+
+	Name  string `description:"Part of the channel name"                                                                   query:"name"  transform:"trimSpaces"`
+	Order string `description:"Sort order: name (the default channel first, then by name) or members (most members first)" query:"order"                        validate:"omitempty,oneof=name members" default:"name"`
+}
+
+// PostChatInput creates a channel (workspace admins) or a group, always
+// private (end-to-end encrypted).
+type PostChatInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Kind             string       `description:"channel or group"                                                                                    json:"kind"                         validate:"required,oneof=channel group"`
+	Name             string       `description:"Name, up to 80 characters; required for a channel"                                                   json:"name,omitempty"               validate:"max=320"`
+	Description      string       `description:"Channel description, up to 1024 characters"                                                          json:"description,omitempty"        validate:"max=4096"`
+	Visibility       string       `description:"Channel visibility: public (anyone joins), closed (on invitation) or private (end-to-end encrypted)" json:"visibility,omitempty"         validate:"omitempty,oneof=public closed private"`
+	MembersCanInvite bool         `description:"Whether channel members can invite others"                                                           json:"members_can_invite,omitempty"`
+	Members          []types.IDV7 `description:"People to add beside the caller; pending in a private chat"                                          json:"members,omitempty"            validate:"max=500"`
+}
+
+// PostTopicInput opens the topic of a task.
+type PostTopicInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Task types.IDV7 `description:"The task" json:"task" validate:"required"`
+}
+
+// PostDirectInput opens the direct chat with someone.
+type PostDirectInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	User types.IDV7 `description:"The other person" json:"user" validate:"required"`
+}
+
+// GetChatInput reads a chat.
+type GetChatInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID types.IDV7 `path:"id" description:"Identifier of the chat"`
+}
+
+// PatchChatInput changes a chat.
+type PatchChatInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID               types.IDV7 `path:"id" description:"Identifier of the chat"`
+	Name             *string    `          description:"New name"                                  json:"name,omitempty"               validate:"omitempty,max=320"`
+	Description      *string    `          description:"New description (empty string removes it)" json:"description,omitempty"        validate:"omitempty,max=4096"`
+	Visibility       *string    `          description:"New channel visibility: public or closed"  json:"visibility,omitempty"         validate:"omitempty,oneof=public closed private"`
+	MembersCanInvite *bool      `          description:"Whether channel members can invite others" json:"members_can_invite,omitempty"`
+	Archived         *bool      `          description:"Archive (true) or unarchive (false)"       json:"archived,omitempty"`
+}
+
+// DeleteChatInput deletes a chat.
+type DeleteChatInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID types.IDV7 `path:"id" description:"Identifier of the chat"`
+}
+
+// GetMembersInput lists the members of a chat.
+type GetMembersInput struct {
+	workspace.AuthenticatedWorkspaceUser
+	route.PaginationInput
+
+	ID types.IDV7 `path:"id" description:"Identifier of the chat"`
+}
+
+// PostMembersInput adds people to a chat.
+type PostMembersInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID    types.IDV7   `path:"id" description:"Identifier of the chat"`
+	Users []types.IDV7 `          description:"People to add (up to 100)" json:"users" validate:"required,min=1,max=100"`
+}
+
+// PatchMemberInput changes the role of a channel member.
+type PatchMemberInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id"      description:"Identifier of the chat"`
+	UserID types.IDV7 `path:"user_id" description:"Identifier of the member"`
+	Role   string     `               description:"admin or member"          json:"role" validate:"required,oneof=admin member"`
+}
+
+// DeleteMemberInput removes someone from a chat.
+type DeleteMemberInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id"      description:"Identifier of the chat"`
+	UserID types.IDV7 `path:"user_id" description:"Identifier of the member"`
+}
+
+// ChatActionInput is a caller's action on a chat (join, leave).
+type ChatActionInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID types.IDV7 `path:"id" description:"Identifier of the chat"`
+}
+
+// PatchPrefsInput changes the caller's preferences for a chat.
+type PatchPrefsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7 `path:"id" description:"Identifier of the chat"`
+	Notify     *string    `          description:"Notifications: all, mentions or none"                                                        json:"notify,omitempty"      validate:"omitempty,oneof=all mentions none"`
+	Muted      *bool      `          description:"Mute notifications (true) or unmute them (false); without muted_until, until turned back on" json:"muted,omitempty"`
+	MutedUntil *time.Time `          description:"End of the mute; alone, it mutes too"                                                        json:"muted_until,omitempty"`
+	Hidden     *bool      `          description:"Hide the chat from the list (or show it)"                                                    json:"hidden,omitempty"`
+}
+
+// GetBansInput lists the bans of a channel.
+type GetBansInput struct {
+	workspace.AuthenticatedWorkspaceUser
+	route.PaginationInput
+
+	ID types.IDV7 `path:"id" description:"Identifier of the chat"`
+}
+
+// BanInput bans or unbans someone from a channel.
+type BanInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id"      description:"Identifier of the chat"`
+	UserID types.IDV7 `path:"user_id" description:"Identifier of the user"`
+}
+
+// GetMessagesInput reads a page of a chat's timeline.
+type GetMessagesInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7     `path:"id" description:"Identifier of the chat"`
+	Before int64          `          description:"Messages before this seq; without before, after and around, the latest messages" query:"before" validate:"min=0"`
+	After  int64          `          description:"Messages after this seq (0: from the first message)"                             query:"after"  validate:"min=-1"        default:"-1"`
+	Around types.NullIDV7 `          description:"Messages around this message (around its thread root for a reply)"               query:"around"`
+	Limit  int32          `          description:"Number of messages, up to 200"                                                   query:"limit"  validate:"min=0,max=200"`
+}
+
+// PostMessageInput posts a message.
+type PostMessageInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7   `path:"id" description:"Identifier of the chat"`
+	MessageID  types.IDV7   `          description:"Identifier of the message, a UUIDv7 generated by the client less than 5 minutes ago. Sending it again returns the stored message." json:"id"                    validate:"required"`
+	Body       string       `          description:"Text in light Markdown; mentions are <@user-id>, @channel and @here. May be empty with files"                                      json:"body"                  validate:"max=65536"`
+	ThreadRoot *types.IDV7  `          description:"Reply in the thread of this message"                                                                                               json:"thread_root,omitempty"`
+	ReplyTo    *types.IDV7  `          description:"Quote this message of the chat"                                                                                                    json:"reply_to,omitempty"`
+	Files      []types.IDV7 `          description:"Files to attach, in order: files the caller registered for this chat (POST /files with chat) and uploaded"                         json:"files,omitempty"       validate:"max=100"`
+	Voice      *VoiceInput  `          description:"Makes the message a voice message; its only file is the audio"                                                                     json:"voice,omitempty"`
+	Poll       *PollInput   `          description:"Makes the message a poll; its body is the question"                                                                                json:"poll,omitempty"`
+	Ciphertext []byte       `          description:"Encrypted message (base64), the only content private chats take: no body, files or poll then"                                      json:"ciphertext,omitempty"  validate:"max=65536"`
+	Epoch      *int64       `          description:"MLS epoch whose keys encrypted the message; required with ciphertext"                                                              json:"epoch,omitempty"`
+	Generation *int64       `          description:"The chat's current MLS group generation (mls_generation), whose keys encrypted the message; required with ciphertext"              json:"generation,omitempty"`
+}
+
+// VoiceInput describes a voice message, as the client measured it.
+type VoiceInput struct {
+	DurationMs int32 `description:"Duration in milliseconds, up to 15 minutes"          json:"duration_ms"        validate:"min=1,max=900000"`
+	Waveform   []int `description:"Loudness over time, up to 256 samples from 0 to 255" json:"waveform,omitempty" validate:"max=256,dive,min=0,max=255"`
+}
+
+// MessageInput designates a message of a chat.
+type MessageInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID        types.IDV7 `path:"id"         description:"Identifier of the chat"`
+	MessageID types.IDV7 `path:"message_id" description:"Identifier of the message"`
+}
+
+// PatchMessageInput edits a message.
+type PatchMessageInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7 `path:"id"         description:"Identifier of the chat"`
+	MessageID  types.IDV7 `path:"message_id" description:"Identifier of the message"`
+	Body       string     `                  description:"New text"                                                                                                                    json:"body,omitempty"       validate:"max=65536"`
+	Ciphertext []byte     `                  description:"New ciphertext (base64) of an encrypted message"                                                                             json:"ciphertext,omitempty" validate:"max=65536"`
+	Epoch      int64      `                  description:"MLS epoch whose keys encrypted the new ciphertext"                                                                           json:"epoch,omitempty"      validate:"min=0"`
+	Generation *int64     `                  description:"The chat's current MLS group generation (mls_generation), whose keys encrypted the new ciphertext; required with ciphertext" json:"generation,omitempty"`
+}
+
+// PostCommitInput posts an MLS commit to a private chat's group.
+type PostCommitInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7     `path:"id" description:"Identifier of the chat"`
+	Device     types.IDV7     `          description:"The caller's device that made the commit"                                               json:"device"             validate:"required"`
+	Generation *int64         `          description:"Generation of the group the commit applies to: the chat's current one (mls_generation)" json:"generation"         validate:"required,min=0"`
+	Epoch      int64          `          description:"Epoch the commit applies to: the chat's current one"                                    json:"epoch"              validate:"min=0"`
+	Commit     []byte         `          description:"MLS commit (base64)"                                                                    json:"commit"             validate:"required"`
+	Welcomes   []WelcomeInput `          description:"Welcomes of the devices the commit adds; their owners stop pending"                     json:"welcomes,omitempty" validate:"max=500,dive"`
+}
+
+// WelcomeInput is an MLS welcome for a device a commit adds.
+type WelcomeInput struct {
+	Device  types.IDV7 `description:"The device added"     json:"device"  validate:"required"`
+	Welcome []byte     `description:"MLS welcome (base64)" json:"welcome" validate:"required"`
+}
+
+// GetCommitsInput lists the MLS commits of a private chat.
+type GetCommitsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID    types.IDV7 `path:"id" description:"Identifier of the chat"`
+	From  int64      `          description:"First epoch"                  query:"from"  validate:"min=0"`
+	Limit int32      `          description:"Number of commits, up to 200" query:"limit" validate:"min=0,max=200"`
+}
+
+// GetWelcomesInput lists the MLS welcomes waiting for a device.
+type GetWelcomesInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Device types.IDV7 `description:"The caller's device"           query:"device" validate:"required"`
+	Limit  int32      `description:"Number of welcomes, up to 200" query:"limit"  validate:"min=0,max=200"`
+}
+
+// DeleteWelcomeInput drops a welcome a device processed.
+type DeleteWelcomeInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	WelcomeID types.IDV7 `path:"welcome_id" description:"Identifier of the welcome"`
+	Device    types.IDV7 `                  description:"The caller's device"       query:"device" validate:"required"`
+}
+
+// GetThreadInput reads a thread.
+type GetThreadInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID        types.IDV7 `path:"id"         description:"Identifier of the chat"`
+	MessageID types.IDV7 `path:"message_id" description:"Identifier of the thread root"`
+	After     int64      `                  description:"Replies after this seq"        query:"after" validate:"min=0"`
+	Limit     int32      `                  description:"Number of replies, up to 200"  query:"limit" validate:"min=0,max=200"`
+}
+
+// ReactionInput adds or removes the caller's reaction.
+type ReactionInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID        types.IDV7 `path:"id"         description:"Identifier of the chat"`
+	MessageID types.IDV7 `path:"message_id" description:"Identifier of the message"`
+	Emoji     string     `path:"emoji"      description:"One Unicode emoji, or :shortcode: of a custom emoji of the workspace, URL-encoded"`
+}
+
+// PostReadInput moves the caller's read position in a chat.
+type PostReadInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID  types.IDV7 `path:"id" description:"Identifier of the chat"`
+	Seq int64      `          description:"Last change read; positions only move forward" json:"seq" validate:"min=0"`
+}
+
+// PostThreadReadInput moves the caller's read position in a thread.
+type PostThreadReadInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID        types.IDV7 `path:"id"         description:"Identifier of the chat"`
+	MessageID types.IDV7 `path:"message_id" description:"Identifier of the thread root"`
+	Seq       int64      `                  description:"Last reply read; positions only move forward" json:"seq" validate:"min=0"`
+}
+
+// GetEventsInput reads the changes of a chat after a seq.
+type GetEventsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID    types.IDV7 `path:"id" description:"Identifier of the chat"`
+	After int64      `          description:"Last change the client has"    query:"after" validate:"min=0"`
+	Limit int32      `          description:"Number of changes, up to 1000" query:"limit" validate:"min=0,max=1000"`
+}
+
+// GetSyncInput reads the state of the caller's chats.
+type GetSyncInput struct {
+	workspace.AuthenticatedWorkspaceUser
+}
+
+// GetSearchInput searches messages.
+type GetSearchInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Query  string         `query:"q"      description:"Words to find, as prefixes, regardless of case and accents" validate:"required,max=256"`
+	Chat   types.NullIDV7 `query:"chat"   description:"Only in this chat"`
+	Author types.NullIDV7 `query:"author" description:"Only by this person"`
+	After  *time.Time     `query:"after"  description:"Only messages from this date on"`
+	Before *time.Time     `query:"before" description:"Only messages before this date"`
+	Sort   string         `query:"sort"   description:"recent (default) or relevant"                               validate:"omitempty,oneof=recent relevant" default:"recent"`
+	Offset int32          `query:"offset" description:"Results to skip"                                            validate:"min=0,max=10000"`
+	Limit  int32          `query:"limit"  description:"Number of results, up to 100"                               validate:"min=0,max=100"`
+}
+
+// PollInput describes a new poll.
+type PollInput struct {
+	Options   []string `description:"Options, 2 to 20, up to 200 characters each" json:"options"             validate:"min=2,max=20,dive,max=800"`
+	Multiple  bool     `description:"Whether several options can be chosen"       json:"multiple,omitempty"`
+	Anonymous bool     `description:"Whether voters are hidden"                   json:"anonymous,omitempty"`
+	// OpenOptions lets those who answer add options.
+	OpenOptions bool       `description:"Whether those who answer can add options, up to 20" json:"open_options,omitempty"`
+	ClosesAt    *time.Time `description:"When the poll closes"                               json:"closes_at,omitempty"`
+}
+
+// PostPollOptionInput adds an option to a poll.
+type PostPollOptionInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID        types.IDV7 `path:"id"         description:"Identifier of the chat"`
+	MessageID types.IDV7 `path:"message_id" description:"Identifier of the poll message"`
+	Text      string     `                  description:"The option, up to 200 characters" json:"text" validate:"required,max=800"`
+}
+
+// PutVotesInput replaces the caller's votes on a poll.
+type PutVotesInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID        types.IDV7 `path:"id"         description:"Identifier of the chat"`
+	MessageID types.IDV7 `path:"message_id" description:"Identifier of the poll message"`
+	Options   []int      `                  description:"Indexes of the chosen options; one unless the poll allows several" json:"options" validate:"min=1,max=20"`
+}
+
+// GetNotificationsInput reads the caller's chat notification preferences.
+type GetNotificationsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+}
+
+// PutNotificationsInput changes the caller's chat notification
+// preferences.
+type PutNotificationsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Email string `description:"Emails about unread messages: batched (a little after they arrive, at most hourly, when not online), daily (one digest a day) or off" json:"email" validate:"required,oneof=batched daily off"`
+}
+
+// PostCallInput starts a call, or joins the one going on.
+type PostCallInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id" description:"Identifier of the chat"`
+	Kind   string     `          description:"audio or video"                                                 json:"kind"   validate:"required,oneof=audio video"`
+	Device string     `          description:"Identifier of the caller's device, telling their devices apart" json:"device" validate:"required,max=64"`
+}
+
+// CallInput designates a call of a chat.
+type CallInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id"      description:"Identifier of the chat"`
+	CallID types.IDV7 `path:"call_id" description:"Identifier of the call"`
+}
+
+// PostCallGuestsInput invites people from outside the workspace to a call.
+type PostCallGuestsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id"      description:"Identifier of the chat"`
+	CallID types.IDV7 `path:"call_id" description:"Identifier of the call"`
+	Emails []string   `               description:"Email addresses of people who are not members of the workspace, ignoring case; 5 at most in the call" json:"emails" validate:"required,min=1,max=20"`
+}
+
+// CallGuestInput names an invitation to a call.
+type CallGuestInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7 `path:"id"         description:"Identifier of the chat"`
+	CallID     types.IDV7 `path:"call_id"    description:"Identifier of the call"`
+	Invitation types.IDV7 `path:"invitation" description:"Identifier of the invitation"`
+}
+
+// CallDeviceInput designates a device of the caller in a call.
+type CallDeviceInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id"      description:"Identifier of the chat"`
+	CallID types.IDV7 `path:"call_id" description:"Identifier of the call"`
+	Device string     `               description:"Identifier of the caller's device" json:"device" validate:"required,max=64"`
+}
+
+// GetCallsInput lists the calls of a chat.
+type GetCallsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id" description:"Identifier of the chat"`
+	Offset int32      `          description:"Calls to skip"              query:"offset" validate:"min=0,max=10000"`
+	Limit  int32      `          description:"Number of calls, up to 100" query:"limit"  validate:"min=0,max=100"`
+}
+
+// GetBackgroundsInput lists the call backgrounds the caller sees.
+type GetBackgroundsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+}
+
+// PostBackgroundInput makes an uploaded image one of the caller's call
+// backgrounds.
+type PostBackgroundInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	File   types.IDV7 `json:"file"   description:"Ready image file the caller registered with background: true" validate:"required"`
+	Shared bool       `json:"shared" description:"Share it with the workspace"`
+}
+
+// PatchBackgroundInput shares a call background, or stops sharing it.
+type PatchBackgroundInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id" description:"Identifier of the background (its file's)"`
+	Shared *bool      `          description:"Share it with the workspace (true) or stop (false)" json:"shared" validate:"required"`
+}
+
+// BackgroundInput names a call background.
+type BackgroundInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID types.IDV7 `path:"id" description:"Identifier of the background (its file's)"`
+}

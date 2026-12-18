@@ -1,0 +1,63 @@
+name: busypeople_dev
+services:
+  postgres:
+    container_name: busypeople_dev_postgres
+    image: postgres:18.1-alpine
+    environment:
+      - POSTGRES_USER=busypeople
+      - POSTGRES_PASSWORD=busypeople
+      - POSTGRES_DB=busypeople
+    volumes:
+          - busypeople-dev-pg-data:/var/lib/postgresql/data
+    ports:
+      - "52270:5432"
+    restart: unless-stopped
+
+  cache:
+    container_name: busypeople_dev_cache
+    image: valkey/valkey:9-alpine
+    volumes:
+      - busypeople-dev-cache-data:/data
+    ports:
+      - "52272:6379"
+    restart: unless-stopped
+
+  rmq:
+    image: rabbitmq:4-management-alpine
+    container_name: busypeople_dev_rmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=busypeople
+      - RABBITMQ_DEFAULT_PASS=busypeople
+    volumes:
+      - busypeople-dev-rmq-data:/var/lib/rabbitmq
+    ports:
+      - "52273:5672"
+      - "52274:15672"
+    restart: unless-stopped
+
+  minio:
+    image: quay.io/minio/minio:latest
+    command: server /data --console-address ":9001"
+    container_name: busypeople_dev_minio
+    environment:
+      - MINIO_ROOT_USER=busypeople
+      - MINIO_ROOT_PASSWORD=busypeople
+    volumes:
+      - busypeople-dev-mino-data:/data
+    ports:
+      - "52275:9000"
+      - "52276:9001"
+    restart: unless-stopped
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: busypeople_dev_gotenberg
+    ports:
+      - "52277:3000"
+    restart: unless-stopped
+
+volumes:
+  busypeople-dev-pg-data:
+  busypeople-dev-rmq-data:
+  busypeople-dev-cache-data:
+  busypeople-dev-mino-data:

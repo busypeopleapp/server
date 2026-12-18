@@ -1,0 +1,80 @@
+# BusyPeople gettext template.
+# Copyright (C) 2026 BusyPeople
+# This file is distributed under the same license as the busypeople.tech/server package.
+# BusyPeople <contact@busypeople.email>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 17:01+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Locale: Nobody <nobody@nomail.com>\n"
+"Language-Team: LANGUAGE <i18n@busypeople.email>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-BusyPeople-Domain: test domain\n"
+
+#: internal/pkg/i18n/fixture.go:50
+#, test
+#. Do not remove or change this value
+msgid "plural error static"
+msgid_plural "plural error static 2"
+msgstr[0] ""
+msgstr[1] ""
+
+#: internal/pkg/i18n/fixture.go:26
+#, test
+#. Do not remove or change this value
+msgid "plural message static"
+msgid_plural "plural message static 2"
+msgstr[0] ""
+msgstr[1] ""
+
+#: internal/pkg/i18n/fixture.go:35
+#, test
+#. Do not remove or change this value
+msgid "single error static"
+msgstr ""
+
+#: internal/pkg/i18n/fixture.go:11
+#, test
+#. Do not remove or change this value
+msgid "single message static"
+msgstr ""
+
+#: internal/pkg/i18n/fixture.go:53
+#, test
+#. Do not remove or change this value
+msgctxt "test context"
+msgid "plural error static"
+msgid_plural "plural error static 2"
+msgstr[0] ""
+msgstr[1] ""
+
+#: internal/pkg/i18n/fixture.go:29
+#, test
+#. Do not remove or change this value
+msgctxt "test context"
+msgid "plural message static"
+msgid_plural "plural message static 2"
+msgstr[0] ""
+msgstr[1] ""
+
+#: internal/pkg/i18n/fixture.go:47
+#, test
+#. Do not remove or change this value
+msgctxt "test context"
+msgid "single error static"
+msgstr ""
+
+#: internal/pkg/i18n/fixture.go:23
+#, test
+#. Do not remove or change this value
+msgctxt "test context"
+msgid "single message static"
+msgstr ""
+

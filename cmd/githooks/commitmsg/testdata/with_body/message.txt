@@ -1,0 +1,6 @@
+fix(tooling): resolve crash on startup
+
+This fixes a nil pointer dereference that occurred
+when the config file was missing.
+
+Signed-off-by: Test User <test@example.com>

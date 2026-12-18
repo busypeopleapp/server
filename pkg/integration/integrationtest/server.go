@@ -1,0 +1,289 @@
+// Package integrationtest fakes the BusyPeople server an integration
+// talks to, so that integrations (and the SDK) are tested without one: the
+// setup exchange, the token endpoint, the realtime tickets and WebSocket,
+// webhooks signed the server's way, and a few REST routes (messages,
+// comments, tasks, members). It follows the server's answers, status codes
+// and error types, but keeps everything in memory and checks only what an
+// integration relies on.
+package integrationtest
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+)
+
+const (
+	// TokenLifetime is how long the fake's access tokens last, as the
+	// server's.
+	TokenLifetime = time.Hour
+	// WorkspaceSlug is the slug of the fake's workspace.
+	WorkspaceSlug = "acme"
+)
+
+// Installation is an installation of the fake server.
+type Installation struct {
+	ID            string
+	ClientSecret  string
+	SigningSecret string
+	BotID         string
+	Scopes        []string
+	Events        []string
+}
+
+// Posted is something an integration wrote through the fake's REST API.
+type Posted struct {
+	// Installation wrote it, as its bot.
+	Installation string
+	// Kind is message, task_comment or page_comment.
+	Kind string
+	// Path is the route called.
+	Path string
+	// Body is the JSON body sent.
+	Body json.RawMessage
+}
+
+// Server is a fake BusyPeople server, over TLS: give integrations its
+// [httptest.Server.Client] (integration.WithHTTPClient).
+type Server struct {
+	*httptest.Server
+
+	// WorkspaceID is the id of the fake's workspace.
+	WorkspaceID string
+
+	mtx           sync.Mutex
+	installations map[string]*installation
+	codes         map[string]string
+	tokens        map[string]token
+	tickets       map[string]string
+	members       map[string]map[string]any
+	tasks         map[string]map[string]any
+	posted        []Posted
+	tokenRequests int
+	off           bool
+	rateLimited   int
+}
+
+// installation is an installation, with its events and sockets.
+type installation struct {
+	Installation
+
+	events  []storedEvent
+	sockets []*fakeSocket
+	// webhookURL is where [Server.Deliver] posts.
+	webhookURL string
+}
+
+// token is an access token issued.
+type token struct {
+	installation string
+	expiresAt    time.Time
+}
+
+// storedEvent is an event kept for the sockets' catch-up.
+type storedEvent struct {
+	id      string
+	payload json.RawMessage
+}
+
+// NewServer starts a fake server; [Server.Close] stops it.
+func NewServer() *Server {
+	s := &Server{
+		WorkspaceID:   NewID(),
+		installations: map[string]*installation{},
+		codes:         map[string]string{},
+		tokens:        map[string]token{},
+		tickets:       map[string]string{},
+		members:       map[string]map[string]any{},
+		tasks:         map[string]map[string]any{},
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /integrations/exchange", s.serveExchange)
+	mux.HandleFunc("POST /oauth/{slug}/token", s.serveToken)
+	mux.HandleFunc("GET /realtime", s.serveSocket)
+	mux.Handle("POST /realtime/tickets", s.api("*", s.serveTicket))
+	mux.Handle("POST /chats/{id}/messages", s.api("chats:write", s.servePost("message")))
+	mux.Handle("POST /projects/{id}/tasks/{task}/threads", s.api("tasks:write", s.serveThread("task_comment")))
+	mux.Handle("POST /projects/{id}/tasks/{task}/threads/{thread}/comments",
+		s.api("tasks:write", s.serveComment("task_comment")))
+	mux.Handle("POST /documents/{id}/threads", s.api("pages:write", s.serveThread("page_comment")))
+	mux.Handle("POST /documents/{id}/threads/{thread}/comments", s.api("pages:write", s.serveComment("page_comment")))
+	mux.Handle("GET /projects/{id}/tasks/{task}", s.api("tasks:read", s.serveTask))
+	mux.Handle("GET /workspaces/members/{user}", s.api("*", s.serveMember))
+	mux.Handle("GET /workspaces/members", s.api("*", s.serveMembers))
+	mux.Handle("GET /workspaces/members_batch", s.api("*", s.serveMembersBatch))
+	s.Server = httptest.NewTLSServer(mux)
+	return s
+}
+
+// NewID makes a random UUIDv7-shaped id.
+func NewID() string {
+	var u [16]byte
+	ms := uint64(time.Now().UnixMilli())
+	for i := range 6 {
+		u[i] = byte(ms >> (40 - 8*i))
+	}
+	_, _ = rand.Read(u[6:])
+	u[6] = u[6]&0x0f | 0x70
+	u[8] = u[8]&0x3f | 0x80
+	h := hex.EncodeToString(u[:])
+	return h[:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:]
+}
+
+// AddInstallation adds an integration to the workspace, waiting for its
+// setup, with its bot as a member: [Server.SetupRedirect] then sends the
+// admin to its setup page.
+func (s *Server) AddInstallation(name string, scopes, events []string) Installation {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	in := &installation{ID: NewID(), BotID: NewID(), Scopes: slices.Clone(scopes), Events: slices.Clone(events)}
+	s.installations[in.ID] = in
+	s.members[in.BotID] = map[string]any{
+		"user_id": in.BotID, "kind": "bot", "first_name": name, "removed": false,
+		"bot": map[string]any{"integration": in.ID, "handle": strings.ToLower(name), "removed": false},
+	}
+	return in.Installation
+}
+
+// SetupRedirect is where the server sends the admin's browser: the
+// manifest's setup_url with a single-use code, the installation, the
+// API's URL and the return URL.
+func (s *Server) SetupRedirect(setupURL, installation string) string {
+	code := randomToken()
+	s.mtx.Lock()
+	s.codes[code] = installation
+	s.mtx.Unlock()
+	q := "code=" + code + "&installation=" + installation + "&api_url=" + s.URL +
+		"&return_url=" + s.URL + "/workspace/integrations/" + installation
+	sep := "?"
+	if strings.Contains(setupURL, "?") {
+		sep = "&"
+	}
+	return setupURL + sep + q
+}
+
+// Credentials is the installation as the server knows it, after its
+// setup: its secrets included.
+func (s *Server) Credentials(installation string) Installation {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	if in := s.installations[installation]; in != nil {
+		return in.Installation
+	}
+	return Installation{}
+}
+
+// AddMember adds a person to the workspace; it returns their id.
+func (s *Server) AddMember(firstName, lastName string) string {
+	id := NewID()
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	s.members[id] = map[string]any{
+		"user_id": id, "kind": "person", "first_name": firstName, "last_name": lastName, "removed": false,
+	}
+	return id
+}
+
+// AddTask adds a task to a project; it returns the task.
+func (s *Server) AddTask(project, name string) map[string]any {
+	id := NewID()
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	t := map[string]any{
+		"id": id, "number": len(s.tasks) + 1, "project": project, "name": name,
+		"created_at": time.Now().UTC(), "updated_at": time.Now().UTC(), "labels": []any{},
+	}
+	s.tasks[id] = t
+	return t
+}
+
+// Posted is what the integrations wrote, in order.
+func (s *Server) Posted() []Posted {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	return slices.Clone(s.posted)
+}
+
+// TokenRequests is how many tokens the integrations asked for.
+func (s *Server) TokenRequests() int {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	return s.tokenRequests
+}
+
+// SetOff turns integrations off (tokens, API and sockets refused, as
+// with a switch off) or on again; off closes the sockets with 4403.
+func (s *Server) SetOff(off bool) {
+	s.mtx.Lock()
+	s.off = off
+	var socks []*fakeSocket
+	if off {
+		for _, in := range s.installations {
+			socks = append(socks, in.sockets...)
+			in.sockets = nil
+		}
+	}
+	s.mtx.Unlock()
+	for _, sock := range socks {
+		sock.close(4403, "integrations are off")
+	}
+}
+
+// RateLimit makes the next n API calls answer 429, Retry-After 1 s.
+func (s *Server) RateLimit(n int) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	s.rateLimited = n
+}
+
+// ExpireTokens drops every access token: the next calls answer 401.
+func (s *Server) ExpireTokens() {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	clear(s.tokens)
+}
+
+// RotateSecret drops an installation's secret and tokens and closes its
+// sockets with 4401: it must run its setup again, through the redirect
+// returned.
+func (s *Server) RotateSecret(installation, setupURL string) string {
+	s.mtx.Lock()
+	in := s.installations[installation]
+	var socks []*fakeSocket
+	if in != nil {
+		in.ClientSecret = ""
+		for t, tok := range s.tokens {
+			if tok.installation == installation {
+				delete(s.tokens, t)
+			}
+		}
+		socks, in.sockets = in.sockets, nil
+	}
+	s.mtx.Unlock()
+	for _, sock := range socks {
+		sock.close(4401, "integration removed or its secret changed")
+	}
+	return s.SetupRedirect(setupURL, installation)
+}
+
+// SetWebhook sets where [Server.Deliver] posts an installation's events.
+func (s *Server) SetWebhook(installation, webhookURL string) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	if in := s.installations[installation]; in != nil {
+		in.webhookURL = webhookURL
+	}
+}
+
+// randomToken is a random secret.
+func randomToken() string {
+	var b [24]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}

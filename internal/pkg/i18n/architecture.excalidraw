@@ -1,0 +1,238 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "claude-code",
+  "elements": [
+    {
+      "id": "module-box",
+      "type": "rectangle",
+      "x": 60,
+      "y": 40,
+      "width": 200,
+      "height": 60,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#a5d8ff",
+      "fillStyle": "solid",
+      "roundness": { "type": 3 }
+    },
+    {
+      "id": "module-label",
+      "type": "text",
+      "x": 100,
+      "y": 55,
+      "width": 120,
+      "height": 30,
+      "text": "I (fx module)",
+      "fontSize": 16,
+      "fontFamily": 1,
+      "textAlign": "center"
+    },
+    {
+      "id": "arrow-module-to-locale",
+      "type": "arrow",
+      "x": 160,
+      "y": 100,
+      "width": 0,
+      "height": 50,
+      "strokeColor": "#1e1e1e",
+      "points": [[0, 0], [0, 50]]
+    },
+    {
+      "id": "load-label",
+      "type": "text",
+      "x": 170,
+      "y": 110,
+      "width": 100,
+      "height": 25,
+      "text": "load() on start",
+      "fontSize": 12,
+      "fontFamily": 1
+    },
+    {
+      "id": "locale-box",
+      "type": "rectangle",
+      "x": 60,
+      "y": 160,
+      "width": 200,
+      "height": 60,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#b2f2bb",
+      "fillStyle": "solid",
+      "roundness": { "type": 3 }
+    },
+    {
+      "id": "locale-label",
+      "type": "text",
+      "x": 90,
+      "y": 175,
+      "width": 140,
+      "height": 30,
+      "text": "Locale (interface)",
+      "fontSize": 16,
+      "fontFamily": 1,
+      "textAlign": "center"
+    },
+    {
+      "id": "arrow-locale-to-embed",
+      "type": "arrow",
+      "x": 110,
+      "y": 220,
+      "width": 0,
+      "height": 60,
+      "strokeColor": "#1e1e1e",
+      "points": [[0, 0], [-60, 60]]
+    },
+    {
+      "id": "arrow-locale-to-db",
+      "type": "arrow",
+      "x": 210,
+      "y": 220,
+      "width": 0,
+      "height": 60,
+      "strokeColor": "#1e1e1e",
+      "points": [[0, 0], [60, 60]]
+    },
+    {
+      "id": "embed-box",
+      "type": "rectangle",
+      "x": -30,
+      "y": 290,
+      "width": 180,
+      "height": 60,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#ffec99",
+      "fillStyle": "solid",
+      "roundness": { "type": 3 }
+    },
+    {
+      "id": "embed-label",
+      "type": "text",
+      "x": 0,
+      "y": 300,
+      "width": 120,
+      "height": 40,
+      "text": "Embedded PO\n(locales/*.po)",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "textAlign": "center"
+    },
+    {
+      "id": "db-box",
+      "type": "rectangle",
+      "x": 180,
+      "y": 290,
+      "width": 180,
+      "height": 60,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#ffec99",
+      "fillStyle": "solid",
+      "roundness": { "type": 3 }
+    },
+    {
+      "id": "db-label",
+      "type": "text",
+      "x": 210,
+      "y": 300,
+      "width": 120,
+      "height": 40,
+      "text": "Database\n(i18n_messages)",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "textAlign": "center"
+    },
+    {
+      "id": "messages-box",
+      "type": "rectangle",
+      "x": 60,
+      "y": 390,
+      "width": 200,
+      "height": 60,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#d0bfff",
+      "fillStyle": "solid",
+      "roundness": { "type": 3 }
+    },
+    {
+      "id": "messages-label",
+      "type": "text",
+      "x": 75,
+      "y": 400,
+      "width": 170,
+      "height": 40,
+      "text": "Message map\n(hash -> Message)",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "textAlign": "center"
+    },
+    {
+      "id": "arrow-embed-to-messages",
+      "type": "arrow",
+      "x": 60,
+      "y": 350,
+      "width": 0,
+      "height": 40,
+      "strokeColor": "#1e1e1e",
+      "points": [[0, 0], [60, 40]]
+    },
+    {
+      "id": "arrow-db-to-messages",
+      "type": "arrow",
+      "x": 270,
+      "y": 350,
+      "width": 0,
+      "height": 40,
+      "strokeColor": "#1e1e1e",
+      "points": [[0, 0], [-60, 40]]
+    },
+    {
+      "id": "matching-box",
+      "type": "rectangle",
+      "x": 340,
+      "y": 160,
+      "width": 220,
+      "height": 60,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#ffc9c9",
+      "fillStyle": "solid",
+      "roundness": { "type": 3 }
+    },
+    {
+      "id": "matching-label",
+      "type": "text",
+      "x": 360,
+      "y": 175,
+      "width": 180,
+      "height": 30,
+      "text": "Accept-Language\nmatching",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "textAlign": "center"
+    },
+    {
+      "id": "arrow-matching-to-locale",
+      "type": "arrow",
+      "x": 340,
+      "y": 190,
+      "width": 80,
+      "height": 0,
+      "strokeColor": "#1e1e1e",
+      "points": [[0, 0], [-80, 0]]
+    },
+    {
+      "id": "priority-label",
+      "type": "text",
+      "x": 340,
+      "y": 420,
+      "width": 220,
+      "height": 60,
+      "text": "Resolution priority:\n1. Instance (DB)\n2. Default (PO)\n3. Fallback (msgid)",
+      "fontSize": 12,
+      "fontFamily": 1
+    }
+  ],
+  "appState": {
+    "gridSize": 20,
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

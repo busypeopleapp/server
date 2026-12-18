@@ -1,0 +1,173 @@
+package integration
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const (
+	// maxAnswer is what a [Client] reads of an answer.
+	maxAnswer = 32 << 20
+	// maxErrorAnswer is what it reads of an error answer.
+	maxErrorAnswer = 1 << 20
+)
+
+// errBadPath is a path that is not one of the API's.
+var errBadPath = errors.New("the path must start with a single /")
+
+// Client calls the REST API as an installation's bot. It gets the access
+// tokens, renews them before they expire, and once more when the server
+// refuses one. It is safe for concurrent use.
+type Client struct {
+	in     Installation
+	opts   *options
+	tokens *tokenSource
+}
+
+// NewClient creates the client of an installation. A [Bot] creates them
+// itself ([Bot.Client], [Event.Client]).
+func NewClient(in Installation, opts ...Option) *Client {
+	return newClient(in, newOptions(opts))
+}
+
+// newClient creates a client with options.
+func newClient(in Installation, o *options) *Client {
+	return &Client{in: in, opts: o, tokens: newTokenSource(o.http, in)}
+}
+
+// Installation is the installation the client acts for.
+func (c *Client) Installation() Installation {
+	return c.in
+}
+
+// Token gives a valid access token, for calls the client does not make.
+func (c *Client) Token(ctx context.Context) (string, error) {
+	return c.tokens.get(ctx)
+}
+
+// Do calls the API: method on path (from the API's root, such as
+// /chats/{id}/messages, with its query), with in as the JSON body when
+// not nil, decoding the JSON answer into out when not nil. An error
+// answer is an [*APIError]; a refused token is renewed and the call made
+// once more.
+func (c *Client) Do(ctx context.Context, method, path string, in, out any) error {
+	return c.do(ctx, method, path, nil, in, out)
+}
+
+// do is [Client.Do] with request headers.
+func (c *Client) do(ctx context.Context, method, path string, header http.Header, in, out any) error {
+	if !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "//") {
+		return fmt.Errorf("%w: %q", errBadPath, path)
+	}
+	var body []byte
+	if in != nil {
+		var err error
+		if body, err = json.Marshal(in); err != nil {
+			return fmt.Errorf("failed to encode the request: %w", err)
+		}
+	}
+	renewed, retries := false, 0
+	for {
+		token, err := c.tokens.get(ctx)
+		if err != nil {
+			return err
+		}
+		err = c.send(ctx, method, path, header, token, body, out)
+		apiErr, ok := errors.AsType[*APIError](err)
+		switch {
+		case !ok:
+			return err
+		case apiErr.Status == http.StatusUnauthorized && !renewed:
+			renewed = true
+			c.tokens.invalidate(token)
+		case apiErr.Status == http.StatusTooManyRequests && retries < c.opts.rateLimitRetries &&
+			apiErr.RetryAfter <= c.opts.maxRetryWait:
+			retries++
+			if err = sleep(ctx, max(apiErr.RetryAfter, time.Second)); err != nil {
+				return err
+			}
+		default:
+			return err
+		}
+	}
+}
+
+// send makes one call.
+func (c *Client) send(
+	ctx context.Context,
+	method, path string,
+	header http.Header,
+	token string,
+	body []byte,
+	out any,
+) error {
+	var reader io.Reader
+	if body != nil {
+		reader = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.in.APIURL+path, reader)
+	if err != nil {
+		return fmt.Errorf("failed to build the request: %w", err)
+	}
+	maps.Copy(req.Header, header)
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Accept", "application/json")
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := c.opts.http.Do(req)
+	if err != nil {
+		return fmt.Errorf("failed to call %s %s: %w", method, path, err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		return readAPIError(resp)
+	}
+	if out == nil || resp.StatusCode == http.StatusNoContent {
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxAnswer))
+		return nil
+	}
+	if err = json.NewDecoder(io.LimitReader(resp.Body, maxAnswer)).Decode(out); err != nil {
+		return fmt.Errorf("failed to decode the answer of %s %s: %w", method, path, err)
+	}
+	return nil
+}
+
+// readAPIError reads an error answer.
+func readAPIError(resp *http.Response) *APIError {
+	e := &APIError{Status: resp.StatusCode}
+	b, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorAnswer))
+	_ = json.Unmarshal(b, e)
+	if e.Type == "" {
+		e.Type = http.StatusText(resp.StatusCode)
+	}
+	if v := resp.Header.Get("Retry-After"); v != "" {
+		if s, err := strconv.Atoi(v); err == nil && s >= 0 {
+			e.RetryAfter = time.Duration(s) * time.Second
+		} else if at, errDate := http.ParseTime(v); errDate == nil {
+			e.RetryAfter = max(time.Until(at), 0)
+		}
+	}
+	return e
+}
+
+// sleep waits d, or until the context ends.
+func sleep(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}

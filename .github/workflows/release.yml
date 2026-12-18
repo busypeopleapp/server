@@ -1,0 +1,60 @@
+# Releases main as VERSION (v1.2.3), run by hand by a maintainer (Actions →
+# Release → Run workflow, or gh workflow run release.yml -f version=v1.2.3):
+# writes the changelog with that version's section first, commits it on
+# main, then tags that commit. The tag, made with the release bot's
+# token, starts the publish workflow, and the changelog at the tag already
+# lists its version instead of "Unreleased". Releases are BusyPeople staff's
+# job: only maintainers can run this workflow and create v* tags.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The new version, like v1.2.3
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: changelog
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! printf '%s' "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "version must be like v1.2.3, not \"${VERSION}\""; exit 1
+          fi
+      - id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
+            echo "${VERSION} is already tagged"; exit 1
+          fi
+          make changelog NEXT_TAG="$VERSION"
+          # No [skip ci] here: GitHub would also skip the tag's workflows,
+          # since the tag points to this commit. The changelog workflow that
+          # this commit starts finds CHANGELOG.md up to date.
+          commit=$(.github/scripts/signed-commit.sh main "docs(documentation): changelog of ${VERSION}" CHANGELOG.md)
+          .github/scripts/create-tag.sh "$VERSION" "$commit"

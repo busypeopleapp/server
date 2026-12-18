@@ -1,0 +1,114 @@
+package chats
+
+import (
+	"context"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"busypeople.tech/server/internal/pkg/adminlogs"
+	"busypeople.tech/server/internal/pkg/broker"
+	"busypeople.tech/server/internal/pkg/broker/messages"
+	"busypeople.tech/server/internal/pkg/integrationevents"
+	"busypeople.tech/server/internal/pkg/mailing"
+	"busypeople.tech/server/internal/pkg/plans"
+	"busypeople.tech/server/internal/pkg/projects"
+	"busypeople.tech/server/internal/pkg/realtime"
+	"busypeople.tech/server/internal/pkg/settings"
+	"busypeople.tech/server/internal/pkg/users"
+	"busypeople.tech/server/internal/pkg/workhours"
+	"busypeople.tech/server/internal/pkg/workspaces"
+	"busypeople.tech/server/internal/pkg/workspacesettings"
+	"busypeople.tech/server/pkg/types"
+)
+
+// IntegrationEvents publishes the changes integrations may hear about.
+type IntegrationEvents interface {
+	Publish(ctx context.Context, tx pgx.Tx, c integrationevents.Change) error
+}
+
+// Settings is the subset of the instance settings used by chats.
+type Settings interface {
+	GetInt64(ctx context.Context, category, key settings.Key, forceRefresh ...bool) (int64, error)
+	GetString(ctx context.Context, category, key settings.Key, forceRefresh ...bool) (string, error)
+	Set(ctx context.Context, category, key settings.Key, value any) error
+}
+
+// WorkspaceSettings is the subset of the workspace settings used by chats.
+type WorkspaceSettings interface {
+	Int(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (int64, error)
+	Bool(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (bool, error)
+}
+
+// Workspaces is the subset of the workspaces handler used by chats.
+type Workspaces interface {
+	IsMember(ctx context.Context, workspace types.IDV7, user types.IDV7, tx ...pgx.Tx) (bool, error)
+	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (workspaces.Workspace, error)
+}
+
+// Files is the subset of the files handler used for chat attachments.
+type Files interface {
+	Delete(ctx context.Context, id types.IDV7) error
+}
+
+// Mailing is the subset of the mailing handler used for chat emails.
+type Mailing interface {
+	Enabled(ctx context.Context) bool
+	NewMail(ctx context.Context, msg *mailing.Message, tx ...pgx.Tx) (types.IDV7, error)
+}
+
+// Users is the subset of the users handler used for chat emails.
+type Users interface {
+	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (users.User, error)
+}
+
+// Projects is the subset of the projects handler used by task topics.
+type Projects interface {
+	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (projects.Project, error)
+	GetTask(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (projects.Task, error)
+}
+
+// Plans is the subset of the plans handler used for the message quota.
+type Plans interface {
+	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (*plans.Plan, error)
+}
+
+// Broker is the subset of the broker used by chats.
+type Broker interface {
+	Publish(
+		ctx context.Context,
+		channel broker.Channel,
+		message messages.Message,
+		options ...broker.PublishOption,
+	) (types.IDV7, error)
+	Flush(ctx context.Context, ids ...types.IDV7)
+	RegisterHandler(name string, channel broker.Channel, msgType messages.Type, handler broker.MessageHandler) error
+	UnregisterHandler(name string, channel broker.Channel, msgType messages.Type)
+}
+
+// Realtime is the subset of the realtime handler used to deliver chat
+// events to sockets.
+type Realtime interface {
+	HasWorkspace(workspace types.IDV7) bool
+	GetPresence(ctx context.Context, users []types.IDV7) ([]realtime.Presence, error)
+	SendToUsers(workspace types.IDV7, users []types.IDV7, frame realtime.Frame)
+	Relay(ctx context.Context, workspace types.IDV7, users []types.IDV7, frame realtime.Frame) error
+	HandleClientFrames(frameType string, h realtime.ClientFrameHandler)
+	RemoveClientFrames(frameType string)
+	SetWatchChecker(f realtime.WatchChecker)
+	Watchers(workspace, chat types.IDV7) []types.IDV7
+	SendToWatchers(workspace, chat types.IDV7, users []types.IDV7, frame realtime.Frame)
+	Unwatch(workspace, chat types.IDV7, users []types.IDV7)
+}
+
+// AdminLogs is the subset of the admin logs used by chats.
+type AdminLogs interface {
+	Create(ctx context.Context, params adminlogs.CreateParams, tx ...pgx.Tx) (*adminlogs.AdminLog, error)
+}
+
+// WorkHours refuses writing in chats and calls outside the workspace's
+// working hours, when it restricts them, and gives a member's time zone.
+type WorkHours interface {
+	Check(ctx context.Context, workspace, user types.IDV7, feature workhours.Feature) error
+	Location(ctx context.Context, workspace types.IDV7, zone *string) (*time.Location, error)
+}

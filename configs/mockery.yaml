@@ -1,0 +1,18 @@
+log-level: warn
+with-expecter: True
+include-auto-generated: False
+resolve-type-alias: False
+disable-version-string: True
+issue-845-fix: True
+mockname: "{{.InterfaceName}}"
+filename: "{{.InterfaceName}}.gen.go"
+all: True
+packages:
+  busypeople.tech/server/internal/pkg:
+    config:
+      recursive: true
+      dir: testhelpers/mocks/internals{{ trimPrefix .InterfaceDirRelative "internal/pkg" }}
+  busypeople.tech/server/pkg:
+    config:
+      recursive: true
+      dir: testhelpers/mocks{{ trimPrefix .InterfaceDirRelative "internal/pkg" }}

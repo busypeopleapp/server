@@ -1,0 +1,83 @@
+# resources/monitoring
+
+Health check endpoints for orchestration systems, monitoring platforms, and clients.
+
+## Overview
+
+The `monitoring` resource exposes two endpoints, open to anyone, used by load balancers, orchestration platforms (e.g. Kubernetes), and clients to determine service health. Anonymous requests to them are never [rate limited](../../middlewares/ratelimit/README.md): an orchestrator's probes all come from its node's address, and a `429` would take the pods out of service. They are an internal tool: the [OpenAPI spec](../../route/README.md) leaves them out (`route.WithoutSpecs`).
+
+## Endpoints
+
+| Method | Path                    | Auth                                                         | Status       | Description                                                          |
+|--------|-------------------------|--------------------------------------------------------------|--------------|----------------------------------------------------------------------|
+| GET    | `/monitoring/liveness`  | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md) | `204`        | Always succeeds: confirms the process is running                     |
+| GET    | `/monitoring/readiness` | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md) | `200`, `503` | Runs the [health checks](../../../health/README.md) and reports them |
+
+### Readiness
+
+The readiness runs the health checks the modules registered (database, broker, cache, storages, Gotenberg, mailing) and answers:
+
+- `200` when no check is red: the service can serve requests, even with some checks yellow;
+- `503` when at least one is red.
+
+Both carry the health of the service (the worst of its checks) and of each check:
+
+```json
+{
+  "status": "yellow",
+  "checked_at": "2026-12-03T05:00:00Z",
+  "checks": {
+    "db": { "status": "green", "duration_ms": 3 },
+    "mailing": { "status": "yellow", "duration_ms": 5 }
+  }
+}
+```
+
+An instance administrator also gets, for each check, why it is not green (`message`) and its measures (`details`: latencies, pool usage, outbox backlog, each storage's result...). Others only get the statuses: the messages may tell addresses and internal errors.
+
+The checks run at most once every `health.cache_ttl` (an instance setting, 2 s by default), whatever the number of probes (see [health](../../../health/README.md)).
+
+## Usage
+
+### Dockerfile
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD curl -f http://localhost:8080/monitoring/readiness || exit 1
+```
+
+### Kubernetes
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /monitoring/liveness
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /monitoring/readiness
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 10
+```
+
+## Dependencies
+
+| Dependency                                              | Description                        |
+|---------------------------------------------------------|------------------------------------|
+| `HealthChecker` → [`health`](../../../health/README.md) | Runs the health checks             |
+| `*zap.Logger`                                           | Structured logging                 |
+| [`rest.Server`](../../README.md)                        | HTTP server for route registration |
+
+## fx integration
+
+```go
+fx.New(
+    health.Module,
+    monitoring.Module,
+    // ...
+)
+```

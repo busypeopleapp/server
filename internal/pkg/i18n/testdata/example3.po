@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Plural-Forms: somethingelse;nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+
+# this test data is purposely missing msgstr
+msgctxt ""
+"hello"
+msgid "%d selected"
+msgid_plural "%d selected"
+
+msgid "Load %d more document"
+msgid_plural ""
+"Load %d more documents"
+msgstr[0] "حمّل %d مستندات إضافيّة"
+msgstr[1] "حمّل مستند واحد إضافي"
+msgstr[2] "حمّل مستندين إضافيين"
+msgstr[3] "حمّل %d مستندات إضافيّة"
+msgstr[4] "حمّل %d مستندا إضافيّا"
+msgstr[5] "حمّل %d مستند إضافي"
+
+# missing a plural and spaces around indexing and multiline
+msgctxt "this is a context"
+msgid "%d cat"
+msgid_plural "%d cats"
+msgstr[5] "%d chats"
+msgstr [	3] ""
+"%d"
+#a comment in the middle
+" "
+"\\"
+"chat"

@@ -1,0 +1,47 @@
+#!/usr/bin/env sh
+# Writes internal/pkg/customemoji/standard_shortcodes.txt, the standard emoji
+# shortcodes a custom emoji cannot take, from the English iamcal (Slack)
+# shortcodes of emojibase-data: the set the web client's picker, `:`
+# suggestions and `:shortcode:` conversion use. Run it with the version of
+# emojibase-data the web client uses, whenever it upgrades.
+#
+# Only the shortcodes a custom emoji could have (2 to 32 characters, a-z 0-9
+# _ -) are kept: the others could never clash.
+#
+# Usage: ./scripts/update_standard_emoji_shortcodes <emojibase-data version>
+# Needs curl and jq.
+
+set -eu
+
+if [ $# -ne 1 ]; then
+    echo "usage: $0 <emojibase-data version>" >&2
+    exit 2
+fi
+version="$1"
+
+cd "$(dirname "$0")/.."
+
+out="internal/pkg/customemoji/standard_shortcodes.txt"
+url="https://unpkg.com/emojibase-data@${version}/en/shortcodes/iamcal.json"
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+curl -sfL "$url" |
+    jq -r '.[] | if type == "array" then .[] else . end' |
+    grep -E '^[a-z0-9_-]{2,32}$' |
+    LC_ALL=C sort -u >"$tmp"
+
+count="$(wc -l <"$tmp" | tr -d ' ')"
+if [ "$count" -eq 0 ]; then
+    echo "no shortcode read from $url" >&2
+    exit 1
+fi
+
+{
+    echo "# Standard emoji shortcodes, which no custom emoji can take."
+    echo "# emojibase-data ${version}, en/shortcodes/iamcal.json (MIT licence, https://emojibase.dev)."
+    echo "# Written by scripts/update_standard_emoji_shortcodes: do not edit by hand."
+    cat "$tmp"
+} >"$out"
+
+echo "$count shortcodes of emojibase-data ${version} written to $out"

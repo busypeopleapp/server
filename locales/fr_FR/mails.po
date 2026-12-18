@@ -1,0 +1,1177 @@
+# BusyPeople gettext template.
+# Copyright (C) 2026 BusyPeople
+# This file is distributed under the same license as the busypeople.tech/server package.
+# BusyPeople <contact@busypeople.email>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: BusyPeople Mails\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 16:27+0100\n"
+"PO-Revision-Date: 2026-03-02 14:10+0100\n"
+"Last-Translator: BusyPeople <contact@busypeople.email>\n"
+"Language-Team: BusyPeople\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-BusyPeople-Domain: mails\n"
+
+#. %s is the name the user gave their authenticator app or security key
+#: internal/pkg/mailing/mails/mfa_factor_removed.go:24
+msgid "\"%s\" no longer confirms your sign-ins."
+msgstr "« %s » ne confirme plus vos connexions."
+
+#. %s is the name the user gave their authenticator app or security key
+#: internal/pkg/mailing/mails/mfa_factor_added.go:24
+msgid "\"%s\" now confirms your sign-ins."
+msgstr "« %s » confirme désormais vos connexions."
+
+#. %d is the number of unread messages
+#: internal/pkg/mailing/mails/chat_digest.go:64
+msgid "%d unread message"
+msgid_plural "%d unread messages"
+msgstr[0] "%d message non lu"
+msgstr[1] "%d messages non lus"
+
+#. %d is the number of unread notifications
+#: internal/pkg/mailing/mails/notifications_digest.go:43
+msgid "%d unread notification"
+msgid_plural "%d unread notifications"
+msgstr[0] "%d notification non lue"
+msgstr[1] "%d notifications non lues"
+
+#. %s are the organizer and the event title
+#: internal/pkg/mailing/mails/calendar_event.go:162
+msgid "%s cancelled \"%s\"."
+msgstr "%s a annulé \"%s\"."
+
+#. %s are the organizer and the event title
+#: internal/pkg/mailing/mails/calendar_event.go:156
+msgid "%s changed \"%s\"."
+msgstr "%s a modifié \"%s\"."
+
+#. %s are who invited and the workspace name
+#: internal/pkg/mailing/mails/workspace_invitation.go:69
+msgid "%s invited you to %s"
+msgstr "%s vous invite dans %s"
+
+#. %s is the name of who invited
+#: internal/pkg/mailing/mails/workspace_invitation.go:67
+msgid "%s invited you. Set a password and you are in."
+msgstr "%s vous invite. Choisissez un mot de passe et c'est parti."
+
+#. %s are the organizer and the event title
+#: internal/pkg/mailing/mails/calendar_event.go:150
+msgid "%s invites you to \"%s\"."
+msgstr "%s vous invite à \"%s\"."
+
+#. %s is the name of who invites
+#: internal/pkg/mailing/mails/guest_call.go:53
+msgid "%s invites you to a call"
+msgstr "%s vous invite à un appel"
+
+#. %s is the name of who invites
+#: internal/pkg/mailing/mails/guest_call.go:33
+msgid "%s invites you to a call going on now."
+msgstr "%s vous invite à un appel en cours."
+
+#. %s are the name of who invites and the page's name
+#: internal/pkg/mailing/mails/guest_page.go:67
+msgid "%s invites you to read \"%s\""
+msgstr "%s vous invite à lire « %s »"
+
+#. %s is the name of who invites
+#: internal/pkg/mailing/mails/guest_page.go:36
+msgid "%s invites you to read this page, and to approve it."
+msgstr "%s vous invite à lire cette page et à l’approuver."
+
+#. %s is the name of who invites
+#: internal/pkg/mailing/mails/guest_page.go:33
+msgid "%s invites you to read this page."
+msgstr "%s vous invite à lire cette page."
+
+#. %s are the name of who invites and the event title
+#: internal/pkg/mailing/mails/guest_call.go:99
+msgid "%s invites you to the call of \"%s\"."
+msgstr "%s vous invite à l’appel de « %s »."
+
+#. %s are the value before and the value now
+#: internal/pkg/mailing/mails/workspace_settings_cut.go:29
+msgid "%s, now %s"
+msgstr "%s, désormais %s"
+
+#. %s are the sender and the message excerpt
+#: internal/pkg/mailing/mails/chat_digest.go:52
+msgid "%s: %s"
+msgstr "%s : %s"
+
+#. %d is the number of other unread messages
+#: internal/pkg/mailing/mails/chat_digest.go:57
+msgid "+%d more message"
+msgid_plural "+%d more messages"
+msgstr[0] "+%d autre message"
+msgstr[1] "+%d autres messages"
+
+#. %d is the number of other notifications
+#: internal/pkg/mailing/mails/notifications_digest.go:32
+msgid "+%d more notification"
+msgid_plural "+%d more notifications"
+msgstr[0] "+%d autre notification"
+msgstr[1] "+%d autres notifications"
+
+#: internal/pkg/mailing/mails/sign_in_method_linked.go:23
+msgid "A new sign-in method was linked to your account"
+msgstr "Une nouvelle méthode de connexion a été liée à votre compte"
+
+#: internal/pkg/mailing/mails/password_added.go:18
+msgid "A password was added to your account"
+msgstr "Un mot de passe a été ajouté à votre compte"
+
+#: internal/pkg/mailing/mails/mfa_factor_added.go:22
+msgid "A second factor was added to your account"
+msgstr "Un second facteur a été ajouté à votre compte"
+
+#: internal/pkg/mailing/mails/mfa_factor_removed.go:22
+msgid "A second factor was removed from your account"
+msgstr "Un second facteur a été retiré de votre compte"
+
+#: internal/pkg/mailing/mails/sign_in_method_unlinked.go:22
+msgid "A sign-in method was removed from your account"
+msgstr "Une méthode de connexion a été retirée de votre compte"
+
+#: internal/pkg/mailing/mails/account_recover.go:38
+#: internal/pkg/mailing/mails/new_user_confirm.go:42
+msgid "Account"
+msgstr "Compte"
+
+#: internal/pkg/mailing/mails/account_recovered.go:27
+msgid "All your other sessions were signed out."
+msgstr "Toutes vos autres sessions ont été déconnectées."
+
+#: internal/pkg/mailing/mails/sessions_ended_by_admin.go:18
+msgid ""
+"An administrator of your workspace signed you out of it on all your devices. "
+"Sign in again to go on."
+msgstr ""
+"Un administrateur de votre espace de travail vous a déconnecté de celui-ci "
+"sur tous vos appareils. Reconnectez-vous pour continuer."
+
+#: internal/pkg/mailing/mails/mfa_reset.go:18
+msgid ""
+"An administrator removed the second factors of your account, its recovery "
+"codes and trusted browsers. Add a second factor again from your profile."
+msgstr ""
+"Un administrateur a retiré les seconds facteurs de votre compte, ses codes "
+"de secours et ses navigateurs de confiance. Ajoutez de nouveau un second "
+"facteur depuis votre profil."
+
+#: internal/pkg/mailing/mails/sessions_ended_by_admin.go:25
+msgid "An administrator signed you out"
+msgstr "Un administrateur vous a déconnecté"
+
+#: internal/pkg/mailing/mails/sessions_ended_by_admin.go:16
+msgid ""
+"An administrator signed you out on all your devices. Sign in again to go on."
+msgstr ""
+"Un administrateur vous a déconnecté sur tous vos appareils. Reconnectez-vous "
+"pour continuer."
+
+#: internal/pkg/mailing/mails/calendar_event.go:63
+msgid "Answer"
+msgstr "Répondre"
+
+#: internal/pkg/mailing/mails/mails.go:88
+msgid "BusyPeople - 60 rue François 1er - 75008 Paris - France"
+msgstr "BusyPeople – 60 rue François 1er – 75008 Paris – France"
+
+#: internal/pkg/mailing/mails/mails.go:79
+msgid "Button not working? Paste this link in your browser:"
+msgstr "Le bouton ne fonctionne pas ? Collez ce lien dans votre navigateur :"
+
+#. %s is the event title
+#: internal/pkg/mailing/mails/guest_call.go:123
+msgid "Call of \"%s\""
+msgstr "Appel de « %s »"
+
+#. %s is the event title
+#: internal/pkg/mailing/mails/calendar_event.go:159
+msgid "Cancelled: \"%s\""
+msgstr "Annulé : \"%s\""
+
+#: internal/pkg/mailing/mails/guest_code.go:25
+msgid "Code"
+msgstr "Code"
+
+#: internal/pkg/mailing/mails/new_user_confirm.go:57
+msgid "Complete your signup"
+msgstr "Finaliser votre inscription"
+
+#: internal/pkg/mailing/mails/new_user_confirm.go:36
+msgid "Confirm your email address"
+msgstr "Confirmez votre adresse e-mail"
+
+#: internal/pkg/mailing/mails/new_user_confirm.go:46
+msgid "Create my account"
+msgstr "Créer mon compte"
+
+#: internal/pkg/mailing/mails/chat_digest.go:103
+msgid "Direct message"
+msgstr "Message direct"
+
+#: internal/pkg/mailing/mails/workspace_export.go:52
+msgid "Download the archive"
+msgstr "Télécharger l'archive"
+
+#: internal/pkg/mailing/mails/guest_code.go:27
+msgid "Enter this code in the page you opened. It works for 10 minutes, once."
+msgstr ""
+"Saisissez ce code dans la page que vous avez ouverte. Il fonctionne une "
+"seule fois, pendant 10 minutes."
+
+#: internal/pkg/mailing/mails/guest_call.go:35
+#: internal/pkg/mailing/mails/guest_call.go:101
+#: internal/pkg/mailing/mails/guest_page.go:46
+#: internal/pkg/mailing/mails/workspace_invitation.go:70
+msgid "From"
+msgstr "De la part de"
+
+#: internal/pkg/mailing/mails/chat_digest.go:107
+msgid "Group"
+msgstr "Groupe"
+
+#: internal/pkg/mailing/mails/workspace_export.go:92
+msgid "If it fails again, please contact the instance administrator."
+msgstr "Si l'échec se répète, contactez l'administrateur de l'instance."
+
+#: internal/pkg/mailing/mails/guest_code.go:30
+msgid "If you did not ask for this code, please ignore this email."
+msgstr "Si vous n’avez pas demandé ce code, ignorez cet e-mail."
+
+#: internal/pkg/mailing/mails/mfa_reset.go:22
+msgid "If you did not ask for this, contact your administrator right away."
+msgstr ""
+"Si vous ne l’avez pas demandé, contactez votre administrateur immédiatement."
+
+#: internal/pkg/mailing/mails/mfa_factor_removed.go:25
+msgid ""
+"If you did not do this, change your password right away and check the second "
+"factors of your profile."
+msgstr ""
+"Si ce n’est pas vous, changez votre mot de passe immédiatement et vérifiez "
+"les seconds facteurs de votre profil."
+
+#: internal/pkg/mailing/mails/password_added.go:20
+#: internal/pkg/mailing/mails/sign_in_method_unlinked.go:25
+msgid ""
+"If you did not do this, change your password right away and check the sign-"
+"in methods of your profile."
+msgstr ""
+"Si ce n’est pas vous, changez votre mot de passe immédiatement et vérifiez "
+"les méthodes de connexion de votre profil."
+
+#: internal/pkg/mailing/mails/mfa_recovery_codes.go:23
+msgid "If you did not do this, change your password right away."
+msgstr "Si ce n’est pas vous, changez votre mot de passe immédiatement."
+
+#: internal/pkg/mailing/mails/mfa_factor_added.go:25
+#: internal/pkg/mailing/mails/sign_in_method_linked.go:26
+msgid ""
+"If you did not do this, remove it from your profile and change your password "
+"right away."
+msgstr ""
+"Si ce n’est pas vous, retirez-la de votre profil et changez votre mot de "
+"passe immédiatement."
+
+#: internal/pkg/mailing/mails/account_recovered.go:50
+msgid ""
+"If you did not make this change, reset your password right away to secure "
+"your account."
+msgstr ""
+"Si vous n'êtes pas à l'origine de ce changement, réinitialisez votre mot de "
+"passe sans attendre pour sécuriser votre compte."
+
+#: internal/pkg/mailing/mails/account_recover.go:46
+msgid "If you did not request a password reset, please ignore this email."
+msgstr ""
+"Si vous n’êtes pas à l’origine de cette demande de réinitialisation, "
+"veuillez ignorer cet email."
+
+#: internal/pkg/mailing/mails/account_activated.go:30
+msgid ""
+"If you did not set this password, reset it right away from the sign-in page."
+msgstr ""
+"Si vous n’avez pas défini ce mot de passe, réinitialisez-le immédiatement "
+"depuis la page de connexion."
+
+#: internal/pkg/mailing/mails/calendar_event.go:111
+#: internal/pkg/mailing/mails/guest_call.go:44
+#: internal/pkg/mailing/mails/guest_call.go:110
+#: internal/pkg/mailing/mails/guest_page.go:58
+#: internal/pkg/mailing/mails/workspace_invitation.go:90
+msgid "If you do not expect this invitation, please ignore this email."
+msgstr "Si vous n’attendiez pas cette invitation, ignorez cet email."
+
+#: internal/pkg/mailing/mails/sessions_ended_by_admin.go:27
+msgid "If you do not know why, contact your administrator."
+msgstr "Si vous ne savez pas pourquoi, contactez votre administrateur."
+
+#: internal/pkg/mailing/mails/project_added.go:42
+msgid "If you do not recognize this project, please ignore this email."
+msgstr "Si vous ne reconnaissez pas ce projet, veuillez ignorer cet email."
+
+#: internal/pkg/mailing/mails/workspace_added.go:39
+msgid "If you do not recognize this workspace, please ignore this email."
+msgstr ""
+"Si vous ne reconnaissez pas cet espace de travail, veuillez ignorer cet "
+"email."
+
+#: internal/pkg/mailing/mails/project_admin_revoked.go:40
+#: internal/pkg/mailing/mails/project_removed.go:35
+msgid "If you think this is an error, please contact a project administrator."
+msgstr ""
+"Si vous pensez qu’il s’agit d’une erreur, veuillez contacter un "
+"administrateur du projet."
+
+#: internal/pkg/mailing/mails/workspace_admin_revoked.go:37
+msgid ""
+"If you think this is an error, please contact a workspace administrator."
+msgstr ""
+"Si vous pensez qu’il s’agit d’une erreur, veuillez contacter un "
+"administrateur de l’espace de travail."
+
+#: internal/pkg/mailing/mails/instance_admin_revoked.go:30
+msgid ""
+"If you think this is an error, please contact another instance administrator."
+msgstr ""
+"Si vous pensez qu’il s’agit d’une erreur, veuillez contacter un autre "
+"administrateur de l’instance."
+
+#: internal/pkg/mailing/mails/workspace_removed.go:32
+msgid ""
+"If you think this is an error, please contact the workspace administrator."
+msgstr ""
+"Si vous pensez qu’il s’agit d’une erreur, veuillez contacter "
+"l’administrateur de l’espace de travail."
+
+#: internal/pkg/mailing/mails/new_user_confirm.go:50
+msgid "If you think this is an error, please ignore this email."
+msgstr "Si vous pensez qu’il s’agit d’une erreur, veuillez ignorer cet email."
+
+#: internal/pkg/mailing/mails/guest_call.go:30
+#: internal/pkg/mailing/mails/guest_call.go:96
+#: internal/pkg/mailing/mails/guest_page.go:42
+#: internal/pkg/mailing/mails/workspace_invitation.go:80
+msgid "Invitation"
+msgstr "Invitation"
+
+#. %s is the event title
+#: internal/pkg/mailing/mails/calendar_event.go:147
+msgid "Invitation: \"%s\""
+msgstr "Invitation : \"%s\""
+
+#: internal/pkg/mailing/mails/calendar_event.go:116
+msgid "It has a call: join it with your own link, from the start of the event."
+msgstr ""
+"Il a un appel : rejoignez-le avec votre propre lien, dès le début de "
+"l’événement."
+
+#: internal/pkg/mailing/mails/calendar_event.go:175
+msgid "It repeats."
+msgstr "Il se répète."
+
+#: internal/pkg/mailing/mails/guest_call.go:115
+msgid "It repeats: the same link opens each call."
+msgstr "Il se répète : le même lien ouvre chaque appel."
+
+#: internal/pkg/mailing/mails/calendar_event.go:118
+#: internal/pkg/mailing/mails/guest_call.go:31
+#: internal/pkg/mailing/mails/guest_call.go:39
+#: internal/pkg/mailing/mails/guest_call.go:84
+#: internal/pkg/mailing/mails/guest_call.go:97
+#: internal/pkg/mailing/mails/guest_call.go:105
+msgid "Join the call"
+msgstr "Rejoindre l’appel"
+
+#: internal/pkg/mailing/mails/workspace_export.go:58
+msgid "Keep it safe: it holds personal data."
+msgstr "Conservez-la en lieu sûr : elle contient des données personnelles."
+
+#: internal/pkg/mailing/mails/chat_digest.go:73
+msgid "Manage my chat notifications"
+msgstr "Gérer mes notifications de discussion"
+
+#: internal/pkg/mailing/mails/mails.go:83
+msgid "Manage my email preferences"
+msgstr "Gérer mes préférences de communication"
+
+#: internal/pkg/mailing/mails/notifications_digest.go:52
+msgid "Manage my notification emails"
+msgstr "Gérer mes e-mails de notifications"
+
+#: internal/pkg/mailing/mails/guest_code.go:29
+msgid ""
+"Never give this code to anyone: nobody from the workspace will ask for it."
+msgstr ""
+"Ne donnez jamais ce code à personne : aucun membre de l’espace de travail ne "
+"vous le demandera."
+
+#: internal/pkg/mailing/mails/workspace_settings_cut.go:44
+msgid ""
+"Nothing was deleted: the settings come back as they were if the plan allows "
+"them again."
+msgstr ""
+"Rien n'a été supprimé : les paramètres reviennent tels qu'ils étaient si le "
+"forfait les autorise de nouveau."
+
+#: internal/pkg/mailing/mails/notifications_digest.go:47
+msgid "Open my notifications"
+msgstr "Ouvrir mes notifications"
+
+#: internal/pkg/mailing/mails/instance_admin_granted.go:29
+msgid "Open the administration panel"
+msgstr "Ouvrir le panneau d’administration"
+
+#: internal/pkg/mailing/mails/calendar_event.go:68
+msgid "Open the calendar"
+msgstr "Ouvrir le calendrier"
+
+#: internal/pkg/mailing/mails/chat_digest.go:68
+msgid "Open the chats"
+msgstr "Ouvrir les discussions"
+
+#: internal/pkg/mailing/mails/guest_page.go:53
+msgid "Open the page"
+msgstr "Ouvrir la page"
+
+#: internal/pkg/mailing/mails/project_added.go:38
+#: internal/pkg/mailing/mails/project_admin_granted.go:35
+#: internal/pkg/mailing/mails/project_admin_revoked.go:36
+msgid "Open the project"
+msgstr "Ouvrir le projet"
+
+#: internal/pkg/mailing/mails/workspace_added.go:35
+#: internal/pkg/mailing/mails/workspace_admin_granted.go:32
+#: internal/pkg/mailing/mails/workspace_admin_revoked.go:33
+msgid "Open the workspace"
+msgstr "Ouvrir l’espace de travail"
+
+#: internal/pkg/mailing/mails/workspace_settings_cut.go:41
+msgid "Open the workspace settings"
+msgstr "Ouvrir les paramètres de l'espace de travail"
+
+#: internal/pkg/mailing/mails/calendar_event.go:171
+msgid "Organizer"
+msgstr "Organisateur"
+
+#: internal/pkg/mailing/mails/account_recover.go:53
+msgid "Recover your account"
+msgstr "Récupérer votre compte"
+
+#: internal/pkg/mailing/mails/account_recover.go:42
+#: internal/pkg/mailing/mails/account_recovered.go:45
+msgid "Reset my password"
+msgstr "Réinitialiser mon mot de passe"
+
+#: internal/pkg/mailing/mails/account_recover.go:35
+msgid "Reset your password"
+msgstr "Réinitialisez votre mot de passe"
+
+#: internal/pkg/mailing/mails/account_recovered.go:34
+msgid "Review my sessions"
+msgstr "Voir mes sessions"
+
+#: internal/pkg/mailing/mails/workspace_export.go:88
+msgid "See my exports"
+msgstr "Voir mes exports"
+
+#: internal/pkg/mailing/mails/workspace_invitation.go:86
+msgid "Set my password"
+msgstr "Choisir mon mot de passe"
+
+#: internal/pkg/mailing/mails/account_activated.go:26
+msgid "Sign in"
+msgstr "Se connecter"
+
+#: internal/pkg/mailing/mails/new_user_confirm.go:37
+msgid ""
+"Someone created a BusyPeople account with this email address. Confirm it to "
+"finish creating the account."
+msgstr ""
+"Quelqu'un a créé un compte BusyPeople avec cette adresse e-mail. Confirmez-"
+"la pour terminer la création du compte."
+
+#: internal/pkg/mailing/mails/workspace_export.go:86
+msgid "The archive could not be built. You can ask for it again."
+msgstr "L'archive n'a pas pu être construite. Vous pouvez la redemander."
+
+#. %s is a date
+#: internal/pkg/mailing/mails/workspace_export.go:57
+msgid "The archive is deleted on %s."
+msgstr "L'archive sera supprimée le %s."
+
+#: internal/pkg/mailing/mails/workspace_export.go:42
+msgid "The archive of the member's data you asked for is ready to download."
+msgstr ""
+"L'archive des données du membre que vous avez demandée est prête à être "
+"téléchargée."
+
+#: internal/pkg/mailing/mails/workspace_export.go:40
+msgid "The archive of your data is ready to download."
+msgstr "L'archive de vos données est prête à être téléchargée."
+
+#: internal/pkg/mailing/mails/guest_call.go:36
+msgid "The end of the call"
+msgstr "La fin de l’appel"
+
+#: internal/pkg/mailing/mails/workspace_settings_cut.go:38
+msgid "The new plan no longer allows these settings:"
+msgstr "La nouvelle offre ne permet plus ces réglages :"
+
+#. %s is the workspace name
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/workspace_settings_cut.go:37
+#: internal/pkg/mailing/mails/workspace_settings_cut.go:51
+msgid "The plan of \"%s\" changed its settings"
+msgstr "Le forfait de \"%s\" a modifié ses paramètres"
+
+#: internal/pkg/mailing/mails/account_recovered.go:42
+msgid "The recovery link you previously received is now invalid."
+msgstr "Le lien de récupération que vous aviez reçu n’est plus valide."
+
+#: internal/pkg/mailing/mails/calendar_event.go:178
+msgid "The time changed: please answer again."
+msgstr "L’horaire a changé : merci de répondre de nouveau."
+
+#: internal/pkg/mailing/mails/calendar_event.go:121
+msgid "These links are yours: please do not forward them."
+msgstr "Ces liens vous sont réservés : ne les transférez pas."
+
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/chat_digest.go:79
+msgid "Unread messages in %s"
+msgstr "Messages non lus dans %s"
+
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/notifications_digest.go:58
+msgid "Unread notifications in %s"
+msgstr "Notifications non lues dans %s"
+
+#. %s is the event title
+#: internal/pkg/mailing/mails/calendar_event.go:153
+msgid "Updated: \"%s\""
+msgstr "Modifié : \"%s\""
+
+#: internal/pkg/mailing/mails/account_recover.go:39
+#: internal/pkg/mailing/mails/guest_call.go:36
+#: internal/pkg/mailing/mails/guest_page.go:48
+#: internal/pkg/mailing/mails/new_user_confirm.go:43
+#: internal/pkg/mailing/mails/workspace_invitation.go:73
+msgid "Valid until"
+msgstr "Valable jusqu'au"
+
+#: internal/pkg/mailing/mails/account_recover.go:36
+msgid "We received a request to reset the password for your account."
+msgstr ""
+"Nous avons reçu une demande de réinitialisation du mot de passe de votre "
+"compte."
+
+#: internal/pkg/mailing/mails/workspace_invitation.go:55
+msgid "Welcome aboard"
+msgstr "Bienvenue à bord"
+
+#. %s is the first name of the person invited
+#: internal/pkg/mailing/mails/workspace_invitation.go:58
+msgid "Welcome aboard, %s"
+msgstr "Bienvenue à bord, %s"
+
+#: internal/pkg/mailing/mails/calendar_event.go:166
+#: internal/pkg/mailing/mails/guest_call.go:102
+msgid "When"
+msgstr "Quand"
+
+#: internal/pkg/mailing/mails/calendar_event.go:168
+msgid "Where"
+msgstr "Où"
+
+#. %s is the list of project names
+#: internal/pkg/mailing/mails/mails.go:106
+msgid "You are a member of the project %s."
+msgid_plural "You are a member of the projects %s."
+msgstr[0] "Vous êtes membre du projet %s."
+msgstr[1] "Vous êtes membre des projets %s."
+
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/workspace_invitation.go:63
+msgid "You are invited to join \"%s\""
+msgstr "Vous êtes invité à rejoindre \"%s\""
+
+#. %s is the project name
+#. %s is the project name
+#. %s is the workspace name
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/project_admin_revoked.go:33
+#: internal/pkg/mailing/mails/project_admin_revoked.go:51
+#: internal/pkg/mailing/mails/workspace_admin_revoked.go:30
+#: internal/pkg/mailing/mails/workspace_admin_revoked.go:48
+msgid "You are no longer an administrator of \"%s\""
+msgstr "Vous n’êtes plus administrateur de \"%s\""
+
+#: internal/pkg/mailing/mails/instance_admin_revoked.go:27
+#: internal/pkg/mailing/mails/instance_admin_revoked.go:40
+msgid "You are no longer an instance administrator"
+msgstr "Vous n’êtes plus administrateur de l’instance"
+
+#. %s is the project name
+#. %s is the project name
+#. %s is the workspace name
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/project_admin_granted.go:32
+#: internal/pkg/mailing/mails/project_admin_granted.go:44
+#: internal/pkg/mailing/mails/workspace_admin_granted.go:29
+#: internal/pkg/mailing/mails/workspace_admin_granted.go:41
+msgid "You are now an administrator of \"%s\""
+msgstr "Vous êtes désormais administrateur de \"%s\""
+
+#: internal/pkg/mailing/mails/instance_admin_granted.go:26
+#: internal/pkg/mailing/mails/instance_admin_granted.go:37
+msgid "You are now an instance administrator"
+msgstr "Vous êtes désormais administrateur de l’instance"
+
+#: internal/pkg/mailing/mails/calendar_event.go:107
+msgid ""
+"You can answer without an account, and change your answer later with the "
+"same links."
+msgstr ""
+"Vous pouvez répondre sans compte, et changer votre réponse plus tard avec "
+"les mêmes liens."
+
+#: internal/pkg/mailing/mails/chat_digest.go:71
+msgid "You can choose to get these emails as they come, once a day, or never."
+msgstr ""
+"Vous pouvez choisir de recevoir ces emails au fil de l’eau, une fois par "
+"jour, ou jamais."
+
+#: internal/pkg/mailing/mails/notifications_digest.go:34
+msgid ""
+"You can choose to get these emails once a day at the time you pick, a few "
+"times a day, or never."
+msgstr ""
+"Vous pouvez choisir de recevoir ces e-mails une fois par jour à l'heure de "
+"votre choix, quelques fois par jour, ou jamais."
+
+#. %s is the name of a sign-in method: Google, or a workspace's identity provider
+#: internal/pkg/mailing/mails/sign_in_method_unlinked.go:24
+msgid "You can no longer sign in with %s."
+msgstr "Vous ne pouvez plus vous connecter avec %s."
+
+#: internal/pkg/mailing/mails/password_added.go:19
+msgid "You can now also sign in with your email address and this password."
+msgstr ""
+"Vous pouvez désormais aussi vous connecter avec votre adresse e-mail et ce "
+"mot de passe."
+
+#: internal/pkg/mailing/mails/instance_admin_granted.go:27
+msgid ""
+"You can now manage every workspace, every user and the instance settings."
+msgstr ""
+"Vous pouvez désormais gérer tous les espaces de travail, tous les "
+"utilisateurs et les paramètres de l’instance."
+
+#: internal/pkg/mailing/mails/project_admin_granted.go:33
+msgid "You can now manage members and admins of this project."
+msgstr ""
+"Vous pouvez désormais gérer les membres et les administrateurs de ce projet."
+
+#: internal/pkg/mailing/mails/workspace_admin_granted.go:30
+msgid "You can now manage members, settings and content of this workspace."
+msgstr ""
+"Vous pouvez désormais gérer les membres, les paramètres et le contenu de cet "
+"espace de travail."
+
+#: internal/pkg/mailing/mails/workspace_added.go:32
+msgid "You can now open its chats, projects and documents."
+msgstr "Vous avez désormais accès à ses discussions, projets et documents."
+
+#: internal/pkg/mailing/mails/project_added.go:36
+msgid "You can now open its tasks, boards and documents."
+msgstr "Vous avez désormais accès à ses tâches, tableaux et documents."
+
+#. %s is the name of a sign-in method: Google, or a workspace's identity provider
+#: internal/pkg/mailing/mails/sign_in_method_linked.go:25
+msgid "You can now sign in with %s."
+msgstr "Vous pouvez désormais vous connecter avec %s."
+
+#. %s is the project name
+#. %s is the project name
+#. %s is the workspace name
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/project_added.go:35
+#: internal/pkg/mailing/mails/project_added.go:50
+#: internal/pkg/mailing/mails/workspace_added.go:31
+#: internal/pkg/mailing/mails/workspace_added.go:47
+msgid "You have been added to \"%s\""
+msgstr "Vous avez été ajouté à \"%s\""
+
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/workspace_invitation.go:61
+msgid "You have been invited to join the BusyPeople workspace \"%s\"."
+msgstr ""
+"Vous avez été invité à rejoindre l’espace de travail BusyPeople \"%s\"."
+
+#. %s is the project name
+#. %s is the project name
+#. %s is the workspace name
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/project_removed.go:32
+#: internal/pkg/mailing/mails/project_removed.go:46
+#: internal/pkg/mailing/mails/workspace_removed.go:29
+#: internal/pkg/mailing/mails/workspace_removed.go:43
+msgid "You have been removed from \"%s\""
+msgstr "Vous avez été retiré de \"%s\""
+
+#: internal/pkg/mailing/mails/guest_call.go:43
+#: internal/pkg/mailing/mails/guest_call.go:85
+#: internal/pkg/mailing/mails/guest_call.go:109
+#: internal/pkg/mailing/mails/guest_page.go:57
+msgid "You need no account. This link is yours: please do not forward it."
+msgstr ""
+"Vous n’avez pas besoin de compte. Ce lien vous est réservé : ne le "
+"transférez pas."
+
+#: internal/pkg/mailing/mails/project_removed.go:33
+#: internal/pkg/mailing/mails/workspace_removed.go:30
+msgid "You no longer have access to its content."
+msgstr "Vous n’avez plus accès à son contenu."
+
+#: internal/pkg/mailing/mails/project_admin_revoked.go:34
+msgid "You remain a member of this project and can still access its content."
+msgstr ""
+"Vous restez membre de ce projet et pouvez toujours accéder à son contenu."
+
+#: internal/pkg/mailing/mails/workspace_admin_revoked.go:31
+msgid "You remain a member of this workspace and can still access its content."
+msgstr ""
+"Vous restez membre de cet espace de travail et pouvez toujours accéder à son "
+"contenu."
+
+#: internal/pkg/mailing/mails/instance_admin_revoked.go:28
+msgid "You still have access to the workspaces you are a member of."
+msgstr "Vous avez toujours accès aux espaces de travail dont vous êtes membre."
+
+#: internal/pkg/mailing/mails/account_activated.go:23
+#: internal/pkg/mailing/mails/account_activated.go:40
+msgid "Your account is ready"
+msgstr "Votre compte est prêt"
+
+#. %s is the workspace's name
+#: internal/pkg/mailing/mails/guest_code.go:39
+msgid "Your code to open an invitation from %s"
+msgstr "Votre code pour ouvrir une invitation de %s"
+
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/chat_digest.go:83
+msgid "Your daily chat digest for %s"
+msgstr "Votre récapitulatif quotidien des discussions de %s"
+
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/notifications_digest.go:62
+msgid "Your daily notifications for %s"
+msgstr "Vos notifications du jour pour %s"
+
+#. %s is the workspace name
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/workspace_export.go:85
+#: internal/pkg/mailing/mails/workspace_export.go:100
+msgid "Your export of \"%s\" failed"
+msgstr "Votre export de « %s » a échoué"
+
+#. %s is the workspace name
+#. %s is the workspace name
+#: internal/pkg/mailing/mails/workspace_export.go:49
+#: internal/pkg/mailing/mails/workspace_export.go:66
+msgid "Your export of \"%s\" is ready"
+msgstr "Votre export de « %s » est prêt"
+
+#: internal/pkg/mailing/mails/account_recovered.go:29
+msgid ""
+"Your other sessions are still signed in. Review them in Settings > Security."
+msgstr ""
+"Vos autres sessions sont toujours connectées. Retrouvez-les dans Paramètres "
+"> Sécurité."
+
+#: internal/pkg/mailing/mails/account_recovered.go:41
+#: internal/pkg/mailing/mails/account_recovered.go:60
+msgid "Your password has been changed"
+msgstr "Votre mot de passe a été modifié"
+
+#: internal/pkg/mailing/mails/account_activated.go:24
+msgid ""
+"Your password is set. Sign in with your email address and this password."
+msgstr ""
+"Votre mot de passe est défini. Connectez-vous avec votre adresse e-mail et "
+"ce mot de passe."
+
+#: internal/pkg/mailing/mails/mfa_recovery_codes.go:22
+msgid "Your previous recovery codes no longer work."
+msgstr "Vos anciens codes de secours ne fonctionnent plus."
+
+#: internal/pkg/mailing/mails/mfa_recovery_codes.go:21
+msgid "Your recovery codes were replaced"
+msgstr "Vos codes de secours ont été remplacés"
+
+#: internal/pkg/mailing/mails/mfa_reset.go:17
+msgid "Your second factors were removed"
+msgstr "Vos seconds facteurs ont été retirés"
+
+#: internal/pkg/mailing/mails/calendar_event.go:103
+msgctxt "answer to an invitation"
+msgid "Maybe"
+msgstr "Peut-être"
+
+#: internal/pkg/mailing/mails/calendar_event.go:104
+msgctxt "answer to an invitation"
+msgid "No"
+msgstr "Non"
+
+#: internal/pkg/mailing/mails/calendar_event.go:102
+msgctxt "answer to an invitation"
+msgid "Yes"
+msgstr "Oui"
+
+#: internal/pkg/mailing/mails/guest_page.go:30
+msgctxt "page without a name"
+msgid "Untitled"
+msgstr "Sans titre"
+
+#: internal/pkg/mailing/mails/sign_in_method_linked.go:22
+msgctxt "preview_text"
+msgid "A new sign-in method was linked to your account"
+msgstr "Une nouvelle méthode de connexion a été liée à votre compte"
+
+#: internal/pkg/mailing/mails/password_added.go:17
+msgctxt "preview_text"
+msgid "A password was added to your account"
+msgstr "Un mot de passe a été ajouté à votre compte"
+
+#: internal/pkg/mailing/mails/mfa_factor_added.go:21
+msgctxt "preview_text"
+msgid "A second factor was added to your account"
+msgstr "Un second facteur a été ajouté à votre compte"
+
+#: internal/pkg/mailing/mails/mfa_factor_removed.go:21
+msgctxt "preview_text"
+msgid "A second factor was removed from your account"
+msgstr "Un second facteur a été retiré de votre compte"
+
+#: internal/pkg/mailing/mails/sign_in_method_unlinked.go:21
+msgctxt "preview_text"
+msgid "A sign-in method was removed from your account"
+msgstr "Une méthode de connexion a été retirée de votre compte"
+
+#: internal/pkg/mailing/mails/sessions_ended_by_admin.go:24
+msgctxt "preview_text"
+msgid "An administrator signed you out"
+msgstr "Un administrateur vous a déconnecté"
+
+#: internal/pkg/mailing/mails/calendar_event.go:154
+msgctxt "preview_text"
+msgid "An event you are invited to changed"
+msgstr "Un événement auquel vous êtes invité a changé"
+
+#: internal/pkg/mailing/mails/calendar_event.go:160
+msgctxt "preview_text"
+msgid "An event you were invited to is cancelled"
+msgstr "Un événement auquel vous étiez invité est annulé"
+
+#: internal/pkg/mailing/mails/new_user_confirm.go:31
+msgctxt "preview_text"
+msgid "Confirm your email address to validate your BusyPeople account"
+msgstr "Confirmez votre adresse email pour valider votre compte BusyPeople"
+
+#: internal/pkg/mailing/mails/notifications_digest.go:25
+msgctxt "preview_text"
+msgid "Notifications are waiting for you"
+msgstr "Des notifications vous attendent"
+
+#: internal/pkg/mailing/mails/account_recover.go:34
+msgctxt "preview_text"
+msgid "Recover your BusyPeople account"
+msgstr "Récupérez l’accès à votre compte BusyPeople"
+
+#: internal/pkg/mailing/mails/workspace_settings_cut.go:34
+msgctxt "preview_text"
+msgid "The workspace's plan changed its settings"
+msgstr "Le forfait de l'espace de travail a modifié ses paramètres"
+
+#: internal/pkg/mailing/mails/chat_digest.go:49
+msgctxt "preview_text"
+msgid "Unread messages are waiting for you"
+msgstr "Des messages non lus vous attendent"
+
+#: internal/pkg/mailing/mails/guest_call.go:28
+msgctxt "preview_text"
+msgid "You are invited to a call going on now"
+msgstr "Vous êtes invité à un appel en cours"
+
+#: internal/pkg/mailing/mails/calendar_event.go:148
+msgctxt "preview_text"
+msgid "You are invited to an event"
+msgstr "Vous êtes invité à un événement"
+
+#: internal/pkg/mailing/mails/guest_page.go:40
+msgctxt "preview_text"
+msgid "You are invited to read a page"
+msgstr "Vous êtes invité à lire une page"
+
+#: internal/pkg/mailing/mails/project_admin_revoked.go:26
+msgctxt "preview_text"
+msgid "You are no longer a project administrator"
+msgstr "Vous n’êtes plus administrateur du projet"
+
+#: internal/pkg/mailing/mails/workspace_admin_revoked.go:23
+msgctxt "preview_text"
+msgid "You are no longer a workspace administrator"
+msgstr "Vous n’êtes plus administrateur de l’espace de travail"
+
+#: internal/pkg/mailing/mails/instance_admin_revoked.go:22
+msgctxt "preview_text"
+msgid "You are no longer an instance administrator"
+msgstr "Vous n’êtes plus administrateur de l’instance"
+
+#: internal/pkg/mailing/mails/project_admin_granted.go:25
+msgctxt "preview_text"
+msgid "You are now a project administrator"
+msgstr "Vous êtes désormais administrateur du projet"
+
+#: internal/pkg/mailing/mails/workspace_admin_granted.go:22
+msgctxt "preview_text"
+msgid "You are now a workspace administrator"
+msgstr "Vous êtes désormais administrateur de l’espace de travail"
+
+#: internal/pkg/mailing/mails/instance_admin_granted.go:21
+msgctxt "preview_text"
+msgid "You are now an instance administrator"
+msgstr "Vous êtes désormais administrateur de l’instance"
+
+#: internal/pkg/mailing/mails/guest_call.go:94
+msgctxt "preview_text"
+msgid "You can join the call of an event"
+msgstr "Vous pouvez rejoindre l’appel d’un événement"
+
+#: internal/pkg/mailing/mails/project_added.go:28
+msgctxt "preview_text"
+msgid "You have been added to a project"
+msgstr "Vous avez été ajouté à un projet"
+
+#: internal/pkg/mailing/mails/workspace_added.go:24
+msgctxt "preview_text"
+msgid "You have been added to a workspace"
+msgstr "Vous avez été ajouté à un espace de travail"
+
+#: internal/pkg/mailing/mails/workspace_invitation.go:78
+msgctxt "preview_text"
+msgid "You have been invited to join a BusyPeople workspace"
+msgstr "Vous avez été invité à rejoindre un espace de travail BusyPeople"
+
+#: internal/pkg/mailing/mails/project_removed.go:25
+msgctxt "preview_text"
+msgid "You have been removed from a project"
+msgstr "Vous avez été retiré d’un projet"
+
+#: internal/pkg/mailing/mails/workspace_removed.go:22
+msgctxt "preview_text"
+msgid "You have been removed from a workspace"
+msgstr "Vous avez été retiré d’un espace de travail"
+
+#: internal/pkg/mailing/mails/account_activated.go:22
+msgctxt "preview_text"
+msgid "Your BusyPeople account is ready"
+msgstr "Votre compte BusyPeople est prêt"
+
+#: internal/pkg/mailing/mails/guest_code.go:23
+msgctxt "preview_text"
+msgid "Your code to open an invitation"
+msgstr "Votre code pour ouvrir une invitation"
+
+#: internal/pkg/mailing/mails/workspace_export.go:82
+msgctxt "preview_text"
+msgid "Your data export failed"
+msgstr "Votre export de données a échoué"
+
+#: internal/pkg/mailing/mails/workspace_export.go:46
+msgctxt "preview_text"
+msgid "Your data export is ready"
+msgstr "Votre export de données est prêt"
+
+#: internal/pkg/mailing/mails/account_recovered.go:40
+msgctxt "preview_text"
+msgid "Your password has been changed"
+msgstr "Votre mot de passe a été modifié"
+
+#: internal/pkg/mailing/mails/mfa_recovery_codes.go:20
+msgctxt "preview_text"
+msgid "Your recovery codes were replaced"
+msgstr "Vos codes de secours ont été remplacés"
+
+#: internal/pkg/mailing/mails/mfa_reset.go:16
+msgctxt "preview_text"
+msgid "Your second factors were removed"
+msgstr "Vos seconds facteurs ont été retirés"
+
+#: internal/pkg/mailing/mails/workspace_settings_cut.go:66
+msgctxt "setting value"
+msgid "off"
+msgstr "désactivé"
+
+#: internal/pkg/mailing/mails/workspace_settings_cut.go:64
+msgctxt "setting value"
+msgid "on"
+msgstr "activé"
+
+#~ msgid "%s, %s: %s"
+#~ msgstr "%s, %s : %s"
+
+#~ msgid "%s: %s, now %s"
+#~ msgstr "%s : %s, désormais %s"
+
+#~ msgid "Best regards,"
+#~ msgstr "Cordialement,"
+
+#~ msgid "Choose my password"
+#~ msgstr "Choisir mon mot de passe"
+
+#~ msgid "Click the link below to access it:"
+#~ msgstr "Cliquez sur le lien ci-dessous pour y accéder :"
+
+#~ msgid "Hello"
+#~ msgstr "Bonjour"
+
+#~ msgid "Hello %s"
+#~ msgstr "Bonjour %s"
+
+#~ msgid ""
+#~ "If you did not make this change, click the link above to secure your "
+#~ "account immediately."
+#~ msgstr ""
+#~ "Si vous n’êtes pas à l’origine de cette modification, cliquez sur le lien "
+#~ "ci-dessus pour sécuriser votre compte immédiatement."
+
+#~ msgid "Sign in with your email address and the password you chose:"
+#~ msgstr ""
+#~ "Connectez-vous avec votre adresse email et le mot de passe que vous avez "
+#~ "choisi :"
+
+#~ msgid "Someone has created a BusyPeople account using this email address."
+#~ msgstr "Un compte BusyPeople a été créé en utilisant cette adresse email."
+
+#~ msgid ""
+#~ "The plan of the workspace \"%s\" changed, and no longer allows these "
+#~ "settings:"
+#~ msgstr ""
+#~ "Le forfait de l'espace de travail \"%s\" a changé et n'autorise plus ces "
+#~ "paramètres :"
+
+#~ msgid "This link will not be valid after %s."
+#~ msgstr "Ce lien expirera le %s."
+
+#~ msgid "To accept, choose your password with the link below, then sign in:"
+#~ msgstr ""
+#~ "Pour accepter, choisissez votre mot de passe avec le lien ci-dessous, "
+#~ "puis connectez-vous :"
+
+#~ msgid ""
+#~ "To confirm that this is a legitimate request and finalize the account "
+#~ "creation, please click on the following link :"
+#~ msgstr ""
+#~ "Pour confirmer qu’il s’agit bien d’une demande légitime et finaliser la "
+#~ "création du compte, veuillez cliquer sur le lien suivant :"
+
+#~ msgid "To reset your password, click on below link:"
+#~ msgstr ""
+#~ "Pour réinitialiser votre mot de passe, cliquez sur le lien ci-dessous :"
+
+#~ msgid "When: %s"
+#~ msgstr "Quand : %s"
+
+#~ msgid "Where: %s"
+#~ msgstr "Où : %s"
+
+#~ msgid "You have %d unread message in %s:"
+#~ msgid_plural "You have %d unread messages in %s:"
+#~ msgstr[0] "Vous avez %d message non lu dans %s :"
+#~ msgstr[1] "Vous avez %d messages non lus dans %s :"
+
+#~ msgid "You have %d unread notification in %s."
+#~ msgid_plural "You have %d unread notifications in %s."
+#~ msgstr[0] "Vous avez %d notification non lue dans %s."
+#~ msgstr[1] "Vous avez %d notifications non lues dans %s."
+
+#~ msgid "You have %d unread notification in %s:"
+#~ msgid_plural "You have %d unread notifications in %s:"
+#~ msgstr[0] "Vous avez %d notification non lue dans %s :"
+#~ msgstr[1] "Vous avez %d notifications non lues dans %s :"
+
+#~ msgid "You have been added to the project \"%s\"."
+#~ msgstr "Vous avez été ajouté au projet \"%s\"."
+
+#~ msgid "You have been added to the workspace \"%s\"."
+#~ msgstr "Vous avez été ajouté à l’espace de travail \"%s\"."
+
+#~ msgid ""
+#~ "You have been granted administrator privileges on the project \"%s\"."
+#~ msgstr ""
+#~ "Vous avez reçu les privilèges d’administrateur sur le projet \"%s\"."
+
+#~ msgid ""
+#~ "You have been granted administrator privileges on the workspace \"%s\"."
+#~ msgstr ""
+#~ "Vous avez reçu les privilèges d’administrateur sur l’espace de travail "
+#~ "\"%s\"."
+
+#~ msgid "You have been granted instance administrator privileges."
+#~ msgstr "Vous avez reçu les privilèges d’administrateur de l’instance."
+
+#~ msgid "You have been removed from the project \"%s\"."
+#~ msgstr "Vous avez été retiré du projet \"%s\"."
+
+#~ msgid "You have been removed from the workspace \"%s\"."
+#~ msgstr "Vous avez été retiré de l’espace de travail \"%s\"."
+
+#~ msgid ""
+#~ "Your administrator privileges on the project \"%s\" have been revoked."
+#~ msgstr ""
+#~ "Vos privilèges d’administrateur sur le projet \"%s\" ont été révoqués."
+
+#~ msgid ""
+#~ "Your administrator privileges on the workspace \"%s\" have been revoked."
+#~ msgstr ""
+#~ "Vos privilèges d’administrateur sur l’espace de travail \"%s\" ont été "
+#~ "révoqués."
+
+#~ msgid "Your instance administrator privileges have been revoked."
+#~ msgstr "Vos privilèges d’administrateur de l’instance ont été révoqués."
+
+#~ msgid "Your password has been set: your BusyPeople account is ready."
+#~ msgstr "Votre mot de passe a été défini : votre compte BusyPeople est prêt."
+
+#~ msgid "Your password has been successfully changed as requested."
+#~ msgstr "Votre mot de passe a été modifié avec succès, comme demandé."
+
+#~ msgid "and %d more message."
+#~ msgid_plural "and %d more messages."
+#~ msgstr[0] "et %d autre message."
+#~ msgstr[1] "et %d autres messages."
+
+#~ msgid "and %d more notification."
+#~ msgid_plural "and %d more notifications."
+#~ msgstr[0] "et %d autre notification."
+#~ msgstr[1] "et %d autres notifications."
+
+#~ msgctxt "default firstname if not found"
+#~ msgid "user"
+#~ msgstr "utilisateur"
+
+#~ msgid "Dear %s,"
+#~ msgstr "Bonjour %s,"

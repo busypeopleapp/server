@@ -1,0 +1,163 @@
+# sfu
+
+The SFU (selective forwarding unit) of calls, on `pion/webrtc`. It runs one room per call, takes each device's tracks and forwards them to the other devices in the room. It stores nothing and trusts only room tokens. The code is in [`internal/pkg/sfu`](../../internal/pkg/sfu/README.md).
+
+| Part       | Role                                                                                                                                                            |
+|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| API server | Call lifecycle, participants, ringing, room tokens, TURN credentials ([chats](../../internal/pkg/chats/README.md#calls)). Source of truth for who is in a call. |
+| SFU        | Signaling socket and media forwarding, one room per call.                                                                                                       |
+| Browser    | One signaling socket and two `RTCPeerConnection`s per call: **publish** (the browser offers its tracks) and **subscribe** (the SFU offers the others').         |
+
+Media is encrypted between each browser and the SFU (DTLS-SRTP), not end to end. The SFU sees media in clear, private chats included.
+
+## Connecting
+
+Starting or joining a call on the API returns `{ call, sfu: { url, token, expires_at }, ice_servers }`. Open a WebSocket to `sfu.url` with the subprotocol `busypeople-sfu.v1`, and give `ice_servers` to both peer connections.
+
+- Without that subprotocol, the upgrade answers HTTP 400. Another path than the one of `calls.sfu_url` answers 404.
+- An IP address opens at most 30 sockets a minute; more answer 429.
+- The first frame must be `join`, within 5 s.
+- A new person is refused once the room has as many people as the workspace allows (the token's `max`: the workspace setting within its plan): the socket closes with 4413. More devices of someone already in the room always get in.
+- One session per device and room. A new `join` for a device already in the room replaces its session: the old socket closes with 4409.
+- Send `ping` every 20 s. A socket silent for 60 s closes with 4408.
+- A workspace whose quota has monthly call hours gets tokens with an end (`ends`, its call's share of the hours left): the room ends then, with 4410 and the reason `quota`. A `refresh` token brings the newest end.
+- Tokens last 1 h (10 min for guests, people from outside the workspace) and calls up to 12 h. Send `refresh` with a new token (from the API's join) before `expires_at`, or the socket closes with 4401.
+
+## Frames
+
+Frames are JSON text frames with a `type`. A request that expects a reply carries an integer `id`, and the reply carries it back as `re`. Unknown types are ignored. A session sends at most 50 frames a second (extra ones are dropped), of up to 64 KiB each.
+
+### Browser → SFU
+
+| Frame              | Fields                                                  | Effect                                                                                                                  |
+|--------------------|---------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| `join`             | `token`                                                 | Enters the room named by the token. Reply: `joined`.                                                                    |
+| `publish_offer`    | `sdp`                                                   | Offer of the publish connection. Send it again to add or remove a track, and for ICE restarts. Reply: `publish_answer`. |
+| `subscribe_answer` | `sdp`                                                   | Answer to the last `subscribe_offer`.                                                                                   |
+| `candidate`        | `pc` (`publish` or `subscribe`), `candidate`            | Trickle ICE: an `RTCIceCandidateInit`, or `null` at the end of gathering.                                               |
+| `mute`             | `source` (`audio`, `video` or `screen`), `muted`        | The source is turned off or on. The track stays negotiated.                                                             |
+| `layer`            | `user`, `device`, `quality` (`low`, `medium` or `high`) | Simulcast layer to receive of that device's video. Defaults to `medium`.                                                |
+| `refresh`          | `token`                                                 | A new token for the same room and device. Replaces the session's expiry.                                                |
+| `leave`            |                                                         | Leaves the room now. The SFU closes the socket with 1000.                                                               |
+| `ping`             |                                                         | Reply: `pong`.                                                                                                          |
+
+### SFU → browser
+
+| Frame                | Fields                                              | Meaning                                                                                                                                               |
+|----------------------|-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `joined`             | `session`, `participants: [{user, device, tracks}]` | Reply to `join`: the other devices already in the room, with their tracks.                                                                            |
+| `publish_answer`     | `sdp`                                               | Answer to `publish_offer`.                                                                                                                            |
+| `subscribe_offer`    | `sdp`                                               | Offer of the subscribe connection, sent again whenever the forwarded tracks change. Only one is outstanding at a time: the next waits for its answer. |
+| `candidate`          | `pc`, `candidate`                                   | The SFU's ICE candidates; `null` ends gathering.                                                                                                      |
+| `participant_joined` | `user`, `device`                                    | A device joined.                                                                                                                                      |
+| `tracks`             | `user`, `device`, `tracks: [{id, source, muted}]`   | A device's tracks changed. Sent before the `subscribe_offer` that carries the change.                                                                 |
+| `muted`              | `user`, `device`, `source`, `muted`                 | A device turned a source off or on.                                                                                                                   |
+| `screen_taken`       | `user`, `device`                                    | To the device sharing its screen when another starts sharing (`user`, `device`): stop sharing (`replaceTrack(null)`). Its screen is already muted.    |
+| `speaking`           | `user`, `device`, `level`                           | Audio level of a device, 0 (silence) to 127 (loudest). At most every 300 ms per device, only when it changes.                                         |
+| `participant_left`   | `user`, `device`                                    | A device left, or its socket dropped and it did not come back within 10 s.                                                                            |
+| `pong`               |                                                     | Reply to `ping`.                                                                                                                                      |
+| `error`              | `code`, `message`, `re`                             | A request failed. The session stays open unless a close follows.                                                                                      |
+
+Error codes:
+
+| Code                  | When                                                                        |
+|-----------------------|-----------------------------------------------------------------------------|
+| `bad_sdp`             | An offer or answer could not be applied, or no subscribe offer was waiting. |
+| `kind_not_allowed`    | A publish offer sends video in an audio call.                               |
+| `unknown_participant` | A `layer` frame names a device that is not in the room.                     |
+| `not_joined`          | A request came before `join`. The socket then closes with 4400.             |
+
+### Close codes
+
+| Code | When                                                                                                                                                                                                                                  |
+|------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1000 | After `leave`.                                                                                                                                                                                                                        |
+| 1001 | The SFU is stopping.                                                                                                                                                                                                                  |
+| 1011 | SFU failure.                                                                                                                                                                                                                          |
+| 4400 | A frame is not JSON, or a request is out of order (an offer before `join`).                                                                                                                                                           |
+| 4401 | The token is invalid, expired, or for another room or device; or the API was told that this device of a guest left. Ask the API for another token.                                                                                    |
+| 4403 | A guest (someone from outside the workspace) lost access to the call: do not reconnect.                                                                                                                                               |
+| 4408 | No `join` within 5 s, or a socket silent for 60 s.                                                                                                                                                                                    |
+| 4409 | Replaced by a newer session of the same device.                                                                                                                                                                                       |
+| 4410 | The call ended. The close reason is the call's `end_reason`: `empty`, `initiator`, `admin`, `quota` (the workspace used up its monthly call hours), `missed`, `declined` or `expired` (12 h); `ended` when the SFU does not know why. |
+| 4413 | The call is full: the room has as many people as the token allows.                                                                                                                                                                    |
+
+## Media
+
+- Each direction has one offerer: the browser on the publish connection, the SFU on the subscribe connection. Neither side ever has to resolve glare. Use `bundlePolicy: "max-bundle"`.
+- The publish offer's sections are read in order: the first audio section is the microphone (`audio`), the first video section the camera (`video`), the second video section the screen (`screen`). Keep a section and use `replaceTrack(null)`, or `mute`, rather than removing it; a section turned `inactive` or `recvonly` removes the track for everyone.
+- **audio**: Opus, required, with DTX and in-band FEC. The SFU negotiates the RFC 6464 audio level extension (`urn:ietf:params:rtp-hdrext:ssrc-audio-level`), which it reads for `speaking`.
+- **video**: VP8, with H.264 as a fallback, simulcast with three encodings, `rid` `q` (low), `h` (medium) and `f` (high). Each subscriber gets the layer it asked for with `layer` (else the nearest one the sender sends). The SFU switches layers on keyframes. Video in an audio call is refused (`kind_not_allowed`).
+- **screen**: one encoding, forwarded as is. One device shares its screen at a time: when a device starts sharing (its screen track arrives unmuted, or it unmutes it), the device sharing until then is sent `screen_taken` and its screen is muted for everyone (`muted`). Stop capturing on `screen_taken`; sharing again (`mute` with `muted: false`) takes the screen back.
+- Every forwarded track has the msid `"{user}/{device} {source}"`: the stream id is `user/device`, the track id `audio`, `video` or `screen`. Map tracks to people from the SDP alone.
+- The first `subscribe_offer` comes once another device publishes a track.
+- When the subscribe connection's ICE stays `disconnected` for 5 s (or fails), the SFU restarts ICE with a new `subscribe_offer`. Restart ICE on the publish connection yourself (`publish_offer` with `iceRestart`).
+
+## Reconnecting
+
+When a socket drops, the device's forwarded tracks stay for 10 s (the others see a frozen frame), then the others get `participant_left`. A `join` with the same device within that time takes its place back, with no `participant_left` or `participant_joined`. After a reconnect, open both peer connections anew: the SFU closes the previous ones, and tracks the device no longer publishes after 10 s are removed.
+
+A device that does not come back in time is also taken out of the call on the API, as if it had called leave (the SFU publishes `CallDeviceLeft`): the others get `call.updated`, or `call.ended` when it was the last one. A device that sends `leave` should also call the API's leave, as before.
+
+## Running the SFU
+
+Pick one of two setups. Browsers never see the difference: the API hands them the address in `sfu.url`.
+
+| Setup                              | For                                           | How                                                 |
+|------------------------------------|-----------------------------------------------|-----------------------------------------------------|
+| **Embedded** (`SFU_EMBEDDED=true`) | Development, and a single small instance      | The API server runs the SFU itself, at `/sfu`       |
+| **Standalone** (`cmd/sfu`)         | Production, several API instances, many calls | A separate SFU server; `calls.sfu_url` points at it |
+
+In both, `calls.sfu_secret` needs nothing: the API server generates one at start when it is empty, and the SFU reads the same setting.
+
+### Embedded: development and a single small instance
+
+1. Set `SFU_EMBEDDED=true` on the API server (`.env.dist` does).
+2. Leave `calls.sfu_url` empty: calls use `ws(s)://<REST_PUBLIC_URL host>/sfu`, through whatever already serves the API (no proxy route to add).
+3. Open the UDP port range (`SFU_UDP_PORT_MIN` to `SFU_UDP_PORT_MAX`) on the API host. Behind a 1:1 NAT (a container, a cloud VM with a private address), set `SFU_PUBLIC_IPS`.
+
+Only for **one API instance**. Every device of a call must reach the same room, and a load balancer would spread them over instances. Each API deploy or restart also drops the calls in progress, and media forwarding shares the API's CPU and bandwidth. `SFU_LISTEN` does not apply.
+
+### Standalone: production and scaling
+
+1. Leave `SFU_EMBEDDED` unset on the API servers.
+2. Run `cmd/sfu` with the same database, Redis, RabbitMQ and `SETTINGS_KEY` environment as the API (it reads the instance settings and the broker), plus the `SFU_*` variables below. Each release ships it as the image `$CI_REGISTRY_IMAGE/sfu:<tag>` (signaling on `8090`; publish the UDP range too, or use host networking), and as `sfu-<os>-<arch>` binaries next to the server's (see [the images](../../deployments/compose/README.md#the-images)).
+3. Put it behind a TLS reverse proxy forwarding WebSocket upgrades to `SFU_LISTEN` (for example `wss://sfu.example.com/` to `:8090`), and set `SFU_TRUSTED_PROXIES` to that proxy's address, so the per-address connection limit sees the clients, not the proxy.
+4. Set the instance setting `calls.sfu_url` to that address. The SFU only accepts sockets on its path.
+5. Open the UDP port range on the SFU host to the internet, and set `SFU_PUBLIC_IPS` when it sits behind a 1:1 NAT.
+6. For people behind strict firewalls, run the TURN server ([`cmd/turn`](../turn/README.md)) and set `calls.ice_urls` and `calls.turn_secret`: browsers then relay through it to the SFU.
+
+The API servers then scale independently of calls: deploy them freely, add instances, calls keep running on the SFU.
+
+Scaling the SFU itself:
+
+- **One SFU serves every call.** Several SFU instances are not supported yet: `calls.sfu_url` is a single address, and spreading calls would need the API to pick an SFU per call and keep it on the call record. Scale it vertically.
+- **Bandwidth is the limit, then CPU.** The SFU forwards without transcoding. Each person receives every other person's stream, so a call of `n` people costs the SFU about `n × (n − 1)` forwarded streams: roughly 40 kbit/s per audio stream and, for video, the layer each viewer asked for (low for thumbnails, about a few hundred kbit/s at medium, more at high).
+- **UDP ports.** Each device uses two ports (its publish and subscribe connections), so the range must hold twice the devices in calls at once: the default 1000 ports serve about 500 devices.
+- **Restarts end the calls in progress** (devices reconnect, then leave after 10 s if the SFU is still away): restart it outside busy hours.
+- **Room size** is capped per workspace by the call size (workspace setting within its plan's `call_participants`).
+- **Call hours** are capped per workspace and calendar month by its quota's `call_hours`: rooms end at their token's `ends`, and the API ends the calls past the limit.
+
+## Configuration
+
+The SFU reads the instance settings of chats, so it needs the same database, Redis, RabbitMQ and `SETTINGS_KEY` environment as the API server. It receives only the chat channel of the broker, for `call.ended`, and only for the workspaces it has rooms of. It publishes `CallDeviceLeft` and `CallQuotaReached` on the normal channel, through the outbox.
+
+| Setting (`chats` category) | Use                                                                                                                                |
+|----------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+| `calls.sfu_url`            | Address browsers connect to; the SFU serves its path. Terminate TLS (wss) in front.                                                |
+| `calls.sfu_secret`         | Secret of room tokens, checked with `chats.VerifyRoomToken`. When it is empty, the API server generates a random one as it starts. |
+| `calls.ice_urls`           | The SFU uses its STUN servers to find its own public address.                                                                      |
+| `calls.turn_secret`        | Not used by the SFU, which has a public address and needs no relay.                                                                |
+
+| Env var               | Type             | Default | Validation            | Description                                                                                                                                                                                     |
+|-----------------------|------------------|---------|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `SFU_EMBEDDED`        | `bool`           | `false` |                       | Run the SFU inside the API server, at `/sfu` (read by `cmd/server`; development and single small instances).                                                                                    |
+| `SFU_LISTEN`          | `string`         | `:8090` |                       | Address of the signaling HTTP server (standalone only).                                                                                                                                         |
+| `SFU_UDP_PORT_MIN`    | `uint16`         | `50000` | `min=1024`            | Lowest UDP port of media.                                                                                                                                                                       |
+| `SFU_UDP_PORT_MAX`    | `uint16`         | `50999` | `>= SFU_UDP_PORT_MIN` | Highest UDP port of media.                                                                                                                                                                      |
+| `SFU_PUBLIC_IPS`      | `[]string`       |         | IP addresses          | Public addresses of the host behind a 1:1 NAT (a container), announced as ICE candidates.                                                                                                       |
+| `SFU_TRUSTED_PROXIES` | `[]netip.Prefix` |         | IPs or CIDRs          | Comma-separated IPs or CIDRs of the reverse proxies whose `X-Forwarded-For` gives the client address (standalone only: embedded, `REST_TRUSTED_PROXIES` applies). Empty, the header is ignored. |
+
+A room token is the base64url JSON of its claims (`chats.RoomClaims`: workspace, chat, call, user, device, kind, room size `max`, expiry), a dot, and the base64url HMAC-SHA256 of the first part with the shared secret. Room, user, device and kind come from the token alone.
+
+The SFU logs sessions (call, user, device, duration, close code), never media, with `server: sfu`, embedded or not ([log](../../internal/pkg/log/README.md#server)).

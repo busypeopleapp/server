@@ -1,0 +1,104 @@
+# Example stack: the API server (SFU embedded) behind Caddy, with Valkey,
+# RabbitMQ, RustFS (S3) and Gotenberg. PostgreSQL runs on the host (apt), reached
+# at host.docker.internal. Secrets and the image tag live in .env, next to
+# this file (see env.dist). See README.md for the setup and deploys.
+name: busypeople
+
+x-server: &server
+  image: ${SERVER_IMAGE}:${IMAGE_TAG}
+  env_file: .env
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  networks: [internal]
+
+services:
+  # Runs the pending migrations, then exits: deploy.sh runs it before
+  # starting the new server.
+  migrate:
+    <<: *server
+    # goose reads the database from GOOSE_DRIVER and GOOSE_DBSTRING (.env):
+    # never on the command line, where its errors would print the password.
+    entrypoint: ["/app/goose", "-dir", "/app/migrations"]
+    command: ["up"]
+    environment:
+      - GOOSE_DRIVER=postgres
+    profiles: [tools]
+    restart: "no"
+
+  server:
+    <<: *server
+    restart: unless-stopped
+    depends_on: [valkey, rabbitmq, rustfs]
+    ports:
+      # Media of calls (embedded SFU): SFU_UDP_PORT_MIN to SFU_UDP_PORT_MAX.
+      - "${SFU_UDP_PORT_MIN}-${SFU_UDP_PORT_MAX}:${SFU_UDP_PORT_MIN}-${SFU_UDP_PORT_MAX}/udp"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [server]
+    environment:
+      - DOMAIN=${DOMAIN}
+      - ACME_EMAIL=${ACME_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [internal]
+
+  valkey:
+    image: valkey/valkey:9-alpine
+    restart: unless-stopped
+    volumes:
+      - valkey-data:/data
+    networks: [internal]
+
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    restart: unless-stopped
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks: [internal]
+
+  # S3 object storage (Apache 2.0). Pinned: upgrade it deliberately.
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    environment:
+      - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY}
+      - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY}
+      - RUSTFS_CONSOLE_ENABLE=true
+    volumes:
+      - rustfs-data:/data
+    # The console stays private: reach it with an SSH tunnel
+    # (ssh -L 9001:127.0.0.1:9001 deploy@<host>).
+    ports:
+      - "127.0.0.1:9001:9001"
+    networks: [internal]
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    networks: [internal]
+
+networks:
+  internal:
+    ipam:
+      config:
+        # Fixed, so PostgreSQL's pg_hba.conf can allow it (README.md), and
+        # the server can trust Caddy's X-Forwarded-For (REST_TRUSTED_PROXIES).
+        - subnet: 172.30.0.0/24
+
+volumes:
+  caddy-data:
+  caddy-config:
+  valkey-data:
+  rabbitmq-data:
+  rustfs-data:

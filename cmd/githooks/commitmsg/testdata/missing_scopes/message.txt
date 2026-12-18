@@ -1,0 +1,1 @@
+chore(tooling): update build config

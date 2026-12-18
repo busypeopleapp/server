@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs a generator of the //go:generate directives: bptool <tool> [args...].
+#
+# `make go-generate` builds the generators into .bin/ (next to scripts/),
+# then runs go generate with scripts/ in its PATH. bptool runs the built
+# binary when there is one, and falls back on `go tool <tool>` otherwise:
+# `go tool` checks that the tool is up to date at each call, which costs
+# about 80 ms, times the 200 directives. See scripts/README.md.
+set -e
+
+tool="$1"
+shift
+
+bin="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)/.bin/${tool}"
+if [ -x "${bin}" ]; then
+	exec "${bin}" "$@"
+fi
+exec go tool "${tool}" "$@"

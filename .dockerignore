@@ -1,0 +1,8 @@
+# The images only take the binaries (dist/image) and the migrations: leave
+# everything else out of the build context.
+*
+!dist/image/server
+!dist/image/sfu
+!dist/image/turn
+!dist/image/goose
+!db/migrations

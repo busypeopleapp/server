@@ -1,0 +1,6 @@
+msgid ""
+msgstr ""
+"Something: Else\n"
+
+msgid "kaboom"
+msgstr "yes, rico"
