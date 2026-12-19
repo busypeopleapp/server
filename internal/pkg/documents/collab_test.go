@@ -21,7 +21,18 @@ var collabColumns = []string{"document", "version", "base_version", "snapshot_ve
 
 // collabRow is a co-editing state row.
 func collabRow(doc types.IDV7, version, base int32, snapshot pgtype.Int4, steps int32) *pgxmock.Rows {
-	return pgxmock.NewRows(collabColumns).AddRow(doc, version, base, snapshot, steps, time.Now())
+	return collabRowAt(doc, version, base, snapshot, steps, time.Now())
+}
+
+// collabRowAt is a co-editing state row last changed at updated.
+func collabRowAt(
+	doc types.IDV7,
+	version, base int32,
+	snapshot pgtype.Int4,
+	steps int32,
+	updated time.Time,
+) *pgxmock.Rows {
+	return pgxmock.NewRows(collabColumns).AddRow(doc, version, base, snapshot, steps, updated)
 }
 
 // expectLatest stages a document's latest version.
