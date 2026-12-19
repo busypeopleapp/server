@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.2.1"></a>
+
+## [v1.2.1] - 2026-12-19
+
 ### Fix
 
 #### documentation
@@ -15,7 +19,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### foundation
 - drop co-editing steps abandoned without a snapshot ([#9](https://github.com/busypeopleapp/server/issues/9)) ([a0acb40](https://github.com/busypeopleapp/server/commit/a0acb4074f0b93b12298d979b73d4c66c35efebd))
-
 
 <a name="v1.2.0"></a>
 
@@ -79,6 +82,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.2.1...HEAD
+[v1.2.1]: https://github.com/busypeopleapp/server/compare/v1.2.0...v1.2.1
 [v1.2.0]: https://github.com/busypeopleapp/server/compare/v1.1.0...v1.2.0
 [v1.1.0]: https://github.com/busypeopleapp/server/compare/v1.0.0...v1.1.0
