@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fix
+
+#### documentation
+- drop co-editing steps abandoned without a snapshot ([#9](https://github.com/busypeopleapp/server/issues/9)) ([a0acb40](https://github.com/busypeopleapp/server/commit/a0acb4074f0b93b12298d979b73d4c66c35efebd))
+
+#### foundation
+- drop co-editing steps abandoned without a snapshot ([#9](https://github.com/busypeopleapp/server/issues/9)) ([a0acb40](https://github.com/busypeopleapp/server/commit/a0acb4074f0b93b12298d979b73d4c66c35efebd))
+
+
 <a name="v1.2.0"></a>
 
 ## [v1.2.0] - 2026-12-19
