@@ -19,8 +19,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Feat
 
+#### documentation
+- a generated Go client of the REST API, pkg/api ([#8](https://github.com/busypeopleapp/server/issues/8)) ([becd6cf](https://github.com/busypeopleapp/server/commit/becd6cff994d92aff0d107612c16865fc6ac9f1a))
+
 #### foundation
+- a generated Go client of the REST API, pkg/api ([#8](https://github.com/busypeopleapp/server/issues/8)) ([becd6cf](https://github.com/busypeopleapp/server/commit/becd6cff994d92aff0d107612c16865fc6ac9f1a))
 - hand a browser's sign-in to the desktop and mobile apps ([#6](https://github.com/busypeopleapp/server/issues/6)) ([ffab1c6](https://github.com/busypeopleapp/server/commit/ffab1c6d3ecf6c01676b1b7048008fe07fd784cb))
+
+#### tooling
+- a generated Go client of the REST API, pkg/api ([#8](https://github.com/busypeopleapp/server/issues/8)) ([becd6cf](https://github.com/busypeopleapp/server/commit/becd6cff994d92aff0d107612c16865fc6ac9f1a))
+
+#### translations
+- a generated Go client of the REST API, pkg/api ([#8](https://github.com/busypeopleapp/server/issues/8)) ([becd6cf](https://github.com/busypeopleapp/server/commit/becd6cff994d92aff0d107612c16865fc6ac9f1a))
 
 
 <a name="v1.1.0"></a>
