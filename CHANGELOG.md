@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fix
+
+#### tooling
+- check that cmd/ builds without leaking temporary binaries ([#10](https://github.com/busypeopleapp/server/issues/10)) ([66384b5](https://github.com/busypeopleapp/server/commit/66384b51b3af43ea21655935d822a560c9e392ef))
+
+
 <a name="v1.2.1"></a>
 
 ## [v1.2.1] - 2026-12-19
