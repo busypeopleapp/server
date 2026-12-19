@@ -11,6 +11,7 @@ The `sessions` resource handles user session lifecycle: creating sessions via em
 | Method | Path                       | Auth                                                         | Status | Description                                                                                               |
 |--------|----------------------------|--------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------|
 | POST   | `/sessions`                | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md) | `201`  | Create a session (email/password, or a provider's one-time code), or `200` with a second factor to answer |
+| POST   | `/sessions/app`            | [`AuthenticatedUser`](../../middlewares/auth/README.md)      | `201`  | Hand the browser's sign-in to an app: a one-time code bound to its PKCE challenge                         |
 | POST   | `/sessions/mfa`            | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md) | `201`  | Answer a sign-in's second factor and create its session                                                   |
 | POST   | `/sessions/reauth/options` | [`AuthenticatedUser`](../../middlewares/auth/README.md)      | `200`  | Ask for a security key, to confirm it is the user                                                         |
 | POST   | `/sessions/reauth`         | [`AuthenticatedUser`](../../middlewares/auth/README.md)      | `200`  | Confirm it is the user: the session counts as a recent sign-in                                            |
@@ -32,6 +33,7 @@ Authenticates a user with email and password, or with the one-time `code` of a s
 | `connection`   | `uuid`   | no             | The workspace's LDAP identity provider to check `email` and `password` at ([LDAP](#sign-in-at-an-ldap-directory)) |
 | `long`         | `bool`   | no             | Create a long-lived session                                                                                       |
 | `device_token` | `string` | no             | Device token of a browser trusted in the workspace: it skips the second factor                                    |
+| `code_verifier` | `string` | no            | With a `code` of [`POST /app`](#post-app--hand-the-sign-in-to-a-desktop-or-mobile-app): the app's PKCE verifier |
 
 A workspace can be provided via the `X-Busypeople-Workspace` header: it becomes the session's `workspace`. Without it, the session is opened outside any workspace.
 
@@ -56,6 +58,21 @@ Once the credentials (and the email domain) are valid, the [second factor policy
 - A user with a second factor gets `200` with `mfa` instead of a session: `challenge`, `expires` (five minutes), `attempts_left`, `factors` (`totp`, `webauthn`, `recovery_code` while some are left), `optional`, `trust_days`, the workspace's, and `webauthn`: with a security key among the factors, the options to pass to `navigator.credentials.get` (`null` otherwise). They answer it at `POST /sessions/mfa`.
 - Unless `device_token` is a browser still trusted in the workspace: the session opens (`201`, `mfa: true`) with a new `device` token, which replaces the old one.
 - A user without one, in a workspace that [requires one](../../../mfa/README.md#settings), gets a session `restricted` to `mfa_enrollment`: it serves only the routes that add a second factor (and the session routes); every other route answers `403 MfaEnrollmentRequired`. Adding the factor lifts the restriction.
+
+## POST /app — Hand the sign-in to a desktop or mobile app
+
+The desktop and mobile apps sign in through the system browser: once the user is signed in there and clicks to open the app, the web app asks for a one-time code for it. The caller's session must be in a workspace (`422 InvalidRequest` otherwise), not restricted.
+
+| Field                   | Type     | Required | Description                                                                                         |
+|-------------------------|----------|----------|-----------------------------------------------------------------------------------------------------|
+| `code_challenge`        | `string` | yes      | The app's PKCE challenge: the unpadded base64url of the SHA-256 of its verifier (43 characters)     |
+| `code_challenge_method` | `string` | yes      | `S256`                                                                                              |
+| `redirect_uri`          | `string` | yes      | `busypeople://auth/callback`, or the app's loopback server `http://127.0.0.1:<port>/callback` (or `[::1]`) |
+| `state`                 | `string` | yes      | The app's state (at most 256 characters), given back with the code                                  |
+
+The answer (`201`) has `code`, valid two minutes and once, `redirect`, `redirect_uri` with `code` and `state`, where the browser goes, and `expires`. Another redirect, or a challenge that is not 43 characters of base64url, is `422 InvalidRequest` ([signin](../../../signin/README.md#desktop-and-mobile-apps)).
+
+The app then sends `code` and `code_verifier` to `POST /sessions`, in the same workspace, with its `X-BusyPeople-Client` (`desktop/<version>`, `iphone/<version>`…), which names the session in the sessions list: the session opened is always long, with the browser session's `method` and `mfa`, and no second factor is asked again. An unknown, expired or used code, or a wrong verifier (which uses the code up), is `401 BadAuthentication`.
 
 ## POST /mfa — Answer the second factor
 

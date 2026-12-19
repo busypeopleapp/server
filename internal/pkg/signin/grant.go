@@ -38,6 +38,8 @@ type grant struct {
 	Activation string     `json:"activation,omitempty"`
 	// RefreshToken is a connection's, encrypted.
 	RefreshToken string `json:"refresh_token,omitempty"`
+	// Challenge is the app's PKCE challenge (IntentApp).
+	Challenge string `json:"challenge,omitempty"`
 }
 
 // TradeSignIn trades the one-time code of a sign-in in a workspace (the
