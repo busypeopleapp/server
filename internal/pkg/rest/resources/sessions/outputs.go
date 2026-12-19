@@ -26,6 +26,13 @@ type PostOutput struct {
 	Device  *DeviceOutput  `json:"device,omitempty" description:"The browser's new device token, when it is trusted: keep it in place of the one sent"`
 }
 
+// AppOutput is a one-time code for the app.
+type AppOutput struct {
+	Code     string    `json:"code"     description:"One-time code: the app trades it with its PKCE verifier at POST /sessions (code and code_verifier)" validate:"required"`
+	Redirect string    `json:"redirect" description:"Where the browser goes to hand the code to the app: redirect_uri with code and state"               validate:"required"`
+	Expires  time.Time `json:"expires"  description:"When the code expires"                                                                              validate:"required"`
+}
+
 // MFAOutput is a second factor a sign-in needs.
 type MFAOutput struct {
 	Challenge    string          `json:"challenge"     description:"Identifies the sign-in at POST /sessions/mfa"                                                                                  validate:"required"`

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:01+0100\n"
+"POT-Creation-Date: 2026-12-19 08:03+0100\n"
 "PO-Revision-Date: 2026-02-18 00:27+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -29,7 +29,7 @@ msgstr ""
 msgid "A chat the caller does not read, or a message not of it"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:67
+#: internal/pkg/rest/resources/sessions/inputs.go:68
 msgid "A code of the user's authenticator app"
 msgstr ""
 
@@ -153,6 +153,12 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/route_patch_id.go:117
 #: internal/pkg/rest/resources/projects/route_post.go:124
 msgid "A project with this name already exists in the workspace"
+msgstr ""
+
+#: internal/pkg/rest/resources/sessions/route_post_app.go:74
+msgid ""
+"A redirect_uri that is not the app's, a challenge that is not S256, or a "
+"session outside a workspace (InvalidRequest)"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/outputs.go:330
@@ -1749,12 +1755,15 @@ msgid ""
 "with the account's password otherwise), or from code, the one-time code a "
 "sign-in at a provider handed the web app's /auth/callback (its identity is "
 "linked on its first sign-in, and an invited account is activated with intent "
-"activate). In a workspace (X-Busypeople-Workspace header), the session works "
-"only there, and an email outside the workspace's allowed email domains is "
-"refused once the credentials are checked. A user with a second factor gets "
-"mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a "
-"browser still trusted in the workspace. In a workspace that requires a "
-"second factor, a user who has none gets a session restricted to adding one"
+"activate), or the one of POST /sessions/app with its code_verifier, for a "
+"desktop or mobile app (a long session, which keeps the browser's sign-in "
+"method and second factor). In a workspace (X-Busypeople-Workspace header), "
+"the session works only there, and an email outside the workspace's allowed "
+"email domains is refused once the credentials are checked. A user with a "
+"second factor gets mfa instead (200), to answer at POST /sessions/mfa, "
+"unless device_token is a browser still trusted in the workspace. In a "
+"workspace that requires a second factor, a user who has none gets a session "
+"restricted to adding one"
 msgstr ""
 
 #: internal/pkg/rest/resources/users/route_post.go:64
@@ -2173,13 +2182,13 @@ msgstr ""
 msgid "Device revoked"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:43
+#: internal/pkg/rest/resources/sessions/inputs.go:44
 msgid ""
 "Device token of a browser trusted in this workspace: it skips the second "
 "factor while trusted"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:49
+#: internal/pkg/rest/resources/sessions/outputs.go:56
 msgid ""
 "Device token, sent as device_token at the next sign-ins in this workspace"
 msgstr ""
@@ -2971,7 +2980,7 @@ msgstr ""
 msgid "For an occurrence changed on its own: its series"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:55
+#: internal/pkg/rest/resources/sessions/inputs.go:56
 msgid ""
 "For webauthn, the PublicKeyCredential navigator.credentials.get gave for the "
 "challenge's webauthn options, in its W3C JSON form (toJSON)"
@@ -3332,6 +3341,19 @@ msgid ""
 "the workspace); false when it is in none"
 msgstr ""
 
+#: internal/pkg/rest/resources/sessions/route_post_app.go:81
+msgid ""
+"Gives a one-time code, valid two minutes, that a desktop or mobile app "
+"trades at POST /sessions with code and code_verifier for its own long "
+"session in the workspace of the caller's session, with the same sign-in "
+"method and second factor. The code is bound to the app's PKCE challenge "
+"(S256): only the app that made it can trade it. redirect_uri is the app's "
+"scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:"
+"<port>/callback, or [::1]); the browser goes to redirect, which carries the "
+"code and the app's state. The web app calls it when the user chooses to open "
+"the app, never on its own"
+msgstr ""
+
 #: internal/pkg/rest/resources/calendars/inputs.go:119
 msgid ""
 "Gives it a call, for the whole series; not for an all-day event, nor without "
@@ -3424,6 +3446,10 @@ msgstr ""
 msgid "HTTP status answered"
 msgstr ""
 
+#: internal/pkg/rest/resources/sessions/route_post_app.go:79
+msgid "Hands the sign-in to a desktop or mobile app"
+msgstr ""
+
 #: internal/pkg/rest/resources/monitoring/outputs.go:13
 msgid ""
 "Health of each check, by name (db, broker, cachestore, storage, gotenberg, "
@@ -3496,11 +3522,11 @@ msgid ""
 "How many batched emails a day at most, spaced 24 h / this apart; 4 by default"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:33
+#: internal/pkg/rest/resources/sessions/outputs.go:40
 msgid "How many codes the challenge still takes"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:36
+#: internal/pkg/rest/resources/sessions/outputs.go:43
 msgid ""
 "How many days trusting this browser skips the second factor; 0 hides the "
 "choice"
@@ -3554,12 +3580,16 @@ msgid ""
 "out, none while they are online; or off."
 msgstr ""
 
+#: internal/pkg/rest/resources/sessions/inputs.go:90
+msgid "How the challenge was made: S256 only"
+msgstr ""
+
 #: internal/pkg/rest/resources/users/outputs.go:43
 msgid ""
 "How the session signed in: password, or an identity provider or connection"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:59
+#: internal/pkg/rest/resources/sessions/outputs.go:66
 msgid ""
 "How the session was signed in: password, or a provider (google, apple, "
 "microsoft, linkedin, github)"
@@ -3609,7 +3639,7 @@ msgstr ""
 msgid "IANA time zone of the event"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:75
+#: internal/pkg/rest/resources/sessions/outputs.go:82
 #: internal/pkg/rest/resources/users/outputs.go:25
 msgid "IANA time zone of the user; null means the device's"
 msgstr ""
@@ -4105,7 +4135,7 @@ msgstr ""
 msgid "Identifier of the row holding it"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:55
+#: internal/pkg/rest/resources/sessions/outputs.go:62
 #: internal/pkg/rest/resources/users/inputs.go:122
 #: internal/pkg/rest/resources/users/outputs.go:36
 #: internal/pkg/rest/resources/users/outputs.go:105
@@ -4242,7 +4272,7 @@ msgstr ""
 msgid "Identifier: the thread attribute of its comment marks"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:42
+#: internal/pkg/rest/resources/sessions/outputs.go:49
 msgid "Identifies the assertion at POST /sessions/reauth"
 msgstr ""
 
@@ -4254,7 +4284,7 @@ msgstr ""
 msgid "Identifies the enrollment at its confirmation"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:31
+#: internal/pkg/rest/resources/sessions/outputs.go:38
 msgid "Identifies the sign-in at POST /sessions/mfa"
 msgstr ""
 
@@ -4821,7 +4851,7 @@ msgstr ""
 msgid "Its workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:56
+#: internal/pkg/rest/resources/sessions/outputs.go:63
 #: internal/pkg/rest/resources/users/outputs.go:106
 msgid "JWT token"
 msgstr ""
@@ -4999,7 +5029,7 @@ msgid ""
 "ignored for an existing one"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:76
+#: internal/pkg/rest/resources/sessions/outputs.go:83
 msgid ""
 "Language of what the server writes for the user (emails, calendar feeds)"
 msgstr ""
@@ -6677,7 +6707,7 @@ msgid ""
 "sessions. The sockets of the user get a sessions.changed frame."
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:57
+#: internal/pkg/rest/resources/sessions/inputs.go:58
 msgid "Names the trusted browser and the session in the user's lists"
 msgstr ""
 
@@ -7406,6 +7436,12 @@ msgstr ""
 
 #: internal/pkg/rest/resources/e2ee/inputs.go:55
 msgid "One-time MLS KeyPackages (base64), up to 100"
+msgstr ""
+
+#: internal/pkg/rest/resources/sessions/outputs.go:31
+msgid ""
+"One-time code: the app trades it with its PKCE verifier at POST /sessions "
+"(code and code_verifier)"
 msgstr ""
 
 #: internal/pkg/rest/resources/e2ee/outputs.go:38
@@ -10931,7 +10967,7 @@ msgid ""
 "form (toJSON)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:70
+#: internal/pkg/rest/resources/sessions/inputs.go:71
 msgid ""
 "The PublicKeyCredential navigator.credentials.get gave for the options of "
 "POST /sessions/reauth/options, in its W3C JSON form (toJSON)"
@@ -11061,6 +11097,12 @@ msgstr ""
 msgid "The app's OAuth client; null once the app is gone from the server"
 msgstr ""
 
+#: internal/pkg/rest/resources/sessions/inputs.go:89
+msgid ""
+"The app's PKCE challenge: the unpadded base64url of the SHA-256 of its "
+"verifier"
+msgstr ""
+
 #: internal/pkg/rest/resources/oauth/outputs.go:18
 msgid ""
 "The app's logo, served by the API (GET /oauth/clients/{id}/logo, its v "
@@ -11076,6 +11118,10 @@ msgstr ""
 
 #: internal/pkg/rest/viaapprest/outputs.go:16
 msgid "The app's name when the content was written"
+msgstr ""
+
+#: internal/pkg/rest/resources/sessions/inputs.go:92
+msgid "The app's state, given back with the code"
 msgstr ""
 
 #: internal/pkg/rest/resources/exports/route_exports.go:123
@@ -11158,7 +11204,7 @@ msgstr ""
 msgid "The browser's user agent: kept on the guest's session"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:44
+#: internal/pkg/rest/resources/sessions/inputs.go:45
 #: internal/pkg/rest/resources/users/inputs.go:89
 msgid "The browser's user agent: names the session in the user's sessions list"
 msgstr ""
@@ -11593,7 +11639,7 @@ msgstr ""
 msgid "The code received by email"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:54
+#: internal/pkg/rest/resources/sessions/inputs.go:55
 msgid "The code, for totp and recovery_code"
 msgstr ""
 
@@ -12268,7 +12314,7 @@ msgid ""
 "The name or short name is already used, by the group or one of its projects"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:61
+#: internal/pkg/rest/resources/sessions/outputs.go:68
 msgid "The name the user gave the session (PATCH /sessions), null when none"
 msgstr ""
 
@@ -12319,10 +12365,14 @@ msgstr ""
 msgid "The notifications to mark read, up to 200; none for all of them"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:68
+#: internal/pkg/rest/resources/sessions/inputs.go:69
 msgid ""
 "The one-time code a re-authentication at a provider handed the web app's /"
 "auth/callback (POST /auth/{provider}/link with intent reauth)"
+msgstr ""
+
+#: internal/pkg/rest/resources/sessions/route_post_app.go:69
+msgid "The one-time code, and where the browser goes to hand it to the app"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_calls.go:149
@@ -12639,7 +12689,7 @@ msgstr ""
 msgid "The provider"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:60
+#: internal/pkg/rest/resources/sessions/outputs.go:67
 msgid "The provider's name (Google, ...), null for password"
 msgstr ""
 
@@ -12659,7 +12709,7 @@ msgid ""
 "base64url)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:43
+#: internal/pkg/rest/resources/sessions/outputs.go:50
 msgid ""
 "The publicKey object of navigator.credentials.get (W3C JSON form, base64url)"
 msgstr ""
@@ -13035,7 +13085,7 @@ msgstr ""
 msgid "The user's identity"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:66
+#: internal/pkg/rest/resources/sessions/inputs.go:67
 msgid "The user's password"
 msgstr ""
 
@@ -13466,7 +13516,7 @@ msgstr ""
 msgid "True when the project is private (visible only to its members)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:56
+#: internal/pkg/rest/resources/sessions/inputs.go:57
 msgid ""
 "Trust this browser in the workspace: the answer carries its device token"
 msgstr ""
@@ -13899,12 +13949,12 @@ msgid ""
 "the workspace of the request's workspace header (none without it)."
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:74
+#: internal/pkg/rest/resources/sessions/outputs.go:81
 #: internal/pkg/rest/resources/users/outputs.go:21
 msgid "User account has a password"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:73
+#: internal/pkg/rest/resources/sessions/outputs.go:80
 #: internal/pkg/rest/resources/users/outputs.go:20
 msgid "User account is active"
 msgstr ""
@@ -13952,7 +14002,7 @@ msgstr ""
 msgid "User is an admin of the group"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:72
+#: internal/pkg/rest/resources/sessions/outputs.go:79
 #: internal/pkg/rest/resources/users/outputs.go:19
 msgid "User is instance administrator"
 msgstr ""
@@ -14125,7 +14175,7 @@ msgstr ""
 msgid "Welcomes, oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:53
+#: internal/pkg/rest/resources/sessions/inputs.go:54
 msgid ""
 "What answers it: totp (a code of an authenticator app), webauthn (a security "
 "key), recovery_code, or skip when the challenge is optional"
@@ -14238,12 +14288,12 @@ msgid ""
 "What the caller sees of its events: full, or busy (only when it is busy)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:58
+#: internal/pkg/rest/resources/sessions/inputs.go:59
 #: internal/pkg/rest/resources/users/inputs.go:90
 msgid "What the client is, as <kind>/<version> (see POST /sessions)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:45
+#: internal/pkg/rest/resources/sessions/inputs.go:46
 msgid ""
 "What the client is, as <kind>/<version>: web, desktop, android, iphone or "
 "ipad, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to "
@@ -14286,7 +14336,7 @@ msgid ""
 "replaced when switched on; null when already as asked"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:34
+#: internal/pkg/rest/resources/sessions/outputs.go:41
 msgid "What the user can answer with: totp, webauthn, recovery_code"
 msgstr ""
 
@@ -14467,11 +14517,11 @@ msgstr ""
 msgid "When the archive was built"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:44
+#: internal/pkg/rest/resources/sessions/outputs.go:51
 msgid "When the assertion expires"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:50
+#: internal/pkg/rest/resources/sessions/outputs.go:57
 msgid "When the browser stops skipping the second factor"
 msgstr ""
 
@@ -14483,12 +14533,16 @@ msgstr ""
 msgid "When the caller turned it off"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:32
+#: internal/pkg/rest/resources/sessions/outputs.go:39
 msgid "When the challenge expires: sign in again then"
 msgstr ""
 
 #: internal/pkg/rest/resources/monitoring/outputs.go:12
 msgid "When the checks ran (they are run again after a few seconds)"
+msgstr ""
+
+#: internal/pkg/rest/resources/sessions/outputs.go:33
+msgid "When the code expires"
 msgstr ""
 
 #: internal/pkg/rest/resources/notifications/inputs.go:39
@@ -14562,7 +14616,7 @@ msgid ""
 "members...), else its last change"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:57
+#: internal/pkg/rest/resources/sessions/outputs.go:64
 #: internal/pkg/rest/resources/users/outputs.go:107
 msgid "When the session expires"
 msgstr ""
@@ -14603,7 +14657,7 @@ msgstr ""
 msgid "When the token expires"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:63
+#: internal/pkg/rest/resources/sessions/outputs.go:70
 msgid ""
 "When the user signed in, or last confirmed it was them (POST /sessions/"
 "reauth); a refresh keeps it"
@@ -14659,6 +14713,12 @@ msgid ""
 "not admin): revoking it is refused while only the group gives it"
 msgstr ""
 
+#: internal/pkg/rest/resources/sessions/inputs.go:91
+msgid ""
+"Where the app takes the code: busypeople://auth/callback, or its loopback "
+"server http://127.0.0.1:<port>/callback (or [::1])"
+msgstr ""
+
 #: internal/pkg/rest/resources/signin/route_post_link.go:60
 #: internal/pkg/rest/resources/signin/route_post_link.go:118
 msgid "Where the browser goes"
@@ -14666,6 +14726,12 @@ msgstr ""
 
 #: internal/pkg/rest/resources/signin/outputs.go:19
 msgid "Where the browser goes (a top-level navigation), within two minutes"
+msgstr ""
+
+#: internal/pkg/rest/resources/sessions/outputs.go:32
+msgid ""
+"Where the browser goes to hand the code to the app: redirect_uri with code "
+"and state"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/outputs.go:54
@@ -14962,7 +15028,7 @@ msgstr ""
 msgid "Whether the service account's password is set"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:64
+#: internal/pkg/rest/resources/sessions/outputs.go:71
 msgid "Whether the session passed a second factor (or a trusted browser)"
 msgstr ""
 
@@ -14985,7 +15051,7 @@ msgstr ""
 msgid "Whether the user approves the app"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:35
+#: internal/pkg/rest/resources/sessions/outputs.go:42
 msgid "Whether the user can skip it (factor skip)"
 msgstr ""
 
@@ -15227,7 +15293,7 @@ msgid ""
 "folders); call again"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:69
+#: internal/pkg/rest/resources/sessions/inputs.go:70
 msgid "With assertion: the ceremony of POST /sessions/reauth/options"
 msgstr ""
 
@@ -15236,6 +15302,12 @@ msgid ""
 "With closed true, also close the task's open sub-tasks, in the same "
 "transaction, each with its own activity and event; ignored when reopening "
 "and for a sub-task"
+msgstr ""
+
+#: internal/pkg/rest/resources/sessions/inputs.go:41
+msgid ""
+"With code, for a desktop or mobile app: the PKCE verifier of the challenge "
+"given to POST /sessions/app. The session opened is always a long one"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:442
@@ -15253,7 +15325,7 @@ msgstr ""
 msgid "With counts: how many items have the value"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:41
+#: internal/pkg/rest/resources/sessions/inputs.go:42
 msgid ""
 "With email and password, in a workspace: the LDAP identity provider to sign "
 "in at; without it, the workspace's LDAP identity providers are tried when "
@@ -15288,7 +15360,7 @@ msgid ""
 "apply to sub-tasks."
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:37
+#: internal/pkg/rest/resources/sessions/outputs.go:44
 msgid ""
 "With webauthn among the factors, the publicKey object of "
 "navigator.credentials.get (W3C JSON form, base64url); null otherwise"
@@ -15497,7 +15569,7 @@ msgstr ""
 msgid "Workspace nickname; empty clears it"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:58
+#: internal/pkg/rest/resources/sessions/outputs.go:65
 msgid "Workspace of the session"
 msgstr ""
 
@@ -15688,7 +15760,7 @@ msgstr ""
 msgid "ceremony of POST /users/me/mfa/webauthn/options"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:52
+#: internal/pkg/rest/resources/sessions/inputs.go:53
 msgid "challenge of the sign-in's mfa answer"
 msgstr ""
 
@@ -15711,7 +15783,7 @@ msgid ""
 "group's"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:42
+#: internal/pkg/rest/resources/sessions/inputs.go:43
 msgid "create a long session"
 msgstr ""
 
@@ -15816,7 +15888,7 @@ msgid ""
 "only add one (POST /users/me/mfa/totp)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/outputs.go:65
+#: internal/pkg/rest/resources/sessions/outputs.go:72
 msgid ""
 "mfa_enrollment: the session only reaches the session routes and adding a "
 "second factor, until the user adds one; null otherwise"

@@ -31,6 +31,10 @@ web app ── POST /sessions {code}   (or POST /sessions/reauth {signin_code})
 
 A ticket (`Ticket`) is a one-time start URL, valid two minutes, that starts a `link` or `reauth` sign-in for a signed-in user: a browser navigation carries no bearer token. The one-time code is valid two minutes (`CodeTTL`), once (`TradeSignIn`, `TradeReauth`).
 
+### Desktop and mobile apps
+
+The desktop and mobile apps sign in through the system browser, whatever the method (a passkey only works on the workspace's own address). Signed in there, the user clicks to open the app; the web app asks [`POST /sessions/app`](../rest/resources/sessions/README.md#post-app--hand-the-sign-in-to-a-desktop-or-mobile-app), which keeps a code with intent `app` (`AppCode`): the user, the workspace, the browser session's method and second factor, and the app's PKCE challenge (S256 only). The browser hands it to the app at its redirect, which is only the app's scheme `busypeople://auth/callback` or its loopback server `http://127.0.0.1:<port>/callback` (or `[::1]`, a port from 1024, no `localhost`: RFC 8252), else `ErrBadRedirect` (`CheckAppRedirect`). The app trades it with its verifier (`TradeApp`), in the same workspace, valid two minutes and once. The app says what it is in `X-BusyPeople-Client` (`desktop`, `iphone`, `ipad`, `android`), which names the session in the sessions list: a wrong verifier uses it up, a deactivated account gets nothing (`ErrInvalidCode`). Its session keeps the browser's method, so a workspace identity provider is checked again at its refreshes ([sessions of the identity providers](#sessions-of-the-identity-providers)). An `app` code is not a sign-in code, and the other way.
+
 The return path is a path of the web app only (it starts with `/`, not `//`, at most 512 characters); anything else is dropped. The browser always goes back to the workspace's own address (`Workspaces.BuildLink`).
 
 ### Errors shown to the user
@@ -174,6 +178,8 @@ A session opened with a method the workspace turns off is refused on its next re
 | `Instance.Ticket`               | A one-time start URL for a signed-in user (`link`, `reauth`); `ErrNotAllowed` when not offered                                           |
 | `Instance.TradeSignIn`          | Trades a code for its `SignedIn` (user, workspace, provider, MFA): links the identity on its first sign-in, activates an invited account |
 | `Instance.TradeReauth`          | Trades a `reauth` code of a user                                                                                                         |
+| `Instance.AppCode`              | An `app` code for the signed-in user of a browser, bound to the app's PKCE challenge and redirect (`ErrBadRedirect`)                     |
+| `Instance.TradeApp`             | Trades an `app` code and its PKCE verifier for its `SignedIn`                                                                            |
 | `Instance.Identities`           | The identities linked to an account, with whether each can be removed                                                                    |
 | `Instance.Unlink`               | Unlinks one (`ErrNoSuchIdentity`; `ErrLastMethod` for the last way to sign in of an account without password)                            |
 | `Instance.Enabled`              | Whether the instance offers a provider                                                                                                   |

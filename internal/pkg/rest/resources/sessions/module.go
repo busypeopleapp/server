@@ -79,4 +79,5 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterPostMFARoute(server)
 	r.RegisterPostReauthOptionsRoute(server)
 	r.RegisterPostReauthRoute(server)
+	r.RegisterPostAppRoute(server)
 }

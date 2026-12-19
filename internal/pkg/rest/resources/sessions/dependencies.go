@@ -49,6 +49,12 @@ type WorkspaceSettings interface {
 type SignIn interface {
 	TradeSignIn(ctx context.Context, code string, workspace types.NullIDV7) (signin.SignedIn, error)
 	TradeReauth(ctx context.Context, code string, user types.IDV7) (bool, error)
+	// AppCode hands a signed-in browser's session to the app
+	// ([signin.ErrBadRedirect] for a redirect that is not the app's).
+	AppCode(ctx context.Context, p signin.AppParams) (string, error)
+	// TradeApp trades a code of AppCode and the app's PKCE
+	// verifier ([signin.ErrInvalidCode]).
+	TradeApp(ctx context.Context, code, verifier string, workspace types.NullIDV7) (signin.SignedIn, error)
 	// MethodName is the name of a session's method, none for a password.
 	MethodName(ctx context.Context, method string) (string, bool)
 	// PasswordAllowed tells whether a workspace lets its members sign in

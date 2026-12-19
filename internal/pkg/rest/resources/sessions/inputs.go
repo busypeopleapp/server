@@ -35,14 +35,15 @@ type PostInput struct {
 	auth.MaybeAuthenticatedUser
 	workspace.OptionalWorkspace
 
-	Email       string         `json:"email,omitempty"        validate:"required_without=Code,omitempty,email" transform:"lowercase,trimSpaces" description:"With password: the user's email"`
-	Password    string         `json:"password,omitempty"     validate:"required_without=Code"                                                  description:"With email: the user's password"`
-	Code        string         `json:"code,omitempty"         validate:"max=128"                                                                description:"Instead of email and password: the one-time code a sign-in at a provider handed the web app's /auth/callback"`
-	Connection  types.NullIDV7 `json:"connection,omitzero"                                                                                      description:"With email and password, in a workspace: the LDAP identity provider to sign in at; without it, the workspace's LDAP identity providers are tried when the email is on one of its verified domains, then the account's password"`
-	Long        bool           `json:"long,omitempty"                                                                                           description:"create a long session"`
-	DeviceToken string         `json:"device_token,omitempty" validate:"max=128"                                                                description:"Device token of a browser trusted in this workspace: it skips the second factor while trusted"`
-	UserAgent   string         `                              validate:"max=1024"                                                               description:"The browser's user agent: names the session in the user's sessions list"                                                                                                                                                        header:"User-Agent"`
-	Client      string         `                                                                                                                description:"What the client is, as <kind>/<version>: web, desktop, android, iphone or ipad, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown"                       header:"X-BusyPeople-Client"`
+	Email        string         `json:"email,omitempty"         validate:"required_without=Code,omitempty,email" transform:"lowercase,trimSpaces" description:"With password: the user's email"`
+	Password     string         `json:"password,omitempty"      validate:"required_without=Code"                                                  description:"With email: the user's password"`
+	Code         string         `json:"code,omitempty"          validate:"max=128"                                                                description:"Instead of email and password: the one-time code a sign-in at a provider handed the web app's /auth/callback"`
+	CodeVerifier string         `json:"code_verifier,omitempty" validate:"max=128"                                                                description:"With code, for a desktop or mobile app: the PKCE verifier of the challenge given to POST /sessions/app. The session opened is always a long one"`
+	Connection   types.NullIDV7 `json:"connection,omitzero"                                                                                       description:"With email and password, in a workspace: the LDAP identity provider to sign in at; without it, the workspace's LDAP identity providers are tried when the email is on one of its verified domains, then the account's password"`
+	Long         bool           `json:"long,omitempty"                                                                                            description:"create a long session"`
+	DeviceToken  string         `json:"device_token,omitempty"  validate:"max=128"                                                                description:"Device token of a browser trusted in this workspace: it skips the second factor while trusted"`
+	UserAgent    string         `                               validate:"max=1024"                                                               description:"The browser's user agent: names the session in the user's sessions list"                                                                                                                                                        header:"User-Agent"`
+	Client       string         `                                                                                                                 description:"What the client is, as <kind>/<version>: web, desktop, android, iphone or ipad, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown"                       header:"X-BusyPeople-Client"`
 }
 
 // PostMFAInput answers the second factor a sign-in asked for.
@@ -79,4 +80,14 @@ type PostReauthOptionsInput struct {
 // RefreshGetInput is the input for GET session route.
 type RefreshGetInput struct {
 	auth.AuthenticatedUser
+}
+
+// PostAppInput hands the browser's sign-in to the app.
+type PostAppInput struct {
+	auth.AuthenticatedUser
+
+	Challenge       string `json:"code_challenge"        validate:"required,len=43"  description:"The app's PKCE challenge: the unpadded base64url of the SHA-256 of its verifier"`
+	ChallengeMethod string `json:"code_challenge_method" validate:"required,eq=S256" description:"How the challenge was made: S256 only"`
+	Redirect        string `json:"redirect_uri"          validate:"required,max=128" description:"Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1])"`
+	State           string `json:"state"                 validate:"required,max=256" description:"The app's state, given back with the code"`
 }

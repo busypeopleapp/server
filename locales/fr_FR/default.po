@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:01+0100\n"
+"POT-Creation-Date: 2026-12-19 08:03+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -2591,7 +2591,7 @@ msgstr "échec de l’opération %s : %w"
 msgid "failed to acquire a connection: %w"
 msgstr "échec de l’obtention d’une connexion : %w"
 
-#: internal/pkg/signin/grant.go:176
+#: internal/pkg/signin/grant.go:178
 #, go-format
 msgid "failed to activate the account: %w"
 msgstr "impossible d’activer le compte : %w"
@@ -3003,7 +3003,7 @@ msgstr "impossible de vérifier la connexion par mot de passe : %w"
 msgid "failed to check the requester's membership: %w"
 msgstr "échec de la vérification de l'adhésion du demandeur : %w"
 
-#: internal/pkg/rest/resources/sessions/route_post.go:228
+#: internal/pkg/rest/resources/sessions/route_post.go:231
 #: internal/pkg/rest/resources/sessions/route_post_mfa.go:107
 #, go-format
 msgid "failed to check the second factor: %w"
@@ -3412,7 +3412,7 @@ msgstr "échec de la création du stockage S3 : %w"
 msgid "failed to create sender for channel %s: %w"
 msgstr "impossible de créer l'expéditeur pour le canal %s : %w"
 
-#: internal/pkg/rest/resources/sessions/route_post.go:285
+#: internal/pkg/rest/resources/sessions/route_post.go:288
 #: internal/pkg/rest/resources/users/route_activate_patch.go:87
 #, go-format
 msgid "failed to create session: %w"
@@ -3483,7 +3483,7 @@ msgstr "impossible de créer l’espace de stockage : %w"
 msgid "failed to create the workspace: %w"
 msgstr "impossible de créer l’espace de travail : %w"
 
-#: internal/pkg/rest/resources/sessions/route_post.go:289
+#: internal/pkg/rest/resources/sessions/route_post.go:292
 #: internal/pkg/rest/resources/users/route_activate_patch.go:94
 #, go-format
 msgid "failed to create token: %w"
@@ -4004,7 +4004,7 @@ msgstr "impossible de générer le contenu : %w"
 msgid "failed to generate headers: %w"
 msgstr "impossible de générer les en-têtes : %w"
 
-#: internal/pkg/signin/grant.go:184
+#: internal/pkg/signin/grant.go:186
 #: internal/pkg/rest/resources/workspaces/route_delete_member_sessions.go:113
 #: internal/pkg/rest/resources/users/route_activate_patch.go:67
 #: internal/pkg/rest/resources/users/route_delete_sessions_by_id.go:103
@@ -4605,7 +4605,7 @@ msgstr "impossible de conserver le challenge : %w"
 msgid "failed to keep the enrollment: %w"
 msgstr "impossible de conserver l’enrôlement : %w"
 
-#: internal/pkg/signin/flow.go:161 internal/pkg/signin/grant.go:124
+#: internal/pkg/signin/flow.go:161 internal/pkg/signin/grant.go:126
 #, go-format
 msgid "failed to keep the sign-in: %w"
 msgstr "impossible de conserver la connexion : %w"
@@ -5051,6 +5051,11 @@ msgstr "impossible de résoudre : %w"
 #, go-format
 msgid "failed to make a code: %w"
 msgstr "échec de la création d’un code : %w"
+
+#: internal/pkg/rest/resources/sessions/route_post_app.go:43
+#, go-format
+msgid "failed to make the app code: %w"
+msgstr "impossible de créer le code de l’application : %w"
 
 #: internal/pkg/saas/owner.go:79
 #, go-format
@@ -5677,6 +5682,7 @@ msgstr "impossible d'analyser le template HTML : %w"
 #: internal/pkg/rest/resources/sessions/route_head.gen.go:29
 #: internal/pkg/rest/resources/sessions/route_patch.gen.go:30
 #: internal/pkg/rest/resources/sessions/route_post.gen.go:51
+#: internal/pkg/rest/resources/sessions/route_post_desktop.gen.go:29
 #: internal/pkg/rest/resources/sessions/route_post_mfa.gen.go:36
 #: internal/pkg/rest/resources/sessions/route_post_reauth.gen.go:29
 #: internal/pkg/rest/resources/sessions/route_post_reauth.gen.go:49
@@ -6378,7 +6384,7 @@ msgid "failed to read the access token lifetime: %w"
 msgstr "échec de la lecture de la durée de vie des jetons d’accès : %w"
 
 #: internal/pkg/signin/flow.go:316 internal/pkg/signin/flow.go:382
-#: internal/pkg/signin/grant.go:79 internal/pkg/signin/identities.go:113
+#: internal/pkg/signin/grant.go:81 internal/pkg/signin/identities.go:113
 #, go-format
 msgid "failed to read the account: %w"
 msgstr "impossible de lire le compte : %w"
@@ -6746,7 +6752,7 @@ msgid "failed to read the trash retention: %w"
 msgstr "échec de la lecture de la durée de conservation de la corbeille : %w"
 
 #: internal/pkg/mfa/trust.go:47
-#: internal/pkg/rest/resources/sessions/route_post.go:258
+#: internal/pkg/rest/resources/sessions/route_post.go:261
 #, go-format
 msgid "failed to read the trust days: %w"
 msgstr "impossible de lire le nombre de jours de confiance : %w"
@@ -7602,7 +7608,12 @@ msgstr "échec de la notification du bot d'une intégration : %w"
 msgid "failed to test the identity provider: %w"
 msgstr "impossible de tester le fournisseur d’identité : %w"
 
-#: internal/pkg/rest/resources/sessions/route_post.go:195
+#: internal/pkg/rest/resources/sessions/route_post_app.go:99
+#, go-format
+msgid "failed to trade the app code: %w"
+msgstr "impossible d’échanger le code de l’application : %w"
+
+#: internal/pkg/rest/resources/sessions/route_post.go:198
 #: internal/pkg/rest/resources/sessions/route_post_reauth.go:128
 #, go-format
 msgid "failed to trade the sign-in code: %w"
@@ -10057,7 +10068,7 @@ msgstr "manifeste inaccessible"
 msgid "marshal settings: %w"
 msgstr "décodage des paramètres: %w"
 
-#: internal/pkg/settings/files.go:98
+#: internal/pkg/settings/files.go:99
 msgid "maximum upload size must be greater than zero"
 msgstr "la taille maximale d'envoi doit être supérieure à zéro"
 
@@ -10699,6 +10710,10 @@ msgstr ""
 #: internal/pkg/projects/access.go:20
 msgid "not a project member nor a workspace admin"
 msgstr "ni membre du projet ni administrateur de l'espace de travail"
+
+#: internal/pkg/signin/app.go:30
+msgid "not a redirect of the app"
+msgstr "pas une redirection de l’application"
 
 #: internal/pkg/initialization/unattended.go:312
 msgid "not a string, a number nor a boolean"
@@ -12938,9 +12953,10 @@ msgstr "type non supporté : %s"
 msgid "unterminated string"
 msgstr "chaîne non terminée"
 
-#: internal/pkg/settings/files.go:183
+#: internal/pkg/settings/files.go:184
 msgid "upload link duration must be between one minute and a day"
-msgstr "la durée des liens d’envoi doit être comprise entre une minute et un jour"
+msgstr ""
+"la durée des liens d’envoi doit être comprise entre une minute et un jour"
 
 #: internal/pkg/storage/storer/s3.go:255
 #, go-format
@@ -13968,7 +13984,7 @@ msgstr ""
 "Jetons des applications que les membres connectent à leurs espaces de "
 "travail (comme les assistants IA via MCP), et historique de leurs appels"
 
-#: internal/pkg/settings/files.go:72
+#: internal/pkg/settings/files.go:73
 msgctxt "setting category description"
 msgid "User-uploaded files settings"
 msgstr "Réglages des fichiers envoyés par les utilisateurs"
@@ -14050,7 +14066,7 @@ msgctxt "setting category title"
 msgid "External people"
 msgstr "Personnes externes"
 
-#: internal/pkg/settings/files.go:68
+#: internal/pkg/settings/files.go:69
 msgctxt "setting category title"
 msgid "Files"
 msgstr "Fichiers"
@@ -14252,7 +14268,7 @@ msgctxt "setting description"
 msgid "Chats: channels, groups, direct messages, threads and calls"
 msgstr "Discussions : canaux, groupes, messages directs, fils et appels"
 
-#: internal/pkg/settings/files.go:112
+#: internal/pkg/settings/files.go:113
 msgctxt "setting description"
 msgid ""
 "Comma-separated list of accepted media types (empty allows all but the built-"
@@ -14262,7 +14278,7 @@ msgstr ""
 "accepté sauf la liste de refus intégrée) ; un /* final autorise toute une "
 "arborescence, comme image/*"
 
-#: internal/pkg/settings/files.go:140
+#: internal/pkg/settings/files.go:141
 msgctxt "setting description"
 msgid "Comma-separated widths, in pixels, generated for each uploaded image"
 msgstr ""
@@ -14463,10 +14479,11 @@ msgstr ""
 "secondes : au-delà, la base est considérée hors service, ou saturée quand "
 "son pool n’a plus de connexion libre"
 
-#: internal/pkg/settings/files.go:176
+#: internal/pkg/settings/files.go:177
 msgctxt "setting description"
 msgid "How long a link to upload a file's content stays valid"
-msgstr "Durée pendant laquelle un lien d’envoi du contenu d’un fichier reste valide"
+msgstr ""
+"Durée pendant laquelle un lien d’envoi du contenu d’un fichier reste valide"
 
 #: internal/pkg/health/healthsettings/settings.go:107
 msgctxt "setting description"
@@ -14639,7 +14656,7 @@ msgstr ""
 "Langue des comptes créés en invitant des personnes dans l’espace de travail "
 "(par ex. en_US, fr_FR) ; la personne qui invite peut en choisir une autre"
 
-#: internal/pkg/settings/files.go:91
+#: internal/pkg/settings/files.go:92
 msgctxt "setting description"
 msgid "Largest accepted size, in bytes, for a single uploaded file"
 msgstr "Taille maximale acceptée, en octets, pour un fichier envoyé"
@@ -15210,12 +15227,14 @@ msgstr ""
 "Secret partagé avec le serveur TURN, dont sont dérivés les identifiants "
 "d’appel de courte durée"
 
-#: internal/pkg/settings/files.go:158
+#: internal/pkg/settings/files.go:159
 msgctxt "setting description"
 msgid ""
 "Secret signing the links apps upload a file's content to, generated at the "
 "first start"
-msgstr "Secret qui signe les liens où les applications envoient le contenu d’un fichier, généré au premier démarrage"
+msgstr ""
+"Secret qui signe les liens où les applications envoient le contenu d’un "
+"fichier, généré au premier démarrage"
 
 #: internal/pkg/auth/module.go:168
 msgctxt "setting description"
@@ -15255,7 +15274,7 @@ msgctxt "setting description"
 msgid "Several members editing a page at once"
 msgstr "Plusieurs membres modifiant une page en même temps"
 
-#: internal/pkg/settings/files.go:126
+#: internal/pkg/settings/files.go:127
 msgctxt "setting description"
 msgid "Should scaled-down previews be generated for uploaded images"
 msgstr "Des aperçus réduits doivent-ils être générés pour les images envoyées"
@@ -15491,7 +15510,7 @@ msgctxt "setting title"
 msgid "Allowed email domains"
 msgstr "Domaines d’e-mail autorisés"
 
-#: internal/pkg/settings/files.go:108
+#: internal/pkg/settings/files.go:109
 msgctxt "setting title"
 msgid "Allowed media types"
 msgstr "Types de média autorisés"
@@ -15685,7 +15704,7 @@ msgctxt "setting title"
 msgid "Free slot length"
 msgstr "Durée de créneau libre"
 
-#: internal/pkg/settings/files.go:122
+#: internal/pkg/settings/files.go:123
 msgctxt "setting title"
 msgid "Generate thumbnails"
 msgstr "Générer des miniatures"
@@ -15852,7 +15871,7 @@ msgctxt "setting title"
 msgid "MaxMind license key"
 msgstr "Clé de licence MaxMind"
 
-#: internal/pkg/settings/files.go:87
+#: internal/pkg/settings/files.go:88
 msgctxt "setting title"
 msgid "Maximum upload size"
 msgstr "Taille maximale d'envoi"
@@ -16176,7 +16195,7 @@ msgctxt "setting title"
 msgid "Swagger UI"
 msgstr "Interface Swagger"
 
-#: internal/pkg/settings/files.go:136
+#: internal/pkg/settings/files.go:137
 msgctxt "setting title"
 msgid "Thumbnail widths"
 msgstr "Largeurs des miniatures"
@@ -16206,12 +16225,12 @@ msgctxt "setting title"
 msgid "Trusted browsers, at most"
 msgstr "Navigateurs de confiance, au plus"
 
-#: internal/pkg/settings/files.go:172
+#: internal/pkg/settings/files.go:173
 msgctxt "setting title"
 msgid "Upload link duration"
 msgstr "Durée des liens d’envoi"
 
-#: internal/pkg/settings/files.go:154
+#: internal/pkg/settings/files.go:155
 msgctxt "setting title"
 msgid "Upload link secret"
 msgstr "Secret des liens d’envoi"
@@ -16257,7 +16276,7 @@ msgctxt "setting warning"
 msgid "Changing this value will invalidate all existing sessions"
 msgstr "Changer cette valeur va invalider toutes les sessions existantes"
 
-#: internal/pkg/settings/files.go:162
+#: internal/pkg/settings/files.go:163
 msgctxt "setting warning"
 msgid "Changing this value will invalidate all the upload links given out"
 msgstr "Modifier cette valeur invalidera tous les liens d’envoi déjà donnés"
