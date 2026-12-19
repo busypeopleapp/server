@@ -12,7 +12,7 @@ Guidance for AI coding agents working in this repository. The rules below always
 | Build               | `make build`                                                                                    |
 | Lint                | `make lint` (SQL lint, go lint with formatting, custom vet tools, then license check)           |
 | Test                | `make test`, or `go test -vet off [-run TestName] ./path/to/pkg/...`                            |
-| Check `cmd/` builds | `go build -o "$(mktemp -d)/" ./cmd/...` (never build at the repo root: binaries get committed)  |
+| Check `cmd/` builds | `go build ./cmd/...` (only compiles: Go writes no binary for several packages; no `-o`)         |
 | Translations        | `make i18n-update`                                                                              |
 | New migration       | `./scripts/add_migration "<name>"` (never name the file by hand; see the `db-migrations` skill) |
 | DB migrations       | `make db-migrate` (needs `configs/goose.env`)                                                   |

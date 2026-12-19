@@ -13,7 +13,7 @@ description: How to upgrade Go dependencies in this server safely, including kno
 4. Regenerate and verify:
    ```sh
    make generate && make lint && make test
-   go build -o "$(mktemp -d)/" ./cmd/...
+   go build ./cmd/...
    ```
 5. Report what changed, what is pinned and why. Commit only when the user asks.
 
