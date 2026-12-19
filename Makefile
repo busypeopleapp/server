@@ -11,8 +11,11 @@ PLATFORMS          := $(shell go tool dist list | grep -E 'linux|window|darwin' 
 RELEASED           := server sfu turn
 
 # The Go SDKs, each a module of its own (see sdk-lint, sdk-test): the
-# integrations' SDK and the SaaS client.
-SDK_DIRS           := pkg/integration pkg/saasclient
+# integrations' SDK, the SaaS client and the REST API's client.
+SDK_DIRS           := pkg/integration pkg/saasclient pkg/api
+# The generated client's helpers that its own options replace (see
+# api-client): unexported, so that api.New is the only way to build one.
+API_CLIENT_HIDDEN  := ClientOption NewClient NewClientWithResponses WithHTTPClient WithRequestEditorFn WithBaseURL
 # The generators of the //go:generate directives (see go-generate).
 GENERATORS         := ./cmd/inputs github.com/abice/go-enum
 LDFLAGS            := -X busypeople.tech/server/pkg/version.semver=$(VERSION) \
@@ -22,7 +25,7 @@ LDFLAGS            := -X busypeople.tech/server/pkg/version.semver=$(VERSION) \
 
 .PHONY: install-hooks check-generated license-check licenses clean-bin go-clean go-check go-deps go-generate \
         go-format go-lint verify-modules go-test go-doc go-cover sql-lint sql-generate sdk-lint sdk-test \
-        mocks i18n-update go-build-platforms go-build image-binaries $(PLATFORMS) \
+        mocks api-client api-client-check i18n-update go-build-platforms go-build image-binaries $(PLATFORMS) \
         db-migrate db-reset db-next db-prev changelog release-notes swagger-ui-update \
         build checks clean deps generate lint prepare test ci
 
@@ -33,13 +36,39 @@ install-hooks: go-check go-deps
 	@git config core.hooksPath .git-templates/hooks
 
 # Fails when a generated file (*.gen.go, *.sql.go, *.enum.go, *.pb.go) is
-# tracked by git: they are rebuilt by `make generate`, never committed.
+# tracked by git: they are rebuilt by `make generate`, never committed. The
+# Go client of pkg/api is the exception (see api-client).
 check-generated:
 	@echo ">> Checking that no generated file is tracked"
-	@files="$$(git ls-files '*.gen.go' '*.sql.go' '*.enum.go' '*.pb.go')"; \
+	@files="$$(git ls-files '*.gen.go' '*.sql.go' '*.enum.go' '*.pb.go' ':!:pkg/api/client.gen.go')"; \
 	if [ -n "$$files" ]; then \
 		echo "$$files"; \
 		echo ">> Generated files must not be committed, unstage them with: git rm --cached <file>"; \
+		exit 1; \
+	fi
+
+# Writes the REST API's OpenAPI document (cmd/specs builds the routes
+# without starting the server: nothing to connect to) in
+# pkg/api/openapi.yaml, and generates the Go client of pkg/api from it. Both
+# are committed, unlike the other generated files: the module is consumed
+# with go get, which runs no generator. Needs the server's own generated
+# code (make generate runs it last).
+api-client: go-check
+	@echo ">> Generating the Go client of the REST API (pkg/api)"
+	@$(GO) run ./cmd/specs -o pkg/api/openapi.yaml
+	@$(GO) tool oapi-codegen -config configs/oapi-codegen.yaml pkg/api/openapi.yaml
+	@perl -pi -e 'for my $$n (qw($(API_CLIENT_HIDDEN))) { my $$l = lcfirst($$n); s/\b$$n\b/$$l/g }' pkg/api/client.gen.go
+	@# The package's doc is doc.go's: drop the one oapi-codegen writes, and
+	@# keep its "Code generated" line off the package clause.
+	@perl -0pi -e 's{\A// Package api provides[^\n]*\n//\n(// Code generated[^\n]*\n)}{$$1\n}' pkg/api/client.gen.go
+
+# Fails when the committed client of pkg/api does not match the routes:
+# a route, an input or an output changed without make api-client.
+api-client-check: api-client
+	@echo ">> Checking that the committed Go client matches the routes"
+	@if ! git diff --quiet -- pkg/api/openapi.yaml pkg/api/client.gen.go; then \
+		git diff --stat -- pkg/api/openapi.yaml pkg/api/client.gen.go; \
+		echo ">> The Go client of pkg/api is out of date: run make api-client and commit it"; \
 		exit 1; \
 	fi
 
@@ -279,10 +308,10 @@ clean: clean-bin go-clean
 # Downloads the Go modules.
 deps: go-deps
 # Generates all the code: go generate, sqlc, formatting, mocks.
-generate: go-generate sql-generate go-format mocks
-# All the checks of CI's lint job: generated files, SQL, Go, the SDK,
-# licenses.
-lint: check-generated sql-lint go-lint sdk-lint license-check
+generate: go-generate sql-generate go-format mocks api-client
+# All the checks of CI's lint job: generated files, the committed API
+# client, SQL, Go, the SDK, licenses.
+lint: check-generated api-client-check sql-lint go-lint sdk-lint license-check
 # Sets up a fresh clone: hooks, clean, modules, generated code.
 prepare: install-hooks clean go-deps generate
 # Runs the tests, the SDK's included.

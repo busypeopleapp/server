@@ -41,6 +41,14 @@ const (
 	SwaggerPath      = "/swagger"
 )
 
+// OpenAPISpecs renders the OpenAPI document of the routes registered, as
+// /specs serves it, in loc, with apiVersion as its info.version and
+// serverURL as its only server: cmd/specs writes it without serving it,
+// for the Go client of pkg/api.
+func (s *Server) OpenAPISpecs(loc i18n.Locale, apiVersion, serverURL string) ([]byte, error) {
+	return s.openapi3GenerateSpecs(loc, apiVersion, serverURL)
+}
+
 func (s *Server) openapi3Handler(w http.ResponseWriter, r *http.Request) {
 	if !s.specsEnabled.Load() {
 		http.NotFound(w, r)
@@ -54,7 +62,7 @@ func (s *Server) openapi3Handler(w http.ResponseWriter, r *http.Request) {
 	s.specsMu.RUnlock()
 
 	if !ok {
-		specs, err := s.openapi3GenerateSpecs(loc)
+		specs, err := s.openapi3GenerateSpecs(loc, version.Full(), s.config.PublicURL)
 		if err != nil {
 			s.logger.Error("failed to generate OpenAPI specifications", zap.Error(err))
 			s.SendError(r.Context(), w, resterrors.NewServer())
@@ -273,19 +281,19 @@ func (reg *openapi3SchemaRegistry) openapi3RegisterSchema(
 	return base.CreateSchemaProxyRef("#/components/schemas/" + name)
 }
 
-func (s *Server) openapi3GenerateSpecs(loc i18n.Locale) ([]byte, error) {
+func (s *Server) openapi3GenerateSpecs(loc i18n.Locale, apiVersion, serverURL string) ([]byte, error) {
 	reg := openapi3NewSchemaRegistry()
 
 	doc := &v3.Document{
 		Version: "3.0.3",
 		Info: &base.Info{
 			Title:       "BusyPeople API",
-			Version:     version.Full(),
+			Version:     apiVersion,
 			Description: s.openapi3InfoDescription(loc),
 		},
 		Servers: []*v3.Server{
 			{
-				URL: s.config.PublicURL,
+				URL: serverURL,
 			},
 		},
 		Tags: s.openapi3TagList(),

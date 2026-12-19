@@ -40,4 +40,5 @@ func New(health HealthChecker, logger *zap.Logger) *Resources {
 func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterLivenessRoute(server)
 	r.RegisterReadinessRoute(server)
+	r.RegisterVersionRoute(server)
 }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 08:03+0100\n"
+"POT-Creation-Date: 2026-12-19 09:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -511,7 +511,7 @@ msgstr ""
 msgid "An integration of the workspace."
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:324
+#: internal/pkg/rest/openapi3.go:332
 msgid "An integration's access token (OAuth client credentials at /oauth/{workspace}/token, valid an hour), sent as a bearer token in place of a session: the request runs as the integration's bot, in the token's workspace (no workspace header needed; one naming another workspace is refused). Only the operations with an x-integration-scope extension accept it, when the token holds that scope (* for any token); every other operation answers it 403 IntegrationScope."
 msgstr ""
 
@@ -787,6 +787,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/mfa/outputs.go:17
 msgid "Browsers trusted to skip the second factor, last used first"
+msgstr ""
+
+#: internal/pkg/rest/resources/monitoring/outputs.go:27
+msgid "Build of the server, when it has one"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_patch_tasks_batch.go:113
@@ -3917,11 +3921,11 @@ msgstr ""
 msgid "Integrations are off (IntegrationsOff, its detail naming the switch: instance, plan or workspace), or the workspace has as many as it may (PlanQuota)"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:514
+#: internal/pkg/rest/openapi3.go:522
 msgid "Integrations: open to every integration token, whatever its scopes."
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:516
+#: internal/pkg/rest/openapi3.go:524
 msgid "Integrations: open to the integration tokens holding the %s scope (a write scope includes its read scope)."
 msgstr ""
 
@@ -7340,7 +7344,7 @@ msgstr ""
 msgid "RFC 5545 repeat rule; empty makes a series a single event"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:356
+#: internal/pkg/rest/openapi3.go:364
 msgid "Rate-limited responses carry X-Ratelimit-Limit (requests allowed per minute), X-Ratelimit-Remaining and X-Ratelimit-Reset (Unix time the window resets); limits per route are in the x-ratelimit-anonymous / x-ratelimit-authenticated extensions, defaults at the spec root."
 msgstr ""
 
@@ -7848,23 +7852,23 @@ msgstr ""
 msgid "Requested scopes of the resource, such as mcp:read and mcp:write"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:333
+#: internal/pkg/rest/openapi3.go:341
 msgid "Requires a token of the SaaS managing the instance: an EdDSA JWT signed by one of the keys of the saas.public_keys setting, for this instance (aud), expiring within a minute (exp), with an id never used before (jti)"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:312
+#: internal/pkg/rest/openapi3.go:320
 msgid "Requires an authenticated instance administrator session"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:309
+#: internal/pkg/rest/openapi3.go:317
 msgid "Requires an authenticated user session"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:311
+#: internal/pkg/rest/openapi3.go:319
 msgid "Requires an authenticated workspace administrator session"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:310
+#: internal/pkg/rest/openapi3.go:318
 msgid "Requires an authenticated workspace member session"
 msgstr ""
 
@@ -8101,6 +8105,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_topics.go:34
 msgid "Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member"
+msgstr ""
+
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:27
+msgid "Returns the version of the server, a semantic version (v1.2.3): a client checks with it that it speaks the same API, the same major version, with no route it does not know of."
 msgstr ""
 
 #: internal/pkg/rest/resources/users/route_get_workspaces.go:85
@@ -8387,6 +8395,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/projectgroups/outputs.go:21
 msgid "Seen only by its members and the workspace admins"
+msgstr ""
+
+#: internal/pkg/rest/resources/monitoring/outputs.go:26
+msgid "Semantic version of the server (v1.2.3); 0.0.0 for a build that is not a release"
 msgstr ""
 
 #: internal/pkg/rest/resources/guest/route_session.go:128
@@ -9252,6 +9264,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_calls.go:231
 msgid "Tells the members the caller declines a ringing call; in a direct chat, the call ends"
+msgstr ""
+
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:25
+msgid "Tells the version of the server"
 msgstr ""
 
 #: internal/pkg/rest/resources/guest/route_session.go:114
@@ -11513,7 +11529,7 @@ msgstr ""
 msgid "Too many attempts: Retry-After tells when to try again"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:1166
+#: internal/pkg/rest/openapi3.go:1174
 msgid "Too many requests"
 msgstr ""
 
@@ -12196,6 +12212,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/e2ee/outputs.go:104
 msgid "Version of the backup key; a new key empties the backup"
+msgstr ""
+
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:24
+msgid "Version of the server"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_versions.go:109

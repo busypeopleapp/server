@@ -6,7 +6,8 @@
 //   - init() must be the last function in the file (when present).
 //
 // Struct methods are not checked here — use funcorder for that.
-// Test files (*_test.go) are excluded.
+// Test files (*_test.go) and generated files (a "Code generated ... DO NOT
+// EDIT." comment) are excluded.
 //
 // Usage:
 //
@@ -34,7 +35,7 @@ func main() {
 func run(pass *analysis.Pass) (any, error) {
 	for _, file := range pass.Files {
 		filename := pass.Fset.File(file.Pos()).Name()
-		if strings.HasSuffix(filename, "_test.go") {
+		if strings.HasSuffix(filename, "_test.go") || ast.IsGenerated(file) {
 			continue
 		}
 		checkFile(pass, file)

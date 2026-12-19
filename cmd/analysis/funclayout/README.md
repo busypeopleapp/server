@@ -10,7 +10,7 @@ A `go/analysis`-based linter that enforces function layout rules in Go source fi
 
 Struct methods are **not** checked — use the `funcorder` golangci-lint linter for that.
 
-Test files (`*_test.go`) are excluded.
+Test files (`*_test.go`) and generated files (a `Code generated ... DO NOT EDIT.` comment, such as the Go client of `pkg/api`) are excluded.
 
 ## Usage
 

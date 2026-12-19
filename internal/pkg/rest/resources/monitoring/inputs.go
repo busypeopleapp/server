@@ -13,3 +13,8 @@ type ReadinessGetInput struct {
 type LivenessGetInput struct {
 	auth.MaybeAuthenticatedUser
 }
+
+// VersionGetInput is the input for the version GET route.
+type VersionGetInput struct {
+	auth.MaybeAuthenticatedUser
+}
