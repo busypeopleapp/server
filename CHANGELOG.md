@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### tooling
 - AI-assisted contributions policy, pull request template and agent skill ([#5](https://github.com/busypeopleapp/server/issues/5)) ([1f6c89e](https://github.com/busypeopleapp/server/commit/1f6c89e65373cb81a4f6c4872a1ba5ea1e542354))
+- list ai-contributions in the AGENTS.md skills table ([#7](https://github.com/busypeopleapp/server/issues/7)) ([59dc6c4](https://github.com/busypeopleapp/server/commit/59dc6c41d813ea9f66d2a1c5b66194187c3f584f))
 
 
 <a name="v1.1.0"></a>
