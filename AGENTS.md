@@ -4,20 +4,19 @@ Guidance for AI coding agents working in this repository. The rules below always
 
 ## Commands
 
-| Task                                                   | Command                                                                                         |
-|--------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| Dependencies                                           | `make deps`                                                                                     |
-| Code generation                                        | `make generate` (sqlc, go generate through `scripts/bptool`, formatting, mocks)                 |
-| Mocks                                                  | `make mocks` (mocks only; never run `go tool mockery` directly)                                 |
-| Build                                                  | `make build`                                                                                    |
-| Lint                                                   | `make lint` (SQL lint, go lint with formatting, custom vet tools, then license check)           |
-| Test                                                   | `make test`, or `go test -vet off [-run TestName] ./path/to/pkg/...`                            |
-| Check `cmd/` builds                                    | `go build -o "$(mktemp -d)/" ./cmd/...` (never build at the repo root: binaries get committed)  |
-| Translations                                           | `make i18n-update`                                                                              |
-| New migration                                          | `./scripts/add_migration "<name>"` (never name the file by hand; see the `db-migrations` skill) |
-| DB migrations                                          | `make db-migrate` (needs `configs/goose.env`)                                                   |
-| Full setup                                             | `make prepare`                                                                                  |
-| [`ai-contributions`](skills/ai-contributions/SKILL.md) | Committing, or opening or describing a pull request                                             |
+| Task                | Command                                                                                         |
+|---------------------|-------------------------------------------------------------------------------------------------|
+| Dependencies        | `make deps`                                                                                     |
+| Code generation     | `make generate` (sqlc, go generate through `scripts/bptool`, formatting, mocks)                 |
+| Mocks               | `make mocks` (mocks only; never run `go tool mockery` directly)                                 |
+| Build               | `make build`                                                                                    |
+| Lint                | `make lint` (SQL lint, go lint with formatting, custom vet tools, then license check)           |
+| Test                | `make test`, or `go test -vet off [-run TestName] ./path/to/pkg/...`                            |
+| Check `cmd/` builds | `go build -o "$(mktemp -d)/" ./cmd/...` (never build at the repo root: binaries get committed)  |
+| Translations        | `make i18n-update`                                                                              |
+| New migration       | `./scripts/add_migration "<name>"` (never name the file by hand; see the `db-migrations` skill) |
+| DB migrations       | `make db-migrate` (needs `configs/goose.env`)                                                   |
+| Full setup          | `make prepare`                                                                                  |
 
 ## Always-on rules
 
@@ -35,16 +34,17 @@ Guidance for AI coding agents working in this repository. The rules below always
 
 ## Skills
 
-| Skill                                                                                 | Read it when                                                                                                  |
-|----------------------------------------------------                                   |---------------------------------------------------------------------------------------------------------------|
-| [`go-testing`](skills/go-testing/SKILL.md)                                            | Writing or fixing tests, mocks or pgxmock expectations                                                        |
-| [`fx-modules`](skills/fx-modules/SKILL.md)                                            | Creating a package, wiring dependencies, editing `module.go`                                                  |
-| [`rest-resource`](skills/rest-resource/SKILL.md)                                      | Adding or changing endpoints, inputs, outputs or REST errors                                                  |
-| [`i18n`](skills/i18n/SKILL.md)                                                        | Adding translatable strings or updating `locales/`                                                            |
-| [`pgtype-helpers`](skills/pgtype-helpers/SKILL.md)                                    | Building or reading pgtype values                                                                             |
-| [`db-migrations`](skills/db-migrations/SKILL.md)                                      | Adding a migration (always with `./scripts/add_migration`) or changing the schema                             |
-| [`config`](skills/config/SKILL.md)                                                    | Adding env vars or changing a module's `config.go`                                                            |
-| [`package-readme`](skills/package-readme/SKILL.md)                                    | Creating or updating a package README                                                                         |
-| [`project-layout`](skills/project-layout/SKILL.md)                                    | Finding where code lives or where new code belongs                                                            |
-| [`upgrade-deps`](skills/upgrade-deps/SKILL.md)                                        | Updating Go dependencies                                                                                      |
-| [`go-style`](skills/go-style/SKILL.md)                                                | Writing Go that needs a pointer to a value (use `new(expr)`) or writes to a builder (no `WriteString(a + b)`) |
+| Skill                                                  | Read it when                                                                                                  |
+|--------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
+| [`go-testing`](skills/go-testing/SKILL.md)             | Writing or fixing tests, mocks or pgxmock expectations                                                        |
+| [`fx-modules`](skills/fx-modules/SKILL.md)             | Creating a package, wiring dependencies, editing `module.go`                                                  |
+| [`rest-resource`](skills/rest-resource/SKILL.md)       | Adding or changing endpoints, inputs, outputs or REST errors                                                  |
+| [`i18n`](skills/i18n/SKILL.md)                         | Adding translatable strings or updating `locales/`                                                            |
+| [`pgtype-helpers`](skills/pgtype-helpers/SKILL.md)     | Building or reading pgtype values                                                                             |
+| [`db-migrations`](skills/db-migrations/SKILL.md)       | Adding a migration (always with `./scripts/add_migration`) or changing the schema                             |
+| [`config`](skills/config/SKILL.md)                     | Adding env vars or changing a module's `config.go`                                                            |
+| [`package-readme`](skills/package-readme/SKILL.md)     | Creating or updating a package README                                                                         |
+| [`project-layout`](skills/project-layout/SKILL.md)     | Finding where code lives or where new code belongs                                                            |
+| [`upgrade-deps`](skills/upgrade-deps/SKILL.md)         | Updating Go dependencies                                                                                      |
+| [`go-style`](skills/go-style/SKILL.md)                 | Writing Go that needs a pointer to a value (use `new(expr)`) or writes to a builder (no `WriteString(a + b)`) |
+| [`ai-contributions`](skills/ai-contributions/SKILL.md) | Committing, or opening or describing a pull request                                                           |
