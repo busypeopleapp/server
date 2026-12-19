@@ -9,8 +9,9 @@
 # those binaries and the tag's section of the changelog as its notes.
 #
 # The images inherit the repository's visibility (public), through their
-# org.opencontainers.image.source label. The integrations SDK's tags
-# (pkg/integration/v1.2.3) only publish its Go module, and run nothing.
+# org.opencontainers.image.source label. The SDKs' tags (pkg/api/v1.2.3,
+# put by the release workflow next to v1.2.3, and pkg/integration/v1.2.3)
+# only publish their Go module, and run nothing.
 name: Publish
 
 on:

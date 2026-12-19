@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 08:03+0100\n"
+"POT-Creation-Date: 2026-12-19 09:22+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -163,7 +163,7 @@ msgstr "%s n'est membre actif d'aucun espace de travail"
 msgid "%s is not a description profile"
 msgstr "%s n’est pas un profil de description"
 
-#: internal/pkg/rest/openapi3.go:1915 internal/pkg/rest/openapi3.go:1928
+#: internal/pkg/rest/openapi3.go:1923 internal/pkg/rest/openapi3.go:1936
 #, go-format
 msgid "%s is not a valid %s value"
 msgstr "%s n'est pas une valeur %s valide"
@@ -2432,7 +2432,7 @@ msgstr "modification %d : %w"
 msgid "email already exists"
 msgstr "cette adresse email existe déjà"
 
-#: internal/pkg/rest/openapi3.go:1940
+#: internal/pkg/rest/openapi3.go:1948
 #, go-format
 msgid "email cannot be used on type %s"
 msgstr "l'email ne peut pas être utilisé sur le type %s"
@@ -2831,6 +2831,11 @@ msgstr "impossible de construire la requête des métadonnées : %w"
 #, go-format
 msgid "failed to build the notifications email: %w"
 msgstr "échec de la création de l'e-mail des notifications : %w"
+
+#: cmd/specs/main.go:54
+#, go-format
+msgid "failed to build the routes: %w"
+msgstr "impossible de construire les routes : %w"
 
 #: internal/pkg/signin/flow.go:409
 #, go-format
@@ -3949,7 +3954,7 @@ msgstr "impossible d’oublier les navigateurs de confiance : %w"
 msgid "failed to generate %s: %w"
 msgstr "impossible de générer %s : %w"
 
-#: internal/pkg/rest/openapi3.go:545
+#: internal/pkg/rest/openapi3.go:553
 #, go-format
 msgid "failed to generate 403 response: %w"
 msgstr "impossible de générer la réponse 403 : %w"
@@ -3994,12 +3999,12 @@ msgstr "échec de la génération du lien de choix : %w"
 msgid "failed to generate contact link: %w"
 msgstr "impossible de générer le lien de contact : %w"
 
-#: internal/pkg/rest/openapi3.go:1370
+#: internal/pkg/rest/openapi3.go:1378
 #, go-format
 msgid "failed to generate content: %w"
 msgstr "impossible de générer le contenu : %w"
 
-#: internal/pkg/rest/openapi3.go:1353
+#: internal/pkg/rest/openapi3.go:1361
 #, go-format
 msgid "failed to generate headers: %w"
 msgstr "impossible de générer les en-têtes : %w"
@@ -4015,7 +4020,7 @@ msgstr "impossible de générer les en-têtes : %w"
 msgid "failed to generate mail: %w"
 msgstr "impossible de générer l'email : %w"
 
-#: internal/pkg/rest/openapi3.go:1239
+#: internal/pkg/rest/openapi3.go:1247
 #, go-format
 msgid "failed to generate parameters for [%s]: %w"
 msgstr "impossible de générer les paramètres pour [%s] : %w"
@@ -4030,42 +4035,42 @@ msgstr "impossible de générer un secret JWT aléatoire : %w"
 msgid "failed to generate random OTT secret: %w"
 msgstr "impossible de générer un secret OTT aléatoire : %w"
 
-#: internal/pkg/rest/openapi3.go:1315
+#: internal/pkg/rest/openapi3.go:1323
 #, go-format
 msgid "failed to generate response for [%d]: %w"
 msgstr "impossible de générer la réponse pour [%d] : %w"
 
-#: internal/pkg/rest/openapi3.go:461
+#: internal/pkg/rest/openapi3.go:469
 #, go-format
 msgid "failed to generate route parameters: %w"
 msgstr "impossible de générer les paramètres de la route : %w"
 
-#: internal/pkg/rest/openapi3.go:465
+#: internal/pkg/rest/openapi3.go:473
 #, go-format
 msgid "failed to generate route request body: %w"
 msgstr "impossible de générer le corps de requête de la route : %w"
 
-#: internal/pkg/rest/openapi3.go:469
+#: internal/pkg/rest/openapi3.go:477
 #, go-format
 msgid "failed to generate route responses: %w"
 msgstr "impossible de générer les réponses de la route : %w"
 
-#: internal/pkg/rest/openapi3.go:1274 internal/pkg/rest/openapi3.go:1463
+#: internal/pkg/rest/openapi3.go:1282 internal/pkg/rest/openapi3.go:1471
 #, go-format
 msgid "failed to generate schema for body property [%s]: %w"
 msgstr "impossible de générer le schéma pour la propriété du corps [%s] : %w"
 
-#: internal/pkg/rest/openapi3.go:1660
+#: internal/pkg/rest/openapi3.go:1668
 #, go-format
 msgid "failed to generate schema for field [%s]: %w"
 msgstr "impossible de générer le schéma pour le champ [%s] : %w"
 
-#: internal/pkg/rest/openapi3.go:1392
+#: internal/pkg/rest/openapi3.go:1400
 #, go-format
 msgid "failed to generate schema for header [%s]: %w"
 msgstr "impossible de générer le schéma pour l'en-tête [%s] : %w"
 
-#: internal/pkg/rest/openapi3.go:1495
+#: internal/pkg/rest/openapi3.go:1503
 #, go-format
 msgid "failed to generate schema: %w"
 msgstr "impossible de générer le schéma : %w"
@@ -4075,7 +4080,7 @@ msgstr "impossible de générer le schéma : %w"
 msgid "failed to generate secondary link: %w"
 msgstr "impossible de générer le lien secondaire : %w"
 
-#: internal/pkg/rest/openapi3.go:411
+#: internal/pkg/rest/openapi3.go:419
 #, go-format
 msgid "failed to generate specs for route [%s %s]: %w"
 msgstr "impossible de générer les spécifications pour la route [%s %s] : %w"
@@ -4100,12 +4105,12 @@ msgstr "échec de la génération du ticket : %w"
 msgid "failed to generate unique slug: %w"
 msgstr "impossible de générer un slug unique : %w"
 
-#: internal/pkg/rest/openapi3.go:1764
+#: internal/pkg/rest/openapi3.go:1772
 #, go-format
 msgid "failed to generate validation for validator [%s]: %w"
 msgstr "impossible de générer la validation pour le validateur [%s] : %w"
 
-#: internal/pkg/rest/openapi3.go:2119
+#: internal/pkg/rest/openapi3.go:2127
 #, go-format
 msgid "failed to generate validation schema: %w"
 msgstr "impossible de générer le schéma de validation : %w"
@@ -5560,6 +5565,7 @@ msgstr "impossible d'analyser le template HTML : %w"
 #: internal/pkg/rest/resources/mfa/route_post_webauthn.gen.go:49
 #: internal/pkg/rest/resources/monitoring/route_liveness_get.gen.go:29
 #: internal/pkg/rest/resources/monitoring/route_readiness_get.gen.go:29
+#: internal/pkg/rest/resources/monitoring/route_version_get.gen.go:29
 #: internal/pkg/rest/resources/notifications/route_email.gen.go:29
 #: internal/pkg/rest/resources/notifications/route_email.gen.go:49
 #: internal/pkg/rest/resources/notifications/route_notifications.gen.go:31
@@ -5682,7 +5688,7 @@ msgstr "impossible d'analyser le template HTML : %w"
 #: internal/pkg/rest/resources/sessions/route_head.gen.go:29
 #: internal/pkg/rest/resources/sessions/route_patch.gen.go:30
 #: internal/pkg/rest/resources/sessions/route_post.gen.go:51
-#: internal/pkg/rest/resources/sessions/route_post_desktop.gen.go:29
+#: internal/pkg/rest/resources/sessions/route_post_app.gen.go:29
 #: internal/pkg/rest/resources/sessions/route_post_mfa.gen.go:36
 #: internal/pkg/rest/resources/sessions/route_post_reauth.gen.go:29
 #: internal/pkg/rest/resources/sessions/route_post_reauth.gen.go:49
@@ -7181,6 +7187,7 @@ msgstr "échec du rendu de la page %s : %w"
 
 #: internal/pkg/rest/resources/documents/route_export.go:177
 #: internal/pkg/rest/resources/documents/route_export.go:232
+#: cmd/specs/main.go:58
 #, go-format
 msgid "failed to render the document: %w"
 msgstr "échec du rendu du document : %w"
@@ -11172,7 +11179,7 @@ msgstr ""
 msgid "open %q: %w"
 msgstr "ouverture %q: %w"
 
-#: internal/pkg/rest/openapi3.go:435
+#: internal/pkg/rest/openapi3.go:443
 msgid "openapi does not have CONNECT support"
 msgstr "openapi ne supporte pas la méthode CONNECT"
 
@@ -12751,7 +12758,7 @@ msgstr "image non prise en charge"
 msgid "unsupported locale: %s"
 msgstr "locale non supportée : %s"
 
-#: internal/pkg/rest/openapi3.go:1700
+#: internal/pkg/rest/openapi3.go:1708
 #, go-format
 msgid "unsupported map key type %s"
 msgstr "type de clé de map non supporté : %s"
@@ -12944,7 +12951,7 @@ msgstr "type de lecture non pris en charge pour UserKind : %T"
 msgid "unsupported scan type for WorkspaceState: %T"
 msgstr "type de lecture non pris en charge pour WorkspaceState : %T"
 
-#: internal/pkg/rest/openapi3.go:2110
+#: internal/pkg/rest/openapi3.go:2118
 #, go-format
 msgid "unsupported type %s"
 msgstr "type non supporté : %s"
@@ -13410,7 +13417,7 @@ msgid "Enter the code sent to your email address again"
 msgstr "Saisissez à nouveau le code envoyé à votre adresse e-mail"
 
 #: internal/pkg/rest/resterrors/errors.enum.go:512
-#: internal/pkg/rest/openapi3.go:542
+#: internal/pkg/rest/openapi3.go:550
 msgctxt "rest errors"
 msgid "Forbidden action"
 msgstr "Action interdite"
@@ -13508,7 +13515,7 @@ msgid "Request parameters are invalid"
 msgstr "Paramètres de requête invalides"
 
 #: internal/pkg/rest/resterrors/errors.enum.go:550
-#: internal/pkg/rest/openapi3.go:1191
+#: internal/pkg/rest/openapi3.go:1199
 msgctxt "rest errors"
 msgid "Request timed out while reading"
 msgstr "La requête a expiré pendant la lecture"
@@ -13529,7 +13536,7 @@ msgid "Resource not found"
 msgstr "Ressource introuvable"
 
 #: internal/pkg/rest/resterrors/errors.enum.go:654
-#: internal/pkg/rest/openapi3.go:1216
+#: internal/pkg/rest/openapi3.go:1224
 msgctxt "rest errors"
 msgid "Server timed out while generating the response"
 msgstr "Le serveur a expiré lors de la génération de la réponse"

@@ -16,6 +16,7 @@ func TestFuncLayout(t *testing.T) {
 		analyzer.Analyzer,
 		"good",
 		"bad",
+		"generated",
 		"methods",
 		"withinit",
 		"initlast",

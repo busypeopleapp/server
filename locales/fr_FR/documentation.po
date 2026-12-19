@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 08:03+0100\n"
+"POT-Creation-Date: 2026-12-19 09:22+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -766,7 +766,7 @@ msgstr "Les valeurs d'un paramètre entier en sont des multiples"
 msgid "An integration of the workspace."
 msgstr "Une intégration de l’espace de travail."
 
-#: internal/pkg/rest/openapi3.go:324
+#: internal/pkg/rest/openapi3.go:332
 msgid ""
 "An integration's access token (OAuth client credentials at /oauth/"
 "{workspace}/token, valid an hour), sent as a bearer token in place of a "
@@ -1188,6 +1188,10 @@ msgid "Browsers trusted to skip the second factor, last used first"
 msgstr ""
 "Les navigateurs de confiance qui évitent le second facteur, du plus "
 "récemment utilisé au plus ancien"
+
+#: internal/pkg/rest/resources/monitoring/outputs.go:27
+msgid "Build of the server, when it has one"
+msgstr "Build du serveur, quand il en a un"
 
 #: internal/pkg/rest/resources/projects/route_patch_tasks_batch.go:113
 msgid "Bulk PATCH a list of tasks"
@@ -5362,13 +5366,13 @@ msgstr ""
 "l’interrupteur : instance, plan ou workspace), ou l’espace de travail en a "
 "atteint le nombre maximal (PlanQuota)"
 
-#: internal/pkg/rest/openapi3.go:514
+#: internal/pkg/rest/openapi3.go:522
 msgid "Integrations: open to every integration token, whatever its scopes."
 msgstr ""
 "Intégrations : ouverte à tout jeton d’intégration, quelles que soient ses "
 "portées."
 
-#: internal/pkg/rest/openapi3.go:516
+#: internal/pkg/rest/openapi3.go:524
 msgid ""
 "Integrations: open to the integration tokens holding the %s scope (a write "
 "scope includes its read scope)."
@@ -10030,7 +10034,7 @@ msgid "RFC 5545 repeat rule; empty makes a series a single event"
 msgstr ""
 "Règle de répétition RFC 5545 ; vide, une série devient un événement unique"
 
-#: internal/pkg/rest/openapi3.go:356
+#: internal/pkg/rest/openapi3.go:364
 msgid ""
 "Rate-limited responses carry X-Ratelimit-Limit (requests allowed per "
 "minute), X-Ratelimit-Remaining and X-Ratelimit-Reset (Unix time the window "
@@ -10715,7 +10719,7 @@ msgstr "Les paramètres de la requête sont invalides"
 msgid "Requested scopes of the resource, such as mcp:read and mcp:write"
 msgstr "Portées demandées de la ressource, comme mcp:read et mcp:write"
 
-#: internal/pkg/rest/openapi3.go:333
+#: internal/pkg/rest/openapi3.go:341
 msgid ""
 "Requires a token of the SaaS managing the instance: an EdDSA JWT signed by "
 "one of the keys of the saas.public_keys setting, for this instance (aud), "
@@ -10726,20 +10730,20 @@ msgstr ""
 "expirant dans moins d’une minute (exp), avec un identifiant jamais utilisé "
 "(jti)"
 
-#: internal/pkg/rest/openapi3.go:312
+#: internal/pkg/rest/openapi3.go:320
 msgid "Requires an authenticated instance administrator session"
 msgstr "Nécessite une session authentifiée d’administrateur d’instance"
 
-#: internal/pkg/rest/openapi3.go:309
+#: internal/pkg/rest/openapi3.go:317
 msgid "Requires an authenticated user session"
 msgstr "Nécessite une session utilisateur authentifiée"
 
-#: internal/pkg/rest/openapi3.go:311
+#: internal/pkg/rest/openapi3.go:319
 msgid "Requires an authenticated workspace administrator session"
 msgstr ""
 "Nécessite une session authentifiée d’administrateur d’espace de travail"
 
-#: internal/pkg/rest/openapi3.go:310
+#: internal/pkg/rest/openapi3.go:318
 msgid "Requires an authenticated workspace member session"
 msgstr "Nécessite une session authentifiée de membre de l’espace de travail"
 
@@ -11224,6 +11228,13 @@ msgstr ""
 "première fois avec le créateur et l’assigné de la tâche, et rend l’appelant "
 "membre"
 
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:27
+msgid ""
+"Returns the version of the server, a semantic version (v1.2.3): a client "
+"checks with it that it speaks the same API, the same major version, with no "
+"route it does not know of."
+msgstr "Renvoie la version du serveur, une version sémantique (v1.2.3) : un client vérifie avec elle qu'il parle la même API, la même version majeure, sans route qu'il ne connaît pas."
+
 #: internal/pkg/rest/resources/users/route_get_workspaces.go:85
 msgid ""
 "Returns the workspaces the user is an active member of, deleted ones left "
@@ -11652,6 +11663,12 @@ msgid "Seen only by its members and the workspace admins"
 msgstr ""
 "Visible seulement par ses membres et les administrateurs de l’espace de "
 "travail"
+
+#: internal/pkg/rest/resources/monitoring/outputs.go:26
+msgid ""
+"Semantic version of the server (v1.2.3); 0.0.0 for a build that is not a "
+"release"
+msgstr "Version sémantique du serveur (v1.2.3) ; 0.0.0 pour un build qui n'est pas une release"
 
 #: internal/pkg/rest/resources/guest/route_session.go:128
 msgid "Send a guest their code"
@@ -12884,6 +12901,10 @@ msgid ""
 msgstr ""
 "Indique aux membres que l’appelant refuse un appel qui sonne ; dans une "
 "discussion directe, l’appel se termine"
+
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:25
+msgid "Tells the version of the server"
+msgstr "Indique la version du serveur"
 
 #: internal/pkg/rest/resources/guest/route_session.go:114
 msgid ""
@@ -15892,7 +15913,7 @@ msgstr ""
 msgid "Too many attempts: Retry-After tells when to try again"
 msgstr "Trop de tentatives : Retry-After indique quand réessayer"
 
-#: internal/pkg/rest/openapi3.go:1166
+#: internal/pkg/rest/openapi3.go:1174
 msgid "Too many requests"
 msgstr "Trop de requêtes"
 
@@ -16746,6 +16767,10 @@ msgstr "Version de la clé de sauvegarde qui l’a chiffré"
 #: internal/pkg/rest/resources/e2ee/outputs.go:104
 msgid "Version of the backup key; a new key empties the backup"
 msgstr "Version de la clé de sauvegarde ; une nouvelle clé vide la sauvegarde"
+
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:24
+msgid "Version of the server"
+msgstr "Version du serveur"
 
 #: internal/pkg/rest/resources/documents/route_versions.go:109
 msgid "Versions, newest first"

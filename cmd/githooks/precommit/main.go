@@ -22,12 +22,18 @@ var pathToLinters = map[string][]string{
 	"internal/**":                         {"go-lint"},
 	"pkg/**":                              {"go-lint"},
 	"pkg/integration/**":                  {"sdk-lint"},
+	"pkg/api/**":                          {"sdk-lint"},
 }
 
 // generatedSuffixes are the suffixes of generated files. They are
 // gitignored and rebuilt by `make generate`, so they must never be
 // committed, on any branch.
 var generatedSuffixes = []string{".gen.go", ".sql.go", ".enum.go", ".pb.go"}
+
+// committedGenerated are the generated files committed all the same: the
+// Go client of pkg/api, consumed with go get, which runs no generator
+// (make api-client).
+var committedGenerated = []string{"pkg/api/client.gen.go"}
 
 type checkForbiddenFun func(path string) error
 
@@ -63,7 +69,7 @@ func checkGenerated() {
 	var found []string
 	for line := range strings.SplitSeq(out, "\n") {
 		file := strings.TrimSpace(line)
-		if file == "" {
+		if file == "" || slices.Contains(committedGenerated, file) {
 			continue
 		}
 		for _, suffix := range generatedSuffixes {

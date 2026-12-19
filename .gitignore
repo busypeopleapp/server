@@ -7,6 +7,8 @@ coverage.out
 
 # Generated code: run `make generate` after cloning
 *.gen.go
+# ...but the Go client of pkg/api: go get runs no generator (make api-client)
+!/pkg/api/client.gen.go
 *.sql.go
 *.enum.go
 *.pb.go

@@ -1,0 +1,8 @@
+# oapi-codegen's configuration for the Go client of the REST API: make
+# api-client runs it from the repository's root, on the spec cmd/specs
+# writes in pkg/api/openapi.yaml.
+package: api
+generate:
+  client: true
+  models: true
+output: pkg/api/client.gen.go

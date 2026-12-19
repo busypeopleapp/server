@@ -62,6 +62,7 @@ jobs:
             **/*.sql.go
             **/*.enum.go
             **/*.pb.go
+            !pkg/api/client.gen.go
 
   lint:
     needs: [changes, generate]

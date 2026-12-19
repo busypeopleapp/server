@@ -21,6 +21,12 @@ type ReadinessCheckOutput struct {
 	Details    map[string]any `json:"details,omitempty" description:"Measures behind the status; instance administrators only"`
 }
 
+// VersionOutput is the version of the server.
+type VersionOutput struct {
+	Version string `json:"version"         description:"Semantic version of the server (v1.2.3); 0.0.0 for a build that is not a release" validate:"required"`
+	Build   string `json:"build,omitempty" description:"Build of the server, when it has one"`
+}
+
 // getReadinessOutput is the output of a report, with the checks' messages
 // and details when withDetails.
 func getReadinessOutput(r health.Report, withDetails bool) ReadinessOutput {
