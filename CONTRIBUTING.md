@@ -65,6 +65,16 @@ Before opening the pull request:
 
 The code rules (tests in external packages, i18n calls with string literals only, declaration order, no `reflect`, consumer-side interfaces, pgtype helpers...) are in [`AGENTS.md`](AGENTS.md), with details per topic in [`skills/`](skills/). They apply to humans and AI agents alike.
 
+## AI-assisted contributions
+
+You may use AI tools (coding agents, assistants, code completion) to contribute: we use them ourselves and welcome what they help you build. We only ask that you say so.
+
+- **Say it in the pull request.** Tick the matching box of the pull request template and name the tool and model.
+- **Keep the attribution in your commits.** Keep the `Co-Authored-By:` trailer your tool adds (Claude Code, for example, adds `Co-Authored-By: Claude <noreply@anthropic.com>`), or add one yourself. The `commit-msg` hook keeps trailers.
+- **You stay the author.** Read, understand and test every line before you open the pull request, and be ready to explain it in review. Only submit what you have the right to contribute under this project's MIT license: generated code must not copy code under another license.
+
+Why: AI-written code fails in its own ways (plausible but wrong API calls, invented functions or options, missed edge cases, changes broader than asked), so knowing where it is tells the reviewer where to look harder. It also keeps the project's history honest, in the spirit of the transparency the EU AI Act asks for AI-generated content. A pull request whose AI assistance is obvious but undisclosed may be closed.
+
 ## Commit messages
 
 Messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope1, scope2): description`, for example `fix(foundation): reject empty board names`.

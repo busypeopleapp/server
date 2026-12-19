@@ -15,6 +15,7 @@ Examples of behavior that contributes to a positive environment for our communit
 * Giving and gracefully accepting constructive feedback
 * Accepting responsibility and apologizing to those affected by our mistakes, and learning from the experience
 * Focusing on what is best not just for us as individuals, but for the overall community
+* Being open about the tools we use, including AI, and not presenting AI-generated work as entirely our own
 
 Examples of unacceptable behavior include:
 
