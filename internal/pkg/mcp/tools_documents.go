@@ -619,8 +619,8 @@ func documentError(err error) error {
 		return Invalid("the page changed since that version: read it again with get_document, and make the " +
 			"change on its latest version")
 	case errors.Is(err, documents.ErrLiveEditing):
-		return Invalid("members are editing the page live and their latest changes are not saved yet: " +
-			"try again in a minute")
+		return Invalid("a member is editing the page live, or did in the last minutes, and their latest " +
+			"changes are not saved yet: try again in a few minutes")
 	case errors.As(err, &edit):
 		return Invalid("%s", edit.Error())
 	case errors.Is(err, documents.ErrInvalidDocumentName):

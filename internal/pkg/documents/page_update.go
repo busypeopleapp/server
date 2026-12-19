@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"go.uber.org/zap"
@@ -21,6 +22,12 @@ var (
 	// latest steps are not saved in a version yet: try again later.
 	ErrLiveEditing = errors.New("the page has live edits not saved yet")
 )
+
+// AbandonedStepsAfter is how long co-editing steps wait for a snapshot,
+// with no editor left on the page, before they count as abandoned: their
+// editor left before saving one (a tab closed mid-edit), and nobody else
+// will. A save then drops them instead of waiting forever.
+const AbandonedStepsAfter = 2 * time.Minute
 
 // UpdatePageParams carries a change of a page made on one of its
 // versions, by [Instance.UpdatePage].
@@ -61,7 +68,8 @@ func (i *Instance) PageVersion(ctx context.Context, id types.IDV7, version int32
 // transaction, when it has not changed since the version the change was
 // made on ([ErrVersionConflict]) and, for new content, when no co-editing
 // steps wait for a snapshot ([ErrLiveEditing]): the new version would drop
-// them. Co-editors reload it. Threads whose marked text or block the new
+// them. Steps abandoned (see [AbandonedStepsAfter]) are dropped instead.
+// Co-editors reload it. Threads whose marked text or block the new
 // content no longer holds become threads on the whole page, keeping their
 // quote. Returns the page and its latest version's number.
 func (i *Instance) UpdatePage(ctx context.Context, params UpdatePageParams) (Document, int32, error) {
@@ -131,8 +139,9 @@ func (i *Instance) lockPage(
 }
 
 // savePageContent saves a page's new content on its latest version,
-// unless co-editing steps wait for a snapshot, and detaches the threads it
-// no longer holds. Returns the new version's number.
+// unless co-editing steps wait for a snapshot and are not abandoned, and
+// detaches the threads it no longer holds. Returns the new version's
+// number.
 func (i *Instance) savePageContent(
 	ctx context.Context,
 	q repository.TXQuerier,
@@ -147,7 +156,15 @@ func (i *Instance) savePageContent(
 	}
 	if collab.SnapshotVersion.Valid && collab.SnapshotVersion.Int32 == latest &&
 		collab.Version > collab.SnapshotSteps {
-		return 0, ErrLiveEditing
+		if !i.stepsAbandoned(ctx, collab) {
+			return 0, ErrLiveEditing
+		}
+		// The save resets co-editing (CreateVersion): the steps go.
+		i.logger.Warn("dropping co-editing steps abandoned without a snapshot",
+			zap.Stringer("document", doc.ID),
+			zap.Int32("steps", collab.Version-collab.SnapshotSteps),
+			zap.Time("last_push", collab.UpdatedAt),
+		)
 	}
 	before, err := i.latestMarks(ctx, q, doc.ID)
 	if err != nil {
@@ -207,4 +224,19 @@ func (i *Instance) detachThreads(
 		return db.Error(err)
 	}
 	return i.live(ctx, tx, doc.Workspace, EventCommentsChanged, documentEvent(doc.ID))
+}
+
+// stepsAbandoned tells whether the co-editing steps of a page waiting for
+// a snapshot are abandoned: none pushed for AbandonedStepsAfter, and no
+// editor left on the page. When the editors cannot be read, they are not.
+func (i *Instance) stepsAbandoned(ctx context.Context, collab *repository.DocumentsCollab) bool {
+	if time.Since(collab.UpdatedAt) < AbandonedStepsAfter {
+		return false
+	}
+	editors, err := i.Editors(ctx, collab.Document)
+	if err != nil {
+		i.logger.Warn("failed to read a page's editors", zap.Error(err))
+		return false
+	}
+	return len(editors) == 0
 }

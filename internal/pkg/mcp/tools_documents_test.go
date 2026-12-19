@@ -131,7 +131,7 @@ func Test_UpdateDocument(t *testing.T) {
 			"document": page.ID.String(), "version": 3, "markdown": "## Plans",
 		}, nil)
 		assert.True(t, res.IsError)
-		assert.Contains(t, toolText(res), "try again in a minute")
+		assert.Contains(t, toolText(res), "try again in a few minutes")
 	})
 
 	for name, args := range map[string]map[string]any{

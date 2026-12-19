@@ -95,6 +95,68 @@ func Test_Instance_UpdatePage(t *testing.T) {
 		require.ErrorIs(t, err, documents.ErrLiveEditing)
 	})
 
+	// Steps pushed before the abandon delay, waiting for a snapshot.
+	abandoned := func(m mocks) {
+		lock(m, docRow{ID: doc, Workspace: ws}, 2)
+		m.write.ExpectQuery("-- name: LockCollab").WithArgs(doc).WillReturnRows(
+			collabRowAt(doc, 7, 0, db.FromInt4(2), 5, time.Now().Add(-documents.AbandonedStepsAfter-time.Second)),
+		)
+	}
+	room := "document:" + doc.String()
+
+	t.Run("old steps with an editor on the page refuse new content", func(t *testing.T) {
+		i, m := getInstance(t)
+		abandoned(m)
+		m.realtime.On("RoomMembers", mock.Anything, room).Return([]types.IDV7{actor}, nil).Once()
+		m.write.ExpectRollback()
+
+		_, _, err := i.UpdatePage(t.Context(), documents.UpdatePageParams{
+			Workspace: ws, Document: doc, Version: 2, Blocks: blocks, Actor: &actor,
+		})
+		require.ErrorIs(t, err, documents.ErrLiveEditing)
+	})
+
+	t.Run("old steps refuse new content when the editors cannot be read", func(t *testing.T) {
+		i, m := getInstance(t)
+		abandoned(m)
+		m.realtime.On("RoomMembers", mock.Anything, room).Return([]types.IDV7(nil), assert.AnError).Once()
+		m.write.ExpectRollback()
+
+		_, _, err := i.UpdatePage(t.Context(), documents.UpdatePageParams{
+			Workspace: ws, Document: doc, Version: 2, Blocks: blocks, Actor: &actor,
+		})
+		require.ErrorIs(t, err, documents.ErrLiveEditing)
+	})
+
+	t.Run("abandoned steps are dropped by the new content", func(t *testing.T) {
+		i, m := getInstance(t)
+		abandoned(m)
+		m.realtime.On("RoomMembers", mock.Anything, room).Return([]types.IDV7(nil), nil).Once()
+		expectLatestBlocks(m, doc, 2)
+		m.write.ExpectQuery("-- name: SelectDocumentByIDForUpdate").WithArgs(doc).
+			WillReturnRows(docRow{ID: doc, Workspace: ws}.rows())
+		expectLatestBlocks(m, doc, 2)
+		expectReferences(m, doc)
+		expectVersionRows(m, doc, 3, &captureArg{})
+		m.broker.On("Publish", mock.Anything, broker.ChannelNormal,
+			mock.AnythingOfType("*messages.DocumentVersionCreated"), mock.Anything).
+			Return(types.NewIDV7Random(), nil).Once()
+		expectLive(m, documents.EventVersionCreated)
+		m.write.ExpectQuery("-- name: SelectDocumentProjects").WithArgs(doc).
+			WillReturnRows(pgxmock.NewRows([]string{"project"}))
+		expectLatestBlocks(m, doc, 3)
+		m.write.ExpectQuery("-- name: SelectThreads").WithArgs(doc).WillReturnRows(pgxmock.NewRows(threadColumns))
+		m.write.ExpectQuery("-- name: SelectDocumentByID").WithArgs(doc).
+			WillReturnRows(docRow{ID: doc, Workspace: ws, Name: "Spec"}.rows())
+		m.write.ExpectCommit()
+
+		_, version, err := i.UpdatePage(t.Context(), documents.UpdatePageParams{
+			Workspace: ws, Document: doc, Version: 2, Blocks: blocks, Actor: &actor,
+		})
+		require.NoError(t, err)
+		assert.Equal(t, int32(3), version)
+	})
+
 	t.Run("threads on replaced text become threads on the page", func(t *testing.T) {
 		i, m := getInstance(t)
 		heading, marked, thread, kept := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random(),
