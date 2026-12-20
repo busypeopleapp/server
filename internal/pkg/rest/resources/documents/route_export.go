@@ -17,6 +17,7 @@ import (
 	"busypeople.tech/server/internal/pkg/gotenberg"
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/mermaid"
+	"busypeople.tech/server/internal/pkg/renders"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
@@ -190,7 +191,7 @@ func (r *Resources) render(
 // others show their source.
 const maxExportDiagrams = 50
 
-// exportDiagrams draws the content's Mermaid diagrams with mermaid-cli. A
+// exportDiagrams draws the content's Mermaid diagrams (see renders). A
 // diagram it cannot draw shows its source; without mermaid-cli, every
 // diagram shows a placeholder asking to install it.
 func (r *Resources) exportDiagrams(ctx context.Context, content json.RawMessage) (map[string][]byte, error) {
@@ -202,11 +203,11 @@ func (r *Resources) exportDiagrams(ctx context.Context, content json.RawMessage)
 			images[source] = placeholder
 			continue
 		}
-		image, err := r.diagrams.Render(ctx, source)
+		image, err := r.renders.Render(ctx, renders.Request{Kind: renders.KindMermaid, Source: source})
 		switch {
 		case err == nil:
 			images[source] = image
-		case errors.Is(err, mermaid.ErrUnavailable):
+		case errors.Is(err, renders.ErrUnavailable):
 			if placeholder, err = mermaid.Placeholder(
 				locale.Get(ctx).Get("Diagram could not be generated, install mermaid-cli"),
 			); err != nil {
@@ -215,7 +216,7 @@ func (r *Resources) exportDiagrams(ctx context.Context, content json.RawMessage)
 			images[source] = placeholder
 		case ctx.Err() != nil:
 			return nil, fmt.Errorf("failed to draw a diagram: %w", context.Cause(ctx))
-		case errors.Is(err, mermaid.ErrRender):
+		case errors.Is(err, renders.ErrRender), errors.Is(err, renders.ErrInvalidRequest):
 			// Shown as its source; mermaid logged why.
 		default:
 			return nil, fmt.Errorf("failed to draw a diagram: %w", err)

@@ -63,6 +63,7 @@ GuestCannotApprove		// 403: You cannot approve this page
 GuestAccessDisabled		// 403: Guest access is turned off
 MfaEnrollmentRequired	// 403: Add a second factor to your account first
 RecentAuthRequired		// 403: Confirm it is you first
+NotInstanceAdmin		// 403: Only instance administrators can do this
 LabelCategoryManagedByGroup	// 403: This label category belongs to the project's group: change it in the group
 TaskStatusManagedByGroup	// 403: The project uses its group's task statuses: change them in the group
 NotFound                // 404: Resource not found
@@ -86,6 +87,7 @@ ManifestChanged			// 409: The manifest changed since it was shown: review it aga
 DomainTaken				// 409: Another workspace verified this domain
 EventChanged			// 409: The event changed since it was read: read it again
 PageChanged				// 409: The page changed since it was read: read it again
+PageLiveEdited			// 409: Members are editing the page live and their latest changes are not saved yet: try again in a few minutes
 GuestCallWaiting			// 409: Nobody from the workspace is in the call yet
 GuestCallFull			// 409: The call is full
 EventCallNotOpen			// 409: The call of this event is not open yet
@@ -119,6 +121,7 @@ Server					// 500: An internal server occurred, please try again later
 NoMailing				// 501: Instance has disabled mailing, cannot perform operation
 NoRealtime				// 501: Instance has disabled live updates (no cache store)
 NoPDF					// 501: Instance has no PDF converter
+NoRenderer				// 501: This instance cannot draw this kind of content
 ServerTimeout			// 503: Server timed out while generating the response
 NoStorage				// 503: No storage backend is available to hold the content
 DirectoryUnavailable	// 503: The workspace's directory cannot be reached: try again later

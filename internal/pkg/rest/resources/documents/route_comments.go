@@ -47,9 +47,9 @@ func (r *Resources) HandlePostThread(ctx context.Context, in PostThreadInput) (r
 	if err := r.requireAllowed(ctx, in.WorkspaceID, docsModule.WorkspaceComments); err != nil {
 		return route.Response{}, err
 	}
-	body, err := docsModule.ParseProseMirror(in.Content)
+	body, err := RichText(ctx, r.documents, in.WorkspaceID, in.Content, in.Markdown, "markdown", true)
 	if err != nil {
-		return route.Response{}, documentError(ctx, err)
+		return route.Response{}, markdownError(ctx, err)
 	}
 	t, err := r.documents.CreateThread(ctx, docsModule.CreateThreadParams{
 		Workspace: in.WorkspaceID, Document: in.DocumentID, Block: in.Block, Quote: in.Quote, Body: body,
@@ -74,9 +74,9 @@ func (r *Resources) HandlePostComment(ctx context.Context, in PostCommentInput) 
 	if err := r.requireAllowed(ctx, in.WorkspaceID, docsModule.WorkspaceComments); err != nil {
 		return route.Response{}, err
 	}
-	body, err := docsModule.ParseProseMirror(in.Content)
+	body, err := RichText(ctx, r.documents, in.WorkspaceID, in.Content, in.Markdown, "markdown", true)
 	if err != nil {
-		return route.Response{}, documentError(ctx, err)
+		return route.Response{}, markdownError(ctx, err)
 	}
 	c, err := r.documents.Reply(ctx, in.WorkspaceID, in.DocumentID, in.ThreadID, body, &in.Session.User)
 	if err != nil {
@@ -99,9 +99,9 @@ func (r *Resources) HandlePatchComment(ctx context.Context, in PatchCommentInput
 	if !c.Author.Valid || c.Author.IDV7 != in.Session.User {
 		return route.Response{}, resterrors.NewForbidden(locale.Get(ctx).Get("only its author can edit a comment"))
 	}
-	body, err := docsModule.ParseProseMirror(in.Content)
+	body, err := RichText(ctx, r.documents, in.WorkspaceID, in.Content, in.Markdown, "markdown", true)
 	if err != nil {
-		return route.Response{}, documentError(ctx, err)
+		return route.Response{}, markdownError(ctx, err)
 	}
 	if err = r.documents.EditComment(ctx, in.WorkspaceID, c, body, &in.Session.User); err != nil {
 		return route.Response{}, documentError(ctx, err)

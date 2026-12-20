@@ -14,7 +14,9 @@ There are three kinds:
 | `bool`   | `bool`       | none; an instance bool setting (`CapCategory`, `CapKey`) can turn it off                                                                                          |
 | `string` | `string`     | `Normalize` (registered): checks a value and gives its stored form; a stored value it refuses reads as the default                                                |
 
-A string setting may carry a `Format` telling clients how to edit it: `FormatDomains` (`domains`) is a list of domain names separated by commas. `List` gives it on each `Setting`.
+A string setting may carry a `Format` telling clients how to edit it: `FormatDomains` (`domains`) is a list of domain names separated by commas, `FormatTimeZone` (`timezone`) an IANA time zone. `List` gives it on each `Setting`.
+
+A string setting may instead take only fixed `Values` ([`settings.Choice`](../settings/README.md): a value and a label registered with `settings.SETTING_VALUE_CONTEXT`), its default among them; it then needs no `Normalize` (one given still runs first). Other values are refused with `ErrInvalidValue`. `List` gives them on each `Setting` as `Values` (`settings.Option`, labels untranslated), for clients to offer: `general.default_locale` takes the available locales, labeled with their own names.
 
 The cap is read on every access, so lowering it applies immediately: a stored value above the cap is read as the cap, and changes above it are refused. A bool setting capped by an instance bool setting reads as `false` while the instance one is off, and turning it on is refused with `ErrOffOnInstance`; its stored value is kept, as for a plan's feature.
 
@@ -124,7 +126,7 @@ Each change made by `Set` is written to the admin log (`update` on subject `work
 | `ErrNotInPlan`           | `Set` turns on a setting whose feature the plan does not include, or goes above the plan's limit                                                                                                                                                                           |
 | `ErrOffOnInstance`       | `Set` turns on a bool setting whose instance cap is off                                                                                                                                                                                                                    |
 | `SettingError`           | Wraps the errors above in `Set` and `Preview`, with the key of the refused change                                                                                                                                                                                          |
-| `ErrInvalidRegistration` | `Register` with a missing key or title, a wrong default type, an int without a cap or `Max`, an int default out of its bounds or off its `Step`, a string without `Normalize` or with a default it refuses, or a `Feature`/`PlanLimit` on the wrong kind or not registered |
+| `ErrInvalidRegistration` | `Register` with a missing key or title, a wrong default type, an int without a cap or `Max`, an int default out of its bounds or off its `Step`, a string without `Normalize` or `Values` or with a default they refuse, `Values` that are not strings or on another kind, or a `Feature`/`PlanLimit` on the wrong kind or not registered |
 
 ## Dependencies
 

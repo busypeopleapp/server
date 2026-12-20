@@ -1,9 +1,6 @@
 package chats
 
 import (
-	"context"
-	"errors"
-
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/settings"
@@ -92,9 +89,6 @@ const (
 // than the minimum for login passwords.
 const DefaultMasterPasswordMinEntropy = 75
 
-// errSettingBelowOne is returned when a cap is set below 1.
-var errSettingBelowOne = errors.New("value must be at least 1")
-
 func registerInstanceSettings() {
 	if err := settings.RegisterCategory(settings.CategoryRegisterParams{
 		Key:   SettingsCategory,
@@ -116,7 +110,7 @@ func registerInstanceSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Highest master password entropy, in bits, a workspace can require for private chat backups",
 			),
-			Validator: atLeastOne,
+			Min: int64(1),
 		},
 		settings.RegisterParams{
 			Key:      SettingsGroupMaxMembersCap,
@@ -127,7 +121,7 @@ func registerInstanceSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Highest group size a workspace can allow",
 			),
-			Validator: atLeastOne,
+			Min: int64(1),
 		},
 		settings.RegisterParams{
 			Key:      SettingsMessageMaxLengthCap,
@@ -138,7 +132,7 @@ func registerInstanceSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Highest message length, in characters, a workspace can allow",
 			),
-			Validator: atLeastOne,
+			Min: int64(1),
 		},
 		settings.RegisterParams{
 			Key:      SettingsMessageMaxFilesCap,
@@ -149,7 +143,7 @@ func registerInstanceSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Highest number of attachments per message a workspace can allow",
 			),
-			Validator: atLeastOne,
+			Min: int64(1),
 		},
 		settings.RegisterParams{
 			Key:      SettingsEventsRetentionMonthsCap,
@@ -160,7 +154,7 @@ func registerInstanceSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Months the chat change log is kept; older months are deleted, and workspaces cannot keep more",
 			),
-			Validator: atLeastOne,
+			Min: int64(1),
 		},
 	); err != nil {
 		panic(err)
@@ -180,7 +174,7 @@ func registerCallSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Highest number of people in a call a workspace can allow",
 			),
-			Validator: atLeastOne,
+			Min: int64(1),
 		},
 		settings.RegisterParams{
 			Key:      SettingsCallSFUURL,
@@ -417,13 +411,6 @@ func registerCallWorkspaceSettings() {
 		}); err != nil {
 		panic(err)
 	}
-}
-
-func atLeastOne(_ context.Context, _ *settings.Instance, value any) error {
-	if v, _ := value.(int64); v < 1 {
-		return errSettingBelowOne
-	}
-	return nil
 }
 
 // registerWorkspaceCategory declares the category of the chats' workspace

@@ -113,7 +113,8 @@ type VersionsOutput struct {
 type VersionOutput struct {
 	VersionMetaOutput
 
-	Content json.RawMessage `json:"content" description:"ProseMirror doc JSON ({ type: 'doc', content: [...] }). Every top-level node carries attrs.busypeople.id as a UUIDv7."`
+	Content  json.RawMessage `json:"content"            description:"ProseMirror doc JSON ({ type: 'doc', content: [...] }). Every top-level node carries attrs.busypeople.id as a UUIDv7."`
+	Markdown *string         `json:"markdown,omitempty" description:"With markdown=true: the content in Markdown, BusyPeople's links as x-busypeople: URIs, as the markdown of POST /documents/{document_id}/versions takes it back"`
 }
 
 // AccessEntryOutput is an access entry of a folder or a page.
@@ -614,4 +615,16 @@ type GuestsOutput struct {
 
 func getGuestsOutput(list []guests.Invitation) GuestsOutput {
 	return GuestsOutput{List: slicesteroid.Map(list, guestsrest.NewInvitationOutput)}
+}
+
+// RenderKindsOutput lists the kinds of content POST /documents/render
+// draws.
+type RenderKindsOutput struct {
+	Kinds []RenderKindOutput `json:"kinds" validate:"required"`
+}
+
+// RenderKindOutput is a kind of content drawn.
+type RenderKindOutput struct {
+	Kind      string `json:"kind"      description:"mermaid, math or math_inline"                             validate:"required"`
+	Available bool   `json:"available" description:"Whether this instance draws it; 501 NoRenderer otherwise"`
 }

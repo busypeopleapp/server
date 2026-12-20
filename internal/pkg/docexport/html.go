@@ -122,7 +122,7 @@ func (r *htmlRenderer) blockBody(b *strings.Builder, n node) {
 		r.toc(b)
 	case typeMathBlock:
 		latex := stringAttr(n, "latex")
-		if mml, ok := mathML(latex, true); ok {
+		if mml, ok := MathML(latex, true); ok {
 			writeAll(b, mml, "\n")
 			return
 		}
@@ -262,7 +262,7 @@ func (r *htmlRenderer) inline(b *strings.Builder, nodes []node) {
 		case typeCustomEmoji:
 			r.customEmoji(b, n)
 		case typeMathInline:
-			if mml, ok := mathML(stringAttr(n, "latex"), false); ok {
+			if mml, ok := MathML(stringAttr(n, "latex"), false); ok {
 				b.WriteString(mml)
 			} else {
 				writeMarked(b, "<code>"+html.EscapeString(stringAttr(n, "latex"))+"</code>", n.Marks)

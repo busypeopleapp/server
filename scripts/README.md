@@ -7,6 +7,7 @@ Shell scripts for development tasks.
 | Script                             | Description                                                                                                                                                              |
 |------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `add_migration`                    | Creates a new Goose SQL migration file in [`db/migrations/`](../db/migrations/README.md). Prompts for a name or accepts it as argument                                   |
+| `check_sdk_imports`                | Checks that an SDK module of `pkg/` imports nothing of the server but the other SDKs, tests included (run by `make sdk-lint` on each module of `SDK_DIRS`)               |
 | `bptool`                           | Runs a generator of the `//go:generate` directives: the binary `make generate` built, or `go tool` (see below)                                                           |
 | `update_standard_emoji_shortcodes` | Writes the standard emoji shortcodes no custom emoji can take, from an emojibase-data version ([customemoji](../internal/pkg/customemoji/README.md#standard-shortcodes)) |
 | `update_swagger_ui`                | Updates the Swagger UI embedded in [`thirdparty/swagger/`](../thirdparty/README.md) to the latest release (`make swagger-ui-update`)                                     |

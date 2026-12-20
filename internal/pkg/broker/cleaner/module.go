@@ -129,13 +129,7 @@ func init() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Number of days a published or fatal outbox row is kept before automatic deletion",
 			),
-			Validator: func(_ context.Context, _ *settings.Instance, value any) error {
-				days, _ := value.(uint16)
-				if days == 0 {
-					return errors.New("must be at least 1 day")
-				}
-				return nil
-			},
+			Min: uint16(1),
 		},
 	); err != nil {
 		panic(err)

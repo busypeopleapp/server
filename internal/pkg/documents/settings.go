@@ -55,14 +55,6 @@ const (
 	MaxTrashRetention = 3650
 )
 
-// errTrashRetentionCap is returned for a trash retention cap out of 1 to
-// [MaxTrashRetention].
-var errTrashRetentionCap = fmt.Errorf("value must be from 1 to %d", MaxTrashRetention)
-
-// errGroupMentionCap is returned for a group mention cap out of 1 to
-// [MaxGroupMention].
-var errGroupMentionCap = fmt.Errorf("value must be from 1 to %d", MaxGroupMention)
-
 // ErrDisabled is returned when the workspace does not have the documents
 // base: the workspace setting `documents.enabled` is off, or its plan leaves
 // the `documents` feature out. Nothing is deleted.
@@ -77,22 +69,6 @@ func (i *Instance) RequireEnabled(ctx context.Context, workspace types.IDV7) err
 	}
 	if !enabled {
 		return ErrDisabled
-	}
-	return nil
-}
-
-// trashRetentionCap checks the trash retention cap of the instance.
-func trashRetentionCap(_ context.Context, _ *settings.Instance, value any) error {
-	if v, _ := value.(int64); v < 1 || v > MaxTrashRetention {
-		return errTrashRetentionCap
-	}
-	return nil
-}
-
-// groupMentionCap checks the group mention cap of the instance.
-func groupMentionCap(_ context.Context, _ *settings.Instance, value any) error {
-	if v, _ := value.(int64); v < 1 || v > MaxGroupMention {
-		return errGroupMentionCap
 	}
 	return nil
 }
@@ -137,7 +113,8 @@ func init() {
 			settings.SETTING_DESCRIPTION_CONTEXT,
 			"Largest group, in members, a workspace can let a document mention notify; at most 100",
 		),
-		Validator: groupMentionCap,
+		Min: int64(1),
+		Max: int64(MaxGroupMention),
 	}); err != nil {
 		panic(err)
 	}
@@ -150,7 +127,8 @@ func init() {
 			settings.SETTING_DESCRIPTION_CONTEXT,
 			"Most days a workspace can keep trashed pages and folders before they are deleted for good",
 		),
-		Validator: trashRetentionCap,
+		Min: int64(1),
+		Max: int64(MaxTrashRetention),
 	}); err != nil {
 		panic(err)
 	}

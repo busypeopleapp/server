@@ -16,21 +16,32 @@ import (
 )
 
 // createDescription creates the description document of a task or
-// milestone of `project` in `tx`, with `content` (a ProseMirror doc, may
-// be empty) as its first version. Returns its id.
+// milestone of `project` in `tx`, with `content` (a ProseMirror doc) or
+// `markdown` (Markdown, its field description_markdown), either of which
+// may be empty, as its first version. Returns its id.
 func (r *Resources) createDescription(
 	ctx context.Context,
-	project types.IDV7,
+	workspace, project types.IDV7,
 	profile docsModule.Profile,
 	content json.RawMessage,
+	markdown string,
 	actor types.IDV7,
 	tx pgx.Tx,
 ) (types.IDV7, error) {
 	var blocks []docsModule.NewBlock
-	if len(content) > 0 {
+	if len(content) > 0 || markdown != "" {
 		var err error
-		if blocks, err = docsModule.ParseProseMirror(content); err != nil {
-			return types.IDV7{}, docsResource.ContentError(ctx, err)
+		blocks, err = docsResource.RichText(
+			ctx,
+			r.documents,
+			workspace,
+			content,
+			markdown,
+			"description_markdown",
+			false,
+		)
+		if err != nil {
+			return types.IDV7{}, descriptionError(ctx, err)
 		}
 	}
 	d, err := r.documents.CreateDescription(ctx, project, profile, &actor, tx)
@@ -50,4 +61,15 @@ func (r *Resources) createDescription(
 		return types.IDV7{}, fmt.Errorf("failed to save description: %w", err)
 	}
 	return d.ID, nil
+}
+
+// descriptionError maps the errors of a description's content.
+func descriptionError(ctx context.Context, err error) error {
+	if restErr := docsResource.MarkdownError(ctx, err, "description_markdown"); restErr != nil {
+		return restErr
+	}
+	if restErr := docsResource.ContentError(ctx, err); restErr != nil {
+		return restErr
+	}
+	return fmt.Errorf("failed to read the description: %w", err)
 }

@@ -20,7 +20,7 @@ type mocks struct {
 	files     *docsMocks.Files
 	emoji     *docsMocks.CustomEmoji
 	pdf       *docsMocks.PDF
-	diagrams  *docsMocks.Diagrams
+	renders   *docsMocks.Renders
 	guests    *docsMocks.Guests
 }
 
@@ -36,9 +36,9 @@ func getInstance(t testing.TB) (*documents.Resources, *mocks) {
 		files:     docsMocks.NewFiles(t),
 		emoji:     docsMocks.NewCustomEmoji(t),
 		pdf:       docsMocks.NewPDF(t),
-		diagrams:  docsMocks.NewDiagrams(t),
+		renders:   docsMocks.NewRenders(t),
 		guests:    docsMocks.NewGuests(t),
 	}
 	return documents.New(m.documents, m.projects, m.members, m.groups, m.chats, m.calendars, m.files, m.emoji, m.pdf,
-		m.diagrams, testhelpers.GetTestApps(t), m.guests, zap.NewNop()), m
+		m.renders, testhelpers.GetTestApps(t), m.guests, zap.NewNop()), m
 }

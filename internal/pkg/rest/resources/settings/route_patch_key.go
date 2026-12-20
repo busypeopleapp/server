@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/mfa"
@@ -82,6 +83,9 @@ func (r *Resources) HandlePatchKey(ctx context.Context, in InputPatchKey) (route
 	}
 
 	if err = r.settings.Set(ctx, cat, k, val); err != nil {
+		if errors.Is(err, module.ErrOutOfRange) || errors.Is(err, module.ErrNotAChoice) {
+			return route.Response{}, resterrors.NewInvalidRequest(limitsMessage(loc, v))
+		}
 		if errors.Is(err, module.ErrInvalidValue) {
 			return route.Response{}, resterrors.NewInvalidRequest(loc.Get(rootCause(err).Error()))
 		}
@@ -114,6 +118,25 @@ func (r *Resources) checkMFASetUp(ctx context.Context, in InputPatchKey, cat, k 
 		return resterrors.NewMfaNotSetUp()
 	}
 	return nil
+}
+
+// limitsMessage tells which values a setting takes, after one outside them.
+func limitsMessage(loc i18n.Locale, s *module.Setting) string {
+	if options := s.Options(); len(options) > 0 {
+		values := make([]string, 0, len(options))
+		for _, o := range options {
+			values = append(values, o.Value)
+		}
+		return loc.Get("value must be one of: %s", strings.Join(values, ", "))
+	}
+	switch {
+	case s.Min != nil && s.Max != nil:
+		return loc.Get("value must be from %v to %v", s.Min, s.Max)
+	case s.Min != nil:
+		return loc.Get("value must be at least %v", s.Min)
+	default:
+		return loc.Get("value must be at most %v", s.Max)
+	}
 }
 
 // rootCause traverses the error chain (including multi-wrapped errors) and

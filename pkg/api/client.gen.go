@@ -1377,6 +1377,45 @@ func (e DocumentsReferenceInputKind) Valid() bool {
 	}
 }
 
+// Defines values for DocumentsRenderInputKind.
+const (
+	Math       DocumentsRenderInputKind = "math"
+	MathInline DocumentsRenderInputKind = "math_inline"
+	Mermaid    DocumentsRenderInputKind = "mermaid"
+)
+
+// Valid indicates whether the value is a known member of the DocumentsRenderInputKind enum.
+func (e DocumentsRenderInputKind) Valid() bool {
+	switch e {
+	case Math:
+		return true
+	case MathInline:
+		return true
+	case Mermaid:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DocumentsRenderInputTheme.
+const (
+	Dark  DocumentsRenderInputTheme = "dark"
+	Light DocumentsRenderInputTheme = "light"
+)
+
+// Valid indicates whether the value is a known member of the DocumentsRenderInputTheme enum.
+func (e DocumentsRenderInputTheme) Valid() bool {
+	switch e {
+	case Dark:
+		return true
+	case Light:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DocumentsSearchResultOutputAccess.
 const (
 	DocumentsSearchResultOutputAccessComment DocumentsSearchResultOutputAccess = "comment"
@@ -2590,10 +2629,13 @@ const (
 	NoMailing                    ResterrorsErrorType = "NoMailing"
 	NoPDF                        ResterrorsErrorType = "NoPDF"
 	NoRealtime                   ResterrorsErrorType = "NoRealtime"
+	NoRenderer                   ResterrorsErrorType = "NoRenderer"
 	NoStorage                    ResterrorsErrorType = "NoStorage"
 	NotFound                     ResterrorsErrorType = "NotFound"
+	NotInstanceAdmin             ResterrorsErrorType = "NotInstanceAdmin"
 	OutsideWorkHours             ResterrorsErrorType = "OutsideWorkHours"
 	PageChanged                  ResterrorsErrorType = "PageChanged"
+	PageLiveEdited               ResterrorsErrorType = "PageLiveEdited"
 	PasswordOffRefused           ResterrorsErrorType = "PasswordOffRefused"
 	PayloadTooLarge              ResterrorsErrorType = "PayloadTooLarge"
 	PlanLimit                    ResterrorsErrorType = "PlanLimit"
@@ -2734,13 +2776,19 @@ func (e ResterrorsErrorType) Valid() bool {
 		return true
 	case NoRealtime:
 		return true
+	case NoRenderer:
+		return true
 	case NoStorage:
 		return true
 	case NotFound:
 		return true
+	case NotInstanceAdmin:
+		return true
 	case OutsideWorkHours:
 		return true
 	case PageChanged:
+		return true
+	case PageLiveEdited:
 		return true
 	case PasswordOffRefused:
 		return true
@@ -3285,6 +3333,7 @@ func (e UsersUserOutputKind) Valid() bool {
 // Defines values for UsersUserSessionOutputClientKind.
 const (
 	Android UsersUserSessionOutputClientKind = "android"
+	Cli     UsersUserSessionOutputClientKind = "cli"
 	Desktop UsersUserSessionOutputClientKind = "desktop"
 	Ipad    UsersUserSessionOutputClientKind = "ipad"
 	Iphone  UsersUserSessionOutputClientKind = "iphone"
@@ -3296,6 +3345,8 @@ const (
 func (e UsersUserSessionOutputClientKind) Valid() bool {
 	switch e {
 	case Android:
+		return true
+	case Cli:
 		return true
 	case Desktop:
 		return true
@@ -7066,7 +7117,10 @@ type DocumentsMoveLinkInput struct {
 // DocumentsPatchCommentInput defines model for documentsPatchCommentInput.
 type DocumentsPatchCommentInput struct {
 	// Content New body, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the new body in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // DocumentsPatchDocumentInput defines model for documentsPatchDocumentInput.
@@ -7099,7 +7153,10 @@ type DocumentsPathOutput struct {
 // DocumentsPostCommentInput defines model for documentsPostCommentInput.
 type DocumentsPostCommentInput struct {
 	// Content Comment, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the comment in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // DocumentsPostDocumentInput defines model for documentsPostDocumentInput.
@@ -7179,7 +7236,10 @@ type DocumentsPostThreadInput struct {
 	Block *openapi_types.UUID `json:"block"`
 
 	// Content First comment, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the first comment in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 
 	// Quote Commented text (its first 1000 characters are kept): the thread is on text, then marked by the client
 	Quote *string `json:"quote"`
@@ -7187,8 +7247,14 @@ type DocumentsPostThreadInput struct {
 
 // DocumentsPostVersionInput defines model for documentsPostVersionInput.
 type DocumentsPostVersionInput struct {
+	// BaseVersion With markdown: the number of the version the Markdown was written on, 409 (PageChanged) when the document changed since; the latest when absent
+	BaseVersion *int32 `json:"base_version,omitempty"`
+
 	// Content ProseMirror doc JSON: { type: "doc", content: [...] }. Each top-level node MAY carry attrs.busypeople.id (UUIDv7); when omitted the server assigns one. image and attachment nodes MUST carry attrs.busypeople.file, the id of a ready file of the workspace; the server overwrites width/height (image) or name/mimeType/size (attachment) from the file. image nodes MAY carry attrs.displayWidth, the display width in pixels (a positive integer no larger than the file's width; absent or null for the original size), kept as sent.
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the new content in Markdown, as GET /documents/{document_id}/versions/{version_id}?markdown=true reads it. A block it writes as it was is kept as it was, with its id and the comment threads on it; the threads whose block or commented text it no longer holds become threads on the whole page. 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 
 	// StepsVersion For a co-editing snapshot: the step version the content holds
 	StepsVersion *int32 `json:"steps_version"`
@@ -7483,6 +7549,44 @@ type DocumentsRemindersCountOutput struct {
 type DocumentsRemindersOutput struct {
 	// List Reminders, by date and time
 	List []DocumentsReminderOutput `json:"list"`
+}
+
+// DocumentsRenderInput defines model for documentsRenderInput.
+type DocumentsRenderInput struct {
+	// Kind What the source is: mermaid (a diagram block of kind mermaid), math (a mathBlock's LaTeX) or math_inline (a mathInline's LaTeX)
+	Kind DocumentsRenderInputKind `json:"kind"`
+
+	// Source The diagram's source or the formula's LaTeX, as the block holds it
+	Source string `json:"source"`
+
+	// Theme light (dark ink, the default) or dark (light ink)
+	Theme *DocumentsRenderInputTheme `json:"theme,omitempty"`
+
+	// Transparent Leave the background transparent instead of the theme's
+	Transparent *bool `json:"transparent,omitempty"`
+
+	// Width In CSS pixels: a diagram's longest side (its natural size by default), or the width a formula is laid out in (800 by default; the image is cropped to the formula). The image is twice as large
+	Width *int64 `json:"width,omitempty"`
+}
+
+// DocumentsRenderInputKind What the source is: mermaid (a diagram block of kind mermaid), math (a mathBlock's LaTeX) or math_inline (a mathInline's LaTeX)
+type DocumentsRenderInputKind string
+
+// DocumentsRenderInputTheme light (dark ink, the default) or dark (light ink)
+type DocumentsRenderInputTheme string
+
+// DocumentsRenderKindOutput defines model for documentsRenderKindOutput.
+type DocumentsRenderKindOutput struct {
+	// Available Whether this instance draws it; 501 NoRenderer otherwise
+	Available bool `json:"available"`
+
+	// Kind mermaid, math or math_inline
+	Kind string `json:"kind"`
+}
+
+// DocumentsRenderKindsOutput defines model for documentsRenderKindsOutput.
+type DocumentsRenderKindsOutput struct {
+	Kinds []DocumentsRenderKindOutput `json:"kinds"`
 }
 
 // DocumentsResolveInput defines model for documentsResolveInput.
@@ -8078,7 +8182,10 @@ type DocumentsVersionOutput struct {
 	Diff      map[string]any     `json:"diff"`
 	Document  openapi_types.UUID `json:"document"`
 	Id        openapi_types.UUID `json:"id"`
-	Version   int64              `json:"version"`
+
+	// Markdown With markdown=true: the content in Markdown, BusyPeople's links as x-busypeople: URIs, as the markdown of POST /documents/{document_id}/versions takes it back
+	Markdown *string `json:"markdown"`
+	Version  int64   `json:"version"`
 
 	// ViaApp The AI app the version was written with, through MCP; null when a member saved it in BusyPeople
 	ViaApp *struct {
@@ -11004,7 +11111,10 @@ type ProjectsPatchMilestoneInput struct {
 // ProjectsPatchTaskCommentInput defines model for projectsPatchTaskCommentInput.
 type ProjectsPatchTaskCommentInput struct {
 	// Content New body, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the new body in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // ProjectsPatchTaskInput defines model for projectsPatchTaskInput.
@@ -11140,6 +11250,9 @@ type ProjectsPostMilestoneInput struct {
 	// Description Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})
 	Description *map[string]any `json:"description,omitempty"`
 
+	// DescriptionMarkdown Instead of description: the initial description in Markdown, 1 MiB at most
+	DescriptionMarkdown *string `json:"description_markdown,omitempty"`
+
 	// DueDate Optional due date
 	DueDate *time.Time `json:"due_date"`
 
@@ -11150,7 +11263,10 @@ type ProjectsPostMilestoneInput struct {
 // ProjectsPostTaskCommentInput defines model for projectsPostTaskCommentInput.
 type ProjectsPostTaskCommentInput struct {
 	// Content Comment, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the comment in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // ProjectsPostTaskInput defines model for projectsPostTaskInput.
@@ -11160,6 +11276,9 @@ type ProjectsPostTaskInput struct {
 
 	// Description Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})
 	Description *map[string]any `json:"description,omitempty"`
+
+	// DescriptionMarkdown Instead of description: the initial description in Markdown, 1 MiB at most
+	DescriptionMarkdown *string `json:"description_markdown,omitempty"`
 
 	// DueDate Optional due date
 	DueDate *time.Time `json:"due_date"`
@@ -11189,7 +11308,10 @@ type ProjectsPostTaskThreadInput struct {
 	Activity *openapi_types.UUID `json:"activity"`
 
 	// Content First comment, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the first comment in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // ProjectsProjectActivitiesCountOutput defines model for projectsProjectActivitiesCountOutput.
@@ -12141,14 +12263,14 @@ type SaasWorkspaceUsageOutput struct {
 
 // SessionsAppOutput defines model for sessionsAppOutput.
 type SessionsAppOutput struct {
-	// Code One-time code: the app trades it with its PKCE verifier at POST /sessions (code and code_verifier)
+	// Code One-time code: the app trades it with its PKCE verifier at POST /sessions (code and code_verifier); out of band, 12 characters of Crockford's base32 for the user to type
 	Code string `json:"code"`
 
 	// Expires When the code expires
 	Expires time.Time `json:"expires"`
 
-	// Redirect Where the browser goes to hand the code to the app: redirect_uri with code and state
-	Redirect string `json:"redirect"`
+	// Redirect Where the browser goes to hand the code to the app: redirect_uri with code and state; absent out of band (urn:ietf:wg:oauth:2.0:oob), where the browser shows the code instead
+	Redirect *string `json:"redirect,omitempty"`
 }
 
 // SessionsAssertionOutput defines model for sessionsAssertionOutput.
@@ -12232,7 +12354,7 @@ type SessionsPostAppInput struct {
 	// CodeChallengeMethod How the challenge was made: S256 only
 	CodeChallengeMethod string `json:"code_challenge_method"`
 
-	// RedirectUri Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1])
+	// RedirectUri Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1]); or urn:ietf:wg:oauth:2.0:oob for an app that cannot take it, whose user types the code the browser shows
 	RedirectUri string `json:"redirect_uri"`
 
 	// State The app's state, given back with the code
@@ -12244,7 +12366,7 @@ type SessionsPostInput struct {
 	// Code Instead of email and password: the one-time code a sign-in at a provider handed the web app's /auth/callback
 	Code *string `json:"code,omitempty"`
 
-	// CodeVerifier With code, for a desktop or mobile app: the PKCE verifier of the challenge given to POST /sessions/app. The session opened is always a long one
+	// CodeVerifier With code, for a desktop, mobile or command line app: the PKCE verifier of the challenge given to POST /sessions/app. The session opened is always a long one
 	CodeVerifier *string `json:"code_verifier,omitempty"`
 
 	// Connection With email and password, in a workspace: the LDAP identity provider to sign in at; without it, the workspace's LDAP identity providers are tried when the email is on one of its verified domains, then the account's password
@@ -12497,6 +12619,16 @@ type SettingsSettingOutput struct {
 	// LastEdited When the setting was last edited
 	LastEdited *time.Time `json:"last_edited"`
 
+	// Max Highest value allowed, in the form of value; absent when unbounded
+	//
+	// Example: 100
+	Max *string `json:"max"`
+
+	// Min Lowest value allowed, in the form of value (a duration in nanoseconds); absent when unbounded
+	//
+	// Example: 1
+	Min *string `json:"min"`
+
 	// Multiline If a string value spans lines (a PEM key): edit it in a text area
 	//
 	// Example: true
@@ -12523,12 +12655,26 @@ type SettingsSettingOutput struct {
 	// Example: true
 	Value string `json:"value"`
 
+	// Values The only values allowed, with their labels; absent when any value of the type goes
+	Values *[]SettingsSettingValueOutput `json:"values,omitempty"`
+
 	// Warning Warning message
 	Warning *string `json:"warning,omitempty"`
 }
 
 // SettingsSettingOutputType Example: bool
 type SettingsSettingOutputType string
+
+// SettingsSettingValueOutput defines model for settingsSettingValueOutput.
+type SettingsSettingValueOutput struct {
+	// Label Translated label of the value; absent when the value speaks for itself
+	Label *string `json:"label,omitempty"`
+
+	// Value The value, in the form of the setting's value
+	//
+	// Example: en_US
+	Value string `json:"value"`
+}
 
 // SettingsSettingsOutput defines model for settingsSettingsOutput.
 type SettingsSettingsOutput struct {
@@ -14443,7 +14589,7 @@ type WorkspacesWorkspaceSettingOutput struct {
 	// Feature Plan feature that gates the setting (see GET /workspaces/plan)
 	Feature *string `json:"feature,omitempty"`
 
-	// Format How to edit a string setting's value: domains (domain names separated by commas); absent for plain text
+	// Format How to edit a string setting's value: domains (domain names separated by commas), timezone (an IANA time zone, such as Europe/Paris); absent for plain text
 	//
 	// Example: domains
 	Format *string `json:"format,omitempty"`
@@ -14488,12 +14634,28 @@ type WorkspacesWorkspaceSettingOutput struct {
 	//
 	// Example: 10
 	Value string `json:"value"`
+
+	// Values The only values a string setting takes, with their labels; absent when it takes any
+	Values *[]WorkspacesWorkspaceSettingValueOutput `json:"values,omitempty"`
 }
 
 // WorkspacesWorkspaceSettingOutputKind Value type
 //
 // Example: int
 type WorkspacesWorkspaceSettingOutputKind string
+
+// WorkspacesWorkspaceSettingValueOutput defines model for workspacesWorkspaceSettingValueOutput.
+type WorkspacesWorkspaceSettingValueOutput struct {
+	// Label Translated label of the value; absent when the value speaks for itself
+	//
+	// Example: Français (France)
+	Label *string `json:"label,omitempty"`
+
+	// Value The value
+	//
+	// Example: fr_FR
+	Value string `json:"value"`
+}
 
 // WorkspacesWorkspaceSettingsOutput defines model for workspacesWorkspaceSettingsOutput.
 type WorkspacesWorkspaceSettingsOutput struct {
@@ -14620,6 +14782,9 @@ type LabelsQuery = string
 
 // LinkIdPath defines model for LinkIdPath.
 type LinkIdPath = openapi_types.UUID
+
+// MarkdownQuery defines model for MarkdownQuery.
+type MarkdownQuery = bool
 
 // MemberIdPath defines model for MemberIdPath.
 type MemberIdPath = openapi_types.UUID
@@ -15911,6 +16076,18 @@ type DocumentsRemindersReminderIdPatchParams struct {
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
+// DocumentsRenderGetParams defines parameters for DocumentsRenderGet.
+type DocumentsRenderGetParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// DocumentsRenderPostParams defines parameters for DocumentsRenderPost.
+type DocumentsRenderPostParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
 // DocumentsResolvePostParams defines parameters for DocumentsResolvePost.
 type DocumentsResolvePostParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
@@ -16336,12 +16513,18 @@ type DocumentsDocumentIdVersionsPostParams struct {
 
 // DocumentsDocumentIdVersionsVersionIdGetParams defines parameters for DocumentsDocumentIdVersionsVersionIdGet.
 type DocumentsDocumentIdVersionsVersionIdGetParams struct {
+	// Markdown Also return the content in Markdown, as markdown writes take it back
+	Markdown *MarkdownQuery `form:"markdown,omitempty" json:"markdown,omitempty"`
+
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
 // DocumentsDocumentIdVersionsVersionIdRestorePostParams defines parameters for DocumentsDocumentIdVersionsVersionIdRestorePost.
 type DocumentsDocumentIdVersionsVersionIdRestorePostParams struct {
+	// Markdown Also return the content in Markdown, as markdown writes take it back
+	Markdown *MarkdownQuery `form:"markdown,omitempty" json:"markdown,omitempty"`
+
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -17576,7 +17759,7 @@ type SessionsPostParams struct {
 	// UserAgent The browser's user agent: names the session in the user's sessions list
 	UserAgent *UserAgentHeader `json:"User-Agent,omitempty"`
 
-	// XBusyPeopleClient What the client is, as <kind>/<version>: web, desktop, android, iphone or ipad, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown
+	// XBusyPeopleClient What the client is, as <kind>/<version>: web, desktop, android, iphone, ipad or cli, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown
 	XBusyPeopleClient *string `json:"X-BusyPeople-Client,omitempty"`
 }
 
@@ -18212,6 +18395,9 @@ type DocumentsRemindersPostJSONRequestBody = DocumentsPostReminderInput
 
 // DocumentsRemindersReminderIdPatchJSONRequestBody defines body for DocumentsRemindersReminderIdPatch for application/json ContentType.
 type DocumentsRemindersReminderIdPatchJSONRequestBody = DocumentsPatchReminderInput
+
+// DocumentsRenderPostJSONRequestBody defines body for DocumentsRenderPost for application/json ContentType.
+type DocumentsRenderPostJSONRequestBody = DocumentsRenderInput
 
 // DocumentsResolvePostJSONRequestBody defines body for DocumentsResolvePost for application/json ContentType.
 type DocumentsResolvePostJSONRequestBody = DocumentsResolveInput
@@ -20065,6 +20251,35 @@ type ClientInterface interface {
 	// Corresponds with PATCH /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdPatch` operationId).
 	DocumentsRemindersReminderIdPatch(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdPatchParams, body DocumentsRemindersReminderIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DocumentsRenderGet List the kinds of content drawn as images
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Corresponds with GET /documents/render (the `DocumentsRenderGet` operationId).
+	DocumentsRenderGet(ctx context.Context, params *DocumentsRenderGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DocumentsRenderPostWithBody Draw content as an image
+	//
+	// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+	DocumentsRenderPostWithBody(ctx context.Context, params *DocumentsRenderPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DocumentsRenderPost Draw content as an image
+	//
+	// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+	DocumentsRenderPost(ctx context.Context, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DocumentsResolvePostWithBody Resolve references
 	//
 	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
@@ -20640,9 +20855,9 @@ type ClientInterface interface {
 	// Corresponds with GET /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsGet` operationId).
 	DocumentsDocumentIdVersionsGet(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DocumentsDocumentIdVersionsPostWithBody Save a new version of a document (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsPostWithBody Save a new version of a document (ProseMirror JSON or Markdown)
 	//
-	// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+	// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
@@ -20651,9 +20866,9 @@ type ClientInterface interface {
 	// Corresponds with POST /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsPost` operationId).
 	DocumentsDocumentIdVersionsPostWithBody(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DocumentsDocumentIdVersionsPost Save a new version of a document (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsPost Save a new version of a document (ProseMirror JSON or Markdown)
 	//
-	// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+	// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
@@ -20662,7 +20877,7 @@ type ClientInterface interface {
 	// Corresponds with POST /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsPost` operationId).
 	DocumentsDocumentIdVersionsPost(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsPostParams, body DocumentsDocumentIdVersionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DocumentsDocumentIdVersionsVersionIdGet Get a document version (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsVersionIdGet Get a document version (ProseMirror JSON, and Markdown on demand)
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -22637,7 +22852,7 @@ type ClientInterface interface {
 
 	// RealtimeTicketsPost Create a realtime ticket
 	//
-	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
 	//
 	// Integrations: open to every integration token, whatever its scopes.
 	//
@@ -22774,7 +22989,7 @@ type ClientInterface interface {
 
 	// SessionsPostWithBody Creates a session
 	//
-	// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
+	// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22783,25 +22998,25 @@ type ClientInterface interface {
 
 	// SessionsPost Creates a session
 	//
-	// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
+	// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /sessions (the `SessionsPost` operationId).
 	SessionsPost(ctx context.Context, params *SessionsPostParams, body SessionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SessionsAppPostWithBody Hands the sign-in to a desktop or mobile app
+	// SessionsAppPostWithBody Hands the sign-in to a desktop, mobile or command line app
 	//
-	// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+	// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /sessions/app (the `SessionsAppPost` operationId).
 	SessionsAppPostWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SessionsAppPost Hands the sign-in to a desktop or mobile app
+	// SessionsAppPost Hands the sign-in to a desktop, mobile or command line app
 	//
-	// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+	// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -27090,6 +27305,65 @@ func (c *Client) DocumentsRemindersReminderIdPatch(ctx context.Context, reminder
 	return c.Client.Do(req)
 }
 
+// DocumentsRenderGet List the kinds of content drawn as images
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Corresponds with GET /documents/render (the `DocumentsRenderGet` operationId).
+func (c *Client) DocumentsRenderGet(ctx context.Context, params *DocumentsRenderGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsRenderGetRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DocumentsRenderPostWithBody Draw content as an image
+//
+// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+func (c *Client) DocumentsRenderPostWithBody(ctx context.Context, params *DocumentsRenderPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsRenderPostRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DocumentsRenderPost Draw content as an image
+//
+// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+func (c *Client) DocumentsRenderPost(ctx context.Context, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsRenderPostRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // DocumentsResolvePostWithBody Resolve references
 //
 // Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
@@ -28415,9 +28689,9 @@ func (c *Client) DocumentsDocumentIdVersionsGet(ctx context.Context, documentId 
 	return c.Client.Do(req)
 }
 
-// DocumentsDocumentIdVersionsPostWithBody Save a new version of a document (ProseMirror JSON)
+// DocumentsDocumentIdVersionsPostWithBody Save a new version of a document (ProseMirror JSON or Markdown)
 //
-// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 //
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
@@ -28436,9 +28710,9 @@ func (c *Client) DocumentsDocumentIdVersionsPostWithBody(ctx context.Context, do
 	return c.Client.Do(req)
 }
 
-// DocumentsDocumentIdVersionsPost Save a new version of a document (ProseMirror JSON)
+// DocumentsDocumentIdVersionsPost Save a new version of a document (ProseMirror JSON or Markdown)
 //
-// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 //
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
@@ -28457,7 +28731,7 @@ func (c *Client) DocumentsDocumentIdVersionsPost(ctx context.Context, documentId
 	return c.Client.Do(req)
 }
 
-// DocumentsDocumentIdVersionsVersionIdGet Get a document version (ProseMirror JSON)
+// DocumentsDocumentIdVersionsVersionIdGet Get a document version (ProseMirror JSON, and Markdown on demand)
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -32902,7 +33176,7 @@ func (c *Client) RealtimePresencePut(ctx context.Context, body RealtimePresenceP
 
 // RealtimeTicketsPost Create a realtime ticket
 //
-// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
 //
 // Integrations: open to every integration token, whatever its scopes.
 //
@@ -33209,7 +33483,7 @@ func (c *Client) SessionsPatch(ctx context.Context, body SessionsPatchJSONReques
 
 // SessionsPostWithBody Creates a session
 //
-// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
+// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
 //
 // Takes any type of body and a specified content type.
 //
@@ -33228,7 +33502,7 @@ func (c *Client) SessionsPostWithBody(ctx context.Context, params *SessionsPostP
 
 // SessionsPost Creates a session
 //
-// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
+// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
 //
 // Takes a body of the `application/json` content type.
 //
@@ -33245,9 +33519,9 @@ func (c *Client) SessionsPost(ctx context.Context, params *SessionsPostParams, b
 	return c.Client.Do(req)
 }
 
-// SessionsAppPostWithBody Hands the sign-in to a desktop or mobile app
+// SessionsAppPostWithBody Hands the sign-in to a desktop, mobile or command line app
 //
-// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 //
 // Takes any type of body and a specified content type.
 //
@@ -33264,9 +33538,9 @@ func (c *Client) SessionsAppPostWithBody(ctx context.Context, contentType string
 	return c.Client.Do(req)
 }
 
-// SessionsAppPost Hands the sign-in to a desktop or mobile app
+// SessionsAppPost Hands the sign-in to a desktop, mobile or command line app
 //
-// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 //
 // Takes a body of the `application/json` content type.
 //
@@ -43481,6 +43755,99 @@ func NewDocumentsRemindersReminderIdPatchRequestWithBody(server string, reminder
 	return req, nil
 }
 
+// NewDocumentsRenderGetRequest constructs an http.Request for the DocumentsRenderGet method
+func NewDocumentsRenderGetRequest(server string, params *DocumentsRenderGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/documents/render"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewDocumentsRenderPostRequest calls the generic DocumentsRenderPost builder with application/json body
+func NewDocumentsRenderPostRequest(server string, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDocumentsRenderPostRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewDocumentsRenderPostRequestWithBody constructs an http.Request for the DocumentsRenderPost method, with any body, and a specified content type
+func NewDocumentsRenderPostRequestWithBody(server string, params *DocumentsRenderPostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/documents/render"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewDocumentsResolvePostRequest calls the generic DocumentsResolvePost builder with application/json body
 func NewDocumentsResolvePostRequest(server string, params *DocumentsResolvePostParams, body DocumentsResolvePostJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -46948,6 +47315,33 @@ func NewDocumentsDocumentIdVersionsVersionIdGetRequest(server string, documentId
 		return nil, err
 	}
 
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Markdown != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "markdown", *params.Markdown, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
@@ -47000,6 +47394,33 @@ func NewDocumentsDocumentIdVersionsVersionIdRestorePostRequest(server string, do
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Markdown != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "markdown", *params.Markdown, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
@@ -65007,6 +65428,37 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdPatch` operationId).
 	DocumentsRemindersReminderIdPatchWithResponse(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdPatchParams, body DocumentsRemindersReminderIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsRemindersReminderIdPatchResponse, error)
 
+	// DocumentsRenderGetWithResponse List the kinds of content drawn as images
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /documents/render (the `DocumentsRenderGet` operationId).
+	DocumentsRenderGetWithResponse(ctx context.Context, params *DocumentsRenderGetParams, reqEditors ...RequestEditorFn) (*DocumentsRenderGetResponse, error)
+
+	// DocumentsRenderPostWithBodyWithResponse Draw content as an image
+	//
+	// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+	DocumentsRenderPostWithBodyWithResponse(ctx context.Context, params *DocumentsRenderPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DocumentsRenderPostResponse, error)
+
+	// DocumentsRenderPostWithResponse Draw content as an image
+	//
+	// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+	DocumentsRenderPostWithResponse(ctx context.Context, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsRenderPostResponse, error)
+
 	// DocumentsResolvePostWithBodyWithResponse Resolve references
 	//
 	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
@@ -65672,9 +66124,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsGet` operationId).
 	DocumentsDocumentIdVersionsGetWithResponse(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsGetParams, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdVersionsGetResponse, error)
 
-	// DocumentsDocumentIdVersionsPostWithBodyWithResponse Save a new version of a document (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsPostWithBodyWithResponse Save a new version of a document (ProseMirror JSON or Markdown)
 	//
-	// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+	// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
@@ -65683,9 +66135,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsPost` operationId).
 	DocumentsDocumentIdVersionsPostWithBodyWithResponse(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdVersionsPostResponse, error)
 
-	// DocumentsDocumentIdVersionsPostWithResponse Save a new version of a document (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsPostWithResponse Save a new version of a document (ProseMirror JSON or Markdown)
 	//
-	// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+	// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
@@ -65694,7 +66146,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsPost` operationId).
 	DocumentsDocumentIdVersionsPostWithResponse(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsPostParams, body DocumentsDocumentIdVersionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdVersionsPostResponse, error)
 
-	// DocumentsDocumentIdVersionsVersionIdGetWithResponse Get a document version (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsVersionIdGetWithResponse Get a document version (ProseMirror JSON, and Markdown on demand)
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -67915,7 +68367,7 @@ type ClientWithResponsesInterface interface {
 
 	// RealtimeTicketsPostWithResponse Create a realtime ticket
 	//
-	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
 	//
 	// Integrations: open to every integration token, whatever its scopes.
 	//
@@ -68070,7 +68522,7 @@ type ClientWithResponsesInterface interface {
 
 	// SessionsPostWithBodyWithResponse Creates a session
 	//
-	// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
+	// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -68079,25 +68531,25 @@ type ClientWithResponsesInterface interface {
 
 	// SessionsPostWithResponse Creates a session
 	//
-	// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
+	// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /sessions (the `SessionsPost` operationId).
 	SessionsPostWithResponse(ctx context.Context, params *SessionsPostParams, body SessionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*SessionsPostResponse, error)
 
-	// SessionsAppPostWithBodyWithResponse Hands the sign-in to a desktop or mobile app
+	// SessionsAppPostWithBodyWithResponse Hands the sign-in to a desktop, mobile or command line app
 	//
-	// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+	// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /sessions/app (the `SessionsAppPost` operationId).
 	SessionsAppPostWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SessionsAppPostResponse, error)
 
-	// SessionsAppPostWithResponse Hands the sign-in to a desktop or mobile app
+	// SessionsAppPostWithResponse Hands the sign-in to a desktop, mobile or command line app
 	//
-	// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+	// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -79986,6 +80438,172 @@ func (r DocumentsRemindersReminderIdPatchResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DocumentsRemindersReminderIdPatchResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DocumentsRenderGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DocumentsRenderKindsOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON200() *DocumentsRenderKindsOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DocumentsRenderGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DocumentsRenderGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DocumentsRenderGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DocumentsRenderGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DocumentsRenderPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ResterrorsError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON501() *ResterrorsError {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DocumentsRenderPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DocumentsRenderPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DocumentsRenderPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DocumentsRenderPostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -103491,7 +104109,7 @@ type SessionsAppPostResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error400
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Error403
+	JSON403 *ResterrorsError
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
@@ -103513,7 +104131,7 @@ func (r SessionsAppPostResponse) GetJSON400() *Error400 {
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r SessionsAppPostResponse) GetJSON403() *Error403 {
+func (r SessionsAppPostResponse) GetJSON403() *ResterrorsError {
 	return r.JSON403
 }
 
@@ -115816,6 +116434,55 @@ func (c *ClientWithResponses) DocumentsRemindersReminderIdPatchWithResponse(ctx 
 	return ParseDocumentsRemindersReminderIdPatchResponse(rsp)
 }
 
+// DocumentsRenderGetWithResponse List the kinds of content drawn as images
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /documents/render (the `DocumentsRenderGet` operationId).
+func (c *ClientWithResponses) DocumentsRenderGetWithResponse(ctx context.Context, params *DocumentsRenderGetParams, reqEditors ...RequestEditorFn) (*DocumentsRenderGetResponse, error) {
+	rsp, err := c.DocumentsRenderGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsRenderGetResponse(rsp)
+}
+
+// DocumentsRenderPostWithBodyWithResponse Draw content as an image
+//
+// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+func (c *ClientWithResponses) DocumentsRenderPostWithBodyWithResponse(ctx context.Context, params *DocumentsRenderPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DocumentsRenderPostResponse, error) {
+	rsp, err := c.DocumentsRenderPostWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsRenderPostResponse(rsp)
+}
+
+// DocumentsRenderPostWithResponse Draw content as an image
+//
+// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+func (c *ClientWithResponses) DocumentsRenderPostWithResponse(ctx context.Context, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsRenderPostResponse, error) {
+	rsp, err := c.DocumentsRenderPost(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsRenderPostResponse(rsp)
+}
+
 // DocumentsResolvePostWithBodyWithResponse Resolve references
 //
 // Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
@@ -116931,9 +117598,9 @@ func (c *ClientWithResponses) DocumentsDocumentIdVersionsGetWithResponse(ctx con
 	return ParseDocumentsDocumentIdVersionsGetResponse(rsp)
 }
 
-// DocumentsDocumentIdVersionsPostWithBodyWithResponse Save a new version of a document (ProseMirror JSON)
+// DocumentsDocumentIdVersionsPostWithBodyWithResponse Save a new version of a document (ProseMirror JSON or Markdown)
 //
-// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 //
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
@@ -116948,9 +117615,9 @@ func (c *ClientWithResponses) DocumentsDocumentIdVersionsPostWithBodyWithRespons
 	return ParseDocumentsDocumentIdVersionsPostResponse(rsp)
 }
 
-// DocumentsDocumentIdVersionsPostWithResponse Save a new version of a document (ProseMirror JSON)
+// DocumentsDocumentIdVersionsPostWithResponse Save a new version of a document (ProseMirror JSON or Markdown)
 //
-// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 //
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
@@ -116965,7 +117632,7 @@ func (c *ClientWithResponses) DocumentsDocumentIdVersionsPostWithResponse(ctx co
 	return ParseDocumentsDocumentIdVersionsPostResponse(rsp)
 }
 
-// DocumentsDocumentIdVersionsVersionIdGetWithResponse Get a document version (ProseMirror JSON)
+// DocumentsDocumentIdVersionsVersionIdGetWithResponse Get a document version (ProseMirror JSON, and Markdown on demand)
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -120668,7 +121335,7 @@ func (c *ClientWithResponses) RealtimePresencePutWithResponse(ctx context.Contex
 
 // RealtimeTicketsPostWithResponse Create a realtime ticket
 //
-// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
 //
 // Integrations: open to every integration token, whatever its scopes.
 //
@@ -120925,7 +121592,7 @@ func (c *ClientWithResponses) SessionsPatchWithResponse(ctx context.Context, bod
 
 // SessionsPostWithBodyWithResponse Creates a session
 //
-// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
+// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -120940,7 +121607,7 @@ func (c *ClientWithResponses) SessionsPostWithBodyWithResponse(ctx context.Conte
 
 // SessionsPostWithResponse Creates a session
 //
-// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
+// Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -120953,9 +121620,9 @@ func (c *ClientWithResponses) SessionsPostWithResponse(ctx context.Context, para
 	return ParseSessionsPostResponse(rsp)
 }
 
-// SessionsAppPostWithBodyWithResponse Hands the sign-in to a desktop or mobile app
+// SessionsAppPostWithBodyWithResponse Hands the sign-in to a desktop, mobile or command line app
 //
-// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -120968,9 +121635,9 @@ func (c *ClientWithResponses) SessionsAppPostWithBodyWithResponse(ctx context.Co
 	return ParseSessionsAppPostResponse(rsp)
 }
 
-// SessionsAppPostWithResponse Hands the sign-in to a desktop or mobile app
+// SessionsAppPostWithResponse Hands the sign-in to a desktop, mobile or command line app
 //
-// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -132230,6 +132897,142 @@ func ParseDocumentsRemindersReminderIdPatchResponse(rsp *http.Response) (*Docume
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDocumentsRenderGetResponse parses an HTTP response from a DocumentsRenderGetWithResponse call
+func ParseDocumentsRenderGetResponse(rsp *http.Response) (*DocumentsRenderGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DocumentsRenderGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DocumentsRenderKindsOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDocumentsRenderPostResponse parses an HTTP response from a DocumentsRenderPostWithResponse call
+func ParseDocumentsRenderPostResponse(rsp *http.Response) (*DocumentsRenderPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DocumentsRenderPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
 		var dest Error503
@@ -153207,7 +154010,7 @@ func ParseSessionsAppPostResponse(rsp *http.Response) (*SessionsAppPostResponse,
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Error403
+		var dest ResterrorsError
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

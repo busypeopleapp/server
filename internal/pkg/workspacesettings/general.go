@@ -68,12 +68,15 @@ func (i *Instance) DisabledNameField(
 	return "", nil
 }
 
-// normalizeLocale accepts an available locale code.
-func normalizeLocale(v string) (string, bool) {
-	if _, err := i18n.Get(repository.Locale(v)); err != nil {
-		return "", false
+// localeChoices are the available locales, labeled with their own names.
+func localeChoices() []settings.Choice {
+	var res []settings.Choice
+	for _, code := range repository.AllLocaleValues() {
+		if loc, err := i18n.Get(code); err == nil {
+			res = append(res, settings.Choice{Value: string(code), Label: loc.LocalizedName()})
+		}
 	}
-	return v, true
+	return res
 }
 
 func init() {
@@ -88,10 +91,10 @@ func init() {
 		panic(err)
 	}
 	if err := Register(RegisterParams{
-		Key:       DefaultLocale,
-		Default:   string(repository.LocaleEnUS),
-		Normalize: normalizeLocale,
-		Title:     i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Default language"),
+		Key:     DefaultLocale,
+		Default: string(repository.LocaleEnUS),
+		Values:  localeChoices(),
+		Title:   i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Default language"),
 		Description: i18n.DefaultLocale.GetC(
 			settings.SETTING_DESCRIPTION_CONTEXT,
 			"Language of the accounts created when inviting people to the workspace (e.g. en_US, fr_FR); the person inviting can pick another",

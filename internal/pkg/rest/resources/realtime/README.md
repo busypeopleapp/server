@@ -13,7 +13,17 @@ Serves the [realtime](../../../realtime/README.md) WebSocket, its tickets and pr
 
 ## GET /realtime
 
-Registered with `rest.Server.AddRawRoute`, outside the typed pipeline: it is not in the OpenAPI specs. The `ticket` query parameter, from `POST /realtime/tickets`, authenticates it (single use, 30 s); an invalid ticket is a `401` and an Origin that is not an allowed CORS origin a `403`, both before the upgrade. Frames, close codes and timings are described in the [realtime package](../../../realtime/README.md).
+Registered with `rest.Server.AddRawRoute`, outside the typed pipeline: it is not in the OpenAPI specs. The `ticket` query parameter, from `POST /realtime/tickets`, authenticates it (single use, 30 s); an invalid ticket is a `401` and, for a browser's ticket, an Origin that is not an allowed CORS origin a `403`, both before the upgrade (see [Native apps](#native-apps)). Frames, close codes and timings are described in the [realtime package](../../../realtime/README.md).
+
+## Native apps
+
+The desktop, mobile and command line apps open the socket from their own process, not from a page: they send no browser Origin. `POST /realtime/tickets` records in the ticket whether the session is a native client's, from the client kind it declared in `X-BusyPeople-Client` at sign-in (`cli`, `desktop`, `android`, `iphone`, `ipad`: `auth.ClientKind.Native`, the one list of them, in the [auth](../../../auth/README.md) package). `GET /realtime` skips the Origin check for these tickets, whatever Origin they send, none included. A `web` or `unknown` session's ticket is checked as before.
+
+Skipping the check is safe. It guards against cross-site WebSocket hijacking: a page of another site opening the socket with the browser's credentials. Here the credential is the ticket itself, which comes from an authenticated `POST` with a Bearer token, is single use and is valid 30 s. A page of another site cannot get one without the token, which it does not have. The client kind is declared by the client, so a client may claim a native kind: that only lets it skip a check that protects a browser from other sites, not reach a socket without its own token.
+
+No session records that it was opened through the apps' sign-in flow (`/app/authorize`, `POST /sessions/app`, the code traded at `POST /sessions` with its PKCE verifier), and none is needed. Such a marker would prove the token was handed to an app's redirect, but it would not make the socket safer: what protects it is that only the token's holder can get a ticket, which the marker does not change, and a script holding a web session's token already passes the check from the allowed origin.
+
+A ticket of a server from before the flag (`<user>:<session>`) reads as a browser's, so while a deploy rolls, the worst case is today's check.
 
 ## Integrations
 

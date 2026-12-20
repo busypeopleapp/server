@@ -28,8 +28,6 @@ const (
 var (
 	// errURL is returned for a Gotenberg URL that is not an http(s) URL.
 	errURL = errors.New("value must be an http or https URL")
-	// errTimeout is returned for a timeout out of bounds.
-	errTimeout = errors.New("value must be a duration from 1 second to 10 minutes")
 )
 
 // serviceURL checks the Gotenberg URL: empty, or an http(s) URL with a
@@ -41,15 +39,6 @@ func serviceURL(_ context.Context, _ *settings.Instance, value any) error {
 	}
 	if !validURL(s) {
 		return errURL
-	}
-	return nil
-}
-
-// timeout checks the conversion timeout: from 1 second to 10 minutes.
-func timeout(_ context.Context, _ *settings.Instance, value any) error {
-	d, ok := value.(time.Duration)
-	if !ok || d < minTimeout || d > maxTimeout {
-		return errTimeout
 	}
 	return nil
 }
@@ -94,7 +83,8 @@ func init() {
 			settings.SETTING_DESCRIPTION_CONTEXT,
 			"Longest conversion of a document to PDF, from 1 second to 10 minutes; a longer one fails",
 		),
-		Validator: timeout,
+		Min: minTimeout,
+		Max: maxTimeout,
 	}); err != nil {
 		panic(err)
 	}

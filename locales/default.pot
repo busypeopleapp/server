@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 09:22+0100\n"
+"POT-Creation-Date: 2026-12-20 11:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -85,8 +85,8 @@ msgstr ""
 #: internal/pkg/settings/metrics.enum.go:44
 #: internal/pkg/storage/storer/metrics.enum.go:53
 #: internal/pkg/geoip/metrics.enum.go:52
-#: internal/pkg/auth/client.enum.go:74
-#: internal/pkg/auth/client.enum.go:166
+#: internal/pkg/auth/client.enum.go:79
+#: internal/pkg/auth/client.enum.go:171
 #: internal/pkg/auth/metrics.enum.go:44
 #: internal/pkg/auth/metrics.enum.go:105
 #: internal/pkg/auth/metrics.enum.go:190
@@ -125,7 +125,7 @@ msgstr ""
 #: internal/pkg/integrations/metrics.enum.go:161
 #: internal/pkg/integrations/metrics.enum.go:244
 #: internal/pkg/integrations/metrics.enum.go:298
-#: internal/pkg/rest/resterrors/errors.enum.go:476
+#: internal/pkg/rest/resterrors/errors.enum.go:491
 #: internal/pkg/rest/resterrors/metrics.enum.go:44
 #: internal/pkg/rest/middlewares/ratelimit/metrics.enum.go:44
 #: internal/pkg/rest/metrics.enum.go:54
@@ -138,12 +138,14 @@ msgstr ""
 #: internal/pkg/oauthserver/metrics.enum.go:45
 #: internal/pkg/mcp/metrics.enum.go:46
 #: internal/pkg/mcp/metrics.enum.go:99
+#: internal/pkg/renders/module.enum.go:59
+#: internal/pkg/renders/module.enum.go:126
 #: internal/pkg/sfu/metrics.enum.go:48
 #: internal/pkg/sfu/metrics.enum.go:129
 #: internal/pkg/turn/metrics.enum.go:52
 #: internal/pkg/metrics/example/metrics.enum.go:50
 #: internal/pkg/metrics/example/metrics.enum.go:121
-#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
+#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "%s is %w"
 msgstr ""
 
@@ -233,26 +235,27 @@ msgstr ""
 msgid "%s was waiting in the call of %s"
 msgstr ""
 
-#: internal/pkg/settings/list.go:138
-#: internal/pkg/settings/list.go:171
-#: internal/pkg/settings/list.go:176
-#: internal/pkg/settings/list.go:215
-#: internal/pkg/settings/list.go:219
-#: internal/pkg/settings/list.go:236
+#: internal/pkg/settings/list.go:148
+#: internal/pkg/settings/list.go:181
+#: internal/pkg/settings/list.go:186
+#: internal/pkg/settings/list.go:190
+#: internal/pkg/settings/list.go:230
+#: internal/pkg/settings/list.go:234
+#: internal/pkg/settings/list.go:251
 #: internal/pkg/rest/resources/files/errors.go:261
 #: internal/pkg/rest/resources/projects/module.go:282
 #: internal/pkg/rest/resources/projects/module.go:329
-#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
+#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "%s: %w"
 msgstr ""
 
-#: internal/pkg/settings/list.go:167
+#: internal/pkg/settings/list.go:177
 #, go-format
 msgid "%s: %w: %s"
 msgstr ""
 
-#: internal/pkg/settings/list.go:135
-#: internal/pkg/settings/list.go:162
+#: internal/pkg/settings/list.go:145
+#: internal/pkg/settings/list.go:172
 #, go-format,go-format
 msgid "%s: %w: %w"
 msgstr ""
@@ -333,12 +336,12 @@ msgstr ""
 #: internal/pkg/broker/subscribe.go:37
 #: internal/pkg/plans/registry.go:127
 #: internal/pkg/plans/registry.go:132
-#: internal/pkg/workspacesettings/get.go:85
-#: internal/pkg/workspacesettings/get.go:88
-#: internal/pkg/workspacesettings/get.go:109
-#: internal/pkg/workspacesettings/get.go:112
-#: internal/pkg/workspacesettings/get.go:133
-#: internal/pkg/workspacesettings/get.go:136
+#: internal/pkg/workspacesettings/get.go:89
+#: internal/pkg/workspacesettings/get.go:92
+#: internal/pkg/workspacesettings/get.go:113
+#: internal/pkg/workspacesettings/get.go:116
+#: internal/pkg/workspacesettings/get.go:137
+#: internal/pkg/workspacesettings/get.go:140
 #: internal/pkg/labels/match.go:104
 #: internal/pkg/labels/match.go:361
 #: internal/pkg/projects/create.go:423
@@ -354,7 +357,7 @@ msgstr ""
 msgid "%w: %s"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:107
+#: internal/pkg/workspacesettings/registry.go:119
 #, go-format
 msgid "%w: %s already registered"
 msgstr ""
@@ -364,22 +367,22 @@ msgstr ""
 msgid "%w: %s declared twice"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:190
+#: internal/pkg/workspacesettings/registry.go:237
 #, go-format
 msgid "%w: %s default is not a multiple of its step"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:133
+#: internal/pkg/workspacesettings/registry.go:148
 #, go-format
 msgid "%w: %s default is not valid"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:187
+#: internal/pkg/workspacesettings/registry.go:234
 #, go-format
 msgid "%w: %s default is out of its bounds"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:137
+#: internal/pkg/workspacesettings/registry.go:152
 #, go-format
 msgid "%w: %s default must be an int64, a bool or a string"
 msgstr ""
@@ -399,17 +402,22 @@ msgstr ""
 msgid "%w: %s is not a scope of this resource"
 msgstr ""
 
+#: internal/pkg/settings/limits.go:87
+#, go-format
+msgid "%w: %s must be a number, a duration or a time of the default's type"
+msgstr ""
+
 #: internal/pkg/oauth/authorize.go:237
 #, go-format
 msgid "%w: %s needs %s"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:130
+#: internal/pkg/workspacesettings/registry.go:145
 #, go-format
-msgid "%w: %s needs a Normalize"
+msgid "%w: %s needs a Normalize or Values"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:184
+#: internal/pkg/workspacesettings/registry.go:231
 #, go-format
 msgid "%w: %s needs an instance cap or a maximum"
 msgstr ""
@@ -444,19 +452,29 @@ msgstr ""
 msgid "%w: %s: %w"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:140
+#: internal/pkg/workspacesettings/registry.go:158
 #, go-format
 msgid "%w: %s: a feature is for bool settings, and registered first"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:144
+#: internal/pkg/workspacesettings/registry.go:162
 #, go-format
 msgid "%w: %s: a plan limit is for int settings, and registered first"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:103
+#: internal/pkg/workspacesettings/registry.go:115
 #, go-format
 msgid "%w: %s: its category %q is not registered"
+msgstr ""
+
+#: internal/pkg/workspacesettings/registry.go:155
+#, go-format
+msgid "%w: %s: values are for string settings"
+msgstr ""
+
+#: internal/pkg/workspacesettings/registry.go:209
+#, go-format
+msgid "%w: %s: values must be strings"
 msgstr ""
 
 #: pkg/types/idv7.go:28
@@ -468,6 +486,7 @@ msgstr ""
 #: internal/pkg/cachestore/store.go:200
 #: internal/pkg/cachestore/store.go:203
 #: internal/pkg/settings/manipulate.go:101
+#: internal/pkg/settings/manipulate.go:107
 #: internal/pkg/geoip/update.go:225
 #: internal/pkg/geoip/update.go:232
 #: internal/pkg/geoip/update.go:243
@@ -496,11 +515,13 @@ msgstr ""
 #: internal/pkg/initialization/unattended.go:121
 #: internal/pkg/initialization/unattended.go:153
 #: internal/pkg/initialization/unattended.go:157
-#: internal/pkg/mermaid/module.go:139
+#: internal/pkg/mermaid/module.go:168
+#: internal/pkg/renders/math.go:52
+#: internal/pkg/renders/module.go:205
 #: internal/pkg/signin/saml.go:130
 #: internal/pkg/signin/saml.go:307
 #: internal/pkg/signin/saml.go:311
-#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
+#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "%w: %w"
 msgstr ""
 
@@ -572,6 +593,11 @@ msgstr ""
 msgid "%w: a transient NameID changes at each sign-in"
 msgstr ""
 
+#: internal/pkg/settings/limits.go:130
+#, go-format
+msgid "%w: above %v"
+msgstr ""
+
 #: internal/pkg/saas/token.go:114
 #, go-format
 msgid "%w: already used"
@@ -596,6 +622,11 @@ msgstr ""
 #: internal/pkg/documents/file_block.go:214
 #, go-format
 msgid "%w: attrs.%s must not exceed the image's original width (%d)"
+msgstr ""
+
+#: internal/pkg/settings/limits.go:125
+#, go-format
+msgid "%w: below %v"
 msgstr ""
 
 #: internal/pkg/documents/block.go:118
@@ -687,6 +718,11 @@ msgstr ""
 #: internal/pkg/settings/key.go:34
 #, go-format
 msgid "%w: empty key"
+msgstr ""
+
+#: internal/pkg/renders/module.go:227
+#, go-format
+msgid "%w: empty or too long source"
 msgstr ""
 
 #: internal/pkg/storage/storer/azblob.go:86
@@ -788,6 +824,11 @@ msgstr ""
 msgid "%w: grant_types must include authorization_code"
 msgstr ""
 
+#: internal/pkg/renders/math.go:40
+#, go-format
+msgid "%w: invalid LaTeX"
+msgstr ""
+
 #: internal/pkg/auth/jwt.go:73
 #, go-format
 msgid "%w: invalid session id: %s"
@@ -798,7 +839,7 @@ msgstr ""
 msgid "%w: issuer %q is not the one of its tenant"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:117
+#: internal/pkg/workspacesettings/registry.go:129
 #, go-format
 msgid "%w: key and title are required"
 msgstr ""
@@ -837,6 +878,11 @@ msgstr ""
 #: internal/pkg/oauth/fetch.go:127
 #, go-format
 msgid "%w: metadata document too large"
+msgstr ""
+
+#: internal/pkg/settings/limits.go:98
+#, go-format
+msgid "%w: min is above max"
 msgstr ""
 
 #: internal/pkg/saas/token.go:74
@@ -902,7 +948,7 @@ msgstr ""
 msgid "%w: no SAML response"
 msgstr ""
 
-#: internal/pkg/mermaid/module.go:148
+#: internal/pkg/mermaid/module.go:177
 #, go-format
 msgid "%w: no image written: %w"
 msgstr ""
@@ -929,7 +975,7 @@ msgstr ""
 msgid "%w: nonce mismatch"
 msgstr ""
 
-#: internal/pkg/mermaid/module.go:158
+#: internal/pkg/mermaid/module.go:187
 #, go-format
 msgid "%w: not a PNG image"
 msgstr ""
@@ -958,6 +1004,11 @@ msgstr ""
 #: internal/pkg/oauth/fetch.go:107
 #, go-format
 msgid "%w: not an https URL"
+msgstr ""
+
+#: internal/pkg/renders/math.go:83
+#, go-format
+msgid "%w: nothing drawn"
 msgstr ""
 
 #: internal/pkg/projects/task_status.go:533
@@ -1067,7 +1118,17 @@ msgstr ""
 msgid "%w: text outside the PEM blocks"
 msgstr ""
 
-#: internal/pkg/mermaid/module.go:151
+#: internal/pkg/settings/limits.go:116
+#, go-format
+msgid "%w: the default is none of the values"
+msgstr ""
+
+#: internal/pkg/settings/limits.go:91
+#, go-format
+msgid "%w: the default is out of %s"
+msgstr ""
+
+#: internal/pkg/mermaid/module.go:180
 #, go-format
 msgid "%w: the image is too large"
 msgstr ""
@@ -1090,6 +1151,11 @@ msgstr ""
 #: internal/pkg/documents/reminders_list.go:467
 #, go-format
 msgid "%w: the note is longer than %d characters"
+msgstr ""
+
+#: internal/pkg/renders/math.go:79
+#, go-format
+msgid "%w: the screenshot is not a PNG image: %w"
 msgstr ""
 
 #: internal/pkg/documents/reminders_list.go:458
@@ -1127,6 +1193,11 @@ msgstr ""
 msgid "%w: unknown term"
 msgstr ""
 
+#: internal/pkg/renders/module.go:221
+#, go-format
+msgid "%w: unknown theme"
+msgstr ""
+
 #: internal/pkg/documents/reminders_list.go:461
 #, go-format
 msgid "%w: unknown time zone %q"
@@ -1147,9 +1218,14 @@ msgstr ""
 msgid "%w: unsupported token_endpoint_auth_method"
 msgstr ""
 
-#: internal/pkg/settings/manipulate.go:108
+#: internal/pkg/settings/manipulate.go:111
 #, go-format
 msgid "%w: validator failed: %w"
+msgstr ""
+
+#: internal/pkg/settings/limits.go:110
+#, go-format
+msgid "%w: value %v is not of the default's type"
 msgstr ""
 
 #: internal/pkg/settings/validators.go:13
@@ -1165,6 +1241,11 @@ msgstr ""
 #: pkg/types/idv7.go:45
 #, go-format
 msgid "%w: variant is not RFC9562"
+msgstr ""
+
+#: internal/pkg/renders/module.go:224
+#, go-format
+msgid "%w: width out of bounds"
 msgstr ""
 
 #: internal/pkg/oauth/clients.go:149
@@ -1228,7 +1309,7 @@ msgid "Columns"
 msgstr ""
 
 #: internal/pkg/exports/pages.go:114
-#: internal/pkg/rest/resources/documents/route_export.go:152
+#: internal/pkg/rest/resources/documents/route_export.go:153
 msgid "Comments"
 msgstr ""
 
@@ -1261,7 +1342,7 @@ msgstr ""
 msgid "Diagram"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:211
+#: internal/pkg/rest/resources/documents/route_export.go:212
 msgid "Diagram could not be generated, install mermaid-cli"
 msgstr ""
 
@@ -1357,10 +1438,6 @@ msgstr ""
 
 #: internal/pkg/exports/index.go:62
 msgid "Other people are left out: their names and content. Chats, projects and pages keep their names, to place each item. Keep this archive safe: it holds personal data."
-msgstr ""
-
-#: internal/pkg/gotenberg/module.go:33
-msgid "PDF conversion is disabled"
 msgstr ""
 
 #: internal/pkg/docexport/locale.go:33
@@ -1944,6 +2021,10 @@ msgstr ""
 msgid "at most %d characters"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/markdown.go:58
+msgid "at most 1 MiB"
+msgstr ""
+
 #: internal/pkg/rest/resources/documents/access.go:252
 msgid "at most 100 entries"
 msgstr ""
@@ -2124,14 +2205,6 @@ msgstr ""
 #: internal/pkg/rest/router.go:277
 #, go-format
 msgid "cannot add route: name [%s] is already registered"
-msgstr ""
-
-#: internal/pkg/mailing/module.go:199
-msgid "cannot be 0"
-msgstr ""
-
-#: internal/pkg/mailing/module.go:319
-msgid "cannot be less than 1"
 msgstr ""
 
 #: internal/pkg/broker/module.go:35
@@ -2339,7 +2412,7 @@ msgstr ""
 msgid "document version does not exist"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:69
+#: internal/pkg/documents/settings.go:61
 msgid "documents are disabled"
 msgstr ""
 
@@ -2469,7 +2542,7 @@ msgstr ""
 msgid "expected driver type %q, got %q"
 msgstr ""
 
-#: internal/pkg/settings/manipulate.go:244
+#: internal/pkg/settings/manipulate.go:247
 #, go-format
 msgid "expected setting type %v, got %v from database"
 msgstr ""
@@ -2523,7 +2596,7 @@ msgstr ""
 msgid "failed to acquire a connection: %w"
 msgstr ""
 
-#: internal/pkg/signin/grant.go:178
+#: internal/pkg/signin/grant.go:190
 #, go-format
 msgid "failed to activate the account: %w"
 msgstr ""
@@ -2676,7 +2749,7 @@ msgstr ""
 #: internal/pkg/users/create.go:54
 #: internal/pkg/users/update.go:237
 #: internal/pkg/users/update.go:262
-#: internal/pkg/settings/manipulate.go:148
+#: internal/pkg/settings/manipulate.go:151
 #: internal/pkg/storage/set_default.go:23
 #: internal/pkg/rest/resources/users/route_patch_me_password.go:41
 #: internal/pkg/rest/resources/users/route_recover_patch.go:30
@@ -2735,15 +2808,15 @@ msgstr ""
 msgid "failed to build the chat email: %w"
 msgstr ""
 
-#: internal/pkg/gotenberg/module.go:149
-#: internal/pkg/gotenberg/module.go:152
-#: internal/pkg/gotenberg/module.go:163
-#: internal/pkg/gotenberg/module.go:167
+#: internal/pkg/gotenberg/module.go:184
+#: internal/pkg/gotenberg/module.go:187
+#: internal/pkg/gotenberg/module.go:191
+#: internal/pkg/gotenberg/module.go:195
 #, go-format,go-format,go-format,go-format
 msgid "failed to build the conversion form: %w"
 msgstr ""
 
-#: internal/pkg/gotenberg/module.go:89
+#: internal/pkg/gotenberg/module.go:152
 #, go-format
 msgid "failed to build the conversion request: %w"
 msgstr ""
@@ -2783,7 +2856,7 @@ msgstr ""
 msgid "failed to bulk update tasks: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:363
+#: internal/pkg/rest/resources/projects/route_task_comments.go:366
 #, go-format
 msgid "failed to change a task comment: %w"
 msgstr ""
@@ -2890,7 +2963,7 @@ msgid "failed to check the GeoIP state: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_patch_settings.go:172
-#: internal/pkg/rest/resources/settings/route_patch_key.go:111
+#: internal/pkg/rest/resources/settings/route_patch_key.go:115
 #, go-format,go-format
 msgid "failed to check the admin's second factors: %w"
 msgstr ""
@@ -3114,7 +3187,7 @@ msgstr ""
 #: internal/pkg/users/create.go:82
 #: internal/pkg/users/update.go:101
 #: internal/pkg/users/update.go:283
-#: internal/pkg/settings/manipulate.go:187
+#: internal/pkg/settings/manipulate.go:190
 #: internal/pkg/auth/session.go:226
 #, go-format,go-format,go-format,go-format,go-format,go-format
 msgid "failed to commit transaction: %w"
@@ -3143,14 +3216,14 @@ msgstr ""
 msgid "failed to connect to database: %w"
 msgstr ""
 
-#: internal/pkg/gotenberg/module.go:95
+#: internal/pkg/gotenberg/module.go:158
 #, go-format
-msgid "failed to convert to PDF: %w"
+msgid "failed to convert: %w"
 msgstr ""
 
-#: internal/pkg/gotenberg/module.go:101
+#: internal/pkg/gotenberg/module.go:165
 #, go-format
-msgid "failed to convert to PDF: status %d"
+msgid "failed to convert: status %d"
 msgstr ""
 
 #: internal/pkg/exports/archive.go:305
@@ -3234,14 +3307,14 @@ msgstr ""
 msgid "failed to create a peer connection: %w"
 msgstr ""
 
-#: internal/pkg/mermaid/module.go:110
+#: internal/pkg/mermaid/module.go:124
 #, go-format
 msgid "failed to create a work directory: %w"
 msgstr ""
 
 #: internal/pkg/users/create.go:147
 #: internal/pkg/users/update.go:91
-#: internal/pkg/settings/manipulate.go:183
+#: internal/pkg/settings/manipulate.go:186
 #: internal/pkg/workspaces/create.go:199
 #: internal/pkg/workspaces/delete.go:164
 #: internal/pkg/workspaces/member.go:345
@@ -3297,7 +3370,7 @@ msgstr ""
 msgid "failed to create cipher: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/description.go:38
+#: internal/pkg/rest/resources/projects/description.go:49
 #, go-format
 msgid "failed to create description: %w"
 msgstr ""
@@ -3332,7 +3405,7 @@ msgstr ""
 msgid "failed to create mail: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_milestone.go:61
+#: internal/pkg/rest/resources/projects/route_post_milestone.go:63
 #, go-format
 msgid "failed to create milestone: %w"
 msgstr ""
@@ -3342,7 +3415,7 @@ msgstr ""
 msgid "failed to create plan: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:47
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:49
 #, go-format
 msgid "failed to create realtime ticket: %w"
 msgstr ""
@@ -3368,7 +3441,7 @@ msgstr ""
 msgid "failed to create session: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_task.go:74
+#: internal/pkg/rest/resources/projects/route_post_task.go:83
 #, go-format
 msgid "failed to create task: %w"
 msgstr ""
@@ -3465,7 +3538,7 @@ msgstr ""
 msgid "failed to decrypt a refresh token: %w"
 msgstr ""
 
-#: internal/pkg/settings/manipulate.go:249
+#: internal/pkg/settings/manipulate.go:252
 #, go-format
 msgid "failed to decrypt setting value: %w"
 msgstr ""
@@ -3535,13 +3608,14 @@ msgstr ""
 msgid "failed to discover %s: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:217
-#: internal/pkg/rest/resources/documents/route_export.go:221
-#, go-format,go-format
+#: internal/pkg/renders/module.go:207
+#: internal/pkg/rest/resources/documents/route_export.go:218
+#: internal/pkg/rest/resources/documents/route_export.go:222
+#, go-format,go-format,go-format
 msgid "failed to draw a diagram: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:213
+#: internal/pkg/rest/resources/documents/route_export.go:214
 #, go-format
 msgid "failed to draw the diagram placeholder: %w"
 msgstr ""
@@ -3640,6 +3714,11 @@ msgstr ""
 #: internal/pkg/integrations/events.go:368
 #, go-format
 msgid "failed to encode an event: %w"
+msgstr ""
+
+#: internal/pkg/renders/math.go:92
+#, go-format
+msgid "failed to encode an image: %w"
 msgstr ""
 
 #: internal/pkg/documents/import.go:170
@@ -3780,7 +3859,7 @@ msgstr ""
 msgid "failed to encrypt a refresh token: %w"
 msgstr ""
 
-#: internal/pkg/settings/manipulate.go:130
+#: internal/pkg/settings/manipulate.go:133
 #, go-format
 msgid "failed to encrypt setting value: %w"
 msgstr ""
@@ -3911,6 +3990,11 @@ msgstr ""
 msgid "failed to generate a TOTP secret: %w"
 msgstr ""
 
+#: internal/pkg/signin/app.go:184
+#, go-format
+msgid "failed to generate a code: %w"
+msgstr ""
+
 #: internal/pkg/sealed/sealed.go:27
 #, go-format
 msgid "failed to generate a nonce: %w"
@@ -3957,7 +4041,7 @@ msgstr ""
 msgid "failed to generate headers: %w"
 msgstr ""
 
-#: internal/pkg/signin/grant.go:186
+#: internal/pkg/signin/grant.go:198
 #: internal/pkg/rest/resources/workspaces/route_delete_member_sessions.go:113
 #: internal/pkg/rest/resources/users/route_activate_patch.go:67
 #: internal/pkg/rest/resources/users/route_delete_sessions_by_id.go:103
@@ -4044,7 +4128,7 @@ msgstr ""
 msgid "failed to generate the upload link secret: %w"
 msgstr ""
 
-#: internal/pkg/realtime/ticket.go:106
+#: internal/pkg/realtime/ticket.go:124
 #, go-format
 msgid "failed to generate ticket: %w"
 msgstr ""
@@ -4281,7 +4365,7 @@ msgid "failed to get smtp local name: %w"
 msgstr ""
 
 #: internal/pkg/mailing/client.go:37
-#: internal/pkg/mailing/module.go:160
+#: internal/pkg/mailing/module.go:159
 #, go-format
 msgid "failed to get smtp server address: %w"
 msgstr ""
@@ -4494,7 +4578,7 @@ msgstr ""
 msgid "failed to initialize a stdlib logger: %w"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:89
+#: internal/pkg/mailing/module.go:88
 #, go-format
 msgid "failed to initialize mailer: %w"
 msgstr ""
@@ -4570,7 +4654,7 @@ msgid "failed to keep the enrollment: %w"
 msgstr ""
 
 #: internal/pkg/signin/flow.go:161
-#: internal/pkg/signin/grant.go:126
+#: internal/pkg/signin/grant.go:138
 #, go-format,go-format
 msgid "failed to keep the sign-in: %w"
 msgstr ""
@@ -4882,7 +4966,7 @@ msgid "failed to list the trusted browsers: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_comments.go:28
-#: internal/pkg/rest/resources/documents/route_export.go:289
+#: internal/pkg/rest/resources/documents/route_export.go:290
 #, go-format,go-format
 msgid "failed to list threads: %w"
 msgstr ""
@@ -4993,7 +5077,7 @@ msgstr ""
 msgid "failed to load the workspace: %w"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:222
+#: internal/pkg/workspacesettings/get.go:227
 #, go-format
 msgid "failed to load workspace settings: %w"
 msgstr ""
@@ -5023,7 +5107,7 @@ msgstr ""
 msgid "failed to make a code: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:43
+#: internal/pkg/rest/resources/sessions/route_post_app.go:44
 #, go-format
 msgid "failed to make the app code: %w"
 msgstr ""
@@ -5387,9 +5471,9 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_guests.gen.go:77
 #: internal/pkg/rest/resources/documents/route_guests.gen.go:117
 #: internal/pkg/rest/resources/documents/route_history.gen.go:52
-#: internal/pkg/rest/resources/documents/route_history.gen.go:92
-#: internal/pkg/rest/resources/documents/route_history.gen.go:132
-#: internal/pkg/rest/resources/documents/route_history.gen.go:165
+#: internal/pkg/rest/resources/documents/route_history.gen.go:99
+#: internal/pkg/rest/resources/documents/route_history.gen.go:139
+#: internal/pkg/rest/resources/documents/route_history.gen.go:172
 #: internal/pkg/rest/resources/documents/route_labels.gen.go:45
 #: internal/pkg/rest/resources/documents/route_labels.gen.go:71
 #: internal/pkg/rest/resources/documents/route_labels.gen.go:104
@@ -5428,6 +5512,8 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_reminders.gen.go:134
 #: internal/pkg/rest/resources/documents/route_reminders.gen.go:171
 #: internal/pkg/rest/resources/documents/route_reminders.gen.go:204
+#: internal/pkg/rest/resources/documents/route_render.gen.go:35
+#: internal/pkg/rest/resources/documents/route_render.gen.go:61
 #: internal/pkg/rest/resources/documents/route_resolve.gen.go:35
 #: internal/pkg/rest/resources/documents/route_search.gen.go:53
 #: internal/pkg/rest/resources/documents/route_start_here.gen.go:45
@@ -5447,9 +5533,9 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_tree.gen.go:78
 #: internal/pkg/rest/resources/documents/route_tree.gen.go:111
 #: internal/pkg/rest/resources/documents/route_tree.gen.go:144
-#: internal/pkg/rest/resources/documents/route_versions.gen.go:48
-#: internal/pkg/rest/resources/documents/route_versions.gen.go:92
-#: internal/pkg/rest/resources/documents/route_versions.gen.go:125
+#: internal/pkg/rest/resources/documents/route_versions.gen.go:49
+#: internal/pkg/rest/resources/documents/route_versions.gen.go:100
+#: internal/pkg/rest/resources/documents/route_versions.gen.go:133
 #: internal/pkg/rest/resources/e2ee/route_backup.gen.go:31
 #: internal/pkg/rest/resources/e2ee/route_backup.gen.go:51
 #: internal/pkg/rest/resources/e2ee/route_backup.gen.go:71
@@ -5881,7 +5967,7 @@ msgstr ""
 msgid "failed to publish projects access change: %w"
 msgstr ""
 
-#: internal/pkg/settings/manipulate.go:169
+#: internal/pkg/settings/manipulate.go:172
 #, go-format
 msgid "failed to publish settings updated message: %w"
 msgstr ""
@@ -6076,7 +6162,7 @@ msgid "failed to read a client logo: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/comment_outputs.go:36
-#: internal/pkg/rest/resources/documents/route_export.go:327
+#: internal/pkg/rest/resources/documents/route_export.go:328
 #, go-format,go-format
 msgid "failed to read a comment: %w"
 msgstr ""
@@ -6133,7 +6219,7 @@ msgstr ""
 msgid "failed to read a stored manifest: %w"
 msgstr ""
 
-#: internal/pkg/documents/import_busypeople.go:755
+#: internal/pkg/documents/import_busypeople.go:761
 #: internal/pkg/mcp/tools_documents.go:698
 #, go-format,go-format
 msgid "failed to read a to-do's task: %w"
@@ -6254,7 +6340,7 @@ msgstr ""
 msgid "failed to read presence: %w"
 msgstr ""
 
-#: internal/pkg/documents/import_busypeople.go:705
+#: internal/pkg/documents/import_busypeople.go:711
 #, go-format
 msgid "failed to read quoted messages: %w"
 msgstr ""
@@ -6310,11 +6396,6 @@ msgstr ""
 msgid "failed to read the MaxMind license key: %w"
 msgstr ""
 
-#: internal/pkg/gotenberg/module.go:105
-#, go-format
-msgid "failed to read the PDF: %w"
-msgstr ""
-
 #: internal/pkg/chats/calls_access.go:171
 #, go-format
 msgid "failed to read the SFU address: %w"
@@ -6355,7 +6436,7 @@ msgstr ""
 
 #: internal/pkg/signin/flow.go:316
 #: internal/pkg/signin/flow.go:382
-#: internal/pkg/signin/grant.go:81
+#: internal/pkg/signin/grant.go:84
 #: internal/pkg/signin/identities.go:113
 #, go-format,go-format,go-format,go-format
 msgid "failed to read the account: %w"
@@ -6407,8 +6488,8 @@ msgstr ""
 msgid "failed to read the calls per minute: %w"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:257
-#: internal/pkg/workspacesettings/get.go:290
+#: internal/pkg/workspacesettings/get.go:262
+#: internal/pkg/workspacesettings/get.go:295
 #, go-format,go-format
 msgid "failed to read the cap of %s: %w"
 msgstr ""
@@ -6433,7 +6514,12 @@ msgstr ""
 msgid "failed to read the comment's content: %w"
 msgstr ""
 
-#: internal/pkg/documents/import_busypeople.go:718
+#: internal/pkg/gotenberg/module.go:169
+#, go-format
+msgid "failed to read the conversion: %w"
+msgstr ""
+
+#: internal/pkg/documents/import_busypeople.go:724
 #: internal/pkg/mcp/tools_documents.go:671
 #, go-format,go-format
 msgid "failed to read the custom emoji: %w"
@@ -6454,13 +6540,18 @@ msgstr ""
 msgid "failed to read the default storage: %w"
 msgstr ""
 
+#: internal/pkg/rest/resources/projects/description.go:74
+#, go-format
+msgid "failed to read the description: %w"
+msgstr ""
+
 #: internal/pkg/mcp/tools_documents.go:279
 #: internal/pkg/mcp/tools_documents.go:430
 #, go-format,go-format
 msgid "failed to read the document's content: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:72
+#: internal/pkg/rest/resources/documents/route_export.go:73
 #, go-format
 msgid "failed to read the document: %w"
 msgstr ""
@@ -6475,7 +6566,7 @@ msgstr ""
 msgid "failed to read the events retention: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:80
+#: internal/pkg/rest/resources/documents/route_export.go:81
 #, go-format
 msgid "failed to read the export size limit: %w"
 msgstr ""
@@ -6517,7 +6608,7 @@ msgstr ""
 msgid "failed to read the identity providers: %w"
 msgstr ""
 
-#: internal/pkg/mermaid/module.go:155
+#: internal/pkg/mermaid/module.go:184
 #, go-format
 msgid "failed to read the image: %w"
 msgstr ""
@@ -6568,7 +6659,8 @@ msgstr ""
 #: internal/pkg/mcp/tools_documents.go:509
 #: internal/pkg/mcp/tools_files.go:182
 #: internal/pkg/mcp/tools_task_comments.go:346
-#, go-format,go-format,go-format,go-format,go-format,go-format
+#: internal/pkg/rest/resources/documents/route_versions.go:74
+#, go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "failed to read the link base: %w"
 msgstr ""
 
@@ -6586,7 +6678,7 @@ msgstr ""
 msgid "failed to read the member: %w"
 msgstr ""
 
-#: internal/pkg/mermaid/module.go:79
+#: internal/pkg/mermaid/module.go:92
 #, go-format
 msgid "failed to read the mermaid-cli path: %w"
 msgstr ""
@@ -6798,8 +6890,8 @@ msgstr ""
 msgid "failed to read the workspace's password switch: %w"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:154
-#: internal/pkg/workspacesettings/get.go:239
+#: internal/pkg/workspacesettings/get.go:158
+#: internal/pkg/workspacesettings/get.go:244
 #: internal/pkg/workspacesettings/set.go:58
 #: internal/pkg/workspacesettings/set.go:125
 #: internal/pkg/guests/availability.go:55
@@ -6830,7 +6922,7 @@ msgstr ""
 msgid "failed to read the workspace: %w"
 msgstr ""
 
-#: internal/pkg/realtime/ticket.go:82
+#: internal/pkg/realtime/ticket.go:99
 #, go-format
 msgid "failed to read ticket: %w"
 msgstr ""
@@ -6867,7 +6959,7 @@ msgstr ""
 msgid "failed to read whether chats are enabled: %w"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:76
+#: internal/pkg/documents/settings.go:68
 #, go-format
 msgid "failed to read whether documents are enabled: %w"
 msgstr ""
@@ -7143,8 +7235,8 @@ msgstr ""
 msgid "failed to render page %s: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:177
-#: internal/pkg/rest/resources/documents/route_export.go:232
+#: internal/pkg/rest/resources/documents/route_export.go:178
+#: internal/pkg/rest/resources/documents/route_export.go:233
 #: cmd/specs/main.go:58
 #, go-format,go-format,go-format
 msgid "failed to render the document: %w"
@@ -7217,7 +7309,7 @@ msgstr ""
 msgid "failed to run msgmerge: %w: %s"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/description.go:50
+#: internal/pkg/rest/resources/projects/description.go:61
 #, go-format
 msgid "failed to save description: %w"
 msgstr ""
@@ -7384,7 +7476,7 @@ msgstr ""
 msgid "failed to set presence status: %w"
 msgstr ""
 
-#: internal/pkg/settings/manipulate.go:160
+#: internal/pkg/settings/manipulate.go:163
 #, go-format
 msgid "failed to set setting in database: %w"
 msgstr ""
@@ -7526,7 +7618,7 @@ msgstr ""
 msgid "failed to store thumbnail: %w"
 msgstr ""
 
-#: internal/pkg/realtime/ticket.go:110
+#: internal/pkg/realtime/ticket.go:128
 #, go-format
 msgid "failed to store ticket: %w"
 msgstr ""
@@ -7571,7 +7663,7 @@ msgstr ""
 msgid "failed to test the identity provider: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:99
+#: internal/pkg/rest/resources/sessions/route_post_app.go:110
 #, go-format
 msgid "failed to trade the app code: %w"
 msgstr ""
@@ -7698,7 +7790,7 @@ msgstr ""
 msgid "failed to validate environment value"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:191
+#: internal/pkg/rest/resterrors/errors.go:194
 msgid "failed to validate values"
 msgstr ""
 
@@ -7707,7 +7799,7 @@ msgstr ""
 msgid "failed to verify the domain: %w"
 msgstr ""
 
-#: internal/pkg/mermaid/module.go:106
+#: internal/pkg/mermaid/module.go:120
 #, go-format
 msgid "failed to wait for a drawing slot: %w"
 msgstr ""
@@ -7765,7 +7857,7 @@ msgstr ""
 msgid "failed to write the archive: %w"
 msgstr ""
 
-#: internal/pkg/mermaid/module.go:115
+#: internal/pkg/mermaid/module.go:129
 #, go-format
 msgid "failed to write the diagram: %w"
 msgstr ""
@@ -7990,8 +8082,8 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_guests.gen.go:92
 #: internal/pkg/rest/resources/documents/route_history.gen.go:27
 #: internal/pkg/rest/resources/documents/route_history.gen.go:67
-#: internal/pkg/rest/resources/documents/route_history.gen.go:107
-#: internal/pkg/rest/resources/documents/route_history.gen.go:147
+#: internal/pkg/rest/resources/documents/route_history.gen.go:114
+#: internal/pkg/rest/resources/documents/route_history.gen.go:154
 #: internal/pkg/rest/resources/documents/route_links.gen.go:26
 #: internal/pkg/rest/resources/documents/route_links.gen.go:66
 #: internal/pkg/rest/resources/documents/route_links.gen.go:106
@@ -8018,9 +8110,9 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_start_here_teams.gen.go:286
 #: internal/pkg/rest/resources/documents/route_start_here_teams.gen.go:326
 #: internal/pkg/rest/resources/documents/route_tree.gen.go:126
-#: internal/pkg/rest/resources/documents/route_versions.gen.go:30
-#: internal/pkg/rest/resources/documents/route_versions.gen.go:67
-#: internal/pkg/rest/resources/documents/route_versions.gen.go:107
+#: internal/pkg/rest/resources/documents/route_versions.gen.go:31
+#: internal/pkg/rest/resources/documents/route_versions.gen.go:68
+#: internal/pkg/rest/resources/documents/route_versions.gen.go:115
 #, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "field DocumentID: %w"
 msgstr ""
@@ -8328,6 +8420,12 @@ msgstr ""
 #: internal/pkg/rest/resources/e2ee/route_backup.gen.go:153
 #, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "field Limit: %w"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_history.gen.go:81
+#: internal/pkg/rest/resources/documents/route_versions.gen.go:82
+#, go-format,go-format
+msgid "field Markdown: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_messages.gen.go:123
@@ -8639,13 +8737,13 @@ msgstr ""
 msgid "field ValueID: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_history.gen.go:114
+#: internal/pkg/rest/resources/documents/route_history.gen.go:121
 #, go-format
 msgid "field Version: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_history.gen.go:74
-#: internal/pkg/rest/resources/documents/route_versions.gen.go:74
+#: internal/pkg/rest/resources/documents/route_versions.gen.go:75
 #, go-format,go-format
 msgid "field VersionID: %w"
 msgstr ""
@@ -9235,8 +9333,8 @@ msgstr ""
 
 #: internal/pkg/documents/block.go:30
 #: internal/pkg/rest/resources/documents/access.go:201
-#: internal/pkg/rest/resources/projects/description.go:47
-#: internal/pkg/rest/resources/projects/route_task_comments.go:359
+#: internal/pkg/rest/resources/projects/description.go:58
+#: internal/pkg/rest/resources/projects/route_task_comments.go:362
 msgid "invalid document block"
 msgstr ""
 
@@ -9503,7 +9601,7 @@ msgstr ""
 msgid "invalid option: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_socket.go:43
+#: internal/pkg/rest/resources/realtime/route_socket.go:46
 msgid "invalid or expired realtime ticket"
 msgstr ""
 
@@ -9605,7 +9703,7 @@ msgstr ""
 msgid "invalid ranks"
 msgstr ""
 
-#: internal/pkg/realtime/ticket.go:27
+#: internal/pkg/realtime/ticket.go:31
 msgid "invalid realtime ticket"
 msgstr ""
 
@@ -9623,6 +9721,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_reminders.go:295
 msgid "invalid reminder: check its time (HH:MM), time zone and note"
+msgstr ""
+
+#: internal/pkg/renders/module.go:62
+msgid "invalid render request"
 msgstr ""
 
 #: internal/pkg/oauth/oauth.go:57
@@ -9726,7 +9828,7 @@ msgstr ""
 
 #: internal/pkg/projects/task.go:30
 #: internal/pkg/rest/resources/projects/route_patch_task.go:57
-#: internal/pkg/rest/resources/projects/route_post_task.go:60
+#: internal/pkg/rest/resources/projects/route_post_task.go:69
 msgid "invalid task name"
 msgstr ""
 
@@ -9816,7 +9918,7 @@ msgstr ""
 msgid "invalid workspace member name"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:33
+#: internal/pkg/workspacesettings/registry.go:38
 msgid "invalid workspace setting registration"
 msgstr ""
 
@@ -9870,7 +9972,7 @@ msgid "key backup full"
 msgstr ""
 
 #: internal/pkg/rest/resources/settings/route_get_key.go:48
-#: internal/pkg/rest/resources/settings/route_patch_key.go:60
+#: internal/pkg/rest/resources/settings/route_patch_key.go:61
 msgid "key is not valid"
 msgstr ""
 
@@ -9934,7 +10036,7 @@ msgstr ""
 msgid "last admin of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_socket.go:31
+#: internal/pkg/rest/resources/realtime/route_socket.go:34
 msgid "last_event_id must be an event id"
 msgstr ""
 
@@ -10117,20 +10219,11 @@ msgid "must be an Ed25519 public key"
 msgstr ""
 
 #: internal/pkg/projects/module.go:170
-#: internal/pkg/broker/cleaner/module.go:135
 msgid "must be at least 1 day"
-msgstr ""
-
-#: internal/pkg/oauth/settings.go:41
-msgid "must be from 1 hour to 365 days"
 msgstr ""
 
 #: internal/pkg/mcp/mcp.go:60
 msgid "must be from 1 to 1000"
-msgstr ""
-
-#: internal/pkg/guests/settings.go:61
-msgid "must be from 1 to 100000"
 msgstr ""
 
 #: internal/pkg/integrations/settings.go:83
@@ -10138,13 +10231,7 @@ msgid "must be from 1 to 365 days"
 msgstr ""
 
 #: internal/pkg/workspaces/settings.go:27
-#: internal/pkg/guests/settings.go:62
-#: internal/pkg/oauth/settings.go:42
 msgid "must be from 1 to 3650 days"
-msgstr ""
-
-#: internal/pkg/oauth/settings.go:40
-msgid "must be from 5 minutes to 24 hours"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/module.go:279
@@ -10152,7 +10239,7 @@ msgstr ""
 msgid "must be one emoji, or :shortcode: of a custom emoji of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:354
+#: internal/pkg/rest/resources/projects/route_task_comments.go:357
 msgid "must be your own status change, completion or archiving of this task, without a thread yet"
 msgstr ""
 
@@ -10601,7 +10688,7 @@ msgstr ""
 msgid "not a project member nor a workspace admin"
 msgstr ""
 
-#: internal/pkg/signin/app.go:30
+#: internal/pkg/signin/app.go:47
 msgid "not a redirect of the app"
 msgstr ""
 
@@ -10645,7 +10732,7 @@ msgstr ""
 msgid "not a valid ChecksMetric"
 msgstr ""
 
-#: internal/pkg/auth/client.enum.go:34
+#: internal/pkg/auth/client.enum.go:37
 msgid "not a valid ClientKind"
 msgstr ""
 
@@ -10677,7 +10764,7 @@ msgstr ""
 msgid "not a valid EmailsMetric"
 msgstr ""
 
-#: internal/pkg/auth/client.enum.go:124
+#: internal/pkg/auth/client.enum.go:129
 msgid "not a valid EndReason"
 msgstr ""
 
@@ -10685,7 +10772,7 @@ msgstr ""
 msgid "not a valid EntriesMetric"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:276
+#: internal/pkg/rest/resterrors/errors.enum.go:285
 msgid "not a valid ErrorType"
 msgstr ""
 
@@ -10725,6 +10812,10 @@ msgstr ""
 
 #: internal/pkg/e2ee/metrics.enum.go:30
 msgid "not a valid KeysMetric"
+msgstr ""
+
+#: internal/pkg/renders/module.enum.go:25
+msgid "not a valid Kind"
 msgstr ""
 
 #: internal/pkg/projects/metrics.enum.go:27
@@ -10826,6 +10917,10 @@ msgstr ""
 msgid "not a valid TasksMetric"
 msgstr ""
 
+#: internal/pkg/renders/module.enum.go:94
+msgid "not a valid Theme"
+msgstr ""
+
 #: internal/pkg/auth/metrics.enum.go:167
 msgid "not a valid TokensMetric"
 msgstr ""
@@ -10911,7 +11006,7 @@ msgstr ""
 msgid "not in the workspace"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:29
+#: internal/pkg/workspacesettings/get.go:30
 #: internal/pkg/connections/connections.go:53
 msgid "not included in the workspace's plan"
 msgstr ""
@@ -11046,7 +11141,7 @@ msgstr ""
 msgid "openapi does not have CONNECT support"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_socket.go:56
+#: internal/pkg/rest/resources/realtime/route_socket.go:62
 msgid "origin is not allowed"
 msgstr ""
 
@@ -11067,11 +11162,11 @@ msgstr ""
 msgid "pagination is invalid"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_task.go:66
+#: internal/pkg/rest/resources/projects/route_post_task.go:75
 msgid "parent task does not belong to this project"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_task.go:62
+#: internal/pkg/rest/resources/projects/route_post_task.go:71
 msgid "parent task does not exist"
 msgstr ""
 
@@ -11352,7 +11447,7 @@ msgid "resolve storage root: %w"
 msgstr ""
 
 #: internal/pkg/exports/pages.go:114
-#: internal/pkg/rest/resources/documents/route_export.go:152
+#: internal/pkg/rest/resources/documents/route_export.go:153
 msgid "resolved"
 msgstr ""
 
@@ -11505,7 +11600,7 @@ msgstr ""
 msgid "smtp server address is empty"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:163
+#: internal/pkg/mailing/module.go:162
 msgid "smtp server address must be set to enable mailing"
 msgstr ""
 
@@ -11573,7 +11668,7 @@ msgid "stat storage root %q: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_patch_task.go:61
-#: internal/pkg/rest/resources/projects/route_post_task.go:68
+#: internal/pkg/rest/resources/projects/route_post_task.go:77
 #: internal/pkg/rest/resources/projects/route_put_task_position.go:55
 msgid "status does not exist in this project"
 msgstr ""
@@ -11673,7 +11768,7 @@ msgid "sub-tasks cannot belong to a milestone"
 msgstr ""
 
 #: internal/pkg/projects/task.go:34
-#: internal/pkg/rest/resources/projects/route_post_task.go:64
+#: internal/pkg/rest/resources/projects/route_post_task.go:73
 #: internal/pkg/rest/resources/projects/route_put_task_position.go:57
 msgid "sub-tasks may not have sub-tasks"
 msgstr ""
@@ -11721,8 +11816,12 @@ msgstr ""
 msgid "the DNS did not answer"
 msgstr ""
 
-#: internal/pkg/gotenberg/module.go:108
-msgid "the PDF is too large"
+#: internal/pkg/gotenberg/module.go:39
+msgid "the Gotenberg service is not set up"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/markdown.go:43
+msgid "the Markdown shows nothing"
 msgstr ""
 
 #: internal/pkg/connections/saml.go:52
@@ -11778,6 +11877,14 @@ msgstr ""
 msgid "the chat's encryption group restarted; join its new generation and try again"
 msgstr ""
 
+#: internal/pkg/renders/module.go:68
+msgid "the content could not be drawn"
+msgstr ""
+
+#: internal/pkg/gotenberg/module.go:172
+msgid "the conversion is too large"
+msgstr ""
+
 #: internal/pkg/rest/resources/e2ee/module.go:95
 msgid "the credential is not signed by your signing key"
 msgstr ""
@@ -11821,7 +11928,7 @@ msgstr ""
 msgid "the document changed outside co-editing"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:84
+#: internal/pkg/rest/resources/documents/route_export.go:85
 msgid "the export is larger than the workspace allows"
 msgstr ""
 
@@ -11871,7 +11978,7 @@ msgstr ""
 msgid "the last sign-in method of the account"
 msgstr ""
 
-#: cmd/githooks/precommit/main.go:36
+#: cmd/githooks/precommit/main.go:42
 msgid "the main pipeline regenerates it after each merge"
 msgstr ""
 
@@ -11896,11 +12003,11 @@ msgstr ""
 msgid "the page changed since it was read"
 msgstr ""
 
-#: internal/pkg/documents/page_update.go:19
+#: internal/pkg/documents/page_update.go:20
 msgid "the page changed since that version"
 msgstr ""
 
-#: internal/pkg/documents/page_update.go:22
+#: internal/pkg/documents/page_update.go:23
 msgid "the page has live edits not saved yet"
 msgstr ""
 
@@ -12085,6 +12192,10 @@ msgstr ""
 msgid "this comment already has 50 different reactions"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/route_render.go:93
+msgid "this content cannot be drawn"
+msgstr ""
+
 #: internal/pkg/rest/resources/workspaces/route_post_members.go:272
 msgid "this email address is not in a domain the workspace allows"
 msgstr ""
@@ -12127,6 +12238,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/chats/module.go:189
 msgid "this kind of chat does not allow this change"
+msgstr ""
+
+#: internal/pkg/renders/module.go:65
+msgid "this kind of content cannot be drawn here"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_connections.go:367
@@ -12360,7 +12475,7 @@ msgstr ""
 msgid "turn the call on or off for the whole series"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:25
+#: internal/pkg/workspacesettings/get.go:26
 msgid "turned off on the instance"
 msgstr ""
 
@@ -12380,7 +12495,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/access.go:229
 #: internal/pkg/rest/resources/projects/module.go:420
-#: internal/pkg/rest/resources/projects/route_task_comments.go:361
+#: internal/pkg/rest/resources/projects/route_task_comments.go:364
 msgid "unarchive the project to change it"
 msgstr ""
 
@@ -12443,6 +12558,14 @@ msgstr ""
 #: internal/pkg/i18n/po.go:124
 #, go-format
 msgid "unknown keyword: %q at line %d"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_render.go:97
+msgid "unknown kind"
+msgstr ""
+
+#: internal/pkg/renders/module.go:59
+msgid "unknown kind of content"
 msgstr ""
 
 #: internal/pkg/labels/match.go:18
@@ -12537,7 +12660,7 @@ msgstr ""
 msgid "unknown storage type %q for storage %q"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:19
+#: internal/pkg/workspacesettings/get.go:20
 msgid "unknown workspace setting"
 msgstr ""
 
@@ -12770,10 +12893,6 @@ msgstr ""
 msgid "unterminated string"
 msgstr ""
 
-#: internal/pkg/settings/files.go:184
-msgid "upload link duration must be between one minute and a day"
-msgstr ""
-
 #: internal/pkg/storage/storer/s3.go:255
 #, go-format
 msgid "upload part %d: %w"
@@ -12858,36 +12977,36 @@ msgstr ""
 msgid "users, groups, projects and chats are of the workspace"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:70
-#, go-format
-msgid "value must be a duration from %s to %s"
-msgstr ""
-
-#: internal/pkg/gotenberg/settings.go:32
-msgid "value must be a duration from 1 second to 10 minutes"
-msgstr ""
-
-#: internal/pkg/health/healthsettings/settings.go:77
-msgid "value must be a percentage from 1 to 100"
+#: internal/pkg/settings/limits.go:22
+msgid "value is not one of the allowed values"
 msgstr ""
 
 #: internal/pkg/gotenberg/settings.go:30
 msgid "value must be an http or https URL"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:96
-#: internal/pkg/documents/settings_plan.go:85
-msgid "value must be at least 1"
+#: internal/pkg/rest/resources/settings/route_patch_key.go:136
+msgid "value must be at least %v"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:60
-#: internal/pkg/documents/settings.go:64
-#, go-format,go-format
-msgid "value must be from 1 to %d"
+#: internal/pkg/rest/resources/settings/route_patch_key.go:138
+msgid "value must be at most %v"
+msgstr ""
+
+#: internal/pkg/rest/resources/settings/route_patch_key.go:134
+msgid "value must be from %v to %v"
+msgstr ""
+
+#: internal/pkg/rest/resources/settings/route_patch_key.go:130
+msgid "value must be one of: %s"
 msgstr ""
 
 #: internal/pkg/mermaid/settings.go:22
 msgid "value must be the absolute path of an executable file"
+msgstr ""
+
+#: internal/pkg/settings/limits.go:19
+msgid "value out of range"
 msgstr ""
 
 #: internal/pkg/domains/domains.go:62
@@ -12937,7 +13056,7 @@ msgstr ""
 msgid "workspace quota reached"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:22
+#: internal/pkg/workspacesettings/get.go:23
 msgid "workspace setting has another kind"
 msgstr ""
 
@@ -13023,12 +13142,17 @@ msgctxt "client kind"
 msgid "Android app"
 msgstr ""
 
+#: internal/pkg/rest/resources/users/route_sessions.go:189
+msgctxt "client kind"
+msgid "Command line app"
+msgstr ""
+
 #: internal/pkg/rest/resources/users/route_sessions.go:181
 msgctxt "client kind"
 msgid "Desktop app"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_sessions.go:191
+#: internal/pkg/rest/resources/users/route_sessions.go:193
 msgctxt "client kind"
 msgid "Unknown device"
 msgstr ""
@@ -13163,431 +13287,446 @@ msgctxt "password error"
 msgid "wrong password"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:538
+#: internal/pkg/rest/resterrors/errors.enum.go:553
 msgctxt "rest errors"
 msgid "Add a second factor to your account first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:628
+#: internal/pkg/rest/resterrors/errors.enum.go:647
 msgctxt "rest errors"
 msgid "Add a second factor to your own account first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:646
+#: internal/pkg/rest/resterrors/errors.enum.go:665
 msgctxt "rest errors"
 msgid "An internal server occurred, please try again later"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:582
+#: internal/pkg/rest/resterrors/errors.enum.go:599
 msgctxt "rest errors"
 msgid "Another workspace verified this domain"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:490
+#: internal/pkg/rest/resterrors/errors.enum.go:505
 msgctxt "rest errors"
 msgid "Bad authentication"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:552
+#: internal/pkg/rest/resterrors/errors.enum.go:569
 msgctxt "rest errors"
 msgid "Client closed the request"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:540
+#: internal/pkg/rest/resterrors/errors.enum.go:555
 msgctxt "rest errors"
 msgid "Confirm it is you first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:554
+#: internal/pkg/rest/resterrors/errors.enum.go:571
 msgctxt "rest errors"
 msgid "Created resource would be in conflict with other resource"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:502
+#: internal/pkg/rest/resterrors/errors.enum.go:517
 msgctxt "rest errors"
 msgid "Enter the code sent to your email address again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:512
+#: internal/pkg/rest/resterrors/errors.enum.go:527
 #: internal/pkg/rest/openapi3.go:550
 msgctxt "rest errors"
 msgid "Forbidden action"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:536
+#: internal/pkg/rest/resterrors/errors.enum.go:551
 msgctxt "rest errors"
 msgid "Guest access is turned off"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:650
+#: internal/pkg/rest/resterrors/errors.enum.go:669
 msgctxt "rest errors"
 msgid "Instance has disabled live updates (no cache store)"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:648
+#: internal/pkg/rest/resterrors/errors.enum.go:667
 msgctxt "rest errors"
 msgid "Instance has disabled mailing, cannot perform operation"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:652
+#: internal/pkg/rest/resterrors/errors.enum.go:671
 msgctxt "rest errors"
 msgid "Instance has no PDF converter"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:528
+#: internal/pkg/rest/resterrors/errors.enum.go:543
 msgctxt "rest errors"
 msgid "Integrations are turned off"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:524
+#: internal/pkg/rest/resterrors/errors.enum.go:539
 msgctxt "rest errors"
 msgid "Managed by the SaaS that sells this instance: change it there"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:612
+#: internal/pkg/rest/resterrors/errors.enum.go:631
 msgctxt "rest errors"
 msgid "Media type is not accepted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:560
+#: internal/pkg/rest/resterrors/errors.enum.go:605
+msgctxt "rest errors"
+msgid "Members are editing the page live and their latest changes are not saved yet: try again in a few minutes"
+msgstr ""
+
+#: internal/pkg/rest/resterrors/errors.enum.go:577
 msgctxt "rest errors"
 msgid "Name another admin of the workspace first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:656
+#: internal/pkg/rest/resterrors/errors.enum.go:677
 msgctxt "rest errors"
 msgid "No storage backend is available to hold the content"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:588
+#: internal/pkg/rest/resterrors/errors.enum.go:607
 msgctxt "rest errors"
 msgid "Nobody from the workspace is in the call yet"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:518
+#: internal/pkg/rest/resterrors/errors.enum.go:533
 msgctxt "rest errors"
 msgid "Not allowed outside the workspace's working hours"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:516
+#: internal/pkg/rest/resterrors/errors.enum.go:531
 msgctxt "rest errors"
 msgid "Not included in the workspace's plan"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:606
+#: internal/pkg/rest/resterrors/errors.enum.go:625
 msgctxt "rest errors"
 msgid "One time token is expired or already used"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:514
+#: internal/pkg/rest/resterrors/errors.enum.go:557
+msgctxt "rest errors"
+msgid "Only instance administrators can do this"
+msgstr ""
+
+#: internal/pkg/rest/resterrors/errors.enum.go:529
 msgctxt "rest errors"
 msgid "Plan quota exceeded"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:556
+#: internal/pkg/rest/resterrors/errors.enum.go:573
 msgctxt "rest errors"
 msgid "Remove the member's admin rights first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:616
+#: internal/pkg/rest/resterrors/errors.enum.go:635
 msgctxt "rest errors"
 msgid "Request body is unparseable (invalid JSON)"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:488
+#: internal/pkg/rest/resterrors/errors.enum.go:503
 msgctxt "rest errors"
 msgid "Request is invalid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:618
+#: internal/pkg/rest/resterrors/errors.enum.go:637
 msgctxt "rest errors"
 msgid "Request parameters are invalid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:550
+#: internal/pkg/rest/resterrors/errors.enum.go:567
 #: internal/pkg/rest/openapi3.go:1199
 msgctxt "rest errors"
 msgid "Request timed out while reading"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:614
+#: internal/pkg/rest/resterrors/errors.enum.go:633
 msgctxt "rest errors"
 msgid "Requested range for pagination is not satisfiable"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:608
+#: internal/pkg/rest/resterrors/errors.enum.go:627
 msgctxt "rest errors"
 msgid "Resource is no longer available"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:546
+#: internal/pkg/rest/resterrors/errors.enum.go:563
 msgctxt "rest errors"
 msgid "Resource not found"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:654
+#: internal/pkg/rest/resterrors/errors.enum.go:675
 #: internal/pkg/rest/openapi3.go:1224
 msgctxt "rest errors"
 msgid "Server timed out while generating the response"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:630
+#: internal/pkg/rest/resterrors/errors.enum.go:649
 msgctxt "rest errors"
 msgid "Sign in with one of the workspace's identity providers before turning off passwords"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:526
+#: internal/pkg/rest/resterrors/errors.enum.go:541
 msgctxt "rest errors"
 msgid "The SaaS API is disabled on this instance"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:590
+#: internal/pkg/rest/resterrors/errors.enum.go:609
 msgctxt "rest errors"
 msgid "The call is full"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:592
+#: internal/pkg/rest/resterrors/errors.enum.go:611
 msgctxt "rest errors"
 msgid "The call of this event is not open yet"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:600
+#: internal/pkg/rest/resterrors/errors.enum.go:619
 msgctxt "rest errors"
 msgid "The call of this event is over"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:576
+#: internal/pkg/rest/resterrors/errors.enum.go:593
 msgctxt "rest errors"
 msgid "The document changed outside co-editing: reload it"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:620
+#: internal/pkg/rest/resterrors/errors.enum.go:639
 msgctxt "rest errors"
 msgid "The document content does not follow its schema"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:584
+#: internal/pkg/rest/resterrors/errors.enum.go:601
 msgctxt "rest errors"
 msgid "The event changed since it was read: read it again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:594
+#: internal/pkg/rest/resterrors/errors.enum.go:613
 msgctxt "rest errors"
 msgid "The event no longer takes answers"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:624
+#: internal/pkg/rest/resterrors/errors.enum.go:643
 msgctxt "rest errors"
 msgid "The integration's manifest could not be fetched"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:622
+#: internal/pkg/rest/resterrors/errors.enum.go:641
 msgctxt "rest errors"
 msgid "The integration's manifest is invalid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:530
+#: internal/pkg/rest/resterrors/errors.enum.go:545
 msgctxt "rest errors"
 msgid "The integration's token does not allow this"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:580
+#: internal/pkg/rest/resterrors/errors.enum.go:597
 msgctxt "rest errors"
 msgid "The manifest changed since it was shown: review it again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:586
+#: internal/pkg/rest/resterrors/errors.enum.go:603
 msgctxt "rest errors"
 msgid "The page changed since it was read: read it again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:562
+#: internal/pkg/rest/resterrors/errors.enum.go:579
 msgctxt "rest errors"
 msgid "The project is archived: it is read-only until unarchived"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:572
+#: internal/pkg/rest/resterrors/errors.enum.go:589
 msgctxt "rest errors"
 msgid "The project is in no project group"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:544
+#: internal/pkg/rest/resterrors/errors.enum.go:561
 msgctxt "rest errors"
 msgid "The project uses its group's task statuses: change them in the group"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:568
+#: internal/pkg/rest/resterrors/errors.enum.go:585
 msgctxt "rest errors"
 msgid "The project's labels conflict with the target group's: rename or merge them, then move again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:574
+#: internal/pkg/rest/resterrors/errors.enum.go:591
 msgctxt "rest errors"
 msgid "The steps are not based on the latest version: fetch the missing steps and send them again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:634
+#: internal/pkg/rest/resterrors/errors.enum.go:653
 msgctxt "rest errors"
 msgid "The verification record of the domain was not found: check it, then try again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:642
+#: internal/pkg/rest/resterrors/errors.enum.go:661
 msgctxt "rest errors"
 msgid "The workspace invited too many people by email today"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:522
+#: internal/pkg/rest/resterrors/errors.enum.go:537
 msgctxt "rest errors"
 msgid "The workspace is locked"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:520
+#: internal/pkg/rest/resterrors/errors.enum.go:535
 msgctxt "rest errors"
 msgid "The workspace is read-only: its members can only read"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:658
+#: internal/pkg/rest/resterrors/errors.enum.go:679
 msgctxt "rest errors"
 msgid "The workspace's directory cannot be reached: try again later"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:566
+#: internal/pkg/rest/resterrors/errors.enum.go:583
 msgctxt "rest errors"
 msgid "This admin right comes from the project's group: revoke it in the group"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:602
+#: internal/pkg/rest/resterrors/errors.enum.go:621
 msgctxt "rest errors"
 msgid "This call has ended"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:626
+#: internal/pkg/rest/resterrors/errors.enum.go:645
 msgctxt "rest errors"
 msgid "This change would lock you out of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:500
-#: internal/pkg/rest/resterrors/errors.enum.go:506
+#: internal/pkg/rest/resterrors/errors.enum.go:515
+#: internal/pkg/rest/resterrors/errors.enum.go:521
 msgctxt "rest errors"
 msgid "This code is not valid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:604
+#: internal/pkg/rest/resterrors/errors.enum.go:623
 msgctxt "rest errors"
 msgid "This code no longer works: ask for another one"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:596
+#: internal/pkg/rest/resterrors/errors.enum.go:673
+msgctxt "rest errors"
+msgid "This instance cannot draw this kind of content"
+msgstr ""
+
+#: internal/pkg/rest/resterrors/errors.enum.go:615
 msgctxt "rest errors"
 msgid "This invitation has expired"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:598
+#: internal/pkg/rest/resterrors/errors.enum.go:617
 msgctxt "rest errors"
 msgid "This invitation was cancelled"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:578
+#: internal/pkg/rest/resterrors/errors.enum.go:595
 msgctxt "rest errors"
 msgid "This is an integration's bot: manage it from its integration"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:632
+#: internal/pkg/rest/resterrors/errors.enum.go:651
 msgctxt "rest errors"
 msgid "This is the last way to sign in to your account: add another one first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:542
+#: internal/pkg/rest/resterrors/errors.enum.go:559
 msgctxt "rest errors"
 msgid "This label category belongs to the project's group: change it in the group"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:548
+#: internal/pkg/rest/resterrors/errors.enum.go:565
 msgctxt "rest errors"
 msgid "This link is not valid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:532
+#: internal/pkg/rest/resterrors/errors.enum.go:547
 msgctxt "rest errors"
 msgid "This link is unavailable for now"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:564
+#: internal/pkg/rest/resterrors/errors.enum.go:581
 msgctxt "rest errors"
 msgid "This member belongs to the project through its group: remove them from the group"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:492
+#: internal/pkg/rest/resterrors/errors.enum.go:507
 msgctxt "rest errors"
 msgid "This session was opened in another workspace: sign in again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:510
+#: internal/pkg/rest/resterrors/errors.enum.go:525
 msgctxt "rest errors"
 msgid "This session was signed out: sign in again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:508
+#: internal/pkg/rest/resterrors/errors.enum.go:523
 msgctxt "rest errors"
 msgid "This sign-in took too long: sign in again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:494
+#: internal/pkg/rest/resterrors/errors.enum.go:509
 msgctxt "rest errors"
 msgid "This workspace no longer allows this sign-in method: sign in again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:504
+#: internal/pkg/rest/resterrors/errors.enum.go:519
 msgctxt "rest errors"
 msgid "This workspace requires a second factor: sign in again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:636
+#: internal/pkg/rest/resterrors/errors.enum.go:655
 msgctxt "rest errors"
 msgid "Too many requests"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:638
+#: internal/pkg/rest/resterrors/errors.enum.go:657
 msgctxt "rest errors"
 msgid "Too many wrong codes: ask for another one"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:644
+#: internal/pkg/rest/resterrors/errors.enum.go:663
 msgctxt "rest errors"
 msgid "Too many wrong codes: sign in again"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:610
+#: internal/pkg/rest/resterrors/errors.enum.go:629
 msgctxt "rest errors"
 msgid "Uploaded content is too large"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:570
+#: internal/pkg/rest/resterrors/errors.enum.go:587
 msgctxt "rest errors"
 msgid "You already have the maximum number of favorite projects in this group: remove one first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:534
+#: internal/pkg/rest/resterrors/errors.enum.go:549
 msgctxt "rest errors"
 msgid "You cannot approve this page"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:558
+#: internal/pkg/rest/resterrors/errors.enum.go:575
 msgctxt "rest errors"
 msgid "You cannot revoke your own admin rights"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:640
+#: internal/pkg/rest/resterrors/errors.enum.go:659
 msgctxt "rest errors"
 msgid "You invited too many people by email today"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:496
+#: internal/pkg/rest/resterrors/errors.enum.go:511
 msgctxt "rest errors"
 msgid "Your email address is not in a domain this workspace allows"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.enum.go:498
+#: internal/pkg/rest/resterrors/errors.enum.go:513
 msgctxt "rest errors"
 msgid "Your invitation is waiting: open the link in the invitation email to accept it"
 msgstr ""
@@ -13607,7 +13746,7 @@ msgctxt "setting category description"
 msgid "Calendars of the workspace: personal, shared and project ones"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:435
+#: internal/pkg/chats/settings.go:422
 msgctxt "setting category description"
 msgid "Chats and calls of the workspace"
 msgstr ""
@@ -13617,12 +13756,12 @@ msgctxt "setting category description"
 msgid "Common application settings"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:134
+#: internal/pkg/mailing/module.go:133
 msgctxt "setting category description"
 msgid "Email delivery and SMTP settings"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:83
+#: internal/pkg/workspacesettings/general.go:86
 msgctxt "setting category description"
 msgid "General settings of the workspace"
 msgstr ""
@@ -13632,7 +13771,7 @@ msgctxt "setting category description"
 msgid "How Mermaid diagrams are drawn in document exports"
 msgstr ""
 
-#: internal/pkg/gotenberg/settings.go:67
+#: internal/pkg/gotenberg/settings.go:56
 msgctxt "setting category description"
 msgid "How documents are converted to PDF"
 msgstr ""
@@ -13642,22 +13781,22 @@ msgctxt "setting category description"
 msgid "How members sign in to the workspace, and who can be a member"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:102
+#: internal/pkg/chats/settings.go:96
 msgctxt "setting category description"
 msgid "Limits of the chats of every workspace"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:124
+#: internal/pkg/documents/settings.go:100
 msgctxt "setting category description"
 msgid "Limits of the documents of every workspace"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:162
+#: internal/pkg/guests/settings.go:146
 msgctxt "setting category description"
 msgid "People from outside the workspace, invited to pages and calls"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:70
+#: internal/pkg/guests/settings.go:62
 msgctxt "setting category description"
 msgid "People invited by email from outside the workspaces: to events, and to pages and calls when it is allowed"
 msgstr ""
@@ -13697,17 +13836,17 @@ msgctxt "setting category description"
 msgid "The SaaS that sells the workspaces of this instance and manages them"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:114
+#: internal/pkg/documents/settings.go:90
 msgctxt "setting category description"
 msgid "The documents base of the workspace: folders and pages"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:207
+#: internal/pkg/health/healthsettings/settings.go:190
 msgctxt "setting category description"
 msgid "Timeouts and thresholds of the checks behind the readiness route"
 msgstr ""
 
-#: internal/pkg/oauth/settings.go:51
+#: internal/pkg/oauth/settings.go:43
 msgctxt "setting category description"
 msgid "Tokens of the apps members connect to their workspaces (such as AI assistants through MCP), and the history of their calls"
 msgstr ""
@@ -13757,8 +13896,8 @@ msgctxt "setting category title"
 msgid "Calendars"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:101
-#: internal/pkg/chats/settings.go:434
+#: internal/pkg/chats/settings.go:95
+#: internal/pkg/chats/settings.go:421
 msgctxt "setting category title"
 msgid "Chats"
 msgstr ""
@@ -13768,7 +13907,7 @@ msgctxt "setting category title"
 msgid "Common"
 msgstr ""
 
-#: internal/pkg/oauth/settings.go:50
+#: internal/pkg/oauth/settings.go:42
 msgctxt "setting category title"
 msgid "Connected apps (OAuth)"
 msgstr ""
@@ -13778,13 +13917,13 @@ msgctxt "setting category title"
 msgid "Diagrams"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:113
-#: internal/pkg/documents/settings.go:123
+#: internal/pkg/documents/settings.go:89
+#: internal/pkg/documents/settings.go:99
 msgctxt "setting category title"
 msgid "Documents"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:69
+#: internal/pkg/guests/settings.go:61
 msgctxt "setting category title"
 msgid "External people"
 msgstr ""
@@ -13799,12 +13938,12 @@ msgctxt "setting category title"
 msgid "Geolocation"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:161
+#: internal/pkg/guests/settings.go:145
 msgctxt "setting category title"
 msgid "Guest access"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:206
+#: internal/pkg/health/healthsettings/settings.go:189
 msgctxt "setting category title"
 msgid "Health checks"
 msgstr ""
@@ -13815,7 +13954,7 @@ msgctxt "setting category title"
 msgid "Integrations"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:130
+#: internal/pkg/mailing/module.go:129
 msgctxt "setting category title"
 msgid "Mailing"
 msgstr ""
@@ -13825,7 +13964,7 @@ msgctxt "setting category title"
 msgid "Metrics"
 msgstr ""
 
-#: internal/pkg/gotenberg/settings.go:66
+#: internal/pkg/gotenberg/settings.go:55
 msgctxt "setting category title"
 msgid "PDF exports"
 msgstr ""
@@ -13850,7 +13989,7 @@ msgctxt "setting category title"
 msgid "Working hours"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:82
+#: internal/pkg/workspacesettings/general.go:85
 msgctxt "setting category title"
 msgid "Workspace"
 msgstr ""
@@ -13865,7 +14004,7 @@ msgctxt "setting description"
 msgid "Absolute path of mermaid-cli (mmdc), which draws diagrams in HTML, PDF and Word exports; empty looks for mmdc in the server's PATH. Without it, exports show a placeholder"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:190
+#: internal/pkg/chats/settings.go:184
 msgctxt "setting description"
 msgid "Address of the SFU media server of calls; empty, the SFU embedded in the server, if any"
 msgstr ""
@@ -13875,12 +14014,12 @@ msgctxt "setting description"
 msgid "Admins add integrations to the workspace: services acting as bots through the API"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:192
+#: internal/pkg/health/healthsettings/settings.go:174
 msgctxt "setting description"
 msgid "Age of the oldest mail waiting to be sent past which mails are late, from 1 second to 24 hours"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:170
+#: internal/pkg/health/healthsettings/settings.go:150
 msgctxt "setting description"
 msgid "Age of the oldest message waiting in the broker's outbox past which the outbox is late, from 1 second to 24 hours"
 msgstr ""
@@ -13890,12 +14029,12 @@ msgctxt "setting description"
 msgid "Allow calendars: personal, shared and project ones. Turned off, they are unavailable, and kept until it is turned back on"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:363
+#: internal/pkg/chats/settings.go:357
 msgctxt "setting description"
 msgid "Allow end-to-end encrypted chats: direct chats, groups and private channels. Only their members can read them: the server cannot, so their messages cannot be searched, and no one, admins included, can audit them at any time, even for security. Turned off, none can be created and existing ones are unavailable until it is turned back on"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:372
+#: internal/pkg/chats/settings.go:366
 msgctxt "setting description"
 msgid "Allow restoring private chats with a recovery key when every device is lost"
 msgstr ""
@@ -13910,17 +14049,17 @@ msgctxt "setting description"
 msgid "Allow users to choose passwords that are commonly used"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:109
+#: internal/pkg/documents/settings_plan.go:101
 msgctxt "setting description"
 msgid "Approving page versions, or asking for changes"
 msgstr ""
 
-#: internal/pkg/gotenberg/settings.go:79
+#: internal/pkg/gotenberg/settings.go:68
 msgctxt "setting description"
 msgid "Base URL of the Gotenberg service that converts document exports to PDF, like http://gotenberg:3000; empty, PDF exports are not offered"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:159
+#: internal/pkg/health/healthsettings/settings.go:138
 msgctxt "setting description"
 msgid "Cache ping latency past which the cache is yellow, from 1 millisecond to 30 seconds"
 msgstr ""
@@ -13930,7 +14069,7 @@ msgctxt "setting description"
 msgid "CalDAV and .ics feeds of calendars, for calendar apps"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:251
+#: internal/pkg/chats/settings.go:245
 msgctxt "setting description"
 msgid "Chats: channels, groups, direct messages, threads and calls"
 msgstr ""
@@ -13945,17 +14084,17 @@ msgctxt "setting description"
 msgid "Comma-separated widths, in pixels, generated for each uploaded image"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:104
+#: internal/pkg/documents/settings_plan.go:96
 msgctxt "setting description"
 msgid "Comment threads on pages"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:137
+#: internal/pkg/health/healthsettings/settings.go:114
 msgctxt "setting description"
 msgid "Database ping latency past which the database is yellow, from 1 millisecond to 30 seconds"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:187
+#: internal/pkg/documents/settings.go:165
 msgctxt "setting description"
 msgid "Days trashed pages and folders are kept before they are deleted for good"
 msgstr ""
@@ -13965,7 +14104,7 @@ msgctxt "setting description"
 msgid "Default length, in minutes, of a search for a member's next free slot: 5 to 1440, a multiple of 5"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:104
+#: internal/pkg/documents/settings.go:80
 msgctxt "setting description"
 msgid "Documents base: folders and pages shared in the workspace. Without it, only task and milestone descriptions remain"
 msgstr ""
@@ -13995,7 +14134,7 @@ msgctxt "setting description"
 msgid "Ed25519 public keys the SaaS signs its calls with, as PEM blocks or the base64 of each key, one per line. Several keys let one rotate: add the new key, then remove the old one. Empty, no SaaS manages this instance"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:345
+#: internal/pkg/mailing/module.go:332
 msgctxt "setting description"
 msgid "Enable debug logging for the SMTP client"
 msgstr ""
@@ -14005,7 +14144,7 @@ msgctxt "setting description"
 msgid "Entropy bits of a password to be considered as a strong password. Should be higher than minimum entropy bits"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:133
+#: internal/pkg/documents/settings_plan.go:125
 msgctxt "setting description"
 msgid "Exporting documents as Markdown, HTML, DOCX or PDF"
 msgstr ""
@@ -14015,57 +14154,57 @@ msgctxt "setting description"
 msgid "For developing an integration: its manifest, logo, setup and webhook URLs may be plain http, on this machine or any private address. Never turn it on for an instance open to others: any workspace admin could then make the server call its own network."
 msgstr ""
 
-#: internal/pkg/mailing/module.go:252
+#: internal/pkg/mailing/module.go:245
 msgctxt "setting description"
 msgid "Force an SSL connection for SMTP"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:126
+#: internal/pkg/chats/settings.go:120
 msgctxt "setting description"
 msgid "Highest group size a workspace can allow"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:115
+#: internal/pkg/chats/settings.go:109
 msgctxt "setting description"
 msgid "Highest master password entropy, in bits, a workspace can require for private chat backups"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:137
+#: internal/pkg/chats/settings.go:131
 msgctxt "setting description"
 msgid "Highest message length, in characters, a workspace can allow"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:148
+#: internal/pkg/chats/settings.go:142
 msgctxt "setting description"
 msgid "Highest number of attachments per message a workspace can allow"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:179
+#: internal/pkg/chats/settings.go:173
 msgctxt "setting description"
 msgid "Highest number of people in a call a workspace can allow"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:239
+#: internal/pkg/mailing/module.go:232
 msgctxt "setting description"
 msgid "Hostname sent to the SMTP server with the HELO command"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:96
+#: internal/pkg/health/healthsettings/settings.go:70
 msgctxt "setting description"
 msgid "How long a check may run, from 100 milliseconds to 30 seconds: past it, it is red"
 msgstr ""
 
-#: internal/pkg/oauth/settings.go:80
+#: internal/pkg/oauth/settings.go:68
 msgctxt "setting description"
 msgid "How long a connected app stays connected without being used: 1 hour to 365 days"
 msgstr ""
 
-#: internal/pkg/oauth/settings.go:64
+#: internal/pkg/oauth/settings.go:56
 msgctxt "setting description"
 msgid "How long a connected app's access token lasts before it is refreshed: 5 minutes to 24 hours"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:126
+#: internal/pkg/health/healthsettings/settings.go:102
 msgctxt "setting description"
 msgid "How long a database ping may take, from 10 milliseconds to 30 seconds: past it, the database is down, or saturated when its pool has no free connection"
 msgstr ""
@@ -14075,12 +14214,12 @@ msgctxt "setting description"
 msgid "How long a link to upload a file's content stays valid"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:107
+#: internal/pkg/health/healthsettings/settings.go:82
 msgctxt "setting description"
 msgid "How long a report is served again instead of running the checks, up to 1 minute; 0 runs them on each request"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:181
+#: internal/pkg/health/healthsettings/settings.go:162
 msgctxt "setting description"
 msgid "How long the storages' health is served again instead of probing them, up to 1 hour; 0 probes them on each check"
 msgstr ""
@@ -14095,7 +14234,7 @@ msgctxt "setting description"
 msgid "How many days a browser members trust skips the second factor; 0 turns trusted browsers off"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:188
+#: internal/pkg/guests/settings.go:172
 msgctxt "setting description"
 msgid "How many days an invitation to a page works: 1 to 90. Invitations already sent keep theirs."
 msgstr ""
@@ -14105,7 +14244,7 @@ msgctxt "setting description"
 msgid "How many days workspaces can let a trusted browser skip the second factor, at most; 0 turns trusted browsers off"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:312
+#: internal/pkg/mailing/module.go:305
 msgctxt "setting description"
 msgid "How many emails can be sent in one batch of the outbox (every 10 seconds)"
 msgstr ""
@@ -14115,17 +14254,17 @@ msgctxt "setting description"
 msgid "How many integrations the workspace may have. Lowered, the ones already added stay."
 msgstr ""
 
-#: internal/pkg/guests/settings.go:88
+#: internal/pkg/guests/settings.go:74
 msgctxt "setting description"
 msgid "How many people from outside the workspace a member may invite by email in a day (UTC): 1 to 100000"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:101
+#: internal/pkg/guests/settings.go:88
 msgctxt "setting description"
 msgid "How many people from outside the workspace its members may invite by email in a day (UTC), together: 1 to 100000"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:332
+#: internal/pkg/mailing/module.go:319
 msgctxt "setting description"
 msgid "How many times should mailer try to resend an email if it fails (0 = no retry)"
 msgstr ""
@@ -14145,7 +14284,7 @@ msgctxt "setting description"
 msgid "How workspace admins can reach the instance administrators if needed: an email address, a phone number, anything. Only workspace admins see it. Empty, no contact is given"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:56
+#: internal/pkg/workhours/settings.go:57
 msgctxt "setting description"
 msgid "IANA time zone of the workspace, its working hours are in (e.g. Europe/Paris)"
 msgstr ""
@@ -14155,7 +14294,7 @@ msgctxt "setting description"
 msgid "IPs and ranges (CIDR) allowed to read the metrics, comma-separated (e.g. 10.0.0.0/8, 192.168.1.7); all when empty. The connection's address is checked, never a forwarded one."
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:125
+#: internal/pkg/documents/settings_plan.go:117
 msgctxt "setting description"
 msgid "Importing pages from Markdown or HTML"
 msgstr ""
@@ -14165,7 +14304,7 @@ msgctxt "setting description"
 msgid "Instance administration requires a session that passed a second factor. You need a second factor of your own to turn it on"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:95
+#: internal/pkg/workspacesettings/general.go:98
 msgctxt "setting description"
 msgid "Language of the accounts created when inviting people to the workspace (e.g. en_US, fr_FR); the person inviting can pick another"
 msgstr ""
@@ -14175,28 +14314,28 @@ msgctxt "setting description"
 msgid "Largest accepted size, in bytes, for a single uploaded file"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:174
+#: internal/pkg/documents/settings_plan.go:166
 msgctxt "setting description"
 msgid "Largest document export a workspace can allow, in MiB"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:150
-#: internal/pkg/documents/settings_plan.go:252
+#: internal/pkg/documents/settings_plan.go:142
+#: internal/pkg/documents/settings_plan.go:244
 msgctxt "setting description"
 msgid "Largest document export, in MiB"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:175
+#: internal/pkg/documents/settings.go:153
 msgctxt "setting description"
 msgid "Largest group, in members, a document mention notifies: a mention of a larger group notifies no one"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:136
+#: internal/pkg/documents/settings.go:112
 msgctxt "setting description"
 msgid "Largest group, in members, a workspace can let a document mention notify; at most 100"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:413
+#: internal/pkg/chats/settings.go:407
 msgctxt "setting description"
 msgid "Let members add their own images as call backgrounds, and share them with the workspace. Turned off, only the app's backgrounds are offered"
 msgstr ""
@@ -14211,12 +14350,12 @@ msgctxt "setting description"
 msgid "Lets admins add integrations to this workspace. Off, its integrations stop; they stay installed."
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:201
+#: internal/pkg/documents/settings_plan.go:193
 msgctxt "setting description"
 msgid "Lets members approve page versions, or ask for changes"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:194
+#: internal/pkg/documents/settings_plan.go:186
 msgctxt "setting description"
 msgid "Lets members comment on pages"
 msgstr ""
@@ -14226,27 +14365,27 @@ msgctxt "setting description"
 msgid "Lets members connect AI apps (Claude, ChatGPT, Cursor...) to this workspace through MCP, each with their own approval."
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:229
+#: internal/pkg/documents/settings_plan.go:221
 msgctxt "setting description"
 msgid "Lets members export documents"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:221
+#: internal/pkg/documents/settings_plan.go:213
 msgctxt "setting description"
 msgid "Lets members import pages from Markdown or HTML"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:177
+#: internal/pkg/guests/settings.go:161
 msgctxt "setting description"
 msgid "Lets members invite people without an account, by email, to the pages they manage and to calls. Off, guests lose access at once."
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:211
+#: internal/pkg/documents/settings_plan.go:203
 msgctxt "setting description"
 msgid "Lets members use pages as templates for new pages"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:186
+#: internal/pkg/documents/settings_plan.go:178
 msgctxt "setting description"
 msgid "Lets several members edit a page at once"
 msgstr ""
@@ -14261,7 +14400,7 @@ msgctxt "setting description"
 msgid "Lets the workspaces' admins add integrations. Off, every integration stops; they stay installed and come back when it is on again."
 msgstr ""
 
-#: internal/pkg/guests/settings.go:119
+#: internal/pkg/guests/settings.go:107
 msgctxt "setting description"
 msgid "Lets workspaces give people without an account access to the pages and calls they are invited to. Off, they lose it at once; invitations to events are not concerned."
 msgstr ""
@@ -14271,22 +14410,22 @@ msgctxt "setting description"
 msgid "License key of the MaxMind account. Left empty, the free Geoacumen database is used, which only gives the country."
 msgstr ""
 
-#: internal/pkg/chats/settings.go:269
+#: internal/pkg/chats/settings.go:263
 msgctxt "setting description"
 msgid "Longest chat message, in characters"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:283
+#: internal/pkg/chats/settings.go:277
 msgctxt "setting description"
 msgid "Longest chat sync window, in months"
 msgstr ""
 
-#: internal/pkg/gotenberg/settings.go:93
+#: internal/pkg/gotenberg/settings.go:82
 msgctxt "setting description"
 msgid "Longest conversion of a document to PDF, from 1 second to 10 minutes; a longer one fails"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:286
+#: internal/pkg/mailing/module.go:279
 msgctxt "setting description"
 msgid "Mail address used as sender for outgoing emails"
 msgstr ""
@@ -14301,22 +14440,22 @@ msgctxt "setting description"
 msgid "MaxMind database downloaded with the account, such as GeoLite2-City, GeoLite2-Country or GeoIP2-City. Unused while the account ID and license key are empty: the free Geoacumen database is used, which only gives the country."
 msgstr ""
 
-#: internal/pkg/chats/settings.go:327
+#: internal/pkg/chats/settings.go:321
 msgctxt "setting description"
 msgid "Maximum length of a chat message, in characters"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:340
+#: internal/pkg/chats/settings.go:334
 msgctxt "setting description"
 msgid "Maximum number of files attached to a chat message"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:405
+#: internal/pkg/chats/settings.go:399
 msgctxt "setting description"
 msgid "Maximum number of people in a call"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:314
+#: internal/pkg/chats/settings.go:308
 msgctxt "setting description"
 msgid "Maximum number of people in a group chat"
 msgstr ""
@@ -14346,22 +14485,22 @@ msgctxt "setting description"
 msgid "Members connect AI apps (Claude, ChatGPT, Cursor...) to the workspace through MCP"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:103
+#: internal/pkg/workspacesettings/general.go:106
 msgctxt "setting description"
 msgid "Members have a civility (Mr, Ms, Dr...). Turned off, none can be set or shown; the ones set are kept until it is turned back on"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:111
+#: internal/pkg/workspacesettings/general.go:114
 msgctxt "setting description"
 msgid "Members have a nickname. Turned off, none can be set or shown; the ones set are kept until it is turned back on"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:119
+#: internal/pkg/workspacesettings/general.go:122
 msgctxt "setting description"
 msgid "Members have a profile picture. Turned off, none can be set or shown; the ones set are kept until it is turned back on"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:147
+#: internal/pkg/guests/settings.go:131
 msgctxt "setting description"
 msgid "Members invite people without an account to read and approve pages, and to join calls"
 msgstr ""
@@ -14381,7 +14520,7 @@ msgctxt "setting description"
 msgid "Minimum entropy bits of a password, 0 disables entropy checks"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:384
+#: internal/pkg/chats/settings.go:378
 msgctxt "setting description"
 msgid "Minimum entropy, in bits, of the master password protecting private chat backups. Devices check it; members of several workspaces get the strictest"
 msgstr ""
@@ -14391,12 +14530,12 @@ msgctxt "setting description"
 msgid "Minimum length, in characters, for a password. 0 for disabling this check."
 msgstr ""
 
-#: internal/pkg/chats/settings.go:353
+#: internal/pkg/chats/settings.go:347
 msgctxt "setting description"
 msgid "Months during which apps can catch up on missed chat changes; beyond, they reload the latest messages"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:159
+#: internal/pkg/chats/settings.go:153
 msgctxt "setting description"
 msgid "Months the chat change log is kept; older months are deleted, and workspaces cannot keep more"
 msgstr ""
@@ -14406,12 +14545,12 @@ msgctxt "setting description"
 msgid "Most API calls of each integration in a minute"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:149
+#: internal/pkg/documents/settings.go:126
 msgctxt "setting description"
 msgid "Most days a workspace can keep trashed pages and folders before they are deleted for good"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:276
+#: internal/pkg/chats/settings.go:270
 msgctxt "setting description"
 msgid "Most files attached to a chat message"
 msgstr ""
@@ -14421,17 +14560,17 @@ msgctxt "setting description"
 msgid "Most integrations in a workspace"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:262
+#: internal/pkg/chats/settings.go:256
 msgctxt "setting description"
 msgid "Most people in a group chat"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:145
+#: internal/pkg/documents/settings_plan.go:137
 msgctxt "setting description"
 msgid "Most versions a page keeps"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:165
+#: internal/pkg/documents/settings_plan.go:157
 msgctxt "setting description"
 msgid "Most versions a workspace can let a page keep"
 msgstr ""
@@ -14441,7 +14580,7 @@ msgctxt "setting description"
 msgid "Most webhook deliveries waiting for each integration"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:299
+#: internal/pkg/mailing/module.go:292
 msgctxt "setting description"
 msgid "Name used as sender for outgoing emails"
 msgstr ""
@@ -14461,12 +14600,12 @@ msgctxt "setting description"
 msgid "Number of days a published or fatal outbox row is kept before automatic deletion"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:131
+#: internal/pkg/guests/settings.go:119
 msgctxt "setting description"
 msgid "Number of days the addresses and answers of people from outside are kept once their event or invitation is over: 1 to 3650"
 msgstr ""
 
-#: internal/pkg/oauth/settings.go:96
+#: internal/pkg/oauth/settings.go:80
 msgctxt "setting description"
 msgid "Number of days the history of the connected apps' calls is kept: 1 to 3650"
 msgstr ""
@@ -14481,12 +14620,12 @@ msgctxt "setting description"
 msgid "Only people whose email address is in one of these domains can be members (e.g. example.com); empty allows all. Members in other domains can no longer sign in"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:117
+#: internal/pkg/documents/settings_plan.go:109
 msgctxt "setting description"
 msgid "Pages used as templates for new pages"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:148
+#: internal/pkg/health/healthsettings/settings.go:126
 msgctxt "setting description"
 msgid "Percentage of a database pool's connections in use past which the database is yellow, from 1 to 100"
 msgstr ""
@@ -14496,42 +14635,42 @@ msgctxt "setting description"
 msgid "Personal, shared and project calendars and invitations"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:68
+#: internal/pkg/workhours/settings.go:69
 msgctxt "setting description"
 msgid "Refuse calendar events outside working hours, but those over several days and all-day ones, except for the exempt members"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:77
+#: internal/pkg/workhours/settings.go:78
 msgctxt "setting description"
 msgid "Refuse starting or joining calls outside working hours, except for the exempt members; calls going on are not ended"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:89
+#: internal/pkg/workhours/settings.go:90
 msgctxt "setting description"
 msgid "Refuse writing in chats outside working hours (messages, edits, deletions, reactions, polls, pins), except for the exempt members; reading stays open"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:176
+#: internal/pkg/mailing/module.go:175
 msgctxt "setting description"
 msgid "SMTP server address, may be a hostname or an IP (v4 or V6)"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:225
+#: internal/pkg/mailing/module.go:218
 msgctxt "setting description"
 msgid "SMTP server password"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:211
+#: internal/pkg/chats/settings.go:205
 msgctxt "setting description"
 msgid "STUN and TURN server addresses for calls, comma-separated (stun:, turn:, turns:)"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:201
+#: internal/pkg/chats/settings.go:195
 msgctxt "setting description"
 msgid "Secret shared with the SFU media server, signing the tokens that let people into a call; generated when the server starts if empty"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:222
+#: internal/pkg/chats/settings.go:216
 msgctxt "setting description"
 msgid "Secret shared with the TURN server, from which short-lived call credentials are derived"
 msgstr ""
@@ -14566,7 +14705,7 @@ msgctxt "setting description"
 msgid "Serve the Swagger UI at /swagger; it needs the OpenAPI specifications turned on"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:96
+#: internal/pkg/documents/settings_plan.go:88
 msgctxt "setting description"
 msgid "Several members editing a page at once"
 msgstr ""
@@ -14581,7 +14720,7 @@ msgctxt "setting description"
 msgid "Should use insecure protocols (HTTP, no TLS, etc.)"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:269
+#: internal/pkg/mailing/module.go:262
 msgctxt "setting description"
 msgid "Skip the verification of the SMTP server's SSL certificate"
 msgstr ""
@@ -14621,17 +14760,17 @@ msgctxt "setting description"
 msgid "Token readers must give (Authorization: Bearer), at least 16 characters; none when empty"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:301
+#: internal/pkg/chats/settings.go:295
 msgctxt "setting description"
 msgid "Turns chats on: channels, groups, direct messages and calls. Turned off, they are unavailable and kept until it is turned back on"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:163
+#: internal/pkg/documents/settings.go:141
 msgctxt "setting description"
 msgid "Turns the documents base on: folders and pages shared in the workspace. Turned off, they are unavailable and kept until it is turned back on; task and milestone descriptions keep working"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:212
+#: internal/pkg/mailing/module.go:205
 msgctxt "setting description"
 msgid "Username used for authentication"
 msgstr ""
@@ -14646,7 +14785,7 @@ msgctxt "setting description"
 msgid "Users can add an authenticator app (TOTP) as second factor"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:239
+#: internal/pkg/documents/settings_plan.go:231
 msgctxt "setting description"
 msgid "Versions a page keeps; older ones are deleted"
 msgstr ""
@@ -14702,7 +14841,7 @@ msgctxt "setting title"
 msgid "API calls per minute"
 msgstr ""
 
-#: internal/pkg/oauth/settings.go:63
+#: internal/pkg/oauth/settings.go:55
 msgctxt "setting title"
 msgid "Access token lifetime"
 msgstr ""
@@ -14717,7 +14856,7 @@ msgctxt "setting title"
 msgid "Allow common passwords"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:118
+#: internal/pkg/guests/settings.go:106
 msgctxt "setting title"
 msgid "Allow guest access"
 msgstr ""
@@ -14772,8 +14911,8 @@ msgctxt "setting title"
 msgid "Application domain"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:275
-#: internal/pkg/chats/settings.go:339
+#: internal/pkg/chats/settings.go:269
+#: internal/pkg/chats/settings.go:333
 msgctxt "setting title"
 msgid "Attachments per message"
 msgstr ""
@@ -14783,22 +14922,22 @@ msgctxt "setting title"
 msgid "Authenticator apps"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:64
+#: internal/pkg/workhours/settings.go:65
 msgctxt "setting title"
 msgid "Block calendar events outside working hours"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:76
+#: internal/pkg/workhours/settings.go:77
 msgctxt "setting title"
 msgid "Block calls outside working hours"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:85
+#: internal/pkg/workhours/settings.go:86
 msgctxt "setting title"
 msgid "Block chat messages outside working hours"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:147
+#: internal/pkg/health/healthsettings/settings.go:125
 msgctxt "setting title"
 msgid "Busy database pool"
 msgstr ""
@@ -14810,107 +14949,107 @@ msgid "Calendars"
 msgstr ""
 
 #: internal/pkg/plans/registry.go:141
-#: internal/pkg/chats/settings.go:404
+#: internal/pkg/chats/settings.go:398
 msgctxt "setting title"
 msgid "Call size"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:210
+#: internal/pkg/chats/settings.go:204
 msgctxt "setting title"
 msgid "Calls STUN and TURN servers"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:221
+#: internal/pkg/chats/settings.go:215
 msgctxt "setting title"
 msgid "Calls TURN secret"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:189
+#: internal/pkg/chats/settings.go:183
 msgctxt "setting title"
 msgid "Calls media server"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:200
+#: internal/pkg/chats/settings.go:194
 msgctxt "setting title"
 msgid "Calls media server secret"
 msgstr ""
 
-#: internal/pkg/oauth/settings.go:95
+#: internal/pkg/oauth/settings.go:79
 msgctxt "setting title"
 msgid "Calls retention (days)"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:158
+#: internal/pkg/chats/settings.go:152
 msgctxt "setting title"
 msgid "Chat change log retention"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:282
-#: internal/pkg/chats/settings.go:352
+#: internal/pkg/chats/settings.go:276
+#: internal/pkg/chats/settings.go:346
 msgctxt "setting title"
 msgid "Chat sync window"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:250
-#: internal/pkg/chats/settings.go:300
+#: internal/pkg/chats/settings.go:244
+#: internal/pkg/chats/settings.go:294
 msgctxt "setting title"
 msgid "Chats"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:95
+#: internal/pkg/health/healthsettings/settings.go:69
 msgctxt "setting title"
 msgid "Check timeout"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:102
+#: internal/pkg/workspacesettings/general.go:105
 msgctxt "setting title"
 msgid "Civility"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:95
-#: internal/pkg/documents/settings_plan.go:185
+#: internal/pkg/documents/settings_plan.go:87
+#: internal/pkg/documents/settings_plan.go:177
 msgctxt "setting title"
 msgid "Co-editing"
 msgstr ""
 
-#: internal/pkg/gotenberg/settings.go:92
+#: internal/pkg/gotenberg/settings.go:81
 msgctxt "setting title"
 msgid "Conversion timeout"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:412
+#: internal/pkg/chats/settings.go:406
 msgctxt "setting title"
 msgid "Custom call backgrounds"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:87
+#: internal/pkg/guests/settings.go:73
 msgctxt "setting title"
 msgid "Daily invitations per member"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:100
+#: internal/pkg/guests/settings.go:87
 msgctxt "setting title"
 msgid "Daily invitations per workspace"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:125
+#: internal/pkg/health/healthsettings/settings.go:101
 msgctxt "setting title"
 msgid "Database ping timeout"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:94
+#: internal/pkg/workspacesettings/general.go:97
 msgctxt "setting title"
 msgid "Default language"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:132
-#: internal/pkg/documents/settings_plan.go:228
+#: internal/pkg/documents/settings_plan.go:124
+#: internal/pkg/documents/settings_plan.go:220
 msgctxt "setting title"
 msgid "Document exports"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:103
-#: internal/pkg/documents/settings.go:162
+#: internal/pkg/documents/settings.go:79
+#: internal/pkg/documents/settings.go:140
 msgctxt "setting title"
 msgid "Documents"
 msgstr ""
@@ -14920,8 +15059,8 @@ msgctxt "setting title"
 msgid "Enable the SaaS API"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:149
-#: internal/pkg/documents/settings_plan.go:251
+#: internal/pkg/documents/settings_plan.go:141
+#: internal/pkg/documents/settings_plan.go:243
 msgctxt "setting title"
 msgid "Export size"
 msgstr ""
@@ -14932,7 +15071,7 @@ msgctxt "setting title"
 msgid "External calendar sync"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:130
+#: internal/pkg/guests/settings.go:118
 msgctxt "setting title"
 msgid "External people's data retention (days)"
 msgstr ""
@@ -14967,24 +15106,24 @@ msgctxt "setting title"
 msgid "Google client secret"
 msgstr ""
 
-#: internal/pkg/gotenberg/settings.go:78
+#: internal/pkg/gotenberg/settings.go:67
 msgctxt "setting title"
 msgid "Gotenberg URL"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:174
+#: internal/pkg/documents/settings.go:152
 msgctxt "setting title"
 msgid "Group mentions"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:261
-#: internal/pkg/chats/settings.go:313
+#: internal/pkg/chats/settings.go:255
+#: internal/pkg/chats/settings.go:307
 msgctxt "setting title"
 msgid "Group size"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:146
-#: internal/pkg/guests/settings.go:176
+#: internal/pkg/guests/settings.go:130
+#: internal/pkg/guests/settings.go:160
 msgctxt "setting title"
 msgid "Guest access"
 msgstr ""
@@ -15031,32 +15170,32 @@ msgctxt "setting title"
 msgid "JWT signing secret"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:178
+#: internal/pkg/chats/settings.go:172
 msgctxt "setting title"
 msgid "Largest call"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:172
+#: internal/pkg/documents/settings_plan.go:164
 msgctxt "setting title"
 msgid "Largest export"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:135
+#: internal/pkg/documents/settings.go:111
 msgctxt "setting title"
 msgid "Largest group mention"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:125
+#: internal/pkg/chats/settings.go:119
 msgctxt "setting title"
 msgid "Largest group size"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:169
+#: internal/pkg/health/healthsettings/settings.go:149
 msgctxt "setting title"
 msgid "Late broker outbox"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:191
+#: internal/pkg/health/healthsettings/settings.go:173
 msgctxt "setting title"
 msgid "Late mails"
 msgstr ""
@@ -15076,22 +15215,22 @@ msgctxt "setting title"
 msgid "Long sessions duration"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:136
+#: internal/pkg/chats/settings.go:130
 msgctxt "setting title"
 msgid "Longest message"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:148
+#: internal/pkg/documents/settings.go:125
 msgctxt "setting title"
 msgid "Longest trash retention"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:148
+#: internal/pkg/mailing/module.go:147
 msgctxt "setting title"
 msgid "Mailing enabled"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:383
+#: internal/pkg/chats/settings.go:377
 msgctxt "setting title"
 msgid "Master password strength"
 msgstr ""
@@ -15121,8 +15260,8 @@ msgctxt "setting title"
 msgid "Members add custom emoji"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:268
-#: internal/pkg/chats/settings.go:326
+#: internal/pkg/chats/settings.go:262
+#: internal/pkg/chats/settings.go:320
 msgctxt "setting title"
 msgid "Message length"
 msgstr ""
@@ -15167,7 +15306,7 @@ msgctxt "setting title"
 msgid "Microsoft client secret"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:147
+#: internal/pkg/chats/settings.go:141
 msgctxt "setting title"
 msgid "Most attachments per message"
 msgstr ""
@@ -15177,12 +15316,12 @@ msgctxt "setting title"
 msgid "Most integrations"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:163
+#: internal/pkg/documents/settings_plan.go:155
 msgctxt "setting title"
 msgid "Most versions kept"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:110
+#: internal/pkg/workspacesettings/general.go:113
 msgctxt "setting title"
 msgid "Nicknames"
 msgstr ""
@@ -15202,12 +15341,12 @@ msgctxt "setting title"
 msgid "OpenAPI specifications"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:308
+#: internal/pkg/mailing/module.go:301
 msgctxt "setting title"
 msgid "Outbox batch size"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:328
+#: internal/pkg/mailing/module.go:315
 msgctxt "setting title"
 msgid "Outbox max retries"
 msgstr ""
@@ -15217,31 +15356,31 @@ msgctxt "setting title"
 msgid "Outbox retention (days)"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:108
-#: internal/pkg/documents/settings_plan.go:200
+#: internal/pkg/documents/settings_plan.go:100
+#: internal/pkg/documents/settings_plan.go:192
 msgctxt "setting title"
 msgid "Page approvals"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:103
-#: internal/pkg/documents/settings_plan.go:193
+#: internal/pkg/documents/settings_plan.go:95
+#: internal/pkg/documents/settings_plan.go:185
 msgctxt "setting title"
 msgid "Page comments"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:124
-#: internal/pkg/documents/settings_plan.go:220
+#: internal/pkg/documents/settings_plan.go:116
+#: internal/pkg/documents/settings_plan.go:212
 msgctxt "setting title"
 msgid "Page imports"
 msgstr ""
 
-#: internal/pkg/guests/settings.go:187
+#: internal/pkg/guests/settings.go:171
 msgctxt "setting title"
 msgid "Page invitations last (days)"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:116
-#: internal/pkg/documents/settings_plan.go:210
+#: internal/pkg/documents/settings_plan.go:108
+#: internal/pkg/documents/settings_plan.go:202
 msgctxt "setting title"
 msgid "Page templates"
 msgstr ""
@@ -15261,17 +15400,17 @@ msgctxt "setting title"
 msgid "Password strong entropy"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:362
+#: internal/pkg/chats/settings.go:356
 msgctxt "setting title"
 msgid "Private chats"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:371
+#: internal/pkg/chats/settings.go:365
 msgctxt "setting title"
 msgid "Private chats recovery"
 msgstr ""
 
-#: internal/pkg/workspacesettings/general.go:118
+#: internal/pkg/workspacesettings/general.go:121
 msgctxt "setting title"
 msgid "Profile pictures"
 msgstr ""
@@ -15286,12 +15425,12 @@ msgctxt "setting title"
 msgid "Redirection of the bare domain"
 msgstr ""
 
-#: internal/pkg/oauth/settings.go:79
+#: internal/pkg/oauth/settings.go:67
 msgctxt "setting title"
 msgid "Refresh token lifetime"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:106
+#: internal/pkg/health/healthsettings/settings.go:81
 msgctxt "setting title"
 msgid "Report lifetime"
 msgstr ""
@@ -15301,42 +15440,42 @@ msgctxt "setting title"
 msgid "Require a second factor"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:341
+#: internal/pkg/mailing/module.go:328
 msgctxt "setting title"
 msgid "SMTP debug logging"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:248
+#: internal/pkg/mailing/module.go:241
 msgctxt "setting title"
 msgid "SMTP force SSL"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:235
+#: internal/pkg/mailing/module.go:228
 msgctxt "setting title"
 msgid "SMTP local hostname"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:221
+#: internal/pkg/mailing/module.go:214
 msgctxt "setting title"
 msgid "SMTP password"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:172
+#: internal/pkg/mailing/module.go:171
 msgctxt "setting title"
 msgid "SMTP server address"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:192
+#: internal/pkg/mailing/module.go:191
 msgctxt "setting title"
 msgid "SMTP server port"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:265
+#: internal/pkg/mailing/module.go:258
 msgctxt "setting title"
 msgid "SMTP skip SSL verify"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:208
+#: internal/pkg/mailing/module.go:201
 msgctxt "setting title"
 msgid "SMTP username"
 msgstr ""
@@ -15356,12 +15495,12 @@ msgctxt "setting title"
 msgid "Security keys and passkeys"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:295
+#: internal/pkg/mailing/module.go:288
 msgctxt "setting title"
 msgid "Sender display name"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:282
+#: internal/pkg/mailing/module.go:275
 msgctxt "setting title"
 msgid "Sender email address"
 msgstr ""
@@ -15411,22 +15550,22 @@ msgctxt "setting title"
 msgid "Single sign-on"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:158
+#: internal/pkg/health/healthsettings/settings.go:137
 msgctxt "setting title"
 msgid "Slow cache ping"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:136
+#: internal/pkg/health/healthsettings/settings.go:113
 msgctxt "setting title"
 msgid "Slow database ping"
 msgstr ""
 
-#: internal/pkg/health/healthsettings/settings.go:180
+#: internal/pkg/health/healthsettings/settings.go:161
 msgctxt "setting title"
 msgid "Storages check lifetime"
 msgstr ""
 
-#: internal/pkg/chats/settings.go:114
+#: internal/pkg/chats/settings.go:108
 msgctxt "setting title"
 msgid "Strictest master password"
 msgstr ""
@@ -15441,7 +15580,7 @@ msgctxt "setting title"
 msgid "Thumbnail widths"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:55
+#: internal/pkg/workhours/settings.go:56
 msgctxt "setting title"
 msgid "Time zone"
 msgstr ""
@@ -15451,7 +15590,7 @@ msgctxt "setting title"
 msgid "Tool calls per minute"
 msgstr ""
 
-#: internal/pkg/documents/settings.go:186
+#: internal/pkg/documents/settings.go:164
 msgctxt "setting title"
 msgid "Trash retention"
 msgstr ""
@@ -15476,8 +15615,8 @@ msgctxt "setting title"
 msgid "Upload link secret"
 msgstr ""
 
-#: internal/pkg/documents/settings_plan.go:144
-#: internal/pkg/documents/settings_plan.go:238
+#: internal/pkg/documents/settings_plan.go:136
+#: internal/pkg/documents/settings_plan.go:230
 msgctxt "setting title"
 msgid "Versions kept"
 msgstr ""
@@ -15538,12 +15677,12 @@ msgctxt "setting warning"
 msgid "Setting this to true may compromise security"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:273
+#: internal/pkg/mailing/module.go:266
 msgctxt "setting warning"
 msgid "Should be false in most cases since it makes the SSL connection vulnerable"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:256
+#: internal/pkg/mailing/module.go:249
 msgctxt "setting warning"
 msgid "Should be false in most cases since the authentication mechanism should use the STARTTLS extension instead"
 msgstr ""
@@ -15553,7 +15692,7 @@ msgctxt "setting warning"
 msgid "The server runs this program on every export with diagrams: only point it at mermaid-cli"
 msgstr ""
 
-#: internal/pkg/gotenberg/settings.go:83
+#: internal/pkg/gotenberg/settings.go:72
 msgctxt "setting warning"
 msgid "The server sends the exported pages to this service: Gotenberg has no authentication, keep it on a private network"
 msgstr ""
@@ -15602,39 +15741,39 @@ msgctxt "test context"
 msgid "single message static"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:198
+#: internal/pkg/rest/resterrors/errors.go:201
 msgctxt "validation error"
 msgid "Invalid email address"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:196
+#: internal/pkg/rest/resterrors/errors.go:199
 msgctxt "validation error"
 msgid "This field is required"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:328
+#: internal/pkg/rest/resterrors/errors.go:331
 msgctxt "validation error"
 msgid "value must be at least %d"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:373
+#: internal/pkg/rest/resterrors/errors.go:376
 msgctxt "validation error"
 msgid "value must be at most %d"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:206
+#: internal/pkg/rest/resterrors/errors.go:209
 msgctxt "validation error"
 msgid "value must be one of: %s"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:318
+#: internal/pkg/rest/resterrors/errors.go:321
 msgctxt "validation error"
 msgid "value must have at least %d character"
 msgid_plural "value must have at least %d characters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: internal/pkg/rest/resterrors/errors.go:363
+#: internal/pkg/rest/resterrors/errors.go:366
 msgctxt "validation error"
 msgid "value must have at most %d character"
 msgid_plural "value must have at most %d characters"

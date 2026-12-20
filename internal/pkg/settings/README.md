@@ -112,22 +112,27 @@ func init() {
 
 **`RegisterParams` fields:**
 
-| Field         | Type     | Required | Validation                     | Description                                                                                                                  |
-|---------------|----------|----------|--------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| `Key`         | `Key`    | yes      | custom `setting_key` (Valid()) | The setting key (see [Key format](#key-format)).                                                                             |
-| `Category`    | `Key`    | yes      | custom `setting_key` (Valid()) | The category key this setting belongs to (must be registered first).                                                         |
-| `Default`     | `any`    | yes      | —                              | Default value. Its concrete type determines the setting type (bool, string, int, duration, etc.).                            |
-| `Title`       | `string` | yes      | required, 3–64 chars           | Short, human-readable and translatable title shown in the admin UI.                                                          |
-| `Description` | `string` | no       | not only whitespace            | Human-readable and translatable description shown in the admin UI.                                                           |
-| `Warning`     | `string` | no       | not only whitespace            | Human-readable and translatable warning message shown in the admin UI to caution about side-effects of changing the setting. |
-| `Sensitive`   | `bool`   | no       | exclusive with `Public`        | Marks the value as sensitive (passwords, tokens). Encrypted at rest, only revealed to instance admins and in code.           |
-| `Public`      | `bool`   | no       | exclusive with `Sensitive`     | Marks the setting as publicly readable (no authentication required).                                                         |
-| `Multiline`   | `bool`   | no       | —                              | Tells the admin UI to edit a string value in a multi-line field (a PEM key, for example).                                    |
-| `Validator`   | `func`   | no       | —                              | Called before persisting a new value. Receives `(ctx, Handler, value)` and returns an error to reject the change.            |
+| Field         | Type       | Required | Validation                                                         | Description                                                                                                                  |
+|---------------|------------|----------|--------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| `Key`         | `Key`      | yes      | custom `setting_key` (Valid())                                     | The setting key (see [Key format](#key-format)).                                                                             |
+| `Category`    | `Key`      | yes      | custom `setting_key` (Valid())                                     | The category key this setting belongs to (must be registered first).                                                         |
+| `Default`     | `any`      | yes      | —                                                                  | Default value. Its concrete type determines the setting type (bool, string, int, duration, etc.).                            |
+| `Title`       | `string`   | yes      | required, 3–64 chars                                               | Short, human-readable and translatable title shown in the admin UI.                                                          |
+| `Description` | `string`   | no       | not only whitespace                                                | Human-readable and translatable description shown in the admin UI.                                                           |
+| `Warning`     | `string`   | no       | not only whitespace                                                | Human-readable and translatable warning message shown in the admin UI to caution about side-effects of changing the setting. |
+| `Sensitive`   | `bool`     | no       | exclusive with `Public`                                            | Marks the value as sensitive (passwords, tokens). Encrypted at rest, only revealed to instance admins and in code.           |
+| `Public`      | `bool`     | no       | exclusive with `Sensitive`                                         | Marks the setting as publicly readable (no authentication required).                                                         |
+| `Multiline`   | `bool`     | no       | —                                                                  | Tells the admin UI to edit a string value in a multi-line field (a PEM key, for example).                                    |
+| `Min`         | `any`      | no       | of `Default`'s type, a number, duration or time; at most `Default` | Lowest value `Set` accepts; given to clients.                                                                                |
+| `Max`         | `any`      | no       | as `Min`, at least `Default` and `Min`                             | Highest value `Set` accepts; given to clients.                                                                               |
+| `Values`      | `[]Choice` | no       | of `Default`'s type, `Default` among them                          | The only values `Set` accepts, each with a translatable `Label`; given to clients to offer.                                  |
+| `Validator`   | `func`     | no       | —                                                                  | Called before persisting a new value. Receives `(ctx, Handler, value)` and returns an error to reject the change.            |
 
-`Title` must use `i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "<static literal>")`, `Description` must use `i18n.DefaultLocale.GetC(settings.SETTING_DESCRIPTION_CONTEXT, "<static literal>")`, and `Warning` must use `i18n.DefaultLocale.GetC(settings.SETTING_WARNING_CONTEXT, "<static literal>")` so that xgettext can extract the strings for translation. Category titles and descriptions similarly use `SETTING_CATEGORY_TITLE_CONTEXT` and `SETTING_CATEGORY_DESCRIPTION_CONTEXT`. All five constants are registered in xgettext's `allowedConstants` so it resolves their values at extraction time.
+`Title` must use `i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "<static literal>")`, `Description` must use `i18n.DefaultLocale.GetC(settings.SETTING_DESCRIPTION_CONTEXT, "<static literal>")`, `Warning` must use `i18n.DefaultLocale.GetC(settings.SETTING_WARNING_CONTEXT, "<static literal>")`, and a `Choice` label `i18n.DefaultLocale.GetC(settings.SETTING_VALUE_CONTEXT, "<static literal>")` (a label that is a name, such as a language's own, may stay untranslated) so that xgettext can extract the strings for translation. Category titles and descriptions similarly use `SETTING_CATEGORY_TITLE_CONTEXT` and `SETTING_CATEGORY_DESCRIPTION_CONTEXT`. All five constants are registered in xgettext's `allowedConstants` so it resolves their values at extraction time.
 
-Validation is performed by `go-playground/validator/v10` with three custom validators: `setting_key` (delegates to `Key.Valid()`), `setting_category_key` (delegates to `Key.Valid()` and rejects dots), and `not_only_spaces` (rejects whitespace-only strings). Invalid specs return `ErrInvalidSpec`.
+Validation is performed by `go-playground/validator/v10` with three custom validators: `setting_key` (delegates to `Key.Valid()`), `setting_category_key` (delegates to `Key.Valid()` and rejects dots), and `not_only_spaces` (rejects whitespace-only strings). Invalid specs return `ErrInvalidSpec`, as do a `Min`, `Max` or `Values` that do not fit `Default`.
+
+Prefer `Min`, `Max` and `Values` to a `Validator` for bounds and fixed choices: clients learn them (completion, pickers, inline checks) where a `Validator` stays opaque. `Specs.Lowest()` and `Specs.Highest()` give the bounds and `Specs.Options()` the values, in the string form of `Setting.Value` (a duration in nanoseconds), for outputs.
 
 ## Common settings
 
@@ -190,6 +195,7 @@ err := handler.Set(ctx, MyModuleCategory, MyModuleFeatureEnabled, true)
 ```
 
 - Validates the value type matches the registered type.
+- Refuses a value below `Min` or above `Max` (`ErrOutOfRange`), or none of `Values` (`ErrNotAChoice`), both wrapped in `ErrInvalidValue`.
 - Runs the optional `Validator` function.
 - If the value equals the default, the database row's `value` is set to **NULL**.
 - Otherwise, encrypts (if sensitive) and upserts with the new value.

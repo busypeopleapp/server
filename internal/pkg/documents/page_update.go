@@ -84,9 +84,11 @@ func (i *Instance) UpdatePage(ctx context.Context, params UpdatePageParams) (Doc
 		}
 		out, number = documentFromDB(row), params.Version
 		if params.Blocks != nil {
-			if number, err = i.savePageContent(ctx, q, tx, row, number, params); err != nil {
-				return err
+			v, errSave := i.savePageContent(ctx, q, tx, row, number, *params.Blocks, params.Actor)
+			if errSave != nil {
+				return errSave
 			}
+			number = v.Version
 		}
 		if params.Name != nil {
 			out, err = i.Update(ctx, out.ID, UpdateParams{Name: params.Name, Actor: params.Actor}, tx)
@@ -112,16 +114,28 @@ func (i *Instance) lockPage(
 	q repository.TXQuerier,
 	params UpdatePageParams,
 ) (*repository.Document, error) {
-	row, err := q.SelectDocumentByIDForUpdate(ctx, params.Document)
+	return i.lockContent(ctx, q, params.Workspace, params.Document, params.Version, Document.IsPage)
+}
+
+// lockContent locks a document of the workspace that accept takes,
+// changeable, whose latest version is the one a change was made on.
+func (i *Instance) lockContent(
+	ctx context.Context,
+	q repository.TXQuerier,
+	workspace, document types.IDV7,
+	version int32,
+	accept func(Document) bool,
+) (*repository.Document, error) {
+	row, err := q.SelectDocumentByIDForUpdate(ctx, document)
 	if db.IsErrNotFound(err) {
 		return nil, ErrNoSuchDocument
 	}
 	if err != nil {
-		i.logger.Warn("failed to lock a page", zap.Error(err))
+		i.logger.Warn("failed to lock a document", zap.Error(err))
 		return nil, db.Error(err)
 	}
 	d := documentFromDB(row)
-	if d.Workspace != params.Workspace || !d.IsPage() {
+	if d.Workspace != workspace || !accept(d) {
 		return nil, ErrNoSuchDocument
 	}
 	if err = i.requireChangeable(ctx, q, d); err != nil {
@@ -132,32 +146,33 @@ func (i *Instance) lockPage(
 		i.logger.Warn("failed to read the latest document version", zap.Error(err))
 		return nil, db.Error(err)
 	}
-	if latest != params.Version {
+	if latest != version {
 		return nil, ErrVersionConflict
 	}
 	return row, nil
 }
 
-// savePageContent saves a page's new content on its latest version,
-// unless co-editing steps wait for a snapshot and are not abandoned, and
-// detaches the threads it no longer holds. Returns the new version's
-// number.
+// savePageContent saves a page's or a description's new content on its
+// latest version, unless co-editing steps wait for a snapshot and are not
+// abandoned, and detaches the threads it no longer holds. Returns the new
+// version.
 func (i *Instance) savePageContent(
 	ctx context.Context,
 	q repository.TXQuerier,
 	tx pgx.Tx,
 	doc *repository.Document,
 	latest int32,
-	params UpdatePageParams,
-) (int32, error) {
+	blocks []NewBlock,
+	actor *types.IDV7,
+) (Version, error) {
 	collab, err := i.lockCollab(ctx, q, doc.ID)
 	if err != nil {
-		return 0, err
+		return Version{}, err
 	}
 	if collab.SnapshotVersion.Valid && collab.SnapshotVersion.Int32 == latest &&
 		collab.Version > collab.SnapshotSteps {
 		if !i.stepsAbandoned(ctx, collab) {
-			return 0, ErrLiveEditing
+			return Version{}, ErrLiveEditing
 		}
 		// The save resets co-editing (CreateVersion): the steps go.
 		i.logger.Warn("dropping co-editing steps abandoned without a snapshot",
@@ -168,18 +183,16 @@ func (i *Instance) savePageContent(
 	}
 	before, err := i.latestMarks(ctx, q, doc.ID)
 	if err != nil {
-		return 0, err
+		return Version{}, err
 	}
-	v, err := i.CreateVersion(ctx, CreateVersionParams{
-		Document: doc.ID, Blocks: *params.Blocks, Actor: params.Actor,
-	}, tx)
+	v, err := i.CreateVersion(ctx, CreateVersionParams{Document: doc.ID, Blocks: blocks, Actor: actor}, tx)
 	if err != nil {
-		return 0, err
+		return Version{}, err
 	}
 	if err = i.detachThreads(ctx, q, tx, doc, before); err != nil {
-		return 0, err
+		return Version{}, err
 	}
-	return v.Version, nil
+	return v, nil
 }
 
 // detachThreads makes the threads of a page whose marked text or block

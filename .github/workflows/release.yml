@@ -1,9 +1,10 @@
 # Releases main as VERSION (v1.2.3), run by hand by a maintainer (Actions →
 # Release → Run workflow, or gh workflow run release.yml -f version=v1.2.3):
 # writes the changelog with that version's section first, and the version
-# in the Go client of pkg/api, commits them on main, then tags that commit
-# VERSION and pkg/api/VERSION (the Go client is versioned with the server,
-# even when no route changed). The tag, made with the release bot's
+# in the Go clients of pkg/api and pkg/e2ee, commits them on main, then
+# tags that commit VERSION, pkg/api/VERSION, pkg/e2ee/VERSION and
+# pkg/realtime/VERSION (the Go clients are versioned with the server, even
+# when nothing of theirs changed). The tag, made with the release bot's
 # token, starts the publish workflow, and the changelog at the tag already
 # lists its version instead of "Unreleased". Releases are BusyPeople staff's
 # job: only maintainers can run this workflow and create v* tags.
@@ -51,7 +52,7 @@ jobs:
           VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: |
-          for tag in "$VERSION" "pkg/api/${VERSION}"; do
+          for tag in "$VERSION" "pkg/api/${VERSION}" "pkg/e2ee/${VERSION}" "pkg/realtime/${VERSION}"; do
             if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
               echo "${tag} is already tagged"; exit 1
             fi
@@ -59,14 +60,19 @@ jobs:
           make changelog NEXT_TAG="$VERSION"
           # The server's version the Go client was released with: api.New
           # checks the server's against it.
-          sed -i "s/^const Version = \".*\"$/const Version = \"${VERSION}\"/" pkg/api/version.go
-          grep -qx "const Version = \"${VERSION}\"" pkg/api/version.go
+          # pkg/e2ee's names the vectors it generates (server@VERSION).
+          for file in pkg/api/version.go pkg/e2ee/version.go; do
+            sed -i "s/^const Version = \".*\"$/const Version = \"${VERSION}\"/" "$file"
+            grep -qx "const Version = \"${VERSION}\"" "$file"
+          done
           # No [skip ci] here: GitHub would also skip the tag's workflows,
           # since the tag points to this commit. The changelog workflow that
           # this commit starts finds CHANGELOG.md up to date.
           commit=$(.github/scripts/signed-commit.sh main "docs(documentation): changelog of ${VERSION}" \
-            CHANGELOG.md pkg/api/version.go)
+            CHANGELOG.md pkg/api/version.go pkg/e2ee/version.go)
           # The Go client's tag first: it exists by the time the server's
           # starts the publish workflow.
           .github/scripts/create-tag.sh "pkg/api/${VERSION}" "$commit"
+          .github/scripts/create-tag.sh "pkg/e2ee/${VERSION}" "$commit"
+          .github/scripts/create-tag.sh "pkg/realtime/${VERSION}" "$commit"
           .github/scripts/create-tag.sh "$VERSION" "$commit"

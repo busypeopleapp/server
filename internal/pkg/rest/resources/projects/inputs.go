@@ -293,16 +293,17 @@ type DeleteTaskStatusInput struct {
 type PostTaskInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
-	ID          types.IDV7      `path:"id" description:"Identifier of the project"`
-	ParentTask  types.NullIDV7  `          description:"Optional parent task id (creates a sub-task; one nesting level only)"                                                                                                   json:"parent_task,omitzero"`
-	Name        string          `          description:"Task name"                                                                                                                                                              json:"name"                  validate:"required,max=256"`
-	Description json.RawMessage `          description:"Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})" json:"description,omitempty"`
-	Assignee    types.NullIDV7  `          description:"Optional assignee user id"                                                                                                                                              json:"assignee,omitzero"`
-	Status      types.NullIDV7  `          description:"Optional status id (must belong to the same project)"                                                                                                                   json:"status,omitzero"`
-	DueDate     *time.Time      `          description:"Optional due date"                                                                                                                                                      json:"due_date,omitempty"`
-	Milestone   types.NullIDV7  `          description:"Optional milestone of the project (top-level tasks only; milestones must be enabled)"                                                                                   json:"milestone,omitzero"`
-	Sprint      *int32          `          description:"Optional sprint number to plan the task in (top-level tasks only; not a closed sprint; sprints must be enabled)"                                                        json:"sprint,omitempty"`
-	Labels      []string        `          description:"Optional labels: category::value, or value ids, of the project's label categories (up to 50)"                                                                           json:"labels,omitempty"      validate:"max=50"`
+	ID                  types.IDV7      `path:"id" description:"Identifier of the project"`
+	ParentTask          types.NullIDV7  `          description:"Optional parent task id (creates a sub-task; one nesting level only)"                                                                                                   json:"parent_task,omitzero"`
+	Name                string          `          description:"Task name"                                                                                                                                                              json:"name"                           validate:"required,max=256"`
+	Description         json.RawMessage `          description:"Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})" json:"description,omitempty"          validate:"excluded_with=DescriptionMarkdown"`
+	DescriptionMarkdown string          `          description:"Instead of description: the initial description in Markdown, 1 MiB at most"                                                                                             json:"description_markdown,omitempty" validate:"max=1048576"`
+	Assignee            types.NullIDV7  `          description:"Optional assignee user id"                                                                                                                                              json:"assignee,omitzero"`
+	Status              types.NullIDV7  `          description:"Optional status id (must belong to the same project)"                                                                                                                   json:"status,omitzero"`
+	DueDate             *time.Time      `          description:"Optional due date"                                                                                                                                                      json:"due_date,omitempty"`
+	Milestone           types.NullIDV7  `          description:"Optional milestone of the project (top-level tasks only; milestones must be enabled)"                                                                                   json:"milestone,omitzero"`
+	Sprint              *int32          `          description:"Optional sprint number to plan the task in (top-level tasks only; not a closed sprint; sprints must be enabled)"                                                        json:"sprint,omitempty"`
+	Labels              []string        `          description:"Optional labels: category::value, or value ids, of the project's label categories (up to 50)"                                                                           json:"labels,omitempty"               validate:"max=50"`
 }
 
 // GetTasksInput lists tasks of a project, paginated, with optional
@@ -618,10 +619,11 @@ type GetMilestonesInput struct {
 type PostMilestoneInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
-	ID          types.IDV7      `path:"id" description:"Identifier of the project"`
-	Name        string          `          description:"Milestone name, unique in the project"                                                                                                                                  json:"name"                  validate:"required,max=128"`
-	DueDate     *time.Time      `          description:"Optional due date"                                                                                                                                                      json:"due_date,omitempty"`
-	Description json.RawMessage `          description:"Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})" json:"description,omitempty"`
+	ID                  types.IDV7      `path:"id" description:"Identifier of the project"`
+	Name                string          `          description:"Milestone name, unique in the project"                                                                                                                                  json:"name"                           validate:"required,max=128"`
+	DueDate             *time.Time      `          description:"Optional due date"                                                                                                                                                      json:"due_date,omitempty"`
+	Description         json.RawMessage `          description:"Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})" json:"description,omitempty"          validate:"excluded_with=DescriptionMarkdown"`
+	DescriptionMarkdown string          `          description:"Instead of description: the initial description in Markdown, 1 MiB at most"                                                                                             json:"description_markdown,omitempty" validate:"max=1048576"`
 }
 
 // GetMilestoneInput reads one milestone. Any workspace member, unless the
@@ -786,7 +788,8 @@ type PostTaskThreadInput struct {
 	ID       types.IDV7      `path:"id"      description:"Identifier of the project"`
 	TaskID   types.IDV7      `path:"task_id" description:"Identifier of the task"`
 	Activity *types.IDV7     `               description:"The status change the thread is opened on: the activity id a PATCH changing the status, PUT completed, PUT archived or PUT position returned" json:"activity,omitempty"`
-	Content  json.RawMessage `               description:"First comment, a ProseMirror doc of the comment profile"                                                                                      json:"content"            validate:"required"`
+	Content  json.RawMessage `               description:"First comment, a ProseMirror doc of the comment profile"                                                                                      json:"content,omitempty"  validate:"required_without=Markdown,excluded_with=Markdown"`
+	Markdown string          `               description:"Instead of content: the first comment in Markdown (no headings or tables), 1 MiB at most"                                                     json:"markdown,omitempty" validate:"required_without=Content,max=1048576"`
 }
 
 // PostTaskCommentInput replies in a comment thread of a task.
@@ -796,7 +799,8 @@ type PostTaskCommentInput struct {
 	ID       types.IDV7      `path:"id"        description:"Identifier of the project"`
 	TaskID   types.IDV7      `path:"task_id"   description:"Identifier of the task"`
 	ThreadID types.IDV7      `path:"thread_id" description:"Identifier of the thread"`
-	Content  json.RawMessage `                 description:"Comment, a ProseMirror doc of the comment profile" json:"content" validate:"required"`
+	Content  json.RawMessage `                 description:"Comment, a ProseMirror doc of the comment profile"                                  json:"content,omitempty"  validate:"required_without=Markdown,excluded_with=Markdown"`
+	Markdown string          `                 description:"Instead of content: the comment in Markdown (no headings or tables), 1 MiB at most" json:"markdown,omitempty" validate:"required_without=Content,max=1048576"`
 }
 
 // PatchTaskCommentInput edits a comment of a task.
@@ -806,7 +810,8 @@ type PatchTaskCommentInput struct {
 	ID        types.IDV7      `path:"id"         description:"Identifier of the project"`
 	TaskID    types.IDV7      `path:"task_id"    description:"Identifier of the task"`
 	CommentID types.IDV7      `path:"comment_id" description:"Identifier of the comment"`
-	Content   json.RawMessage `                  description:"New body, a ProseMirror doc of the comment profile" json:"content" validate:"required"`
+	Content   json.RawMessage `                  description:"New body, a ProseMirror doc of the comment profile"                                  json:"content,omitempty"  validate:"required_without=Markdown,excluded_with=Markdown"`
+	Markdown  string          `                  description:"Instead of content: the new body in Markdown (no headings or tables), 1 MiB at most" json:"markdown,omitempty" validate:"required_without=Content,max=1048576"`
 }
 
 // TaskCommentInput targets a comment of a task.

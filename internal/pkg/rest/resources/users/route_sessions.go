@@ -185,6 +185,8 @@ func clientName(loc i18n.Locale, kind auth.ClientKind) string {
 		return loc.GetC("client kind", "iPhone app")
 	case auth.ClientKindIpad:
 		return loc.GetC("client kind", "iPad app")
+	case auth.ClientKindCli:
+		return loc.GetC("client kind", "Command line app")
 	case auth.ClientKindUnknown:
 		fallthrough
 	default:

@@ -18,6 +18,7 @@ import (
 	"busypeople.tech/server/internal/pkg/guests"
 	"busypeople.tech/server/internal/pkg/labels"
 	"busypeople.tech/server/internal/pkg/projects"
+	"busypeople.tech/server/internal/pkg/renders"
 	"busypeople.tech/server/internal/pkg/rest/viaapprest"
 	"busypeople.tech/server/internal/pkg/viaapp"
 	"busypeople.tech/server/internal/pkg/workspaces"
@@ -35,8 +36,15 @@ type CommentContents interface {
 	LatestContent(ctx context.Context, id types.IDV7) (json.RawMessage, error)
 }
 
+// MarkdownConverter converts the Markdown of a rich text, for
+// [RichText].
+type MarkdownConverter interface {
+	MarkdownBlocks(ctx context.Context, workspace types.IDV7, markdown string) ([]docsModule.NewBlock, error)
+}
+
 // Documents is the subset of the documents handler used by the resource.
 type Documents interface {
+	MarkdownConverter
 	StartHere(ctx context.Context, workspace types.IDV7, viewer docsModule.Viewer) ([]docsModule.StartHerePage, error)
 	PinStartHere(ctx context.Context, workspace, document, actor types.IDV7) error
 	UnpinStartHere(ctx context.Context, workspace, document types.IDV7) error
@@ -64,6 +72,10 @@ type Documents interface {
 	) ([]docsModule.HomeStartHerePage, error)
 	// LinkBase is the link base of a workspace's pages, for Markdown.
 	LinkBase(ctx context.Context, workspace types.IDV7) (docsModule.LinkBase, error)
+	// MarkdownLinks is the link base of the Markdown read and written
+	// through the API.
+	MarkdownLinks(ctx context.Context, workspace types.IDV7) (docsModule.LinkBase, error)
+	SaveMarkdown(ctx context.Context, params docsModule.SaveMarkdownParams) (docsModule.Version, error)
 	RequireEnabled(ctx context.Context, workspace types.IDV7) error
 	Allowed(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) error
 	Limit(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (int64, error)
@@ -339,9 +351,10 @@ type Guests interface {
 	) error
 }
 
-// Diagrams draws Mermaid diagrams as PNG images.
-type Diagrams interface {
-	Render(ctx context.Context, source string) ([]byte, error)
+// Renders draws diagrams and math as PNG images.
+type Renders interface {
+	Available(ctx context.Context) []renders.Kind
+	Render(ctx context.Context, req renders.Request) ([]byte, error)
 }
 
 // PDF converts HTML to PDF.

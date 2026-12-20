@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/authctx"
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/integrations"
@@ -38,7 +39,11 @@ func (r *Resources) HandlePostTicket(ctx context.Context, in PostTicketInput) (r
 		if session == nil {
 			return route.Response{}, resterrors.NewBadAuthentication()
 		}
-		ticket, expires, err = r.realtime.CreateTicket(ctx, in.User.ID(), session.ID)
+		// The error is ignored: the kind was parsed when the session was
+		// created, and an unknown one stored as `unknown`. Were it not a
+		// kind still, the zero kind is not native: the Origin is checked.
+		kind, _ := auth.ParseClientKind(session.ClientKind)
+		ticket, expires, err = r.realtime.CreateTicket(ctx, in.User.ID(), session.ID, kind.Native())
 	}
 	if errors.Is(err, module.ErrDisabled) {
 		return route.Response{}, resterrors.NewNoRealtime()
@@ -70,7 +75,7 @@ func (r *Resources) RegisterPostTicketRoute(s *rest.Server) {
 		route.WithDescription(
 			loc.GetD(
 				route.SPECS_DOC_DOMAIN,
-				"Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)",
+				"Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)",
 			),
 		),
 		route.WithAnyIntegration(),

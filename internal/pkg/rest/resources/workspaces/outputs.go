@@ -356,26 +356,33 @@ func (r *Resources) getWorkspaceOutput(ctx context.Context, ws workspaces.Worksp
 
 // WorkspaceSettingOutput is one setting of a workspace.
 type WorkspaceSettingOutput struct {
-	Key               string      `json:"key"                          description:"Setting key"                                                                                                                                                                                 example:"chats.group.max_members" validate:"required"`
-	Kind              string      `json:"kind"                         description:"Value type"                                                                                                                                                                                  example:"int"                     validate:"required,oneof=int bool string"`
-	Title             string      `json:"title"                        description:"Short setting title"                                                                                                                                                                                                           validate:"required"`
-	Description       string      `json:"description,omitempty"        description:"Setting description"`
-	Value             string      `json:"value"                        description:"Effective value as a string"                                                                                                                                                                 example:"10"                      validate:"required"`
-	Default           string      `json:"default"                      description:"Default value as a string"                                                                                                                                                                   example:"10"                      validate:"required"`
-	Min               *int64      `json:"min,omitempty"                description:"Minimum value of an int setting"`
-	Max               *int64      `json:"max,omitempty"                description:"Maximum value of an int setting: the instance's, or the setting's own"`
-	Step              *int64      `json:"step,omitempty"               description:"An int setting's values are multiples of it"`
-	Customized        bool        `json:"customized"                   description:"Whether the workspace changed the default value"`
-	UpdatedAt         *time.Time  `json:"updated_at,omitempty"         description:"When the setting was last changed"`
-	UpdatedBy         *types.IDV7 `json:"updated_by,omitempty"         description:"Who last changed the setting"`
-	Available         bool        `json:"available"                    description:"Whether the setting can be on: false when the workspace's plan does not include its feature, or the instance turned off what it depends on; it then reads as off (its stored value is kept)"`
-	UnavailableReason string      `json:"unavailable_reason,omitempty" description:"Why the setting is not available: plan (the workspace's plan) or instance (turned off on the instance)"                                                                                      example:"plan"`
-	Category          string      `json:"category"                     description:"Key of the setting's category (see categories)"                                                                                                                                                                                validate:"required"`
-	Feature           string      `json:"feature,omitempty"            description:"Plan feature that gates the setting (see GET /workspaces/plan)"`
-	PlanMax           *uint64     `json:"plan_max,omitempty"           description:"Maximum value of an int setting set by the workspace's plan (max is already the lower of this and the instance's)"`
-	Format            string      `json:"format,omitempty"             description:"How to edit a string setting's value: domains (domain names separated by commas); absent for plain text"                                                                                     example:"domains"`
+	Key               string                        `json:"key"                          description:"Setting key"                                                                                                                                                                                 example:"chats.group.max_members" validate:"required"`
+	Kind              string                        `json:"kind"                         description:"Value type"                                                                                                                                                                                  example:"int"                     validate:"required,oneof=int bool string"`
+	Title             string                        `json:"title"                        description:"Short setting title"                                                                                                                                                                                                           validate:"required"`
+	Description       string                        `json:"description,omitempty"        description:"Setting description"`
+	Value             string                        `json:"value"                        description:"Effective value as a string"                                                                                                                                                                 example:"10"                      validate:"required"`
+	Default           string                        `json:"default"                      description:"Default value as a string"                                                                                                                                                                   example:"10"                      validate:"required"`
+	Min               *int64                        `json:"min,omitempty"                description:"Minimum value of an int setting"`
+	Max               *int64                        `json:"max,omitempty"                description:"Maximum value of an int setting: the instance's, or the setting's own"`
+	Step              *int64                        `json:"step,omitempty"               description:"An int setting's values are multiples of it"`
+	Customized        bool                          `json:"customized"                   description:"Whether the workspace changed the default value"`
+	UpdatedAt         *time.Time                    `json:"updated_at,omitempty"         description:"When the setting was last changed"`
+	UpdatedBy         *types.IDV7                   `json:"updated_by,omitempty"         description:"Who last changed the setting"`
+	Available         bool                          `json:"available"                    description:"Whether the setting can be on: false when the workspace's plan does not include its feature, or the instance turned off what it depends on; it then reads as off (its stored value is kept)"`
+	UnavailableReason string                        `json:"unavailable_reason,omitempty" description:"Why the setting is not available: plan (the workspace's plan) or instance (turned off on the instance)"                                                                                      example:"plan"`
+	Category          string                        `json:"category"                     description:"Key of the setting's category (see categories)"                                                                                                                                                                                validate:"required"`
+	Feature           string                        `json:"feature,omitempty"            description:"Plan feature that gates the setting (see GET /workspaces/plan)"`
+	PlanMax           *uint64                       `json:"plan_max,omitempty"           description:"Maximum value of an int setting set by the workspace's plan (max is already the lower of this and the instance's)"`
+	Format            string                        `json:"format,omitempty"             description:"How to edit a string setting's value: domains (domain names separated by commas), timezone (an IANA time zone, such as Europe/Paris); absent for plain text"                                 example:"domains"`
+	Values            []WorkspaceSettingValueOutput `json:"values,omitempty"             description:"The only values a string setting takes, with their labels; absent when it takes any"`
 	// ExcludedMembers is set on auth.allowed_email_domains for admins.
 	ExcludedMembers *int64 `json:"excluded_members,omitempty" description:"On auth.allowed_email_domains, for workspace admins: how many active members (bots left out) have an email outside the domains, and can no longer sign in"`
+}
+
+// WorkspaceSettingValueOutput is one of the values a string setting takes.
+type WorkspaceSettingValueOutput struct {
+	Value string `json:"value"           description:"The value"                                                              example:"fr_FR"             validate:"required"`
+	Label string `json:"label,omitempty" description:"Translated label of the value; absent when the value speaks for itself" example:"Français (France)"`
 }
 
 // WorkspaceSettingsOutput lists the settings of a workspace.
@@ -439,6 +446,7 @@ func getWorkspaceSettingsOutput(list []workspacesettings.Setting, loc i18n.Local
 			Feature:           string(s.Feature),
 			PlanMax:           numbers.UnsignedPTR[uint64](s.PlanMax),
 			Format:            s.Format,
+			Values:            workspaceSettingValuesOutput(s.Values, loc),
 		})
 	}
 	return out
@@ -635,4 +643,21 @@ func getDomainOutput(d domains.Domain) DomainOutput {
 // EndedSessionsOutput tells how many sessions ended.
 type EndedSessionsOutput struct {
 	Ended int `json:"ended" description:"How many sessions ended"`
+}
+
+// workspaceSettingValuesOutput gives the values a string setting takes,
+// labels translated; nil for none.
+func workspaceSettingValuesOutput(options []settings.Option, loc i18n.Locale) []WorkspaceSettingValueOutput {
+	if len(options) == 0 {
+		return nil
+	}
+	res := make([]WorkspaceSettingValueOutput, 0, len(options))
+	for _, o := range options {
+		label := o.Label
+		if label != "" {
+			label = loc.GetC(settings.SETTING_VALUE_CONTEXT, label)
+		}
+		res = append(res, WorkspaceSettingValueOutput{Value: o.Value, Label: label})
+	}
+	return res
 }

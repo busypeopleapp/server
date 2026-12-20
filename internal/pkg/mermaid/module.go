@@ -49,6 +49,19 @@ var (
 	ErrRender = errors.New("the diagram could not be drawn")
 )
 
+// Options are how a diagram is drawn; the zero value draws it like the
+// exports: Mermaid's default theme on white, at its natural size.
+type Options struct {
+	// Theme is a Mermaid theme (default, dark, forest, neutral); empty for
+	// default.
+	Theme string
+	// Size is the longest side of the diagram, in CSS pixels; 0 for its
+	// natural size.
+	Size int
+	// Background is a CSS color, or transparent; empty for white.
+	Background string
+}
+
 // Module is the fx module for mermaid.
 var Module = fx.Module("mermaid",
 	fx.Provide(fx.Annotate(New, fx.From(new(*settings.Instance)))),
@@ -92,9 +105,10 @@ func (i *Instance) Binary(ctx context.Context) (string, error) {
 	return path, nil
 }
 
-// Render draws a diagram as a PNG image on white, at [Scale]. It returns
-// ErrUnavailable without mermaid-cli and ErrRender when the drawing fails.
-func (i *Instance) Render(ctx context.Context, source string) ([]byte, error) {
+// Render draws a diagram as a PNG image, at [Scale], as opts say. It
+// returns ErrUnavailable without mermaid-cli and ErrRender when the
+// drawing fails.
+func (i *Instance) Render(ctx context.Context, source string, opts Options) ([]byte, error) {
 	bin, err := i.Binary(ctx)
 	if err != nil {
 		return nil, err
@@ -114,18 +128,33 @@ func (i *Instance) Render(ctx context.Context, source string) ([]byte, error) {
 	if err = os.WriteFile(in, []byte(source), 0o600); err != nil {
 		return nil, fmt.Errorf("failed to write the diagram: %w", err)
 	}
-	if err = i.run(ctx, bin, dir, in, out); err != nil {
+	if err = i.run(ctx, bin, dir, renderArgs(in, out, opts)); err != nil {
 		return nil, err
 	}
 	return readPNG(out)
 }
 
-// run runs mermaid-cli on a file.
-func (i *Instance) run(ctx context.Context, bin, dir, in, out string) error {
+// renderArgs are the arguments of mermaid-cli drawing in into out.
+func renderArgs(in, out string, opts Options) []string {
+	background := opts.Background
+	if background == "" {
+		background = "white"
+	}
+	args := []string{"--input", in, "--output", out, "--backgroundColor", background, "--scale", strconv.Itoa(Scale)}
+	if opts.Theme != "" {
+		args = append(args, "--theme", opts.Theme)
+	}
+	if opts.Size > 0 {
+		args = append(args, "--size", strconv.Itoa(opts.Size))
+	}
+	return args
+}
+
+// run runs mermaid-cli with args.
+func (i *Instance) run(ctx context.Context, bin, dir string, args []string) error {
 	ctx, cancel := context.WithTimeout(ctx, renderTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin,
-		"--input", in, "--output", out, "--backgroundColor", "white", "--scale", strconv.Itoa(Scale))
+	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Dir = dir
 	var stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = nil, &stderr

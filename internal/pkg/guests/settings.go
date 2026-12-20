@@ -1,9 +1,6 @@
 package guests
 
 import (
-	"context"
-	"errors"
-
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/settings"
@@ -57,11 +54,6 @@ const (
 	MaxLimit              = 100_000
 )
 
-var (
-	errLimit     = errors.New("must be from 1 to 100000")
-	errRetention = errors.New("must be from 1 to 3650 days")
-)
-
 // registerInstanceSettings registers the sending limits.
 func registerInstanceSettings() {
 	if err := settings.RegisterCategory(settings.CategoryRegisterParams{
@@ -74,12 +66,6 @@ func registerInstanceSettings() {
 	}); err != nil {
 		panic(err)
 	}
-	validator := func(_ context.Context, _ *settings.Instance, value any) error {
-		if n, _ := value.(uint32); n == 0 || n > MaxLimit {
-			return errLimit
-		}
-		return nil
-	}
 	if err := settings.Register(settings.RegisterParams{
 		Key:      SettingsMemberLimit,
 		Category: SettingsCategory,
@@ -89,7 +75,8 @@ func registerInstanceSettings() {
 			settings.SETTING_DESCRIPTION_CONTEXT,
 			"How many people from outside the workspace a member may invite by email in a day (UTC): 1 to 100000",
 		),
-		Validator: validator,
+		Min: uint32(1),
+		Max: uint32(MaxLimit),
 	}); err != nil {
 		panic(err)
 	}
@@ -102,7 +89,8 @@ func registerInstanceSettings() {
 			settings.SETTING_DESCRIPTION_CONTEXT,
 			"How many people from outside the workspace its members may invite by email in a day (UTC), together: 1 to 100000",
 		),
-		Validator: validator,
+		Min: uint32(1),
+		Max: uint32(MaxLimit),
 	}); err != nil {
 		panic(err)
 	}
@@ -132,12 +120,8 @@ func registerAccessSettings() {
 			settings.SETTING_DESCRIPTION_CONTEXT,
 			"Number of days the addresses and answers of people from outside are kept once their event or invitation is over: 1 to 3650",
 		),
-		Validator: func(_ context.Context, _ *settings.Instance, value any) error {
-			if d, _ := value.(uint16); d == 0 || d > MaxRetentionDays {
-				return errRetention
-			}
-			return nil
-		},
+		Min: uint16(1),
+		Max: uint16(MaxRetentionDays),
 	}); err != nil {
 		panic(err)
 	}

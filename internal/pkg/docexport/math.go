@@ -10,6 +10,33 @@ import (
 	"golang.org/x/net/html/atom"
 )
 
+// MathML converts LaTeX to MathML, display (a block) or inline; false when
+// it is not valid LaTeX. The conversion's output is rebuilt from MathML
+// elements and attributes only: what the LaTeX holds (`\text`, `\color`)
+// never becomes HTML.
+func MathML(latex string, display bool) (string, bool) {
+	convert := treeblood.InlineStyle
+	if display {
+		convert = treeblood.DisplayStyle
+	}
+	raw, err := convert(latex, nil)
+	if err != nil || raw == "" {
+		return "", false
+	}
+	nodes, err := html.ParseFragment(strings.NewReader(raw), &html.Node{
+		Type: html.ElementNode, Data: "body", DataAtom: atom.Body,
+	})
+	if err != nil {
+		return "", false
+	}
+	var b strings.Builder
+	for _, n := range nodes {
+		writeMath(&b, n)
+	}
+	out := strings.TrimSpace(b.String())
+	return out, strings.HasPrefix(out, "<math")
+}
+
 // mathElements are the MathML elements kept from a conversion.
 var mathElements = []string{
 	"math", "semantics", "annotation", "mrow", "mi", "mn", "mo", "ms", "mtext", "mspace", "msup", "msub",
@@ -45,33 +72,6 @@ var mathAttributes = map[string]*regexp.Regexp{
 	"rowspacing":     regexp.MustCompile(`^[0-9.a-z ]+$`),
 	"columnspacing":  regexp.MustCompile(`^[0-9.a-z ]+$`),
 	"encoding":       regexp.MustCompile(`^application/x-tex$`),
-}
-
-// mathML converts LaTeX to MathML, display (a block) or inline; false when
-// it is not valid LaTeX. The conversion's output is rebuilt from MathML
-// elements and attributes only: what the LaTeX holds (`\text`, `\color`)
-// never becomes HTML.
-func mathML(latex string, display bool) (string, bool) {
-	convert := treeblood.InlineStyle
-	if display {
-		convert = treeblood.DisplayStyle
-	}
-	raw, err := convert(latex, nil)
-	if err != nil || raw == "" {
-		return "", false
-	}
-	nodes, err := html.ParseFragment(strings.NewReader(raw), &html.Node{
-		Type: html.ElementNode, Data: "body", DataAtom: atom.Body,
-	})
-	if err != nil {
-		return "", false
-	}
-	var b strings.Builder
-	for _, n := range nodes {
-		writeMath(&b, n)
-	}
-	out := strings.TrimSpace(b.String())
-	return out, strings.HasPrefix(out, "<math")
 }
 
 // writeMath writes a node of a conversion, keeping MathML elements and

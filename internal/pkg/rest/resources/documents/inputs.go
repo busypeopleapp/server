@@ -172,6 +172,7 @@ type VersionInput struct {
 
 	DocumentID types.IDV7 `path:"document_id" description:"Identifier of the document"`
 	VersionID  types.IDV7 `path:"version_id"  description:"Identifier of the version"`
+	Markdown   bool       `                   description:"Also return the content in Markdown, as markdown writes take it back" query:"markdown"`
 }
 
 // PostVersionInput saves a new version of a document.
@@ -179,8 +180,10 @@ type PostVersionInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
 	DocumentID   types.IDV7      `path:"document_id" description:"Identifier of the document"`
-	Content      json.RawMessage `                   description:"ProseMirror doc JSON: { type: \"doc\", content: [...] }. Each top-level node MAY carry attrs.busypeople.id (UUIDv7); when omitted the server assigns one. image and attachment nodes MUST carry attrs.busypeople.file, the id of a ready file of the workspace; the server overwrites width/height (image) or name/mimeType/size (attachment) from the file. image nodes MAY carry attrs.displayWidth, the display width in pixels (a positive integer no larger than the file's width; absent or null for the original size), kept as sent." json:"content"                 validate:"required"`
-	StepsVersion *int32          `                   description:"For a co-editing snapshot: the step version the content holds"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                json:"steps_version,omitempty" validate:"omitempty,min=0"`
+	Content      json.RawMessage `                   description:"ProseMirror doc JSON: { type: \"doc\", content: [...] }. Each top-level node MAY carry attrs.busypeople.id (UUIDv7); when omitted the server assigns one. image and attachment nodes MUST carry attrs.busypeople.file, the id of a ready file of the workspace; the server overwrites width/height (image) or name/mimeType/size (attachment) from the file. image nodes MAY carry attrs.displayWidth, the display width in pixels (a positive integer no larger than the file's width; absent or null for the original size), kept as sent." json:"content,omitempty"       validate:"required_without=Markdown,excluded_with=Markdown"`
+	Markdown     string          `                   description:"Instead of content: the new content in Markdown, as GET /documents/{document_id}/versions/{version_id}?markdown=true reads it. A block it writes as it was is kept as it was, with its id and the comment threads on it; the threads whose block or commented text it no longer holds become threads on the whole page. 1 MiB at most"                                                                                                                                                                                                        json:"markdown,omitempty"      validate:"required_without=Content,max=1048576"`
+	BaseVersion  int32           `                   description:"With markdown: the number of the version the Markdown was written on, 409 (PageChanged) when the document changed since; the latest when absent"                                                                                                                                                                                                                                                                                                                                                                                              json:"base_version,omitempty"  validate:"omitempty,min=1,excluded_without=Markdown"`
+	StepsVersion *int32          `                   description:"For a co-editing snapshot: the step version the content holds"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                json:"steps_version,omitempty" validate:"omitempty,min=0,excluded_with=Markdown"`
 }
 
 // AccessEntryInput is an access entry to set.
@@ -336,8 +339,9 @@ type PostThreadInput struct {
 
 	DocumentID types.IDV7      `path:"document_id" description:"Identifier of the page"`
 	Block      types.NullIDV7  `                   description:"Top-level block (busypeople.id) the thread is opened on; without a quote, the thread is on that whole block (404 when the page does not hold it)" json:"block,omitzero"`
-	Quote      *string         `                   description:"Commented text (its first 1000 characters are kept): the thread is on text, then marked by the client"                                            json:"quote,omitempty" validate:"omitempty,max=4000"`
-	Content    json.RawMessage `                   description:"First comment, a ProseMirror doc of the comment profile"                                                                                          json:"content"         validate:"required"`
+	Quote      *string         `                   description:"Commented text (its first 1000 characters are kept): the thread is on text, then marked by the client"                                            json:"quote,omitempty"    validate:"omitempty,max=4000"`
+	Content    json.RawMessage `                   description:"First comment, a ProseMirror doc of the comment profile"                                                                                          json:"content,omitempty"  validate:"required_without=Markdown,excluded_with=Markdown"`
+	Markdown   string          `                   description:"Instead of content: the first comment in Markdown (no headings or tables), 1 MiB at most"                                                         json:"markdown,omitempty" validate:"required_without=Content,max=1048576"`
 }
 
 // PostCommentInput replies in a comment thread.
@@ -346,7 +350,8 @@ type PostCommentInput struct {
 
 	DocumentID types.IDV7      `path:"document_id" description:"Identifier of the page"`
 	ThreadID   types.IDV7      `path:"thread_id"   description:"Identifier of the thread"`
-	Content    json.RawMessage `                   description:"Comment, a ProseMirror doc of the comment profile" json:"content" validate:"required"`
+	Content    json.RawMessage `                   description:"Comment, a ProseMirror doc of the comment profile"                                  json:"content,omitempty"  validate:"required_without=Markdown,excluded_with=Markdown"`
+	Markdown   string          `                   description:"Instead of content: the comment in Markdown (no headings or tables), 1 MiB at most" json:"markdown,omitempty" validate:"required_without=Content,max=1048576"`
 }
 
 // ThreadInput targets a comment thread.
@@ -363,7 +368,8 @@ type PatchCommentInput struct {
 
 	DocumentID types.IDV7      `path:"document_id" description:"Identifier of the page"`
 	CommentID  types.IDV7      `path:"comment_id"  description:"Identifier of the comment"`
-	Content    json.RawMessage `                   description:"New body, a ProseMirror doc of the comment profile" json:"content" validate:"required"`
+	Content    json.RawMessage `                   description:"New body, a ProseMirror doc of the comment profile"                                  json:"content,omitempty"  validate:"required_without=Markdown,excluded_with=Markdown"`
+	Markdown   string          `                   description:"Instead of content: the new body in Markdown (no headings or tables), 1 MiB at most" json:"markdown,omitempty" validate:"required_without=Content,max=1048576"`
 }
 
 // CommentInput targets a comment.
@@ -582,4 +588,20 @@ type ProjectStartHereOrderInput struct {
 // HomeStartHereInput lists what the caller reads first.
 type HomeStartHereInput struct {
 	workspace.AuthenticatedWorkspaceUser
+}
+
+// RenderKindsInput lists the kinds of content drawn.
+type RenderKindsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+}
+
+// RenderInput draws content as an image.
+type RenderInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Kind        string `json:"kind"                  validate:"required,oneof=mermaid math math_inline" description:"What the source is: mermaid (a diagram block of kind mermaid), math (a mathBlock's LaTeX) or math_inline (a mathInline's LaTeX)"`
+	Source      string `json:"source"                validate:"required,max=20000"                      description:"The diagram's source or the formula's LaTeX, as the block holds it"`
+	Theme       string `json:"theme,omitempty"       validate:"omitempty,oneof=light dark"              description:"light (dark ink, the default) or dark (light ink)"`
+	Width       int    `json:"width,omitempty"       validate:"omitempty,min=100,max=4000"              description:"In CSS pixels: a diagram's longest side (its natural size by default), or the width a formula is laid out in (800 by default; the image is cropped to the formula). The image is twice as large"`
+	Transparent bool   `json:"transparent,omitempty"                                                    description:"Leave the background transparent instead of the theme's"`
 }

@@ -48,7 +48,16 @@ func (r *Resources) HandlePostTask(ctx context.Context, in PostTaskInput) (route
 	}
 	defer db.RollbackIfNeeded(ctx, &ownTx, r.logger)
 
-	description, err := r.createDescription(ctx, in.ID, docsModule.ProfileTaskDescription, in.Description, actor, tx[0])
+	description, err := r.createDescription(
+		ctx,
+		in.WorkspaceID,
+		in.ID,
+		docsModule.ProfileTaskDescription,
+		in.Description,
+		in.DescriptionMarkdown,
+		actor,
+		tx[0],
+	)
 	if err != nil {
 		return route.Response{}, err
 	}

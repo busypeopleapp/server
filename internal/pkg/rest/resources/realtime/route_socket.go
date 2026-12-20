@@ -16,8 +16,11 @@ import (
 
 // HandleSocket opens the realtime WebSocket. The `ticket` query parameter
 // (from POST /realtime/tickets) authenticates it, since browsers cannot
-// set headers on WebSocket requests. A member's socket must come from an
-// allowed CORS origin. An integration's socket (its ticket was created
+// set headers on WebSocket requests. A browser's socket must come from an
+// allowed CORS origin, against pages of other sites opening it (cross-site
+// WebSocket hijacking); a native app's (the ticket says so, from the
+// session's client kind) may send any Origin, or none, as the ticket is
+// its credential. An integration's socket (its ticket was created
 // with an integration's token) may come from anywhere, and may catch up
 // from the `last_event_id` query parameter.
 func (r *Resources) HandleSocket(w http.ResponseWriter, req *http.Request) {
@@ -52,12 +55,15 @@ func (r *Resources) HandleSocket(w http.ResponseWriter, req *http.Request) {
 		r.serveIntegration(w, req, *ticket.Integration, lastEventID)
 		return
 	}
-	if !r.origins.AllowsOrigin(req) {
+	upgrader := r.upgrader
+	if ticket.Native {
+		upgrader = anyOrigin(r.upgrader)
+	} else if !r.origins.AllowsOrigin(req) {
 		_ = resterrors.NewForbidden(loc.Get("origin is not allowed")).Send(ctx, w)
 		return
 	}
 
-	conn, err := r.upgrader.Upgrade(w, req, nil)
+	conn, err := upgrader.Upgrade(w, req, nil)
 	if err != nil {
 		// The upgrader already answered the client.
 		r.logger.Debug("failed to upgrade realtime socket", zap.Error(err))
@@ -83,11 +89,7 @@ func (r *Resources) serveIntegration(
 	t module.IntegrationTicket,
 	lastEventID *types.IDV7,
 ) {
-	upgrader := websocket.Upgrader{
-		ReadBufferSize:  r.upgrader.ReadBufferSize,
-		WriteBufferSize: r.upgrader.WriteBufferSize,
-		CheckOrigin:     func(*http.Request) bool { return true },
-	}
+	upgrader := anyOrigin(r.upgrader)
 	conn, err := upgrader.Upgrade(w, req, nil)
 	if err != nil {
 		r.logger.Debug("failed to upgrade an integration's realtime socket", zap.Error(err))
@@ -97,4 +99,11 @@ func (r *Resources) serveIntegration(
 		r.logger.Warn("failed to serve an integration's realtime socket", zap.Error(err))
 		_ = conn.Close()
 	}
+}
+
+// anyOrigin is the upgrader u accepting any Origin, for the sockets whose
+// ticket is the only credential: native apps' and integrations'.
+func anyOrigin(u websocket.Upgrader) websocket.Upgrader {
+	u.CheckOrigin = func(*http.Request) bool { return true }
+	return u
 }

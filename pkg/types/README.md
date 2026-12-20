@@ -1,6 +1,6 @@
 # types
 
-Shared value types used across the application and importable by external consumers.
+Shared value types used across the server. The package belongs to the server's module: apps and integrations use the SDK modules' own types instead (`pkg/api` gives IDs as `uuid.UUID`).
 
 ## Types
 

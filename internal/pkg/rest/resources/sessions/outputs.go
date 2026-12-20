@@ -28,9 +28,9 @@ type PostOutput struct {
 
 // AppOutput is a one-time code for the app.
 type AppOutput struct {
-	Code     string    `json:"code"     description:"One-time code: the app trades it with its PKCE verifier at POST /sessions (code and code_verifier)" validate:"required"`
-	Redirect string    `json:"redirect" description:"Where the browser goes to hand the code to the app: redirect_uri with code and state"               validate:"required"`
-	Expires  time.Time `json:"expires"  description:"When the code expires"                                                                              validate:"required"`
+	Code     string    `json:"code"               description:"One-time code: the app trades it with its PKCE verifier at POST /sessions (code and code_verifier); out of band, 12 characters of Crockford's base32 for the user to type"      validate:"required"`
+	Redirect string    `json:"redirect,omitempty" description:"Where the browser goes to hand the code to the app: redirect_uri with code and state; absent out of band (urn:ietf:wg:oauth:2.0:oob), where the browser shows the code instead"`
+	Expires  time.Time `json:"expires"            description:"When the code expires"                                                                                                                                                          validate:"required"`
 }
 
 // MFAOutput is a second factor a sign-in needs.

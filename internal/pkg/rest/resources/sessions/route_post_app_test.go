@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -39,9 +40,9 @@ func Test_Resource_HandlePostApp(t *testing.T) {
 		r, m := getInstance(t)
 		in := input(t)
 		m.signin.On("AppCode", mock.Anything, signin.AppParams{
-			User: in.User.ID(), Workspace: in.Session.Workspace.IDV7, Method: signin.ProviderGoogle, MFA: true,
+			User: in.User.ID(), Workspace: in.Session.Workspace, Method: signin.ProviderGoogle, MFA: true,
 			Challenge: challenge, Redirect: in.Redirect,
-		}).Return("abc", nil).Once()
+		}).Return(signin.AppGrant{Code: "abc", Expires: time.Now().Add(signin.CodeTTL)}, nil).Once()
 
 		resp, err := r.HandlePostApp(t.Context(), in)
 		require.NoError(t, err)
@@ -60,7 +61,7 @@ func Test_Resource_HandlePostApp(t *testing.T) {
 		r, m := getInstance(t)
 		in := input(t)
 		in.Redirect = "https://evil.example/callback"
-		m.signin.On("AppCode", mock.Anything, mock.Anything).Return("", signin.ErrBadRedirect).Once()
+		m.signin.On("AppCode", mock.Anything, mock.Anything).Return(signin.AppGrant{}, signin.ErrBadRedirect).Once()
 
 		_, err := r.HandlePostApp(t.Context(), in)
 		restErr, ok := errors.AsType[*resterrors.Error](err)
@@ -68,7 +69,37 @@ func Test_Resource_HandlePostApp(t *testing.T) {
 		assert.Equal(t, resterrors.InvalidRequest, restErr.Type)
 	})
 
-	t.Run("a session outside a workspace gets no code", func(t *testing.T) {
+	t.Run("out of band, the browser gets the code and no redirect", func(t *testing.T) {
+		r, m := getInstance(t)
+		in := input(t)
+		in.Redirect = signin.AppOOB
+		m.signin.On("AppCode", mock.Anything, mock.MatchedBy(func(p signin.AppParams) bool {
+			return p.Redirect == signin.AppOOB
+		})).Return(signin.AppGrant{Code: "7KQ4M2XH9TBD", Expires: time.Now().Add(signin.OOBCodeTTL)}, nil).Once()
+
+		resp, err := r.HandlePostApp(t.Context(), in)
+		require.NoError(t, err)
+		out, ok := resp.Response.(sessions.AppOutput)
+		require.True(t, ok)
+		assert.Equal(t, "7KQ4M2XH9TBD", out.Code)
+		assert.Empty(t, out.Redirect)
+	})
+
+	t.Run("an instance admin outside any workspace gets a code outside any", func(t *testing.T) {
+		r, m := getInstance(t)
+		in := input(t)
+		in.User = testhelpers.GetTestAdminUser(t)
+		in.Session.Workspace = types.NullIDV7{}
+		m.signin.On("AppCode", mock.Anything, mock.MatchedBy(func(p signin.AppParams) bool {
+			return !p.Workspace.Valid && p.User == in.User.ID()
+		})).Return(signin.AppGrant{Code: "abc", Expires: time.Now().Add(signin.CodeTTL)}, nil).Once()
+
+		resp, err := r.HandlePostApp(t.Context(), in)
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusCreated, resp.StatusCode)
+	})
+
+	t.Run("anyone else outside a workspace is not an instance admin", func(t *testing.T) {
 		r, _ := getInstance(t)
 		in := input(t)
 		in.Session.Workspace = types.NullIDV7{}
@@ -76,7 +107,8 @@ func Test_Resource_HandlePostApp(t *testing.T) {
 		_, err := r.HandlePostApp(t.Context(), in)
 		restErr, ok := errors.AsType[*resterrors.Error](err)
 		require.True(t, ok)
-		assert.Equal(t, resterrors.InvalidRequest, restErr.Type)
+		assert.Equal(t, resterrors.NotInstanceAdmin, restErr.Type)
+		assert.Equal(t, http.StatusForbidden, restErr.Type.GetStatus())
 	})
 }
 

@@ -79,9 +79,12 @@ func TestInstance_Getters(t *testing.T) {
 				assert.Equal(t, specs.Default, get(healthsettings.New(s, zap.NewNop()), t.Context()))
 			})
 
-			t.Run("the default is valid", func(t *testing.T) {
-				require.NotNil(t, specs.Validator)
-				assert.NoError(t, specs.Validator(t.Context(), nil, specs.Default))
+			t.Run("the default is within the bounds", func(t *testing.T) {
+				def, _ := specs.Default.(time.Duration)
+				lowest, _ := specs.Min.(time.Duration)
+				highest, _ := specs.Max.(time.Duration)
+				require.NotNil(t, specs.Max)
+				assert.True(t, lowest <= def && def <= highest)
 			})
 		})
 	}
@@ -100,64 +103,49 @@ func TestInstance_DBBusyPool(t *testing.T) {
 
 	specs, err := settings.GetSpecs(healthsettings.SettingsCategory, healthsettings.SettingsDBBusyPool)
 	require.NoError(t, err)
-	for _, p := range []uint8{1, 80, 100} {
-		require.NoError(t, specs.Validator(t.Context(), nil, p))
-	}
-	for _, p := range []any{uint8(0), uint8(101), 80} {
-		require.Error(t, specs.Validator(t.Context(), nil, p))
-	}
+	assert.Equal(t, uint8(1), specs.Min)
+	assert.Equal(t, uint8(100), specs.Max)
 }
 
-func TestValidators(t *testing.T) {
+func TestBounds(t *testing.T) {
 	tests := []struct {
 		key     settings.Key
-		valid   []time.Duration
-		invalid []time.Duration
+		lowest  time.Duration
+		highest time.Duration
 	}{
 		{
 			healthsettings.SettingsTimeout,
-			[]time.Duration{100 * time.Millisecond, 30 * time.Second},
-			[]time.Duration{0, 99 * time.Millisecond, 31 * time.Second},
+			100 * time.Millisecond, 30 * time.Second,
 		},
-		{healthsettings.SettingsCacheTTL, []time.Duration{0, time.Minute}, []time.Duration{time.Minute + 1}},
+		{healthsettings.SettingsCacheTTL, 0, time.Minute},
 		{
 			healthsettings.SettingsDBPingTimeout,
-			[]time.Duration{10 * time.Millisecond, 30 * time.Second},
-			[]time.Duration{0, 31 * time.Second},
+			10 * time.Millisecond, 30 * time.Second,
 		},
 		{
 			healthsettings.SettingsDBSlowPing,
-			[]time.Duration{time.Millisecond, 30 * time.Second},
-			[]time.Duration{0, 31 * time.Second},
+			time.Millisecond, 30 * time.Second,
 		},
 		{
 			healthsettings.SettingsCacheSlowPing,
-			[]time.Duration{time.Millisecond, 30 * time.Second},
-			[]time.Duration{0, 31 * time.Second},
+			time.Millisecond, 30 * time.Second,
 		},
 		{
 			healthsettings.SettingsOutboxMaxAge,
-			[]time.Duration{time.Second, 24 * time.Hour},
-			[]time.Duration{0, 25 * time.Hour},
+			time.Second, 24 * time.Hour,
 		},
-		{healthsettings.SettingsStorageCacheTTL, []time.Duration{0, time.Hour}, []time.Duration{time.Hour + 1}},
+		{healthsettings.SettingsStorageCacheTTL, 0, time.Hour},
 		{
 			healthsettings.SettingsMailsMaxAge,
-			[]time.Duration{time.Second, 24 * time.Hour},
-			[]time.Duration{0, 25 * time.Hour},
+			time.Second, 24 * time.Hour,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(string(tt.key), func(t *testing.T) {
 			specs, err := settings.GetSpecs(healthsettings.SettingsCategory, tt.key)
 			require.NoError(t, err)
-			for _, d := range tt.valid {
-				require.NoError(t, specs.Validator(t.Context(), nil, d), d.String())
-			}
-			for _, d := range tt.invalid {
-				require.Error(t, specs.Validator(t.Context(), nil, d), d.String())
-			}
-			assert.Error(t, specs.Validator(t.Context(), nil, "2s"))
+			assert.Equal(t, tt.lowest, specs.Min)
+			assert.Equal(t, tt.highest, specs.Max)
 		})
 	}
 }

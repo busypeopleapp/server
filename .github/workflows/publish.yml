@@ -10,7 +10,8 @@
 #
 # The images inherit the repository's visibility (public), through their
 # org.opencontainers.image.source label. The SDKs' tags (pkg/api/v1.2.3,
-# put by the release workflow next to v1.2.3, and pkg/integration/v1.2.3)
+# pkg/e2ee/v1.2.3 and pkg/realtime/v1.2.3, put by the release workflow next
+# to v1.2.3, and pkg/integration/v1.2.3)
 # only publish their Go module, and run nothing.
 name: Publish
 

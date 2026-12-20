@@ -42,9 +42,11 @@ func (r *Resources) HandlePostMilestone(ctx context.Context, in PostMilestoneInp
 
 	description, err := r.createDescription(
 		ctx,
+		in.WorkspaceID,
 		in.ID,
 		docsModule.ProfileMilestoneDescription,
 		in.Description,
+		in.DescriptionMarkdown,
 		actor,
 		tx[0],
 	)

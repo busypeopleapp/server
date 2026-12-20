@@ -16,8 +16,8 @@ import (
 	"busypeople.tech/server/internal/pkg/groups"
 	"busypeople.tech/server/internal/pkg/guests"
 	"busypeople.tech/server/internal/pkg/log"
-	"busypeople.tech/server/internal/pkg/mermaid"
 	"busypeople.tech/server/internal/pkg/projects"
+	"busypeople.tech/server/internal/pkg/renders"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/viaapprest"
 	"busypeople.tech/server/internal/pkg/workspaces"
@@ -42,7 +42,7 @@ var Module = fx.Module("rest/routes/documents",
 			new(*files.Instance),
 			new(*customemoji.Instance),
 			new(*gotenberg.Instance),
-			new(*mermaid.Instance),
+			new(*renders.Instance),
 			new(*viaapprest.Resolver),
 			new(*guests.Instance),
 		),
@@ -62,7 +62,7 @@ type Resources struct {
 	files     Files
 	emoji     CustomEmoji
 	pdf       PDF
-	diagrams  Diagrams
+	renders   Renders
 	apps      Apps
 	guests    Guests
 	logger    *zap.Logger
@@ -80,7 +80,7 @@ func New(
 	f Files,
 	emoji CustomEmoji,
 	pdf PDF,
-	diagrams Diagrams,
+	drawer Renders,
 	apps Apps,
 	invitations Guests,
 	logger *zap.Logger,
@@ -95,7 +95,7 @@ func New(
 		files:     f,
 		emoji:     emoji,
 		pdf:       pdf,
-		diagrams:  diagrams,
+		renders:   drawer,
 		apps:      apps,
 		guests:    invitations,
 		logger:    log.ComponentLogger(logger, "rest", "routes", "documents"),
@@ -109,6 +109,7 @@ func New(
 func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterTreeRoutes(server)
 	r.RegisterResolveRoute(server)
+	r.RegisterRenderRoutes(server)
 	r.RegisterFolderRoutes(server)
 	r.RegisterPropertyRoutes(server)
 	r.RegisterLabelRoutes(server)
