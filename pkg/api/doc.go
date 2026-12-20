@@ -110,8 +110,18 @@
 // speak the client's API makes [New] return a [*VersionError], matched
 // with [ErrIncompatibleVersion].
 //
+// # OpenAPI document
+//
+// [OpenAPI] returns the OpenAPI 3 document of the API in YAML, and
+// [OpenAPIJSON] the same document as compact JSON, faster to decode, its
+// routes and fields in the same order. It is the document the client was
+// generated from: it describes the API of [Version], written as its
+// info.version, for clients that read the API's description (request
+// templates, schema checks, completion). Each call returns a copy.
+//
 // # Generated code
 //
 // The generated code is in client.gen.go, from openapi.yaml: make
-// api-client writes both at the repository's root, and they are committed.
+// api-client writes it, openapi.yaml and openapi.json at the repository's
+// root, and they are committed.
 package api

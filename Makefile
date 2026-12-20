@@ -50,25 +50,32 @@ check-generated:
 
 # Writes the REST API's OpenAPI document (cmd/specs builds the routes
 # without starting the server: nothing to connect to) in
-# pkg/api/openapi.yaml, and generates the Go client of pkg/api from it. Both
-# are committed, unlike the other generated files: the module is consumed
-# with go get, which runs no generator. Needs the server's own generated
-# code (make generate runs it last).
+# pkg/api/openapi.yaml, and as compact JSON in the same order in
+# pkg/api/openapi.json, both with pkg/api's Version as info.version (pkg/api
+# embeds and exports them), and generates the Go client of pkg/api from it.
+# They are committed, unlike the other generated files: the module is
+# consumed with go get, which runs no generator. Needs the server's own
+# generated code (make generate runs it last).
 api-client: go-check
 	@echo ">> Generating the Go client of the REST API (pkg/api)"
-	@$(GO) run ./cmd/specs -o pkg/api/openapi.yaml
+	@$(GO) run ./cmd/specs -o pkg/api/openapi.yaml -json pkg/api/openapi.json \
+		-version "$$(sed -n 's/^const Version = "\(.*\)"$$/\1/p' pkg/api/version.go)"
 	@$(GO) tool oapi-codegen -config configs/oapi-codegen.yaml pkg/api/openapi.yaml
 	@perl -pi -e 'for my $$n (qw($(API_CLIENT_HIDDEN))) { my $$l = lcfirst($$n); s/\b$$n\b/$$l/g }' pkg/api/client.gen.go
 	@# The package's doc is doc.go's: drop the one oapi-codegen writes, and
 	@# keep its "Code generated" line off the package clause.
 	@perl -0pi -e 's{\A// Package api provides[^\n]*\n//\n(// Code generated[^\n]*\n)}{$$1\n}' pkg/api/client.gen.go
 
-# Fails when the committed client of pkg/api does not match the routes:
-# a route, an input or an output changed without make api-client.
+# Fails when the committed client of pkg/api, or its OpenAPI document in
+# either form, does not match the routes: a route, an input or an output
+# changed without make api-client, or a file was edited by hand. make lint
+# and the release workflow run it.
+API_CLIENT_FILES = pkg/api/openapi.yaml pkg/api/openapi.json pkg/api/client.gen.go
 api-client-check: api-client
 	@echo ">> Checking that the committed Go client matches the routes"
-	@if ! git diff --quiet -- pkg/api/openapi.yaml pkg/api/client.gen.go; then \
-		git diff --stat -- pkg/api/openapi.yaml pkg/api/client.gen.go; \
+	@if ! git diff --quiet -- $(API_CLIENT_FILES) || [ -n "$$(git ls-files --others --exclude-standard -- $(API_CLIENT_FILES))" ]; then \
+		git diff --stat -- $(API_CLIENT_FILES); \
+		git ls-files --others --exclude-standard -- $(API_CLIENT_FILES); \
 		echo ">> The Go client of pkg/api is out of date: run make api-client and commit it"; \
 		exit 1; \
 	fi

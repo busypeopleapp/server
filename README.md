@@ -188,6 +188,7 @@ Core packages, not importable outside the module.
 | [`workspacepurge`](internal/pkg/workspacepurge/README.md)               | Purge of deleted workspaces                                             |
 | [`workspaces`](internal/pkg/workspaces/README.md)                       | Workspaces, members and invitations                                     |
 | [`workspacesettings`](internal/pkg/workspacesettings/README.md)         | Settings each workspace's admins can change                             |
+| [`yamljson`](internal/pkg/yamljson/README.md)                           | YAML to compact JSON in the document's order (pkg/api's OpenAPI JSON)   |
 
 #### REST middlewares
 
@@ -237,13 +238,13 @@ Core packages, not importable outside the module.
 
 Apps and integrations import the SDK modules: each is a Go module of its own, tagged with every release (`pkg/<name>/vX.Y.Z`), that imports nothing of the server (`make sdk-lint` checks it). The command line app imports `api`, `e2ee` and `realtime`, and nothing else of this repository.
 
-| SDK module                                 | Description                                                                |
-|--------------------------------------------|----------------------------------------------------------------------------|
-| [`api`](pkg/api/README.md)                 | Go client of the REST API, generated from the routes                       |
-| [`e2ee`](pkg/e2ee/README.md)               | Go client of end-to-end encryption: MLS groups, sealed messages and files  |
-| [`integration`](pkg/integration/README.md) | Go SDK for integrations                                                    |
-| [`realtime`](pkg/realtime/README.md)       | Go client of a member's realtime socket                                    |
-| [`saasclient`](pkg/saasclient/README.md)   | Go client of the `/saas` routes, to build a SaaS                           |
+| SDK module                                 | Description                                                               |
+|--------------------------------------------|---------------------------------------------------------------------------|
+| [`api`](pkg/api/README.md)                 | Go client of the REST API, generated from the routes                      |
+| [`e2ee`](pkg/e2ee/README.md)               | Go client of end-to-end encryption: MLS groups, sealed messages and files |
+| [`integration`](pkg/integration/README.md) | Go SDK for integrations                                                   |
+| [`realtime`](pkg/realtime/README.md)       | Go client of a member's realtime socket                                   |
+| [`saasclient`](pkg/saasclient/README.md)   | Go client of the `/saas` routes, to build a SaaS                          |
 
 The other packages belong to the server's module: importing one requires the whole module. When an app needs one, it moves into an SDK module instead.
 

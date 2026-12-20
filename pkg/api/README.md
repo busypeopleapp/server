@@ -6,14 +6,15 @@ The Go client of the BusyPeople REST API, generated from its OpenAPI document: a
 go get busypeople.tech/server/pkg/api@v1.2.3
 ```
 
-| Part                            | Does                                                                                       |
-|---------------------------------|--------------------------------------------------------------------------------------------|
-| [Client](#client)               | `api.New` and its options: the server's address, the `*http.Client`, the session's headers |
-| [Version check](#version-check) | `api.New` refuses a server that does not speak the client's API                            |
-| [Errors](#errors)               | Every answer outside 2xx is an `*api.APIError`, matched with `errors.Is`                   |
-| [Logs](#logs)                   | `WithLogger` logs every request at debug level                                             |
-| [Regeneration](#regeneration)   | `make api-client` writes the document and the client, both committed                       |
-| [Releases](#releases)           | Tagged `pkg/api/vX.Y.Z` with the server                                                    |
+| Part                                  | Does                                                                                       |
+|---------------------------------------|--------------------------------------------------------------------------------------------|
+| [Client](#client)                     | `api.New` and its options: the server's address, the `*http.Client`, the session's headers |
+| [Version check](#version-check)       | `api.New` refuses a server that does not speak the client's API                            |
+| [Errors](#errors)                     | Every answer outside 2xx is an `*api.APIError`, matched with `errors.Is`                   |
+| [Logs](#logs)                         | `WithLogger` logs every request at debug level                                             |
+| [OpenAPI document](#openapi-document) | `api.OpenAPI()` and `api.OpenAPIJSON()`: the API's description, of the client's version    |
+| [Regeneration](#regeneration)         | `make api-client` writes the document and the client, both committed                       |
+| [Releases](#releases)                 | Tagged `pkg/api/vX.Y.Z` with the server                                                    |
 
 ## Client
 
@@ -148,21 +149,37 @@ The answers' `JSON4xx` and `JSON5xx` fields are therefore always empty.
 c, err := api.New(ctx, api.WithURL(u), api.WithLogger(slog.Default()))
 ```
 
+## OpenAPI document
+
+The module embeds the OpenAPI 3 document it was generated from, for clients that read the API's description: request templates, schema checks, lists of routes, completion.
+
+```go
+spec := api.OpenAPIJSON() // compact JSON, faster to decode
+yaml := api.OpenAPI()     // the same document in YAML
+```
+
+| Function            | Returns                                                                                 |
+|---------------------|-----------------------------------------------------------------------------------------|
+| `api.OpenAPI()`     | The document in YAML, as `openapi.yaml`                                                 |
+| `api.OpenAPIJSON()` | The same document as compact JSON (`openapi.json`), routes and fields in the same order |
+
+Both describe the API of the module's version: their `info.version` is `api.Version`, and they are the routes the client was generated from. Each call returns a copy. Clients in other languages can read the same files from the repository at the `pkg/api/vX.Y.Z` tag, or from the server's GitHub release, which attaches both.
+
 ## Regeneration
 
-`openapi.yaml` and `client.gen.go` are generated, and committed: the module is consumed with `go get`, which runs no generator. `make api-client`, at the repository's root, rewrites both:
+`openapi.yaml`, `openapi.json` and `client.gen.go` are generated, and committed: the module is consumed with `go get`, which runs no generator. `make api-client`, at the repository's root, rewrites them:
 
-1. [`cmd/specs`](../../cmd/specs/README.md) writes the API's OpenAPI document in `openapi.yaml`, from the routes, without running the server;
+1. [`cmd/specs`](../../cmd/specs/README.md) writes the API's OpenAPI document in `openapi.yaml`, from the routes, without running the server, and the same document as compact JSON in `openapi.json`, keeping the order of every mapping ([`yamljson`](../../internal/pkg/yamljson/README.md)); its `info.version` is `version.go`'s `Version`;
 2. [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen), configured by [`configs/oapi-codegen.yaml`](../../configs/oapi-codegen.yaml), generates `client.gen.go` from it;
 3. its own constructor and options (`NewClient`, `WithHTTPClient`, `ClientOption`...) are made unexported, replaced by `api.New` and its options.
 
-`make generate` runs it last. `make lint`, and so CI, runs it again and fails when the committed files differ: a change to a route, an input or an output is committed with its client.
+`make generate` runs it last. `make api-client-check`, run by `make lint` (and so CI) and by the `Release` workflow, runs it again and fails when a committed file differs, or `openapi.json` is missing: a change to a route, an input or an output is committed with its client and its document, and no release ships a stale one.
 
-Never edit `openapi.yaml` or `client.gen.go`: the hand-written code is in `client.go`, `options.go`, `errors.go` and `version.go`.
+Never edit `openapi.yaml`, `openapi.json` or `client.gen.go`: the hand-written code is in `client.go`, `options.go`, `errors.go`, `openapi.go` and `version.go`.
 
 ## Releases
 
-The module is versioned with the server: the `Release` workflow (see [CONTRIBUTING.md](../../CONTRIBUTING.md#releases)) writes `vX.Y.Z` in `version.go` in the commit of the changelog, then tags that commit both `vX.Y.Z` and `pkg/api/vX.Y.Z`, even when no route changed. The `pkg/api/vX.Y.Z` tags only publish the Go module, and run nothing.
+The module is versioned with the server: the `Release` workflow (see [CONTRIBUTING.md](../../CONTRIBUTING.md#releases)) first checks that the committed client and document match the routes (`make api-client-check`), then writes `vX.Y.Z` in `version.go` and as the document's `info.version` (`make api-client` again) in the commit of the changelog, and tags that commit both `vX.Y.Z` and `pkg/api/vX.Y.Z`, even when no route changed. The `pkg/api/vX.Y.Z` tags only publish the Go module, and run nothing.
 
 ## Dependencies
 
