@@ -38,7 +38,7 @@ func TestModule_DisabledWithoutCacheStore(t *testing.T) {
 	t.Cleanup(app.RequireStop)
 
 	user, ws := types.NewIDV7Random(), types.NewIDV7Random()
-	_, _, err := rt.CreateTicket(t.Context(), user, types.NewIDV7Random())
+	_, _, err := rt.CreateTicket(t.Context(), user, types.NewIDV7Random(), false)
 	require.ErrorIs(t, err, realtime.ErrDisabled)
 	_, err = rt.ConsumeTicket(t.Context(), "any")
 	require.ErrorIs(t, err, realtime.ErrDisabled)

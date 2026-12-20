@@ -22852,7 +22852,7 @@ type ClientInterface interface {
 
 	// RealtimeTicketsPost Create a realtime ticket
 	//
-	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
 	//
 	// Integrations: open to every integration token, whatever its scopes.
 	//
@@ -33176,7 +33176,7 @@ func (c *Client) RealtimePresencePut(ctx context.Context, body RealtimePresenceP
 
 // RealtimeTicketsPost Create a realtime ticket
 //
-// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
 //
 // Integrations: open to every integration token, whatever its scopes.
 //
@@ -68367,7 +68367,7 @@ type ClientWithResponsesInterface interface {
 
 	// RealtimeTicketsPostWithResponse Create a realtime ticket
 	//
-	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
 	//
 	// Integrations: open to every integration token, whatever its scopes.
 	//
@@ -121335,7 +121335,7 @@ func (c *ClientWithResponses) RealtimePresencePutWithResponse(ctx context.Contex
 
 // RealtimeTicketsPostWithResponse Create a realtime ticket
 //
-// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
 //
 // Integrations: open to every integration token, whatever its scopes.
 //

@@ -14,7 +14,7 @@ import (
 
 // Realtime is the subset of the realtime handler used by the resource.
 type Realtime interface {
-	CreateTicket(ctx context.Context, user, session types.IDV7) (string, time.Time, error)
+	CreateTicket(ctx context.Context, user, session types.IDV7, native bool) (string, time.Time, error)
 	CreateIntegrationTicket(ctx context.Context, t module.IntegrationTicket) (string, time.Time, error)
 	ConsumeTicket(ctx context.Context, token string) (module.Ticket, error)
 	Serve(ctx context.Context, conn *websocket.Conn, user, session types.IDV7) error

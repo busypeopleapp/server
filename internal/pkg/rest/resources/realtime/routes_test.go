@@ -25,20 +25,27 @@ import (
 )
 
 func Test_Resource_HandlePostTicket(t *testing.T) {
-	user, session := types.NewIDV7Random(), types.NewIDV7Random()
-	r, m := getInstance(t)
-	expires := time.Now().Add(module.TicketTTL)
-	m.realtime.EXPECT().CreateTicket(mock.Anything, user, session).Return("tkt", expires, nil).Once()
+	for kind, native := range map[string]bool{
+		"web": false, "unknown": false, "": false, "nonsense": false,
+		"cli": true, "desktop": true, "android": true, "iphone": true, "ipad": true,
+	} {
+		t.Run("a "+kind+" session's ticket", func(t *testing.T) {
+			user, session := types.NewIDV7Random(), types.NewIDV7Random()
+			r, m := getInstance(t)
+			expires := time.Now().Add(module.TicketTTL)
+			m.realtime.EXPECT().CreateTicket(mock.Anything, user, session, native).Return("tkt", expires, nil).Once()
 
-	ctx := authctx.WithSession(t.Context(), &repository.Session{ID: session, User: user})
-	var in realtime.PostTicketInput
-	in.User = testhelpers.GetTestUser(t, user)
-	resp, err := r.HandlePostTicket(ctx, in)
-	require.NoError(t, err)
-	assert.Equal(t, http.StatusCreated, resp.StatusCode)
-	out, ok := resp.Response.(realtime.TicketOutput)
-	require.True(t, ok)
-	assert.Equal(t, "tkt", out.Ticket)
+			ctx := authctx.WithSession(t.Context(), &repository.Session{ID: session, User: user, ClientKind: kind})
+			var in realtime.PostTicketInput
+			in.User = testhelpers.GetTestUser(t, user)
+			resp, err := r.HandlePostTicket(ctx, in)
+			require.NoError(t, err)
+			assert.Equal(t, http.StatusCreated, resp.StatusCode)
+			out, ok := resp.Response.(realtime.TicketOutput)
+			require.True(t, ok)
+			assert.Equal(t, "tkt", out.Ticket)
+		})
+	}
 }
 
 func Test_Resource_HandleGetPresence(t *testing.T) {
@@ -83,16 +90,56 @@ func Test_Resource_HandleSocket(t *testing.T) {
 		assert.Equal(t, http.StatusUnauthorized, w.Code)
 	})
 
-	t.Run("a disallowed origin is refused", func(t *testing.T) {
-		r, m := getInstance(t)
-		m.realtime.EXPECT().ConsumeTicket(mock.Anything, "ok").
-			Return(module.Ticket{User: types.NewIDV7Random(), Session: types.NewIDV7Random()}, nil).Once()
-		m.origins.EXPECT().AllowsOrigin(mock.Anything).Return(false).Once()
+	for name, origin := range map[string]string{"a foreign origin": "https://elsewhere.example", "no origin": ""} {
+		t.Run("a browser's ticket with "+name+" is refused", func(t *testing.T) {
+			r, m := getInstance(t)
+			m.realtime.EXPECT().ConsumeTicket(mock.Anything, "ok").
+				Return(module.Ticket{User: types.NewIDV7Random(), Session: types.NewIDV7Random()}, nil).Once()
+			m.origins.EXPECT().AllowsOrigin(mock.MatchedBy(func(req *http.Request) bool {
+				return req.Header.Get("Origin") == origin
+			})).Return(false).Once()
 
-		w := httptest.NewRecorder()
-		r.HandleSocket(w, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/realtime?ticket=ok", nil))
-		assert.Equal(t, http.StatusForbidden, w.Code)
-	})
+			w := httptest.NewRecorder()
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/realtime?ticket=ok", nil)
+			if origin != "" {
+				req.Header.Set("Origin", origin)
+			}
+			r.HandleSocket(w, req)
+			assert.Equal(t, http.StatusForbidden, w.Code)
+		})
+	}
+
+	for name, origin := range map[string]string{"a foreign origin": "https://elsewhere.example", "no origin": ""} {
+		t.Run("a native app's ticket with "+name+" opens a socket that gets frames", func(t *testing.T) {
+			r, m := getInstance(t)
+			user, session := types.NewIDV7Random(), types.NewIDV7Random()
+			m.realtime.EXPECT().ConsumeTicket(mock.Anything, "app").
+				Return(module.Ticket{User: user, Session: session, Native: true}, nil).Once()
+			m.realtime.EXPECT().Serve(mock.Anything, mock.Anything, user, session).
+				RunAndReturn(func(_ context.Context, conn *websocket.Conn, _, _ types.IDV7) error {
+					return conn.WriteMessage(websocket.TextMessage, []byte(`{"type":"hello"}`))
+				}).
+				Once()
+
+			srv := httptest.NewServer(http.HandlerFunc(r.HandleSocket))
+			t.Cleanup(srv.Close)
+			header := http.Header{}
+			if origin != "" {
+				header.Set("Origin", origin)
+			}
+			conn, resp, err := websocket.DefaultDialer.Dial(
+				"ws"+strings.TrimPrefix(srv.URL, "http")+"?ticket=app",
+				header,
+			)
+			require.NoError(t, err)
+			_ = resp.Body.Close()
+			t.Cleanup(func() { _ = conn.Close() })
+			require.NoError(t, conn.SetReadDeadline(time.Now().Add(2*time.Second)))
+			_, frame, err := conn.ReadMessage()
+			require.NoError(t, err)
+			assert.JSONEq(t, `{"type":"hello"}`, string(frame))
+		})
+	}
 
 	t.Run("a malformed last event id is refused before the ticket is used", func(t *testing.T) {
 		r, _ := getInstance(t)
@@ -159,7 +206,7 @@ func Test_Resource_RealtimeDisabled(t *testing.T) {
 
 	t.Run("no ticket without the cache store", func(t *testing.T) {
 		r, m := getInstance(t)
-		m.realtime.EXPECT().CreateTicket(mock.Anything, user, session).
+		m.realtime.EXPECT().CreateTicket(mock.Anything, user, session, false).
 			Return("", time.Time{}, module.ErrDisabled).Once()
 		ctx := authctx.WithSession(t.Context(), &repository.Session{ID: session, User: user})
 		var in realtime.PostTicketInput

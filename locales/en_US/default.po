@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:35+0100\n"
+"POT-Creation-Date: 2026-12-20 11:57+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3354,7 +3354,7 @@ msgstr ""
 msgid "failed to create plan: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:47
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:49
 #, go-format
 msgid "failed to create realtime ticket: %w"
 msgstr ""
@@ -4061,7 +4061,7 @@ msgstr ""
 msgid "failed to generate the upload link secret: %w"
 msgstr ""
 
-#: internal/pkg/realtime/ticket.go:106
+#: internal/pkg/realtime/ticket.go:124
 #, go-format
 msgid "failed to generate ticket: %w"
 msgstr ""
@@ -6812,7 +6812,7 @@ msgstr ""
 msgid "failed to read the workspace: %w"
 msgstr ""
 
-#: internal/pkg/realtime/ticket.go:82
+#: internal/pkg/realtime/ticket.go:99
 #, go-format
 msgid "failed to read ticket: %w"
 msgstr ""
@@ -7502,7 +7502,7 @@ msgstr ""
 msgid "failed to store thumbnail: %w"
 msgstr ""
 
-#: internal/pkg/realtime/ticket.go:110
+#: internal/pkg/realtime/ticket.go:128
 #, go-format
 msgid "failed to store ticket: %w"
 msgstr ""
@@ -9500,7 +9500,7 @@ msgstr ""
 msgid "invalid option: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_socket.go:43
+#: internal/pkg/rest/resources/realtime/route_socket.go:46
 msgid "invalid or expired realtime ticket"
 msgstr ""
 
@@ -9602,7 +9602,7 @@ msgstr ""
 msgid "invalid ranks"
 msgstr ""
 
-#: internal/pkg/realtime/ticket.go:27
+#: internal/pkg/realtime/ticket.go:31
 msgid "invalid realtime ticket"
 msgstr ""
 
@@ -9928,7 +9928,7 @@ msgstr ""
 msgid "last admin of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_socket.go:31
+#: internal/pkg/rest/resources/realtime/route_socket.go:34
 msgid "last_event_id must be an event id"
 msgstr ""
 
@@ -11027,7 +11027,7 @@ msgstr ""
 msgid "openapi does not have CONNECT support"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_socket.go:56
+#: internal/pkg/rest/resources/realtime/route_socket.go:62
 msgid "origin is not allowed"
 msgstr ""
 

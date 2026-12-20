@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:35+0100\n"
+"POT-Creation-Date: 2026-12-20 11:57+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -384,7 +384,9 @@ msgstr "%w : %s n’est pas une portée de cette ressource"
 #: internal/pkg/settings/limits.go:87
 #, go-format
 msgid "%w: %s must be a number, a duration or a time of the default's type"
-msgstr "%w : %s doit être un nombre, une durée ou une date du type de la valeur par défaut"
+msgstr ""
+"%w : %s doit être un nombre, une durée ou une date du type de la valeur par "
+"défaut"
 
 #: internal/pkg/oauth/authorize.go:237
 #, go-format
@@ -3468,7 +3470,7 @@ msgstr "impossible de créer le jalon : %w"
 msgid "failed to create plan: %w"
 msgstr "échec de la création du forfait : %w"
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:47
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:49
 #, go-format
 msgid "failed to create realtime ticket: %w"
 msgstr "échec de la création du ticket temps réel : %w"
@@ -4177,7 +4179,7 @@ msgstr "impossible de générer l’e-mail de récupération : %w"
 msgid "failed to generate the upload link secret: %w"
 msgstr "impossible de générer le secret des liens d’envoi : %w"
 
-#: internal/pkg/realtime/ticket.go:106
+#: internal/pkg/realtime/ticket.go:124
 #, go-format
 msgid "failed to generate ticket: %w"
 msgstr "échec de la génération du ticket : %w"
@@ -6958,7 +6960,7 @@ msgstr ""
 msgid "failed to read the workspace: %w"
 msgstr "échec de la lecture de l’espace de travail : %w"
 
-#: internal/pkg/realtime/ticket.go:82
+#: internal/pkg/realtime/ticket.go:99
 #, go-format
 msgid "failed to read ticket: %w"
 msgstr "échec de la lecture du ticket : %w"
@@ -7659,7 +7661,7 @@ msgstr "impossible d’enregistrer le secret des liens d’envoi : %w"
 msgid "failed to store thumbnail: %w"
 msgstr "impossible d'enregistrer la miniature : %w"
 
-#: internal/pkg/realtime/ticket.go:110
+#: internal/pkg/realtime/ticket.go:128
 #, go-format
 msgid "failed to store ticket: %w"
 msgstr "échec de l’enregistrement du ticket : %w"
@@ -9705,7 +9707,7 @@ msgstr "occurrence invalide"
 msgid "invalid option: %w"
 msgstr "option invalide : %w"
 
-#: internal/pkg/rest/resources/realtime/route_socket.go:43
+#: internal/pkg/rest/resources/realtime/route_socket.go:46
 msgid "invalid or expired realtime ticket"
 msgstr "ticket temps réel invalide ou expiré"
 
@@ -9807,7 +9809,7 @@ msgstr "période invalide"
 msgid "invalid ranks"
 msgstr "rangs invalides"
 
-#: internal/pkg/realtime/ticket.go:27
+#: internal/pkg/realtime/ticket.go:31
 msgid "invalid realtime ticket"
 msgstr "ticket temps réel invalide"
 
@@ -10136,7 +10138,7 @@ msgstr "dernier administrateur du canal"
 msgid "last admin of the workspace"
 msgstr "dernier administrateur de l'espace de travail"
 
-#: internal/pkg/rest/resources/realtime/route_socket.go:31
+#: internal/pkg/rest/resources/realtime/route_socket.go:34
 msgid "last_event_id must be an event id"
 msgstr "last_event_id doit être un identifiant d’événement"
 
@@ -11277,7 +11279,7 @@ msgstr "ouverture %q: %w"
 msgid "openapi does not have CONNECT support"
 msgstr "openapi ne supporte pas la méthode CONNECT"
 
-#: internal/pkg/rest/resources/realtime/route_socket.go:56
+#: internal/pkg/rest/resources/realtime/route_socket.go:62
 msgid "origin is not allowed"
 msgstr "origine non autorisée"
 

@@ -91,6 +91,20 @@ func TruncateUserAgent(userAgent string) string {
 	return userAgent[:cut]
 }
 
+// Native tells whether the kind is a client that does not run in a
+// browser: the desktop, mobile and command line apps. This is the one list
+// of them. Their realtime tickets skip the socket's Origin check: the
+// check guards against pages of other sites opening a browser's socket,
+// and the ticket, from an authenticated request, is the credential.
+func (k ClientKind) Native() bool {
+	switch k {
+	case ClientKindCli, ClientKindDesktop, ClientKindAndroid, ClientKindIphone, ClientKindIpad:
+		return true
+	case ClientKindWeb, ClientKindUnknown:
+	}
+	return false
+}
+
 func isBrowser(userAgent string) bool {
 	return strings.HasPrefix(userAgent, "Mozilla/")
 }

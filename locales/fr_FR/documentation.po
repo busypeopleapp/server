@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:35+0100\n"
+"POT-Creation-Date: 2026-12-20 11:57+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -1996,7 +1996,7 @@ msgstr "Créer une valeur d’étiquette d’un groupe de projets"
 msgid "Create a project group task status"
 msgstr "Créer un statut de tâche d’un groupe de projets"
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:69
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:71
 msgid "Create a realtime ticket"
 msgstr "Créer un ticket temps réel"
 
@@ -2224,18 +2224,16 @@ msgstr "Crée un forfait"
 msgid "Creates a session"
 msgstr "Créer une session"
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:71
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:73
 msgid ""
 "Creates a single-use ticket, valid for 30 seconds, to open the realtime "
-"WebSocket (GET /realtime?ticket=...) for the caller's session. With an "
-"integration's token, the socket receives the integration's events only (GET /"
-"realtime?ticket=...&last_event_id=... catches up from an event)"
-msgstr ""
-"Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le WebSocket "
-"temps réel (GET /realtime?ticket=...) pour la session de l’appelant. Avec le "
-"jeton d’une intégration, le socket ne reçoit que les événements de "
-"l’intégration (GET /realtime?ticket=...&last_event_id=... rattrape à partir "
-"d’un événement)"
+"WebSocket (GET /realtime?ticket=...) for the caller's session. A session of "
+"the desktop, mobile or command line app (signed in with X-BusyPeople-Client "
+"cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no "
+"allowed Origin; a browser's needs one. With an integration's token, the "
+"socket receives the integration's events only (GET /realtime?"
+"ticket=...&last_event_id=... catches up from an event)"
+msgstr "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le WebSocket temps réel (GET /realtime?ticket=...) de la session de l’appelant. Une session de l’application de bureau, mobile ou en ligne de commande (connectée avec X-BusyPeople-Client cli, desktop, android, iphone ou ipad) obtient un ticket dont le socket n’a pas besoin d’une Origin autorisée ; celui d’un navigateur en a besoin. Avec le jeton d’une intégration, le socket ne reçoit que les événements de l’intégration (GET /realtime?ticket=...&last_event_id=... reprend à partir d’un événement)"
 
 #: internal/pkg/rest/resources/users/route_post.go:62
 msgid "Creates a user"
@@ -4252,7 +4250,9 @@ msgstr "Masquer la discussion de la liste (ou l’afficher)"
 
 #: internal/pkg/rest/resources/settings/outputs.go:26
 msgid "Highest value allowed, in the form of value; absent when unbounded"
-msgstr "Valeur la plus haute autorisée, sous la forme de value ; absente quand il n’y a pas de limite"
+msgstr ""
+"Valeur la plus haute autorisée, sous la forme de value ; absente quand il "
+"n’y a pas de limite"
 
 #: internal/pkg/rest/resources/documents/inputs.go:72
 #: internal/pkg/rest/resources/documents/inputs.go:447
@@ -4396,7 +4396,10 @@ msgid ""
 "How to edit a string setting's value: domains (domain names separated by "
 "commas), timezone (an IANA time zone, such as Europe/Paris); absent for "
 "plain text"
-msgstr "Comment modifier la valeur d’un paramètre texte : domains (noms de domaine séparés par des virgules), timezone (un fuseau horaire IANA, comme Europe/Paris) ; absent pour du texte libre"
+msgstr ""
+"Comment modifier la valeur d’un paramètre texte : domains (noms de domaine "
+"séparés par des virgules), timezone (un fuseau horaire IANA, comme Europe/"
+"Paris) ; absent pour du texte libre"
 
 #: internal/pkg/rest/resources/workspaces/outputs.go:392
 msgid ""
@@ -7233,7 +7236,9 @@ msgstr "Volume au fil du temps, jusqu’à 256 échantillons de 0 à 255"
 msgid ""
 "Lowest value allowed, in the form of value (a duration in nanoseconds); "
 "absent when unbounded"
-msgstr "Valeur la plus basse autorisée, sous la forme de value (une durée en nanosecondes) ; absente quand il n’y a pas de limite"
+msgstr ""
+"Valeur la plus basse autorisée, sous la forme de value (une durée en "
+"nanosecondes) ; absente quand il n’y a pas de limite"
 
 #: internal/pkg/rest/resources/projects/outputs.go:62
 msgid ""
@@ -10434,7 +10439,7 @@ msgstr ""
 msgid "Ready image file the caller registered with background: true"
 msgstr "Fichier image prêt que l’appelant a enregistré avec background: true"
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:67
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:69
 msgid "Realtime ticket"
 msgstr "Ticket temps réel"
 
@@ -14918,13 +14923,17 @@ msgstr "L’appel en cours"
 msgid ""
 "The only values a string setting takes, with their labels; absent when it "
 "takes any"
-msgstr "Les seules valeurs que prend un paramètre texte, avec leurs libellés ; absent quand il les accepte toutes"
+msgstr ""
+"Les seules valeurs que prend un paramètre texte, avec leurs libellés ; "
+"absent quand il les accepte toutes"
 
 #: internal/pkg/rest/resources/settings/outputs.go:27
 msgid ""
 "The only values allowed, with their labels; absent when any value of the "
 "type goes"
-msgstr "Les seules valeurs autorisées, avec leurs libellés ; absent quand toute valeur du type convient"
+msgstr ""
+"Les seules valeurs autorisées, avec leurs libellés ; absent quand toute "
+"valeur du type convient"
 
 #: internal/pkg/rest/resources/users/outputs.go:40
 msgid ""
@@ -16138,7 +16147,8 @@ msgstr "Description traduite, s'il y en a une"
 #: internal/pkg/rest/resources/workspaces/outputs.go:385
 #: internal/pkg/rest/resources/settings/outputs.go:33
 msgid "Translated label of the value; absent when the value speaks for itself"
-msgstr "Libellé traduit de la valeur ; absent quand la valeur parle d’elle-même"
+msgstr ""
+"Libellé traduit de la valeur ; absent quand la valeur parle d’elle-même"
 
 #: internal/pkg/rest/resterrors/errors.go:135
 msgid "Translated message describing the error"
@@ -19615,6 +19625,18 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid ""
+#~ "Creates a single-use ticket, valid for 30 seconds, to open the realtime "
+#~ "WebSocket (GET /realtime?ticket=...) for the caller's session. With an "
+#~ "integration's token, the socket receives the integration's events only "
+#~ "(GET /realtime?ticket=...&last_event_id=... catches up from an event)"
+#~ msgstr ""
+#~ "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le "
+#~ "WebSocket temps réel (GET /realtime?ticket=...) pour la session de "
+#~ "l’appelant. Avec le jeton d’une intégration, le socket ne reçoit que les "
+#~ "événements de l’intégration (GET /realtime?ticket=...&last_event_id=... "
+#~ "rattrape à partir d’un événement)"
 
 #~ msgid ""
 #~ "How to edit a string setting's value: domains (domain names separated by "

@@ -22,6 +22,10 @@ const TicketTTL = 30 * time.Second
 // in Redis; a member's ticket holds `<user>:<session>`.
 const integrationTicketPrefix = "integration:"
 
+// nativeTicketSuffix ends a member's ticket created for a non-browser
+// client's session.
+const nativeTicketSuffix = ":native"
+
 // ErrInvalidTicket is returned for an unknown, expired or already used
 // ticket.
 var ErrInvalidTicket = errors.New("invalid realtime ticket")
@@ -32,6 +36,10 @@ type Ticket struct {
 	// User is the member, or the integration's bot.
 	User    types.IDV7
 	Session types.IDV7
+	// Native is true for a session of a client that does not run in a
+	// browser (see auth.ClientKind.Native): its socket skips the Origin
+	// check.
+	Native bool
 	// Integration is the integration the ticket was created for; nil for
 	// a member's ticket.
 	Integration *IntegrationTicket
@@ -51,9 +59,18 @@ type IntegrationTicket struct {
 // CreateTicket creates a single-use ticket that opens a socket for the
 // user's session within [TicketTTL]. Browsers cannot set headers on
 // WebSocket requests, so the socket URL carries this ticket instead of the
-// bearer token.
-func (i *Instance) CreateTicket(ctx context.Context, user, session types.IDV7) (string, time.Time, error) {
-	return i.storeTicket(ctx, user.String()+":"+session.String())
+// bearer token. native tells the session is a non-browser client's.
+//
+// A ticket is stored as `<user>:<session>`, followed by `:native` for a
+// native client's: a browser's keeps the format of the servers before the
+// flag, so that, while a deploy rolls, every server reads it, and one
+// without the flag is a browser's.
+func (i *Instance) CreateTicket(ctx context.Context, user, session types.IDV7, native bool) (string, time.Time, error) {
+	value := user.String() + ":" + session.String()
+	if native {
+		value += nativeTicketSuffix
+	}
+	return i.storeTicket(ctx, value)
 }
 
 // CreateIntegrationTicket creates a single-use ticket that opens an
@@ -84,6 +101,7 @@ func (i *Instance) ConsumeTicket(ctx context.Context, token string) (Ticket, err
 	if rest, ok := strings.CutPrefix(val, integrationTicketPrefix); ok {
 		return parseIntegrationTicket(rest)
 	}
+	val, native := strings.CutSuffix(val, nativeTicketSuffix)
 	userStr, sessionStr, ok := strings.Cut(val, ":")
 	if !ok {
 		return Ticket{}, ErrInvalidTicket
@@ -93,7 +111,7 @@ func (i *Instance) ConsumeTicket(ctx context.Context, token string) (Ticket, err
 	if errUser != nil || errSession != nil {
 		return Ticket{}, ErrInvalidTicket
 	}
-	return Ticket{User: user, Session: session}, nil
+	return Ticket{User: user, Session: session, Native: native}, nil
 }
 
 // storeTicket stores what a new ticket stands for, for [TicketTTL].
