@@ -83,7 +83,7 @@ Only BusyPeople maintainers publish releases; contributors have nothing to do fo
 | `make db-next`                   | Apply the next single migration                                                                                        |
 | `make db-prev`                   | Roll back the last migration                                                                                           |
 | `make swagger-ui-update`         | Update the embedded Swagger UI to the latest release ([`thirdparty/`](thirdparty/README.md))                           |
-| `make changelog`                 | Regenerate `CHANGELOG.md` from git history (a workflow does it on `main`)                                               |
+| `make changelog`                 | Regenerate `CHANGELOG.md` from git history (a workflow does it on `main`)                                              |
 | `make release-notes`             | Print the changelog section of one release (`TAG=...`), for its GitHub release                                         |
 
 ## Project structure
@@ -243,6 +243,7 @@ Public packages, importable by external consumers.
 | [`emoji`](pkg/emoji/README.md)               | Validation of reaction emoji                                                                      |
 | [`integration`](pkg/integration/README.md)   | Go SDK for integrations (its own module, tagged `pkg/integration/vX.Y.Z`)                         |
 | [`saasclient`](pkg/saasclient/README.md)     | Go client of the `/saas` routes, to build a SaaS (its own module, tagged `pkg/saasclient/vX.Y.Z`) |
+| [`realtime`](pkg/realtime/README.md)         | Go client of a member's realtime socket (its own module, tagged `pkg/realtime/vX.Y.Z`)            |
 | [`ranks`](pkg/ranks/README.md)               | Fractional ranks to order siblings                                                                |
 | [`slicesteroid`](pkg/slicesteroid/README.md) | Generic slice utilities                                                                           |
 | [`slugs`](pkg/slugs/README.md)               | Slugs of workspaces, projects and boards                                                          |

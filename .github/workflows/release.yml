@@ -2,9 +2,9 @@
 # Release → Run workflow, or gh workflow run release.yml -f version=v1.2.3):
 # writes the changelog with that version's section first, and the version
 # in the Go clients of pkg/api and pkg/e2ee, commits them on main, then
-# tags that commit VERSION, pkg/api/VERSION and pkg/e2ee/VERSION (the Go
-# clients are versioned with the server, even when nothing of theirs
-# changed). The tag, made with the release bot's
+# tags that commit VERSION, pkg/api/VERSION, pkg/e2ee/VERSION and
+# pkg/realtime/VERSION (the Go clients are versioned with the server, even
+# when nothing of theirs changed). The tag, made with the release bot's
 # token, starts the publish workflow, and the changelog at the tag already
 # lists its version instead of "Unreleased". Releases are BusyPeople staff's
 # job: only maintainers can run this workflow and create v* tags.
@@ -52,7 +52,7 @@ jobs:
           VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: |
-          for tag in "$VERSION" "pkg/api/${VERSION}" "pkg/e2ee/${VERSION}"; do
+          for tag in "$VERSION" "pkg/api/${VERSION}" "pkg/e2ee/${VERSION}" "pkg/realtime/${VERSION}"; do
             if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
               echo "${tag} is already tagged"; exit 1
             fi
@@ -74,4 +74,5 @@ jobs:
           # starts the publish workflow.
           .github/scripts/create-tag.sh "pkg/api/${VERSION}" "$commit"
           .github/scripts/create-tag.sh "pkg/e2ee/${VERSION}" "$commit"
+          .github/scripts/create-tag.sh "pkg/realtime/${VERSION}" "$commit"
           .github/scripts/create-tag.sh "$VERSION" "$commit"

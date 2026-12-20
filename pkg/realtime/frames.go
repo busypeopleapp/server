@@ -1,0 +1,182 @@
+package realtime
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+// Frame types the server sends a member's socket (see the server's
+// realtime package for their content).
+const (
+	FrameChatEvent                = "chat.event"
+	FrameProjectEvent             = "project.event"
+	FrameProjectGroupEvent        = "project_group.event"
+	FrameProjectsAccessChanged    = "projects.access.changed"
+	FrameProjectsFavoritesChanged = "projects.favorites.changed"
+	FrameCalendarEvent            = "calendar.event"
+	FrameDocumentEvent            = "document.event"
+	FrameDocumentSteps            = "document.steps"
+	FrameDocumentEditors          = "document.editors"
+	FrameDocumentAwareness        = "document.awareness"
+	FrameNotification             = "notification"
+	FrameUserUpdated              = "user.updated"
+	FrameE2EEUpdated              = "e2ee.updated"
+	FrameSessionsChanged          = "sessions.changed"
+	FrameMemberUpdated            = "workspace.member.updated"
+	FrameWorkspaceState           = "workspace.state"
+	FrameMemberErased             = "workspace.member_erased"
+	FrameWorkspaceEmoji           = "workspace.emoji"
+	FrameIntegrationUpdated       = "workspace.integration.updated"
+	FrameIntegrationDeleted       = "workspace.integration.deleted"
+	FramePresence                 = "presence"
+	FrameTyping                   = "typing"
+	FrameError                    = "error"
+)
+
+// Frame types a member's socket sends; the socket sends the chat and
+// document ones itself ([Socket.Watch], [Socket.JoinDocument]).
+const (
+	FrameHeartbeat     = "presence.heartbeat"
+	FrameChatWatch     = "chat.watch"
+	FrameChatUnwatch   = "chat.unwatch"
+	FrameDocumentJoin  = "document.join"
+	FrameDocumentLeave = "document.leave"
+)
+
+// Types of the project events about tasks ([ProjectEvent.Type]).
+const (
+	TaskCreated = "task.created"
+	TaskUpdated = "task.updated"
+	TaskDeleted = "task.deleted"
+)
+
+// ProjectEvent is a change of a project, its tasks, boards, statuses,
+// milestones, labels, sprints or members: the content of a project.event
+// frame. It carries identifiers only: read what changed through the API.
+type ProjectEvent struct {
+	// Type is the change, such as task.updated or board.deleted.
+	Type string `json:"type"`
+	// Project is the project's id.
+	Project string `json:"project"`
+	// Data identifies what changed: [ProjectEvent.Change] reads it.
+	Data json.RawMessage `json:"data,omitempty"`
+}
+
+// ProjectChange identifies what a [ProjectEvent] is about; each field is
+// set when the event names it.
+type ProjectChange struct {
+	// ID is the object's id: the task of a task.* event, the board of a
+	// board.* one...
+	ID string `json:"id,omitempty"`
+	// ParentTask is a sub-task's parent task.
+	ParentTask string `json:"parent_task,omitempty"`
+	// User is the member of a member's change.
+	User string `json:"user,omitempty"`
+	// Sprint is the sprint's number.
+	Sprint *int32 `json:"sprint,omitempty"`
+}
+
+// DocumentEvent is a change of the documents tree, an access or a page's
+// content: the content of a document.event frame. It carries identifiers
+// only: reload what it names through the API.
+type DocumentEvent struct {
+	// Type is the change, such as document.renamed or version.created.
+	Type string `json:"type"`
+	// Data names the page or folder and the tree levels that changed.
+	Data DocumentChange `json:"data"`
+}
+
+// DocumentChange is what a [DocumentEvent] names.
+type DocumentChange struct {
+	// Document is the page that changed.
+	Document string `json:"document,omitempty"`
+	// Folder is the folder that changed.
+	Folder string `json:"folder,omitempty"`
+	// Folders are the tree levels whose content changed.
+	Folders []string `json:"folders,omitempty"`
+	// Root tells the root level changed.
+	Root bool `json:"root,omitempty"`
+	// Reference is the change of an item pages reference (a task, a
+	// project...), raw.
+	Reference json.RawMessage `json:"reference,omitempty"`
+}
+
+// DocumentSteps tells a co-edited document has new steps, read through
+// the API from the step version the client has: a document.steps frame.
+type DocumentSteps struct {
+	Document string `json:"document"`
+	// Version is the step version reached.
+	Version int32 `json:"version"`
+	// ClientID is the editor that pushed them: the client's own when it
+	// is.
+	ClientID string `json:"client_id"`
+}
+
+// DocumentEditors are the members who have a document open: a
+// document.editors frame, sent when someone joins or leaves.
+type DocumentEditors struct {
+	Document string   `json:"document"`
+	Editors  []string `json:"editors"`
+}
+
+// DocumentAwareness is another editor's cursor and selection: a
+// document.awareness frame.
+type DocumentAwareness struct {
+	Document string          `json:"document"`
+	User     string          `json:"user"`
+	ClientID string          `json:"client_id"`
+	State    json.RawMessage `json:"state,omitempty"`
+}
+
+// ProjectEvent reads a project.event frame.
+func (f Frame) ProjectEvent() (ProjectEvent, error) {
+	var e ProjectEvent
+	return e, f.decode(FrameProjectEvent, &e)
+}
+
+// Change reads what the event is about.
+func (e ProjectEvent) Change() (ProjectChange, error) {
+	var c ProjectChange
+	if len(e.Data) == 0 {
+		return c, nil
+	}
+	if err := json.Unmarshal(e.Data, &c); err != nil {
+		return c, fmt.Errorf("failed to read the project event's data: %w", err)
+	}
+	return c, nil
+}
+
+// DocumentEvent reads a document.event frame.
+func (f Frame) DocumentEvent() (DocumentEvent, error) {
+	var e DocumentEvent
+	return e, f.decode(FrameDocumentEvent, &e)
+}
+
+// DocumentSteps reads a document.steps frame.
+func (f Frame) DocumentSteps() (DocumentSteps, error) {
+	var s DocumentSteps
+	return s, f.decode(FrameDocumentSteps, &s)
+}
+
+// DocumentEditors reads a document.editors frame.
+func (f Frame) DocumentEditors() (DocumentEditors, error) {
+	var e DocumentEditors
+	return e, f.decode(FrameDocumentEditors, &e)
+}
+
+// DocumentAwareness reads a document.awareness frame.
+func (f Frame) DocumentAwareness() (DocumentAwareness, error) {
+	var a DocumentAwareness
+	return a, f.decode(FrameDocumentAwareness, &a)
+}
+
+// decode reads the data of a frame of a type into v.
+func (f Frame) decode(typ string, v any) error {
+	if f.Type != typ {
+		return fmt.Errorf("a %s frame is not a %s one", f.Type, typ)
+	}
+	if err := json.Unmarshal(f.Data, v); err != nil {
+		return fmt.Errorf("failed to read the %s frame: %w", typ, err)
+	}
+	return nil
+}

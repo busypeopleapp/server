@@ -29,6 +29,7 @@ description: Map of the packages and directories in this Go server (db, reposito
   - `saasclient/`: the Go client of the `/saas` routes, to build a SaaS, a separate Go module too (tags `pkg/saasclient/vX.Y.Z`, standard library only), checked by the same targets.
   - `api/`: the Go client of the REST API, generated from the routes and committed, a separate Go module versioned with the server (tags `pkg/api/vX.Y.Z`).
   - `e2ee/`: the Go client of end-to-end encryption (MLS through `github.com/thomas-vilte/mls-go`, sealed messages and files, backups, device links, safety codes), a separate Go module versioned with the server (tags `pkg/e2ee/vX.Y.Z`); its `testdata` holds the test vectors shared with the web.
+  - `realtime/`: the Go client of a member's realtime socket (tickets, reconnection, catch-up on reconnect, watched chats), a separate Go module versioned with the server (tags `pkg/realtime/vX.Y.Z`), used by the command line app.
   - A new SDK module goes in `SDK_DIRS` (Makefile). The SDKs import only the standard library, third-party modules and each other, never the root module's packages: `make sdk-lint` checks it with `scripts/check_sdk_imports`.
 - `db/migrations/`: Goose SQL migrations. Apply with `make db-migrate` (needs `configs/goose.env`).
 - `cmd/`: the binaries: `server`, `sfu` and `turn` (released), `seed`, the code generator behind `bptool` (`inputs`), the lint and i18n tools (`analysis`, `sqlcheck`, `xgettext`, `locales-update`) and the git hooks (`githooks`).
