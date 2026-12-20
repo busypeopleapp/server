@@ -14680,8 +14680,8 @@ paths:
         post:
             tags:
                 - sessions
-            summary: Hands the sign-in to a desktop or mobile app
-            description: 'Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller''s session, with the same sign-in method and second factor. The code is bound to the app''s PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app''s scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app''s state. The web app calls it when the user chooses to open the app, never on its own'
+            summary: Hands the sign-in to a desktop, mobile or command line app
+            description: 'Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app''s PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller''s session (trade it with that workspace''s X-Busypeople-Workspace header). A caller''s session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app''s scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app''s state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford''s base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own'
             operationId: sessions-app-post
             parameters: []
             requestBody:
@@ -14692,7 +14692,7 @@ paths:
                 required: true
             responses:
                 "201":
-                    description: The one-time code, and where the browser goes to hand it to the app
+                    description: 'The one-time code, and where the browser goes to hand it to the app (none out of band: the browser shows the code)'
                     content:
                         application/json:
                             schema:
@@ -14700,11 +14700,15 @@ paths:
                 "400":
                     $ref: '#/components/responses/error400'
                 "403":
-                    $ref: '#/components/responses/error403'
+                    description: A session outside any workspace (the admin host) of a user who is not an instance admin (NotInstanceAdmin)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
                 "408":
                     $ref: '#/components/responses/error408'
                 "422":
-                    description: A redirect_uri that is not the app's, a challenge that is not S256, or a session outside a workspace (InvalidRequest)
+                    description: A redirect_uri that is not the app's, or a challenge that is not S256 (InvalidRequest)
                     content:
                         application/json:
                             schema:
@@ -18344,6 +18348,7 @@ components:
                         - GuestAccessDisabled
                         - MfaEnrollmentRequired
                         - RecentAuthRequired
+                        - NotInstanceAdmin
                         - LabelCategoryManagedByGroup
                         - TaskStatusManagedByGroup
                         - NotFound
@@ -32747,7 +32752,7 @@ components:
                 redirect_uri:
                     type: string
                     maxLength: 128
-                    description: 'Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1])'
+                    description: 'Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1]); or urn:ietf:wg:oauth:2.0:oob for an app that cannot take it, whose user types the code the browser shows'
                 state:
                     type: string
                     maxLength: 256
@@ -32762,17 +32767,16 @@ components:
             properties:
                 code:
                     type: string
-                    description: 'One-time code: the app trades it with its PKCE verifier at POST /sessions (code and code_verifier)'
+                    description: 'One-time code: the app trades it with its PKCE verifier at POST /sessions (code and code_verifier); out of band, 12 characters of Crockford''s base32 for the user to type'
                 redirect:
                     type: string
-                    description: 'Where the browser goes to hand the code to the app: redirect_uri with code and state'
+                    description: 'Where the browser goes to hand the code to the app: redirect_uri with code and state; absent out of band (urn:ietf:wg:oauth:2.0:oob), where the browser shows the code instead'
                 expires:
                     type: string
                     format: date-time
                     description: When the code expires
             required:
                 - code
-                - redirect
                 - expires
         settingsPublicSettingOutput:
             type: object

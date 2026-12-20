@@ -63,6 +63,7 @@ GuestCannotApprove		// 403: You cannot approve this page
 GuestAccessDisabled		// 403: Guest access is turned off
 MfaEnrollmentRequired	// 403: Add a second factor to your account first
 RecentAuthRequired		// 403: Confirm it is you first
+NotInstanceAdmin		// 403: Only instance administrators can do this
 LabelCategoryManagedByGroup	// 403: This label category belongs to the project's group: change it in the group
 TaskStatusManagedByGroup	// 403: The project uses its group's task statuses: change them in the group
 NotFound                // 404: Resource not found

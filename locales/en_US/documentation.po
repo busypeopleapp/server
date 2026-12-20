@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 09:22+0100\n"
+"POT-Creation-Date: 2026-12-20 09:10+0100\n"
 "PO-Revision-Date: 2026-02-18 00:27+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -155,10 +155,10 @@ msgstr ""
 msgid "A project with this name already exists in the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:74
+#: internal/pkg/rest/resources/sessions/route_post_app.go:83
 msgid ""
-"A redirect_uri that is not the app's, a challenge that is not S256, or a "
-"session outside a workspace (InvalidRequest)"
+"A redirect_uri that is not the app's, or a challenge that is not S256 "
+"(InvalidRequest)"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/outputs.go:330
@@ -171,6 +171,12 @@ msgstr ""
 
 #: internal/pkg/rest/router.go:149
 msgid "A server error occurred"
+msgstr ""
+
+#: internal/pkg/rest/resources/sessions/route_post_app.go:75
+msgid ""
+"A session outside any workspace (the admin host) of a user who is not an "
+"instance admin (NotInstanceAdmin)"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:24
@@ -648,11 +654,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:133
+#: internal/pkg/rest/resterrors/errors.go:134
 msgid "An optional list of details for the error"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:134
+#: internal/pkg/rest/resterrors/errors.go:135
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 
@@ -2569,7 +2575,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:149
+#: internal/pkg/rest/resterrors/errors.go:150
 msgid "EventCallNotOpen: when the call opens"
 msgstr ""
 
@@ -3345,17 +3351,25 @@ msgid ""
 "the workspace); false when it is in none"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:81
+#: internal/pkg/rest/resources/sessions/route_post_app.go:92
 msgid ""
-"Gives a one-time code, valid two minutes, that a desktop or mobile app "
-"trades at POST /sessions with code and code_verifier for its own long "
-"session in the workspace of the caller's session, with the same sign-in "
-"method and second factor. The code is bound to the app's PKCE challenge "
-"(S256): only the app that made it can trade it. redirect_uri is the app's "
-"scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:"
-"<port>/callback, or [::1]); the browser goes to redirect, which carries the "
-"code and the app's state. The web app calls it when the user chooses to open "
-"the app, never on its own"
+"Gives a one-time code that a desktop, mobile or command line app trades at "
+"POST /sessions with code and code_verifier for its own long session, with "
+"the same sign-in method and second factor. The code is bound to the app's "
+"PKCE challenge (S256): only the app that made it can trade it. The session "
+"is in the workspace of the caller's session (trade it with that workspace's "
+"X-Busypeople-Workspace header). A caller's session outside any workspace, on "
+"the admin host, gives a session outside any workspace too (trade it without "
+"the header): to instance admins only. redirect_uri is the app's scheme "
+"(busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/"
+"callback, or [::1]), and the code lives two minutes: the browser goes to "
+"redirect, which carries the code and the app's state. Out of band, for an "
+"app that cannot take the code itself (a command line app over SSH), "
+"redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of "
+"Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows "
+"and the user types in the app (its case, spaces and dashes do not matter), "
+"it lives ten minutes, and there is no redirect. The web app calls it when "
+"the user chooses to open the app, never on its own"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:119
@@ -3450,8 +3464,8 @@ msgstr ""
 msgid "HTTP status answered"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:79
-msgid "Hands the sign-in to a desktop or mobile app"
+#: internal/pkg/rest/resources/sessions/route_post_app.go:89
+msgid "Hands the sign-in to a desktop, mobile or command line app"
 msgstr ""
 
 #: internal/pkg/rest/resources/monitoring/outputs.go:13
@@ -4096,7 +4110,7 @@ msgstr ""
 msgid "Identifier of the project"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:174
+#: internal/pkg/rest/resterrors/errors.go:175
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -6400,7 +6414,7 @@ msgstr ""
 msgid "Messages, oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:144
+#: internal/pkg/rest/resterrors/errors.go:145
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr ""
 
@@ -6654,7 +6668,7 @@ msgstr ""
 msgid "Name of the parent task; absent once it is deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:175
+#: internal/pkg/rest/resterrors/errors.go:176
 msgid "Name of the project group"
 msgstr ""
 
@@ -7445,7 +7459,8 @@ msgstr ""
 #: internal/pkg/rest/resources/sessions/outputs.go:31
 msgid ""
 "One-time code: the app trades it with its PKCE verifier at POST /sessions "
-"(code and code_verifier)"
+"(code and code_verifier); out of band, 12 characters of Crockford's base32 "
+"for the user to type"
 msgstr ""
 
 #: internal/pkg/rest/resources/e2ee/outputs.go:38
@@ -8343,14 +8358,14 @@ msgid ""
 "50 distinct emoji"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:162
+#: internal/pkg/rest/resterrors/errors.go:163
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
 "label category or the task statuses come from"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:161
+#: internal/pkg/rest/resterrors/errors.go:162
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 
@@ -8487,7 +8502,7 @@ msgid ""
 "authenticated extensions, defaults at the spec root."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:147
+#: internal/pkg/rest/resterrors/errors.go:148
 msgid ""
 "RateLimit, when asking for a guest's code: seconds to wait before asking "
 "again"
@@ -9869,7 +9884,7 @@ msgstr ""
 msgid "Session exists and is valid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:154
+#: internal/pkg/rest/resterrors/errors.go:155
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -10162,7 +10177,7 @@ msgid ""
 "out"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:152
+#: internal/pkg/rest/resterrors/errors.go:153
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -10630,7 +10645,7 @@ msgid ""
 "as JSON, and may not pass the declared size."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:136
+#: internal/pkg/rest/resterrors/errors.go:137
 msgid "Structured values of some errors"
 msgstr ""
 
@@ -11552,7 +11567,7 @@ msgid ""
 "newest first."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:169
+#: internal/pkg/rest/resterrors/errors.go:170
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr ""
@@ -12392,8 +12407,10 @@ msgid ""
 "auth/callback (POST /auth/{provider}/link with intent reauth)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:69
-msgid "The one-time code, and where the browser goes to hand it to the app"
+#: internal/pkg/rest/resources/sessions/route_post_app.go:67
+msgid ""
+"The one-time code, and where the browser goes to hand it to the app (none "
+"out of band: the browser shows the code)"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_calls.go:149
@@ -13439,7 +13456,7 @@ msgstr ""
 msgid "Translated description, when there is one"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:132
+#: internal/pkg/rest/resterrors/errors.go:133
 msgid "Translated message describing the error"
 msgstr ""
 
@@ -13585,7 +13602,7 @@ msgid ""
 "day event has none: send false with all_day"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:131
+#: internal/pkg/rest/resterrors/errors.go:132
 msgid "Type of the error"
 msgstr ""
 
@@ -14741,7 +14758,9 @@ msgstr ""
 #: internal/pkg/rest/resources/sessions/inputs.go:91
 msgid ""
 "Where the app takes the code: busypeople://auth/callback, or its loopback "
-"server http://127.0.0.1:<port>/callback (or [::1])"
+"server http://127.0.0.1:<port>/callback (or [::1]); or "
+"urn:ietf:wg:oauth:2.0:oob for an app that cannot take it, whose user types "
+"the code the browser shows"
 msgstr ""
 
 #: internal/pkg/rest/resources/signin/route_post_link.go:60
@@ -14756,7 +14775,8 @@ msgstr ""
 #: internal/pkg/rest/resources/sessions/outputs.go:32
 msgid ""
 "Where the browser goes to hand the code to the app: redirect_uri with code "
-"and state"
+"and state; absent out of band (urn:ietf:wg:oauth:2.0:oob), where the browser "
+"shows the code instead"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/outputs.go:54
@@ -15764,7 +15784,7 @@ msgstr ""
 msgid "audio or video (default), when it starts"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:168
+#: internal/pkg/rest/resterrors/errors.go:169
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr ""
 

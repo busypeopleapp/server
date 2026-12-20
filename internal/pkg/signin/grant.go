@@ -3,6 +3,7 @@ package signin
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"go.uber.org/zap"
@@ -27,9 +28,11 @@ type SignedIn struct {
 
 // grant is what a one-time code stands for, kept in the cache.
 type grant struct {
-	Intent     string     `json:"intent"`
-	User       types.IDV7 `json:"user"`
-	Workspace  types.IDV7 `json:"workspace"`
+	Intent string     `json:"intent"`
+	User   types.IDV7 `json:"user"`
+	// Workspace is zero, and left out, for an app's code given outside any
+	// workspace (IntentApp, an instance admin's).
+	Workspace  types.IDV7 `json:"workspace,omitzero"`
 	Provider   string     `json:"provider"`
 	Subject    string     `json:"subject"`
 	Email      string     `json:"email"`
@@ -116,16 +119,25 @@ func (i *Instance) TradeReauth(ctx context.Context, code string, user types.IDV7
 	return g.MFA, nil
 }
 
-// keepGrant keeps what a one-time code stands for, and returns the code.
+// keepGrant keeps what a one-time code stands for, for [CodeTTL], and
+// returns the code.
 func (i *Instance) keepGrant(ctx context.Context, g grant) (string, error) {
 	code, err := randomToken()
 	if err != nil {
 		return "", err
 	}
-	if err = i.store.Set(ctx, grantKey(code), g, CodeTTL); err != nil {
-		return "", fmt.Errorf("failed to keep the sign-in: %w", err)
+	if err = i.keepGrantAs(ctx, code, g, CodeTTL); err != nil {
+		return "", err
 	}
 	return code, nil
+}
+
+// keepGrantAs keeps what a given one-time code stands for, for ttl.
+func (i *Instance) keepGrantAs(ctx context.Context, code string, g grant, ttl time.Duration) error {
+	if err := i.store.Set(ctx, grantKey(code), g, ttl); err != nil {
+		return fmt.Errorf("failed to keep the sign-in: %w", err)
+	}
+	return nil
 }
 
 // takeGrant reads what a one-time code stands for, once.
@@ -135,7 +147,7 @@ func (i *Instance) takeGrant(ctx context.Context, code string) (grant, error) {
 	if code == "" || i.store.Get(ctx, key, &g) != nil {
 		return grant{}, ErrInvalidCode
 	}
-	if i.store.Incr(ctx, usedKey(key), CodeTTL) != 1 {
+	if i.store.Incr(ctx, usedKey(key), OOBCodeTTL) != 1 {
 		return grant{}, ErrInvalidCode
 	}
 	i.store.Delete(ctx, key)

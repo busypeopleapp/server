@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -25,7 +26,7 @@ func TestInstance_AppCode(t *testing.T) {
 
 	params := func(m *mocks, usr users.User) signin.AppParams {
 		return signin.AppParams{
-			User: usr.ID(), Workspace: m.ws, Method: signin.ProviderGoogle, MFA: true,
+			User: usr.ID(), Workspace: types.NewNullIDV7FromIDV7(&m.ws), Method: signin.ProviderGoogle, MFA: true,
 			Challenge: challenge, Redirect: signin.AppScheme,
 		}
 	}
@@ -37,8 +38,9 @@ func TestInstance_AppCode(t *testing.T) {
 		usr := testhelpers.GetTestUser(t)
 		m.users.On("Get", mock.Anything, usr.ID()).Return(usr, nil).Once()
 
-		code, err := i.AppCode(t.Context(), params(m, usr))
+		grant, err := i.AppCode(t.Context(), params(m, usr))
 		require.NoError(t, err)
+		code := grant.Code
 		signed, err := i.TradeApp(t.Context(), code, verifier, ws(m))
 		require.NoError(t, err)
 		assert.Equal(t, usr.ID(), signed.User.ID())
@@ -55,8 +57,9 @@ func TestInstance_AppCode(t *testing.T) {
 		i, m := getInstance(t)
 		usr := testhelpers.GetTestUser(t)
 
-		code, err := i.AppCode(t.Context(), params(m, usr))
+		grant, err := i.AppCode(t.Context(), params(m, usr))
 		require.NoError(t, err)
+		code := grant.Code
 		_, err = i.TradeApp(t.Context(), code, strings.Repeat("w", 43), ws(m))
 		require.ErrorIs(t, err, signin.ErrInvalidCode)
 		_, err = i.TradeApp(t.Context(), code, verifier, ws(m))
@@ -68,8 +71,9 @@ func TestInstance_AppCode(t *testing.T) {
 		i, m := getInstance(t)
 		usr := testhelpers.GetTestUser(t)
 
-		code, err := i.AppCode(t.Context(), params(m, usr))
+		grant, err := i.AppCode(t.Context(), params(m, usr))
 		require.NoError(t, err)
+		code := grant.Code
 		other := types.NewIDV7Random()
 		_, err = i.TradeApp(t.Context(), code, verifier, types.NewNullIDV7FromIDV7(&other))
 		require.ErrorIs(t, err, signin.ErrInvalidCode)
@@ -81,8 +85,9 @@ func TestInstance_AppCode(t *testing.T) {
 		usr := users.UserFromDB(&repository.User{ID: types.NewIDV7Random(), Email: "gone@bar.com"}, nil, nil, nil, nil)
 		m.users.On("Get", mock.Anything, usr.ID()).Return(usr, nil).Once()
 
-		code, err := i.AppCode(t.Context(), params(m, usr))
+		grant, err := i.AppCode(t.Context(), params(m, usr))
 		require.NoError(t, err)
+		code := grant.Code
 		_, err = i.TradeApp(t.Context(), code, verifier, ws(m))
 		require.ErrorIs(t, err, signin.ErrInvalidCode)
 	})
@@ -92,9 +97,77 @@ func TestInstance_AppCode(t *testing.T) {
 		i, m := getInstance(t)
 		usr := testhelpers.GetTestUser(t)
 
-		code, err := i.AppCode(t.Context(), params(m, usr))
+		grant, err := i.AppCode(t.Context(), params(m, usr))
 		require.NoError(t, err)
+		code := grant.Code
 		_, err = i.TradeSignIn(t.Context(), code, ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("an out-of-band code is short, lives longer, and reads however it is typed", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+		m.users.On("Get", mock.Anything, usr.ID()).Return(usr, nil).Once()
+		p := params(m, usr)
+		p.Redirect = signin.AppOOB
+
+		grant, err := i.AppCode(t.Context(), p)
+		require.NoError(t, err)
+		require.Len(t, grant.Code, signin.OOBCodeLength)
+		assert.Regexp(t, `^[0-9A-HJKMNP-TV-Z]{12}$`, grant.Code)
+		assert.WithinDuration(t, time.Now().Add(signin.OOBCodeTTL), grant.Expires, 5*time.Second)
+		typed := strings.ToLower(grant.Code[:4] + " " + grant.Code[4:8] + "-" + grant.Code[8:])
+		signed, err := i.TradeApp(t.Context(), typed, verifier, ws(m))
+		require.NoError(t, err)
+		assert.Equal(t, usr.ID(), signed.User.ID())
+	})
+
+	t.Run("a code outside any workspace opens an instance admin's session outside any", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		admin := testhelpers.GetTestAdminUser(t)
+		m.users.On("Get", mock.Anything, admin.ID()).Return(admin, nil).Once()
+		p := params(m, admin)
+		p.Workspace = types.NullIDV7{}
+
+		grant, err := i.AppCode(t.Context(), p)
+		require.NoError(t, err)
+		signed, err := i.TradeApp(t.Context(), grant.Code, verifier, types.NullIDV7{})
+		require.NoError(t, err)
+		assert.Equal(t, admin.ID(), signed.User.ID())
+		assert.True(t, signed.Workspace.Zero())
+	})
+
+	t.Run("a code outside any workspace is not traded in one, nor the other way", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		admin := testhelpers.GetTestAdminUser(t)
+		outside := params(m, admin)
+		outside.Workspace = types.NullIDV7{}
+
+		grant, err := i.AppCode(t.Context(), outside)
+		require.NoError(t, err)
+		_, err = i.TradeApp(t.Context(), grant.Code, verifier, ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+
+		grant, err = i.AppCode(t.Context(), params(m, admin))
+		require.NoError(t, err)
+		_, err = i.TradeApp(t.Context(), grant.Code, verifier, types.NullIDV7{})
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("a code outside any workspace needs an instance admin still", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+		m.users.On("Get", mock.Anything, usr.ID()).Return(usr, nil).Once()
+		p := params(m, usr)
+		p.Workspace = types.NullIDV7{}
+
+		grant, err := i.AppCode(t.Context(), p)
+		require.NoError(t, err)
+		_, err = i.TradeApp(t.Context(), grant.Code, verifier, types.NullIDV7{})
 		require.ErrorIs(t, err, signin.ErrInvalidCode)
 	})
 
@@ -112,6 +185,8 @@ func TestCheckAppRedirect(t *testing.T) {
 	t.Parallel()
 	for redirect, ok := range map[string]bool{
 		"busypeople://auth/callback":        true,
+		"urn:ietf:wg:oauth:2.0:oob":         true,
+		"urn:ietf:wg:oauth:2.0:oob:auto":    false,
 		"http://127.0.0.1:49152/callback":   true,
 		"http://[::1]:49152/callback":       true,
 		"http://127.0.0.1/callback":         false, // no port

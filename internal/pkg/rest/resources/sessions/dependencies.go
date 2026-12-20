@@ -51,7 +51,7 @@ type SignIn interface {
 	TradeReauth(ctx context.Context, code string, user types.IDV7) (bool, error)
 	// AppCode hands a signed-in browser's session to the app
 	// ([signin.ErrBadRedirect] for a redirect that is not the app's).
-	AppCode(ctx context.Context, p signin.AppParams) (string, error)
+	AppCode(ctx context.Context, p signin.AppParams) (signin.AppGrant, error)
 	// TradeApp trades a code of AppCode and the app's PKCE
 	// verifier ([signin.ErrInvalidCode]).
 	TradeApp(ctx context.Context, code, verifier string, workspace types.NullIDV7) (signin.SignedIn, error)

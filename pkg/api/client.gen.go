@@ -2592,6 +2592,7 @@ const (
 	NoRealtime                   ResterrorsErrorType = "NoRealtime"
 	NoStorage                    ResterrorsErrorType = "NoStorage"
 	NotFound                     ResterrorsErrorType = "NotFound"
+	NotInstanceAdmin             ResterrorsErrorType = "NotInstanceAdmin"
 	OutsideWorkHours             ResterrorsErrorType = "OutsideWorkHours"
 	PageChanged                  ResterrorsErrorType = "PageChanged"
 	PasswordOffRefused           ResterrorsErrorType = "PasswordOffRefused"
@@ -2737,6 +2738,8 @@ func (e ResterrorsErrorType) Valid() bool {
 	case NoStorage:
 		return true
 	case NotFound:
+		return true
+	case NotInstanceAdmin:
 		return true
 	case OutsideWorkHours:
 		return true
@@ -12141,14 +12144,14 @@ type SaasWorkspaceUsageOutput struct {
 
 // SessionsAppOutput defines model for sessionsAppOutput.
 type SessionsAppOutput struct {
-	// Code One-time code: the app trades it with its PKCE verifier at POST /sessions (code and code_verifier)
+	// Code One-time code: the app trades it with its PKCE verifier at POST /sessions (code and code_verifier); out of band, 12 characters of Crockford's base32 for the user to type
 	Code string `json:"code"`
 
 	// Expires When the code expires
 	Expires time.Time `json:"expires"`
 
-	// Redirect Where the browser goes to hand the code to the app: redirect_uri with code and state
-	Redirect string `json:"redirect"`
+	// Redirect Where the browser goes to hand the code to the app: redirect_uri with code and state; absent out of band (urn:ietf:wg:oauth:2.0:oob), where the browser shows the code instead
+	Redirect *string `json:"redirect,omitempty"`
 }
 
 // SessionsAssertionOutput defines model for sessionsAssertionOutput.
@@ -12232,7 +12235,7 @@ type SessionsPostAppInput struct {
 	// CodeChallengeMethod How the challenge was made: S256 only
 	CodeChallengeMethod string `json:"code_challenge_method"`
 
-	// RedirectUri Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1])
+	// RedirectUri Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1]); or urn:ietf:wg:oauth:2.0:oob for an app that cannot take it, whose user types the code the browser shows
 	RedirectUri string `json:"redirect_uri"`
 
 	// State The app's state, given back with the code
@@ -22790,18 +22793,18 @@ type ClientInterface interface {
 	// Corresponds with POST /sessions (the `SessionsPost` operationId).
 	SessionsPost(ctx context.Context, params *SessionsPostParams, body SessionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SessionsAppPostWithBody Hands the sign-in to a desktop or mobile app
+	// SessionsAppPostWithBody Hands the sign-in to a desktop, mobile or command line app
 	//
-	// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+	// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /sessions/app (the `SessionsAppPost` operationId).
 	SessionsAppPostWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SessionsAppPost Hands the sign-in to a desktop or mobile app
+	// SessionsAppPost Hands the sign-in to a desktop, mobile or command line app
 	//
-	// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+	// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -33245,9 +33248,9 @@ func (c *Client) SessionsPost(ctx context.Context, params *SessionsPostParams, b
 	return c.Client.Do(req)
 }
 
-// SessionsAppPostWithBody Hands the sign-in to a desktop or mobile app
+// SessionsAppPostWithBody Hands the sign-in to a desktop, mobile or command line app
 //
-// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 //
 // Takes any type of body and a specified content type.
 //
@@ -33264,9 +33267,9 @@ func (c *Client) SessionsAppPostWithBody(ctx context.Context, contentType string
 	return c.Client.Do(req)
 }
 
-// SessionsAppPost Hands the sign-in to a desktop or mobile app
+// SessionsAppPost Hands the sign-in to a desktop, mobile or command line app
 //
-// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 //
 // Takes a body of the `application/json` content type.
 //
@@ -68086,18 +68089,18 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /sessions (the `SessionsPost` operationId).
 	SessionsPostWithResponse(ctx context.Context, params *SessionsPostParams, body SessionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*SessionsPostResponse, error)
 
-	// SessionsAppPostWithBodyWithResponse Hands the sign-in to a desktop or mobile app
+	// SessionsAppPostWithBodyWithResponse Hands the sign-in to a desktop, mobile or command line app
 	//
-	// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+	// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /sessions/app (the `SessionsAppPost` operationId).
 	SessionsAppPostWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SessionsAppPostResponse, error)
 
-	// SessionsAppPostWithResponse Hands the sign-in to a desktop or mobile app
+	// SessionsAppPostWithResponse Hands the sign-in to a desktop, mobile or command line app
 	//
-	// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+	// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -103491,7 +103494,7 @@ type SessionsAppPostResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error400
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Error403
+	JSON403 *ResterrorsError
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
@@ -103513,7 +103516,7 @@ func (r SessionsAppPostResponse) GetJSON400() *Error400 {
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r SessionsAppPostResponse) GetJSON403() *Error403 {
+func (r SessionsAppPostResponse) GetJSON403() *ResterrorsError {
 	return r.JSON403
 }
 
@@ -120953,9 +120956,9 @@ func (c *ClientWithResponses) SessionsPostWithResponse(ctx context.Context, para
 	return ParseSessionsPostResponse(rsp)
 }
 
-// SessionsAppPostWithBodyWithResponse Hands the sign-in to a desktop or mobile app
+// SessionsAppPostWithBodyWithResponse Hands the sign-in to a desktop, mobile or command line app
 //
-// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -120968,9 +120971,9 @@ func (c *ClientWithResponses) SessionsAppPostWithBodyWithResponse(ctx context.Co
 	return ParseSessionsAppPostResponse(rsp)
 }
 
-// SessionsAppPostWithResponse Hands the sign-in to a desktop or mobile app
+// SessionsAppPostWithResponse Hands the sign-in to a desktop, mobile or command line app
 //
-// Gives a one-time code, valid two minutes, that a desktop or mobile app trades at POST /sessions with code and code_verifier for its own long session in the workspace of the caller's session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]); the browser goes to redirect, which carries the code and the app's state. The web app calls it when the user chooses to open the app, never on its own
+// Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -153207,7 +153210,7 @@ func ParseSessionsAppPostResponse(rsp *http.Response) (*SessionsAppPostResponse,
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Error403
+		var dest ResterrorsError
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

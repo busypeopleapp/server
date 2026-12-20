@@ -88,6 +88,6 @@ type PostAppInput struct {
 
 	Challenge       string `json:"code_challenge"        validate:"required,len=43"  description:"The app's PKCE challenge: the unpadded base64url of the SHA-256 of its verifier"`
 	ChallengeMethod string `json:"code_challenge_method" validate:"required,eq=S256" description:"How the challenge was made: S256 only"`
-	Redirect        string `json:"redirect_uri"          validate:"required,max=128" description:"Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1])"`
+	Redirect        string `json:"redirect_uri"          validate:"required,max=128" description:"Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1]); or urn:ietf:wg:oauth:2.0:oob for an app that cannot take it, whose user types the code the browser shows"`
 	State           string `json:"state"                 validate:"required,max=256" description:"The app's state, given back with the code"`
 }

@@ -33,7 +33,7 @@ Authenticates a user with email and password, or with the one-time `code` of a s
 | `connection`   | `uuid`   | no             | The workspace's LDAP identity provider to check `email` and `password` at ([LDAP](#sign-in-at-an-ldap-directory)) |
 | `long`         | `bool`   | no             | Create a long-lived session                                                                                       |
 | `device_token` | `string` | no             | Device token of a browser trusted in the workspace: it skips the second factor                                    |
-| `code_verifier` | `string` | no            | With a `code` of [`POST /app`](#post-app--hand-the-sign-in-to-a-desktop-or-mobile-app): the app's PKCE verifier |
+| `code_verifier` | `string` | no            | With a `code` of [`POST /app`](#post-app--hand-the-sign-in-to-a-desktop-mobile-or-command-line-app): the app's PKCE verifier |
 
 A workspace can be provided via the `X-Busypeople-Workspace` header: it becomes the session's `workspace`. Without it, the session is opened outside any workspace.
 
@@ -59,20 +59,22 @@ Once the credentials (and the email domain) are valid, the [second factor policy
 - Unless `device_token` is a browser still trusted in the workspace: the session opens (`201`, `mfa: true`) with a new `device` token, which replaces the old one.
 - A user without one, in a workspace that [requires one](../../../mfa/README.md#settings), gets a session `restricted` to `mfa_enrollment`: it serves only the routes that add a second factor (and the session routes); every other route answers `403 MfaEnrollmentRequired`. Adding the factor lifts the restriction.
 
-## POST /app — Hand the sign-in to a desktop or mobile app
+## POST /app — Hand the sign-in to a desktop, mobile or command line app
 
-The desktop and mobile apps sign in through the system browser: once the user is signed in there and clicks to open the app, the web app asks for a one-time code for it. The caller's session must be in a workspace (`422 InvalidRequest` otherwise), not restricted.
+The desktop, mobile and command line apps sign in through the system browser: once the user is signed in there and clicks to open the app, the web app asks for a one-time code for it. The caller's session must not be restricted. In a workspace, the app's session is in that workspace. Outside any, on the admin host, it is outside any too, for instance admins only: anyone else gets `403 NotInstanceAdmin`.
 
 | Field                   | Type     | Required | Description                                                                                         |
 |-------------------------|----------|----------|-----------------------------------------------------------------------------------------------------|
 | `code_challenge`        | `string` | yes      | The app's PKCE challenge: the unpadded base64url of the SHA-256 of its verifier (43 characters)     |
 | `code_challenge_method` | `string` | yes      | `S256`                                                                                              |
-| `redirect_uri`          | `string` | yes      | `busypeople://auth/callback`, or the app's loopback server `http://127.0.0.1:<port>/callback` (or `[::1]`) |
+| `redirect_uri`          | `string` | yes      | `busypeople://auth/callback`, the app's loopback server `http://127.0.0.1:<port>/callback` (or `[::1]`), or `urn:ietf:wg:oauth:2.0:oob` (out of band) |
 | `state`                 | `string` | yes      | The app's state (at most 256 characters), given back with the code                                  |
 
-The answer (`201`) has `code`, valid two minutes and once, `redirect`, `redirect_uri` with `code` and `state`, where the browser goes, and `expires`. Another redirect, or a challenge that is not 43 characters of base64url, is `422 InvalidRequest` ([signin](../../../signin/README.md#desktop-and-mobile-apps)).
+The answer (`201`) has `code`, valid two minutes and once, `redirect`, `redirect_uri` with `code` and `state`, where the browser goes, and `expires`. Another redirect, or a challenge that is not 43 characters of base64url, is `422 InvalidRequest` ([signin](../../../signin/README.md#desktop-mobile-and-command-line-apps)).
 
-The app then sends `code` and `code_verifier` to `POST /sessions`, in the same workspace, with its `X-BusyPeople-Client` (`desktop/<version>`, `iphone/<version>`…), which names the session in the sessions list: the session opened is always long, with the browser session's `method` and `mfa`, and no second factor is asked again. An unknown, expired or used code, or a wrong verifier (which uses the code up), is `401 BadAuthentication`.
+Out of band (`urn:ietf:wg:oauth:2.0:oob`), for an app that cannot take the code itself (a command line app over SSH), there is no `redirect`: the browser shows `code`, 12 characters of Crockford's base32 (`0`-`9` and `A`-`Z` without `I`, `L`, `O`, `U`), which the user types in the app, and it lives ten minutes. The app's PKCE verifier, not the code, keeps it useless to anyone else.
+
+The app then sends `code` and `code_verifier` to `POST /sessions`, with the same workspace's `X-Busypeople-Workspace` (none for a code given outside any) and its `X-BusyPeople-Client` (`desktop/<version>`, `iphone/<version>`…), which names the session in the sessions list: the session opened is always long, with the browser session's `method` and `mfa`, and no second factor is asked again. An out-of-band code is read whatever its case, spaces and dashes. An unknown, expired or used code, a wrong verifier (which uses the code up), another workspace, or a code outside any workspace for a user who is no longer an instance admin, is `401 BadAuthentication`.
 
 ## POST /mfa — Answer the second factor
 
