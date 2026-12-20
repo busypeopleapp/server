@@ -132,6 +132,8 @@ The editors of a document are a room on the server: an editor joins it (`documen
 - every 30 s (`WithKeepalive`), the socket sends the awareness of the documents joined again;
 - `LeaveDocument(ctx, workspace, document)` leaves, and stops all that.
 
+The editors are users, not sockets: a document's `document.editors`, `document.awareness` and `document.steps` frames reach every socket of each user editing it, so the socket also gets those of the documents the user opened elsewhere (in the web app, on another device), joined here or not. Keep the frames of the documents joined, and tell the user's other editors apart by their `ClientID`: a frame with yours is your own.
+
 The steps themselves go through the API ([co-editing routes](../../internal/pkg/rest/resources/documents/README.md)): `GET /documents/{id}/collab` to start, `POST /documents/{id}/steps` to push, and, on a `document.steps` frame whose `ClientID` is not yours, `GET /documents/{id}/steps?since=<your version>`. On a reconnection (`OnConnect` with `reconnected`), read the steps you missed the same way: `document.steps` frames sent while the socket was down are lost.
 
 ## Sending
