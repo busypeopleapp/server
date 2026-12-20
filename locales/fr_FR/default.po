@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:57+0100\n"
+"POT-Creation-Date: 2026-12-20 13:57+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -3470,7 +3470,7 @@ msgstr "impossible de créer le jalon : %w"
 msgid "failed to create plan: %w"
 msgstr "échec de la création du forfait : %w"
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:49
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:52
 #, go-format
 msgid "failed to create realtime ticket: %w"
 msgstr "échec de la création du ticket temps réel : %w"
@@ -3957,12 +3957,12 @@ msgstr "impossible d'exécuter le template HTML : %w"
 msgid "failed to execute text template: %w"
 msgstr "impossible d'exécuter le template texte : %w"
 
-#: internal/pkg/realtime/handlers.go:594
+#: internal/pkg/realtime/handlers.go:595
 #, go-format
 msgid "failed to fan out the member removal: %w"
 msgstr "échec de la diffusion du retrait du membre : %w"
 
-#: internal/pkg/realtime/handlers.go:577
+#: internal/pkg/realtime/handlers.go:578
 #, go-format
 msgid "failed to fan out the workspace deletion: %w"
 msgstr "impossible de diffuser la suppression de l’espace de travail : %w"
@@ -4714,7 +4714,7 @@ msgstr "échec de la sortie d'un salon : %w"
 msgid "failed to link the identity: %w"
 msgstr "impossible de lier l’identité : %w"
 
-#: internal/pkg/realtime/handlers.go:613 internal/pkg/realtime/handlers.go:683
+#: internal/pkg/realtime/handlers.go:614 internal/pkg/realtime/handlers.go:684
 #: internal/pkg/realtime/relay.go:176
 #, go-format
 msgid "failed to list a user's workspaces: %w"
@@ -6270,6 +6270,11 @@ msgstr "échec de la lecture de la tâche d’une tâche à cocher : %w"
 msgid "failed to read a workspace's plan: %w"
 msgstr "échec de la lecture du forfait d'un espace de travail : %w"
 
+#: internal/pkg/realtime/presence.go:149
+#, go-format
+msgid "failed to read activity: %w"
+msgstr "échec de la lecture de l’activité : %w"
+
 #: internal/pkg/oauth/fetch.go:155
 #, go-format
 msgid "failed to read an asset: %w"
@@ -6368,12 +6373,12 @@ msgstr "échec de la lecture de la page %s : %w"
 msgid "failed to read page properties: %w"
 msgstr "échec de la lecture des propriétés de la page : %w"
 
-#: internal/pkg/realtime/presence.go:120
+#: internal/pkg/realtime/presence.go:145
 #, go-format
 msgid "failed to read presence status: %w"
 msgstr "échec de la lecture du statut de présence : %w"
 
-#: internal/pkg/realtime/presence.go:110
+#: internal/pkg/realtime/presence.go:134
 #: internal/pkg/rest/resources/realtime/route_presence.go:46
 #, go-format
 msgid "failed to read presence: %w"
@@ -7636,7 +7641,7 @@ msgstr "impossible d'enregistrer un avatar : %w"
 msgid "failed to store file content: %w"
 msgstr "impossible d'enregistrer le contenu du fichier : %w"
 
-#: internal/pkg/realtime/presence.go:67
+#: internal/pkg/realtime/presence.go:73
 #, go-format
 msgid "failed to store presence status: %w"
 msgstr "échec de l’enregistrement du statut de présence : %w"
@@ -9762,7 +9767,7 @@ msgstr "option de sondage invalide"
 msgid "invalid position among siblings"
 msgstr "position invalide parmi les éléments voisins"
 
-#: internal/pkg/realtime/presence.go:39
+#: internal/pkg/realtime/presence.go:42
 msgid "invalid presence status"
 msgstr "statut de présence invalide"
 

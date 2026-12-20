@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:57+0100\n"
+"POT-Creation-Date: 2026-12-20 14:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -717,6 +717,10 @@ msgstr ""
 msgid "Author; absent for system messages"
 msgstr ""
 
+#: internal/pkg/rest/resources/realtime/outputs.go:21
+msgid "Away because the user is idle on every device, not chosen"
+msgstr ""
+
 #: internal/pkg/rest/resources/storages/inputs.go:52
 msgid "Azure Blob driver settings: account_url, container, and account_key for Azurite only"
 msgstr ""
@@ -1332,7 +1336,7 @@ msgstr ""
 msgid "Create a project group task status"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:71
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:74
 msgid "Create a realtime ticket"
 msgstr ""
 
@@ -1474,7 +1478,7 @@ msgstr ""
 msgid "Creates a session"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:73
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:76
 msgid "Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)"
 msgstr ""
 
@@ -7195,7 +7199,7 @@ msgstr ""
 msgid "Posts, from an existing device, the signing key encrypted to the link's public key, once"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/outputs.go:25
+#: internal/pkg/rest/resources/realtime/outputs.go:26
 msgid "Presence of each requested member"
 msgstr ""
 
@@ -7603,7 +7607,7 @@ msgstr ""
 msgid "Ready image file the caller registered with background: true"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:69
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:72
 msgid "Realtime ticket"
 msgstr ""
 

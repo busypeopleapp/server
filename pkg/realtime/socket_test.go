@@ -523,3 +523,48 @@ func skipUntil(t *testing.T, received <-chan realtime.Frame, match func(realtime
 		}
 	}
 }
+
+func TestSocket_idle(t *testing.T) {
+	received := make(chan realtime.Frame, 16)
+	reader := func(conn *websocket.Conn) {
+		for {
+			f, err := readFrame(conn)
+			if err != nil {
+				return
+			}
+			received <- f
+		}
+	}
+	s := newServer(t,
+		func(conn *websocket.Conn) {
+			// Reads the idle frame, then drops the connection.
+			if f, err := readFrame(conn); err == nil {
+				received <- f
+			}
+		},
+		reader,
+	)
+	sock := s.socket()
+	// Idle before the socket is open: said on connecting.
+	if err := sock.SetIdle(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	connects := make(chan bool, 4)
+	sock.OnConnect(func(_ context.Context, reconnected bool) { connects <- reconnected })
+	run(t, sock)
+
+	for range 2 {
+		if f := wait(t, received); f.Type != realtime.FrameIdle {
+			t.Errorf("frame %s on connecting, want %s", f.Type, realtime.FrameIdle)
+		}
+	}
+	wait(t, connects)
+	wait(t, connects)
+	// Active again: said at once, and no longer on connecting.
+	if err := sock.SetIdle(t.Context(), false); err != nil {
+		t.Fatal(err)
+	}
+	if f := wait(t, received); f.Type != realtime.FrameActive {
+		t.Errorf("frame %s, want %s", f.Type, realtime.FrameActive)
+	}
+}

@@ -14,15 +14,19 @@ type PresenceChanged struct {
 	// Status is `online`, `away`, `dnd` or `offline`.
 	Status   string     `json:"status"`
 	LastSeen *time.Time `json:"last_seen,omitempty"`
+	// Auto is an away the user didn't choose: every one of their sockets
+	// is idle.
+	Auto bool `json:"auto,omitempty"`
 }
 
 // NewPresenceChanged creates a PresenceChanged message.
-func NewPresenceChanged(workspace, user types.IDV7, status string, lastSeen *time.Time) Message {
+func NewPresenceChanged(workspace, user types.IDV7, status string, lastSeen *time.Time, auto bool) Message {
 	return &PresenceChanged{
 		WorkspaceID: workspace,
 		UserID:      user,
 		Status:      status,
 		LastSeen:    lastSeen,
+		Auto:        auto,
 	}
 }
 

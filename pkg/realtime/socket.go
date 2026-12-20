@@ -63,6 +63,7 @@ type Socket struct {
 	conn         *websocket.Conn
 	watches      []watch
 	documents    []editing
+	idle         bool
 	running      bool
 	onFrame      func(context.Context, Frame)
 	onConnect    func(ctx context.Context, reconnected bool)
@@ -218,6 +219,23 @@ func (s *Socket) Watch(ctx context.Context, workspace, chat string) error {
 		return nil
 	}
 	return s.write(ctx, conn, w.frame(FrameChatWatch))
+}
+
+// SetIdle tells the server whether the user is idle here (no input for a
+// while, the screen locked, the app in the background): once idle on all
+// their devices, they read as away on their own (a presence frame with
+// Auto), and online again as soon as one is active. A socket is active
+// until it says otherwise; the state is kept and sent again on each
+// connection. A status the user chose always wins.
+func (s *Socket) SetIdle(ctx context.Context, idle bool) error {
+	s.mtx.Lock()
+	s.idle = idle
+	conn := s.conn
+	s.mtx.Unlock()
+	if conn == nil {
+		return nil
+	}
+	return s.write(ctx, conn, idleFrame(idle))
 }
 
 // Unwatch stops following a chat.
@@ -465,11 +483,15 @@ func (s *Socket) keep(ctx context.Context, conn *websocket.Conn, stop <-chan str
 	}
 }
 
-// resend follows the chats watched and joins the documents co-edited
-// again, on a new connection.
+// resend says idle when the user is, and follows the chats watched and
+// joins the documents co-edited again, on a new connection.
 func (s *Socket) resend(ctx context.Context, conn *websocket.Conn) {
 	s.mtx.Lock()
-	frames := make([]Frame, 0, len(s.watches)+len(s.documents))
+	frames := make([]Frame, 0, 1+len(s.watches)+len(s.documents))
+	// A new socket is active: only idle needs saying.
+	if s.idle {
+		frames = append(frames, idleFrame(true))
+	}
 	for _, w := range s.watches {
 		frames = append(frames, w.frame(FrameChatWatch))
 	}
@@ -537,6 +559,14 @@ func (s *Socket) delay(err error, attempt int) time.Duration {
 		}
 	}
 	return backoff(policy, attempt)
+}
+
+// idleFrame is the frame telling the user is idle, or active.
+func idleFrame(idle bool) Frame {
+	if idle {
+		return Frame{Type: FrameIdle}
+	}
+	return Frame{Type: FrameActive}
 }
 
 // stopError is the error Run stops with after a connection, nil to go on.

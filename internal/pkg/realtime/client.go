@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -66,6 +67,8 @@ type client struct {
 	// integration is set on an integration's socket: it gets the
 	// integration's events only, never a member's frames.
 	integration *integrationConn
+	// idle is set while the socket's user is idle there (FrameIdle).
+	idle atomic.Bool
 
 	send      chan []byte
 	done      chan struct{}
@@ -195,7 +198,7 @@ func (i *Instance) readLoop(c *client) {
 		if c.integration != nil {
 			i.refreshIntegrationSlot(i.runningCtx, c)
 		} else {
-			i.touchPresence(i.runningCtx, c.user)
+			i.touchPresence(i.runningCtx, c.user, !c.idle.Load())
 		}
 		return c.conn.SetReadDeadline(time.Now().Add(PongWait))
 	})
@@ -226,7 +229,12 @@ func (i *Instance) handleClientFrame(c *client, payload []byte) {
 	case FramePing:
 		i.reply(c, Frame{Type: FramePong})
 	case FrameHeartbeat:
-		i.touchPresence(i.runningCtx, c.user)
+		i.touchPresence(i.runningCtx, c.user, !c.idle.Load())
+	case FrameIdle:
+		c.idle.Store(true)
+	case FrameActive:
+		c.idle.Store(false)
+		i.touchPresence(i.runningCtx, c.user, true)
 	case FrameChatWatch, FrameChatUnwatch:
 		i.handleWatchFrame(c, f)
 	default:

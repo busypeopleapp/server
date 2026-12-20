@@ -40,6 +40,8 @@ The socket receives the integration's events only; see [Integration sockets](../
 
 Takes `user` query parameters (1 to 100). Users that are not members of the session workspace are left out of the answer.
 
+A member connected but idle on every device (see [Away on their own](../../../realtime/README.md#presence)) is `away` with `auto: true`; a status they chose has no `auto`.
+
 ## Errors
 
 With realtime disabled (no cache store), `POST /realtime/tickets`, `GET /realtime` and `PUT /realtime/presence` answer `501` (`NoRealtime`); `GET /realtime/presence` reads everyone as offline.

@@ -11862,6 +11862,9 @@ type ProjectsTodoPageOutput struct {
 
 // RealtimePresenceOutput defines model for realtimePresenceOutput.
 type RealtimePresenceOutput struct {
+	// Auto Away because the user is idle on every device, not chosen
+	Auto *bool `json:"auto,omitempty"`
+
 	// LastSeen Last time the user was seen connected
 	LastSeen *time.Time `json:"last_seen"`
 

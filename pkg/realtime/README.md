@@ -17,6 +17,7 @@ The socket, its frames and close codes are the server's [realtime](../../interna
 | [Tasks and projects](#tasks-and-projects) | `project.event` frames: what changed, read back through the API            |
 | [Co-editing](#co-editing)                 | `JoinDocument`, `SetAwareness`, `LeaveDocument`: kept across reconnections |
 | [Sending](#sending)                       | `Send`, and the chats followed with `Watch`, again after each reconnection |
+| [Presence](#presence)                     | `presence` frames, and `SetIdle`: away on their own when idle everywhere   |
 | [Stopping](#stopping)                     | What stops `Run`, and what it retries                                      |
 | [Options](#options)                       | TLS, headers, logs, backoff                                                |
 | [Releases](#releases)                     | Tagged `pkg/realtime/vX.Y.Z` with the server                               |
@@ -86,7 +87,7 @@ The server delivers frames at most once: a frame sent while the socket was down 
 
 ## Frames
 
-`Frame*` constants name the frame types a member's socket gets (`FrameChatEvent`, `FrameProjectEvent`, `FrameDocumentEvent`, `FrameDocumentSteps`, `FramePresence`, `FrameNotification`...) and the ones it sends (`FrameHeartbeat`, `FrameChatWatch`, `FrameDocumentJoin`...). The project and document frames have typed readers, which check the frame's type:
+`Frame*` constants name the frame types a member's socket gets (`FrameChatEvent`, `FrameProjectEvent`, `FrameDocumentEvent`, `FrameDocumentSteps`, `FramePresence`, `FrameNotification`...) and the ones it sends (`FrameHeartbeat`, `FrameChatWatch`, `FrameDocumentJoin`...). The project, document and presence frames have typed readers, which check the frame's type:
 
 | Reader                      | Frame                | Gives                                                                                           |
 |-----------------------------|----------------------|-------------------------------------------------------------------------------------------------|
@@ -95,6 +96,7 @@ The server delivers frames at most once: a frame sent while the socket was down 
 | `Frame.DocumentSteps()`     | `document.steps`     | `{Document, Version, ClientID}`: new steps, read through the API                                |
 | `Frame.DocumentEditors()`   | `document.editors`   | `{Document, Editors}`: who has the document open                                                |
 | `Frame.DocumentAwareness()` | `document.awareness` | `{Document, User, ClientID, State}`: another editor's cursor and selection                      |
+| `Frame.Presence()`          | `presence`           | `{User, Status, LastSeen, Auto}`: a member's presence changed                                   |
 
 The other frames' `Data` is read with `encoding/json`, as the server's [realtime package](../../internal/pkg/realtime/README.md#sockets) describes it.
 
@@ -141,6 +143,12 @@ The steps themselves go through the API ([co-editing routes](../../internal/pkg/
 `Send` writes a frame to the server (`presence.heartbeat`, `typing`, `document.join`...), within the context's deadline or 10 s (`WithWriteTimeout`); `ErrNotConnected` while no socket is open. Frames are written one at a time.
 
 `Watch(ctx, workspace, chat)` follows a chat the user is not a member of (a public channel's preview: `chat.watch`), now if the socket is open, and again on each connection, since the server forgets a socket's watches when it closes. Past `MaxWatches` (5), the oldest is dropped, as the server does. `Unwatch` stops it.
+
+## Presence
+
+The server sends a `presence` frame each time a member of the workspace changes status (`Frame.Presence()`): `online`, `away`, `dnd` (do not disturb) or `offline`, with `LastSeen` when offline. The socket's pings keep the user online.
+
+`SetIdle(ctx, idle)` tells the server the user is idle here (no input for a few minutes, the screen locked, the app in the background), or back. Once a user is idle on all their devices, the server shows them `away` with `Auto` set, within about 80 s, and `online` again as soon as one says it is active. A socket is active until it says otherwise: the state is kept and sent again on each connection. A status the user chose (`PUT /realtime/presence`) always wins.
 
 ## Stopping
 

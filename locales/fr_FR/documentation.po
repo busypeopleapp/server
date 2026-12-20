@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:57+0100\n"
+"POT-Creation-Date: 2026-12-20 13:57+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -1104,6 +1104,12 @@ msgstr "Auteur"
 msgid "Author; absent for system messages"
 msgstr "Auteur ; absent pour les messages système"
 
+#: internal/pkg/rest/resources/realtime/outputs.go:21
+msgid "Away because the user is idle on every device, not chosen"
+msgstr ""
+"Absent parce que l’utilisateur est inactif sur tous ses appareils, sans "
+"l’avoir choisi"
+
 #: internal/pkg/rest/resources/storages/inputs.go:52
 msgid ""
 "Azure Blob driver settings: account_url, container, and account_key for "
@@ -1996,7 +2002,7 @@ msgstr "Créer une valeur d’étiquette d’un groupe de projets"
 msgid "Create a project group task status"
 msgstr "Créer un statut de tâche d’un groupe de projets"
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:71
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:74
 msgid "Create a realtime ticket"
 msgstr "Créer un ticket temps réel"
 
@@ -2224,7 +2230,7 @@ msgstr "Crée un forfait"
 msgid "Creates a session"
 msgstr "Créer une session"
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:73
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:76
 msgid ""
 "Creates a single-use ticket, valid for 30 seconds, to open the realtime "
 "WebSocket (GET /realtime?ticket=...) for the caller's session. A session of "
@@ -2233,7 +2239,15 @@ msgid ""
 "allowed Origin; a browser's needs one. With an integration's token, the "
 "socket receives the integration's events only (GET /realtime?"
 "ticket=...&last_event_id=... catches up from an event)"
-msgstr "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le WebSocket temps réel (GET /realtime?ticket=...) de la session de l’appelant. Une session de l’application de bureau, mobile ou en ligne de commande (connectée avec X-BusyPeople-Client cli, desktop, android, iphone ou ipad) obtient un ticket dont le socket n’a pas besoin d’une Origin autorisée ; celui d’un navigateur en a besoin. Avec le jeton d’une intégration, le socket ne reçoit que les événements de l’intégration (GET /realtime?ticket=...&last_event_id=... reprend à partir d’un événement)"
+msgstr ""
+"Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le WebSocket "
+"temps réel (GET /realtime?ticket=...) de la session de l’appelant. Une "
+"session de l’application de bureau, mobile ou en ligne de commande "
+"(connectée avec X-BusyPeople-Client cli, desktop, android, iphone ou ipad) "
+"obtient un ticket dont le socket n’a pas besoin d’une Origin autorisée ; "
+"celui d’un navigateur en a besoin. Avec le jeton d’une intégration, le "
+"socket ne reçoit que les événements de l’intégration (GET /realtime?"
+"ticket=...&last_event_id=... reprend à partir d’un événement)"
 
 #: internal/pkg/rest/resources/users/route_post.go:62
 msgid "Creates a user"
@@ -9874,7 +9888,7 @@ msgstr ""
 "Dépose, depuis un appareil existant, la clé de signature chiffrée pour la "
 "clé publique de la liaison, une seule fois"
 
-#: internal/pkg/rest/resources/realtime/outputs.go:25
+#: internal/pkg/rest/resources/realtime/outputs.go:26
 msgid "Presence of each requested member"
 msgstr "Présence de chaque membre demandé"
 
@@ -10439,7 +10453,7 @@ msgstr ""
 msgid "Ready image file the caller registered with background: true"
 msgstr "Fichier image prêt que l’appelant a enregistré avec background: true"
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:69
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:72
 msgid "Realtime ticket"
 msgstr "Ticket temps réel"
 

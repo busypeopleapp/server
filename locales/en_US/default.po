@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:57+0100\n"
+"POT-Creation-Date: 2026-12-20 13:57+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3354,7 +3354,7 @@ msgstr ""
 msgid "failed to create plan: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/realtime/route_post_ticket.go:49
+#: internal/pkg/rest/resources/realtime/route_post_ticket.go:52
 #, go-format
 msgid "failed to create realtime ticket: %w"
 msgstr ""
@@ -3839,12 +3839,12 @@ msgstr ""
 msgid "failed to execute text template: %w"
 msgstr ""
 
-#: internal/pkg/realtime/handlers.go:594
+#: internal/pkg/realtime/handlers.go:595
 #, go-format
 msgid "failed to fan out the member removal: %w"
 msgstr ""
 
-#: internal/pkg/realtime/handlers.go:577
+#: internal/pkg/realtime/handlers.go:578
 #, go-format
 msgid "failed to fan out the workspace deletion: %w"
 msgstr ""
@@ -4592,7 +4592,7 @@ msgstr ""
 msgid "failed to link the identity: %w"
 msgstr ""
 
-#: internal/pkg/realtime/handlers.go:613 internal/pkg/realtime/handlers.go:683
+#: internal/pkg/realtime/handlers.go:614 internal/pkg/realtime/handlers.go:684
 #: internal/pkg/realtime/relay.go:176
 #, go-format
 msgid "failed to list a user's workspaces: %w"
@@ -6133,6 +6133,11 @@ msgstr ""
 msgid "failed to read a workspace's plan: %w"
 msgstr ""
 
+#: internal/pkg/realtime/presence.go:149
+#, go-format
+msgid "failed to read activity: %w"
+msgstr ""
+
 #: internal/pkg/oauth/fetch.go:155
 #, go-format
 msgid "failed to read an asset: %w"
@@ -6231,12 +6236,12 @@ msgstr ""
 msgid "failed to read page properties: %w"
 msgstr ""
 
-#: internal/pkg/realtime/presence.go:120
+#: internal/pkg/realtime/presence.go:145
 #, go-format
 msgid "failed to read presence status: %w"
 msgstr ""
 
-#: internal/pkg/realtime/presence.go:110
+#: internal/pkg/realtime/presence.go:134
 #: internal/pkg/rest/resources/realtime/route_presence.go:46
 #, go-format
 msgid "failed to read presence: %w"
@@ -7477,7 +7482,7 @@ msgstr ""
 msgid "failed to store file content: %w"
 msgstr ""
 
-#: internal/pkg/realtime/presence.go:67
+#: internal/pkg/realtime/presence.go:73
 #, go-format
 msgid "failed to store presence status: %w"
 msgstr ""
@@ -9555,7 +9560,7 @@ msgstr ""
 msgid "invalid position among siblings"
 msgstr ""
 
-#: internal/pkg/realtime/presence.go:39
+#: internal/pkg/realtime/presence.go:42
 msgid "invalid presence status"
 msgstr ""
 
