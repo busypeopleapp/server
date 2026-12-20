@@ -160,6 +160,7 @@ type presenceData struct {
 	User     string  `json:"user"`
 	Status   string  `json:"status"`
 	LastSeen *string `json:"last_seen,omitempty"`
+	Auto     bool    `json:"auto,omitempty"`
 }
 
 func (i *Instance) registerHandlers() error {
@@ -288,7 +289,7 @@ func (i *Instance) handlePresenceChanged(_ context.Context, _ pgx.Tx, env *messa
 	if err != nil {
 		return err
 	}
-	d := presenceData{User: msg.UserID.String(), Status: msg.Status}
+	d := presenceData{User: msg.UserID.String(), Status: msg.Status, Auto: msg.Auto}
 	if msg.LastSeen != nil {
 		s := msg.LastSeen.UTC().Format(time.RFC3339)
 		d.LastSeen = &s

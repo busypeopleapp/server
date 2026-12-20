@@ -3,6 +3,7 @@ package realtime
 import (
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 // Frame types the server sends a member's socket (see the server's
@@ -33,14 +34,25 @@ const (
 	FrameError                    = "error"
 )
 
-// Frame types a member's socket sends; the socket sends the chat and
-// document ones itself ([Socket.Watch], [Socket.JoinDocument]).
+// Frame types a member's socket sends; the socket sends the chat,
+// document and idle ones itself ([Socket.Watch], [Socket.JoinDocument],
+// [Socket.SetIdle]).
 const (
 	FrameHeartbeat     = "presence.heartbeat"
+	FrameIdle          = "presence.idle"
+	FrameActive        = "presence.active"
 	FrameChatWatch     = "chat.watch"
 	FrameChatUnwatch   = "chat.unwatch"
 	FrameDocumentJoin  = "document.join"
 	FrameDocumentLeave = "document.leave"
+)
+
+// Presence statuses ([Presence.Status]).
+const (
+	StatusOnline  = "online"
+	StatusAway    = "away"
+	StatusDND     = "dnd"
+	StatusOffline = "offline"
 )
 
 // Types of the project events about tasks ([ProjectEvent.Type]).
@@ -74,6 +86,19 @@ type ProjectChange struct {
 	User string `json:"user,omitempty"`
 	// Sprint is the sprint's number.
 	Sprint *int32 `json:"sprint,omitempty"`
+}
+
+// Presence is a member's presence: the content of a presence frame, sent
+// to the workspace's members each time it changes.
+type Presence struct {
+	User string `json:"user"`
+	// Status is online, away, dnd (do not disturb) or offline.
+	Status string `json:"status"`
+	// LastSeen is when an offline user was last connected.
+	LastSeen *time.Time `json:"last_seen,omitempty"`
+	// Auto is an away the user did not choose: connected, but idle on
+	// every device ([Socket.SetIdle]).
+	Auto bool `json:"auto,omitempty"`
 }
 
 // DocumentEvent is a change of the documents tree, an access or a page's
@@ -144,6 +169,12 @@ func (e ProjectEvent) Change() (ProjectChange, error) {
 		return c, fmt.Errorf("failed to read the project event's data: %w", err)
 	}
 	return c, nil
+}
+
+// Presence reads a presence frame.
+func (f Frame) Presence() (Presence, error) {
+	var p Presence
+	return p, f.decode(FramePresence, &p)
 }
 
 // DocumentEvent reads a document.event frame.

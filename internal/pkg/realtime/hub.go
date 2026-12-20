@@ -46,7 +46,7 @@ func (i *Instance) Serve(ctx context.Context, conn *websocket.Conn, user, sessio
 		i.unregister(c)
 		return err
 	}
-	i.touchPresence(ctx, user)
+	i.touchPresence(ctx, user, true)
 
 	SocketsOpen.Inc()
 	SocketsOpenedTotal.Inc()

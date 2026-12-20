@@ -3,6 +3,7 @@ package realtime_test
 import (
 	"encoding/json"
 	"testing"
+	"time"
 
 	"busypeople.tech/server/pkg/realtime"
 )
@@ -30,6 +31,23 @@ func TestFrame_ProjectEvent(t *testing.T) {
 	if c, err = (realtime.ProjectEvent{Type: "labels.changed"}).Change(); err != nil ||
 		c != (realtime.ProjectChange{}) {
 		t.Errorf("no data: %+v, %v", c, err)
+	}
+}
+
+func TestFrame_Presence(t *testing.T) {
+	p, err := realtime.Frame{Type: realtime.FramePresence, Workspace: "w",
+		Data: json.RawMessage(`{"user":"u","status":"away","auto":true}`)}.Presence()
+	if err != nil || p.User != "u" || p.Status != realtime.StatusAway || !p.Auto || p.LastSeen != nil {
+		t.Errorf("auto away %+v, %v", p, err)
+	}
+	p, err = realtime.Frame{Type: realtime.FramePresence,
+		Data: json.RawMessage(`{"user":"u","status":"offline","last_seen":"2026-12-20T12:00:00Z"}`)}.Presence()
+	if err != nil || p.Status != realtime.StatusOffline || p.Auto || p.LastSeen == nil ||
+		!p.LastSeen.Equal(time.Date(2026, 12, 20, 12, 0, 0, 0, time.UTC)) {
+		t.Errorf("offline %+v, %v", p, err)
+	}
+	if _, err = (realtime.Frame{Type: realtime.FrameTyping}).Presence(); err == nil {
+		t.Error("a typing frame reads as a presence")
 	}
 }
 

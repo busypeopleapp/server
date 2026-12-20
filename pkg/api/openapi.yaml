@@ -31993,6 +31993,9 @@ components:
                     format: date-time
                     description: Last time the user was seen connected
                     nullable: true
+                auto:
+                    type: boolean
+                    description: Away because the user is idle on every device, not chosen
             required:
                 - user
                 - status

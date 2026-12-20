@@ -47,6 +47,7 @@ func connectSession(
 	}
 	// Already online: no presence change to publish.
 	m.redis.On("ZAdd", mock.Anything, onlineKey, mock.Anything).Return(redis.NewIntResult(0, nil)).Maybe()
+	m.redis.On("ZAdd", mock.Anything, activeKey, mock.Anything).Return(redis.NewIntResult(0, nil)).Maybe()
 	return serveSocket(t, i, user, session)
 }
 
@@ -264,7 +265,7 @@ func TestInstance_Handlers(t *testing.T) {
 		// sockets are no-ops.
 		lastSeen := time.Now()
 		env, err = messages.NewEnvelope(broker.ChannelChat.String(),
-			messages.NewPresenceChanged(ws, user, "online", &lastSeen), types.NullIDV7{})
+			messages.NewPresenceChanged(ws, user, "online", &lastSeen, false), types.NullIDV7{})
 		require.NoError(t, err)
 		require.NoError(t, presence(t.Context(), nil, env))
 		env, err = messages.NewEnvelope(broker.ChannelChat.String(),
