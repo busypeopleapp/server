@@ -1,7 +1,9 @@
 # Releases main as VERSION (v1.2.3), run by hand by a maintainer (Actions →
 # Release → Run workflow, or gh workflow run release.yml -f version=v1.2.3):
-# writes the changelog with that version's section first, and the version
-# in the Go clients of pkg/api and pkg/e2ee, commits them on main, then
+# checks that pkg/api's committed client and OpenAPI document match the
+# routes, writes the changelog with that version's section first, and the
+# version in the Go clients of pkg/api and pkg/e2ee and in pkg/api's
+# OpenAPI document (its info.version), commits them on main, then
 # tags that commit VERSION, pkg/api/VERSION, pkg/e2ee/VERSION and
 # pkg/realtime/VERSION (the Go clients are versioned with the server, even
 # when nothing of theirs changed). The tag, made with the release bot's
@@ -48,6 +50,11 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      # No release ships a pkg/api whose client or OpenAPI document differs
+      # from the routes it is tagged with: make api-client-check regenerates
+      # them (it needs the server's generated code) and fails on any
+      # difference.
+      - run: make deps generate api-client-check
       - env:
           VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ steps.bot.outputs.token }}
@@ -65,11 +72,16 @@ jobs:
             sed -i "s/^const Version = \".*\"$/const Version = \"${VERSION}\"/" "$file"
             grep -qx "const Version = \"${VERSION}\"" "$file"
           done
+          # pkg/api's OpenAPI document says the version too (info.version),
+          # which its tests check against Version.
+          make api-client
+          grep -qx "    version: ${VERSION}" pkg/api/openapi.yaml
+          git diff --quiet -- pkg/api/client.gen.go
           # No [skip ci] here: GitHub would also skip the tag's workflows,
           # since the tag points to this commit. The changelog workflow that
           # this commit starts finds CHANGELOG.md up to date.
           commit=$(.github/scripts/signed-commit.sh main "docs(documentation): changelog of ${VERSION}" \
-            CHANGELOG.md pkg/api/version.go pkg/e2ee/version.go)
+            CHANGELOG.md pkg/api/version.go pkg/api/openapi.yaml pkg/api/openapi.json pkg/e2ee/version.go)
           # The Go client's tag first: it exists by the time the server's
           # starts the publish workflow.
           .github/scripts/create-tag.sh "pkg/api/${VERSION}" "$commit"

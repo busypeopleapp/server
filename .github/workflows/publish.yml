@@ -216,5 +216,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # pkg/api's OpenAPI document, for clients not written in Go.
+          cp pkg/api/openapi.yaml pkg/api/openapi.json dist/
           gh release create "$VERSION" --verify-tag --title "$VERSION" --notes-file dist/RELEASE_NOTES.md \
-            dist/server-* dist/sfu-* dist/turn-*
+            dist/server-* dist/sfu-* dist/turn-* dist/openapi.yaml dist/openapi.json
