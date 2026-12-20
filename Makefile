@@ -11,8 +11,9 @@ PLATFORMS          := $(shell go tool dist list | grep -E 'linux|window|darwin' 
 RELEASED           := server sfu turn
 
 # The Go SDKs, each a module of its own (see sdk-lint, sdk-test): the
-# integrations' SDK, the SaaS client and the REST API's client.
-SDK_DIRS           := pkg/integration pkg/saasclient pkg/api
+# integrations' SDK, the SaaS client, the REST API's client and the
+# end-to-end encryption client.
+SDK_DIRS           := pkg/integration pkg/saasclient pkg/api pkg/e2ee
 # The generated client's helpers that its own options replace (see
 # api-client): unexported, so that api.New is the only way to build one.
 API_CLIENT_HIDDEN  := ClientOption NewClient NewClientWithResponses WithHTTPClient WithRequestEditorFn WithBaseURL

@@ -111,7 +111,7 @@ Maintainers never tag a release by hand either: the changelog at the tag would s
 gh workflow run release.yml -f version=v1.2.3
 ```
 
-It writes the changelog with that version's section and the version in the Go client of [`pkg/api`](pkg/api/README.md) (`pkg/api/version.go`), commits them to `main`, then tags that commit twice: `v1.2.3`, and `pkg/api/v1.2.3`, which publishes the Go client with the same version, even when no route changed. The `v1.2.3` tag runs the `Publish` workflow, which builds and publishes the images, the binaries and the GitHub release; `pkg/api/v1.2.3` runs nothing.
+It writes the changelog with that version's section and the version in the Go clients of [`pkg/api`](pkg/api/README.md) and [`pkg/e2ee`](pkg/e2ee/README.md) (their `version.go`), commits them to `main`, then tags that commit three times: `v1.2.3`, `pkg/api/v1.2.3` and `pkg/e2ee/v1.2.3`, which publish the Go clients with the same version, even when nothing of theirs changed. The `v1.2.3` tag runs the `Publish` workflow, which builds and publishes the images, the binaries and the GitHub release; the `pkg/` tags run nothing.
 
 The other Go SDKs keep their own versions: [`pkg/integration`](pkg/integration/README.md) is tagged `pkg/integration/vX.Y.Z` by hand when it changes, and [`pkg/saasclient`](pkg/saasclient/README.md) is not tagged.
 
