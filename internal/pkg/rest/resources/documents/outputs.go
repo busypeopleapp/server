@@ -113,7 +113,8 @@ type VersionsOutput struct {
 type VersionOutput struct {
 	VersionMetaOutput
 
-	Content json.RawMessage `json:"content" description:"ProseMirror doc JSON ({ type: 'doc', content: [...] }). Every top-level node carries attrs.busypeople.id as a UUIDv7."`
+	Content  json.RawMessage `json:"content"            description:"ProseMirror doc JSON ({ type: 'doc', content: [...] }). Every top-level node carries attrs.busypeople.id as a UUIDv7."`
+	Markdown *string         `json:"markdown,omitempty" description:"With markdown=true: the content in Markdown, BusyPeople's links as x-busypeople: URIs, as the markdown of POST /documents/{document_id}/versions takes it back"`
 }
 
 // AccessEntryOutput is an access entry of a folder or a page.

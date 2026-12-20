@@ -50,7 +50,7 @@ func (r *Resources) HandlePostTaskThread(ctx context.Context, in PostTaskThreadI
 	if restErr != nil {
 		return route.Response{}, restErr
 	}
-	body, err := docsModule.ParseProseMirror(in.Content)
+	body, err := docsResource.RichText(ctx, r.documents, in.WorkspaceID, in.Content, in.Markdown, "markdown", true)
 	if err != nil {
 		return route.Response{}, taskCommentError(ctx, err)
 	}
@@ -73,7 +73,7 @@ func (r *Resources) HandlePostTaskComment(ctx context.Context, in PostTaskCommen
 	if restErr != nil {
 		return route.Response{}, restErr
 	}
-	body, err := docsModule.ParseProseMirror(in.Content)
+	body, err := docsResource.RichText(ctx, r.documents, in.WorkspaceID, in.Content, in.Markdown, "markdown", true)
 	if err != nil {
 		return route.Response{}, taskCommentError(ctx, err)
 	}
@@ -97,7 +97,7 @@ func (r *Resources) HandlePatchTaskComment(ctx context.Context, in PatchTaskComm
 	if !c.Author.Valid || c.Author.IDV7 != in.Session.User {
 		return route.Response{}, resterrors.NewForbidden(locale.Get(ctx).Get("only its author can edit a comment"))
 	}
-	body, err := docsModule.ParseProseMirror(in.Content)
+	body, err := docsResource.RichText(ctx, r.documents, in.WorkspaceID, in.Content, in.Markdown, "markdown", true)
 	if err != nil {
 		return route.Response{}, taskCommentError(ctx, err)
 	}
@@ -341,6 +341,9 @@ func (r *Resources) taskThreadOutput(ctx context.Context, th docsModule.Thread) 
 // taskCommentError maps the errors of task comments to REST errors; any
 // other error is wrapped as is.
 func taskCommentError(ctx context.Context, err error) error {
+	if restErr := docsResource.MarkdownError(ctx, err, "markdown"); restErr != nil {
+		return restErr
+	}
 	if restErr := docsResource.CommentError(ctx, err); restErr != nil {
 		return restErr
 	}

@@ -4555,9 +4555,9 @@ paths:
         post:
             tags:
                 - documents
-            summary: Save a new version of a document (ProseMirror JSON)
+            summary: Save a new version of a document (ProseMirror JSON or Markdown)
             description: |-
-                Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+                Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 
                 Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
             operationId: documents-document_id-versions-post
@@ -4584,7 +4584,7 @@ paths:
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
-                    description: The document is in the trash, or its project is archived
+                    description: The document is in the trash, or its project is archived; with markdown, it changed since base_version (PageChanged), or members edit it live (PageLiveEdited)
                     content:
                         application/json:
                             schema:
@@ -4600,13 +4600,14 @@ paths:
         get:
             tags:
                 - documents
-            summary: Get a document version (ProseMirror JSON)
+            summary: Get a document version (ProseMirror JSON, and Markdown on demand)
             description: 'Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).'
             operationId: documents-document_id-versions-version_id-get
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
                 - $ref: '#/components/parameters/DocumentIdPath'
                 - $ref: '#/components/parameters/VersionIdPath'
+                - $ref: '#/components/parameters/MarkdownQuery'
             responses:
                 "200":
                     description: The version with its content
@@ -5116,6 +5117,7 @@ paths:
                 - $ref: '#/components/parameters/WorkspaceHeader'
                 - $ref: '#/components/parameters/DocumentIdPath'
                 - $ref: '#/components/parameters/VersionIdPath'
+                - $ref: '#/components/parameters/MarkdownQuery'
             responses:
                 "201":
                     description: The new version
@@ -18372,6 +18374,7 @@ components:
                         - DomainTaken
                         - EventChanged
                         - PageChanged
+                        - PageLiveEdited
                         - GuestCallWaiting
                         - GuestCallFull
                         - EventCallNotOpen
@@ -23740,6 +23743,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: 'ProseMirror doc JSON ({ type: ''doc'', content: [...] }). Every top-level node carries attrs.busypeople.id as a UUIDv7.'
+                markdown:
+                    type: string
+                    description: 'With markdown=true: the content in Markdown, BusyPeople''s links as x-busypeople: URIs, as the markdown of POST /documents/{document_id}/versions takes it back'
+                    nullable: true
             required:
                 - id
                 - document
@@ -23755,6 +23762,16 @@ components:
                     type: object
                     additionalProperties: true
                     description: 'ProseMirror doc JSON: { type: "doc", content: [...] }. Each top-level node MAY carry attrs.busypeople.id (UUIDv7); when omitted the server assigns one. image and attachment nodes MUST carry attrs.busypeople.file, the id of a ready file of the workspace; the server overwrites width/height (image) or name/mimeType/size (attachment) from the file. image nodes MAY carry attrs.displayWidth, the display width in pixels (a positive integer no larger than the file''s width; absent or null for the original size), kept as sent.'
+                markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of content: the new content in Markdown, as GET /documents/{document_id}/versions/{version_id}?markdown=true reads it. A block it writes as it was is kept as it was, with its id and the comment threads on it; the threads whose block or commented text it no longer holds become threads on the whole page. 1 MiB at most'
+                base_version:
+                    type: integer
+                    maximum: 2147483647
+                    minimum: 1
+                    format: int32
+                    description: 'With markdown: the number of the version the Markdown was written on, 409 (PageChanged) when the document changed since; the latest when absent'
                 steps_version:
                     type: integer
                     maximum: 2147483647
@@ -23762,8 +23779,6 @@ components:
                     format: int32
                     description: 'For a co-editing snapshot: the step version the content holds'
                     nullable: true
-            required:
-                - content
         documentsCollabOutput:
             type: object
             properties:
@@ -24084,8 +24099,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: First comment, a ProseMirror doc of the comment profile
-            required:
-                - content
+                markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of content: the first comment in Markdown (no headings or tables), 1 MiB at most'
         documentsPostCommentInput:
             type: object
             properties:
@@ -24093,8 +24110,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: Comment, a ProseMirror doc of the comment profile
-            required:
-                - content
+                markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of content: the comment in Markdown (no headings or tables), 1 MiB at most'
         documentsPatchCommentInput:
             type: object
             properties:
@@ -24102,8 +24121,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: New body, a ProseMirror doc of the comment profile
-            required:
-                - content
+                markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of content: the new body in Markdown (no headings or tables), 1 MiB at most'
         documentsBlockRevisionOutput:
             type: object
             properties:
@@ -30632,6 +30653,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: 'Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})'
+                description_markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of description: the initial description in Markdown, 1 MiB at most'
                 assignee:
                     type: string
                     format: uuid
@@ -30804,8 +30829,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: First comment, a ProseMirror doc of the comment profile
-            required:
-                - content
+                markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of content: the first comment in Markdown (no headings or tables), 1 MiB at most'
         projectsPostTaskCommentInput:
             type: object
             properties:
@@ -30813,8 +30840,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: Comment, a ProseMirror doc of the comment profile
-            required:
-                - content
+                markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of content: the comment in Markdown (no headings or tables), 1 MiB at most'
         projectsPatchTaskCommentInput:
             type: object
             properties:
@@ -30822,8 +30851,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: New body, a ProseMirror doc of the comment profile
-            required:
-                - content
+                markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of content: the new body in Markdown (no headings or tables), 1 MiB at most'
         projectsPatchTaskInput:
             type: object
             properties:
@@ -31152,6 +31183,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: 'Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})'
+                description_markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of description: the initial description in Markdown, 1 MiB at most'
             required:
                 - name
         projectsPutMilestoneCompletedInput:
@@ -36517,6 +36552,13 @@ components:
             schema:
                 type: string
                 format: uuid
+        MarkdownQuery:
+            name: markdown
+            in: query
+            description: Also return the content in Markdown, as markdown writes take it back
+            required: false
+            schema:
+                type: boolean
         MemberIdPath:
             name: user_id
             in: path

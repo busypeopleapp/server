@@ -667,7 +667,9 @@ func isEmoji(s string) bool {
 
 // importResolver accepts the files and messages of a workspace.
 type importResolver struct {
-	q         repository.TXQuerier
+	q repository.TXQuerier
+	// files checks the files embedded; nil accepts every file, which
+	// saving the blocks checks then, refusing the content.
 	files     *fileResolver
 	workspace types.IDV7
 	// strict refuses a file that may not be embedded, rather than keeping
@@ -675,8 +677,12 @@ type importResolver struct {
 	strict bool
 }
 
-// ImportFile tells whether a file of the workspace may be embedded.
+// ImportFile tells whether a file of the workspace may be embedded:
+// every file without a file resolver.
 func (r *importResolver) ImportFile(ctx context.Context, t BlockType, file string) (bool, error) {
+	if r.files == nil {
+		return true, nil
+	}
 	node := map[string]any{keyType: string(t), keyAttrs: map[string]any{BlockFileAttr: file}}
 	_, err := r.files.resolve(ctx, t, node)
 	if errors.Is(err, ErrInvalidBlock) && !r.strict {

@@ -63,6 +63,32 @@ func Test_Resource_HandlePostTask(t *testing.T) {
 		assert.Equal(t, newTID, out.ID)
 	})
 
+	t.Run("a description in Markdown is its first version", func(t *testing.T) {
+		r, m := getInstance(t)
+		p := newProjectMock(t, pid, wsID)
+		m.projects.On("Get", mock.Anything, pid).Return(p, nil).Once()
+		ws := testhelpers.GetTestWorkspace(t)
+		ws.On("IsAdmin", mock.Anything, uid).Return(false, nil).Once()
+		p.On("IsMember", mock.Anything, uid).Return(true, nil).Once()
+
+		blocks := []docsModule.NewBlock{{BlockType: "paragraph", Content: []byte(`{"type":"paragraph"}`)}}
+		m.documents.On("MarkdownBlocks", mock.Anything, wsID, "- [ ] Write the tests").Return(blocks, nil).Once()
+		description := expectDescription(m, pid, docsModule.ProfileTaskDescription)
+		m.documents.On("CreateVersion", mock.Anything,
+			docsModule.CreateVersionParams{Document: description, Blocks: blocks, Actor: &uid}, mock.Anything,
+		).Return(docsModule.Version{}, nil).Once()
+		m.projects.On("CreateTask", mock.Anything, mock.Anything, mock.Anything).
+			Return(projectsPkg.Task{ID: types.NewIDV7Random(), Project: pid, Name: "Build"}, nil).Once()
+		m.write.ExpectCommit()
+
+		resp, err := r.HandlePostTask(t.Context(), projects.PostTaskInput{
+			ID: pid, Name: "Build", DescriptionMarkdown: "- [ ] Write the tests",
+			WorkspaceID: wsID, Workspace: ws, User: testhelpers.GetTestUser(t, uid),
+		})
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusCreated, resp.StatusCode)
+	})
+
 	t.Run("non-member non-admin gets 403", func(t *testing.T) {
 		r, m := getInstance(t)
 

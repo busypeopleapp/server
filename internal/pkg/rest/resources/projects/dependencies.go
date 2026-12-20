@@ -243,4 +243,5 @@ type Documents interface {
 	RemoveCommentReaction(ctx context.Context, workspace types.IDV7, c docsModule.Comment, reaction string,
 		actor types.IDV7) error
 	LatestContent(ctx context.Context, id types.IDV7) (json.RawMessage, error)
+	MarkdownBlocks(ctx context.Context, workspace types.IDV7, markdown string) ([]docsModule.NewBlock, error)
 }

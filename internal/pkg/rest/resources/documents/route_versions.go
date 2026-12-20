@@ -67,14 +67,19 @@ func (r *Resources) HandleGetVersion(ctx context.Context, in VersionInput) (rout
 	if err != nil {
 		return route.Response{}, fmt.Errorf("failed to assemble document content: %w", err)
 	}
-	return route.Response{StatusCode: http.StatusOK, Response: VersionOutput{
-		VersionMetaOutput: r.versionOutputs(ctx, v)[0],
-		Content:           content,
-	}}, nil
+	out := VersionOutput{VersionMetaOutput: r.versionOutputs(ctx, v)[0], Content: content}
+	if in.Markdown {
+		links, errLinks := r.documents.MarkdownLinks(ctx, in.WorkspaceID)
+		if errLinks != nil {
+			return route.Response{}, fmt.Errorf("failed to read the link base: %w", errLinks)
+		}
+		out.Markdown = new(docsModule.ContentMarkdown(blocks, links))
+	}
+	return route.Response{StatusCode: http.StatusOK, Response: out}, nil
 }
 
 // HandlePostVersion saves a new version of a document from its full
-// ProseMirror doc.
+// ProseMirror doc, or from Markdown.
 func (r *Resources) HandlePostVersion(ctx context.Context, in PostVersionInput) (route.Response, error) {
 	d, _, err := r.loadDocument(ctx, in.AuthenticatedWorkspaceUser, in.DocumentID, docsModule.LevelEdit)
 	if err != nil {
@@ -88,15 +93,23 @@ func (r *Resources) HandlePostVersion(ctx context.Context, in PostVersionInput) 
 			return route.Response{}, err
 		}
 	}
-	blocks, err := docsModule.ParseProseMirror(in.Content)
-	if err != nil {
-		return route.Response{}, documentError(ctx, err)
+	var v docsModule.Version
+	if in.Markdown != "" {
+		v, err = r.documents.SaveMarkdown(ctx, docsModule.SaveMarkdownParams{
+			Workspace: in.WorkspaceID, Document: d.ID, Version: in.BaseVersion, Markdown: in.Markdown,
+			Actor: &in.Session.User,
+		})
+	} else {
+		var blocks []docsModule.NewBlock
+		if blocks, err = docsModule.ParseProseMirror(in.Content); err != nil {
+			return route.Response{}, documentError(ctx, err)
+		}
+		v, err = r.documents.CreateVersion(ctx, docsModule.CreateVersionParams{
+			Document: d.ID, Blocks: blocks, Actor: &in.Session.User, StepsVersion: in.StepsVersion,
+		})
 	}
-	v, err := r.documents.CreateVersion(ctx, docsModule.CreateVersionParams{
-		Document: d.ID, Blocks: blocks, Actor: &in.Session.User, StepsVersion: in.StepsVersion,
-	})
 	if err != nil {
-		return route.Response{}, documentError(ctx, err)
+		return route.Response{}, markdownError(ctx, err)
 	}
 	return route.Response{StatusCode: http.StatusCreated, Response: r.versionOutputs(ctx, v)[0]}, nil
 }
@@ -110,22 +123,42 @@ func (r *Resources) RegisterVersionRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "List document versions")),
 		route.WithScope("pages:read"),
 	)
-	rest.AddRoute(s, ResourceID, http.MethodGet, "/{document_id}/versions/{version_id}", r.HandleGetVersion,
+	rest.AddRoute(
+		s,
+		ResourceID,
+		http.MethodGet,
+		"/{document_id}/versions/{version_id}",
+		r.HandleGetVersion,
 		route.WithResponse(http.StatusOK, &VersionOutput{},
 			loc.GetD(route.SPECS_DOC_DOMAIN, "The version with its content")),
-		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Get a document version (ProseMirror JSON)")),
+		route.WithSummary(
+			loc.GetD(route.SPECS_DOC_DOMAIN, "Get a document version (ProseMirror JSON, and Markdown on demand)"),
+		),
 		route.WithScope("pages:read"),
 	)
-	rest.AddRoute(s, ResourceID, http.MethodPost, "/{document_id}/versions", r.HandlePostVersion,
+	rest.AddRoute(
+		s,
+		ResourceID,
+		http.MethodPost,
+		"/{document_id}/versions",
+		r.HandlePostVersion,
 		route.WithDecodeBody(),
 		route.WithResponse(http.StatusCreated, &VersionMetaOutput{},
 			loc.GetD(route.SPECS_DOC_DOMAIN, "The new version")),
-		route.WithResponse(http.StatusConflict, &resterrors.Error{},
-			loc.GetD(route.SPECS_DOC_DOMAIN, "The document is in the trash, or its project is archived")),
-		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Save a new version of a document (ProseMirror JSON)")),
+		route.WithResponse(
+			http.StatusConflict,
+			&resterrors.Error{},
+			loc.GetD(
+				route.SPECS_DOC_DOMAIN,
+				"The document is in the trash, or its project is archived; with markdown, it changed since base_version (PageChanged), or members edit it live (PageLiveEdited)",
+			),
+		),
+		route.WithSummary(
+			loc.GetD(route.SPECS_DOC_DOMAIN, "Save a new version of a document (ProseMirror JSON or Markdown)"),
+		),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.",
+			"Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.",
 		)),
 		route.WithScope("pages:write"),
 	)

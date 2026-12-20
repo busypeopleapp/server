@@ -2595,6 +2595,7 @@ const (
 	NotInstanceAdmin             ResterrorsErrorType = "NotInstanceAdmin"
 	OutsideWorkHours             ResterrorsErrorType = "OutsideWorkHours"
 	PageChanged                  ResterrorsErrorType = "PageChanged"
+	PageLiveEdited               ResterrorsErrorType = "PageLiveEdited"
 	PasswordOffRefused           ResterrorsErrorType = "PasswordOffRefused"
 	PayloadTooLarge              ResterrorsErrorType = "PayloadTooLarge"
 	PlanLimit                    ResterrorsErrorType = "PlanLimit"
@@ -2744,6 +2745,8 @@ func (e ResterrorsErrorType) Valid() bool {
 	case OutsideWorkHours:
 		return true
 	case PageChanged:
+		return true
+	case PageLiveEdited:
 		return true
 	case PasswordOffRefused:
 		return true
@@ -7072,7 +7075,10 @@ type DocumentsMoveLinkInput struct {
 // DocumentsPatchCommentInput defines model for documentsPatchCommentInput.
 type DocumentsPatchCommentInput struct {
 	// Content New body, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the new body in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // DocumentsPatchDocumentInput defines model for documentsPatchDocumentInput.
@@ -7105,7 +7111,10 @@ type DocumentsPathOutput struct {
 // DocumentsPostCommentInput defines model for documentsPostCommentInput.
 type DocumentsPostCommentInput struct {
 	// Content Comment, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the comment in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // DocumentsPostDocumentInput defines model for documentsPostDocumentInput.
@@ -7185,7 +7194,10 @@ type DocumentsPostThreadInput struct {
 	Block *openapi_types.UUID `json:"block"`
 
 	// Content First comment, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the first comment in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 
 	// Quote Commented text (its first 1000 characters are kept): the thread is on text, then marked by the client
 	Quote *string `json:"quote"`
@@ -7193,8 +7205,14 @@ type DocumentsPostThreadInput struct {
 
 // DocumentsPostVersionInput defines model for documentsPostVersionInput.
 type DocumentsPostVersionInput struct {
+	// BaseVersion With markdown: the number of the version the Markdown was written on, 409 (PageChanged) when the document changed since; the latest when absent
+	BaseVersion *int32 `json:"base_version,omitempty"`
+
 	// Content ProseMirror doc JSON: { type: "doc", content: [...] }. Each top-level node MAY carry attrs.busypeople.id (UUIDv7); when omitted the server assigns one. image and attachment nodes MUST carry attrs.busypeople.file, the id of a ready file of the workspace; the server overwrites width/height (image) or name/mimeType/size (attachment) from the file. image nodes MAY carry attrs.displayWidth, the display width in pixels (a positive integer no larger than the file's width; absent or null for the original size), kept as sent.
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the new content in Markdown, as GET /documents/{document_id}/versions/{version_id}?markdown=true reads it. A block it writes as it was is kept as it was, with its id and the comment threads on it; the threads whose block or commented text it no longer holds become threads on the whole page. 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 
 	// StepsVersion For a co-editing snapshot: the step version the content holds
 	StepsVersion *int32 `json:"steps_version"`
@@ -8084,7 +8102,10 @@ type DocumentsVersionOutput struct {
 	Diff      map[string]any     `json:"diff"`
 	Document  openapi_types.UUID `json:"document"`
 	Id        openapi_types.UUID `json:"id"`
-	Version   int64              `json:"version"`
+
+	// Markdown With markdown=true: the content in Markdown, BusyPeople's links as x-busypeople: URIs, as the markdown of POST /documents/{document_id}/versions takes it back
+	Markdown *string `json:"markdown"`
+	Version  int64   `json:"version"`
 
 	// ViaApp The AI app the version was written with, through MCP; null when a member saved it in BusyPeople
 	ViaApp *struct {
@@ -11010,7 +11031,10 @@ type ProjectsPatchMilestoneInput struct {
 // ProjectsPatchTaskCommentInput defines model for projectsPatchTaskCommentInput.
 type ProjectsPatchTaskCommentInput struct {
 	// Content New body, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the new body in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // ProjectsPatchTaskInput defines model for projectsPatchTaskInput.
@@ -11146,6 +11170,9 @@ type ProjectsPostMilestoneInput struct {
 	// Description Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})
 	Description *map[string]any `json:"description,omitempty"`
 
+	// DescriptionMarkdown Instead of description: the initial description in Markdown, 1 MiB at most
+	DescriptionMarkdown *string `json:"description_markdown,omitempty"`
+
 	// DueDate Optional due date
 	DueDate *time.Time `json:"due_date"`
 
@@ -11156,7 +11183,10 @@ type ProjectsPostMilestoneInput struct {
 // ProjectsPostTaskCommentInput defines model for projectsPostTaskCommentInput.
 type ProjectsPostTaskCommentInput struct {
 	// Content Comment, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the comment in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // ProjectsPostTaskInput defines model for projectsPostTaskInput.
@@ -11166,6 +11196,9 @@ type ProjectsPostTaskInput struct {
 
 	// Description Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})
 	Description *map[string]any `json:"description,omitempty"`
+
+	// DescriptionMarkdown Instead of description: the initial description in Markdown, 1 MiB at most
+	DescriptionMarkdown *string `json:"description_markdown,omitempty"`
 
 	// DueDate Optional due date
 	DueDate *time.Time `json:"due_date"`
@@ -11195,7 +11228,10 @@ type ProjectsPostTaskThreadInput struct {
 	Activity *openapi_types.UUID `json:"activity"`
 
 	// Content First comment, a ProseMirror doc of the comment profile
-	Content map[string]any `json:"content"`
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the first comment in Markdown (no headings or tables), 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // ProjectsProjectActivitiesCountOutput defines model for projectsProjectActivitiesCountOutput.
@@ -14627,6 +14663,9 @@ type LabelsQuery = string
 // LinkIdPath defines model for LinkIdPath.
 type LinkIdPath = openapi_types.UUID
 
+// MarkdownQuery defines model for MarkdownQuery.
+type MarkdownQuery = bool
+
 // MemberIdPath defines model for MemberIdPath.
 type MemberIdPath = openapi_types.UUID
 
@@ -16342,12 +16381,18 @@ type DocumentsDocumentIdVersionsPostParams struct {
 
 // DocumentsDocumentIdVersionsVersionIdGetParams defines parameters for DocumentsDocumentIdVersionsVersionIdGet.
 type DocumentsDocumentIdVersionsVersionIdGetParams struct {
+	// Markdown Also return the content in Markdown, as markdown writes take it back
+	Markdown *MarkdownQuery `form:"markdown,omitempty" json:"markdown,omitempty"`
+
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
 // DocumentsDocumentIdVersionsVersionIdRestorePostParams defines parameters for DocumentsDocumentIdVersionsVersionIdRestorePost.
 type DocumentsDocumentIdVersionsVersionIdRestorePostParams struct {
+	// Markdown Also return the content in Markdown, as markdown writes take it back
+	Markdown *MarkdownQuery `form:"markdown,omitempty" json:"markdown,omitempty"`
+
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -20646,9 +20691,9 @@ type ClientInterface interface {
 	// Corresponds with GET /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsGet` operationId).
 	DocumentsDocumentIdVersionsGet(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DocumentsDocumentIdVersionsPostWithBody Save a new version of a document (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsPostWithBody Save a new version of a document (ProseMirror JSON or Markdown)
 	//
-	// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+	// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
@@ -20657,9 +20702,9 @@ type ClientInterface interface {
 	// Corresponds with POST /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsPost` operationId).
 	DocumentsDocumentIdVersionsPostWithBody(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DocumentsDocumentIdVersionsPost Save a new version of a document (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsPost Save a new version of a document (ProseMirror JSON or Markdown)
 	//
-	// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+	// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
@@ -20668,7 +20713,7 @@ type ClientInterface interface {
 	// Corresponds with POST /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsPost` operationId).
 	DocumentsDocumentIdVersionsPost(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsPostParams, body DocumentsDocumentIdVersionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DocumentsDocumentIdVersionsVersionIdGet Get a document version (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsVersionIdGet Get a document version (ProseMirror JSON, and Markdown on demand)
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -28421,9 +28466,9 @@ func (c *Client) DocumentsDocumentIdVersionsGet(ctx context.Context, documentId 
 	return c.Client.Do(req)
 }
 
-// DocumentsDocumentIdVersionsPostWithBody Save a new version of a document (ProseMirror JSON)
+// DocumentsDocumentIdVersionsPostWithBody Save a new version of a document (ProseMirror JSON or Markdown)
 //
-// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 //
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
@@ -28442,9 +28487,9 @@ func (c *Client) DocumentsDocumentIdVersionsPostWithBody(ctx context.Context, do
 	return c.Client.Do(req)
 }
 
-// DocumentsDocumentIdVersionsPost Save a new version of a document (ProseMirror JSON)
+// DocumentsDocumentIdVersionsPost Save a new version of a document (ProseMirror JSON or Markdown)
 //
-// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 //
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
@@ -28463,7 +28508,7 @@ func (c *Client) DocumentsDocumentIdVersionsPost(ctx context.Context, documentId
 	return c.Client.Do(req)
 }
 
-// DocumentsDocumentIdVersionsVersionIdGet Get a document version (ProseMirror JSON)
+// DocumentsDocumentIdVersionsVersionIdGet Get a document version (ProseMirror JSON, and Markdown on demand)
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -46954,6 +46999,33 @@ func NewDocumentsDocumentIdVersionsVersionIdGetRequest(server string, documentId
 		return nil, err
 	}
 
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Markdown != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "markdown", *params.Markdown, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
@@ -47006,6 +47078,33 @@ func NewDocumentsDocumentIdVersionsVersionIdRestorePostRequest(server string, do
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Markdown != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "markdown", *params.Markdown, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
@@ -65678,9 +65777,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsGet` operationId).
 	DocumentsDocumentIdVersionsGetWithResponse(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsGetParams, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdVersionsGetResponse, error)
 
-	// DocumentsDocumentIdVersionsPostWithBodyWithResponse Save a new version of a document (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsPostWithBodyWithResponse Save a new version of a document (ProseMirror JSON or Markdown)
 	//
-	// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+	// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
@@ -65689,9 +65788,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsPost` operationId).
 	DocumentsDocumentIdVersionsPostWithBodyWithResponse(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdVersionsPostResponse, error)
 
-	// DocumentsDocumentIdVersionsPostWithResponse Save a new version of a document (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsPostWithResponse Save a new version of a document (ProseMirror JSON or Markdown)
 	//
-	// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+	// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
@@ -65700,7 +65799,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /documents/{document_id}/versions (the `DocumentsDocumentIdVersionsPost` operationId).
 	DocumentsDocumentIdVersionsPostWithResponse(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdVersionsPostParams, body DocumentsDocumentIdVersionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdVersionsPostResponse, error)
 
-	// DocumentsDocumentIdVersionsVersionIdGetWithResponse Get a document version (ProseMirror JSON)
+	// DocumentsDocumentIdVersionsVersionIdGetWithResponse Get a document version (ProseMirror JSON, and Markdown on demand)
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -116937,9 +117036,9 @@ func (c *ClientWithResponses) DocumentsDocumentIdVersionsGetWithResponse(ctx con
 	return ParseDocumentsDocumentIdVersionsGetResponse(rsp)
 }
 
-// DocumentsDocumentIdVersionsPostWithBodyWithResponse Save a new version of a document (ProseMirror JSON)
+// DocumentsDocumentIdVersionsPostWithBodyWithResponse Save a new version of a document (ProseMirror JSON or Markdown)
 //
-// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 //
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
@@ -116954,9 +117053,9 @@ func (c *ClientWithResponses) DocumentsDocumentIdVersionsPostWithBodyWithRespons
 	return ParseDocumentsDocumentIdVersionsPostResponse(rsp)
 }
 
-// DocumentsDocumentIdVersionsPostWithResponse Save a new version of a document (ProseMirror JSON)
+// DocumentsDocumentIdVersionsPostWithResponse Save a new version of a document (ProseMirror JSON or Markdown)
 //
-// Save the full ProseMirror doc of a page or a description as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
+// Save the full ProseMirror doc of a page or a description, or its Markdown, as a new immutable version. A description follows its project's access, and cannot change while the project is archived.
 //
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
@@ -116971,7 +117070,7 @@ func (c *ClientWithResponses) DocumentsDocumentIdVersionsPostWithResponse(ctx co
 	return ParseDocumentsDocumentIdVersionsPostResponse(rsp)
 }
 
-// DocumentsDocumentIdVersionsVersionIdGetWithResponse Get a document version (ProseMirror JSON)
+// DocumentsDocumentIdVersionsVersionIdGetWithResponse Get a document version (ProseMirror JSON, and Markdown on demand)
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //

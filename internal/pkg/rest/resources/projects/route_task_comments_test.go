@@ -175,6 +175,34 @@ func Test_Resource_TaskComments(t *testing.T) {
 		requireRestError(t, err, resterrors.NotFound)
 	})
 
+	t.Run("a reply is written in Markdown", func(t *testing.T) {
+		r, m, in := setup(t, commentCaller{member: true})
+		thread := types.NewIDV7Random()
+		body := []docsModule.NewBlock{{BlockType: "paragraph", Content: json.RawMessage(`{"type":"paragraph"}`)}}
+		m.documents.On("MarkdownBlocks", mock.Anything, wsID, "Done, see #12").Return(body, nil).Once()
+		m.documents.On("ReplyTask", mock.Anything, wsID, task, thread, body, uid).
+			Return(docsModule.Comment{}, docsModule.ErrNoSuchThread).Once()
+
+		_, err := r.HandlePostTaskComment(t.Context(), projects.PostTaskCommentInput{
+			AuthenticatedWorkspaceUser: in, ID: pid, TaskID: tid, ThreadID: thread, Markdown: "Done, see #12",
+		})
+		requireRestError(t, err, resterrors.NotFound)
+	})
+
+	t.Run("a comment of too much Markdown is a 422", func(t *testing.T) {
+		r, m, in := setup(t, commentCaller{member: true})
+		m.documents.On("MarkdownBlocks", mock.Anything, wsID, "long").
+			Return(nil, docsModule.ErrInvalidImport).Once()
+
+		_, err := r.HandlePostTaskThread(t.Context(), projects.PostTaskThreadInput{
+			AuthenticatedWorkspaceUser: in, ID: pid, TaskID: tid, Markdown: "long",
+		})
+		var restErr *resterrors.Error
+		require.ErrorAs(t, err, &restErr)
+		assert.Equal(t, resterrors.InvalidRequest, restErr.Type)
+		assert.Contains(t, restErr.Fields, "markdown")
+	})
+
 	t.Run("only its author edits a comment", func(t *testing.T) {
 		r, m, in := setup(t, commentCaller{projectAdmin: true, workspaceAdmin: true})
 		c := comment(types.NewIDV7Random())

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 10:25+0100\n"
+"POT-Creation-Date: 2026-12-20 10:52+0100\n"
 "PO-Revision-Date: 2026-02-18 00:27+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -45,7 +45,7 @@ msgstr ""
 msgid "A completed milestone or task, a closed sprint"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:230
+#: internal/pkg/rest/resources/documents/outputs.go:231
 msgid "A description's project"
 msgstr ""
 
@@ -73,7 +73,7 @@ msgid ""
 "instance name"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:490
+#: internal/pkg/rest/resources/documents/inputs.go:496
 msgid "A message of the chat it is about (with chat only)"
 msgstr ""
 
@@ -106,7 +106,7 @@ msgstr ""
 msgid "A page that does not inherit its home folder's access"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:229
+#: internal/pkg/rest/resources/documents/outputs.go:230
 msgid "A page's home folder"
 msgstr ""
 
@@ -138,7 +138,7 @@ msgstr ""
 msgid "A poll's options and results"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:263
+#: internal/pkg/rest/resources/documents/outputs.go:264
 msgid "A private project the caller is not in"
 msgstr ""
 
@@ -161,7 +161,7 @@ msgid ""
 "(InvalidRequest)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:330
+#: internal/pkg/rest/resources/documents/outputs.go:331
 msgid "A repeating event, or one of its occurrences"
 msgstr ""
 
@@ -245,7 +245,7 @@ msgstr ""
 msgid "A user with this email already exists"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:440
+#: internal/pkg/rest/resources/documents/outputs.go:441
 msgid ""
 "A version saved after it lost what it is on: its marked text, or its block; "
 "never for a page thread"
@@ -299,7 +299,7 @@ msgstr ""
 msgid "Active members, by name"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:538
+#: internal/pkg/rest/resources/projects/inputs.go:539
 msgid "Active status columns, in display order; empty for every status"
 msgstr ""
 
@@ -407,13 +407,13 @@ msgstr ""
 msgid "Add workspace member (instance admin)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:254
+#: internal/pkg/rest/resources/documents/inputs.go:257
 msgid ""
 "Add, for facets, how many pages the caller sees have each value and leave "
 "each category unset"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:677
+#: internal/pkg/rest/resources/projects/inputs.go:679
 msgid ""
 "Add, for facets, how many tasks that are not archived have each value and "
 "leave each category unset"
@@ -587,7 +587,7 @@ msgstr ""
 msgid "Already a member of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:474
+#: internal/pkg/rest/resources/projects/inputs.go:475
 msgid ""
 "Also reopen the task if it is completed (same transaction, same events as "
 "PUT .../completed with false)"
@@ -601,7 +601,11 @@ msgstr ""
 msgid "Also return the chats the caller hid"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:282
+#: internal/pkg/rest/resources/documents/inputs.go:175
+msgid "Also return the content in Markdown, as markdown writes take it back"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/outputs.go:283
 msgid "An active member"
 msgstr ""
 
@@ -654,11 +658,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:134
+#: internal/pkg/rest/resterrors/errors.go:135
 msgid "An optional list of details for the error"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:135
+#: internal/pkg/rest/resterrors/errors.go:136
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 
@@ -670,7 +674,7 @@ msgstr ""
 msgid "Announced size of the content, in bytes"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:488
+#: internal/pkg/rest/resources/documents/inputs.go:494
 msgid ""
 "Another active member to remind (/remind @paul), who reads the chat too when "
 "there is one; the caller without it"
@@ -757,7 +761,7 @@ msgstr ""
 msgid "App passwords, oldest first, without the passwords"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:453
+#: internal/pkg/rest/resources/documents/inputs.go:459
 msgid "Append the comment threads as endnotes (html, docx, pdf)"
 msgstr ""
 
@@ -849,7 +853,7 @@ msgstr ""
 msgid "Archived projects: hide (the default), show or only"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:471
+#: internal/pkg/rest/resources/documents/inputs.go:477
 msgid ""
 "As for the list: overdue, upcoming, done, sent or disabled; all without it"
 msgstr ""
@@ -876,7 +880,7 @@ msgstr ""
 msgid "Attachments, in order; read them through the file routes"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:413
+#: internal/pkg/rest/resources/documents/outputs.go:414
 msgid "Author"
 msgstr ""
 
@@ -928,7 +932,7 @@ msgstr ""
 msgid "Batch fetch workspace members by id"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:512
+#: internal/pkg/rest/resources/documents/outputs.go:513
 msgid ""
 "Best matching text of the page, matches between U+0002 and U+0003; empty "
 "when only the name matches"
@@ -938,7 +942,7 @@ msgstr ""
 msgid "Blank or too long name"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:452
+#: internal/pkg/rest/resources/documents/outputs.go:453
 msgid "Block type"
 msgstr ""
 
@@ -948,11 +952,11 @@ msgstr ""
 msgid "Board does not exist in this project"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:536
+#: internal/pkg/rest/resources/projects/inputs.go:537
 msgid "Board name"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:416
+#: internal/pkg/rest/resources/documents/outputs.go:417
 msgid "Body, as ProseMirror JSON; null when deleted"
 msgstr ""
 
@@ -980,7 +984,7 @@ msgstr ""
 msgid "Bulk PATCH a list of tasks"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:363
+#: internal/pkg/rest/resources/documents/outputs.go:364
 msgid "By id, or id/occurrence for an occurrence"
 msgstr ""
 
@@ -1401,18 +1405,18 @@ msgstr ""
 msgid "Comment deleted"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:349
-#: internal/pkg/rest/resources/projects/inputs.go:799
+#: internal/pkg/rest/resources/documents/inputs.go:353
+#: internal/pkg/rest/resources/projects/inputs.go:802
 msgid "Comment, a ProseMirror doc of the comment profile"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:339
+#: internal/pkg/rest/resources/documents/inputs.go:342
 msgid ""
 "Commented text (its first 1000 characters are kept): the thread is on text, "
 "then marked by the client"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:441
+#: internal/pkg/rest/resources/documents/outputs.go:442
 msgid "Comments, oldest first"
 msgstr ""
 
@@ -1468,7 +1472,7 @@ msgstr ""
 msgid "Content exceeds the maximum upload size"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:444
+#: internal/pkg/rest/resources/documents/inputs.go:450
 msgid "Content to import (1 MiB at most)"
 msgstr ""
 
@@ -1556,7 +1560,7 @@ msgstr ""
 msgid "Create a local storage"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_milestone.go:78
+#: internal/pkg/rest/resources/projects/route_post_milestone.go:80
 msgid "Create a milestone"
 msgstr ""
 
@@ -1625,7 +1629,7 @@ msgstr ""
 msgid "Create a realtime ticket"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_task.go:94
+#: internal/pkg/rest/resources/projects/route_post_task.go:103
 msgid "Create a task"
 msgstr ""
 
@@ -1865,7 +1869,7 @@ msgstr ""
 msgid "Date user joined the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:328
+#: internal/pkg/rest/resources/documents/outputs.go:329
 msgid "Dates at UTC midnight, end excluded"
 msgstr ""
 
@@ -1877,7 +1881,7 @@ msgstr ""
 msgid "Day of the week sprints start on (monday ... sunday)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:486
+#: internal/pkg/rest/resources/documents/outputs.go:487
 #: internal/pkg/rest/resources/documents/route_history.go:161
 msgid "Decisions"
 msgstr ""
@@ -2024,7 +2028,7 @@ msgstr ""
 msgid "Delete an event"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:517
+#: internal/pkg/rest/resources/documents/inputs.go:523
 msgid ""
 "Delete every trashed page and folder the caller manages (what GET /documents/"
 "trash lists) instead"
@@ -2211,15 +2215,15 @@ msgstr ""
 msgid "Disconnect an app"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:412
+#: internal/pkg/rest/resources/documents/outputs.go:413
 msgid "Document holding the body; it keeps no history: an edit replaces it"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:312
+#: internal/pkg/rest/resources/documents/inputs.go:315
 msgid "Document version co-editing started from (GET /collab)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:382
+#: internal/pkg/rest/resources/documents/outputs.go:383
 msgid "Document version to load: it holds the content at snapshot_steps"
 msgstr ""
 
@@ -2323,7 +2327,7 @@ msgstr ""
 msgid "Edit a comment of a task"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:390
+#: internal/pkg/rest/resources/documents/outputs.go:391
 msgid "Editor that sent it"
 msgstr ""
 
@@ -2378,12 +2382,12 @@ msgstr ""
 msgid "Emoji deleted"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:420
+#: internal/pkg/rest/resources/documents/outputs.go:421
 msgid ""
 "Emoji reactions, in the order the emoji were first used; empty when deleted"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:298
+#: internal/pkg/rest/resources/documents/outputs.go:299
 msgid "Empty for a direct chat, or a group chat without a name"
 msgstr ""
 
@@ -2519,8 +2523,8 @@ msgid ""
 "a mail when a session ended, and the admin logs keep the action."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:199
-#: internal/pkg/rest/resources/documents/inputs.go:208
+#: internal/pkg/rest/resources/documents/inputs.go:202
+#: internal/pkg/rest/resources/documents/inputs.go:211
 msgid "Entries set by users, up to 100; system and project link entries stay"
 msgstr ""
 
@@ -2575,7 +2579,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:150
+#: internal/pkg/rest/resterrors/errors.go:151
 msgid "EventCallNotOpen: when the call opens"
 msgstr ""
 
@@ -2603,7 +2607,7 @@ msgid "Every scope"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:272
-#: internal/pkg/rest/resources/projects/inputs.go:504
+#: internal/pkg/rest/resources/projects/inputs.go:505
 #: internal/pkg/rest/resources/projectgroups/inputs.go:76
 msgid "Exact email match"
 msgstr ""
@@ -2818,8 +2822,8 @@ msgid ""
 "description when the description holds one of the words."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:340
-#: internal/pkg/rest/resources/projects/inputs.go:789
+#: internal/pkg/rest/resources/documents/inputs.go:343
+#: internal/pkg/rest/resources/projects/inputs.go:791
 msgid "First comment, a ProseMirror doc of the comment profile"
 msgstr ""
 
@@ -2877,7 +2881,7 @@ msgstr ""
 msgid "Folders and pages shared with the caller outside their tree"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:570
+#: internal/pkg/rest/resources/documents/outputs.go:571
 msgid "Folders deleted for good, with their subfolders and the pages in them"
 msgstr ""
 
@@ -2891,7 +2895,7 @@ msgstr ""
 msgid "Folders seen while their parent is not, by name"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:504
+#: internal/pkg/rest/resources/documents/outputs.go:505
 msgid "Folders trashed themselves (not with a parent), latest first"
 msgstr ""
 
@@ -2908,7 +2912,7 @@ msgid ""
 "Followers are notified when others change the page, once an hour at most."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:183
+#: internal/pkg/rest/resources/documents/inputs.go:186
 msgid "For a co-editing snapshot: the step version the content holds"
 msgstr ""
 
@@ -2960,7 +2964,7 @@ msgid ""
 "statuses were kept"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:311
+#: internal/pkg/rest/resources/documents/outputs.go:312
 msgid "For a thread reply, its root message"
 msgstr ""
 
@@ -2970,11 +2974,11 @@ msgid ""
 "up to 100"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:215
+#: internal/pkg/rest/resources/documents/inputs.go:218
 msgid "For an event: the original start of one occurrence of a repeating event"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:126
+#: internal/pkg/rest/resources/documents/outputs.go:127
 msgid "For an inherited entry: the folder it is set on"
 msgstr ""
 
@@ -3044,8 +3048,8 @@ msgstr ""
 msgid "Get a chat"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_versions.go:116
-msgid "Get a document version (ProseMirror JSON)"
+#: internal/pkg/rest/resources/documents/route_versions.go:135
+msgid "Get a document version (ProseMirror JSON, and Markdown on demand)"
 msgstr ""
 
 #: internal/pkg/rest/resources/files/route_get_by_id.go:49
@@ -3499,7 +3503,7 @@ msgid "Hide the chat from the list (or show it)"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:72
-#: internal/pkg/rest/resources/documents/inputs.go:441
+#: internal/pkg/rest/resources/documents/inputs.go:447
 msgid "Home folder; omitted for the root"
 msgstr ""
 
@@ -3568,7 +3572,7 @@ msgstr ""
 msgid "How many of each kind, up to 50 (10 by default)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:552
+#: internal/pkg/rest/resources/documents/outputs.go:553
 #: internal/pkg/rest/resources/documents/route_reminders.go:187
 msgid "How many reminders"
 msgstr ""
@@ -3671,9 +3675,9 @@ msgstr ""
 msgid "ISO 3166-1 alpha-2 country code"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:411
-#: internal/pkg/rest/resources/documents/outputs.go:527
-#: internal/pkg/rest/resources/documents/outputs.go:562
+#: internal/pkg/rest/resources/documents/outputs.go:412
+#: internal/pkg/rest/resources/documents/outputs.go:528
+#: internal/pkg/rest/resources/documents/outputs.go:563
 #: internal/pkg/rest/resources/projects/outputs_comments.go:13
 msgid "Identifier"
 msgstr ""
@@ -3717,13 +3721,13 @@ msgstr ""
 msgid "Identifier of the banned user"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:391
+#: internal/pkg/rest/resources/documents/inputs.go:397
 msgid "Identifier of the block (busypeople.id)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:556
-#: internal/pkg/rest/resources/projects/inputs.go:570
-#: internal/pkg/rest/resources/projects/inputs.go:600
+#: internal/pkg/rest/resources/projects/inputs.go:557
+#: internal/pkg/rest/resources/projects/inputs.go:571
+#: internal/pkg/rest/resources/projects/inputs.go:601
 msgid "Identifier of the board"
 msgstr ""
 
@@ -3794,12 +3798,12 @@ msgstr ""
 msgid "Identifier of the client, as in the client of a request or a grant"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:365
-#: internal/pkg/rest/resources/documents/inputs.go:374
-#: internal/pkg/rest/resources/documents/inputs.go:382
-#: internal/pkg/rest/resources/projects/inputs.go:808
-#: internal/pkg/rest/resources/projects/inputs.go:818
-#: internal/pkg/rest/resources/projects/inputs.go:828
+#: internal/pkg/rest/resources/documents/inputs.go:370
+#: internal/pkg/rest/resources/documents/inputs.go:380
+#: internal/pkg/rest/resources/documents/inputs.go:388
+#: internal/pkg/rest/resources/projects/inputs.go:812
+#: internal/pkg/rest/resources/projects/inputs.go:823
+#: internal/pkg/rest/resources/projects/inputs.go:833
 msgid "Identifier of the comment"
 msgstr ""
 
@@ -3812,11 +3816,11 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/inputs.go:105
 #: internal/pkg/rest/resources/documents/inputs.go:166
 #: internal/pkg/rest/resources/documents/inputs.go:173
-#: internal/pkg/rest/resources/documents/inputs.go:181
-#: internal/pkg/rest/resources/documents/inputs.go:311
-#: internal/pkg/rest/resources/documents/inputs.go:322
-#: internal/pkg/rest/resources/documents/inputs.go:390
-#: internal/pkg/rest/resources/documents/inputs.go:451
+#: internal/pkg/rest/resources/documents/inputs.go:182
+#: internal/pkg/rest/resources/documents/inputs.go:314
+#: internal/pkg/rest/resources/documents/inputs.go:325
+#: internal/pkg/rest/resources/documents/inputs.go:396
+#: internal/pkg/rest/resources/documents/inputs.go:457
 msgid "Identifier of the document"
 msgstr ""
 
@@ -3824,7 +3828,7 @@ msgstr ""
 msgid "Identifier of the domain"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:314
+#: internal/pkg/rest/resources/documents/inputs.go:317
 msgid "Identifier of the editor (one per tab)"
 msgstr ""
 
@@ -3874,7 +3878,7 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/inputs.go:39
 #: internal/pkg/rest/resources/documents/inputs.go:47
 #: internal/pkg/rest/resources/documents/inputs.go:124
-#: internal/pkg/rest/resources/documents/inputs.go:206
+#: internal/pkg/rest/resources/documents/inputs.go:209
 msgid "Identifier of the folder"
 msgstr ""
 
@@ -3893,9 +3897,9 @@ msgstr ""
 #: internal/pkg/rest/resources/workspaces/inputs.go:434
 #: internal/pkg/rest/resources/workspaces/inputs.go:441
 #: internal/pkg/rest/resources/workspaces/inputs.go:449
-#: internal/pkg/rest/resources/documents/inputs.go:538
-#: internal/pkg/rest/resources/documents/inputs.go:546
-#: internal/pkg/rest/resources/documents/inputs.go:554
+#: internal/pkg/rest/resources/documents/inputs.go:544
+#: internal/pkg/rest/resources/documents/inputs.go:552
+#: internal/pkg/rest/resources/documents/inputs.go:560
 msgid "Identifier of the group"
 msgstr ""
 
@@ -3939,16 +3943,16 @@ msgstr ""
 msgid "Identifier of the invitation"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:270
-#: internal/pkg/rest/resources/documents/inputs.go:277
-#: internal/pkg/rest/resources/documents/inputs.go:286
-#: internal/pkg/rest/resources/documents/inputs.go:295
-#: internal/pkg/rest/resources/documents/inputs.go:303
-#: internal/pkg/rest/resources/projects/inputs.go:696
-#: internal/pkg/rest/resources/projects/inputs.go:706
-#: internal/pkg/rest/resources/projects/inputs.go:716
-#: internal/pkg/rest/resources/projects/inputs.go:726
-#: internal/pkg/rest/resources/projects/inputs.go:736
+#: internal/pkg/rest/resources/documents/inputs.go:273
+#: internal/pkg/rest/resources/documents/inputs.go:280
+#: internal/pkg/rest/resources/documents/inputs.go:289
+#: internal/pkg/rest/resources/documents/inputs.go:298
+#: internal/pkg/rest/resources/documents/inputs.go:306
+#: internal/pkg/rest/resources/projects/inputs.go:698
+#: internal/pkg/rest/resources/projects/inputs.go:708
+#: internal/pkg/rest/resources/projects/inputs.go:718
+#: internal/pkg/rest/resources/projects/inputs.go:728
+#: internal/pkg/rest/resources/projects/inputs.go:738
 #: internal/pkg/rest/resources/projectgroups/inputs.go:117
 #: internal/pkg/rest/resources/projectgroups/inputs.go:127
 #: internal/pkg/rest/resources/projectgroups/inputs.go:137
@@ -3984,10 +3988,10 @@ msgid ""
 "minutes ago. Sending it again returns the stored message."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:633
-#: internal/pkg/rest/resources/projects/inputs.go:643
-#: internal/pkg/rest/resources/projects/inputs.go:654
-#: internal/pkg/rest/resources/projects/inputs.go:664
+#: internal/pkg/rest/resources/projects/inputs.go:635
+#: internal/pkg/rest/resources/projects/inputs.go:645
+#: internal/pkg/rest/resources/projects/inputs.go:656
+#: internal/pkg/rest/resources/projects/inputs.go:666
 msgid "Identifier of the milestone"
 msgstr ""
 
@@ -4007,21 +4011,21 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/inputs.go:141
 #: internal/pkg/rest/resources/documents/inputs.go:149
 #: internal/pkg/rest/resources/documents/inputs.go:157
-#: internal/pkg/rest/resources/documents/inputs.go:197
-#: internal/pkg/rest/resources/documents/inputs.go:236
-#: internal/pkg/rest/resources/documents/inputs.go:243
-#: internal/pkg/rest/resources/documents/inputs.go:330
-#: internal/pkg/rest/resources/documents/inputs.go:337
-#: internal/pkg/rest/resources/documents/inputs.go:347
-#: internal/pkg/rest/resources/documents/inputs.go:356
-#: internal/pkg/rest/resources/documents/inputs.go:364
-#: internal/pkg/rest/resources/documents/inputs.go:373
-#: internal/pkg/rest/resources/documents/inputs.go:381
-#: internal/pkg/rest/resources/documents/inputs.go:398
-#: internal/pkg/rest/resources/documents/inputs.go:406
-#: internal/pkg/rest/resources/documents/inputs.go:433
-#: internal/pkg/rest/resources/documents/inputs.go:547
-#: internal/pkg/rest/resources/documents/inputs.go:571
+#: internal/pkg/rest/resources/documents/inputs.go:200
+#: internal/pkg/rest/resources/documents/inputs.go:239
+#: internal/pkg/rest/resources/documents/inputs.go:246
+#: internal/pkg/rest/resources/documents/inputs.go:333
+#: internal/pkg/rest/resources/documents/inputs.go:340
+#: internal/pkg/rest/resources/documents/inputs.go:351
+#: internal/pkg/rest/resources/documents/inputs.go:361
+#: internal/pkg/rest/resources/documents/inputs.go:369
+#: internal/pkg/rest/resources/documents/inputs.go:379
+#: internal/pkg/rest/resources/documents/inputs.go:387
+#: internal/pkg/rest/resources/documents/inputs.go:404
+#: internal/pkg/rest/resources/documents/inputs.go:412
+#: internal/pkg/rest/resources/documents/inputs.go:439
+#: internal/pkg/rest/resources/documents/inputs.go:553
+#: internal/pkg/rest/resources/documents/inputs.go:577
 msgid "Identifier of the page"
 msgstr ""
 
@@ -4053,9 +4057,9 @@ msgstr ""
 #: internal/pkg/rest/resources/calendars/inputs.go:98
 #: internal/pkg/rest/resources/calendars/inputs.go:219
 #: internal/pkg/rest/resources/documents/inputs.go:142
-#: internal/pkg/rest/resources/documents/inputs.go:562
-#: internal/pkg/rest/resources/documents/inputs.go:570
-#: internal/pkg/rest/resources/documents/inputs.go:578
+#: internal/pkg/rest/resources/documents/inputs.go:568
+#: internal/pkg/rest/resources/documents/inputs.go:576
+#: internal/pkg/rest/resources/documents/inputs.go:584
 #: internal/pkg/rest/resources/projects/inputs.go:59
 #: internal/pkg/rest/resources/projects/inputs.go:139
 #: internal/pkg/rest/resources/projects/inputs.go:146
@@ -4069,48 +4073,48 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/inputs.go:271
 #: internal/pkg/rest/resources/projects/inputs.go:280
 #: internal/pkg/rest/resources/projects/inputs.go:296
-#: internal/pkg/rest/resources/projects/inputs.go:323
-#: internal/pkg/rest/resources/projects/inputs.go:357
-#: internal/pkg/rest/resources/projects/inputs.go:382
-#: internal/pkg/rest/resources/projects/inputs.go:415
-#: internal/pkg/rest/resources/projects/inputs.go:430
-#: internal/pkg/rest/resources/projects/inputs.go:439
-#: internal/pkg/rest/resources/projects/inputs.go:450
-#: internal/pkg/rest/resources/projects/inputs.go:469
-#: internal/pkg/rest/resources/projects/inputs.go:481
-#: internal/pkg/rest/resources/projects/inputs.go:502
-#: internal/pkg/rest/resources/projects/inputs.go:521
-#: internal/pkg/rest/resources/projects/inputs.go:535
-#: internal/pkg/rest/resources/projects/inputs.go:555
-#: internal/pkg/rest/resources/projects/inputs.go:569
-#: internal/pkg/rest/resources/projects/inputs.go:590
-#: internal/pkg/rest/resources/projects/inputs.go:599
-#: internal/pkg/rest/resources/projects/inputs.go:613
-#: internal/pkg/rest/resources/projects/inputs.go:621
-#: internal/pkg/rest/resources/projects/inputs.go:632
-#: internal/pkg/rest/resources/projects/inputs.go:642
-#: internal/pkg/rest/resources/projects/inputs.go:653
-#: internal/pkg/rest/resources/projects/inputs.go:663
-#: internal/pkg/rest/resources/projects/inputs.go:676
-#: internal/pkg/rest/resources/projects/inputs.go:686
-#: internal/pkg/rest/resources/projects/inputs.go:695
-#: internal/pkg/rest/resources/projects/inputs.go:705
-#: internal/pkg/rest/resources/projects/inputs.go:715
-#: internal/pkg/rest/resources/projects/inputs.go:725
-#: internal/pkg/rest/resources/projects/inputs.go:735
-#: internal/pkg/rest/resources/projects/inputs.go:752
-#: internal/pkg/rest/resources/projects/inputs.go:762
-#: internal/pkg/rest/resources/projects/inputs.go:771
-#: internal/pkg/rest/resources/projects/inputs.go:778
-#: internal/pkg/rest/resources/projects/inputs.go:786
-#: internal/pkg/rest/resources/projects/inputs.go:796
-#: internal/pkg/rest/resources/projects/inputs.go:806
-#: internal/pkg/rest/resources/projects/inputs.go:816
-#: internal/pkg/rest/resources/projects/inputs.go:826
+#: internal/pkg/rest/resources/projects/inputs.go:324
+#: internal/pkg/rest/resources/projects/inputs.go:358
+#: internal/pkg/rest/resources/projects/inputs.go:383
+#: internal/pkg/rest/resources/projects/inputs.go:416
+#: internal/pkg/rest/resources/projects/inputs.go:431
+#: internal/pkg/rest/resources/projects/inputs.go:440
+#: internal/pkg/rest/resources/projects/inputs.go:451
+#: internal/pkg/rest/resources/projects/inputs.go:470
+#: internal/pkg/rest/resources/projects/inputs.go:482
+#: internal/pkg/rest/resources/projects/inputs.go:503
+#: internal/pkg/rest/resources/projects/inputs.go:522
+#: internal/pkg/rest/resources/projects/inputs.go:536
+#: internal/pkg/rest/resources/projects/inputs.go:556
+#: internal/pkg/rest/resources/projects/inputs.go:570
+#: internal/pkg/rest/resources/projects/inputs.go:591
+#: internal/pkg/rest/resources/projects/inputs.go:600
+#: internal/pkg/rest/resources/projects/inputs.go:614
+#: internal/pkg/rest/resources/projects/inputs.go:622
+#: internal/pkg/rest/resources/projects/inputs.go:634
+#: internal/pkg/rest/resources/projects/inputs.go:644
+#: internal/pkg/rest/resources/projects/inputs.go:655
+#: internal/pkg/rest/resources/projects/inputs.go:665
+#: internal/pkg/rest/resources/projects/inputs.go:678
+#: internal/pkg/rest/resources/projects/inputs.go:688
+#: internal/pkg/rest/resources/projects/inputs.go:697
+#: internal/pkg/rest/resources/projects/inputs.go:707
+#: internal/pkg/rest/resources/projects/inputs.go:717
+#: internal/pkg/rest/resources/projects/inputs.go:727
+#: internal/pkg/rest/resources/projects/inputs.go:737
+#: internal/pkg/rest/resources/projects/inputs.go:754
+#: internal/pkg/rest/resources/projects/inputs.go:764
+#: internal/pkg/rest/resources/projects/inputs.go:773
+#: internal/pkg/rest/resources/projects/inputs.go:780
+#: internal/pkg/rest/resources/projects/inputs.go:788
+#: internal/pkg/rest/resources/projects/inputs.go:799
+#: internal/pkg/rest/resources/projects/inputs.go:810
+#: internal/pkg/rest/resources/projects/inputs.go:821
+#: internal/pkg/rest/resources/projects/inputs.go:831
 msgid "Identifier of the project"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:175
+#: internal/pkg/rest/resterrors/errors.go:176
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -4144,12 +4148,12 @@ msgstr ""
 msgid "Identifier of the project to update"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:478
-#: internal/pkg/rest/resources/documents/inputs.go:508
+#: internal/pkg/rest/resources/documents/inputs.go:484
+#: internal/pkg/rest/resources/documents/inputs.go:514
 msgid "Identifier of the reminder"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:451
+#: internal/pkg/rest/resources/documents/outputs.go:452
 msgid "Identifier of the row holding it"
 msgstr ""
 
@@ -4176,16 +4180,16 @@ msgid "Identifier of the storage"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:150
-#: internal/pkg/rest/resources/projects/inputs.go:358
-#: internal/pkg/rest/resources/projects/inputs.go:440
-#: internal/pkg/rest/resources/projects/inputs.go:451
-#: internal/pkg/rest/resources/projects/inputs.go:482
-#: internal/pkg/rest/resources/projects/inputs.go:779
-#: internal/pkg/rest/resources/projects/inputs.go:787
-#: internal/pkg/rest/resources/projects/inputs.go:797
-#: internal/pkg/rest/resources/projects/inputs.go:807
-#: internal/pkg/rest/resources/projects/inputs.go:817
-#: internal/pkg/rest/resources/projects/inputs.go:827
+#: internal/pkg/rest/resources/projects/inputs.go:359
+#: internal/pkg/rest/resources/projects/inputs.go:441
+#: internal/pkg/rest/resources/projects/inputs.go:452
+#: internal/pkg/rest/resources/projects/inputs.go:483
+#: internal/pkg/rest/resources/projects/inputs.go:781
+#: internal/pkg/rest/resources/projects/inputs.go:789
+#: internal/pkg/rest/resources/projects/inputs.go:800
+#: internal/pkg/rest/resources/projects/inputs.go:811
+#: internal/pkg/rest/resources/projects/inputs.go:822
+#: internal/pkg/rest/resources/projects/inputs.go:832
 msgid "Identifier of the task"
 msgstr ""
 
@@ -4194,21 +4198,21 @@ msgstr ""
 msgid "Identifier of the task status"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:431
+#: internal/pkg/rest/resources/projects/inputs.go:432
 msgid "Identifier of the task to delete"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:470
+#: internal/pkg/rest/resources/projects/inputs.go:471
 msgid "Identifier of the task to move"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:383
+#: internal/pkg/rest/resources/projects/inputs.go:384
 msgid "Identifier of the task to update"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:348
-#: internal/pkg/rest/resources/documents/inputs.go:357
-#: internal/pkg/rest/resources/projects/inputs.go:798
+#: internal/pkg/rest/resources/documents/inputs.go:352
+#: internal/pkg/rest/resources/documents/inputs.go:362
+#: internal/pkg/rest/resources/projects/inputs.go:801
 msgid "Identifier of the thread"
 msgstr ""
 
@@ -4243,10 +4247,10 @@ msgid "Identifier of the user"
 msgstr ""
 
 #: internal/pkg/rest/labelsrest/outputs.go:45
-#: internal/pkg/rest/resources/documents/inputs.go:296
-#: internal/pkg/rest/resources/documents/inputs.go:304
-#: internal/pkg/rest/resources/projects/inputs.go:727
-#: internal/pkg/rest/resources/projects/inputs.go:737
+#: internal/pkg/rest/resources/documents/inputs.go:299
+#: internal/pkg/rest/resources/documents/inputs.go:307
+#: internal/pkg/rest/resources/projects/inputs.go:729
+#: internal/pkg/rest/resources/projects/inputs.go:739
 #: internal/pkg/rest/resources/projectgroups/inputs.go:148
 #: internal/pkg/rest/resources/projectgroups/inputs.go:159
 msgid "Identifier of the value"
@@ -4286,7 +4290,7 @@ msgstr ""
 msgid "Identifier of the workspace to update"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:431
+#: internal/pkg/rest/resources/documents/outputs.go:432
 msgid "Identifier: the thread attribute of its comment marks"
 msgstr ""
 
@@ -4340,40 +4344,40 @@ msgstr ""
 msgid "If setting is a sensitive value"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:325
+#: internal/pkg/rest/resources/projects/inputs.go:326
 msgid "If true and parent_task is unset, restrict to top-level tasks"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:341
+#: internal/pkg/rest/resources/projects/inputs.go:342
 msgid ""
 "If true, also include archived tasks. Default: archived tasks are hidden."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:344
+#: internal/pkg/rest/resources/projects/inputs.go:345
 msgid ""
 "If true, also include completed tasks. Default: completed tasks are hidden."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:346
+#: internal/pkg/rest/resources/projects/inputs.go:347
 msgid ""
 "If true, hide closed tasks, whatever completed and completed_only say. A "
 "closed task is done without being completed: completed and completed_only "
 "include it otherwise. Boards never show closed tasks."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:342
+#: internal/pkg/rest/resources/projects/inputs.go:343
 msgid ""
 "If true, only archived tasks (overrides archived). Composes via AND with the "
 "other filters; completed tasks stay hidden unless completed=true."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:345
+#: internal/pkg/rest/resources/projects/inputs.go:346
 msgid ""
 "If true, only completed tasks (overrides completed). Composes via AND with "
 "the other filters; archived tasks stay hidden unless archived=true."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:506
+#: internal/pkg/rest/resources/projects/inputs.go:507
 msgid "If true, only return project admins"
 msgstr ""
 
@@ -4407,7 +4411,7 @@ msgid ""
 "members; absent otherwise"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:299
+#: internal/pkg/rest/resources/documents/outputs.go:300
 msgid "In a direct chat, the other member"
 msgstr ""
 
@@ -4443,13 +4447,13 @@ msgstr ""
 msgid "In tree listings: whether it holds folders or pages"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:544
-#: internal/pkg/rest/resources/projects/inputs.go:580
+#: internal/pkg/rest/resources/projects/inputs.go:545
+#: internal/pkg/rest/resources/projects/inputs.go:581
 msgid "Include archived tasks"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:545
-#: internal/pkg/rest/resources/projects/inputs.go:581
+#: internal/pkg/rest/resources/projects/inputs.go:546
+#: internal/pkg/rest/resources/projects/inputs.go:582
 msgid "Include completed tasks"
 msgstr ""
 
@@ -4470,7 +4474,7 @@ msgid "Indexes of the options the caller chose"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:299
-#: internal/pkg/rest/resources/projects/inputs.go:624
+#: internal/pkg/rest/resources/projects/inputs.go:625
 msgid ""
 "Initial description: a ProseMirror doc JSON, saved as the first version of "
 "the description document the server creates with it (edit it later through /"
@@ -4537,6 +4541,42 @@ msgid ""
 "30 days by default), then deleted for good with all its data and files. "
 "Deleting a workspace already deleted changes nothing. A workspace the SaaS "
 "manages cannot be deleted here."
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/inputs.go:354
+#: internal/pkg/rest/resources/projects/inputs.go:803
+msgid ""
+"Instead of content: the comment in Markdown (no headings or tables), 1 MiB "
+"at most"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/inputs.go:344
+#: internal/pkg/rest/resources/projects/inputs.go:792
+msgid ""
+"Instead of content: the first comment in Markdown (no headings or tables), 1 "
+"MiB at most"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/inputs.go:372
+#: internal/pkg/rest/resources/projects/inputs.go:814
+msgid ""
+"Instead of content: the new body in Markdown (no headings or tables), 1 MiB "
+"at most"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/inputs.go:184
+msgid ""
+"Instead of content: the new content in Markdown, as GET /documents/"
+"{document_id}/versions/{version_id}?markdown=true reads it. A block it "
+"writes as it was is kept as it was, with its id and the comment threads on "
+"it; the threads whose block or commented text it no longer holds become "
+"threads on the whole page. 1 MiB at most"
+msgstr ""
+
+#: internal/pkg/rest/resources/projects/inputs.go:300
+#: internal/pkg/rest/resources/projects/inputs.go:626
+msgid ""
+"Instead of description: the initial description in Markdown, 1 MiB at most"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/inputs.go:40
@@ -4619,7 +4659,7 @@ msgid "Invitation sent, or link to give when mailing is disabled"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:275
-#: internal/pkg/rest/resources/documents/outputs.go:612
+#: internal/pkg/rest/resources/documents/outputs.go:613
 #: internal/pkg/rest/resources/guests/outputs.go:11
 #: internal/pkg/rest/resources/guests/routes.go:52
 msgid "Invitations, the last first"
@@ -4652,7 +4692,7 @@ msgid ""
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/outputs.go:28
-#: internal/pkg/rest/resources/documents/outputs.go:132
+#: internal/pkg/rest/resources/documents/outputs.go:133
 msgid "It does not inherit its parent folder's access"
 msgstr ""
 
@@ -4660,25 +4700,25 @@ msgstr ""
 msgid "It has a call, each occurrence its own (false when masked)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:305
+#: internal/pkg/rest/resources/documents/outputs.go:306
 msgid "It is gone, deleted, or of another workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:226
-#: internal/pkg/rest/resources/documents/outputs.go:238
-#: internal/pkg/rest/resources/documents/outputs.go:250
-#: internal/pkg/rest/resources/documents/outputs.go:264
-#: internal/pkg/rest/resources/documents/outputs.go:288
-#: internal/pkg/rest/resources/documents/outputs.go:344
+#: internal/pkg/rest/resources/documents/outputs.go:227
+#: internal/pkg/rest/resources/documents/outputs.go:239
+#: internal/pkg/rest/resources/documents/outputs.go:251
+#: internal/pkg/rest/resources/documents/outputs.go:265
+#: internal/pkg/rest/resources/documents/outputs.go:289
+#: internal/pkg/rest/resources/documents/outputs.go:345
 msgid "It is gone, or of another workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:319
+#: internal/pkg/rest/resources/documents/outputs.go:320
 msgid "It is gone, or the series has no such occurrence"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:232
-#: internal/pkg/rest/resources/documents/outputs.go:244
+#: internal/pkg/rest/resources/documents/outputs.go:233
+#: internal/pkg/rest/resources/documents/outputs.go:245
 msgid "It is in the trash"
 msgstr ""
 
@@ -4686,7 +4726,7 @@ msgstr ""
 msgid "It is the account's last way to sign in: choose a password first"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:571
+#: internal/pkg/rest/resources/documents/outputs.go:572
 msgid "Items left, and why"
 msgstr ""
 
@@ -4713,7 +4753,7 @@ msgid ""
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/outputs.go:549
-#: internal/pkg/rest/resources/documents/outputs.go:290
+#: internal/pkg/rest/resources/documents/outputs.go:291
 #: internal/pkg/rest/resources/home/outputs.go:50
 #: internal/pkg/rest/resources/home/outputs.go:59
 msgid "Its active members"
@@ -4736,12 +4776,12 @@ msgid ""
 "comments are all deleted disappears."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:433
+#: internal/pkg/rest/resources/documents/outputs.go:434
 msgid ""
 "Its block's current busypeople.id: saves replacing the block move the thread"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:434
+#: internal/pkg/rest/resources/documents/outputs.go:435
 msgid ""
 "Its block's current id, then the ids it had before (100 at most): match "
 "whichever the editor holds"
@@ -4755,8 +4795,8 @@ msgstr ""
 msgid "Its current sprint; null while sprints are off"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:492
-#: internal/pkg/rest/resources/documents/outputs.go:537
+#: internal/pkg/rest/resources/documents/inputs.go:498
+#: internal/pkg/rest/resources/documents/outputs.go:538
 msgid "Its day, YYYY-MM-DD"
 msgstr ""
 
@@ -4779,11 +4819,11 @@ msgstr ""
 msgid "Its name: a task's, a milestone's, a page's, a member's display name"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:251
+#: internal/pkg/rest/resources/documents/outputs.go:252
 msgid "Its number (#123)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:134
+#: internal/pkg/rest/resources/documents/outputs.go:135
 msgid "Its own entries"
 msgstr ""
 
@@ -4791,11 +4831,11 @@ msgstr ""
 msgid "Its owner (null when their account was deleted)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:531
+#: internal/pkg/rest/resources/documents/outputs.go:532
 msgid "Its page's name"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:530
+#: internal/pkg/rest/resources/documents/outputs.go:531
 msgid "Its page; null for a reminder set from a chat or alone"
 msgstr ""
 
@@ -4803,7 +4843,7 @@ msgstr ""
 msgid "Its privacy policy"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:351
+#: internal/pkg/rest/resources/documents/outputs.go:352
 msgid "Its renditions, fetched with GET /files/{id}/variants/{kind}/{width}"
 msgstr ""
 
@@ -4827,25 +4867,25 @@ msgstr ""
 msgid "Its terms of service"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:310
+#: internal/pkg/rest/resources/documents/outputs.go:311
 msgid "Its text"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:538
+#: internal/pkg/rest/resources/documents/outputs.go:539
 msgid ""
 "Its time of day, HH:MM; null for a whole day (reminded at 9:00 in the "
 "caller's time zone)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:493
+#: internal/pkg/rest/resources/documents/inputs.go:499
 msgid "Its time of day, HH:MM; without it, 9:00 in the caller's time zone"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:539
+#: internal/pkg/rest/resources/documents/outputs.go:540
 msgid "Its time zone (IANA); null for the caller's"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:494
+#: internal/pkg/rest/resources/documents/inputs.go:500
 msgid "Its time zone (IANA); without it, the caller's"
 msgstr ""
 
@@ -5013,23 +5053,23 @@ msgid ""
 "answers 409 ProjectMoveConflicts"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:335
+#: internal/pkg/rest/resources/projects/inputs.go:336
 msgid ""
 "Label filter, e.g. priority::high and not area::[api, web] (see the labels "
 "package)"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:62
-#: internal/pkg/rest/resources/documents/inputs.go:424
+#: internal/pkg/rest/resources/documents/inputs.go:430
 msgid "Label filter, e.g. status::draft and not team::[ops, web]"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:372
-#: internal/pkg/rest/resources/documents/outputs.go:579
+#: internal/pkg/rest/resources/documents/outputs.go:373
+#: internal/pkg/rest/resources/documents/outputs.go:580
 msgid "Labels, by category priority then value position"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:247
+#: internal/pkg/rest/resources/documents/inputs.go:250
 msgid ""
 "Labels: category::value, or value ids, of the workspace's page label "
 "categories (up to 50)"
@@ -5363,7 +5403,7 @@ msgstr ""
 msgid "List chat messages"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_versions.go:110
+#: internal/pkg/rest/resources/documents/route_versions.go:123
 msgid "List document versions"
 msgstr ""
 
@@ -6149,7 +6189,7 @@ msgid ""
 "or all of them when none are."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:454
+#: internal/pkg/rest/resources/documents/outputs.go:455
 msgid "Markdown rendition"
 msgstr ""
 
@@ -6278,11 +6318,11 @@ msgstr ""
 msgid "Member removed"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:468
+#: internal/pkg/rest/resources/documents/outputs.go:469
 msgid "Member who decided; null for a guest"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:391
+#: internal/pkg/rest/resources/documents/outputs.go:392
 msgid "Member who sent it"
 msgstr ""
 
@@ -6330,7 +6370,7 @@ msgstr ""
 msgid "Members who stay and stop being admins"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:406
+#: internal/pkg/rest/resources/documents/outputs.go:407
 msgid "Members with the document open"
 msgstr ""
 
@@ -6414,7 +6454,7 @@ msgstr ""
 msgid "Messages, oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:145
+#: internal/pkg/rest/resterrors/errors.go:146
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr ""
 
@@ -6428,7 +6468,7 @@ msgstr ""
 msgid "Milestone does not exist in this project"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:622
+#: internal/pkg/rest/resources/projects/inputs.go:623
 msgid "Milestone name, unique in the project"
 msgstr ""
 
@@ -6438,7 +6478,7 @@ msgid ""
 "milestones disabled"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_milestone.go:77
+#: internal/pkg/rest/resources/projects/route_post_milestone.go:79
 msgid "Milestones are disabled, or the name is already used"
 msgstr ""
 
@@ -6626,7 +6666,7 @@ msgstr ""
 msgid "Name of the factor in the user's list (default: Security key)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:593
+#: internal/pkg/rest/resources/documents/outputs.go:594
 msgid "Name of the group or the project"
 msgstr ""
 
@@ -6668,7 +6708,7 @@ msgstr ""
 msgid "Name of the parent task; absent once it is deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:176
+#: internal/pkg/rest/resterrors/errors.go:177
 msgid "Name of the project group"
 msgstr ""
 
@@ -6729,7 +6769,7 @@ msgstr ""
 msgid "Names the trusted browser and the session in the user's lists"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:274
+#: internal/pkg/rest/resources/documents/outputs.go:275
 msgid "Never a member of the workspace"
 msgstr ""
 
@@ -6741,7 +6781,7 @@ msgstr ""
 msgid "New Y coordinate of the status node in the visual editor"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:574
+#: internal/pkg/rest/resources/projects/inputs.go:575
 msgid "New active status columns, in display order; empty for every status"
 msgstr ""
 
@@ -6749,24 +6789,24 @@ msgstr ""
 msgid "New after_statuses list"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:575
+#: internal/pkg/rest/resources/projects/inputs.go:576
 msgid "New assignee filter; empty for no filter"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:417
+#: internal/pkg/rest/resources/projects/inputs.go:418
 msgid "New assignee for every task in the batch; null unassigns them"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:385
+#: internal/pkg/rest/resources/projects/inputs.go:386
 msgid "New assignee; null unassigns the task"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:571
+#: internal/pkg/rest/resources/projects/inputs.go:572
 msgid "New board name"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:366
-#: internal/pkg/rest/resources/projects/inputs.go:809
+#: internal/pkg/rest/resources/documents/inputs.go:371
+#: internal/pkg/rest/resources/projects/inputs.go:813
 msgid "New body, a ProseMirror doc of the comment profile"
 msgstr ""
 
@@ -6804,12 +6844,12 @@ msgstr ""
 msgid "New description; empty removes it"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:418
+#: internal/pkg/rest/resources/projects/inputs.go:419
 msgid "New due date for every task in the batch; null removes it"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:390
-#: internal/pkg/rest/resources/projects/inputs.go:645
+#: internal/pkg/rest/resources/projects/inputs.go:391
+#: internal/pkg/rest/resources/projects/inputs.go:647
 msgid "New due date; null removes it"
 msgstr ""
 
@@ -6833,11 +6873,11 @@ msgstr ""
 msgid "New home folder; omitted for the root"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:579
+#: internal/pkg/rest/resources/projects/inputs.go:580
 msgid "New label filter (category::value...); empty for no filter"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:389
+#: internal/pkg/rest/resources/projects/inputs.go:390
 msgid ""
 "New labels (category::value, or value ids; up to 50), replacing the current "
 "ones; an empty list removes them"
@@ -6851,21 +6891,21 @@ msgstr ""
 msgid "New lucide icon name; empty clears it"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:387
+#: internal/pkg/rest/resources/projects/inputs.go:388
 msgid "New milestone (top-level tasks only); null removes it"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:576
+#: internal/pkg/rest/resources/projects/inputs.go:577
 msgid "New milestone filter; empty for no filter"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:419
+#: internal/pkg/rest/resources/projects/inputs.go:420
 msgid ""
 "New milestone for every task in the batch (top-level tasks only); null "
 "removes it"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:644
+#: internal/pkg/rest/resources/projects/inputs.go:646
 msgid "New milestone name, unique in the project"
 msgstr ""
 
@@ -6926,17 +6966,17 @@ msgid ""
 "in the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:572
+#: internal/pkg/rest/resources/projects/inputs.go:573
 msgid ""
 "New slug: lowercase letters, digits and single hyphens, unique in the "
 "project (board owner or project / workspace admins)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:577
+#: internal/pkg/rest/resources/projects/inputs.go:578
 msgid "New sprint filter; empty for no filter"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:420
+#: internal/pkg/rest/resources/projects/inputs.go:421
 msgid ""
 "New sprint for every task in the batch (top-level tasks only; not a closed "
 "sprint); null unplans them"
@@ -6946,7 +6986,7 @@ msgstr ""
 msgid "New sprint length in days (1-365); moves the dates of every sprint"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:388
+#: internal/pkg/rest/resources/projects/inputs.go:389
 msgid ""
 "New sprint number (top-level tasks only; not a closed sprint); null unplans "
 "the task"
@@ -6966,11 +7006,11 @@ msgstr ""
 msgid "New status name"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:386
+#: internal/pkg/rest/resources/projects/inputs.go:387
 msgid "New status; null puts the task back to todo"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:384
+#: internal/pkg/rest/resources/projects/inputs.go:385
 msgid "New task name"
 msgstr ""
 
@@ -7195,11 +7235,11 @@ msgstr ""
 msgid "Not an admin of the project and of its groups, nor a workspace admin"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:471
+#: internal/pkg/rest/resources/documents/outputs.go:472
 msgid "Note"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:409
+#: internal/pkg/rest/resources/documents/inputs.go:415
 msgid "Note (1000 characters at most)"
 msgstr ""
 
@@ -7320,7 +7360,7 @@ msgstr ""
 msgid "Number of settings"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:753
+#: internal/pkg/rest/resources/projects/inputs.go:755
 msgid "Number of sprints after the current one to include (0-52)"
 msgstr ""
 
@@ -7399,7 +7439,7 @@ msgstr ""
 msgid "Occurrences of the series it skips"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:306
+#: internal/pkg/rest/resources/documents/outputs.go:307
 msgid ""
 "Of a private (end-to-end encrypted) chat: documents never quote those, so "
 "nothing of it is given"
@@ -7409,7 +7449,7 @@ msgstr ""
 msgid "Oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:381
+#: internal/pkg/rest/resources/documents/outputs.go:382
 msgid "Oldest step kept: steps up to it are gone"
 msgstr ""
 
@@ -7420,13 +7460,13 @@ msgid ""
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:223
-#: internal/pkg/rest/resources/documents/outputs.go:425
+#: internal/pkg/rest/resources/documents/outputs.go:426
 msgid "One Unicode emoji, or :shortcode: of a custom emoji"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/inputs.go:262
-#: internal/pkg/rest/resources/documents/inputs.go:383
-#: internal/pkg/rest/resources/projects/inputs.go:829
+#: internal/pkg/rest/resources/documents/inputs.go:389
+#: internal/pkg/rest/resources/projects/inputs.go:834
 msgid ""
 "One Unicode emoji, or :shortcode: of a custom emoji of the workspace, URL-"
 "encoded"
@@ -7515,29 +7555,29 @@ msgstr ""
 msgid "Only return modified settings"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:539
+#: internal/pkg/rest/resources/projects/inputs.go:540
 msgid ""
 "Only show tasks assigned to one of these project members; empty for no filter"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:543
+#: internal/pkg/rest/resources/projects/inputs.go:544
 msgid ""
 "Only show tasks matching this label filter (category::value...); empty for "
 "no filter"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:540
+#: internal/pkg/rest/resources/projects/inputs.go:541
 msgid ""
 "Only show tasks of one of these milestones; empty for no filter (milestones "
 "must be enabled)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:542
+#: internal/pkg/rest/resources/projects/inputs.go:543
 msgid ""
 "Only show tasks of the current sprint, following it as sprints get closed"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:541
+#: internal/pkg/rest/resources/projects/inputs.go:542
 msgid ""
 "Only show tasks of these sprints (numbers); empty for no filter (sprints "
 "must be enabled)"
@@ -7572,24 +7612,24 @@ msgid ""
 "project has sprints disabled"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:339
+#: internal/pkg/rest/resources/projects/inputs.go:340
 msgid ""
 "Only tasks whose due date is on or after this RFC3339 timestamp (implies a "
 "due date is set)."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:340
+#: internal/pkg/rest/resources/projects/inputs.go:341
 msgid ""
 "Only tasks whose due date is on or before this RFC3339 timestamp (implies a "
 "due date is set)."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:336
+#: internal/pkg/rest/resources/projects/inputs.go:337
 msgid ""
 "Only tasks with a value of this label category (repeat the param, up to 50)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:337
+#: internal/pkg/rest/resources/projects/inputs.go:338
 msgid ""
 "Only tasks with this label, category::value (repeat the param, up to 50)"
 msgstr ""
@@ -7701,7 +7741,7 @@ msgstr ""
 msgid "Optional Y coordinate of the status node in the visual editor"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:300
+#: internal/pkg/rest/resources/projects/inputs.go:301
 msgid "Optional assignee user id"
 msgstr ""
 
@@ -7726,12 +7766,12 @@ msgid ""
 "unarchived for an archive activity that unarchived"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:302
-#: internal/pkg/rest/resources/projects/inputs.go:623
+#: internal/pkg/rest/resources/projects/inputs.go:303
+#: internal/pkg/rest/resources/projects/inputs.go:624
 msgid "Optional due date"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:305
+#: internal/pkg/rest/resources/projects/inputs.go:306
 msgid ""
 "Optional labels: category::value, or value ids, of the project's label "
 "categories (up to 50)"
@@ -7745,7 +7785,7 @@ msgstr ""
 msgid "Optional lucide icon name to assign to the project"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:303
+#: internal/pkg/rest/resources/projects/inputs.go:304
 msgid ""
 "Optional milestone of the project (top-level tasks only; milestones must be "
 "enabled)"
@@ -7768,13 +7808,13 @@ msgstr ""
 msgid "Optional short name, 1 to 5 characters"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:304
+#: internal/pkg/rest/resources/projects/inputs.go:305
 msgid ""
 "Optional sprint number to plan the task in (top-level tasks only; not a "
 "closed sprint; sprints must be enabled)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:301
+#: internal/pkg/rest/resources/projects/inputs.go:302
 msgid "Optional status id (must belong to the same project)"
 msgstr ""
 
@@ -7877,7 +7917,7 @@ msgstr ""
 msgid "Page name"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:442
+#: internal/pkg/rest/resources/documents/inputs.go:448
 msgid "Page name; the first heading (or the HTML title) when omitted"
 msgstr ""
 
@@ -7886,7 +7926,7 @@ msgstr ""
 msgid "Page properties"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:569
+#: internal/pkg/rest/resources/documents/outputs.go:570
 msgid "Pages deleted for good"
 msgstr ""
 
@@ -7921,12 +7961,12 @@ msgid "Pages this member reviews"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:63
-#: internal/pkg/rest/resources/documents/inputs.go:425
+#: internal/pkg/rest/resources/documents/inputs.go:431
 msgid "Pages with a value of this label category (repeat the param, up to 50)"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:64
-#: internal/pkg/rest/resources/documents/inputs.go:426
+#: internal/pkg/rest/resources/documents/inputs.go:432
 msgid "Pages with this label, category::value (repeat the param, up to 50)"
 msgstr ""
 
@@ -7934,7 +7974,7 @@ msgstr ""
 msgid "Pages with this status"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:517
+#: internal/pkg/rest/resources/documents/outputs.go:518
 #: internal/pkg/rest/resources/documents/route_search.go:70
 msgid "Pages, best first"
 msgstr ""
@@ -7947,7 +7987,7 @@ msgstr ""
 msgid "Pages, latest opened first"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:498
+#: internal/pkg/rest/resources/documents/outputs.go:499
 msgid "Pages, latest opened first (50 at most)"
 msgstr ""
 
@@ -7959,7 +7999,7 @@ msgstr ""
 msgid "Pagination value to get with 'items' as unit"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:455
+#: internal/pkg/rest/resources/documents/inputs.go:461
 msgid "Paper size of a PDF: a4 (default) or letter"
 msgstr ""
 
@@ -7990,7 +8030,7 @@ msgstr ""
 msgid "Part of the name; only the names the caller may read match"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:326
+#: internal/pkg/rest/resources/projects/inputs.go:327
 msgid ""
 "Partial case-insensitive match on task name; a task number (123 or #123) "
 "also matches that task"
@@ -8084,13 +8124,13 @@ msgstr ""
 msgid "Pinned messages, most recently pinned first"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:586
+#: internal/pkg/rest/resources/documents/outputs.go:587
 msgid "Pinned pages, in pin order"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:531
-#: internal/pkg/rest/resources/documents/inputs.go:555
-#: internal/pkg/rest/resources/documents/inputs.go:579
+#: internal/pkg/rest/resources/documents/inputs.go:537
+#: internal/pkg/rest/resources/documents/inputs.go:561
+#: internal/pkg/rest/resources/documents/inputs.go:585
 msgid ""
 "Pinned pages, trashed ones included, to put first in this order; the others "
 "keep their order after them"
@@ -8200,7 +8240,7 @@ msgstr ""
 msgid "Poll closed"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:280
+#: internal/pkg/rest/resources/documents/outputs.go:281
 msgid "Position in the workspace"
 msgstr ""
 
@@ -8270,13 +8310,13 @@ msgid ""
 "reconcile only when it differs. Absent for other chats"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:281
+#: internal/pkg/rest/resources/documents/outputs.go:282
 msgid ""
 "Profile picture in the workspace, left out without one or when the workspace "
 "does not use them"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:563
+#: internal/pkg/rest/resources/documents/inputs.go:569
 msgid ""
 "Project and workspace admins: every pinned page, trashed or not visible to "
 "them included"
@@ -8358,14 +8398,14 @@ msgid ""
 "50 distinct emoji"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:163
+#: internal/pkg/rest/resterrors/errors.go:164
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
 "label category or the task statuses come from"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:162
+#: internal/pkg/rest/resterrors/errors.go:163
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 
@@ -8413,7 +8453,7 @@ msgid ""
 "(busypeople.id). Comments are left out"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:182
+#: internal/pkg/rest/resources/documents/inputs.go:183
 msgid ""
 "ProseMirror doc JSON: { type: \"doc\", content: [...] }. Each top-level node "
 "MAY carry attrs.busypeople.id (UUIDv7); when omitted the server assigns one. "
@@ -8425,15 +8465,15 @@ msgid ""
 "sent."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:453
+#: internal/pkg/rest/resources/documents/outputs.go:454
 msgid "ProseMirror node"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:389
+#: internal/pkg/rest/resources/documents/outputs.go:390
 msgid "ProseMirror step"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:315
+#: internal/pkg/rest/resources/documents/inputs.go:318
 msgid "ProseMirror steps, as JSON (200 at most, 32 KiB each)"
 msgstr ""
 
@@ -8502,7 +8542,7 @@ msgid ""
 "authenticated extensions, defaults at the spec root."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:148
+#: internal/pkg/rest/resterrors/errors.go:149
 msgid ""
 "RateLimit, when asking for a guest's code: seconds to wait before asking "
 "again"
@@ -8778,7 +8818,7 @@ msgid ""
 "PUT /files/{id}/content"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:511
+#: internal/pkg/rest/resources/documents/outputs.go:512
 msgid "Relevance, higher first"
 msgstr ""
 
@@ -8787,7 +8827,7 @@ msgstr ""
 msgid "Reminders, by date"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:557
+#: internal/pkg/rest/resources/documents/outputs.go:558
 msgid "Reminders, by date and time"
 msgstr ""
 
@@ -8911,7 +8951,7 @@ msgstr ""
 msgid "Removed"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:283
+#: internal/pkg/rest/resources/documents/outputs.go:284
 msgid "Removed from the workspace; the names stay"
 msgstr ""
 
@@ -9180,31 +9220,31 @@ msgstr ""
 msgid "Restrict to one subject"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:324
+#: internal/pkg/rest/resources/projects/inputs.go:325
 msgid "Restrict to sub-tasks of this parent task"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:327
+#: internal/pkg/rest/resources/projects/inputs.go:328
 msgid "Restrict to tasks assigned to one of these users (repeat the param)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:331
+#: internal/pkg/rest/resources/projects/inputs.go:332
 msgid ""
 "Restrict to tasks of one of these milestones (repeat the param). Ignored "
 "while milestones are disabled."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:333
+#: internal/pkg/rest/resources/projects/inputs.go:334
 msgid ""
 "Restrict to tasks of these sprints: numbers or current (repeat the param). "
 "Ignored while sprints are disabled."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:329
+#: internal/pkg/rest/resources/projects/inputs.go:330
 msgid "Restrict to tasks with one of these statuses (repeat the param)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:505
+#: internal/pkg/rest/resources/projects/inputs.go:506
 #: internal/pkg/rest/resources/projectgroups/inputs.go:77
 msgid "Restrict to these users (repeat the param)"
 msgstr ""
@@ -9512,28 +9552,28 @@ msgid ""
 "secret_key, the Azure Blob account_key) instead of redacting them"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:348
+#: internal/pkg/rest/resources/projects/inputs.go:349
 msgid ""
 "Reverse the natural direction of order (created/done_at: ASC instead of "
 "DESC; name/assignee/due_date: DESC)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:370
+#: internal/pkg/rest/resources/documents/outputs.go:371
 msgid ""
 "Review date (YYYY-MM-DD): the page is verified until then; null for none"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:245
+#: internal/pkg/rest/resources/documents/inputs.go:248
 msgid ""
 "Review date (YYYY-MM-DD): the page is verified until then; omitted or null "
 "for none"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:371
+#: internal/pkg/rest/resources/documents/outputs.go:372
 msgid "Reviewers"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:246
+#: internal/pkg/rest/resources/documents/inputs.go:249
 msgid "Reviewers, active members (20 at most)"
 msgstr ""
 
@@ -9669,15 +9709,15 @@ msgid ""
 "caller's list, with their prefs"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_versions.go:125
-msgid "Save a new version of a document (ProseMirror JSON)"
+#: internal/pkg/rest/resources/documents/route_versions.go:157
+msgid "Save a new version of a document (ProseMirror JSON or Markdown)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_versions.go:126
+#: internal/pkg/rest/resources/documents/route_versions.go:159
 msgid ""
-"Save the full ProseMirror doc of a page or a description as a new immutable "
-"version. A description follows its project's access, and cannot change while "
-"the project is archived."
+"Save the full ProseMirror doc of a page or a description, or its Markdown, "
+"as a new immutable version. A description follows its project's access, and "
+"cannot change while the project is archived."
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_history.go:157
@@ -9830,7 +9870,7 @@ msgstr ""
 msgid "Send co-editing steps"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:456
+#: internal/pkg/rest/resources/documents/inputs.go:462
 msgid ""
 "Serve it for display in the browser rather than as a download (markdown as "
 "plain text, html, pdf; docx is always a download)"
@@ -9884,7 +9924,7 @@ msgstr ""
 msgid "Session exists and is valid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:155
+#: internal/pkg/rest/resterrors/errors.go:156
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -10046,11 +10086,11 @@ msgstr ""
 msgid "Share it with the workspace (true) or stop (false)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:573
+#: internal/pkg/rest/resources/projects/inputs.go:574
 msgid "Share or unshare the board (project or workspace admins only)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:537
+#: internal/pkg/rest/resources/projects/inputs.go:538
 msgid ""
 "Share the board with every project member (project or workspace admins only)"
 msgstr ""
@@ -10124,15 +10164,15 @@ msgstr ""
 msgid "Show a calendar"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:578
+#: internal/pkg/rest/resources/projects/inputs.go:579
 msgid "Show only tasks of the current sprint"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:582
+#: internal/pkg/rest/resources/projects/inputs.go:583
 msgid "Show the todo column (tasks with no status)"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:546
+#: internal/pkg/rest/resources/projects/inputs.go:547
 msgid "Show the todo column (tasks with no status); defaults to true"
 msgstr ""
 
@@ -10177,7 +10217,7 @@ msgid ""
 "out"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:153
+#: internal/pkg/rest/resterrors/errors.go:154
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -10230,7 +10270,7 @@ msgstr ""
 msgid "Slug is already used or storage is already set"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:591
+#: internal/pkg/rest/resources/projects/inputs.go:592
 msgid "Slug of the board"
 msgstr ""
 
@@ -10242,7 +10282,7 @@ msgstr ""
 msgid "Slug of the group, null when it is not visible"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:594
+#: internal/pkg/rest/resources/documents/outputs.go:595
 #: internal/pkg/rest/resources/projects/inputs.go:67
 msgid "Slug of the project"
 msgstr ""
@@ -10268,7 +10308,7 @@ msgstr ""
 msgid "Some users are not active members of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:347
+#: internal/pkg/rest/resources/projects/inputs.go:348
 msgid ""
 "Sort order: created (default), name, assignee, due_date, done_at, position "
 "(manual order; filter on one status or one parent)"
@@ -10309,7 +10349,7 @@ msgstr ""
 msgid "Sprint number, from 1"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:763
+#: internal/pkg/rest/resources/projects/inputs.go:765
 msgid "Sprint number, or current"
 msgstr ""
 
@@ -10367,7 +10407,7 @@ msgstr ""
 msgid "Start of the target: the series, or the occurrence"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:454
+#: internal/pkg/rest/resources/documents/inputs.go:460
 msgid "Start with a table of contents (html, docx, pdf)"
 msgstr ""
 
@@ -10462,7 +10502,7 @@ msgstr ""
 msgid "States, newest first"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:462
+#: internal/pkg/rest/resources/documents/outputs.go:463
 msgid "States, newest first (100 at most)"
 msgstr ""
 
@@ -10479,7 +10519,7 @@ msgstr ""
 msgid "Status set"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:369
+#: internal/pkg/rest/resources/documents/outputs.go:370
 msgid ""
 "Status: draft, in_progress, in_review, published or archived; null for none"
 msgstr ""
@@ -10488,29 +10528,29 @@ msgstr ""
 msgid "Status: online (none chosen), away or dnd (do not disturb)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:244
+#: internal/pkg/rest/resources/documents/inputs.go:247
 msgid "Status; omitted or null for none"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:388
+#: internal/pkg/rest/resources/documents/outputs.go:389
 msgid "Step version"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:380
-#: internal/pkg/rest/resources/documents/outputs.go:401
+#: internal/pkg/rest/resources/documents/outputs.go:381
+#: internal/pkg/rest/resources/documents/outputs.go:402
 #: internal/pkg/rest/resources/documents/route_collab.go:129
 msgid "Step version reached"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:383
+#: internal/pkg/rest/resources/documents/outputs.go:384
 msgid "Step version the document version holds: read the steps after it"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:313
+#: internal/pkg/rest/resources/documents/inputs.go:316
 msgid "Step version the steps follow"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:323
+#: internal/pkg/rest/resources/documents/inputs.go:326
 msgid "Step version to read after"
 msgstr ""
 
@@ -10518,7 +10558,7 @@ msgstr ""
 msgid "Steps, in order"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:396
+#: internal/pkg/rest/resources/documents/outputs.go:397
 msgid "Steps, in order (1000 at most: read again after the last)"
 msgstr ""
 
@@ -10645,7 +10685,7 @@ msgid ""
 "as JSON, and may not pass the declared size."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:137
+#: internal/pkg/rest/resterrors/errors.go:138
 msgid "Structured values of some errors"
 msgstr ""
 
@@ -10712,7 +10752,7 @@ msgid ""
 "it. Answering again shows it again."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:472
+#: internal/pkg/rest/resources/projects/inputs.go:473
 msgid ""
 "Target status; null moves the task to the todo column; omit to keep its "
 "status"
@@ -10726,7 +10766,7 @@ msgstr ""
 msgid "Task id list is empty / exceeds 50, or no mutable field was set"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:416
+#: internal/pkg/rest/resources/projects/inputs.go:417
 msgid "Task ids to update (1–50); every id must belong to the project"
 msgstr ""
 
@@ -10743,7 +10783,7 @@ msgid ""
 "Task number of the parent, unique in the workspace; shown to people as #123"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:367
+#: internal/pkg/rest/resources/projects/inputs.go:368
 msgid "Task number, unique in the workspace (without the #)"
 msgstr ""
 
@@ -10767,13 +10807,13 @@ msgstr ""
 msgid "Task statuses of the project group, in their order"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:471
+#: internal/pkg/rest/resources/projects/inputs.go:472
 msgid ""
 "Task to move it under, a top-level task of the project; null makes it a task "
 "of its own; omit to keep its parent"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:473
+#: internal/pkg/rest/resources/projects/inputs.go:474
 msgid ""
 "Task to place it behind in the target group; omit or null to put it first"
 msgstr ""
@@ -10867,7 +10907,7 @@ msgid ""
 "empty with files"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:435
+#: internal/pkg/rest/resources/documents/outputs.go:436
 msgid "Text it was opened on"
 msgstr ""
 
@@ -10881,7 +10921,7 @@ msgid ""
 "member saved it in BusyPeople"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:415
+#: internal/pkg/rest/resources/documents/outputs.go:416
 msgid ""
 "The AI app of the comment's latest edit, through MCP; null when never "
 "edited, when the latest edit was made in BusyPeople, and when deleted"
@@ -10905,7 +10945,7 @@ msgid ""
 "when the user made it in BusyPeople"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:414
+#: internal/pkg/rest/resources/documents/outputs.go:415
 msgid ""
 "The AI app the comment was written with, through MCP; null when the author "
 "wrote it in BusyPeople, and when deleted"
@@ -10941,7 +10981,7 @@ msgid ""
 "saved it in BusyPeople"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:456
+#: internal/pkg/rest/resources/documents/outputs.go:457
 msgid ""
 "The AI app this state was written with, through MCP; null when a member "
 "wrote it in BusyPeople"
@@ -11251,7 +11291,7 @@ msgid ""
 "when unknown"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:536
+#: internal/pkg/rest/resources/documents/outputs.go:537
 msgid ""
 "The busypeople.id of the page's top-level block holding the date; null for "
 "reminders recorded before blocks were"
@@ -11335,12 +11375,12 @@ msgid ""
 "the call of an event nobody started"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:225
-#: internal/pkg/rest/resources/documents/outputs.go:237
+#: internal/pkg/rest/resources/documents/outputs.go:226
+#: internal/pkg/rest/resources/documents/outputs.go:238
 msgid "The caller cannot see it"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:249
+#: internal/pkg/rest/resources/documents/outputs.go:250
 msgid "The caller cannot see its project"
 msgstr ""
 
@@ -11360,7 +11400,7 @@ msgid ""
 "(GuestAccessDisabled)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:304
+#: internal/pkg/rest/resources/documents/outputs.go:305
 msgid "The caller does not read its chat"
 msgstr ""
 
@@ -11394,15 +11434,15 @@ msgid ""
 "in the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:343
+#: internal/pkg/rest/resources/documents/outputs.go:344
 msgid "The caller no longer reads it (a chat file, a call background)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:318
+#: internal/pkg/rest/resources/documents/outputs.go:319
 msgid "The caller sees nothing of it, or calendars are off"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:320
+#: internal/pkg/rest/resources/documents/outputs.go:321
 msgid "The caller sees the busy slot only: times, no title or place"
 msgstr ""
 
@@ -11472,9 +11512,9 @@ msgstr ""
 msgid "The caller's identity"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:133
-#: internal/pkg/rest/resources/documents/outputs.go:231
-#: internal/pkg/rest/resources/documents/outputs.go:243
+#: internal/pkg/rest/resources/documents/outputs.go:134
+#: internal/pkg/rest/resources/documents/outputs.go:232
+#: internal/pkg/rest/resources/documents/outputs.go:244
 msgid "The caller's level"
 msgstr ""
 
@@ -11567,7 +11607,7 @@ msgid ""
 "newest first."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:170
+#: internal/pkg/rest/resterrors/errors.go:171
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr ""
@@ -11590,13 +11630,13 @@ msgid ""
 "event"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:489
+#: internal/pkg/rest/resources/documents/inputs.go:495
 msgid ""
 "The chat it is set from, which the caller reads; without it, the reminder "
 "stands alone and needs a note"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:532
+#: internal/pkg/rest/resources/documents/outputs.go:533
 msgid ""
 "The chat it was set from (/remindme); null for a page's, or one set alone"
 msgstr ""
@@ -11621,7 +11661,7 @@ msgid ""
 "encrypted the new ciphertext; required with ciphertext"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:533
+#: internal/pkg/rest/resources/documents/outputs.go:534
 msgid "The chat's name; null for a direct chat or a page's reminder"
 msgstr ""
 
@@ -11727,7 +11767,7 @@ msgstr ""
 msgid "The created label value"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_milestone.go:75
+#: internal/pkg/rest/resources/projects/route_post_milestone.go:77
 msgid "The created milestone"
 msgstr ""
 
@@ -11817,8 +11857,11 @@ msgstr ""
 msgid "The document"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_versions.go:124
-msgid "The document is in the trash, or its project is archived"
+#: internal/pkg/rest/resources/documents/route_versions.go:151
+msgid ""
+"The document is in the trash, or its project is archived; with markdown, it "
+"changed since base_version (PageChanged), or members edit it live "
+"(PageLiveEdited)"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_domains.go:153
@@ -11870,7 +11913,7 @@ msgstr ""
 msgid "The entity ID (audience) to register at the identity provider"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:135
+#: internal/pkg/rest/resources/documents/outputs.go:136
 msgid "The entries of its folders it inherits, nearest first"
 msgstr ""
 
@@ -11882,7 +11925,7 @@ msgstr ""
 msgid "The event"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:321
+#: internal/pkg/rest/resources/documents/outputs.go:322
 msgid "The event or the occurrence is cancelled"
 msgstr ""
 
@@ -11995,7 +12038,7 @@ msgstr ""
 msgid "The group"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:592
+#: internal/pkg/rest/resources/documents/outputs.go:593
 msgid "The group or the project"
 msgstr ""
 
@@ -12152,7 +12195,7 @@ msgstr ""
 msgid "The link is unknown, or was replaced (GuestLinkInvalid)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:601
+#: internal/pkg/rest/resources/documents/outputs.go:602
 msgid "The lists the page comes from, in list order"
 msgstr ""
 
@@ -12288,7 +12331,7 @@ msgid ""
 "their session gets; null when they never set one"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:534
+#: internal/pkg/rest/resources/documents/outputs.go:535
 msgid "The message of the chat it is about; null when none, or deleted since"
 msgstr ""
 
@@ -12296,7 +12339,7 @@ msgstr ""
 msgid "The message the thread replies to"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:309
+#: internal/pkg/rest/resources/documents/outputs.go:310
 msgid "The message's kind (text, poll, voice, files, system...)"
 msgstr ""
 
@@ -12385,11 +12428,11 @@ msgid "The new recovery codes, shown once: the old ones no longer work"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_history.go:154
-#: internal/pkg/rest/resources/documents/route_versions.go:122
+#: internal/pkg/rest/resources/documents/route_versions.go:147
 msgid "The new version"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_task.go:93
+#: internal/pkg/rest/resources/projects/route_post_task.go:102
 msgid "The newly-created task"
 msgstr ""
 
@@ -12466,7 +12509,7 @@ msgstr ""
 msgid "The page"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:580
+#: internal/pkg/rest/resources/documents/outputs.go:581
 msgid "The page is in the trash (only with all=true): hidden until restored"
 msgstr ""
 
@@ -12762,7 +12805,7 @@ msgstr ""
 msgid "The redirect URL to register at the provider"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:214
+#: internal/pkg/rest/resources/documents/inputs.go:217
 msgid "The referenced item"
 msgstr ""
 
@@ -12934,7 +12977,7 @@ msgstr ""
 msgid "The status change it was opened on; absent without one"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:788
+#: internal/pkg/rest/resources/projects/inputs.go:790
 msgid ""
 "The status change the thread is opened on: the activity id a PATCH changing "
 "the status, PUT completed, PUT archived or PUT position returned"
@@ -13141,8 +13184,8 @@ msgid ""
 "ipaUniqueID, or the DN"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:189
-#: internal/pkg/rest/resources/documents/outputs.go:123
+#: internal/pkg/rest/resources/documents/inputs.go:192
+#: internal/pkg/rest/resources/documents/outputs.go:124
 msgid ""
 "The user, group, project or chat; none for the workspace members or admins"
 msgstr ""
@@ -13159,7 +13202,7 @@ msgstr ""
 msgid "The version read: it must still be the latest"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_versions.go:115
+#: internal/pkg/rest/resources/documents/route_versions.go:133
 msgid "The version with its content"
 msgstr ""
 
@@ -13247,7 +13290,7 @@ msgstr ""
 msgid "The workspace's own identity providers (OIDC, SAML, LDAP)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:606
+#: internal/pkg/rest/resources/documents/outputs.go:607
 msgid ""
 "The workspace's pages, then each group's (by name), then each project's (by "
 "name), each in its order; a page once, at its first place; at most 100"
@@ -13335,7 +13378,7 @@ msgstr ""
 msgid "Thread the message replies in"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:446
+#: internal/pkg/rest/resources/documents/outputs.go:447
 #: internal/pkg/rest/resources/documents/route_comments.go:180
 #: internal/pkg/rest/resources/projects/outputs_comments.go:32
 #: internal/pkg/rest/resources/projects/route_task_comments.go:185
@@ -13432,7 +13475,7 @@ msgstr ""
 msgid "Tool calls, newest first"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:338
+#: internal/pkg/rest/resources/documents/inputs.go:341
 msgid ""
 "Top-level block (busypeople.id) the thread is opened on; without a quote, "
 "the thread is on that whole block (404 when the page does not hold it)"
@@ -13456,7 +13499,7 @@ msgstr ""
 msgid "Translated description, when there is one"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:133
+#: internal/pkg/rest/resterrors/errors.go:134
 msgid "Translated message describing the error"
 msgstr ""
 
@@ -13476,63 +13519,63 @@ msgstr ""
 msgid "Trash page"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:516
+#: internal/pkg/rest/resources/documents/inputs.go:522
 msgid ""
 "Trashed folders to delete for good, with their subfolders and the pages in "
 "them"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:515
+#: internal/pkg/rest/resources/documents/inputs.go:521
 msgid "Trashed pages to delete for good"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:503
+#: internal/pkg/rest/resources/documents/outputs.go:504
 msgid "Trashed pages, latest first"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:422
+#: internal/pkg/rest/resources/projects/inputs.go:423
 msgid ""
 "Tri-state: omitted = no change; true = archive every task; false = un-"
 "archive them"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:421
+#: internal/pkg/rest/resources/projects/inputs.go:422
 msgid ""
 "Tri-state: omitted = no change; true = mark every task completed; false = "
 "reopen them"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:328
+#: internal/pkg/rest/resources/projects/inputs.go:329
 msgid ""
 "Tri-state: omitted = no filter; true = only assigned tasks; false = only "
 "unassigned tasks. Composes via AND with assignee."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:334
+#: internal/pkg/rest/resources/projects/inputs.go:335
 msgid ""
 "Tri-state: omitted = no filter; true = only planned tasks; false = only "
 "unplanned ones. Ignored while sprints are disabled."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:338
+#: internal/pkg/rest/resources/projects/inputs.go:339
 msgid ""
 "Tri-state: omitted = no filter; true = only tasks with a due date; false = "
 "only tasks without a due date."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:332
+#: internal/pkg/rest/resources/projects/inputs.go:333
 msgid ""
 "Tri-state: omitted = no filter; true = only tasks with a milestone; false = "
 "only tasks without one. Ignored while milestones are disabled."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:330
+#: internal/pkg/rest/resources/projects/inputs.go:331
 msgid ""
 "Tri-state: omitted = no filter; true = only tasks with a status; false = "
 "only tasks without a status. Composes via AND with status."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:343
+#: internal/pkg/rest/resources/projects/inputs.go:344
 msgid ""
 "Tri-state: omitted = no filter; true = only tasks with sub-tasks; false = "
 "only tasks without. Sub-tasks count as sub_tasks_count counts them: not "
@@ -13602,7 +13645,7 @@ msgid ""
 "day event has none: send false with all_day"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:132
+#: internal/pkg/rest/resterrors/errors.go:133
 msgid "Type of the error"
 msgstr ""
 
@@ -13770,7 +13813,7 @@ msgstr ""
 msgid "Unverify a peer"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:222
+#: internal/pkg/rest/resources/documents/inputs.go:225
 msgid "Up to 100 references, all kinds mixed"
 msgstr ""
 
@@ -14148,8 +14191,8 @@ msgstr ""
 msgid "Verify a peer"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:467
-#: internal/pkg/rest/resources/documents/outputs.go:485
+#: internal/pkg/rest/resources/documents/outputs.go:468
+#: internal/pkg/rest/resources/documents/outputs.go:486
 msgid "Version number"
 msgstr ""
 
@@ -14157,11 +14200,11 @@ msgstr ""
 msgid "Version number, from 1"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:407
+#: internal/pkg/rest/resources/documents/inputs.go:413
 msgid "Version number: the latest"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:399
+#: internal/pkg/rest/resources/documents/inputs.go:405
 msgid "Version number; the latest when omitted"
 msgstr ""
 
@@ -14181,7 +14224,7 @@ msgstr ""
 msgid "Version of the server"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_versions.go:109
+#: internal/pkg/rest/resources/documents/route_versions.go:122
 msgid "Versions, newest first"
 msgstr ""
 
@@ -14244,7 +14287,7 @@ msgid ""
 "workhours.restrict_*)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:540
+#: internal/pkg/rest/resources/documents/outputs.go:541
 msgid ""
 "What it came from: a date asking to be reminded (mention), the first date of "
 "a to-do (todo), a chat's /remindme (chat), or set alone (note)"
@@ -14268,7 +14311,7 @@ msgstr ""
 msgid "What it is for: the app or device"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:432
+#: internal/pkg/rest/resources/documents/outputs.go:433
 msgid ""
 "What it is on: text (a quote, marked by comment marks), block (a whole top-"
 "level block) or page"
@@ -14278,7 +14321,7 @@ msgstr ""
 msgid "What it opens: page or call"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:535
+#: internal/pkg/rest/resources/documents/outputs.go:536
 msgid ""
 "What it reminds of, set from a chat (never for a private chat) or alone "
 "(always)"
@@ -14404,7 +14447,7 @@ msgid ""
 "The hours of calls are left out, as they start again each month."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:491
+#: internal/pkg/rest/resources/documents/inputs.go:497
 msgid ""
 "What to remind of (1000 characters at most), required without chat; never in "
 "a private chat, whose content stays encrypted"
@@ -14418,8 +14461,8 @@ msgstr ""
 msgid "What was deleted, and left"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:457
-#: internal/pkg/rest/resources/documents/outputs.go:472
+#: internal/pkg/rest/resources/documents/outputs.go:458
+#: internal/pkg/rest/resources/documents/outputs.go:473
 msgid "When"
 msgstr ""
 
@@ -14440,7 +14483,7 @@ msgstr ""
 msgid "When it ended"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:543
+#: internal/pkg/rest/resources/documents/outputs.go:544
 msgid "When it is, or was, sent"
 msgstr ""
 
@@ -14477,7 +14520,7 @@ msgid ""
 "they joined"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:419
+#: internal/pkg/rest/resources/documents/outputs.go:420
 msgid "When it was deleted"
 msgstr ""
 
@@ -14491,7 +14534,7 @@ msgstr ""
 msgid "When it was dismissed"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:542
+#: internal/pkg/rest/resources/documents/outputs.go:543
 msgid "When it was done"
 msgstr ""
 
@@ -14501,11 +14544,11 @@ msgid ""
 "reported, project joined, app password or .ics link"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:418
+#: internal/pkg/rest/resources/documents/outputs.go:419
 msgid "When it was last edited"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:437
+#: internal/pkg/rest/resources/documents/outputs.go:438
 #: internal/pkg/rest/resources/projects/outputs_comments.go:16
 msgid "When it was opened"
 msgstr ""
@@ -14522,11 +14565,11 @@ msgstr ""
 msgid "When it was replaced"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:438
+#: internal/pkg/rest/resources/documents/outputs.go:439
 msgid "When it was resolved; null while open"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:545
+#: internal/pkg/rest/resources/documents/outputs.go:546
 msgid "When it was sent"
 msgstr ""
 
@@ -14534,7 +14577,7 @@ msgstr ""
 msgid "When it was skipped"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:417
+#: internal/pkg/rest/resources/documents/outputs.go:418
 msgid "When it was written"
 msgstr ""
 
@@ -14567,11 +14610,11 @@ msgstr ""
 msgid "When the browser stops skipping the second factor"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:493
+#: internal/pkg/rest/resources/documents/outputs.go:494
 msgid "When the caller last opened it"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:547
+#: internal/pkg/rest/resources/documents/outputs.go:548
 msgid "When the caller turned it off"
 msgstr ""
 
@@ -14719,7 +14762,7 @@ msgstr ""
 msgid "When they first came in with this invitation; null until then"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:373
+#: internal/pkg/rest/resources/documents/outputs.go:374
 msgid "When they last changed; null when never set"
 msgstr ""
 
@@ -14903,23 +14946,23 @@ msgid ""
 "Whether it can be unlinked: the account keeps a password or another identity"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:541
+#: internal/pkg/rest/resources/documents/outputs.go:542
 msgid ""
 "Whether it is done: marked done, or, for a to-do's, its to-do checked in its "
 "page or its linked task completed"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:198
+#: internal/pkg/rest/resources/documents/inputs.go:201
 msgid "Whether it stops inheriting its home folder's access"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:207
+#: internal/pkg/rest/resources/documents/inputs.go:210
 msgid ""
 "Whether it stops inheriting its parent folder's access; a project's folder "
 "stays restricted"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:544
+#: internal/pkg/rest/resources/documents/outputs.go:545
 msgid "Whether it was sent"
 msgstr ""
 
@@ -14986,7 +15029,7 @@ msgid ""
 "admins cannot change, delete nor restore it"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:522
+#: internal/pkg/rest/resources/documents/outputs.go:523
 msgid "Whether the caller follows the page"
 msgstr ""
 
@@ -14994,7 +15037,7 @@ msgstr ""
 msgid "Whether the caller is a member"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:546
+#: internal/pkg/rest/resources/documents/outputs.go:547
 msgid "Whether the caller turned it off"
 msgstr ""
 
@@ -15024,8 +15067,8 @@ msgstr ""
 msgid "Whether the owner chose a password"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:434
-#: internal/pkg/rest/resources/documents/outputs.go:375
+#: internal/pkg/rest/resources/documents/inputs.go:440
+#: internal/pkg/rest/resources/documents/outputs.go:376
 msgid "Whether the page is a template"
 msgstr ""
 
@@ -15054,13 +15097,13 @@ msgstr ""
 msgid "Whether the project uses sprints; when off, sprints are hidden but kept"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:479
+#: internal/pkg/rest/resources/documents/inputs.go:485
 msgid ""
 "Whether the reminder is done, sent or not: done, it is not sent; undone once "
 "due, it is overdue, not sent late. Not for a to-do's, done as its to-do is"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:480
+#: internal/pkg/rest/resources/documents/inputs.go:486
 msgid ""
 "Whether the reminder is turned off, before it is sent: it is then not sent"
 msgstr ""
@@ -15163,7 +15206,7 @@ msgstr ""
 msgid "Who created the chat"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:469
+#: internal/pkg/rest/resources/documents/outputs.go:470
 msgid "Who decided from outside the workspace; null for a member"
 msgstr ""
 
@@ -15201,7 +15244,7 @@ msgid ""
 "manages the calendar"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:528
+#: internal/pkg/rest/resources/documents/outputs.go:529
 msgid "Who it reminds: the caller, or the member they set it for"
 msgstr ""
 
@@ -15209,11 +15252,11 @@ msgstr ""
 msgid "Who last changed the setting"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:374
+#: internal/pkg/rest/resources/documents/outputs.go:375
 msgid "Who last changed them"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:436
+#: internal/pkg/rest/resources/documents/outputs.go:437
 #: internal/pkg/rest/resources/projects/outputs_comments.go:15
 msgid "Who opened it"
 msgstr ""
@@ -15239,7 +15282,7 @@ msgid ""
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:224
-#: internal/pkg/rest/resources/documents/outputs.go:426
+#: internal/pkg/rest/resources/documents/outputs.go:427
 msgid "Who reacted with it, earliest first"
 msgstr ""
 
@@ -15247,11 +15290,11 @@ msgstr ""
 msgid "Who replaced this version"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:439
+#: internal/pkg/rest/resources/documents/outputs.go:440
 msgid "Who resolved it"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:529
+#: internal/pkg/rest/resources/documents/outputs.go:530
 msgid ""
 "Who set it, from a chat or alone: the reminded member, or another member (/"
 "remind @paul); null for a page reminder"
@@ -15265,7 +15308,7 @@ msgstr ""
 msgid "Who the caller works with"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:455
+#: internal/pkg/rest/resources/documents/outputs.go:456
 msgid "Who wrote this state"
 msgstr ""
 
@@ -15332,7 +15375,7 @@ msgstr ""
 msgid "Width of the rendition in pixels"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:572
+#: internal/pkg/rest/resources/documents/outputs.go:573
 msgid ""
 "With all: the trash held more than one call deletes (500 pages and 500 "
 "folders); call again"
@@ -15342,7 +15385,7 @@ msgstr ""
 msgid "With assertion: the ceremony of POST /sessions/reauth/options"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:453
+#: internal/pkg/rest/resources/projects/inputs.go:454
 msgid ""
 "With closed true, also close the task's open sub-tasks, in the same "
 "transaction, each with its own activity and event; ignored when reopening "
@@ -15356,7 +15399,7 @@ msgid ""
 "long one"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:442
+#: internal/pkg/rest/resources/projects/inputs.go:443
 msgid ""
 "With completed true, also complete the task's open sub-tasks, in the same "
 "transaction, each with its own activity and event; ignored when reopening "
@@ -15382,6 +15425,19 @@ msgstr ""
 msgid "With email: the user's password"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/inputs.go:185
+msgid ""
+"With markdown: the number of the version the Markdown was written on, 409 "
+"(PageChanged) when the document changed since; the latest when absent"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/outputs.go:117
+msgid ""
+"With markdown=true: the content in Markdown, BusyPeople's links as x-"
+"busypeople: URIs, as the markdown of POST /documents/{document_id}/versions "
+"takes it back"
+msgstr ""
+
 #: internal/pkg/rest/resources/sessions/inputs.go:38
 msgid "With password: the user's email"
 msgstr ""
@@ -15398,7 +15454,7 @@ msgid ""
 "their manual order; omitted when none"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:350
+#: internal/pkg/rest/resources/projects/inputs.go:351
 msgid ""
 "With sub_tasks=nested, also list the completed sub-tasks under each parent, "
 "whatever completed says: completed then filters the top-level tasks only. A "
@@ -15416,7 +15472,7 @@ msgstr ""
 msgid "Words to find, as prefixes, regardless of case and accents"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:423
+#: internal/pkg/rest/resources/documents/inputs.go:429
 msgid ""
 "Words to look for: pages whose name or text holds words starting with each"
 msgstr ""
@@ -15428,7 +15484,7 @@ msgid ""
 "finds that task"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:503
+#: internal/pkg/rest/resources/projects/inputs.go:504
 msgid ""
 "Words, split on spaces, each found inside the first name, last name, email "
 "or nickname, anywhere in the field, ignoring case and accents (jerome finds "
@@ -15508,8 +15564,8 @@ msgid ""
 "changed, only deleted, and a deleted emoji's shortcode is never used again."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:524
-#: internal/pkg/rest/resources/documents/inputs.go:539
+#: internal/pkg/rest/resources/documents/inputs.go:530
+#: internal/pkg/rest/resources/documents/inputs.go:545
 msgid ""
 "Workspace admins: every pinned page, trashed or not visible to them included"
 msgstr ""
@@ -15770,8 +15826,8 @@ msgstr ""
 msgid "approved (by default) or changes_requested"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:408
-#: internal/pkg/rest/resources/documents/outputs.go:470
+#: internal/pkg/rest/resources/documents/inputs.go:414
+#: internal/pkg/rest/resources/documents/outputs.go:471
 #: internal/pkg/rest/resources/guest/outputs.go:90
 msgid "approved or changes_requested"
 msgstr ""
@@ -15785,7 +15841,7 @@ msgstr ""
 msgid "audio or video (default), when it starts"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:169
+#: internal/pkg/rest/resterrors/errors.go:170
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr ""
 
@@ -15849,18 +15905,18 @@ msgstr ""
 msgid "daily, batched or off"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:125
+#: internal/pkg/rest/resources/documents/outputs.go:126
 msgid ""
 "direct (set by users), system (a project folder's; it stays) or project_link "
 "(from a link to the project; it goes with it)"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:33
-#: internal/pkg/rest/resources/documents/outputs.go:296
+#: internal/pkg/rest/resources/documents/outputs.go:297
 msgid "direct, group, channel or topic"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:213
+#: internal/pkg/rest/resources/documents/inputs.go:216
 msgid "document, folder, task, project, member, group, message, event or file"
 msgstr ""
 
@@ -15914,11 +15970,11 @@ msgid ""
 "the user"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:443
+#: internal/pkg/rest/resources/documents/inputs.go:449
 msgid "markdown or html"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:452
+#: internal/pkg/rest/resources/documents/inputs.go:458
 msgid "markdown, html, docx or pdf"
 msgstr ""
 
@@ -15948,7 +16004,7 @@ msgstr ""
 msgid "needs_action (not answered yet), accepted, tentative or declined"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:349
+#: internal/pkg/rest/resources/projects/inputs.go:350
 msgid ""
 "nested: list top-level tasks (top_level_only implied), each with its sub-"
 "tasks matching the filters (sub_tasks) and whether it matches itself "
@@ -15958,7 +16014,7 @@ msgid ""
 "other filters by their own values. Refused with parent_task."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:564
+#: internal/pkg/rest/resources/documents/outputs.go:565
 msgid ""
 "not_trashed (not in the trash), not_allowed (the caller does not manage it) "
 "or gone (already deleted)"
@@ -15988,7 +16044,7 @@ msgstr ""
 msgid "otpauth:// URI to show as a QR code"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:464
+#: internal/pkg/rest/resources/documents/inputs.go:470
 msgid ""
 "overdue: due, neither done nor turned off, sent or not, oldest first; "
 "upcoming: not due yet, neither done nor turned off, soonest first; done: "
@@ -15996,11 +16052,11 @@ msgid ""
 "older clients; all without it, by due time"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:563
+#: internal/pkg/rest/resources/documents/outputs.go:564
 msgid "page or folder"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:228
+#: internal/pkg/rest/resources/documents/outputs.go:229
 msgid "page, task_description, milestone_description or comment"
 msgstr ""
 
@@ -16033,7 +16089,7 @@ msgid ""
 "did not find it)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:347
+#: internal/pkg/rest/resources/documents/outputs.go:348
 msgid "pending until uploaded, then ready"
 msgstr ""
 
@@ -16067,7 +16123,7 @@ msgid ""
 "inherits"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:507
+#: internal/pkg/rest/resources/projects/inputs.go:508
 msgid ""
 "project for the project's own members only, group for the members of its "
 "project group only; both when left out"
@@ -16079,7 +16135,7 @@ msgid ""
 "renamed, moved or trashed"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:241
+#: internal/pkg/rest/resources/documents/outputs.go:242
 msgid "projects or project for the system folders"
 msgstr ""
 
@@ -16100,7 +16156,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:34
 #: internal/pkg/rest/resources/workspaces/outputs.go:568
-#: internal/pkg/rest/resources/documents/outputs.go:297
+#: internal/pkg/rest/resources/documents/outputs.go:298
 msgid "public, closed or private"
 msgstr ""
 
@@ -16192,19 +16248,19 @@ msgid ""
 "forgotten, its steps read live again"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:483
+#: internal/pkg/rest/resources/projects/inputs.go:484
 msgid "true to archive, false to unarchive"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:452
+#: internal/pkg/rest/resources/projects/inputs.go:453
 msgid "true to close, false to reopen a closed task"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:441
+#: internal/pkg/rest/resources/projects/inputs.go:442
 msgid "true to mark complete, false to reopen"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/inputs.go:655
+#: internal/pkg/rest/resources/projects/inputs.go:657
 msgid "true to mark completed, false to reopen"
 msgstr ""
 
@@ -16226,15 +16282,15 @@ msgid ""
 "project not archived)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:188
-#: internal/pkg/rest/resources/documents/outputs.go:122
+#: internal/pkg/rest/resources/documents/inputs.go:191
+#: internal/pkg/rest/resources/documents/outputs.go:123
 msgid ""
 "user, group, project_members, project_admins, chat_participants, "
 "workspace_members or workspace_admins"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/inputs.go:190
-#: internal/pkg/rest/resources/documents/outputs.go:124
+#: internal/pkg/rest/resources/documents/inputs.go:193
+#: internal/pkg/rest/resources/documents/outputs.go:125
 msgid "view, comment, edit or manage"
 msgstr ""
 
@@ -16244,7 +16300,7 @@ msgid ""
 "on start)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/outputs.go:591
+#: internal/pkg/rest/resources/documents/outputs.go:592
 msgid "workspace (for everyone), group or project (for its members)"
 msgstr ""
 

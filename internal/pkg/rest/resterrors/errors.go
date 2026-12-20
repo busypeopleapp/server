@@ -87,6 +87,7 @@ ManifestChanged			// 409: The manifest changed since it was shown: review it aga
 DomainTaken				// 409: Another workspace verified this domain
 EventChanged			// 409: The event changed since it was read: read it again
 PageChanged				// 409: The page changed since it was read: read it again
+PageLiveEdited			// 409: Members are editing the page live and their latest changes are not saved yet: try again in a few minutes
 GuestCallWaiting			// 409: Nobody from the workspace is in the call yet
 GuestCallFull			// 409: The call is full
 EventCallNotOpen			// 409: The call of this event is not open yet
