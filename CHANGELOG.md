@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### documentation
+- ship the OpenAPI document with every pkg/api release ([#13](https://github.com/busypeopleapp/server/issues/13)) ([a89ec64](https://github.com/busypeopleapp/server/commit/a89ec64dfb213542a58de8ef0022026a2e7d0645))
+
+#### foundation
+- ship the OpenAPI document with every pkg/api release ([#13](https://github.com/busypeopleapp/server/issues/13)) ([a89ec64](https://github.com/busypeopleapp/server/commit/a89ec64dfb213542a58de8ef0022026a2e7d0645))
+
+#### tooling
+- ship the OpenAPI document with every pkg/api release ([#13](https://github.com/busypeopleapp/server/issues/13)) ([a89ec64](https://github.com/busypeopleapp/server/commit/a89ec64dfb213542a58de8ef0022026a2e7d0645))
+
+
 <a name="v1.4.0"></a>
 
 ## [v1.4.0] - 2026-12-20
