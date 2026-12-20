@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.3.0"></a>
+
+## [v1.3.0] - 2026-12-20
+
 ### Feat
 
 #### documentation
@@ -26,7 +30,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### tooling
 - check that cmd/ builds without leaking temporary binaries ([#10](https://github.com/busypeopleapp/server/issues/10)) ([66384b5](https://github.com/busypeopleapp/server/commit/66384b51b3af43ea21655935d822a560c9e392ef))
-
 
 <a name="v1.2.1"></a>
 
@@ -107,7 +110,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.3.0...HEAD
+[v1.3.0]: https://github.com/busypeopleapp/server/compare/v1.2.1...v1.3.0
 [v1.2.1]: https://github.com/busypeopleapp/server/compare/v1.2.0...v1.2.1
 [v1.2.0]: https://github.com/busypeopleapp/server/compare/v1.1.0...v1.2.0
 [v1.1.0]: https://github.com/busypeopleapp/server/compare/v1.0.0...v1.1.0
