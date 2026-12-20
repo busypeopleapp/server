@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 13:57+0100\n"
+"POT-Creation-Date: 2026-12-20 17:16+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2557,7 +2557,7 @@ msgstr ""
 msgid "failed to acquire a connection: %w"
 msgstr ""
 
-#: internal/pkg/signin/grant.go:190
+#: internal/pkg/signin/grant.go:197
 #, go-format
 msgid "failed to activate the account: %w"
 msgstr ""
@@ -2797,7 +2797,7 @@ msgstr ""
 msgid "failed to build the notifications email: %w"
 msgstr ""
 
-#: cmd/specs/main.go:54
+#: cmd/specs/main.go:59
 #, go-format
 msgid "failed to build the routes: %w"
 msgstr ""
@@ -2869,7 +2869,7 @@ msgid "failed to check chats are enabled: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/route_post.go:47
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:175
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:208
 #, go-format
 msgid "failed to check credentials: %w"
 msgstr ""
@@ -2932,12 +2932,12 @@ msgstr ""
 msgid "failed to check the chat: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:151
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:184
 #, go-format
 msgid "failed to check the code: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:167
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:200
 #, go-format
 msgid "failed to check the directory password: %w"
 msgstr ""
@@ -2979,7 +2979,7 @@ msgstr ""
 msgid "failed to check the second factor: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:139
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:172
 #, go-format
 msgid "failed to check the security key: %w"
 msgstr ""
@@ -3136,7 +3136,7 @@ msgstr ""
 
 #: internal/pkg/db/tx.go:41 internal/pkg/users/create.go:82
 #: internal/pkg/users/update.go:101 internal/pkg/users/update.go:283
-#: internal/pkg/settings/manipulate.go:190 internal/pkg/auth/session.go:226
+#: internal/pkg/settings/manipulate.go:190 internal/pkg/auth/session.go:256
 #, go-format
 msgid "failed to commit transaction: %w"
 msgstr ""
@@ -3161,6 +3161,11 @@ msgstr ""
 #: internal/pkg/db/connection.go:43 internal/pkg/db/connection.go:58
 #, go-format
 msgid "failed to connect to database: %w"
+msgstr ""
+
+#: cmd/specs/main.go:68
+#, go-format
+msgid "failed to convert the document to JSON: %w"
 msgstr ""
 
 #: internal/pkg/gotenberg/module.go:158
@@ -3451,7 +3456,7 @@ msgstr ""
 msgid "failed to create token: %w"
 msgstr ""
 
-#: internal/pkg/auth/session.go:190
+#: internal/pkg/auth/session.go:220
 #, go-format
 msgid "failed to create transaction: %w"
 msgstr ""
@@ -3925,7 +3930,7 @@ msgstr ""
 msgid "failed to generate a TOTP secret: %w"
 msgstr ""
 
-#: internal/pkg/signin/app.go:184
+#: internal/pkg/signin/app.go:249
 #, go-format
 msgid "failed to generate a code: %w"
 msgstr ""
@@ -3975,7 +3980,7 @@ msgstr ""
 msgid "failed to generate headers: %w"
 msgstr ""
 
-#: internal/pkg/signin/grant.go:198
+#: internal/pkg/signin/grant.go:205
 #: internal/pkg/rest/resources/workspaces/route_delete_member_sessions.go:113
 #: internal/pkg/rest/resources/users/route_activate_patch.go:67
 #: internal/pkg/rest/resources/users/route_delete_sessions_by_id.go:103
@@ -4277,7 +4282,7 @@ msgstr ""
 msgid "failed to get public settings: %w"
 msgstr ""
 
-#: internal/pkg/auth/session.go:267 internal/pkg/auth/session.go:272
+#: internal/pkg/auth/session.go:297 internal/pkg/auth/session.go:302
 #, go-format
 msgid "failed to get session duration: %w"
 msgstr ""
@@ -4572,7 +4577,7 @@ msgstr ""
 msgid "failed to keep the enrollment: %w"
 msgstr ""
 
-#: internal/pkg/signin/flow.go:161 internal/pkg/signin/grant.go:138
+#: internal/pkg/signin/flow.go:161 internal/pkg/signin/grant.go:145
 #, go-format
 msgid "failed to keep the sign-in: %w"
 msgstr ""
@@ -5016,7 +5021,7 @@ msgstr ""
 msgid "failed to make a code: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:44
+#: internal/pkg/rest/resources/sessions/route_post_app.go:58
 #, go-format
 msgid "failed to make the app code: %w"
 msgstr ""
@@ -5914,12 +5919,12 @@ msgstr ""
 msgid "failed to publish the plan change: %w"
 msgstr ""
 
-#: internal/pkg/auth/session.go:109
+#: internal/pkg/auth/session.go:118
 #, go-format
 msgid "failed to publish the session start: %w"
 msgstr ""
 
-#: internal/pkg/auth/session.go:159
+#: internal/pkg/auth/session.go:189
 #, go-format
 msgid "failed to publish the session's name: %w"
 msgstr ""
@@ -6333,13 +6338,18 @@ msgstr ""
 msgid "failed to read the TURN secret: %w"
 msgstr ""
 
+#: internal/pkg/yamljson/yamljson.go:31
+#, go-format
+msgid "failed to read the YAML document: %w"
+msgstr ""
+
 #: internal/pkg/oauth/tokens.go:250
 #, go-format
 msgid "failed to read the access token lifetime: %w"
 msgstr ""
 
 #: internal/pkg/signin/flow.go:316 internal/pkg/signin/flow.go:382
-#: internal/pkg/signin/grant.go:84 internal/pkg/signin/identities.go:113
+#: internal/pkg/signin/grant.go:91 internal/pkg/signin/identities.go:113
 #, go-format
 msgid "failed to read the account: %w"
 msgstr ""
@@ -6987,7 +6997,8 @@ msgstr ""
 msgid "failed to record the change: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:28
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:36
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:146
 #, go-format
 msgid "failed to record the confirmation: %w"
 msgstr ""
@@ -7127,7 +7138,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_export.go:178
 #: internal/pkg/rest/resources/documents/route_export.go:233
-#: cmd/specs/main.go:58
+#: cmd/specs/main.go:63
 #, go-format
 msgid "failed to render the document: %w"
 msgstr ""
@@ -7441,7 +7452,7 @@ msgid "failed to start the TURN server: %w"
 msgstr ""
 
 #: internal/pkg/mfa/webauthn.go:226
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:79
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:94
 #, go-format
 msgid "failed to start the assertion: %w"
 msgstr ""
@@ -7552,13 +7563,14 @@ msgstr ""
 msgid "failed to test the identity provider: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:110
+#: internal/pkg/rest/resources/sessions/route_post_app.go:127
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:142
 #, go-format
 msgid "failed to trade the app code: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/route_post.go:198
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:128
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:161
 #, go-format
 msgid "failed to trade the sign-in code: %w"
 msgstr ""
@@ -9937,6 +9949,36 @@ msgstr ""
 msgid "last_event_id must be an event id"
 msgstr ""
 
+#: internal/pkg/yamljson/yamljson.go:110
+#, go-format
+msgid "line %d: %w"
+msgstr ""
+
+#: internal/pkg/yamljson/yamljson.go:84
+#, go-format
+msgid "line %d: a mapping key that is not a scalar: %w"
+msgstr ""
+
+#: internal/pkg/yamljson/yamljson.go:87
+#, go-format
+msgid "line %d: a merge key: %w"
+msgstr ""
+
+#: internal/pkg/yamljson/yamljson.go:132
+#, go-format
+msgid "line %d: float %q: %w"
+msgstr ""
+
+#: internal/pkg/yamljson/yamljson.go:122
+#, go-format
+msgid "line %d: integer %q: %w"
+msgstr ""
+
+#: internal/pkg/yamljson/yamljson.go:75
+#, go-format
+msgid "line %d: node of kind %d: %w"
+msgstr ""
+
 #: internal/pkg/mailing/message.go:230
 msgid "link URL is missing"
 msgstr ""
@@ -10157,6 +10199,10 @@ msgstr ""
 
 #: internal/pkg/geoip/update.go:29
 msgid "no GeoIP database stored"
+msgstr ""
+
+#: internal/pkg/yamljson/yamljson.go:23
+msgid "no JSON form"
 msgstr ""
 
 #: internal/pkg/signin/ldap.go:31
@@ -10580,7 +10626,7 @@ msgstr ""
 msgid "not a project member nor a workspace admin"
 msgstr ""
 
-#: internal/pkg/signin/app.go:47
+#: internal/pkg/signin/app.go:53
 msgid "not a redirect of the app"
 msgstr ""
 
@@ -12414,6 +12460,11 @@ msgstr ""
 
 #: internal/pkg/settings/list.go:50
 msgid "unhandled setting type"
+msgstr ""
+
+#: internal/pkg/signin/app.go:113
+#, go-format
+msgid "unknown app intent %q"
 msgstr ""
 
 #: internal/pkg/settings/numbers.go:148 internal/pkg/settings/numbers.go:170

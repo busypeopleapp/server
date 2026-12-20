@@ -24,6 +24,10 @@ type SignedIn struct {
 	// MFA tells that the provider already checked a second factor (Apple,
 	// Microsoft with mfa in amr).
 	MFA bool
+	// AuthenticatedAt is when the user last proved who they are, for an
+	// app's sign-in ([Instance.TradeApp]): the browser's. Zero for a
+	// sign-in that happens now.
+	AuthenticatedAt time.Time
 }
 
 // grant is what a one-time code stands for, kept in the cache.
@@ -41,8 +45,11 @@ type grant struct {
 	Activation string     `json:"activation,omitempty"`
 	// RefreshToken is a connection's, encrypted.
 	RefreshToken string `json:"refresh_token,omitempty"`
-	// Challenge is the app's PKCE challenge (IntentApp).
+	// Challenge is the app's PKCE challenge (IntentApp, IntentAppReauth).
 	Challenge string `json:"challenge,omitempty"`
+	// AuthenticatedAt is when the browser's session that asked for an
+	// app's code last proved who the user is (IntentApp, IntentAppReauth).
+	AuthenticatedAt time.Time `json:"authenticated_at,omitzero"`
 }
 
 // TradeSignIn trades the one-time code of a sign-in in a workspace (the

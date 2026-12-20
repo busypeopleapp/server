@@ -64,11 +64,12 @@ type PostMFAInput struct {
 type PostReauthInput struct {
 	auth.AuthenticatedUser
 
-	Password   string          `json:"password,omitempty"    validate:"required_without_all=Code Assertion SignInCode,max=1024"   description:"The user's password"`
-	Code       string          `json:"code,omitempty"        validate:"required_without_all=Password Assertion SignInCode,max=32" description:"A code of the user's authenticator app"`
-	SignInCode string          `json:"signin_code,omitempty" validate:"max=128"                                                   description:"The one-time code a re-authentication at a provider handed the web app's /auth/callback (POST /auth/{provider}/link with intent reauth)"`
-	Ceremony   string          `json:"ceremony,omitempty"    validate:"required_with=Assertion,max=128"                           description:"With assertion: the ceremony of POST /sessions/reauth/options"`
-	Assertion  json.RawMessage `json:"assertion,omitempty"                                                                        description:"The PublicKeyCredential navigator.credentials.get gave for the options of POST /sessions/reauth/options, in its W3C JSON form (toJSON)"`
+	Password     string          `json:"password,omitempty"      validate:"required_without_all=Code Assertion SignInCode,max=1024"    description:"The user's password"`
+	Code         string          `json:"code,omitempty"          validate:"required_without_all=Password Assertion SignInCode,max=128" description:"A code of the user's authenticator app; with code_verifier, in a desktop, mobile or command line app, the one-time code of POST /sessions/app with intent reauth"`
+	CodeVerifier string          `json:"code_verifier,omitempty" validate:"max=128"                                                    description:"With code, in a desktop, mobile or command line app: the PKCE verifier of the challenge given to POST /sessions/app with intent reauth. The app's session then counts as a recent sign-in from when the browser confirmed it was the user"`
+	SignInCode   string          `json:"signin_code,omitempty"   validate:"max=128"                                                    description:"The one-time code a re-authentication at a provider handed the web app's /auth/callback (POST /auth/{provider}/link with intent reauth)"`
+	Ceremony     string          `json:"ceremony,omitempty"      validate:"required_with=Assertion,max=128"                            description:"With assertion: the ceremony of POST /sessions/reauth/options"`
+	Assertion    json.RawMessage `json:"assertion,omitempty"                                                                           description:"The PublicKeyCredential navigator.credentials.get gave for the options of POST /sessions/reauth/options, in its W3C JSON form (toJSON)"`
 }
 
 // PostReauthOptionsInput asks for the options of a confirmation with a
@@ -86,8 +87,9 @@ type RefreshGetInput struct {
 type PostAppInput struct {
 	auth.AuthenticatedUser
 
-	Challenge       string `json:"code_challenge"        validate:"required,len=43"  description:"The app's PKCE challenge: the unpadded base64url of the SHA-256 of its verifier"`
-	ChallengeMethod string `json:"code_challenge_method" validate:"required,eq=S256" description:"How the challenge was made: S256 only"`
-	Redirect        string `json:"redirect_uri"          validate:"required,max=128" description:"Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1]); or urn:ietf:wg:oauth:2.0:oob for an app that cannot take it, whose user types the code the browser shows"`
-	State           string `json:"state"                 validate:"required,max=256" description:"The app's state, given back with the code"`
+	Challenge       string `json:"code_challenge"        validate:"required,len=43"               description:"The app's PKCE challenge: the unpadded base64url of the SHA-256 of its verifier"`
+	ChallengeMethod string `json:"code_challenge_method" validate:"required,eq=S256"              description:"How the challenge was made: S256 only"`
+	Redirect        string `json:"redirect_uri"          validate:"required,max=128"              description:"Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1]); or urn:ietf:wg:oauth:2.0:oob for an app that cannot take it, whose user types the code the browser shows"`
+	State           string `json:"state"                 validate:"required,max=256"              description:"The app's state, given back with the code"`
+	Intent          string `json:"intent,omitempty"      validate:"omitempty,oneof=signin reauth" description:"What the code is for: signin (the default) opens the app's session at POST /sessions; reauth confirms it is the user in the app, at POST /sessions/reauth, and needs the caller's session to have confirmed it recently (RecentAuthRequired otherwise)"`
 }

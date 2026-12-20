@@ -14708,7 +14708,7 @@ paths:
             tags:
                 - sessions
             summary: Confirms it is the user
-            description: 'Confirms it is the user of the session with their password (their directory password for a session opened with an LDAP identity provider), a code of their authenticator app, a security key (ceremony and assertion, from POST /sessions/reauth/options), or a sign-in at a provider linked to the account (signin_code, from the callback of POST /auth/{provider}/link with intent reauth). The session then counts as a recent sign-in for five minutes: changes to the second factors need one (RecentAuthRequired otherwise)'
+            description: 'Confirms it is the user of the session with their password (their directory password for a session opened with an LDAP identity provider), a code of their authenticator app, a security key (ceremony and assertion, from POST /sessions/reauth/options), or a sign-in at a provider linked to the account (signin_code, from the callback of POST /auth/{provider}/link with intent reauth). The session then counts as a recent sign-in for five minutes: changes to the second factors need one (RecentAuthRequired otherwise). In a desktop, mobile or command line app, code and code_verifier hand over a confirmation made in the browser: code is the one-time code of POST /sessions/app with intent reauth, code_verifier the verifier of its PKCE challenge. The code must be the same user''s, in the same workspace, and works once, a refused one included (BadAuthentication); the session then counts as a recent sign-in from when the browser confirmed, for the rest of its five minutes'
             operationId: sessions-reauth-post
             parameters: []
             requestBody:
@@ -14727,7 +14727,7 @@ paths:
                 "400":
                     $ref: '#/components/responses/error400'
                 "401":
-                    description: Wrong password (BadAuthentication), code or security key (MfaInvalid)
+                    description: Wrong password, or a code of POST /sessions/app that is not valid for this session (BadAuthentication); wrong code of the authenticator app or security key (MfaInvalid)
                     content:
                         application/json:
                             schema:
@@ -14748,8 +14748,8 @@ paths:
         post:
             tags:
                 - sessions
-            summary: Hands the sign-in to a desktop, mobile or command line app
-            description: 'Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app''s PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller''s session (trade it with that workspace''s X-Busypeople-Workspace header). A caller''s session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app''s scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app''s state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford''s base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own'
+            summary: Hands the sign-in, or a confirmation that it is the user, to a desktop, mobile or command line app
+            description: 'Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app''s PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller''s session (trade it with that workspace''s X-Busypeople-Workspace header). A caller''s session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app''s scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app''s state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford''s base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The app''s session keeps the time the caller''s session last confirmed it was the user: it counts as a recent sign-in no longer than the caller''s does. With intent reauth, the code confirms it is the user in the app instead, for a user who can only confirm with a method the browser has (a security key, a passkey, a provider): the caller''s session must have confirmed it in the last five minutes (RecentAuthRequired otherwise: confirm in the browser, then ask again), and the app trades the code at POST /sessions/reauth with code and code_verifier, with its own session, in the same workspace; its session then counts as a recent sign-in from when the browser confirmed. A code of one intent is refused by the other''s route. The web app calls it when the user chooses to open the app, or to confirm in the app, never on its own'
             operationId: sessions-app-post
             parameters: []
             requestBody:
@@ -14768,7 +14768,7 @@ paths:
                 "400":
                     $ref: '#/components/responses/error400'
                 "403":
-                    description: A session outside any workspace (the admin host) of a user who is not an instance admin (NotInstanceAdmin)
+                    description: 'A session outside any workspace (the admin host) of a user who is not an instance admin (NotInstanceAdmin), or, with intent reauth, a session that did not confirm it was the user in the last five minutes (RecentAuthRequired: POST /sessions/reauth in the browser first)'
                     content:
                         application/json:
                             schema:
@@ -32882,8 +32882,12 @@ components:
                     description: The user's password
                 code:
                     type: string
-                    maxLength: 32
-                    description: A code of the user's authenticator app
+                    maxLength: 128
+                    description: A code of the user's authenticator app; with code_verifier, in a desktop, mobile or command line app, the one-time code of POST /sessions/app with intent reauth
+                code_verifier:
+                    type: string
+                    maxLength: 128
+                    description: 'With code, in a desktop, mobile or command line app: the PKCE verifier of the challenge given to POST /sessions/app with intent reauth. The app''s session then counts as a recent sign-in from when the browser confirmed it was the user'
                 signin_code:
                     type: string
                     maxLength: 128
@@ -32915,6 +32919,12 @@ components:
                     type: string
                     maxLength: 256
                     description: The app's state, given back with the code
+                intent:
+                    type: string
+                    enum:
+                        - signin
+                        - reauth
+                    description: 'What the code is for: signin (the default) opens the app''s session at POST /sessions; reauth confirms it is the user in the app, at POST /sessions/reauth, and needs the caller''s session to have confirmed it recently (RecentAuthRequired otherwise)'
             required:
                 - code_challenge
                 - code_challenge_method

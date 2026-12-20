@@ -88,6 +88,22 @@ if err != nil {
 token := res.JSON201.Session.Token
 ```
 
+The answer's `session.authenticated_at` is the browser's: the app's session counts as a recent sign-in no longer than the browser's did.
+
+A change that needs a recent confirmation (a second factor, a linked provider, a first password, ending the other sessions) answers `403 RecentAuthRequired` when it is older than five minutes. The app can confirm at `POST /sessions/reauth` with a password or an authenticator code; for a user who confirms with a security key, a passkey or a provider, it hands the confirmation over from the browser instead, the same way: the browser asks `POST /sessions/app` with `intent` `reauth` (confirming there first if needed), and the app trades the code it gets, with its own session:
+
+```go
+res, err := c.SessionsReauthPostWithResponse(ctx, api.SessionsReauthPostJSONRequestBody{
+	Code:         &code,
+	CodeVerifier: &verifier,
+})
+if errors.Is(err, api.ErrUnauthorized) {
+	// Refused, and used up: start the hand-off again.
+}
+```
+
+The two codes do not mix: a `reauth` code opens no session, and a sign-in code confirms nothing.
+
 It keeps the session alive with `GET /sessions/refresh`, whose answer has the session's new token:
 
 ```go

@@ -38,7 +38,7 @@ func Test_I_CreateSession_Device(t *testing.T) {
 	mocks.write.ExpectQuery("-- name: InsertSession").
 		WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: time.Hour}, false, types.NullIDV7{}, "password", false,
 			pgtype.Text{}, "desktop", db.FromString("1.4.2"), ua, &addr, db.FromString("FR"), pgtype.Text{},
-			db.FromString("Paris")).
+			db.FromString("Paris"), testhelpers.PgxMockTimeInRange{Range: time.Minute}).
 		WillReturnRows(mocks.write.NewRows(testhelpers.SessionColumns).AddRow(testhelpers.SessionRow(
 			id, user.ID(), time.Now(), time.Now(), time.Now().Add(time.Hour), false, types.NullIDV7{}, "password",
 			false, pgtype.Text{}, time.Now(),

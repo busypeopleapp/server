@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/mfa"
 	"busypeople.tech/server/internal/pkg/rest"
@@ -18,14 +19,25 @@ import (
 
 // HandlePostReauth confirms it is the user of the session, with their
 // password, a security key or a code of their authenticator app: the session then counts
-// as a recent sign-in, which changes to the second factors need.
+// as a recent sign-in, which changes to the second factors need. In an
+// app, a code of POST /sessions/app with intent reauth and its PKCE
+// verifier hand over the browser's confirmation instead: the session
+// counts as a recent sign-in from when the browser confirmed.
 func (r *Resources) HandlePostReauth(ctx context.Context, in PostReauthInput) (route.Response, error) {
-	if err := r.checkIdentity(ctx, in); err != nil {
-		return route.Response{}, err
+	var sess *repository.Session
+	var err error
+	if in.CodeVerifier != "" {
+		sess, err = r.reauthApp(ctx, in)
+	} else {
+		if err = r.checkIdentity(ctx, in); err != nil {
+			return route.Response{}, err
+		}
+		if sess, err = r.auth.Reauthenticated(ctx, in.Session.ID); err != nil {
+			err = fmt.Errorf("failed to record the confirmation: %w", err)
+		}
 	}
-	sess, err := r.auth.Reauthenticated(ctx, in.Session.ID)
 	if err != nil {
-		return route.Response{}, fmt.Errorf("failed to record the confirmation: %w", err)
+		return route.Response{}, err
 	}
 	return route.Response{
 		StatusCode: http.StatusOK,
@@ -56,13 +68,16 @@ func (r *Resources) RegisterPostReauthRoute(s *rest.Server) {
 		route.WithResponse(
 			http.StatusUnauthorized,
 			resterrors.NewBadAuthentication(),
-			loc.GetD(route.SPECS_DOC_DOMAIN, "Wrong password (BadAuthentication), code or security key (MfaInvalid)"),
+			loc.GetD(
+				route.SPECS_DOC_DOMAIN,
+				"Wrong password, or a code of POST /sessions/app that is not valid for this session (BadAuthentication); wrong code of the authenticator app or security key (MfaInvalid)",
+			),
 		),
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Confirms it is the user")),
 		route.WithDescription(
 			loc.GetD(
 				route.SPECS_DOC_DOMAIN,
-				"Confirms it is the user of the session with their password (their directory password for a session opened with an LDAP identity provider), a code of their authenticator app, a security key (ceremony and assertion, from POST /sessions/reauth/options), or a sign-in at a provider linked to the account (signin_code, from the callback of POST /auth/{provider}/link with intent reauth). The session then counts as a recent sign-in for five minutes: changes to the second factors need one (RecentAuthRequired otherwise)",
+				"Confirms it is the user of the session with their password (their directory password for a session opened with an LDAP identity provider), a code of their authenticator app, a security key (ceremony and assertion, from POST /sessions/reauth/options), or a sign-in at a provider linked to the account (signin_code, from the callback of POST /auth/{provider}/link with intent reauth). The session then counts as a recent sign-in for five minutes: changes to the second factors need one (RecentAuthRequired otherwise). In a desktop, mobile or command line app, code and code_verifier hand over a confirmation made in the browser: code is the one-time code of POST /sessions/app with intent reauth, code_verifier the verifier of its PKCE challenge. The code must be the same user's, in the same workspace, and works once, a refused one included (BadAuthentication); the session then counts as a recent sign-in from when the browser confirmed, for the rest of its five minutes",
 			),
 		),
 	)
@@ -113,6 +128,24 @@ func (r *Resources) RegisterPostReauthOptionsRoute(s *rest.Server) {
 			),
 		),
 	)
+}
+
+// reauthApp trades a code of POST /sessions/app with intent reauth and the
+// app's verifier for the browser's confirmation: the session counts as a
+// recent sign-in from then.
+func (r *Resources) reauthApp(ctx context.Context, in PostReauthInput) (*repository.Session, error) {
+	at, err := r.signin.TradeAppReauth(ctx, in.Code, in.CodeVerifier, in.User.ID(), in.Session.Workspace)
+	if errors.Is(err, signin.ErrInvalidCode) {
+		return nil, resterrors.NewBadAuthentication()
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to trade the app code: %w", err)
+	}
+	sess, err := r.auth.AuthenticatedAt(ctx, in.Session.ID, at)
+	if err != nil {
+		return nil, fmt.Errorf("failed to record the confirmation: %w", err)
+	}
+	return sess, nil
 }
 
 // checkIdentity checks the password of the session's user, a sign-in at a

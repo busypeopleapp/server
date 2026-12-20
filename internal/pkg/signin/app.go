@@ -23,6 +23,12 @@ const (
 	// for the user signed in to the browser that asked for the code
 	// ([Instance.AppCode]).
 	IntentApp = "app"
+	// IntentAppReauth confirms it is the user in a desktop, mobile or
+	// command line app, with the confirmation of the browser that asked for
+	// the code ([Instance.AppCode], [Instance.TradeAppReauth]): for an app
+	// whose user can only confirm with a method the browser has (a security
+	// key, a passkey, a provider).
+	IntentAppReauth = "app_reauth"
 	// AppScheme is the app's redirect URL on its own scheme.
 	AppScheme = "busypeople://auth/callback"
 	// AppOOB is the redirect of an app that cannot take the code itself,
@@ -56,10 +62,13 @@ var pkceVerifier = regexp.MustCompile(`^[A-Za-z0-9._~-]{43,128}$`)
 // like other characters.
 const crockford = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
-// AppParams is a signed-in browser handing a session to a desktop or
-// mobile app: what its own session carries, and the app's PKCE challenge.
+// AppParams is a signed-in browser handing a session, or a confirmation
+// that it is the user, to a desktop or mobile app: what its own session
+// carries, and the app's PKCE challenge.
 type AppParams struct {
-	User types.IDV7
+	// Intent is [IntentApp] (the default, when empty) or [IntentAppReauth].
+	Intent string
+	User   types.IDV7
 	// Workspace is the browser session's; none for an instance admin on the
 	// admin host, whose app session is then outside any workspace.
 	Workspace types.NullIDV7
@@ -69,6 +78,10 @@ type AppParams struct {
 	Method string
 	// MFA tells that the browser's session passed a second factor.
 	MFA bool
+	// AuthenticatedAt is when the browser's session last proved who the
+	// user is: the app's session keeps it, and counts as a recent sign-in
+	// no longer than the browser's does.
+	AuthenticatedAt time.Time
 	// Challenge is the S256 PKCE challenge of the app's verifier.
 	Challenge string
 	// Redirect is where the browser hands the code to the app
@@ -83,20 +96,30 @@ type AppGrant struct {
 }
 
 // AppCode returns a one-time code that the app trades with its PKCE
-// verifier for its own session ([Instance.TradeApp]), valid [CodeTTL],
-// or [OOBCodeTTL] for a short code to type ([AppOOB]): [ErrBadRedirect]
-// for a redirect that is not the app's, or a challenge that is not S256.
+// verifier for its own session ([Instance.TradeApp]), or for a
+// confirmation that it is the user ([Instance.TradeAppReauth], with
+// [IntentAppReauth]), valid [CodeTTL], or [OOBCodeTTL] for a short code
+// to type ([AppOOB]): [ErrBadRedirect] for a redirect that is not the
+// app's, or a challenge that is not S256.
 func (i *Instance) AppCode(ctx context.Context, p AppParams) (AppGrant, error) {
 	if !pkceChallenge.MatchString(p.Challenge) || CheckAppRedirect(p.Redirect) != nil {
 		return AppGrant{}, ErrBadRedirect
 	}
+	intent := p.Intent
+	if intent == "" {
+		intent = IntentApp
+	}
+	if intent != IntentApp && intent != IntentAppReauth {
+		return AppGrant{}, fmt.Errorf("unknown app intent %q", intent)
+	}
 	g := grant{
-		Intent:    IntentApp,
-		User:      p.User,
-		Workspace: p.Workspace.IDV7,
-		Provider:  p.Method,
-		MFA:       p.MFA,
-		Challenge: p.Challenge,
+		Intent:          intent,
+		User:            p.User,
+		Workspace:       p.Workspace.IDV7,
+		Provider:        p.Method,
+		MFA:             p.MFA,
+		AuthenticatedAt: p.AuthenticatedAt,
+		Challenge:       p.Challenge,
 	}
 	newCode, ttl := randomToken, CodeTTL
 	if p.Redirect == AppOOB {
@@ -113,32 +136,52 @@ func (i *Instance) AppCode(ctx context.Context, p AppParams) (AppGrant, error) {
 }
 
 // TradeApp trades a code of [Instance.AppCode] and the app's PKCE
-// verifier for the sign-in it stands for. A code works once, in its
-// workspace only (outside any for a code given outside one, to an
-// instance admin still), until it expires; a wrong verifier uses it up
-// too ([ErrInvalidCode]). An out-of-band code is read whatever its case,
-// spaces and dashes.
+// verifier for the sign-in it stands for, with the time the browser last
+// proved who the user is. A code works once, in its workspace only
+// (outside any for a code given outside one, to an instance admin
+// still), until it expires; a wrong verifier, or a code of
+// [IntentAppReauth], uses it up too ([ErrInvalidCode]). An out-of-band
+// code is read whatever its case, spaces and dashes.
 func (i *Instance) TradeApp(
 	ctx context.Context,
 	code, verifier string,
 	workspace types.NullIDV7,
 ) (SignedIn, error) {
-	g, err := i.takeGrant(ctx, normalizeOOBCode(code))
+	g, err := i.takeAppGrant(ctx, IntentApp, code, verifier, workspace)
 	if err != nil {
 		return SignedIn{}, err
-	}
-	inWorkspace := !g.Workspace.Zero()
-	if g.Intent != IntentApp || workspace.Valid != inWorkspace || inWorkspace && workspace.IDV7 != g.Workspace ||
-		!verifies(verifier, g.Challenge) {
-		return SignedIn{}, ErrInvalidCode
 	}
 	// Deactivated since the browser asked for the code, or no longer an
 	// instance admin for a session outside any workspace: no session.
 	usr, err := i.users.Get(ctx, g.User)
-	if err != nil || !usr.Active() || !inWorkspace && !usr.InstanceAdmin() {
+	if err != nil || !usr.Active() || g.Workspace.Zero() && !usr.InstanceAdmin() {
 		return SignedIn{}, ErrInvalidCode
 	}
-	return SignedIn{User: usr, Workspace: g.Workspace, Provider: g.Provider, MFA: g.MFA}, nil
+	return SignedIn{
+		User: usr, Workspace: g.Workspace, Provider: g.Provider, MFA: g.MFA, AuthenticatedAt: g.AuthenticatedAt,
+	}, nil
+}
+
+// TradeAppReauth trades a code of [Instance.AppCode] with
+// [IntentAppReauth] and the app's PKCE verifier for the time the browser
+// last proved who the user is, for the app session of user in workspace
+// (none outside any) to count as a recent sign-in from then. A code works
+// once, for its user and workspace only, until it expires; a wrong
+// verifier, or a code of [IntentApp], uses it up too ([ErrInvalidCode]).
+func (i *Instance) TradeAppReauth(
+	ctx context.Context,
+	code, verifier string,
+	user types.IDV7,
+	workspace types.NullIDV7,
+) (time.Time, error) {
+	g, err := i.takeAppGrant(ctx, IntentAppReauth, code, verifier, workspace)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if g.User != user {
+		return time.Time{}, ErrInvalidCode
+	}
+	return g.AuthenticatedAt, nil
 }
 
 // CheckAppRedirect tells whether a URL is one the app listens
@@ -164,6 +207,28 @@ func CheckAppRedirect(redirect string) error {
 		return ErrBadRedirect
 	}
 	return nil
+}
+
+// takeAppGrant reads what an app's code stands for, once: [ErrInvalidCode]
+// for a code of another intent, another workspace (or one outside any for
+// a code given in one, and the other way round), a verifier that does not
+// match its challenge, or a code made before codes kept the time the
+// browser proved who the user is.
+func (i *Instance) takeAppGrant(
+	ctx context.Context,
+	intent, code, verifier string,
+	workspace types.NullIDV7,
+) (grant, error) {
+	g, err := i.takeGrant(ctx, normalizeOOBCode(code))
+	if err != nil {
+		return grant{}, err
+	}
+	inWorkspace := !g.Workspace.Zero()
+	if g.Intent != intent || workspace.Valid != inWorkspace || inWorkspace && workspace.IDV7 != g.Workspace ||
+		g.AuthenticatedAt.IsZero() || !verifies(verifier, g.Challenge) {
+		return grant{}, ErrInvalidCode
+	}
+	return g, nil
 }
 
 // verifies tells whether a PKCE verifier matches a S256 challenge.
