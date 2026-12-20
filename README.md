@@ -96,7 +96,7 @@ server/
 ├── deployments/            # Container image, development services, Compose deployment example
 ├── internal/pkg/           # Core server packages (not importable externally)
 ├── locales/                # Gettext translation files (.pot/.po)
-├── pkg/                    # Public packages (importable by external consumers)
+├── pkg/                    # SDK modules for apps and integrations, and shared packages
 ├── scripts/                # Development scripts
 ├── skills/                 # Guides for AI coding agents
 ├── testhelpers/            # Shared test utilities and generated mocks
@@ -235,22 +235,30 @@ Core packages, not importable outside the module.
 
 ### [`pkg/`](pkg/)
 
-Public packages, importable by external consumers.
+Apps and integrations import the SDK modules: each is a Go module of its own, tagged with every release (`pkg/<name>/vX.Y.Z`), that imports nothing of the server (`make sdk-lint` checks it). The command line app imports `api`, `e2ee` and `realtime`, and nothing else of this repository.
 
-| Package                                      | Description                                                                                       |
-|----------------------------------------------|---------------------------------------------------------------------------------------------------|
-| [`config`](pkg/config/README.md)             | Environment variable parsing and validation                                                       |
-| [`emoji`](pkg/emoji/README.md)               | Validation of reaction emoji                                                                      |
-| [`integration`](pkg/integration/README.md)   | Go SDK for integrations (its own module, tagged `pkg/integration/vX.Y.Z`)                         |
-| [`saasclient`](pkg/saasclient/README.md)     | Go client of the `/saas` routes, to build a SaaS (its own module, tagged `pkg/saasclient/vX.Y.Z`) |
-| [`realtime`](pkg/realtime/README.md)         | Go client of a member's realtime socket (its own module, tagged `pkg/realtime/vX.Y.Z`)            |
-| [`ranks`](pkg/ranks/README.md)               | Fractional ranks to order siblings                                                                |
-| [`slicesteroid`](pkg/slicesteroid/README.md) | Generic slice utilities                                                                           |
-| [`slugs`](pkg/slugs/README.md)               | Slugs of workspaces, projects and boards                                                          |
-| [`types`](pkg/types/README.md)               | Shared value types (IDV7, NullIDV7, Dictionary)                                                   |
-| [`useragent`](pkg/useragent/README.md)       | Browser and operating system read from a User-Agent                                               |
-| [`validators`](pkg/validators/README.md)     | Common validation functions                                                                       |
-| [`version`](pkg/version/README.md)           | Application version (set at build time)                                                           |
+| SDK module                                 | Description                                                                |
+|--------------------------------------------|----------------------------------------------------------------------------|
+| [`api`](pkg/api/README.md)                 | Go client of the REST API, generated from the routes                       |
+| [`e2ee`](pkg/e2ee/README.md)               | Go client of end-to-end encryption: MLS groups, sealed messages and files  |
+| [`integration`](pkg/integration/README.md) | Go SDK for integrations                                                    |
+| [`realtime`](pkg/realtime/README.md)       | Go client of a member's realtime socket                                    |
+| [`saasclient`](pkg/saasclient/README.md)   | Go client of the `/saas` routes, to build a SaaS                           |
+
+The other packages belong to the server's module: importing one requires the whole module. When an app needs one, it moves into an SDK module instead.
+
+| Package                                      | Description                                         |
+|----------------------------------------------|-----------------------------------------------------|
+| [`config`](pkg/config/README.md)             | Environment variable parsing and validation         |
+| [`emoji`](pkg/emoji/README.md)               | Validation of reaction emoji                        |
+| [`numbers`](pkg/numbers/)                    | Integer conversions for REST outputs                |
+| [`ranks`](pkg/ranks/README.md)               | Fractional ranks to order siblings                  |
+| [`slicesteroid`](pkg/slicesteroid/README.md) | Generic slice utilities                             |
+| [`slugs`](pkg/slugs/README.md)               | Slugs of workspaces, projects and boards            |
+| [`types`](pkg/types/README.md)               | Shared value types (IDV7, NullIDV7, Patch)          |
+| [`useragent`](pkg/useragent/README.md)       | Browser and operating system read from a User-Agent |
+| [`validators`](pkg/validators/README.md)     | Common validation functions                         |
+| [`version`](pkg/version/README.md)           | Application version (set at build time)             |
 
 ### Other directories
 
