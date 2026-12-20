@@ -17,19 +17,23 @@ import (
 )
 
 // fakeMMDC writes a fake mmdc in a directory: it copies its input next to
-// the asked output, then writes a PNG signature (or fails on "bad").
+// the asked output, then writes a PNG signature and the options it got (or
+// fails on "bad").
 const fakeMMDC = `#!/bin/sh
 while [ $# -gt 0 ]; do
   case "$1" in
     --input) in="$2"; shift ;;
     --output) out="$2"; shift ;;
     --scale) scale="$2"; shift ;;
+    --theme) theme="$2"; shift ;;
+    --size) size="$2"; shift ;;
+    --backgroundColor) bg="$2"; shift ;;
   esac
   shift
 done
 if grep -q bad "$in"; then echo "Parse error" >&2; exit 1; fi
 cp "$in" "$out.src"
-printf '\211PNG\r\n\032\nscale=%s' "$scale" > "$out"
+printf '\211PNG\r\n\032\nscale=%s theme=%s size=%s bg=%s' "$scale" "$theme" "$size" "$bg" > "$out"
 `
 
 func writeFake(t *testing.T, name string) string {
@@ -49,31 +53,39 @@ func instance(t *testing.T, path string) *mermaid.Instance {
 func Test_Instance_Render(t *testing.T) {
 	t.Run("without mmdc in PATH, mermaid-cli is unavailable", func(t *testing.T) {
 		t.Setenv("PATH", t.TempDir())
-		_, err := instance(t, "").Render(t.Context(), "graph TD")
+		_, err := instance(t, "").Render(t.Context(), "graph TD", mermaid.Options{})
 		require.ErrorIs(t, err, mermaid.ErrUnavailable)
 	})
 
 	t.Run("mmdc is found in PATH", func(t *testing.T) {
 		t.Setenv("PATH", filepath.Dir(writeFake(t, mermaid.Binary)))
-		out, err := instance(t, "").Render(t.Context(), "graph TD")
+		out, err := instance(t, "").Render(t.Context(), "graph TD", mermaid.Options{})
 		require.NoError(t, err)
-		assert.Equal(t, "\x89PNG\r\n\x1a\nscale=2", string(out))
+		assert.Equal(t, "\x89PNG\r\n\x1a\nscale=2 theme= size= bg=white", string(out))
+	})
+
+	t.Run("the options are passed on", func(t *testing.T) {
+		out, err := instance(t, writeFake(t, "mmdc")).Render(t.Context(), "graph TD", mermaid.Options{
+			Theme: "dark", Size: 640, Background: "transparent",
+		})
+		require.NoError(t, err)
+		assert.Equal(t, "\x89PNG\r\n\x1a\nscale=2 theme=dark size=640 bg=transparent", string(out))
 	})
 
 	t.Run("the set path wins over PATH", func(t *testing.T) {
 		t.Setenv("PATH", t.TempDir())
-		out, err := instance(t, writeFake(t, "my-mmdc")).Render(t.Context(), "graph TD")
+		out, err := instance(t, writeFake(t, "my-mmdc")).Render(t.Context(), "graph TD", mermaid.Options{})
 		require.NoError(t, err)
 		assert.True(t, bytes.HasPrefix(out, []byte("\x89PNG")))
 	})
 
 	t.Run("a set path that is not executable is unavailable", func(t *testing.T) {
-		_, err := instance(t, filepath.Join(t.TempDir(), "missing")).Render(t.Context(), "graph TD")
+		_, err := instance(t, filepath.Join(t.TempDir(), "missing")).Render(t.Context(), "graph TD", mermaid.Options{})
 		require.ErrorIs(t, err, mermaid.ErrUnavailable)
 	})
 
 	t.Run("a diagram mmdc refuses fails to render", func(t *testing.T) {
-		_, err := instance(t, writeFake(t, "mmdc")).Render(t.Context(), "bad diagram")
+		_, err := instance(t, writeFake(t, "mmdc")).Render(t.Context(), "bad diagram", mermaid.Options{})
 		require.ErrorIs(t, err, mermaid.ErrRender)
 	})
 }

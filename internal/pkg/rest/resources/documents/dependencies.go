@@ -18,6 +18,7 @@ import (
 	"busypeople.tech/server/internal/pkg/guests"
 	"busypeople.tech/server/internal/pkg/labels"
 	"busypeople.tech/server/internal/pkg/projects"
+	"busypeople.tech/server/internal/pkg/renders"
 	"busypeople.tech/server/internal/pkg/rest/viaapprest"
 	"busypeople.tech/server/internal/pkg/viaapp"
 	"busypeople.tech/server/internal/pkg/workspaces"
@@ -350,9 +351,10 @@ type Guests interface {
 	) error
 }
 
-// Diagrams draws Mermaid diagrams as PNG images.
-type Diagrams interface {
-	Render(ctx context.Context, source string) ([]byte, error)
+// Renders draws diagrams and math as PNG images.
+type Renders interface {
+	Available(ctx context.Context) []renders.Kind
+	Render(ctx context.Context, req renders.Request) ([]byte, error)
 }
 
 // PDF converts HTML to PDF.

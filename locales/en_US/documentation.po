@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 10:52+0100\n"
+"POT-Creation-Date: 2026-12-20 11:09+0100\n"
 "PO-Revision-Date: 2026-02-18 00:27+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -658,11 +658,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:135
+#: internal/pkg/rest/resterrors/errors.go:136
 msgid "An optional list of details for the error"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:136
+#: internal/pkg/rest/resterrors/errors.go:137
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 
@@ -2251,12 +2251,25 @@ msgstr ""
 msgid "Download an export"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:123
+#: internal/pkg/rest/resources/documents/route_export.go:124
 msgid ""
 "Downloads the latest version as Markdown, HTML, DOCX or PDF (PDF needs a "
 "Gotenberg service), or with inline, serves it for display in the browser "
 "(not DOCX). Mentions show the names the caller sees; images come as "
 "pictures, other embeds as labelled boxes."
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_render.go:76
+msgid "Draw content as an image"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_render.go:77
+msgid ""
+"Draw what a client cannot show itself, such as a terminal, as a PNG image at "
+"twice its display size: a Mermaid diagram, or a LaTeX formula as a block or "
+"in a line. Images are cached by what draws them. A source that cannot be "
+"drawn answers 422; a kind this instance does not draw (no mermaid-cli, no "
+"Gotenberg service) 501 NoRenderer: GET /documents/render lists them."
 msgstr ""
 
 #: internal/pkg/rest/resources/storages/inputs.go:66
@@ -2579,7 +2592,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:151
+#: internal/pkg/rest/resterrors/errors.go:152
 msgid "EventCallNotOpen: when the call opens"
 msgstr ""
 
@@ -2600,6 +2613,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/outputs.go:468
 msgid "Every feature a plan can include, and whether the workspace's does"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_render.go:66
+msgid "Every kind, and whether this instance draws it"
 msgstr ""
 
 #: internal/pkg/rest/resources/integrations/route_admin.go:149
@@ -2632,7 +2649,7 @@ msgid ""
 "(SignInMethodRevoked)"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:122
+#: internal/pkg/rest/resources/documents/route_export.go:123
 msgid "Export a document"
 msgstr ""
 
@@ -4114,7 +4131,7 @@ msgstr ""
 msgid "Identifier of the project"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:176
+#: internal/pkg/rest/resterrors/errors.go:177
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -4403,6 +4420,13 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_navigation.go:456
 msgid "Import a page from Markdown or HTML"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/inputs.go:605
+msgid ""
+"In CSS pixels: a diagram's longest side (its natural size by default), or "
+"the width a formula is laid out in (800 by default; the image is cropped to "
+"the formula). The image is twice as large"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:51
@@ -5163,6 +5187,10 @@ msgstr ""
 msgid "Leave an event's call"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/inputs.go:606
+msgid "Leave the background transparent instead of the theme's"
+msgstr ""
+
 #: internal/pkg/rest/resources/chats/route_membership.go:122
 msgid ""
 "Leaves a channel or a group; the last admin of a channel must name another "
@@ -5635,6 +5663,10 @@ msgstr ""
 msgid ""
 "List the groups of the session workspace by name, with how many active "
 "members each has. Any member can read them, to grant access or mention them."
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_render.go:67
+msgid "List the kinds of content drawn as images"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_groups.go:175
@@ -6454,7 +6486,7 @@ msgstr ""
 msgid "Messages, oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:146
+#: internal/pkg/rest/resterrors/errors.go:147
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr ""
 
@@ -6708,7 +6740,7 @@ msgstr ""
 msgid "Name of the parent task; absent once it is deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:177
+#: internal/pkg/rest/resterrors/errors.go:178
 msgid "Name of the project group"
 msgstr ""
 
@@ -7897,7 +7929,7 @@ msgstr ""
 msgid "Owners of a page, oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_export.go:121
+#: internal/pkg/rest/resources/documents/route_export.go:122
 msgid "PDF asked without a PDF converter (NoPDF)"
 msgstr ""
 
@@ -8398,14 +8430,14 @@ msgid ""
 "50 distinct emoji"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:164
+#: internal/pkg/rest/resterrors/errors.go:165
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
 "label category or the task statuses come from"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:163
+#: internal/pkg/rest/resterrors/errors.go:164
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 
@@ -8542,7 +8574,7 @@ msgid ""
 "authenticated extensions, defaults at the spec root."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:149
+#: internal/pkg/rest/resterrors/errors.go:150
 msgid ""
 "RateLimit, when asking for a guest's code: seconds to wait before asking "
 "again"
@@ -9924,7 +9956,7 @@ msgstr ""
 msgid "Session exists and is valid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:156
+#: internal/pkg/rest/resterrors/errors.go:157
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -10217,7 +10249,7 @@ msgid ""
 "out"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:154
+#: internal/pkg/rest/resterrors/errors.go:155
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -10685,7 +10717,7 @@ msgid ""
 "as JSON, and may not pass the declared size."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:138
+#: internal/pkg/rest/resterrors/errors.go:139
 msgid "Structured values of some errors"
 msgstr ""
 
@@ -11607,7 +11639,7 @@ msgid ""
 "newest first."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:171
+#: internal/pkg/rest/resterrors/errors.go:172
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr ""
@@ -11828,6 +11860,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/e2ee/outputs.go:46
 msgid "The device's last-resort key package, reused"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/inputs.go:603
+msgid "The diagram's source or the formula's LaTeX, as the block holds it"
 msgstr ""
 
 #: internal/pkg/rest/resources/integrations/inputs.go:34
@@ -13366,6 +13402,10 @@ msgstr ""
 msgid "This data was exported less than an hour ago (RateLimit)"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/route_render.go:75
+msgid "This instance does not draw this kind (NoRenderer)"
+msgstr ""
+
 #: internal/pkg/rest/resources/users/outputs.go:49
 msgid "This is the session making the request"
 msgstr ""
@@ -13499,7 +13539,7 @@ msgstr ""
 msgid "Translated description, when there is one"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:134
+#: internal/pkg/rest/resterrors/errors.go:135
 msgid "Translated message describing the error"
 msgstr ""
 
@@ -13645,7 +13685,7 @@ msgid ""
 "day event has none: send false with all_day"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:133
+#: internal/pkg/rest/resterrors/errors.go:134
 msgid "Type of the error"
 msgstr ""
 
@@ -14415,6 +14455,12 @@ msgstr ""
 msgid "What the plan would change"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/inputs.go:602
+msgid ""
+"What the source is: mermaid (a diagram block of kind mermaid), math (a "
+"mathBlock's LaTeX) or math_inline (a mathInline's LaTeX)"
+msgstr ""
+
 #: internal/pkg/rest/resources/projects/outputs.go:406
 msgid ""
 "What the switch does to the project's statuses: copied when switched off, "
@@ -15159,6 +15205,10 @@ msgstr ""
 msgid "Whether the workspace's plan includes it (always without a plan)"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/outputs.go:629
+msgid "Whether this instance draws it; 501 NoRenderer otherwise"
+msgstr ""
+
 #: internal/pkg/rest/resources/projects/outputs.go:664
 msgid "Whether this is the current sprint"
 msgstr ""
@@ -15841,7 +15891,7 @@ msgstr ""
 msgid "audio or video (default), when it starts"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:170
+#: internal/pkg/rest/resterrors/errors.go:171
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr ""
 
@@ -15958,6 +16008,10 @@ msgstr ""
 msgid "iCalendar UID, shared by a series and its changed occurrences"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/inputs.go:604
+msgid "light (dark ink, the default) or dark (light ink)"
+msgstr ""
+
 #: internal/pkg/rest/resources/signin/inputs.go:20
 msgid ""
 "link: link an identity at the identity provider to the account; reauth: "
@@ -15982,6 +16036,10 @@ msgstr ""
 msgid ""
 "matched: tasks and boards go to the target group's category of the same "
 "name; copied: the category is copied into the project, with all its values"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/outputs.go:628
+msgid "mermaid, math or math_inline"
 msgstr ""
 
 #: internal/pkg/rest/resources/users/outputs.go:109

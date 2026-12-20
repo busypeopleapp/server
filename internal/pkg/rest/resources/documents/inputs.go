@@ -589,3 +589,19 @@ type ProjectStartHereOrderInput struct {
 type HomeStartHereInput struct {
 	workspace.AuthenticatedWorkspaceUser
 }
+
+// RenderKindsInput lists the kinds of content drawn.
+type RenderKindsInput struct {
+	workspace.AuthenticatedWorkspaceUser
+}
+
+// RenderInput draws content as an image.
+type RenderInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Kind        string `json:"kind"                  validate:"required,oneof=mermaid math math_inline" description:"What the source is: mermaid (a diagram block of kind mermaid), math (a mathBlock's LaTeX) or math_inline (a mathInline's LaTeX)"`
+	Source      string `json:"source"                validate:"required,max=20000"                      description:"The diagram's source or the formula's LaTeX, as the block holds it"`
+	Theme       string `json:"theme,omitempty"       validate:"omitempty,oneof=light dark"              description:"light (dark ink, the default) or dark (light ink)"`
+	Width       int    `json:"width,omitempty"       validate:"omitempty,min=100,max=4000"              description:"In CSS pixels: a diagram's longest side (its natural size by default), or the width a formula is laid out in (800 by default; the image is cropped to the formula). The image is twice as large"`
+	Transparent bool   `json:"transparent,omitempty"                                                    description:"Leave the background transparent instead of the theme's"`
+}

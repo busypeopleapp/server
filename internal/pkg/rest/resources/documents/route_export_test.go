@@ -18,7 +18,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db/repository"
 	docsModule "busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/files"
-	"busypeople.tech/server/internal/pkg/mermaid"
+	"busypeople.tech/server/internal/pkg/renders"
 	"busypeople.tech/server/internal/pkg/rest/resources/documents"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
 	"busypeople.tech/server/pkg/types"
@@ -152,15 +152,15 @@ func Test_Resource_Export(t *testing.T) {
 		}{
 			"drawn": {
 				setup: func(m *mocks) {
-					m.diagrams.On("Render", mock.Anything, "graph TD").Return(drawn.Bytes(), nil).Once()
-					m.diagrams.On("Render", mock.Anything, "pie").Return(drawn.Bytes(), nil).Once()
-					m.diagrams.On("Render", mock.Anything, "bad").Return(nil, mermaid.ErrRender).Once()
+					m.renders.On("Render", mock.Anything, renders.Request{Kind: renders.KindMermaid, Source: "graph TD"}).Return(drawn.Bytes(), nil).Once()
+					m.renders.On("Render", mock.Anything, renders.Request{Kind: renders.KindMermaid, Source: "pie"}).Return(drawn.Bytes(), nil).Once()
+					m.renders.On("Render", mock.Anything, renders.Request{Kind: renders.KindMermaid, Source: "bad"}).Return(nil, renders.ErrRender).Once()
 				},
 				want: []string{`width="150"`, "<pre><code>bad</code></pre>"},
 			},
 			"unavailable": {
 				setup: func(m *mocks) {
-					m.diagrams.On("Render", mock.Anything, "graph TD").Return(nil, mermaid.ErrUnavailable).Once()
+					m.renders.On("Render", mock.Anything, renders.Request{Kind: renders.KindMermaid, Source: "graph TD"}).Return(nil, renders.ErrUnavailable).Once()
 				},
 				want: []string{`<img alt="" width=`},
 			},

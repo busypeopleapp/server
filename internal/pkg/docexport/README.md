@@ -7,11 +7,12 @@ Renders documents, as ProseMirror JSON, for export. It is pure: callers load the
 | `HTML`   | A standalone HTML page, with a stylesheet; texts are escaped, links keep the targets the schema accepted. It is also the input of PDF conversion ([gotenberg](../gotenberg/README.md)) |
 | `DOCX`   | A Word file (OOXML): title, headings, paragraphs, lists as indented paragraphs with their bullet, number or checkbox, quotes, code, tables, links (relationships) and emphasis         |
 
-| Function         | Description                                                                                  |
-|------------------|----------------------------------------------------------------------------------------------|
-| `DiagramSources` | The sources of a content's Mermaid diagrams, once each, in order                             |
-| `LocaleNames`    | The `Names` of block kinds in a reader's language                                            |
-| `LocaleDates`    | The `Dates` of a reader: their language's long formats, in their time zone (UTC without one) |
+| Function         | Description                                                                                                                                                         |
+|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `DiagramSources` | The sources of a content's Mermaid diagrams, once each, in order                                                                                                    |
+| `MathML`         | LaTeX as MathML, display or inline, rebuilt from an allowlist (see below); false when it is not valid LaTeX. [renders](../renders/README.md) draws formulas from it |
+| `LocaleNames`    | The `Names` of block kinds in a reader's language                                                                                                                   |
+| `LocaleDates`    | The `Dates` of a reader: their language's long formats, in their time zone (UTC without one)                                                                        |
 
 Both can start with a table of contents (`TableOfContents`) and end with the comment threads as endnotes (`Comments`, titled `CommentsTitle`). A thread with a quote shows it; a thread on a whole block (`Thread.Block`, its id) shows the block's kind and title, alt text, file name or start of text, like `Diagram “Flow”`; a thread on the whole page shows the `NameThreadOnPage` name. To-dos start their first line with their checkbox (☑ or ☐).
 

@@ -121,6 +121,7 @@ Server					// 500: An internal server occurred, please try again later
 NoMailing				// 501: Instance has disabled mailing, cannot perform operation
 NoRealtime				// 501: Instance has disabled live updates (no cache store)
 NoPDF					// 501: Instance has no PDF converter
+NoRenderer				// 501: This instance cannot draw this kind of content
 ServerTimeout			// 503: Server timed out while generating the response
 NoStorage				// 503: No storage backend is available to hold the content
 DirectoryUnavailable	// 503: The workspace's directory cannot be reached: try again later

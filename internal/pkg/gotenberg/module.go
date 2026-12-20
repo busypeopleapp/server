@@ -1,6 +1,7 @@
-// Package gotenberg converts HTML to PDF through a Gotenberg service
-// (headless Chromium), an optional dependency like ffmpeg: without its
-// URL (the gotenberg.url instance setting), PDF conversion is disabled.
+// Package gotenberg converts HTML to PDF, and takes PNG screenshots of it,
+// through a Gotenberg service (headless Chromium), an optional dependency
+// like ffmpeg: without its URL (the gotenberg.url instance setting), both
+// are disabled.
 package gotenberg
 
 import (
@@ -12,6 +13,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -23,14 +25,18 @@ import (
 	"busypeople.tech/server/internal/pkg/settings"
 )
 
-// MaxPDFSize is the largest PDF read back, in bytes.
-const MaxPDFSize = 64 << 20
+const (
+	// MaxPDFSize is the largest PDF read back, in bytes.
+	MaxPDFSize = 64 << 20
+	// MaxPNGSize is the largest screenshot read back, in bytes.
+	MaxPNGSize = 16 << 20
+)
 
 // margin is the page margin of PDFs, in inches.
 const margin = "0.6"
 
 // ErrDisabled is returned when no Gotenberg service is configured.
-var ErrDisabled = errors.New("PDF conversion is disabled")
+var ErrDisabled = errors.New("the Gotenberg service is not set up")
 
 // Paper is a paper size.
 type Paper string
@@ -74,40 +80,23 @@ func (i *Instance) Enabled(ctx context.Context) bool {
 
 // HTMLToPDF converts a standalone HTML page to PDF, on a paper size.
 func (i *Instance) HTMLToPDF(ctx context.Context, page []byte, paper Paper) ([]byte, error) {
-	base := i.serviceURL(ctx)
-	if base == "" {
-		return nil, ErrDisabled
+	width, height := "8.27", "11.7"
+	if paper == PaperLetter {
+		width, height = "8.5", "11"
 	}
-	ctx, cancel := context.WithTimeout(ctx, i.timeout(ctx))
-	defer cancel()
-	body, contentType, err := form(page, paper)
-	if err != nil {
-		return nil, err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/forms/chromium/convert/html", body)
-	if err != nil {
-		return nil, fmt.Errorf("failed to build the conversion request: %w", err)
-	}
-	req.Header.Set("Content-Type", contentType)
-	resp, err := i.client.Do(req)
-	if err != nil {
-		i.logger.Warn("PDF conversion failed", zap.Error(err))
-		return nil, fmt.Errorf("failed to convert to PDF: %w", err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
-		detail, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		i.logger.Warn("PDF conversion refused", zap.Int("status", resp.StatusCode), zap.ByteString("detail", detail))
-		return nil, fmt.Errorf("failed to convert to PDF: status %d", resp.StatusCode)
-	}
-	pdf, err := io.ReadAll(io.LimitReader(resp.Body, MaxPDFSize+1))
-	if err != nil {
-		return nil, fmt.Errorf("failed to read the PDF: %w", err)
-	}
-	if len(pdf) > MaxPDFSize {
-		return nil, errors.New("the PDF is too large")
-	}
-	return pdf, nil
+	return i.convert(ctx, "/forms/chromium/convert/html", page, map[string]string{
+		"paperWidth": width, "paperHeight": height, "marginTop": margin, "marginBottom": margin,
+		"marginLeft": margin, "marginRight": margin, "printBackground": "true",
+	}, MaxPDFSize)
+}
+
+// HTMLToPNG takes a PNG screenshot of a standalone HTML page, laid out on
+// a screen width pixels wide: the whole page, however high, on a
+// transparent background where the page sets none.
+func (i *Instance) HTMLToPNG(ctx context.Context, page []byte, width int) ([]byte, error) {
+	return i.convert(ctx, "/forms/chromium/screenshot/html", page, map[string]string{
+		"width": strconv.Itoa(width), "height": "1", "format": "png", "omitBackground": "true",
+	}, MaxPNGSize)
 }
 
 // registerHooks logs at startup whether PDF exports are available, so
@@ -139,9 +128,55 @@ func (i *Instance) serviceURL(ctx context.Context) string {
 	return strings.TrimRight(base, "/")
 }
 
+// convert posts a page as index.html, with fields, to a route of the
+// service; returns the result, max bytes at most.
+func (i *Instance) convert(
+	ctx context.Context,
+	path string,
+	page []byte,
+	fields map[string]string,
+	maxSize int64,
+) ([]byte, error) {
+	base := i.serviceURL(ctx)
+	if base == "" {
+		return nil, ErrDisabled
+	}
+	ctx, cancel := context.WithTimeout(ctx, i.timeout(ctx))
+	defer cancel()
+	body, contentType, err := form(page, fields)
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+path, body)
+	if err != nil {
+		return nil, fmt.Errorf("failed to build the conversion request: %w", err)
+	}
+	req.Header.Set("Content-Type", contentType)
+	resp, err := i.client.Do(req)
+	if err != nil {
+		i.logger.Warn("Gotenberg conversion failed", zap.String("route", path), zap.Error(err))
+		return nil, fmt.Errorf("failed to convert: %w", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		detail, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
+		i.logger.Warn("Gotenberg conversion refused", zap.String("route", path), zap.Int("status", resp.StatusCode),
+			zap.ByteString("detail", detail))
+		return nil, fmt.Errorf("failed to convert: status %d", resp.StatusCode)
+	}
+	out, err := io.ReadAll(io.LimitReader(resp.Body, maxSize+1))
+	if err != nil {
+		return nil, fmt.Errorf("failed to read the conversion: %w", err)
+	}
+	if int64(len(out)) > maxSize {
+		return nil, errors.New("the conversion is too large")
+	}
+	return out, nil
+}
+
 // form builds the multipart form of a conversion: the page as index.html,
-// the paper size and margins in inches.
-func form(page []byte, paper Paper) (*bytes.Buffer, string, error) {
+// and the fields.
+func form(page []byte, fields map[string]string) (*bytes.Buffer, string, error) {
 	var buf bytes.Buffer
 	w := multipart.NewWriter(&buf)
 	f, err := w.CreateFormFile("files", "index.html")
@@ -151,14 +186,7 @@ func form(page []byte, paper Paper) (*bytes.Buffer, string, error) {
 	if _, err = f.Write(page); err != nil {
 		return nil, "", fmt.Errorf("failed to build the conversion form: %w", err)
 	}
-	width, height := "8.27", "11.7"
-	if paper == PaperLetter {
-		width, height = "8.5", "11"
-	}
-	for key, value := range map[string]string{
-		"paperWidth": width, "paperHeight": height, "marginTop": margin, "marginBottom": margin,
-		"marginLeft": margin, "marginRight": margin, "printBackground": "true",
-	} {
+	for key, value := range fields {
 		if err = w.WriteField(key, value); err != nil {
 			return nil, "", fmt.Errorf("failed to build the conversion form: %w", err)
 		}

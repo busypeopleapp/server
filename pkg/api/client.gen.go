@@ -1377,6 +1377,45 @@ func (e DocumentsReferenceInputKind) Valid() bool {
 	}
 }
 
+// Defines values for DocumentsRenderInputKind.
+const (
+	Math       DocumentsRenderInputKind = "math"
+	MathInline DocumentsRenderInputKind = "math_inline"
+	Mermaid    DocumentsRenderInputKind = "mermaid"
+)
+
+// Valid indicates whether the value is a known member of the DocumentsRenderInputKind enum.
+func (e DocumentsRenderInputKind) Valid() bool {
+	switch e {
+	case Math:
+		return true
+	case MathInline:
+		return true
+	case Mermaid:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DocumentsRenderInputTheme.
+const (
+	Dark  DocumentsRenderInputTheme = "dark"
+	Light DocumentsRenderInputTheme = "light"
+)
+
+// Valid indicates whether the value is a known member of the DocumentsRenderInputTheme enum.
+func (e DocumentsRenderInputTheme) Valid() bool {
+	switch e {
+	case Dark:
+		return true
+	case Light:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DocumentsSearchResultOutputAccess.
 const (
 	DocumentsSearchResultOutputAccessComment DocumentsSearchResultOutputAccess = "comment"
@@ -2590,6 +2629,7 @@ const (
 	NoMailing                    ResterrorsErrorType = "NoMailing"
 	NoPDF                        ResterrorsErrorType = "NoPDF"
 	NoRealtime                   ResterrorsErrorType = "NoRealtime"
+	NoRenderer                   ResterrorsErrorType = "NoRenderer"
 	NoStorage                    ResterrorsErrorType = "NoStorage"
 	NotFound                     ResterrorsErrorType = "NotFound"
 	NotInstanceAdmin             ResterrorsErrorType = "NotInstanceAdmin"
@@ -2735,6 +2775,8 @@ func (e ResterrorsErrorType) Valid() bool {
 	case NoPDF:
 		return true
 	case NoRealtime:
+		return true
+	case NoRenderer:
 		return true
 	case NoStorage:
 		return true
@@ -7507,6 +7549,44 @@ type DocumentsRemindersCountOutput struct {
 type DocumentsRemindersOutput struct {
 	// List Reminders, by date and time
 	List []DocumentsReminderOutput `json:"list"`
+}
+
+// DocumentsRenderInput defines model for documentsRenderInput.
+type DocumentsRenderInput struct {
+	// Kind What the source is: mermaid (a diagram block of kind mermaid), math (a mathBlock's LaTeX) or math_inline (a mathInline's LaTeX)
+	Kind DocumentsRenderInputKind `json:"kind"`
+
+	// Source The diagram's source or the formula's LaTeX, as the block holds it
+	Source string `json:"source"`
+
+	// Theme light (dark ink, the default) or dark (light ink)
+	Theme *DocumentsRenderInputTheme `json:"theme,omitempty"`
+
+	// Transparent Leave the background transparent instead of the theme's
+	Transparent *bool `json:"transparent,omitempty"`
+
+	// Width In CSS pixels: a diagram's longest side (its natural size by default), or the width a formula is laid out in (800 by default; the image is cropped to the formula). The image is twice as large
+	Width *int64 `json:"width,omitempty"`
+}
+
+// DocumentsRenderInputKind What the source is: mermaid (a diagram block of kind mermaid), math (a mathBlock's LaTeX) or math_inline (a mathInline's LaTeX)
+type DocumentsRenderInputKind string
+
+// DocumentsRenderInputTheme light (dark ink, the default) or dark (light ink)
+type DocumentsRenderInputTheme string
+
+// DocumentsRenderKindOutput defines model for documentsRenderKindOutput.
+type DocumentsRenderKindOutput struct {
+	// Available Whether this instance draws it; 501 NoRenderer otherwise
+	Available bool `json:"available"`
+
+	// Kind mermaid, math or math_inline
+	Kind string `json:"kind"`
+}
+
+// DocumentsRenderKindsOutput defines model for documentsRenderKindsOutput.
+type DocumentsRenderKindsOutput struct {
+	Kinds []DocumentsRenderKindOutput `json:"kinds"`
 }
 
 // DocumentsResolveInput defines model for documentsResolveInput.
@@ -15956,6 +16036,18 @@ type DocumentsRemindersReminderIdPatchParams struct {
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
+// DocumentsRenderGetParams defines parameters for DocumentsRenderGet.
+type DocumentsRenderGetParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// DocumentsRenderPostParams defines parameters for DocumentsRenderPost.
+type DocumentsRenderPostParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
 // DocumentsResolvePostParams defines parameters for DocumentsResolvePost.
 type DocumentsResolvePostParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
@@ -18264,6 +18356,9 @@ type DocumentsRemindersPostJSONRequestBody = DocumentsPostReminderInput
 // DocumentsRemindersReminderIdPatchJSONRequestBody defines body for DocumentsRemindersReminderIdPatch for application/json ContentType.
 type DocumentsRemindersReminderIdPatchJSONRequestBody = DocumentsPatchReminderInput
 
+// DocumentsRenderPostJSONRequestBody defines body for DocumentsRenderPost for application/json ContentType.
+type DocumentsRenderPostJSONRequestBody = DocumentsRenderInput
+
 // DocumentsResolvePostJSONRequestBody defines body for DocumentsResolvePost for application/json ContentType.
 type DocumentsResolvePostJSONRequestBody = DocumentsResolveInput
 
@@ -20115,6 +20210,35 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdPatch` operationId).
 	DocumentsRemindersReminderIdPatch(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdPatchParams, body DocumentsRemindersReminderIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DocumentsRenderGet List the kinds of content drawn as images
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Corresponds with GET /documents/render (the `DocumentsRenderGet` operationId).
+	DocumentsRenderGet(ctx context.Context, params *DocumentsRenderGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DocumentsRenderPostWithBody Draw content as an image
+	//
+	// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+	DocumentsRenderPostWithBody(ctx context.Context, params *DocumentsRenderPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DocumentsRenderPost Draw content as an image
+	//
+	// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+	DocumentsRenderPost(ctx context.Context, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DocumentsResolvePostWithBody Resolve references
 	//
@@ -27131,6 +27255,65 @@ func (c *Client) DocumentsRemindersReminderIdPatchWithBody(ctx context.Context, 
 // Corresponds with PATCH /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdPatch` operationId).
 func (c *Client) DocumentsRemindersReminderIdPatch(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdPatchParams, body DocumentsRemindersReminderIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDocumentsRemindersReminderIdPatchRequest(c.Server, reminderId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DocumentsRenderGet List the kinds of content drawn as images
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Corresponds with GET /documents/render (the `DocumentsRenderGet` operationId).
+func (c *Client) DocumentsRenderGet(ctx context.Context, params *DocumentsRenderGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsRenderGetRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DocumentsRenderPostWithBody Draw content as an image
+//
+// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+func (c *Client) DocumentsRenderPostWithBody(ctx context.Context, params *DocumentsRenderPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsRenderPostRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DocumentsRenderPost Draw content as an image
+//
+// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+func (c *Client) DocumentsRenderPost(ctx context.Context, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsRenderPostRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -43510,6 +43693,99 @@ func NewDocumentsRemindersReminderIdPatchRequestWithBody(server string, reminder
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewDocumentsRenderGetRequest constructs an http.Request for the DocumentsRenderGet method
+func NewDocumentsRenderGetRequest(server string, params *DocumentsRenderGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/documents/render"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewDocumentsRenderPostRequest calls the generic DocumentsRenderPost builder with application/json body
+func NewDocumentsRenderPostRequest(server string, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDocumentsRenderPostRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewDocumentsRenderPostRequestWithBody constructs an http.Request for the DocumentsRenderPost method, with any body, and a specified content type
+func NewDocumentsRenderPostRequestWithBody(server string, params *DocumentsRenderPostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/documents/render"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -65112,6 +65388,37 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdPatch` operationId).
 	DocumentsRemindersReminderIdPatchWithResponse(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdPatchParams, body DocumentsRemindersReminderIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsRemindersReminderIdPatchResponse, error)
 
+	// DocumentsRenderGetWithResponse List the kinds of content drawn as images
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /documents/render (the `DocumentsRenderGet` operationId).
+	DocumentsRenderGetWithResponse(ctx context.Context, params *DocumentsRenderGetParams, reqEditors ...RequestEditorFn) (*DocumentsRenderGetResponse, error)
+
+	// DocumentsRenderPostWithBodyWithResponse Draw content as an image
+	//
+	// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+	DocumentsRenderPostWithBodyWithResponse(ctx context.Context, params *DocumentsRenderPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DocumentsRenderPostResponse, error)
+
+	// DocumentsRenderPostWithResponse Draw content as an image
+	//
+	// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+	DocumentsRenderPostWithResponse(ctx context.Context, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsRenderPostResponse, error)
+
 	// DocumentsResolvePostWithBodyWithResponse Resolve references
 	//
 	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
@@ -80091,6 +80398,172 @@ func (r DocumentsRemindersReminderIdPatchResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DocumentsRemindersReminderIdPatchResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DocumentsRenderGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DocumentsRenderKindsOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON200() *DocumentsRenderKindsOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DocumentsRenderGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DocumentsRenderGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DocumentsRenderGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DocumentsRenderGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DocumentsRenderPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ResterrorsError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON501() *ResterrorsError {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DocumentsRenderPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DocumentsRenderPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DocumentsRenderPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DocumentsRenderPostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -115921,6 +116394,55 @@ func (c *ClientWithResponses) DocumentsRemindersReminderIdPatchWithResponse(ctx 
 	return ParseDocumentsRemindersReminderIdPatchResponse(rsp)
 }
 
+// DocumentsRenderGetWithResponse List the kinds of content drawn as images
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /documents/render (the `DocumentsRenderGet` operationId).
+func (c *ClientWithResponses) DocumentsRenderGetWithResponse(ctx context.Context, params *DocumentsRenderGetParams, reqEditors ...RequestEditorFn) (*DocumentsRenderGetResponse, error) {
+	rsp, err := c.DocumentsRenderGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsRenderGetResponse(rsp)
+}
+
+// DocumentsRenderPostWithBodyWithResponse Draw content as an image
+//
+// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+func (c *ClientWithResponses) DocumentsRenderPostWithBodyWithResponse(ctx context.Context, params *DocumentsRenderPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DocumentsRenderPostResponse, error) {
+	rsp, err := c.DocumentsRenderPostWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsRenderPostResponse(rsp)
+}
+
+// DocumentsRenderPostWithResponse Draw content as an image
+//
+// Draw what a client cannot show itself, such as a terminal, as a PNG image at twice its display size: a Mermaid diagram, or a LaTeX formula as a block or in a line. Images are cached by what draws them. A source that cannot be drawn answers 422; a kind this instance does not draw (no mermaid-cli, no Gotenberg service) 501 NoRenderer: GET /documents/render lists them.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /documents/render (the `DocumentsRenderPost` operationId).
+func (c *ClientWithResponses) DocumentsRenderPostWithResponse(ctx context.Context, params *DocumentsRenderPostParams, body DocumentsRenderPostJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsRenderPostResponse, error) {
+	rsp, err := c.DocumentsRenderPost(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsRenderPostResponse(rsp)
+}
+
 // DocumentsResolvePostWithBodyWithResponse Resolve references
 //
 // Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
@@ -132335,6 +132857,142 @@ func ParseDocumentsRemindersReminderIdPatchResponse(rsp *http.Response) (*Docume
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDocumentsRenderGetResponse parses an HTTP response from a DocumentsRenderGetWithResponse call
+func ParseDocumentsRenderGetResponse(rsp *http.Response) (*DocumentsRenderGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DocumentsRenderGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DocumentsRenderKindsOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDocumentsRenderPostResponse parses an HTTP response from a DocumentsRenderPostWithResponse call
+func ParseDocumentsRenderPostResponse(rsp *http.Response) (*DocumentsRenderPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DocumentsRenderPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
 		var dest Error503

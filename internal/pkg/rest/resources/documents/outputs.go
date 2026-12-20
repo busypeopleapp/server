@@ -616,3 +616,15 @@ type GuestsOutput struct {
 func getGuestsOutput(list []guests.Invitation) GuestsOutput {
 	return GuestsOutput{List: slicesteroid.Map(list, guestsrest.NewInvitationOutput)}
 }
+
+// RenderKindsOutput lists the kinds of content POST /documents/render
+// draws.
+type RenderKindsOutput struct {
+	Kinds []RenderKindOutput `json:"kinds" validate:"required"`
+}
+
+// RenderKindOutput is a kind of content drawn.
+type RenderKindOutput struct {
+	Kind      string `json:"kind"      description:"mermaid, math or math_inline"                             validate:"required"`
+	Available bool   `json:"available" description:"Whether this instance draws it; 501 NoRenderer otherwise"`
+}

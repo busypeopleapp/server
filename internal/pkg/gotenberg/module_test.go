@@ -66,3 +66,30 @@ func Test_Instance_HTMLToPDF(t *testing.T) {
 		require.Error(t, err)
 	})
 }
+
+func Test_Instance_HTMLToPNG(t *testing.T) {
+	t.Run("without a URL, screenshots are disabled", func(t *testing.T) {
+		_, err := withURL(t, "").HTMLToPNG(t.Context(), []byte("<p>x</p>"), 800)
+		require.ErrorIs(t, err, gotenberg.ErrDisabled)
+	})
+
+	t.Run("the page is screenshot whole, on a transparent background", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			assert.Equal(t, "/forms/chromium/screenshot/html", r.URL.Path)
+			assert.NoError(t, r.ParseMultipartForm(1<<20))
+			_, header, err := r.FormFile("files")
+			if !assert.NoError(t, err) {
+				return
+			}
+			assert.Equal(t, "index.html", header.Filename)
+			assert.Equal(t, "640", r.FormValue("width"))
+			assert.Equal(t, "png", r.FormValue("format"))
+			assert.Equal(t, "true", r.FormValue("omitBackground"))
+			_, _ = w.Write([]byte("\x89PNG"))
+		}))
+		defer srv.Close()
+		out, err := withURL(t, srv.URL).HTMLToPNG(t.Context(), []byte("<p>x</p>"), 640)
+		require.NoError(t, err)
+		assert.Equal(t, "\x89PNG", string(out))
+	})
+}
