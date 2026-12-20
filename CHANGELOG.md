@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### documentation
+- prepare the server for the command line app ([#11](https://github.com/busypeopleapp/server/issues/11)) ([26c14c3](https://github.com/busypeopleapp/server/commit/26c14c3922baab07600a2e7da4efb1bf0279413d))
+
+#### foundation
+- prepare the server for the command line app ([#11](https://github.com/busypeopleapp/server/issues/11)) ([26c14c3](https://github.com/busypeopleapp/server/commit/26c14c3922baab07600a2e7da4efb1bf0279413d))
+
+#### tooling
+- prepare the server for the command line app ([#11](https://github.com/busypeopleapp/server/issues/11)) ([26c14c3](https://github.com/busypeopleapp/server/commit/26c14c3922baab07600a2e7da4efb1bf0279413d))
+
+#### translations
+- prepare the server for the command line app ([#11](https://github.com/busypeopleapp/server/issues/11)) ([26c14c3](https://github.com/busypeopleapp/server/commit/26c14c3922baab07600a2e7da4efb1bf0279413d))
+
 ### Fix
 
 #### tooling
