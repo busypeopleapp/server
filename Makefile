@@ -161,9 +161,10 @@ go-test: go-check
 
 # The SDKs (SDK_DIRS) are modules of their own, which the root's ./...
 # leaves out: these run the root's tools on each. sdk-lint checks that its
-# modules are tidy, formats and lints it with the root's golangci-lint
-# configuration, runs funclayout, and checks the licenses of what it
-# compiles (the integrations SDK's examples included).
+# modules are tidy and import nothing of the server but each other
+# (scripts/check_sdk_imports), formats and lints it with the root's
+# golangci-lint configuration, runs funclayout, and checks the licenses of
+# what it compiles (the integrations SDK's examples included).
 sdk-lint: go-check
 	@lint="$$(go tool -n github.com/golangci/golangci-lint/v2/cmd/golangci-lint)" && \
 	vet="$$(go tool -n busypeople.tech/server/cmd/analysis/funclayout)" && \
@@ -171,6 +172,7 @@ sdk-lint: go-check
 	for dir in $(SDK_DIRS); do \
 		echo ">> Linting the SDK $$dir" && \
 		(cd $$dir && go mod tidy -diff && \
+		$(CURDIR)/scripts/check_sdk_imports $(addprefix busypeople.tech/server/,$(SDK_DIRS)) && \
 		"$$lint" fmt -c $(CURDIR)/configs/golangci.yaml ./... && \
 		"$$lint" run --path-mode=abs -c $(CURDIR)/configs/golangci.yaml ./... && \
 		go vet -vettool="$$vet" ./... && \

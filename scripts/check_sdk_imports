@@ -1,0 +1,44 @@
+#!/usr/bin/env sh
+# Checks that the Go module of the current directory, an SDK of pkg/, imports
+# nothing of the server: no package of busypeople.tech/server outside its
+# own module and the other SDK modules given as arguments, tests included,
+# and no requirement of the server's root module. Its users (bp, the
+# desktop app, integrations) import it without the server's dependencies.
+#
+#   cd pkg/api && ../../scripts/check_sdk_imports busypeople.tech/server/pkg/e2ee ...
+#
+# make sdk-lint runs it on every module of SDK_DIRS.
+set -eu
+
+module=$(go list -m)
+
+if go list -m all | awk '{print $1}' | grep -qx 'busypeople.tech/server'; then
+	echo ">> $module requires the server's module busypeople.tech/server" >&2
+	exit 1
+fi
+
+# Every package the module's packages and tests import, by path: a test
+# variant is written "path [pkg.test]", so keep the path only. go list runs
+# alone first, so that its failure stops the check.
+deps=$(go list -deps -test -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./...)
+imports=$(printf '%s\n' "$deps" | awk '{print $1}' | grep '^busypeople\.tech/server' | sort -u || true)
+
+bad=""
+for path in $imports; do
+	ok=""
+	for allowed in "$module" "$@"; do
+		case "$path" in
+		"$allowed" | "$allowed"/* | "$allowed".test | "$allowed"_test) ok=1 ;;
+		esac
+	done
+	[ -n "$ok" ] || bad="$bad $path"
+done
+
+if [ -n "$bad" ]; then
+	echo ">> $module imports packages of the server:" >&2
+	for path in $bad; do
+		echo "   $path" >&2
+	done
+	echo "   An SDK imports only the standard library, third-party modules and the other SDKs (SDK_DIRS)." >&2
+	exit 1
+fi
