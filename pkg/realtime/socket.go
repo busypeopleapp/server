@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -345,11 +346,27 @@ func (s *Socket) connect(ctx context.Context, reconnected bool) (closeInfo, erro
 	}
 	u := *s.url
 	u.RawQuery = url.Values{"ticket": {ticket}}.Encode()
-	dialer := websocket.Dialer{HandshakeTimeout: s.opts.handshakeTimeout, Proxy: http.ProxyFromEnvironment}
+	// The handshake does not end with ctx once the connection is open:
+	// closing it does.
+	var stopClosing func() bool
+	dialer := websocket.Dialer{
+		HandshakeTimeout: s.opts.handshakeTimeout,
+		Proxy:            http.ProxyFromEnvironment,
+		NetDialContext: func(dctx context.Context, network, addr string) (net.Conn, error) {
+			c, dialErr := (&net.Dialer{}).DialContext(dctx, network, addr)
+			if dialErr == nil {
+				stopClosing = context.AfterFunc(ctx, func() { _ = c.Close() })
+			}
+			return c, dialErr
+		},
+	}
 	if t, ok := s.opts.http.Transport.(*http.Transport); ok && t.TLSClientConfig != nil {
 		dialer.TLSClientConfig = t.TLSClientConfig.Clone()
 	}
 	conn, resp, err := dialer.DialContext(ctx, u.String(), s.opts.header.Clone())
+	if stopClosing != nil {
+		stopClosing()
+	}
 	if resp != nil && resp.Body != nil {
 		_ = resp.Body.Close()
 	}
