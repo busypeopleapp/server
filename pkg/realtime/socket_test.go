@@ -76,7 +76,11 @@ func (s *server) socket(opts ...realtime.Option) *realtime.Socket {
 	ticket := func(context.Context) (string, error) {
 		return fmt.Sprintf("t%d", n.Add(1)), nil
 	}
-	opts = append([]realtime.Option{realtime.WithBackoff(5*time.Millisecond, 20*time.Millisecond)}, opts...)
+	opts = append(
+		[]realtime.Option{
+			realtime.WithBackoff(realtime.Backoff{First: 5 * time.Millisecond, Longest: 20 * time.Millisecond}),
+		},
+		opts...)
 	sock, err := realtime.New(s.srv.URL+"/v1/", ticket, opts...)
 	if err != nil {
 		s.t.Fatal(err)
@@ -383,7 +387,9 @@ func TestSocket_retriesRefusals(t *testing.T) {
 				_, _, _ = conn.ReadMessage()
 			})
 			s.status.Store(status)
-			sock := s.socket(realtime.WithBackoff(time.Millisecond, 2*time.Millisecond))
+			sock := s.socket(
+				realtime.WithBackoff(realtime.Backoff{First: time.Millisecond, Longest: 2 * time.Millisecond}),
+			)
 			disconnects := make(chan error, 8)
 			sock.OnDisconnect(func(err error, _ time.Duration) {
 				select {
@@ -484,5 +490,47 @@ func skipUntil(t *testing.T, received <-chan realtime.Frame, match func(realtime
 		if match(wait(t, received)) {
 			return
 		}
+	}
+}
+
+func TestSocket_limits(t *testing.T) {
+	for name, tt := range map[string]struct {
+		opt    realtime.Option
+		script func(conn *websocket.Conn)
+	}{
+		"a silent server past the read timeout": {
+			realtime.WithReadTimeout(50 * time.Millisecond),
+			func(conn *websocket.Conn) { _, _, _ = conn.ReadMessage() },
+		},
+		"a frame past the largest size": {
+			realtime.WithMaxFrameSize(64),
+			func(conn *websocket.Conn) {
+				send(conn, realtime.Frame{Type: "chat.event", Data: json.RawMessage(`"` + strings.Repeat("x", 128) + `"`)})
+				_, _, _ = conn.ReadMessage()
+			},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newServer(t, tt.script)
+			sock := s.socket(tt.opt)
+			frames := make(chan realtime.Frame, 1)
+			sock.OnFrame(func(_ context.Context, f realtime.Frame) { frames <- f })
+			disconnects := make(chan error, 8)
+			sock.OnDisconnect(func(err error, _ time.Duration) {
+				select {
+				case disconnects <- err:
+				default:
+				}
+			})
+			run(t, sock)
+			if err := wait(t, disconnects); err == nil {
+				t.Error("no disconnection error")
+			}
+			select {
+			case f := <-frames:
+				t.Errorf("frame %s handled", f.Type)
+			default:
+			}
+		})
 	}
 }

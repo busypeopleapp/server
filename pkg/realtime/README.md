@@ -52,9 +52,9 @@ return sock.Run(ctx)
 
 `New` takes the API's address (`http(s)`; the socket is `ws(s)://<address>/realtime`) and the [ticket function](#tickets). `Run` connects, reads, and reconnects until its context ends or the socket [stops](#stopping). A `Frame` is `{type, workspace, chat, seq, data}`, `data` left raw: its type tells how to read it (see the server's [frames](../../internal/pkg/realtime/README.md#sockets)).
 
-`OnFrame` handles the frames one at a time, in the order they came, on one goroutine. A slow handler holds the next frames: past 256 waiting, the socket stops reading and the server closes it as too slow (`1008`), after which it reconnects.
+`OnFrame` handles the frames one at a time, in the order they came, on one goroutine. A slow handler holds the next frames: past 256 waiting (`WithQueueSize`), the socket stops reading and the server closes it as too slow (`1008`), after which it reconnects.
 
-The socket answers the server's pings (every 25 s), which keep the user online, and drops a connection silent for 60 s.
+The socket answers the server's pings (every 25 s), which keep the user online, and drops a connection silent for 60 s (`WithReadTimeout`).
 
 ## Tickets
 
@@ -136,32 +136,37 @@ The steps themselves go through the API ([co-editing routes](../../internal/pkg/
 
 ## Sending
 
-`Send` writes a frame to the server (`presence.heartbeat`, `typing`, `document.join`...), within the context's deadline or 10 s; `ErrNotConnected` while no socket is open. Frames are written one at a time.
+`Send` writes a frame to the server (`presence.heartbeat`, `typing`, `document.join`...), within the context's deadline or 10 s (`WithWriteTimeout`); `ErrNotConnected` while no socket is open. Frames are written one at a time.
 
 `Watch(ctx, workspace, chat)` follows a chat the user is not a member of (a public channel's preview: `chat.watch`), now if the socket is open, and again on each connection, since the server forgets a socket's watches when it closes. Past `MaxWatches` (5), the oldest is dropped, as the server does. `Unwatch` stops it.
 
 ## Stopping
 
-| Cause                                                                                                                           | `Run`                                                                                                                    |
-|---------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
-| Its context ends                                                                                                                | Closes the socket (`1000`) and returns the context's error                                                               |
-| The server closes it with `4401` (session ended)                                                                                | Returns a `*SessionEndedError` with the reason (`signed_out`, `expired`...)                                              |
-| The ticket function returns an error wrapping `ErrSessionEnded`                                                                 | Returns it                                                                                                               |
-| The server runs without realtime (`501`), or the ticket function says so (`ErrNoRealtime`)                                      | Returns it: read the API instead                                                                                         |
-| A refused ticket (`401`: `ErrTicketRefused`), a lost connection, a server stopping (`1001`), too slow (`1008`), any other error | Retries with a backoff from 1 s, doubling up to 5 min, give or take 20%, starting over once a connection lasted a minute |
-| A refused Origin (`403`: `ErrOriginRefused`)                                                                                    | Retries ten times slower: a browser's session, or a server from before native apps' sockets                              |
+| Cause                                                                                                                           | `Run`                                                                                                                                    |
+|---------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Its context ends                                                                                                                | Closes the socket (`1000`) and returns the context's error                                                                               |
+| The server closes it with `4401` (session ended)                                                                                | Returns a `*SessionEndedError` with the reason (`signed_out`, `expired`...)                                                              |
+| The ticket function returns an error wrapping `ErrSessionEnded`                                                                 | Returns it                                                                                                                               |
+| The server runs without realtime (`501`), or the ticket function says so (`ErrNoRealtime`)                                      | Returns it: read the API instead                                                                                                         |
+| A refused ticket (`401`: `ErrTicketRefused`), a lost connection, a server stopping (`1001`), too slow (`1008`), any other error | Retries with a backoff from 1 s, doubling up to 5 min, give or take 20%, starting over once a connection lasted a minute (`WithBackoff`) |
+| A refused Origin (`403`: `ErrOriginRefused`)                                                                                    | Retries ten times slower: a browser's session, or a server from before native apps' sockets                                              |
 
 `OnDisconnect` runs before each retry, with the error and the delay; not when `Run` stops. `*SessionEndedError` wraps `ErrSessionEnded`. `Run` is called once at a time (`ErrRunning`).
 
 ## Options
 
-| Option                        | Does                                                                                               |
-|-------------------------------|----------------------------------------------------------------------------------------------------|
-| `WithHTTPClient(c)`           | Takes the TLS configuration of the client's `*http.Transport` (a private certificate authority)    |
-| `WithHeader(key, value)`      | A header of the opening request, such as `User-Agent`                                              |
-| `WithLogger(l)`               | Logs connections and disconnections (`*slog.Logger`; none by default)                              |
-| `WithKeepalive(d)`            | How often the documents joined send their awareness again (30 s by default; under 45 s)            |
-| `WithBackoff(first, longest)` | The delays between attempts: the first and the longest it doubles up to (1 s and 5 min by default) |
+| Option                      | Does                                                                                                                                                                                                              |
+|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `WithHTTPClient(c)`         | Takes the TLS configuration of the client's `*http.Transport` (a private certificate authority)                                                                                                                   |
+| `WithHeader(key, value)`    | A header of the opening request, such as `User-Agent`                                                                                                                                                             |
+| `WithLogger(l)`             | Logs connections and disconnections (`*slog.Logger`; none by default)                                                                                                                                             |
+| `WithKeepalive(d)`          | How often the documents joined send their awareness again (30 s by default; under 45 s)                                                                                                                           |
+| `WithBackoff(Backoff{...})` | The delays between attempts: `First` (1 s), the `Longest` it doubles up to (5 min), `ResetAfter` a connection lasting that long (1 min), `SlowFactor` after a refused Origin (10); a zero field keeps its default |
+| `WithReadTimeout(d)`        | How long a connection may stay silent before it is dropped (60 s; above the server's 25 s ping period)                                                                                                            |
+| `WithWriteTimeout(d)`       | How long writing a frame may take (10 s)                                                                                                                                                                          |
+| `WithHandshakeTimeout(d)`   | How long opening a connection may take (30 s)                                                                                                                                                                     |
+| `WithMaxFrameSize(n)`       | The largest frame read, in bytes (8 MiB); a larger one drops the connection                                                                                                                                       |
+| `WithQueueSize(n)`          | How many frames wait for the `OnFrame` handler before the socket stops reading (256)                                                                                                                              |
 
 The socket goes through the proxy of the environment (`HTTPS_PROXY`...).
 

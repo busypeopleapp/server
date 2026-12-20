@@ -102,7 +102,7 @@ func New(apiURL string, ticket TicketFunc, opts ...Option) (*Socket, error) {
 }
 
 // OnFrame sets what handles the server's frames, one at a time, in the
-// order they came. A slow handler holds the next frames: past 256 waiting,
+// order they came. A slow handler holds the next frames: past 256 waiting ([WithQueueSize]),
 // the socket stops reading, and the server closes it as too slow (it then
 // reconnects).
 func (s *Socket) OnFrame(fn func(ctx context.Context, f Frame)) {
@@ -157,7 +157,7 @@ func (s *Socket) Run(ctx context.Context) error {
 			s.opts.logger.InfoContext(ctx, "realtime socket stopped", "error", stop)
 			return stop
 		}
-		if info.opened && (info.code == CloseRemoved || time.Since(info.openedAt) >= stableAfter) {
+		if info.opened && (info.code == CloseRemoved || time.Since(info.openedAt) >= s.opts.backoff.ResetAfter) {
 			attempt = 0
 		}
 		switch {
@@ -287,27 +287,6 @@ func (s *Socket) LeaveDocument(ctx context.Context, workspace, document string) 
 	return s.write(ctx, conn, left.frame(FrameDocumentLeave))
 }
 
-// Timings of the socket.
-const (
-	// readTimeout is how long a socket may stay silent: the server pings
-	// every 25 s.
-	readTimeout = 60 * time.Second
-	// writeTimeout is how long a write may take.
-	writeTimeout = 10 * time.Second
-	// handshakeTimeout is how long opening a socket may take.
-	handshakeTimeout = 30 * time.Second
-	// maxFrame is the largest frame read.
-	maxFrame = 8 << 20
-	// queueSize is how many frames wait for the handler before the socket
-	// stops reading.
-	queueSize = 256
-	// stableAfter is how long a socket must stay open for the backoff to
-	// start over.
-	stableAfter = time.Minute
-	// slowFactor lengthens the backoff after a refusal that lasts.
-	slowFactor = 10
-)
-
 // watch is a chat the socket follows.
 type watch struct {
 	workspace string
@@ -366,7 +345,7 @@ func (s *Socket) connect(ctx context.Context, reconnected bool) (closeInfo, erro
 	}
 	u := *s.url
 	u.RawQuery = url.Values{"ticket": {ticket}}.Encode()
-	dialer := websocket.Dialer{HandshakeTimeout: handshakeTimeout, Proxy: http.ProxyFromEnvironment}
+	dialer := websocket.Dialer{HandshakeTimeout: s.opts.handshakeTimeout, Proxy: http.ProxyFromEnvironment}
 	if t, ok := s.opts.http.Transport.(*http.Transport); ok && t.TLSClientConfig != nil {
 		dialer.TLSClientConfig = t.TLSClientConfig.Clone()
 	}
@@ -388,14 +367,14 @@ func (s *Socket) connect(ctx context.Context, reconnected bool) (closeInfo, erro
 func (s *Socket) read(ctx context.Context, conn *websocket.Conn, reconnected bool) closeInfo {
 	info := closeInfo{opened: true, openedAt: time.Now()}
 	s.opts.logger.InfoContext(ctx, "realtime socket open", "reconnected", reconnected)
-	conn.SetReadLimit(maxFrame)
-	_ = conn.SetReadDeadline(time.Now().Add(readTimeout))
+	conn.SetReadLimit(s.opts.maxFrame)
+	_ = conn.SetReadDeadline(time.Now().Add(s.opts.readTimeout))
 	conn.SetPingHandler(func(data string) error {
-		_ = conn.SetReadDeadline(time.Now().Add(readTimeout))
-		return conn.WriteControl(websocket.PongMessage, []byte(data), time.Now().Add(writeTimeout))
+		_ = conn.SetReadDeadline(time.Now().Add(s.opts.readTimeout))
+		return conn.WriteControl(websocket.PongMessage, []byte(data), time.Now().Add(s.opts.writeTimeout))
 	})
 
-	items := make(chan item, queueSize)
+	items := make(chan item, s.opts.queueSize)
 	handled := make(chan struct{})
 	go func() {
 		defer close(handled)
@@ -419,7 +398,7 @@ func (s *Socket) read(ctx context.Context, conn *websocket.Conn, reconnected boo
 		if _, data, err = conn.ReadMessage(); err != nil {
 			break
 		}
-		_ = conn.SetReadDeadline(time.Now().Add(readTimeout))
+		_ = conn.SetReadDeadline(time.Now().Add(s.opts.readTimeout))
 		var f Frame
 		if json.Unmarshal(data, &f) != nil || f.Type == "" {
 			continue
@@ -453,7 +432,7 @@ func (s *Socket) keep(ctx context.Context, conn *websocket.Conn, stop <-chan str
 			return
 		case <-ctx.Done():
 			_ = conn.WriteControl(websocket.CloseMessage,
-				websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""), time.Now().Add(writeTimeout))
+				websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""), time.Now().Add(s.opts.writeTimeout))
 			_ = conn.Close()
 			return
 		case <-ticker.C:
@@ -503,14 +482,14 @@ func (s *Socket) handle(ctx context.Context, items <-chan item, reconnected bool
 	}
 }
 
-// write writes a frame, within ctx's deadline or writeTimeout, the
+// write writes a frame, within ctx's deadline or the write timeout, the
 // sooner.
 func (s *Socket) write(ctx context.Context, conn *websocket.Conn, f Frame) error {
 	data, err := json.Marshal(f)
 	if err != nil {
 		return fmt.Errorf("failed to encode the frame: %w", err)
 	}
-	deadline := time.Now().Add(writeTimeout)
+	deadline := time.Now().Add(s.opts.writeTimeout)
 	if d, ok := ctx.Deadline(); ok && d.Before(deadline) {
 		deadline = d
 	}
@@ -531,9 +510,14 @@ func (s *Socket) disconnectHandler() func(error, time.Duration) {
 
 // delay is the wait before the next attempt, after err.
 func (s *Socket) delay(err error, attempt int) time.Duration {
-	policy := s.opts.backoff
+	b := s.opts.backoff
+	policy := [2]time.Duration{b.First, b.Longest}
 	if errors.Is(err, ErrOriginRefused) {
-		policy = [2]time.Duration{policy[0] * slowFactor, policy[1] * slowFactor}
+		factor := int64(b.SlowFactor)
+		policy = [2]time.Duration{
+			time.Duration(int64(policy[0]) * factor),
+			time.Duration(int64(policy[1]) * factor),
+		}
 	}
 	return backoff(policy, attempt)
 }
