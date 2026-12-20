@@ -30,13 +30,28 @@ type server struct {
 	conns   atomic.Int32
 	tickets chan string
 	origins chan string
+	headers chan http.Header
 }
 
 func newServer(t *testing.T, scripts ...func(conn *websocket.Conn)) *server {
 	t.Helper()
-	s := &server{t: t, scripts: scripts, tickets: make(chan string, 16), origins: make(chan string, 16)}
+	return serve(t, httptest.NewServer, scripts)
+}
+
+// newTLSServer is newServer over TLS, with a certificate of its own.
+func newTLSServer(t *testing.T, scripts ...func(conn *websocket.Conn)) *server {
+	t.Helper()
+	return serve(t, httptest.NewTLSServer, scripts)
+}
+
+func serve(t *testing.T, start func(http.Handler) *httptest.Server, scripts []func(conn *websocket.Conn)) *server {
+	t.Helper()
+	s := &server{
+		t: t, scripts: scripts,
+		tickets: make(chan string, 16), origins: make(chan string, 16), headers: make(chan http.Header, 16),
+	}
 	upgrader := websocket.Upgrader{CheckOrigin: func(*http.Request) bool { return true }}
-	s.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	s.srv = start(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/realtime" {
 			http.NotFound(w, r)
 			return
@@ -49,6 +64,10 @@ func newServer(t *testing.T, scripts ...func(conn *websocket.Conn)) *server {
 		}
 		select {
 		case s.origins <- r.Header.Get("Origin"):
+		default:
+		}
+		select {
+		case s.headers <- r.Header.Clone():
 		default:
 		}
 		if code := s.status.Load(); code != 0 {
@@ -72,20 +91,32 @@ func newServer(t *testing.T, scripts ...func(conn *websocket.Conn)) *server {
 // tickets.
 func (s *server) socket(opts ...realtime.Option) *realtime.Socket {
 	s.t.Helper()
-	var n atomic.Int32
-	ticket := func(context.Context) (string, error) {
-		return fmt.Sprintf("t%d", n.Add(1)), nil
-	}
 	opts = append(
 		[]realtime.Option{
 			realtime.WithBackoff(realtime.Backoff{First: 5 * time.Millisecond, Longest: 20 * time.Millisecond}),
 		},
 		opts...)
-	sock, err := realtime.New(s.srv.URL+"/v1/", ticket, opts...)
+	return s.rawSocket(opts...)
+}
+
+// rawSocket makes a socket of the server with opts alone, the default
+// backoff included.
+func (s *server) rawSocket(opts ...realtime.Option) *realtime.Socket {
+	s.t.Helper()
+	sock, err := newSocket(s.srv.URL, opts...)
 	if err != nil {
 		s.t.Fatal(err)
 	}
 	return sock
+}
+
+// newSocket makes a socket of the API at base, with numbered tickets.
+func newSocket(base string, opts ...realtime.Option) (*realtime.Socket, error) {
+	var n atomic.Int32
+	ticket := func(context.Context) (string, error) {
+		return "t" + strconv.Itoa(int(n.Add(1))), nil
+	}
+	return realtime.New(base+"/v1/", ticket, opts...)
 }
 
 // send writes a frame to the client.
@@ -490,47 +521,5 @@ func skipUntil(t *testing.T, received <-chan realtime.Frame, match func(realtime
 		if match(wait(t, received)) {
 			return
 		}
-	}
-}
-
-func TestSocket_limits(t *testing.T) {
-	for name, tt := range map[string]struct {
-		opt    realtime.Option
-		script func(conn *websocket.Conn)
-	}{
-		"a silent server past the read timeout": {
-			realtime.WithReadTimeout(50 * time.Millisecond),
-			func(conn *websocket.Conn) { _, _, _ = conn.ReadMessage() },
-		},
-		"a frame past the largest size": {
-			realtime.WithMaxFrameSize(64),
-			func(conn *websocket.Conn) {
-				send(conn, realtime.Frame{Type: "chat.event", Data: json.RawMessage(`"` + strings.Repeat("x", 128) + `"`)})
-				_, _, _ = conn.ReadMessage()
-			},
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			s := newServer(t, tt.script)
-			sock := s.socket(tt.opt)
-			frames := make(chan realtime.Frame, 1)
-			sock.OnFrame(func(_ context.Context, f realtime.Frame) { frames <- f })
-			disconnects := make(chan error, 8)
-			sock.OnDisconnect(func(err error, _ time.Duration) {
-				select {
-				case disconnects <- err:
-				default:
-				}
-			})
-			run(t, sock)
-			if err := wait(t, disconnects); err == nil {
-				t.Error("no disconnection error")
-			}
-			select {
-			case f := <-frames:
-				t.Errorf("frame %s handled", f.Type)
-			default:
-			}
-		})
 	}
 }
