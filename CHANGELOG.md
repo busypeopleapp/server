@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.4.0"></a>
+
+## [v1.4.0] - 2026-12-20
+
 ### Feat
 
 #### documentation
@@ -18,7 +22,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### translations
 - a user idle on every device reads as away ([#12](https://github.com/busypeopleapp/server/issues/12)) ([2381c6b](https://github.com/busypeopleapp/server/commit/2381c6b430f06826aec74a000810cb283a0af94c))
-
 
 <a name="v1.3.0"></a>
 
@@ -127,7 +130,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.4.0...HEAD
+[v1.4.0]: https://github.com/busypeopleapp/server/compare/v1.3.0...v1.4.0
 [v1.3.0]: https://github.com/busypeopleapp/server/compare/v1.2.1...v1.3.0
 [v1.2.1]: https://github.com/busypeopleapp/server/compare/v1.2.0...v1.2.1
 [v1.2.0]: https://github.com/busypeopleapp/server/compare/v1.1.0...v1.2.0
