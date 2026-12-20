@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 09:34+0100\n"
+"POT-Creation-Date: 2026-12-20 10:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -1447,7 +1447,7 @@ msgid "Creates a new plan with the given limits"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/route_post.go:124
-msgid "Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one"
+msgid "Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one"
 msgstr ""
 
 #: internal/pkg/rest/resources/users/route_post.go:64
@@ -12358,7 +12358,7 @@ msgid "What the client is, as <kind>/<version> (see POST /sessions)"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/inputs.go:46
-msgid "What the client is, as <kind>/<version>: web, desktop, android, iphone or ipad, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown"
+msgid "What the client is, as <kind>/<version>: web, desktop, android, iphone, ipad or cli, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/outputs.go:124
@@ -13241,7 +13241,7 @@ msgid "With closed true, also close the task's open sub-tasks, in the same trans
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/inputs.go:41
-msgid "With code, for a desktop or mobile app: the PKCE verifier of the challenge given to POST /sessions/app. The session opened is always a long one"
+msgid "With code, for a desktop, mobile or command line app: the PKCE verifier of the challenge given to POST /sessions/app. The session opened is always a long one"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:442

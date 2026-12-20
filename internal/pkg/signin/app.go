@@ -19,8 +19,9 @@ import (
 )
 
 const (
-	// IntentApp opens a session of a desktop or mobile app, for the user signed
-	// in to the browser that asked for the code ([Instance.AppCode]).
+	// IntentApp opens a session of a desktop, mobile or command line app,
+	// for the user signed in to the browser that asked for the code
+	// ([Instance.AppCode]).
 	IntentApp = "app"
 	// AppScheme is the app's redirect URL on its own scheme.
 	AppScheme = "busypeople://auth/callback"

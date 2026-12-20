@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 09:34+0100\n"
+"POT-Creation-Date: 2026-12-20 10:27+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3848,7 +3848,7 @@ msgstr ""
 msgid "failed to generate a TOTP secret: %w"
 msgstr ""
 
-#: internal/pkg/signin/app.go:183
+#: internal/pkg/signin/app.go:184
 #, go-format
 msgid "failed to generate a code: %w"
 msgstr ""
@@ -10494,7 +10494,7 @@ msgstr ""
 msgid "not a project member nor a workspace admin"
 msgstr ""
 
-#: internal/pkg/signin/app.go:46
+#: internal/pkg/signin/app.go:47
 msgid "not a redirect of the app"
 msgstr ""
 

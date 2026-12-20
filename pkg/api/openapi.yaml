@@ -14380,14 +14380,14 @@ paths:
             tags:
                 - sessions
             summary: Creates a session
-            description: Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop or mobile app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
+            description: Creates a new session and returns the JWT token to use it, from email and password (checked at the workspace's LDAP directory when one of its LDAP identity providers signs the email in, or at the one named by connection; with the account's password otherwise), or from code, the one-time code a sign-in at a provider handed the web app's /auth/callback (its identity is linked on its first sign-in, and an invited account is activated with intent activate), or the one of POST /sessions/app with its code_verifier, for a desktop, mobile or command line app (a long session, which keeps the browser's sign-in method and second factor). In a workspace (X-Busypeople-Workspace header), the session works only there, and an email outside the workspace's allowed email domains is refused once the credentials are checked. A user with a second factor gets mfa instead (200), to answer at POST /sessions/mfa, unless device_token is a browser still trusted in the workspace. In a workspace that requires a second factor, a user who has none gets a session restricted to adding one
             operationId: sessions--post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeaderOptional'
                 - $ref: '#/components/parameters/UserAgentHeader'
                 - name: X-BusyPeople-Client
                   in: header
-                  description: 'What the client is, as <kind>/<version>: web, desktop, android, iphone or ipad, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown'
+                  description: 'What the client is, as <kind>/<version>: web, desktop, android, iphone, ipad or cli, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown'
                   required: false
                   schema:
                     type: string
@@ -32554,7 +32554,7 @@ components:
                 code_verifier:
                     type: string
                     maxLength: 128
-                    description: 'With code, for a desktop or mobile app: the PKCE verifier of the challenge given to POST /sessions/app. The session opened is always a long one'
+                    description: 'With code, for a desktop, mobile or command line app: the PKCE verifier of the challenge given to POST /sessions/app. The session opened is always a long one'
                 connection:
                     type: string
                     format: uuid
