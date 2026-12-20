@@ -12619,6 +12619,16 @@ type SettingsSettingOutput struct {
 	// LastEdited When the setting was last edited
 	LastEdited *time.Time `json:"last_edited"`
 
+	// Max Highest value allowed, in the form of value; absent when unbounded
+	//
+	// Example: 100
+	Max *string `json:"max"`
+
+	// Min Lowest value allowed, in the form of value (a duration in nanoseconds); absent when unbounded
+	//
+	// Example: 1
+	Min *string `json:"min"`
+
 	// Multiline If a string value spans lines (a PEM key): edit it in a text area
 	//
 	// Example: true
@@ -12645,12 +12655,26 @@ type SettingsSettingOutput struct {
 	// Example: true
 	Value string `json:"value"`
 
+	// Values The only values allowed, with their labels; absent when any value of the type goes
+	Values *[]SettingsSettingValueOutput `json:"values,omitempty"`
+
 	// Warning Warning message
 	Warning *string `json:"warning,omitempty"`
 }
 
 // SettingsSettingOutputType Example: bool
 type SettingsSettingOutputType string
+
+// SettingsSettingValueOutput defines model for settingsSettingValueOutput.
+type SettingsSettingValueOutput struct {
+	// Label Translated label of the value; absent when the value speaks for itself
+	Label *string `json:"label,omitempty"`
+
+	// Value The value, in the form of the setting's value
+	//
+	// Example: en_US
+	Value string `json:"value"`
+}
 
 // SettingsSettingsOutput defines model for settingsSettingsOutput.
 type SettingsSettingsOutput struct {
@@ -14565,7 +14589,7 @@ type WorkspacesWorkspaceSettingOutput struct {
 	// Feature Plan feature that gates the setting (see GET /workspaces/plan)
 	Feature *string `json:"feature,omitempty"`
 
-	// Format How to edit a string setting's value: domains (domain names separated by commas); absent for plain text
+	// Format How to edit a string setting's value: domains (domain names separated by commas), timezone (an IANA time zone, such as Europe/Paris); absent for plain text
 	//
 	// Example: domains
 	Format *string `json:"format,omitempty"`
@@ -14610,12 +14634,28 @@ type WorkspacesWorkspaceSettingOutput struct {
 	//
 	// Example: 10
 	Value string `json:"value"`
+
+	// Values The only values a string setting takes, with their labels; absent when it takes any
+	Values *[]WorkspacesWorkspaceSettingValueOutput `json:"values,omitempty"`
 }
 
 // WorkspacesWorkspaceSettingOutputKind Value type
 //
 // Example: int
 type WorkspacesWorkspaceSettingOutputKind string
+
+// WorkspacesWorkspaceSettingValueOutput defines model for workspacesWorkspaceSettingValueOutput.
+type WorkspacesWorkspaceSettingValueOutput struct {
+	// Label Translated label of the value; absent when the value speaks for itself
+	//
+	// Example: Français (France)
+	Label *string `json:"label,omitempty"`
+
+	// Value The value
+	//
+	// Example: fr_FR
+	Value string `json:"value"`
+}
 
 // WorkspacesWorkspaceSettingsOutput defines model for workspacesWorkspaceSettingsOutput.
 type WorkspacesWorkspaceSettingsOutput struct {

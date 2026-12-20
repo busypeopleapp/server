@@ -71,8 +71,7 @@ type CategoryRegisterParams struct {
 type Category struct {
 	CategoryRegisterParams
 
-	settings    map[Key]*Specs
-	settingsMtx sync.RWMutex //nolint:unused // Reserved for per-category locking.
+	settings map[Key]*Specs
 }
 
 // RegisterParams contains a setting registration param.
@@ -97,6 +96,16 @@ type RegisterParams struct {
 	// Multiline tells that a string value spans lines (a PEM key): clients
 	// edit it in a text area.
 	Multiline bool
+	// Min is the lowest value allowed, of the type of Default (a number, a
+	// duration or a time); nil for none. Set is refused below it, and
+	// clients are told about it.
+	Min any
+	// Max is the highest value allowed, as Min.
+	Max any
+	// Values are the only values allowed, of the type of Default, which is
+	// one of them; nil for any value of the type. Set is refused outside
+	// them, and clients offer them.
+	Values []Choice
 	// Validator is an optional validator of the setting value.
 	// It is called before setting the value in the database.
 	// If it returns an error, the value is not set.
@@ -111,6 +120,7 @@ type Specs struct {
 	Type repository.SettingType
 
 	defstrval string
+	limits    limits
 }
 
 // Setting represents a setting.
@@ -175,11 +185,16 @@ func Register(settings ...RegisterParams) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", string(spec.Key), err)
 		}
+		lim, err := newLimits(spec)
+		if err != nil {
+			return fmt.Errorf("%s: %w", string(spec.Key), err)
+		}
 
 		cat.settings[spec.Key] = &Specs{
 			RegisterParams: spec,
 			Type:           typ,
 			defstrval:      strVal,
+			limits:         lim,
 		}
 	}
 	return nil

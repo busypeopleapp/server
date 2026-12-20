@@ -10,18 +10,27 @@ import (
 
 // SettingOutput represents a single setting in REST responses.
 type SettingOutput struct {
-	Key         string     `json:"key"                   description:"Unique key of the setting"                                         example:"common.insecure_mode" validate:"required"`
-	Type        string     `json:"type"                                                                                                  example:"bool"                 validate:"required,oneof=string uuid null_uuid uint8 uint16 uint32 uint64 int8 int16 int32 int64 float32 float64 bool time duration"`
-	Default     string     `json:"default"               description:"Default value"                                                     example:"false"`
-	Category    string     `json:"category"              description:"Category"                                                          example:"common"               validate:"required"`
-	Title       string     `json:"title"                 description:"Short setting title"                                                                              validate:"required"`
-	Description string     `json:"description,omitempty" description:"Setting description"`
-	Warning     string     `json:"warning,omitempty"     description:"Warning message"`
-	Public      bool       `json:"public,omitzero"       description:"If setting is a public value"                                      example:"true"`
-	Sensitive   bool       `json:"sensitive,omitzero"    description:"If setting is a sensitive value"                                   example:"true"`
-	Multiline   bool       `json:"multiline,omitzero"    description:"If a string value spans lines (a PEM key): edit it in a text area" example:"true"`
-	Value       string     `json:"value"                 description:"Setting value as string, base64 encoded if sensitive"              example:"true"`
-	LastEdited  *time.Time `json:"last_edited,omitempty" description:"When the setting was last edited"`
+	Key         string               `json:"key"                   description:"Unique key of the setting"                                                                     example:"common.insecure_mode" validate:"required"`
+	Type        string               `json:"type"                                                                                                                              example:"bool"                 validate:"required,oneof=string uuid null_uuid uint8 uint16 uint32 uint64 int8 int16 int32 int64 float32 float64 bool time duration"`
+	Default     string               `json:"default"               description:"Default value"                                                                                 example:"false"`
+	Category    string               `json:"category"              description:"Category"                                                                                      example:"common"               validate:"required"`
+	Title       string               `json:"title"                 description:"Short setting title"                                                                                                          validate:"required"`
+	Description string               `json:"description,omitempty" description:"Setting description"`
+	Warning     string               `json:"warning,omitempty"     description:"Warning message"`
+	Public      bool                 `json:"public,omitzero"       description:"If setting is a public value"                                                                  example:"true"`
+	Sensitive   bool                 `json:"sensitive,omitzero"    description:"If setting is a sensitive value"                                                               example:"true"`
+	Multiline   bool                 `json:"multiline,omitzero"    description:"If a string value spans lines (a PEM key): edit it in a text area"                             example:"true"`
+	Value       string               `json:"value"                 description:"Setting value as string, base64 encoded if sensitive"                                          example:"true"`
+	LastEdited  *time.Time           `json:"last_edited,omitempty" description:"When the setting was last edited"`
+	Min         *string              `json:"min,omitempty"         description:"Lowest value allowed, in the form of value (a duration in nanoseconds); absent when unbounded" example:"1"`
+	Max         *string              `json:"max,omitempty"         description:"Highest value allowed, in the form of value; absent when unbounded"                            example:"100"`
+	Values      []SettingValueOutput `json:"values,omitempty"      description:"The only values allowed, with their labels; absent when any value of the type goes"`
+}
+
+// SettingValueOutput is one of the values a setting can take.
+type SettingValueOutput struct {
+	Value string `json:"value"           description:"The value, in the form of the setting's value"                          example:"en_US" validate:"required"`
+	Label string `json:"label,omitempty" description:"Translated label of the value; absent when the value speaks for itself"`
 }
 
 // PublicSettingOutput represents a single public setting in REST responses.
@@ -116,7 +125,27 @@ func SettingToOutput(s module.Setting, revealSensitive bool, loc i18n.Locale) Se
 		Type:        string(s.Type),
 		Value:       value,
 		Warning:     warning,
+		Min:         s.Lowest(),
+		Max:         s.Highest(),
+		Values:      SettingValuesToOutput(s.Options(), loc),
 	}
+}
+
+// SettingValuesToOutput converts the values a setting can take to their REST
+// output representation, labels translated; nil for none.
+func SettingValuesToOutput(options []module.Option, loc i18n.Locale) []SettingValueOutput {
+	if len(options) == 0 {
+		return nil
+	}
+	res := make([]SettingValueOutput, 0, len(options))
+	for _, o := range options {
+		label := o.Label
+		if label != "" {
+			label = loc.GetC(module.SETTING_VALUE_CONTEXT, label)
+		}
+		res = append(res, SettingValueOutput{Value: o.Value, Label: label})
+	}
+	return res
 }
 
 // SettingToPublicOutput converts a public setting to its REST output representation.

@@ -25,9 +25,14 @@ const (
 	KindString Kind = "string"
 )
 
-// FormatDomains is the [RegisterParams.Format] of a string setting holding
-// domains separated by commas.
-const FormatDomains = "domains"
+const (
+	// FormatDomains is the [RegisterParams.Format] of a string setting
+	// holding domains separated by commas.
+	FormatDomains = "domains"
+	// FormatTimeZone is the [RegisterParams.Format] of a string setting
+	// holding an IANA time zone (Europe/Paris).
+	FormatTimeZone = "timezone"
+)
 
 // ErrInvalidRegistration is returned when registering an invalid setting.
 var ErrInvalidRegistration = errors.New("invalid workspace setting registration")
@@ -61,10 +66,16 @@ type RegisterParams struct {
 	Title       string
 	Description string
 	// Normalize checks a string setting's value and returns it in its
-	// stored form; false refuses it.
+	// stored form; false refuses it. A setting with Values may leave it
+	// out.
 	Normalize func(string) (string, bool)
+	// Values are the only values a string setting takes (strings, the
+	// default one of them), labels registered with
+	// `i18n.DefaultLocale.GetC(settings.SETTING_VALUE_CONTEXT, "...")`;
+	// nil for any value Normalize accepts.
+	Values []settings.Choice
 	// Format tells clients how to edit a string setting's value
-	// ([FormatDomains]); empty for plain text.
+	// ([FormatDomains], [FormatTimeZone]); empty for plain text.
 	Format string
 	// Feature is the plan feature a bool setting needs (registered with
 	// plans.RegisterFeature): when the workspace's plan does not include
@@ -79,7 +90,8 @@ type RegisterParams struct {
 type spec struct {
 	RegisterParams
 
-	kind Kind
+	kind    Kind
+	options []settings.Option
 }
 
 var (
@@ -126,15 +138,21 @@ func newSpec(p RegisterParams) (*spec, error) {
 	case bool:
 		s.kind = KindBool
 	case string:
-		if p.Normalize == nil {
-			return nil, fmt.Errorf("%w: %s needs a Normalize", ErrInvalidRegistration, p.Key)
+		if err := s.setValues(); err != nil {
+			return nil, err
 		}
-		if _, ok := p.Normalize(def); !ok {
+		if s.Normalize == nil {
+			return nil, fmt.Errorf("%w: %s needs a Normalize or Values", ErrInvalidRegistration, p.Key)
+		}
+		if _, ok := s.Normalize(def); !ok {
 			return nil, fmt.Errorf("%w: %s default is not valid", ErrInvalidRegistration, p.Key)
 		}
 		s.kind = KindString
 	default:
 		return nil, fmt.Errorf("%w: %s default must be an int64, a bool or a string", ErrInvalidRegistration, p.Key)
+	}
+	if len(p.Values) > 0 && s.kind != KindString {
+		return nil, fmt.Errorf("%w: %s: values are for string settings", ErrInvalidRegistration, p.Key)
 	}
 	if p.Feature != "" && (s.kind != KindBool || !plans.KnownFeature(p.Feature)) {
 		return nil, fmt.Errorf("%w: %s: a feature is for bool settings, and registered first", ErrInvalidRegistration,
@@ -175,6 +193,35 @@ func (s *spec) defaultString() string {
 		return def
 	}
 	return ""
+}
+
+// setValues takes the Values of a string setting: their string forms, and a
+// Normalize refusing any other value (after the setting's own, if any).
+func (s *spec) setValues() error {
+	if len(s.Values) == 0 {
+		return nil
+	}
+	allowed := make(map[string]bool, len(s.Values))
+	s.options = make([]settings.Option, 0, len(s.Values))
+	for _, c := range s.Values {
+		v, ok := c.Value.(string)
+		if !ok {
+			return fmt.Errorf("%w: %s: values must be strings", ErrInvalidRegistration, s.Key)
+		}
+		allowed[v] = true
+		s.options = append(s.options, settings.Option{Value: v, Label: c.Label})
+	}
+	normalize := s.Normalize
+	s.Normalize = func(v string) (string, bool) {
+		if normalize != nil {
+			var ok bool
+			if v, ok = normalize(v); !ok {
+				return "", false
+			}
+		}
+		return v, allowed[v]
+	}
+	return nil
 }
 
 // checkInt checks the bounds of an int setting: a cap or a maximum, and a

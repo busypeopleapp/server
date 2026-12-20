@@ -1,9 +1,6 @@
 package healthsettings
 
 import (
-	"context"
-	"errors"
-	"fmt"
 	"time"
 
 	"busypeople.tech/server/internal/pkg/i18n"
@@ -62,29 +59,6 @@ const (
 	defaultMailsMaxAge     = 5 * time.Minute
 )
 
-// between validates a duration from lowest to highest, both included.
-func between(lowest, highest time.Duration) func(context.Context, *settings.Instance, any) error {
-	return func(_ context.Context, _ *settings.Instance, value any) error {
-		d, ok := value.(time.Duration)
-		if !ok || d < lowest || d > highest {
-			return fmt.Errorf("value must be a duration from %s to %s", lowest, highest)
-		}
-		return nil
-	}
-}
-
-// errPercent is returned for a percentage out of bounds.
-var errPercent = errors.New("value must be a percentage from 1 to 100")
-
-// percent validates a percentage from 1 to 100.
-func percent(_ context.Context, _ *settings.Instance, value any) error {
-	p, ok := value.(uint8)
-	if !ok || p < 1 || p > 100 {
-		return errPercent
-	}
-	return nil
-}
-
 // registerCheckerSettings registers the settings of the checker.
 func registerCheckerSettings() {
 	if err := settings.Register(
@@ -97,7 +71,8 @@ func registerCheckerSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"How long a check may run, from 100 milliseconds to 30 seconds: past it, it is red",
 			),
-			Validator: between(100*time.Millisecond, 30*time.Second),
+			Min: 100 * time.Millisecond,
+			Max: 30 * time.Second,
 		},
 		settings.RegisterParams{
 			Key:      SettingsCacheTTL,
@@ -108,7 +83,8 @@ func registerCheckerSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"How long a report is served again instead of running the checks, up to 1 minute; 0 runs them on each request",
 			),
-			Validator: between(0, time.Minute),
+			Min: time.Duration(0),
+			Max: time.Minute,
 		},
 	); err != nil {
 		panic(err)
@@ -127,7 +103,8 @@ func registerModulesSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"How long a database ping may take, from 10 milliseconds to 30 seconds: past it, the database is down, or saturated when its pool has no free connection",
 			),
-			Validator: between(10*time.Millisecond, 30*time.Second),
+			Min: 10 * time.Millisecond,
+			Max: 30 * time.Second,
 		},
 		settings.RegisterParams{
 			Key:      SettingsDBSlowPing,
@@ -138,7 +115,8 @@ func registerModulesSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Database ping latency past which the database is yellow, from 1 millisecond to 30 seconds",
 			),
-			Validator: between(time.Millisecond, 30*time.Second),
+			Min: time.Millisecond,
+			Max: 30 * time.Second,
 		},
 		settings.RegisterParams{
 			Key:      SettingsDBBusyPool,
@@ -149,7 +127,8 @@ func registerModulesSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Percentage of a database pool's connections in use past which the database is yellow, from 1 to 100",
 			),
-			Validator: percent,
+			Min: uint8(1),
+			Max: uint8(100),
 		},
 		settings.RegisterParams{
 			Key:      SettingsCacheSlowPing,
@@ -160,7 +139,8 @@ func registerModulesSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Cache ping latency past which the cache is yellow, from 1 millisecond to 30 seconds",
 			),
-			Validator: between(time.Millisecond, 30*time.Second),
+			Min: time.Millisecond,
+			Max: 30 * time.Second,
 		},
 		settings.RegisterParams{
 			Key:      SettingsOutboxMaxAge,
@@ -171,7 +151,8 @@ func registerModulesSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Age of the oldest message waiting in the broker's outbox past which the outbox is late, from 1 second to 24 hours",
 			),
-			Validator: between(time.Second, 24*time.Hour),
+			Min: time.Second,
+			Max: 24 * time.Hour,
 		},
 		settings.RegisterParams{
 			Key:      SettingsStorageCacheTTL,
@@ -182,7 +163,8 @@ func registerModulesSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"How long the storages' health is served again instead of probing them, up to 1 hour; 0 probes them on each check",
 			),
-			Validator: between(0, time.Hour),
+			Min: time.Duration(0),
+			Max: time.Hour,
 		},
 		settings.RegisterParams{
 			Key:      SettingsMailsMaxAge,
@@ -193,7 +175,8 @@ func registerModulesSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Age of the oldest mail waiting to be sent past which mails are late, from 1 second to 24 hours",
 			),
-			Validator: between(time.Second, 24*time.Hour),
+			Min: time.Second,
+			Max: 24 * time.Hour,
 		},
 	); err != nil {
 		panic(err)

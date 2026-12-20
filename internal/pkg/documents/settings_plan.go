@@ -79,14 +79,6 @@ func (i *Instance) Limit(ctx context.Context, workspace types.IDV7, key workspac
 	return v, nil
 }
 
-// positiveCap checks an instance cap is at least 1.
-func positiveCap(_ context.Context, _ *settings.Instance, value any) error {
-	if v, _ := value.(int64); v < 1 {
-		return errors.New("value must be at least 1")
-	}
-	return nil
-}
-
 //nolint:funlen // One registration per feature, literal titles for xgettext.
 func init() {
 	if err := plans.RegisterFeature(
@@ -157,20 +149,20 @@ func init() {
 	}
 	if err := settings.Register(
 		settings.RegisterParams{
-			Key:       SettingsVersionsKeptCap,
-			Category:  SettingsCategory,
-			Default:   int64(10000),
-			Title:     i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Most versions kept"),
-			Validator: positiveCap,
+			Key:      SettingsVersionsKeptCap,
+			Category: SettingsCategory,
+			Default:  int64(10000),
+			Title:    i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Most versions kept"),
+			Min:      int64(1),
 			Description: i18n.DefaultLocale.GetC(settings.SETTING_DESCRIPTION_CONTEXT,
 				"Most versions a workspace can let a page keep"),
 		},
 		settings.RegisterParams{
-			Key:       SettingsExportMaxMBCap,
-			Category:  SettingsCategory,
-			Default:   int64(100),
-			Title:     i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Largest export"),
-			Validator: positiveCap,
+			Key:      SettingsExportMaxMBCap,
+			Category: SettingsCategory,
+			Default:  int64(100),
+			Title:    i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Largest export"),
+			Min:      int64(1),
 			Description: i18n.DefaultLocale.GetC(settings.SETTING_DESCRIPTION_CONTEXT,
 				"Largest document export a workspace can allow, in MiB"),
 		},

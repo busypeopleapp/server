@@ -27,6 +27,10 @@ Returns a paginated list of settings. Supports optional filters.
 | `only_modified` | query  | `bool`     | Only return modified settings                                  |
 | `Range`         | header | `string`   | Pagination range (e.g. `items=0-9`)                            |
 
+## Setting fields
+
+Besides its key, type, value and default, a setting gives what clients need to help editing it: its translated `title`, `description` and `warning`, and, when registered ([settings](../../../settings/README.md)), its bounds `min` and `max` and the only `values` it takes (`value` and translated `label`), all in the string form of `value` (a duration in nanoseconds). A CLI completes and checks a value with them; the web offers a picker.
+
 ## GET /categories — List categories
 
 Returns all registered setting categories.
@@ -66,6 +70,8 @@ Updates a setting value. The value is parsed according to the setting's register
 |-----------|--------|----------|---------------------|
 | `key`     | path   | `string` | Setting key         |
 | `value`   | body   | `string` | New value as string |
+
+A value out of `min` and `max`, or none of `values`, is a `422 InvalidRequest` whose detail names the bounds or the values.
 
 Turning on `auth.mfa_required_for_instance_admins` while the admin making the change has no second factor is a `422 MfaNotSetUp`: they would lock themselves out of the admin routes.
 

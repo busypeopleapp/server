@@ -33018,6 +33018,18 @@ components:
                     description: List of categories
             required:
                 - list
+        settingsSettingValueOutput:
+            type: object
+            properties:
+                value:
+                    type: string
+                    description: The value, in the form of the setting's value
+                    example: en_US
+                label:
+                    type: string
+                    description: Translated label of the value; absent when the value speaks for itself
+            required:
+                - value
         settingsSettingOutput:
             type: object
             properties:
@@ -33083,6 +33095,21 @@ components:
                     format: date-time
                     description: When the setting was last edited
                     nullable: true
+                min:
+                    type: string
+                    description: Lowest value allowed, in the form of value (a duration in nanoseconds); absent when unbounded
+                    nullable: true
+                    example: "1"
+                max:
+                    type: string
+                    description: Highest value allowed, in the form of value; absent when unbounded
+                    nullable: true
+                    example: "100"
+                values:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/settingsSettingValueOutput'
+                    description: The only values allowed, with their labels; absent when any value of the type goes
             required:
                 - key
                 - type
@@ -34190,6 +34217,19 @@ components:
                 - state
                 - managed
                 - sign_in
+        workspacesWorkspaceSettingValueOutput:
+            type: object
+            properties:
+                value:
+                    type: string
+                    description: The value
+                    example: fr_FR
+                label:
+                    type: string
+                    description: Translated label of the value; absent when the value speaks for itself
+                    example: Français (France)
+            required:
+                - value
         workspacesWorkspaceSettingOutput:
             type: object
             properties:
@@ -34274,8 +34314,13 @@ components:
                     nullable: true
                 format:
                     type: string
-                    description: 'How to edit a string setting''s value: domains (domain names separated by commas); absent for plain text'
+                    description: 'How to edit a string setting''s value: domains (domain names separated by commas), timezone (an IANA time zone, such as Europe/Paris); absent for plain text'
                     example: domains
+                values:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/workspacesWorkspaceSettingValueOutput'
+                    description: The only values a string setting takes, with their labels; absent when it takes any
                 excluded_members:
                     type: integer
                     maximum: 9223372036854776000

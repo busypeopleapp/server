@@ -103,6 +103,9 @@ func (i *Instance) validateSet(
 	if specs.Type != typ {
 		return nil, "", fmt.Errorf("%w: expected setting type %v, got %v", ErrInvalidValue, specs.Type, typ)
 	}
+	if err = specs.limits.check(specs.RegisterParams, strVal, value); err != nil {
+		return nil, "", fmt.Errorf("%w: %w", ErrInvalidValue, err)
+	}
 	if specs.Validator != nil {
 		if errValidator := specs.Validator(ctx, i, value); errValidator != nil {
 			return nil, "", fmt.Errorf("%w: validator failed: %w", ErrInvalidValue, errValidator)

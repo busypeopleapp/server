@@ -11,6 +11,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/plans"
+	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -73,8 +74,11 @@ type Setting struct {
 	// none (Max is already the lower of it and the instance cap).
 	PlanMax *int64
 	// Format tells clients how to edit a string setting's value
-	// ([FormatDomains]); empty for plain text.
+	// ([FormatDomains], [FormatTimeZone]); empty for plain text.
 	Format string
+	// Values are the only values a string setting takes, labels
+	// untranslated ([settings.SETTING_VALUE_CONTEXT]); nil for any.
+	Values []settings.Option
 }
 
 // Int returns the effective value of an int setting for a workspace: the
@@ -177,6 +181,7 @@ func (i *Instance) listWith(
 			Customized:  row != nil,
 			Feature:     s.Feature,
 			Format:      s.Format,
+			Values:      s.options,
 		}
 		reason, err := i.unavailable(ctx, s, ent)
 		if err != nil {

@@ -3,7 +3,6 @@ package mailing
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 
@@ -193,13 +192,7 @@ func init() {
 				settings.SETTING_TITLE_CONTEXT,
 				"SMTP server port",
 			),
-			Validator: func(_ context.Context, _ *settings.Instance, value any) error {
-				port, _ := value.(uint16)
-				if port == 0 {
-					return errors.New("cannot be 0")
-				}
-				return nil
-			},
+			Min: uint16(1),
 		},
 		settings.RegisterParams{
 			Key:      settingsSMTPUser,
@@ -313,13 +306,7 @@ func init() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"How many emails can be sent in one batch of the outbox (every 10 seconds)",
 			),
-			Validator: func(_ context.Context, _ *settings.Instance, value any) error {
-				vol, _ := value.(uint32)
-				if vol == 0 {
-					return errors.New("cannot be less than 1")
-				}
-				return nil
-			},
+			Min: uint32(1),
 		},
 		settings.RegisterParams{
 			Key:      settingsOutboxMaxRetries,

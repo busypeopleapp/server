@@ -178,13 +178,8 @@ func init() {
 				SETTING_DESCRIPTION_CONTEXT,
 				"How long a link to upload a file's content stays valid",
 			),
-			Validator: func(_ context.Context, _ *Instance, value any) error {
-				v, _ := value.(time.Duration)
-				if v < time.Minute || v > 24*time.Hour {
-					return errors.New("upload link duration must be between one minute and a day")
-				}
-				return nil
-			},
+			Min: time.Minute,
+			Max: 24 * time.Hour,
 		},
 	); err != nil {
 		panic(err)

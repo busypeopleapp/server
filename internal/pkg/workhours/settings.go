@@ -52,6 +52,7 @@ func init() {
 			Key:       WorkspaceTimeZone,
 			Default:   "UTC",
 			Normalize: normalizeTimeZone,
+			Format:    workspacesettings.FormatTimeZone,
 			Title:     i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Time zone"),
 			Description: i18n.DefaultLocale.GetC(
 				settings.SETTING_DESCRIPTION_CONTEXT,

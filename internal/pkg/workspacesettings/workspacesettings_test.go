@@ -13,6 +13,7 @@ import (
 	"busypeople.tech/server/internal/pkg/adminlogs"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/plans"
+	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
@@ -39,6 +40,16 @@ func TestRegister(t *testing.T) {
 			Key: "test.string", Default: "x", Title: "String",
 		})
 		require.ErrorIs(t, err, workspacesettings.ErrInvalidRegistration)
+	})
+	t.Run("values are strings of a string setting, the default among them", func(t *testing.T) {
+		for key, p := range map[workspacesettings.Key]workspacesettings.RegisterParams{
+			"test.notstring": {Default: "a", Values: []settings.Choice{{Value: "a"}, {Value: 1}}},
+			"test.nodefault": {Default: "c", Values: []settings.Choice{{Value: "a"}, {Value: "b"}}},
+			"test.notkind":   {Default: true, Values: []settings.Choice{{Value: "a"}}},
+		} {
+			p.Key, p.Title = key, "Bad"
+			require.ErrorIs(t, workspacesettings.Register(p), workspacesettings.ErrInvalidRegistration, key)
+		}
 	})
 	t.Run("a setting needs its category registered", func(t *testing.T) {
 		err := workspacesettings.Register(workspacesettings.RegisterParams{
@@ -178,6 +189,12 @@ func TestInstance_List(t *testing.T) {
 	assert.Equal(t, "true", flag.Value)
 	assert.False(t, flag.Customized)
 	assert.Nil(t, flag.Max)
+	assert.Nil(t, flag.Values)
+
+	assert.Equal(t, []settings.Option{
+		{Value: "en_US", Label: "English (United States)"},
+		{Value: "fr_FR", Label: "Français (France)"},
+	}, byKey[workspacesettings.DefaultLocale].Values)
 }
 
 func TestInstance_Set(t *testing.T) {

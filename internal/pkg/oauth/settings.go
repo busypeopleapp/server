@@ -1,8 +1,6 @@
 package oauth
 
 import (
-	"context"
-	"errors"
 	"time"
 
 	"busypeople.tech/server/internal/pkg/i18n"
@@ -36,12 +34,6 @@ const (
 	MaxCallsRetentionDays       = 3650
 )
 
-var (
-	errAccessTokenLifetime  = errors.New("must be from 5 minutes to 24 hours")
-	errRefreshTokenLifetime = errors.New("must be from 1 hour to 365 days")
-	errCallsRetention       = errors.New("must be from 1 to 3650 days")
-)
-
 // registerInstanceSettings registers the token lifetimes and the calls
 // retention.
 func registerInstanceSettings() {
@@ -65,12 +57,8 @@ func registerInstanceSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"How long a connected app's access token lasts before it is refreshed: 5 minutes to 24 hours",
 			),
-			Validator: func(_ context.Context, _ *settings.Instance, value any) error {
-				if d, _ := value.(time.Duration); d < MinAccessTokenLifetime || d > MaxAccessTokenLifetime {
-					return errAccessTokenLifetime
-				}
-				return nil
-			},
+			Min: MinAccessTokenLifetime,
+			Max: MaxAccessTokenLifetime,
 		},
 		settings.RegisterParams{
 			Key:      SettingsRefreshTokenLifetime,
@@ -81,12 +69,8 @@ func registerInstanceSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"How long a connected app stays connected without being used: 1 hour to 365 days",
 			),
-			Validator: func(_ context.Context, _ *settings.Instance, value any) error {
-				if d, _ := value.(time.Duration); d < MinRefreshTokenLifetime || d > MaxRefreshTokenLifetime {
-					return errRefreshTokenLifetime
-				}
-				return nil
-			},
+			Min: MinRefreshTokenLifetime,
+			Max: MaxRefreshTokenLifetime,
 		},
 		settings.RegisterParams{
 			Key:      SettingsCallsRetentionDays,
@@ -97,12 +81,8 @@ func registerInstanceSettings() {
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Number of days the history of the connected apps' calls is kept: 1 to 3650",
 			),
-			Validator: func(_ context.Context, _ *settings.Instance, value any) error {
-				if d, _ := value.(uint16); d == 0 || d > MaxCallsRetentionDays {
-					return errCallsRetention
-				}
-				return nil
-			},
+			Min: uint16(1),
+			Max: uint16(MaxCallsRetentionDays),
 		},
 	); err != nil {
 		panic(err)
