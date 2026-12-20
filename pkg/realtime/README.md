@@ -146,7 +146,7 @@ The steps themselves go through the API ([co-editing routes](../../internal/pkg/
 
 ## Presence
 
-The server sends a `presence` frame each time a member of the workspace changes status (`Frame.Presence()`): `online`, `away`, `dnd` (do not disturb) or `offline`, with `LastSeen` when offline. The socket's pings keep the user online.
+The server sends a `presence` frame each time a member of the workspace changes status (`Frame.Presence()`): `online`, `away`, `dnd` (do not disturb) or `offline`, with `LastSeen` when offline. A change comes once for each workspace the socket shares with that member, each frame with its `Workspace`: presence is per workspace. The socket's pings keep the user online.
 
 `SetIdle(ctx, idle)` tells the server the user is idle here (no input for a few minutes, the screen locked, the app in the background), or back. Once a user is idle on all their devices, the server shows them `away` with `Auto` set, within about 80 s, and `online` again as soon as one says it is active. A socket is active until it says otherwise: the state is kept and sent again on each connection. A status the user chose (`PUT /realtime/presence`) always wins.
 
