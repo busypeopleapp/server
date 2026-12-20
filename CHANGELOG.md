@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### documentation
+- a user idle on every device reads as away ([#12](https://github.com/busypeopleapp/server/issues/12)) ([2381c6b](https://github.com/busypeopleapp/server/commit/2381c6b430f06826aec74a000810cb283a0af94c))
+
+#### foundation
+- a user idle on every device reads as away ([#12](https://github.com/busypeopleapp/server/issues/12)) ([2381c6b](https://github.com/busypeopleapp/server/commit/2381c6b430f06826aec74a000810cb283a0af94c))
+
+#### translations
+- a user idle on every device reads as away ([#12](https://github.com/busypeopleapp/server/issues/12)) ([2381c6b](https://github.com/busypeopleapp/server/commit/2381c6b430f06826aec74a000810cb283a0af94c))
+
+
 <a name="v1.3.0"></a>
 
 ## [v1.3.0] - 2026-12-20
