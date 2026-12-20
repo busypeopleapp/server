@@ -23,6 +23,7 @@ desktop  // The desktop app
 android  // The Android app
 iphone   // The iOS app on a phone
 ipad     // The iOS app on a tablet
+cli      // The command line app
 unknown  // Anything else
 ).
 */

@@ -33462,6 +33462,7 @@ components:
                                 - android
                                 - iphone
                                 - ipad
+                                - cli
                                 - unknown
                             description: 'Kind of client; the list may grow: show an unknown value as unknown'
                         name:

@@ -3288,6 +3288,7 @@ func (e UsersUserOutputKind) Valid() bool {
 // Defines values for UsersUserSessionOutputClientKind.
 const (
 	Android UsersUserSessionOutputClientKind = "android"
+	Cli     UsersUserSessionOutputClientKind = "cli"
 	Desktop UsersUserSessionOutputClientKind = "desktop"
 	Ipad    UsersUserSessionOutputClientKind = "ipad"
 	Iphone  UsersUserSessionOutputClientKind = "iphone"
@@ -3299,6 +3300,8 @@ const (
 func (e UsersUserSessionOutputClientKind) Valid() bool {
 	switch e {
 	case Android:
+		return true
+	case Cli:
 		return true
 	case Desktop:
 		return true

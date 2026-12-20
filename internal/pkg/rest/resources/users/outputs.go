@@ -51,9 +51,9 @@ type UserSessionOutput struct {
 
 // UserSessionClientOutput is the client that opened a session.
 type UserSessionClientOutput struct {
-	Kind    string  `json:"kind"    validate:"required,oneof=web desktop android iphone ipad unknown" description:"Kind of client; the list may grow: show an unknown value as unknown"`
-	Name    string  `json:"name"                                                                      description:"The kind's name, in the request's locale"`
-	Version *string `json:"version"                                                                   description:"The client's version (1.2.3, dev); null when not given"`
+	Kind    string  `json:"kind"    validate:"required,oneof=web desktop android iphone ipad cli unknown" description:"Kind of client; the list may grow: show an unknown value as unknown"`
+	Name    string  `json:"name"                                                                          description:"The kind's name, in the request's locale"`
+	Version *string `json:"version"                                                                       description:"The client's version (1.2.3, dev); null when not given"`
 }
 
 // UserSessionLocationOutput is where a session's IP is.

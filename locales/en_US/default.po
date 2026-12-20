@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 09:10+0100\n"
+"POT-Creation-Date: 2026-12-20 09:34+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -83,8 +83,8 @@ msgstr ""
 #: internal/pkg/users/metrics.enum.go:52
 #: internal/pkg/settings/metrics.enum.go:44
 #: internal/pkg/storage/storer/metrics.enum.go:53
-#: internal/pkg/geoip/metrics.enum.go:52 internal/pkg/auth/client.enum.go:74
-#: internal/pkg/auth/client.enum.go:166 internal/pkg/auth/metrics.enum.go:44
+#: internal/pkg/geoip/metrics.enum.go:52 internal/pkg/auth/client.enum.go:79
+#: internal/pkg/auth/client.enum.go:171 internal/pkg/auth/metrics.enum.go:44
 #: internal/pkg/auth/metrics.enum.go:105 internal/pkg/auth/metrics.enum.go:190
 #: internal/pkg/integrationevents/metrics.enum.go:48
 #: internal/pkg/workspacesettings/metrics.enum.go:44
@@ -3848,7 +3848,7 @@ msgstr ""
 msgid "failed to generate a TOTP secret: %w"
 msgstr ""
 
-#: internal/pkg/signin/app.go:185
+#: internal/pkg/signin/app.go:183
 #, go-format
 msgid "failed to generate a code: %w"
 msgstr ""
@@ -10538,7 +10538,7 @@ msgstr ""
 msgid "not a valid ChecksMetric"
 msgstr ""
 
-#: internal/pkg/auth/client.enum.go:34
+#: internal/pkg/auth/client.enum.go:37
 msgid "not a valid ClientKind"
 msgstr ""
 
@@ -10570,7 +10570,7 @@ msgstr ""
 msgid "not a valid EmailsMetric"
 msgstr ""
 
-#: internal/pkg/auth/client.enum.go:124
+#: internal/pkg/auth/client.enum.go:129
 msgid "not a valid EndReason"
 msgstr ""
 
@@ -12921,12 +12921,17 @@ msgctxt "client kind"
 msgid "Android app"
 msgstr ""
 
+#: internal/pkg/rest/resources/users/route_sessions.go:189
+msgctxt "client kind"
+msgid "Command line app"
+msgstr ""
+
 #: internal/pkg/rest/resources/users/route_sessions.go:181
 msgctxt "client kind"
 msgid "Desktop app"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_sessions.go:191
+#: internal/pkg/rest/resources/users/route_sessions.go:193
 msgctxt "client kind"
 msgid "Unknown device"
 msgstr ""

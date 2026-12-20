@@ -317,6 +317,7 @@ func Test_ParseClient(t *testing.T) {
 		{"pre-release", "iphone/1.2.3-rc.1", "", auth.Client{Kind: auth.ClientKindIphone, Version: "1.2.3-rc.1"}},
 		{"case and spaces", " Android / 2.0 ", "", auth.Client{Kind: auth.ClientKindAndroid, Version: "2.0"}},
 		{"no version", "ipad", "", auth.Client{Kind: auth.ClientKindIpad}},
+		{"command line app", "cli/1.0.0", "", auth.Client{Kind: auth.ClientKindCli, Version: "1.0.0"}},
 		{"invalid version dropped", "web/1.2 3<script>", "", auth.Client{Kind: auth.ClientKindWeb}},
 		{"unknown kind", "tv/1.0", "", auth.Client{Kind: auth.ClientKindUnknown, Version: "1.0"}},
 		{"no header, a browser", "", browser, auth.Client{Kind: auth.ClientKindWeb}},
