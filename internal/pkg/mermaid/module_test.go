@@ -2,6 +2,7 @@ package mermaid_test
 
 import (
 	"bytes"
+	"fmt"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -16,30 +17,55 @@ import (
 	mermaidMocks "busypeople.tech/server/testhelpers/mocks/internals/mermaid"
 )
 
-// fakeMMDC writes a fake mmdc in a directory: it copies its input next to
-// the asked output, then writes a PNG signature and the options it got (or
-// fails on "bad").
-const fakeMMDC = `#!/bin/sh
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --input) in="$2"; shift ;;
-    --output) out="$2"; shift ;;
-    --scale) scale="$2"; shift ;;
-    --theme) theme="$2"; shift ;;
-    --size) size="$2"; shift ;;
-    --backgroundColor) bg="$2"; shift ;;
-  esac
-  shift
-done
-if grep -q bad "$in"; then echo "Parse error" >&2; exit 1; fi
-cp "$in" "$out.src"
-printf '\211PNG\r\n\032\nscale=%s theme=%s size=%s bg=%s' "$scale" "$theme" "$size" "$bg" > "$out"
-`
+// fakeEnv makes the test binary act as mmdc (see [TestMain]): running it
+// costs no new executable, which macOS would check at its first run, a
+// check that queues up under the load of the whole test suite.
+const fakeEnv = "BP_TEST_FAKE_MMDC"
 
+// TestMain runs the tests, or acts as mmdc when the tests run the test
+// binary as one.
+func TestMain(m *testing.M) {
+	if os.Getenv(fakeEnv) == "1" {
+		os.Exit(fakeMMDC(os.Args[1:]))
+	}
+	os.Exit(m.Run())
+}
+
+// fakeMMDC copies its input next to the asked output, then writes a PNG
+// signature and the options it got; it fails on a "bad" input.
+func fakeMMDC(args []string) int {
+	opts := map[string]string{}
+	for i := 0; i+1 < len(args); i += 2 {
+		opts[args[i]] = args[i+1]
+	}
+	in, err := os.ReadFile(opts["--input"])
+	if err != nil {
+		return 2
+	}
+	if bytes.Contains(in, []byte("bad")) {
+		_, _ = os.Stderr.WriteString("Parse error\n")
+		return 1
+	}
+	out := opts["--output"]
+	if os.WriteFile(out+".src", in, 0o600) != nil {
+		return 2
+	}
+	png := fmt.Sprintf("\x89PNG\r\n\x1a\nscale=%s theme=%s size=%s bg=%s",
+		opts["--scale"], opts["--theme"], opts["--size"], opts["--backgroundColor"])
+	if os.WriteFile(out, []byte(png), 0o600) != nil {
+		return 2
+	}
+	return 0
+}
+
+// writeFake links the test binary as name in a directory, to run as mmdc.
 func writeFake(t *testing.T, name string) string {
 	t.Helper()
+	self, err := os.Executable()
+	require.NoError(t, err)
+	t.Setenv(fakeEnv, "1")
 	path := filepath.Join(t.TempDir(), name)
-	require.NoError(t, os.WriteFile(path, []byte(fakeMMDC), 0o700))
+	require.NoError(t, os.Symlink(self, path))
 	return path
 }
 
