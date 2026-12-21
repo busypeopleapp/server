@@ -62,6 +62,25 @@ func ContentMarkdown(blocks []Block, links LinkBase) string {
 	return strings.Join(parts, "\n\n")
 }
 
+// ProseMirrorMarkdown renders a document's ProseMirror content (see
+// [BuildProseMirror]) in Markdown, like [ContentMarkdown] its blocks: as
+// [Instance.MarkdownBlocks] reads it back under links (see
+// [Instance.MarkdownLinks]); empty for an empty document.
+func ProseMirrorMarkdown(content json.RawMessage, links LinkBase) string {
+	blocks, err := ParseProseMirror(content)
+	if err != nil {
+		// An empty document has no block to render.
+		return ""
+	}
+	parts := make([]string, 0, len(blocks))
+	for _, b := range blocks {
+		if md := BlockMarkdownLinks(b.Content, links); md != "" {
+			parts = append(parts, md)
+		}
+	}
+	return strings.Join(parts, "\n\n")
+}
+
 // SaveMarkdown saves a new version of a page or a description from
 // Markdown written on its latest version (see [ContentMarkdown]), like
 // [Instance.UpdatePage] saves new content: [ErrVersionConflict] when the

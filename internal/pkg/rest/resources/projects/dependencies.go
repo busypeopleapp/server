@@ -244,4 +244,5 @@ type Documents interface {
 		actor types.IDV7) error
 	LatestContent(ctx context.Context, id types.IDV7) (json.RawMessage, error)
 	MarkdownBlocks(ctx context.Context, workspace types.IDV7, markdown string) ([]docsModule.NewBlock, error)
+	MarkdownLinks(ctx context.Context, workspace types.IDV7) (docsModule.LinkBase, error)
 }

@@ -27,9 +27,13 @@ func (r *Resources) HandleGetThreads(ctx context.Context, in ThreadsInput) (rout
 	if err != nil {
 		return route.Response{}, fmt.Errorf("failed to list threads: %w", err)
 	}
+	links, err := CommentMarkdownLinks(ctx, r.documents, in.WorkspaceID, in.Markdown)
+	if err != nil {
+		return route.Response{}, err
+	}
 	out := ThreadsOutput{List: make([]ThreadOutput, 0, len(threads))}
 	for _, t := range threads {
-		thread, errThread := r.threadOutput(ctx, t)
+		thread, errThread := r.threadOutputLinks(ctx, t, links)
 		if errThread != nil {
 			return route.Response{}, errThread
 		}
@@ -279,6 +283,16 @@ func (r *Resources) loadComment(
 
 // threadOutput returns a thread with its comments' bodies.
 func (r *Resources) threadOutput(ctx context.Context, t docsModule.Thread) (ThreadOutput, error) {
+	return r.threadOutputLinks(ctx, t, nil)
+}
+
+// threadOutputLinks returns a thread with its comments' bodies, and with
+// links, in Markdown too.
+func (r *Resources) threadOutputLinks(
+	ctx context.Context,
+	t docsModule.Thread,
+	links *docsModule.LinkBase,
+) (ThreadOutput, error) {
 	out := ThreadOutput{
 		ID: t.ID, Anchor: string(t.Anchor), Block: t.Block, BlockIDs: t.BlockIDs, Quote: t.Quote,
 		CreatedBy: t.CreatedBy, CreatedAt: t.CreatedAt,
@@ -286,7 +300,7 @@ func (r *Resources) threadOutput(ctx context.Context, t docsModule.Thread) (Thre
 		Comments: make([]CommentOutput, 0, len(t.Comments)),
 	}
 	for _, c := range t.Comments {
-		comment, err := r.commentOutput(ctx, c)
+		comment, err := CommentOutputOf(ctx, r.documents, r.apps, c, links)
 		if err != nil {
 			return ThreadOutput{}, err
 		}
@@ -297,7 +311,7 @@ func (r *Resources) threadOutput(ctx context.Context, t docsModule.Thread) (Thre
 
 // commentOutput returns a comment with its body, unless deleted.
 func (r *Resources) commentOutput(ctx context.Context, c docsModule.Comment) (CommentOutput, error) {
-	return CommentOutputOf(ctx, r.documents, r.apps, c)
+	return CommentOutputOf(ctx, r.documents, r.apps, c, nil)
 }
 
 // commentError maps the comment errors.

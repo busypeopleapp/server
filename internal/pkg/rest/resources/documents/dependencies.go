@@ -36,6 +36,12 @@ type CommentContents interface {
 	LatestContent(ctx context.Context, id types.IDV7) (json.RawMessage, error)
 }
 
+// MarkdownLinks reads the link base of the Markdown read and written
+// through the API, for [CommentMarkdownLinks].
+type MarkdownLinks interface {
+	MarkdownLinks(ctx context.Context, workspace types.IDV7) (docsModule.LinkBase, error)
+}
+
 // MarkdownConverter converts the Markdown of a rich text, for
 // [RichText].
 type MarkdownConverter interface {

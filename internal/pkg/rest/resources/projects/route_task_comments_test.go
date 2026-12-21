@@ -96,6 +96,58 @@ func Test_Resource_TaskComments(t *testing.T) {
 		require.Len(t, out.List[0].Comments[0].Reactions, 1)
 	})
 
+	t.Run("threads read in Markdown on demand, mentions as x-busypeople: URIs", func(t *testing.T) {
+		r, m, in := setup(t, commentCaller{})
+		live, deleted := comment(uid), comment(uid)
+		deleted.Thread, deleted.DeletedAt = live.Thread, new(time.Now())
+		mentioned := types.NewIDV7Random()
+		body := json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[` +
+			`{"type":"text","text":"Thanks "},{"type":"mention","attrs":{"kind":"member","id":"` + mentioned.String() +
+			`"}},{"type":"text","text":", "},{"type":"text","marks":[{"type":"bold"}],"text":"done"}]}]}`)
+		m.documents.On("TaskThreads", mock.Anything, tid).Return([]docsModule.Thread{{
+			ID: live.Thread, Task: types.NewNullIDV7FromIDV7(&tid), Comments: []docsModule.Comment{live, deleted},
+		}}, nil).Once()
+		m.documents.On("MarkdownLinks", mock.Anything, wsID).
+			Return(docsModule.LinkBase{Domain: "busypeople.test", Workspace: wsID, ImageWidths: true}, nil).Once()
+		m.documents.On("LatestContent", mock.Anything, live.Body).Return(body, nil).Once()
+
+		resp, err := r.HandleGetTaskThreads(t.Context(), projects.TaskThreadsInput{
+			AuthenticatedWorkspaceUser: in, ID: pid, TaskID: tid, Markdown: true,
+		})
+		require.NoError(t, err)
+		out, ok := resp.Response.(projects.TaskThreadsOutput)
+		require.True(t, ok)
+		require.Len(t, out.List, 1)
+		require.Len(t, out.List[0].Comments, 2)
+		require.NotNil(t, out.List[0].Comments[0].Markdown)
+		assert.Equal(t,
+			"Thanks [@member](x-busypeople:member:busypeople.test:"+wsID.String()+":"+mentioned.String()+"), **done**",
+			*out.List[0].Comments[0].Markdown,
+		)
+		assert.JSONEq(t, string(body), string(out.List[0].Comments[0].Content))
+		assert.Nil(t, out.List[0].Comments[1].Markdown, "a deleted comment has no Markdown")
+		assert.Nil(t, out.List[0].Comments[1].Content)
+	})
+
+	t.Run("without markdown, threads carry no Markdown", func(t *testing.T) {
+		r, m, in := setup(t, commentCaller{})
+		c := comment(uid)
+		m.documents.On("TaskThreads", mock.Anything, tid).Return([]docsModule.Thread{{
+			ID: c.Thread, Task: types.NewNullIDV7FromIDV7(&tid), Comments: []docsModule.Comment{c},
+		}}, nil).Once()
+		m.documents.On("LatestContent", mock.Anything, c.Body).Return(content, nil).Once()
+
+		resp, err := r.HandleGetTaskThreads(t.Context(), projects.TaskThreadsInput{
+			AuthenticatedWorkspaceUser: in, ID: pid, TaskID: tid,
+		})
+		require.NoError(t, err)
+		out, ok := resp.Response.(projects.TaskThreadsOutput)
+		require.True(t, ok)
+		require.Len(t, out.List[0].Comments, 1)
+		assert.Nil(t, out.List[0].Comments[0].Markdown)
+		m.documents.AssertNotCalled(t, "MarkdownLinks", mock.Anything, mock.Anything)
+	})
+
 	t.Run("who does not see a private project gets a 404", func(t *testing.T) {
 		r, _, in := setup(t, commentCaller{private: true})
 		_, err := r.HandleGetTaskThreads(t.Context(), projects.TaskThreadsInput{

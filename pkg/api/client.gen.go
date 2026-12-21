@@ -6799,6 +6799,9 @@ type DocumentsCommentOutput struct {
 	// Id Identifier
 	Id openapi_types.UUID `json:"id"`
 
+	// Markdown With markdown=true on a thread list: the body in Markdown, mentions and BusyPeople's links as x-busypeople: URIs, as the markdown of POST .../threads and PATCH .../comments/{comment_id} takes it back; null otherwise, and when deleted
+	Markdown *string `json:"markdown"`
+
 	// Reactions Emoji reactions, in the order the emoji were first used; empty when deleted
 	Reactions []DocumentsReactionOutput `json:"reactions"`
 
@@ -16498,6 +16501,9 @@ type DocumentsDocumentIdTemplatePutParams struct {
 
 // DocumentsDocumentIdThreadsGetParams defines parameters for DocumentsDocumentIdThreadsGet.
 type DocumentsDocumentIdThreadsGetParams struct {
+	// Markdown Also return the content in Markdown, as markdown writes take it back
+	Markdown *MarkdownQuery `form:"markdown,omitempty" json:"markdown,omitempty"`
+
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -17744,6 +17750,9 @@ type ProjectsIdTasksTaskIdPositionPutParams struct {
 
 // ProjectsIdTasksTaskIdThreadsGetParams defines parameters for ProjectsIdTasksTaskIdThreadsGet.
 type ProjectsIdTasksTaskIdThreadsGetParams struct {
+	// Markdown Also return the content in Markdown, as markdown writes take it back
+	Markdown *MarkdownQuery `form:"markdown,omitempty" json:"markdown,omitempty"`
+
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -46938,6 +46947,33 @@ func NewDocumentsDocumentIdThreadsGetRequest(server string, documentId PageIdPat
 		return nil, err
 	}
 
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Markdown != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "markdown", *params.Markdown, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
@@ -57593,6 +57629,33 @@ func NewProjectsIdTasksTaskIdThreadsGetRequest(server string, id ProjectIdPath, 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Markdown != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "markdown", *params.Markdown, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)

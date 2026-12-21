@@ -4848,6 +4848,7 @@ paths:
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
                 - $ref: '#/components/parameters/PageIdPath'
+                - $ref: '#/components/parameters/MarkdownQuery'
             responses:
                 "200":
                     description: Threads, oldest first
@@ -12522,6 +12523,7 @@ paths:
                 - $ref: '#/components/parameters/WorkspaceHeader'
                 - $ref: '#/components/parameters/ProjectIdPath'
                 - $ref: '#/components/parameters/TaskIdPath'
+                - $ref: '#/components/parameters/MarkdownQuery'
             responses:
                 "200":
                     description: Threads, oldest first
@@ -24098,6 +24100,10 @@ components:
                     type: object
                     additionalProperties: true
                     description: Body, as ProseMirror JSON; null when deleted
+                markdown:
+                    type: string
+                    description: 'With markdown=true on a thread list: the body in Markdown, mentions and BusyPeople''s links as x-busypeople: URIs, as the markdown of POST .../threads and PATCH .../comments/{comment_id} takes it back; null otherwise, and when deleted'
+                    nullable: true
                 created_at:
                     type: string
                     format: date-time
@@ -24124,6 +24130,7 @@ components:
                 - via_app
                 - edited_via_app
                 - content
+                - markdown
                 - created_at
                 - edited_at
                 - deleted_at

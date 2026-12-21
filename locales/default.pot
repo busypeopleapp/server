@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 17:20+0100\n"
+"POT-Creation-Date: 2026-12-21 08:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -2275,7 +2275,7 @@ msgstr ""
 msgid "code is expired"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/comment_outputs.go:52
+#: internal/pkg/rest/resources/documents/comment_outputs.go:78
 msgid "comment does not exist"
 msgstr ""
 
@@ -2856,7 +2856,7 @@ msgstr ""
 msgid "failed to bulk update tasks: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:366
+#: internal/pkg/rest/resources/projects/route_task_comments.go:375
 #, go-format
 msgid "failed to change a task comment: %w"
 msgstr ""
@@ -5448,15 +5448,15 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:85
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:118
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:151
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:44
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:77
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:117
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:157
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:197
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:237
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:277
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:320
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:363
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:52
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:85
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:125
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:165
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:205
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:245
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:285
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:328
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:371
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:79
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:109
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:143
@@ -5701,13 +5701,13 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/route_put_task_completed.gen.go:45
 #: internal/pkg/rest/resources/projects/route_put_task_position.gen.go:45
 #: internal/pkg/rest/resources/projects/route_search_tasks.gen.go:46
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:45
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:79
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:120
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:161
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:202
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:246
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:290
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:53
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:87
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:128
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:169
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:210
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:254
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:298
 #: internal/pkg/rest/resources/projectgroups/route_delete_admins.gen.go:45
 #: internal/pkg/rest/resources/projectgroups/route_delete_id.gen.go:38
 #: internal/pkg/rest/resources/projectgroups/route_delete_members.gen.go:45
@@ -6166,7 +6166,7 @@ msgstr ""
 msgid "failed to read a client logo: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/comment_outputs.go:36
+#: internal/pkg/rest/resources/documents/comment_outputs.go:39
 #: internal/pkg/rest/resources/documents/route_export.go:328
 #, go-format,go-format
 msgid "failed to read a comment: %w"
@@ -6225,7 +6225,7 @@ msgid "failed to read a stored manifest: %w"
 msgstr ""
 
 #: internal/pkg/documents/import_busypeople.go:761
-#: internal/pkg/mcp/tools_documents.go:698
+#: internal/pkg/mcp/tools_documents.go:681
 #, go-format,go-format
 msgid "failed to read a to-do's task: %w"
 msgstr ""
@@ -6535,7 +6535,7 @@ msgid "failed to read the conversion: %w"
 msgstr ""
 
 #: internal/pkg/documents/import_busypeople.go:724
-#: internal/pkg/mcp/tools_documents.go:671
+#: internal/pkg/mcp/tools_documents.go:654
 #, go-format,go-format
 msgid "failed to read the custom emoji: %w"
 msgstr ""
@@ -6674,8 +6674,9 @@ msgstr ""
 #: internal/pkg/mcp/tools_documents.go:509
 #: internal/pkg/mcp/tools_files.go:182
 #: internal/pkg/mcp/tools_task_comments.go:346
+#: internal/pkg/rest/resources/documents/comment_outputs.go:63
 #: internal/pkg/rest/resources/documents/route_versions.go:74
-#, go-format,go-format,go-format,go-format,go-format,go-format,go-format
+#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "failed to read the link base: %w"
 msgstr ""
 
@@ -8010,14 +8011,14 @@ msgstr ""
 msgid "field Chat: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:219
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:259
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:299
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:342
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:149
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:190
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:231
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:275
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:227
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:267
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:307
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:350
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:157
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:198
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:239
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:283
 #, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "field CommentID: %w"
 msgstr ""
@@ -8078,15 +8079,15 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:60
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:100
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:133
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:26
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:59
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:92
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:132
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:172
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:212
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:252
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:292
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:335
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:27
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:67
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:100
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:140
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:180
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:220
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:260
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:300
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:343
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:125
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:161
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:198
@@ -8377,13 +8378,13 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/route_put_task_closed.gen.go:26
 #: internal/pkg/rest/resources/projects/route_put_task_completed.gen.go:26
 #: internal/pkg/rest/resources/projects/route_put_task_position.gen.go:26
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:26
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:60
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:94
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:135
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:176
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:217
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:261
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:27
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:68
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:102
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:143
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:184
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:225
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:269
 #: internal/pkg/rest/resources/projectgroups/route_delete_admins.gen.go:26
 #: internal/pkg/rest/resources/projectgroups/route_delete_id.gen.go:26
 #: internal/pkg/rest/resources/projectgroups/route_delete_members.gen.go:26
@@ -8439,9 +8440,11 @@ msgstr ""
 msgid "field Limit: %w"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:34
 #: internal/pkg/rest/resources/documents/route_history.gen.go:81
 #: internal/pkg/rest/resources/documents/route_versions.gen.go:82
-#, go-format,go-format
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:41
+#, go-format,go-format,go-format,go-format
 msgid "field Markdown: %w"
 msgstr ""
 
@@ -8644,21 +8647,21 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/route_put_task_closed.gen.go:33
 #: internal/pkg/rest/resources/projects/route_put_task_completed.gen.go:33
 #: internal/pkg/rest/resources/projects/route_put_task_position.gen.go:33
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:33
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:67
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:101
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:142
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:183
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:224
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:268
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:34
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:75
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:109
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:150
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:191
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:232
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:276
 #, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "field TaskID: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:99
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:139
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:179
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:108
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:107
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:147
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:187
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:116
 #, go-format,go-format,go-format,go-format
 msgid "field ThreadID: %w"
 msgstr ""
@@ -9351,7 +9354,7 @@ msgstr ""
 #: internal/pkg/documents/block.go:30
 #: internal/pkg/rest/resources/documents/access.go:201
 #: internal/pkg/rest/resources/projects/description.go:58
-#: internal/pkg/rest/resources/projects/route_task_comments.go:362
+#: internal/pkg/rest/resources/projects/route_task_comments.go:371
 msgid "invalid document block"
 msgstr ""
 
@@ -10282,11 +10285,11 @@ msgid "must be from 1 to 3650 days"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/module.go:279
-#: internal/pkg/rest/resources/documents/comment_outputs.go:55
+#: internal/pkg/rest/resources/documents/comment_outputs.go:81
 msgid "must be one emoji, or :shortcode: of a custom emoji of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:357
+#: internal/pkg/rest/resources/projects/route_task_comments.go:366
 msgid "must be your own status change, completion or archiving of this task, without a thread yet"
 msgstr ""
 
@@ -10747,7 +10750,7 @@ msgstr ""
 msgid "not a string, a number nor a boolean"
 msgstr ""
 
-#: internal/pkg/mcp/tools_documents.go:706
+#: internal/pkg/mcp/tools_documents.go:689
 msgid "not a task reference"
 msgstr ""
 
@@ -11124,16 +11127,16 @@ msgstr ""
 msgid "only calls and palette are reported done"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:100
-#: internal/pkg/rest/resources/projects/route_task_comments.go:98
+#: internal/pkg/rest/resources/documents/route_comments.go:104
+#: internal/pkg/rest/resources/projects/route_task_comments.go:102
 msgid "only its author can edit a comment"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:129
+#: internal/pkg/rest/resources/documents/route_comments.go:133
 msgid "only its author or a page manager can delete a comment"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:130
+#: internal/pkg/rest/resources/projects/route_task_comments.go:134
 msgid "only its author, a project admin or a workspace admin can delete a comment"
 msgstr ""
 
@@ -12239,7 +12242,7 @@ msgstr ""
 msgid "this chat already has 100 pinned messages"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/comment_outputs.go:58
+#: internal/pkg/rest/resources/documents/comment_outputs.go:84
 msgid "this comment already has 50 different reactions"
 msgstr ""
 
@@ -12387,7 +12390,7 @@ msgstr ""
 msgid "this workspace does not use profile pictures"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/comment_outputs.go:50
+#: internal/pkg/rest/resources/documents/comment_outputs.go:76
 msgid "thread does not exist"
 msgstr ""
 
@@ -12546,7 +12549,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/access.go:229
 #: internal/pkg/rest/resources/projects/module.go:420
-#: internal/pkg/rest/resources/projects/route_task_comments.go:364
+#: internal/pkg/rest/resources/projects/route_task_comments.go:373
 msgid "unarchive the project to change it"
 msgstr ""
 

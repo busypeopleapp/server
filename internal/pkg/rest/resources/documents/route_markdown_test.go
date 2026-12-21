@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -98,6 +99,65 @@ func Test_Resource_Markdown(t *testing.T) {
 		require.NotNil(t, out.Markdown)
 		assert.Equal(t, "## Goals\n\nShip it.", *out.Markdown)
 		assert.NotEmpty(t, out.Content)
+	})
+
+	t.Run("a page's threads read in Markdown on demand", func(t *testing.T) {
+		ws := testhelpers.GetTestWorkspace(t)
+		wsID := ws.ID()
+		asMember(ws, user)
+		r, m := getInstance(t)
+		expectPage(m, wsID, id)
+		expectDocumentLevel(m, wsID, id, docsModule.LevelView)
+		thread := types.NewIDV7Random()
+		live := docsModule.Comment{ID: types.NewIDV7Random(), Thread: thread, Body: types.NewIDV7Random()}
+		deleted := docsModule.Comment{
+			ID: types.NewIDV7Random(), Thread: thread, Body: types.NewIDV7Random(), DeletedAt: new(time.Now()),
+		}
+		m.documents.On("Threads", mock.Anything, id).Return([]docsModule.Thread{{
+			ID: thread, Anchor: docsModule.AnchorPage, Comments: []docsModule.Comment{live, deleted},
+		}}, nil).Once()
+		m.documents.On("MarkdownLinks", mock.Anything, wsID).
+			Return(docsModule.LinkBase{Domain: "busypeople.test", Workspace: wsID, ImageWidths: true}, nil).Once()
+		m.documents.On("LatestContent", mock.Anything, live.Body).Return(json.RawMessage(
+			`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","marks":[{"type":"bold"}],"text":"Agreed"}]}]}`,
+		), nil).Once()
+
+		in := documents.ThreadsInput{DocumentID: id, WorkspaceID: wsID, Workspace: ws, Markdown: true}
+		in.Session.User = user
+		res, err := r.HandleGetThreads(t.Context(), in)
+		require.NoError(t, err)
+		out, ok := res.Response.(documents.ThreadsOutput)
+		require.True(t, ok)
+		require.Len(t, out.List, 1)
+		require.Len(t, out.List[0].Comments, 2)
+		require.NotNil(t, out.List[0].Comments[0].Markdown)
+		assert.Equal(t, "**Agreed**", *out.List[0].Comments[0].Markdown)
+		assert.Nil(t, out.List[0].Comments[1].Markdown, "a deleted comment has no Markdown")
+	})
+
+	t.Run("a page's threads carry no Markdown unless asked", func(t *testing.T) {
+		ws := testhelpers.GetTestWorkspace(t)
+		wsID := ws.ID()
+		asMember(ws, user)
+		r, m := getInstance(t)
+		expectPage(m, wsID, id)
+		expectDocumentLevel(m, wsID, id, docsModule.LevelView)
+		c := docsModule.Comment{ID: types.NewIDV7Random(), Thread: types.NewIDV7Random(), Body: types.NewIDV7Random()}
+		m.documents.On("Threads", mock.Anything, id).Return([]docsModule.Thread{{
+			ID: c.Thread, Anchor: docsModule.AnchorPage, Comments: []docsModule.Comment{c},
+		}}, nil).Once()
+		m.documents.On("LatestContent", mock.Anything, c.Body).
+			Return(json.RawMessage(`{"type":"doc","content":[{"type":"paragraph"}]}`), nil).Once()
+
+		in := documents.ThreadsInput{DocumentID: id, WorkspaceID: wsID, Workspace: ws}
+		in.Session.User = user
+		res, err := r.HandleGetThreads(t.Context(), in)
+		require.NoError(t, err)
+		out, ok := res.Response.(documents.ThreadsOutput)
+		require.True(t, ok)
+		require.Len(t, out.List[0].Comments, 1)
+		assert.Nil(t, out.List[0].Comments[0].Markdown)
+		m.documents.AssertNotCalled(t, "MarkdownLinks", mock.Anything, mock.Anything)
 	})
 
 	t.Run("a comment is written in Markdown", func(t *testing.T) {
