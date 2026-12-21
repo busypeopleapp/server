@@ -23,11 +23,12 @@ func TestInstance_AppCode(t *testing.T) {
 	verifier := strings.Repeat("v", 43)
 	sum := sha256.Sum256([]byte(verifier))
 	challenge := base64.RawURLEncoding.EncodeToString(sum[:])
+	confirmed := time.Now().Add(-10 * time.Minute).Truncate(time.Second)
 
 	params := func(m *mocks, usr users.User) signin.AppParams {
 		return signin.AppParams{
 			User: usr.ID(), Workspace: types.NewNullIDV7FromIDV7(&m.ws), Method: signin.ProviderGoogle, MFA: true,
-			Challenge: challenge, Redirect: signin.AppScheme,
+			AuthenticatedAt: confirmed, Challenge: challenge, Redirect: signin.AppScheme,
 		}
 	}
 	ws := func(m *mocks) types.NullIDV7 { return types.NewNullIDV7FromIDV7(&m.ws) }
@@ -47,6 +48,7 @@ func TestInstance_AppCode(t *testing.T) {
 		assert.Equal(t, m.ws, signed.Workspace)
 		assert.Equal(t, signin.ProviderGoogle, signed.Provider)
 		assert.True(t, signed.MFA)
+		assert.True(t, confirmed.Equal(signed.AuthenticatedAt), "the browser's confirmation, not now")
 
 		_, err = i.TradeApp(t.Context(), code, verifier, ws(m))
 		require.ErrorIs(t, err, signin.ErrInvalidCode)
@@ -171,6 +173,30 @@ func TestInstance_AppCode(t *testing.T) {
 		require.ErrorIs(t, err, signin.ErrInvalidCode)
 	})
 
+	t.Run("a code expires", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+
+		grant, err := i.AppCode(t.Context(), params(m, usr))
+		require.NoError(t, err)
+		m.store.Elapse(signin.CodeTTL)
+		_, err = i.TradeApp(t.Context(), grant.Code, verifier, ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("a code that did not keep the browser's confirmation opens nothing", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		p := params(m, testhelpers.GetTestUser(t))
+		p.AuthenticatedAt = time.Time{}
+
+		grant, err := i.AppCode(t.Context(), p)
+		require.NoError(t, err)
+		_, err = i.TradeApp(t.Context(), grant.Code, verifier, ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
 	t.Run("a challenge that is not S256 is refused", func(t *testing.T) {
 		t.Parallel()
 		i, m := getInstance(t)
@@ -208,4 +234,131 @@ func TestCheckAppRedirect(t *testing.T) {
 			assert.ErrorIs(t, err, signin.ErrBadRedirect, redirect)
 		}
 	}
+}
+
+func TestInstance_TradeAppReauth(t *testing.T) {
+	t.Parallel()
+	verifier := strings.Repeat("v", 43)
+	sum := sha256.Sum256([]byte(verifier))
+	challenge := base64.RawURLEncoding.EncodeToString(sum[:])
+	confirmed := time.Now().Add(-time.Minute).Truncate(time.Second)
+
+	params := func(m *mocks, usr users.User) signin.AppParams {
+		return signin.AppParams{
+			Intent: signin.IntentAppReauth, User: usr.ID(), Workspace: types.NewNullIDV7FromIDV7(&m.ws),
+			Method: signin.ProviderGoogle, AuthenticatedAt: confirmed, Challenge: challenge, Redirect: signin.AppScheme,
+		}
+	}
+	ws := func(m *mocks) types.NullIDV7 { return types.NewNullIDV7FromIDV7(&m.ws) }
+
+	t.Run("the verifier trades the code once, for the browser's confirmation", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+
+		grant, err := i.AppCode(t.Context(), params(m, usr))
+		require.NoError(t, err)
+		at, err := i.TradeAppReauth(t.Context(), grant.Code, verifier, usr.ID(), ws(m))
+		require.NoError(t, err)
+		assert.True(t, confirmed.Equal(at))
+
+		_, err = i.TradeAppReauth(t.Context(), grant.Code, verifier, usr.ID(), ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("a reauth code opens no session", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+
+		grant, err := i.AppCode(t.Context(), params(m, usr))
+		require.NoError(t, err)
+		_, err = i.TradeApp(t.Context(), grant.Code, verifier, ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+		_, err = i.TradeSignIn(t.Context(), grant.Code, ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("a sign-in code confirms nothing", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+		p := params(m, usr)
+		p.Intent = signin.IntentApp
+
+		grant, err := i.AppCode(t.Context(), p)
+		require.NoError(t, err)
+		_, err = i.TradeAppReauth(t.Context(), grant.Code, verifier, usr.ID(), ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+		_, err = i.TradeReauth(t.Context(), grant.Code, usr.ID())
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("another user's code is refused", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+
+		grant, err := i.AppCode(t.Context(), params(m, usr))
+		require.NoError(t, err)
+		_, err = i.TradeAppReauth(t.Context(), grant.Code, verifier, types.NewIDV7Random(), ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("another workspace's code is refused, and one outside any", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+
+		grant, err := i.AppCode(t.Context(), params(m, usr))
+		require.NoError(t, err)
+		other := types.NewIDV7Random()
+		_, err = i.TradeAppReauth(t.Context(), grant.Code, verifier, usr.ID(), types.NewNullIDV7FromIDV7(&other))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+
+		grant, err = i.AppCode(t.Context(), params(m, usr))
+		require.NoError(t, err)
+		_, err = i.TradeAppReauth(t.Context(), grant.Code, verifier, usr.ID(), types.NullIDV7{})
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("a wrong verifier uses the code up", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+
+		grant, err := i.AppCode(t.Context(), params(m, usr))
+		require.NoError(t, err)
+		_, err = i.TradeAppReauth(t.Context(), grant.Code, strings.Repeat("w", 43), usr.ID(), ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+		_, err = i.TradeAppReauth(t.Context(), grant.Code, verifier, usr.ID(), ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("a code expires", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+
+		grant, err := i.AppCode(t.Context(), params(m, usr))
+		require.NoError(t, err)
+		m.store.Elapse(signin.CodeTTL)
+		_, err = i.TradeAppReauth(t.Context(), grant.Code, verifier, usr.ID(), ws(m))
+		require.ErrorIs(t, err, signin.ErrInvalidCode)
+	})
+
+	t.Run("an out-of-band code works too", func(t *testing.T) {
+		t.Parallel()
+		i, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+		p := params(m, usr)
+		p.Redirect = signin.AppOOB
+
+		grant, err := i.AppCode(t.Context(), p)
+		require.NoError(t, err)
+		require.Len(t, grant.Code, signin.OOBCodeLength)
+		at, err := i.TradeAppReauth(t.Context(), strings.ToLower(grant.Code), verifier, usr.ID(), ws(m))
+		require.NoError(t, err)
+		assert.True(t, confirmed.Equal(at))
+	})
 }

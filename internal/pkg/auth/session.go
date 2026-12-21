@@ -51,6 +51,10 @@ type CreateSessionParams struct {
 	// Device is what signs in: kept on the session, for the user to tell
 	// their sessions apart.
 	Device Device
+	// AuthenticatedAt is when the user last proved who they are: now when
+	// zero. An app session a browser hands over keeps the browser's, so it
+	// counts as a recent sign-in no longer than the browser's does.
+	AuthenticatedAt time.Time
 }
 
 // Device is what a sign-in comes from.
@@ -80,17 +84,22 @@ func (i *I) CreateSession(ctx context.Context, params CreateSessionParams, tx ..
 	if kind == "" {
 		kind = ClientKindUnknown
 	}
+	authenticatedAt := params.AuthenticatedAt
+	if authenticatedAt.IsZero() {
+		authenticatedAt = time.Now()
+	}
 	insert := &repository.InsertSessionParams{
-		User:          params.User.ID(),
-		Expiration:    time.Now().Add(dur),
-		Long:          params.Long,
-		Workspace:     params.Workspace,
-		Method:        string(params.Method),
-		Mfa:           params.MFA,
-		Restricted:    db.NullString(params.Restricted),
-		ClientKind:    kind.String(),
-		ClientVersion: db.NullString(params.Device.Client.Version),
-		UserAgent:     TruncateUserAgent(params.Device.UserAgent),
+		User:            params.User.ID(),
+		Expiration:      time.Now().Add(dur),
+		Long:            params.Long,
+		Workspace:       params.Workspace,
+		Method:          string(params.Method),
+		Mfa:             params.MFA,
+		Restricted:      db.NullString(params.Restricted),
+		ClientKind:      kind.String(),
+		ClientVersion:   db.NullString(params.Device.Client.Version),
+		UserAgent:       TruncateUserAgent(params.Device.UserAgent),
+		AuthenticatedAt: authenticatedAt,
 	}
 	if addr, ok := netip.AddrFromSlice(params.Device.IP); ok {
 		insert.Ip = new(addr.Unmap())
@@ -129,6 +138,27 @@ func (i *I) MFAPassed(ctx context.Context, sessionID types.IDV7, tx ...pgx.Tx) (
 func (i *I) Reauthenticated(ctx context.Context, sessionID types.IDV7, tx ...pgx.Tx) (*repository.Session, error) {
 	sess, err := repository.QWithOptionalTX(i.db.Write().GetRepository(), tx...).
 		UpdateSessionReauthenticated(ctx, sessionID)
+	if err != nil {
+		return nil, db.Error(err)
+	}
+	i.cache.Delete(ctx, getSessionCacheKey(sessionID))
+	return sess, nil
+}
+
+// AuthenticatedAt records that the user of a session proved who they are
+// at a given time, elsewhere (a browser that handed its confirmation to
+// an app): the session counts as a recent sign-in from then, or from its
+// own last one when that is later.
+func (i *I) AuthenticatedAt(
+	ctx context.Context,
+	sessionID types.IDV7,
+	at time.Time,
+	tx ...pgx.Tx,
+) (*repository.Session, error) {
+	sess, err := repository.QWithOptionalTX(i.db.Write().GetRepository(), tx...).
+		UpdateSessionAuthenticatedAt(ctx, &repository.UpdateSessionAuthenticatedAtParams{
+			ID: sessionID, AuthenticatedAt: at,
+		})
 	if err != nil {
 		return nil, db.Error(err)
 	}

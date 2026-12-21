@@ -40,8 +40,14 @@ func Test_Resource_HandlePostApp(t *testing.T) {
 		r, m := getInstance(t)
 		in := input(t)
 		m.signin.On("AppCode", mock.Anything, signin.AppParams{
-			User: in.User.ID(), Workspace: in.Session.Workspace, Method: signin.ProviderGoogle, MFA: true,
-			Challenge: challenge, Redirect: in.Redirect,
+			Intent:          signin.IntentApp,
+			User:            in.User.ID(),
+			Workspace:       in.Session.Workspace,
+			Method:          signin.ProviderGoogle,
+			MFA:             true,
+			AuthenticatedAt: in.Session.AuthenticatedAt,
+			Challenge:       challenge,
+			Redirect:        in.Redirect,
 		}).Return(signin.AppGrant{Code: "abc", Expires: time.Now().Add(signin.CodeTTL)}, nil).Once()
 
 		resp, err := r.HandlePostApp(t.Context(), in)
@@ -99,6 +105,41 @@ func Test_Resource_HandlePostApp(t *testing.T) {
 		assert.Equal(t, http.StatusCreated, resp.StatusCode)
 	})
 
+	t.Run("a reauth code needs a browser session that confirmed it recently", func(t *testing.T) {
+		r, _ := getInstance(t)
+		in := input(t)
+		in.Intent = "reauth"
+		in.Session.AuthenticatedAt = time.Now().Add(-10 * time.Minute)
+
+		_, err := r.HandlePostApp(t.Context(), in)
+		restErr, ok := errors.AsType[*resterrors.Error](err)
+		require.True(t, ok)
+		assert.Equal(t, resterrors.RecentAuthRequired, restErr.Type)
+		assert.Equal(t, http.StatusForbidden, restErr.Type.GetStatus())
+	})
+
+	t.Run("a reauth code carries the browser's confirmation, and goes back with the state", func(t *testing.T) {
+		r, m := getInstance(t)
+		in := input(t)
+		in.Intent = "reauth"
+		in.Session.AuthenticatedAt = time.Now().Add(-time.Minute)
+		m.signin.On("AppCode", mock.Anything, signin.AppParams{
+			Intent: signin.IntentAppReauth, User: in.User.ID(), Workspace: in.Session.Workspace,
+			Method: signin.ProviderGoogle, MFA: true, AuthenticatedAt: in.Session.AuthenticatedAt,
+			Challenge: challenge, Redirect: in.Redirect,
+		}).Return(signin.AppGrant{Code: "abc", Expires: time.Now().Add(signin.CodeTTL)}, nil).Once()
+
+		resp, err := r.HandlePostApp(t.Context(), in)
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusCreated, resp.StatusCode)
+		out, ok := resp.Response.(sessions.AppOutput)
+		require.True(t, ok)
+		u, err := url.Parse(out.Redirect)
+		require.NoError(t, err)
+		assert.Equal(t, "abc", u.Query().Get("code"))
+		assert.Equal(t, "s t", u.Query().Get("state"))
+	})
+
 	t.Run("anyone else outside a workspace is not an instance admin", func(t *testing.T) {
 		r, _ := getInstance(t)
 		in := input(t)
@@ -119,12 +160,17 @@ func Test_Resource_HandlePost_AppCode(t *testing.T) {
 		ws := testhelpers.GetTestWorkspace(t)
 		sess := testhelpers.GetTestSession(t)
 
+		confirmed := time.Now().Add(-10 * time.Minute)
+
 		m.signin.On("TradeApp", mock.Anything, "abc", "verifier", ws.NullID()).Return(signin.SignedIn{
-			User: usr, Workspace: ws.ID(), Provider: signin.ProviderGoogle, MFA: true,
+			User: usr, Workspace: ws.ID(), Provider: signin.ProviderGoogle, MFA: true, AuthenticatedAt: confirmed,
 		}, nil).Once()
+		// The browser confirmed it was the user 10 minutes ago: the app's
+		// session keeps that, and is not a recent sign-in.
 		m.auth.On("CreateSession", mock.Anything, authPkg.CreateSessionParams{
 			Device: authPkg.Device{Client: authPkg.Client{Kind: authPkg.ClientKindDesktop, Version: "1.0.0"}},
 			User:   usr, Workspace: ws.NullID(), Method: authPkg.Method(signin.ProviderGoogle), MFA: true, Long: true,
+			AuthenticatedAt: confirmed,
 		}).Return(sess, nil).Once()
 		m.auth.On("CreateToken", mock.Anything, sess).Return("jwt", nil).Once()
 

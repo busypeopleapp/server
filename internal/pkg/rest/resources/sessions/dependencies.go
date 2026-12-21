@@ -2,6 +2,7 @@ package sessions
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -21,6 +22,9 @@ type Auth interface {
 	DeleteSession(ctx context.Context, sessionID types.IDV7, tx ...pgx.Tx) error
 	RefreshSession(ctx context.Context, sess *repository.Session, withTX ...pgx.Tx) (*repository.Session, string, error)
 	Reauthenticated(ctx context.Context, sessionID types.IDV7, tx ...pgx.Tx) (*repository.Session, error)
+	// AuthenticatedAt records that the user of a session proved who they
+	// are at a given time, in the browser that handed it to the app.
+	AuthenticatedAt(ctx context.Context, sessionID types.IDV7, at time.Time, tx ...pgx.Tx) (*repository.Session, error)
 	RenameSession(ctx context.Context, sessionID types.IDV7, name string) (*repository.Session, error)
 }
 
@@ -55,6 +59,15 @@ type SignIn interface {
 	// TradeApp trades a code of AppCode and the app's PKCE
 	// verifier ([signin.ErrInvalidCode]).
 	TradeApp(ctx context.Context, code, verifier string, workspace types.NullIDV7) (signin.SignedIn, error)
+	// TradeAppReauth trades a code of AppCode with signin.IntentAppReauth
+	// and the app's PKCE verifier for the time the browser confirmed it was
+	// the user ([signin.ErrInvalidCode]).
+	TradeAppReauth(
+		ctx context.Context,
+		code, verifier string,
+		user types.IDV7,
+		workspace types.NullIDV7,
+	) (time.Time, error)
 	// MethodName is the name of a session's method, none for a password.
 	MethodName(ctx context.Context, method string) (string, bool)
 	// PasswordAllowed tells whether a workspace lets its members sign in

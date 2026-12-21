@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:01+0100\n"
+"POT-Creation-Date: 2026-12-20 17:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -27,7 +27,7 @@ msgid "A chat the caller does not read, or a message not of it"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/inputs.go:68
-msgid "A code of the user's authenticator app"
+msgid "A code of the user's authenticator app; with code_verifier, in a desktop, mobile or command line app, the one-time code of POST /sessions/app with intent reauth"
 msgstr ""
 
 #: internal/pkg/rest/resources/mfa/inputs.go:25
@@ -141,7 +141,7 @@ msgstr ""
 msgid "A project with this name already exists in the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:83
+#: internal/pkg/rest/resources/sessions/route_post_app.go:97
 msgid "A redirect_uri that is not the app's, or a challenge that is not S256 (InvalidRequest)"
 msgstr ""
 
@@ -157,8 +157,8 @@ msgstr ""
 msgid "A server error occurred"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:75
-msgid "A session outside any workspace (the admin host) of a user who is not an instance admin (NotInstanceAdmin)"
+#: internal/pkg/rest/resources/sessions/route_post_app.go:89
+msgid "A session outside any workspace (the admin host) of a user who is not an instance admin (NotInstanceAdmin), or, with intent reauth, a session that did not confirm it was the user in the last five minutes (RecentAuthRequired: POST /sessions/reauth in the browser first)"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:24
@@ -693,7 +693,7 @@ msgstr ""
 msgid "Ask for credentials recovery"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:108
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:123
 msgid "Asks for a security key"
 msgstr ""
 
@@ -1183,12 +1183,12 @@ msgstr ""
 msgid "Confirms an authenticator app"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:61
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:76
 msgid "Confirms it is the user"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:63
-msgid "Confirms it is the user of the session with their password (their directory password for a session opened with an LDAP identity provider), a code of their authenticator app, a security key (ceremony and assertion, from POST /sessions/reauth/options), or a sign-in at a provider linked to the account (signin_code, from the callback of POST /auth/{provider}/link with intent reauth). The session then counts as a recent sign-in for five minutes: changes to the second factors need one (RecentAuthRequired otherwise)"
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:78
+msgid "Confirms it is the user of the session with their password (their directory password for a session opened with an LDAP identity provider), a code of their authenticator app, a security key (ceremony and assertion, from POST /sessions/reauth/options), or a sign-in at a provider linked to the account (signin_code, from the callback of POST /auth/{provider}/link with intent reauth). The session then counts as a recent sign-in for five minutes: changes to the second factors need one (RecentAuthRequired otherwise). In a desktop, mobile or command line app, code and code_verifier hand over a confirmation made in the browser: code is the one-time code of POST /sessions/app with intent reauth, code_verifier the verifier of its PKCE challenge. The code must be the same user's, in the same workspace, and works once, a refused one included (BadAuthentication); the session then counts as a recent sign-in from when the browser confirmed, for the rest of its five minutes"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_comments.go:227
@@ -2860,8 +2860,8 @@ msgstr ""
 msgid "Given by GET /projects/{id} and /projects/by_slug/{slug} only: whether the caller may take the project out of its group (an admin of the group or of the workspace); false when it is in none"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:92
-msgid "Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The web app calls it when the user chooses to open the app, never on its own"
+#: internal/pkg/rest/resources/sessions/route_post_app.go:109
+msgid "Gives a one-time code that a desktop, mobile or command line app trades at POST /sessions with code and code_verifier for its own long session, with the same sign-in method and second factor. The code is bound to the app's PKCE challenge (S256): only the app that made it can trade it. The session is in the workspace of the caller's session (trade it with that workspace's X-Busypeople-Workspace header). A caller's session outside any workspace, on the admin host, gives a session outside any workspace too (trade it without the header): to instance admins only. redirect_uri is the app's scheme (busypeople://auth/callback) or its loopback server (http://127.0.0.1:<port>/callback, or [::1]), and the code lives two minutes: the browser goes to redirect, which carries the code and the app's state. Out of band, for an app that cannot take the code itself (a command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows and the user types in the app (its case, spaces and dashes do not matter), it lives ten minutes, and there is no redirect. The app's session keeps the time the caller's session last confirmed it was the user: it counts as a recent sign-in no longer than the caller's does. With intent reauth, the code confirms it is the user in the app instead, for a user who can only confirm with a method the browser has (a security key, a passkey, a provider): the caller's session must have confirmed it in the last five minutes (RecentAuthRequired otherwise: confirm in the browser, then ask again), and the app trades the code at POST /sessions/reauth with code and code_verifier, with its own session, in the same workspace; its session then counts as a recent sign-in from when the browser confirmed. A code of one intent is refused by the other's route. The web app calls it when the user chooses to open the app, or to confirm in the app, never on its own"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:119
@@ -2940,8 +2940,8 @@ msgstr ""
 msgid "HTTP status answered"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:89
-msgid "Hands the sign-in to a desktop, mobile or command line app"
+#: internal/pkg/rest/resources/sessions/route_post_app.go:103
+msgid "Hands the sign-in, or a confirmation that it is the user, to a desktop, mobile or command line app"
 msgstr ""
 
 #: internal/pkg/rest/resources/monitoring/outputs.go:13
@@ -3064,7 +3064,7 @@ msgstr ""
 msgid "How the caller is told by email about their unread notifications in the session workspace: daily (the default) at daily_time in their time zone, else the workspace's; batched, at most batched_per_day emails a day, spaced out, none while they are online; or off."
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:90
+#: internal/pkg/rest/resources/sessions/inputs.go:91
 msgid "How the challenge was made: S256 only"
 msgstr ""
 
@@ -8972,7 +8972,7 @@ msgstr ""
 msgid "Starts a call in a chat, or joins the one going on, with a device of the caller, and returns the media server token and STUN/TURN servers. Direct chats and groups ring their members; channels and topics have huddles. Not in private chats."
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:110
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:125
 msgid "Starts a confirmation with one of the user's security keys: pass options to navigator.credentials.get, then send its result to POST /sessions/reauth with the ceremony"
 msgstr ""
 
@@ -9462,7 +9462,7 @@ msgstr ""
 msgid "The PublicKeyCredential navigator.credentials.create gave, in its W3C JSON form (toJSON)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:71
+#: internal/pkg/rest/resources/sessions/inputs.go:72
 msgid "The PublicKeyCredential navigator.credentials.get gave for the options of POST /sessions/reauth/options, in its W3C JSON form (toJSON)"
 msgstr ""
 
@@ -9569,7 +9569,7 @@ msgstr ""
 msgid "The app's OAuth client; null once the app is gone from the server"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:89
+#: internal/pkg/rest/resources/sessions/inputs.go:90
 msgid "The app's PKCE challenge: the unpadded base64url of the SHA-256 of its verifier"
 msgstr ""
 
@@ -9585,7 +9585,7 @@ msgstr ""
 msgid "The app's name when the content was written"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:92
+#: internal/pkg/rest/resources/sessions/inputs.go:93
 msgid "The app's state, given back with the code"
 msgstr ""
 
@@ -10698,11 +10698,11 @@ msgstr ""
 msgid "The notifications to mark read, up to 200; none for all of them"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:69
+#: internal/pkg/rest/resources/sessions/inputs.go:70
 msgid "The one-time code a re-authentication at a provider handed the web app's /auth/callback (POST /auth/{provider}/link with intent reauth)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:67
+#: internal/pkg/rest/resources/sessions/route_post_app.go:81
 msgid "The one-time code, and where the browser goes to hand it to the app (none out of band: the browser shows the code)"
 msgstr ""
 
@@ -10734,7 +10734,7 @@ msgstr ""
 msgid "The option, up to 200 characters"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:101
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:116
 msgid "The options to pass to navigator.credentials.get"
 msgstr ""
 
@@ -11133,7 +11133,7 @@ msgstr ""
 msgid "The session's sign-in is not recent: POST /sessions/reauth first"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:54
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:66
 msgid "The session, now a recent sign-in (its token is not repeated)"
 msgstr ""
 
@@ -11295,7 +11295,7 @@ msgstr ""
 msgid "The user has no second factor"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:106
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:121
 msgid "The user has no security key"
 msgstr ""
 
@@ -12454,6 +12454,10 @@ msgstr ""
 msgid "What the client is, as <kind>/<version>: web, desktop, android, iphone, ipad or cli, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown"
 msgstr ""
 
+#: internal/pkg/rest/resources/sessions/inputs.go:94
+msgid "What the code is for: signin (the default) opens the app's session at POST /sessions; reauth confirms it is the user in the app, at POST /sessions/reauth, and needs the caller's session to have confirmed it recently (RecentAuthRequired otherwise)"
+msgstr ""
+
 #: internal/pkg/rest/resources/calendars/outputs.go:124
 msgid "What the event says; absent for a busy slot (a private calendar or event)"
 msgstr ""
@@ -12832,7 +12836,7 @@ msgstr ""
 msgid "Where the admin right comes from (both false and null for a member who is not admin): revoking it is refused while only the group gives it"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:91
+#: internal/pkg/rest/resources/sessions/inputs.go:92
 msgid "Where the app takes the code: busypeople://auth/callback, or its loopback server http://127.0.0.1:<port>/callback (or [::1]); or urn:ietf:wg:oauth:2.0:oob for an app that cannot take it, whose user types the code the browser shows"
 msgstr ""
 
@@ -13333,7 +13337,7 @@ msgstr ""
 msgid "With all: the trash held more than one call deletes (500 pages and 500 folders); call again"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/inputs.go:70
+#: internal/pkg/rest/resources/sessions/inputs.go:71
 msgid "With assertion: the ceremony of POST /sessions/reauth/options"
 msgstr ""
 
@@ -13343,6 +13347,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/sessions/inputs.go:41
 msgid "With code, for a desktop, mobile or command line app: the PKCE verifier of the challenge given to POST /sessions/app. The session opened is always a long one"
+msgstr ""
+
+#: internal/pkg/rest/resources/sessions/inputs.go:69
+msgid "With code, in a desktop, mobile or command line app: the PKCE verifier of the challenge given to POST /sessions/app with intent reauth. The app's session then counts as a recent sign-in from when the browser confirmed it was the user"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:443
@@ -13656,8 +13664,8 @@ msgstr ""
 msgid "Wrong email or password (the directory's for an LDAP identity provider), or an unknown, expired or used code (BadAuthentication), or, with valid ones, an email outside the workspace's allowed email domains (EmailDomainNotAllowed), or a workspace that signs its members in with its identity providers only (SignInMethodRevoked, method password), or an LDAP identity provider that cannot sign in (SignInMethodRevoked, its method)"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:59
-msgid "Wrong password (BadAuthentication), code or security key (MfaInvalid)"
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:71
+msgid "Wrong password, or a code of POST /sessions/app that is not valid for this session (BadAuthentication); wrong code of the authenticator app or security key (MfaInvalid)"
 msgstr ""
 
 #: internal/pkg/rest/statusesrest/outputs.go:36

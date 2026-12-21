@@ -7,7 +7,7 @@ Reads the browser and the operating system from a `User-Agent` header, to name a
 - Only common browsers and systems are known. Anything else gives empty names, never an error.
 - Browsers built on Chromium, and the iOS variants, also say `Chrome` or `Safari`: their own token is tried first (`Edg/`, `OPR/`, `SamsungBrowser/`, `CriOS/`, `FxiOS/`...).
 - iOS says `like Mac OS X` and Android says `Linux`: they are tried before macOS and Linux.
-- The desktop app (Electron) is named `Electron`; its kind comes from the `X-BusyPeople-Client` header, not from here.
+- The desktop app is a Wails app: its user agent is the system web view's (WebKit on macOS and Linux, WebView2 on Windows) and names no app of its own. Its kind comes from the `X-BusyPeople-Client` header, not from here. The `Electron/` token is still read, for Electron browsers.
 
 ## API
 

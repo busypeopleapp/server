@@ -30,7 +30,7 @@ func Test_I_CreateSession(t *testing.T) {
 			Return(24*time.Hour, nil).Once()
 
 		mocks.write.ExpectQuery("-- name: InsertSession").
-			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: time.Hour}, false, types.NullIDV7{}, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}).
+			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: time.Hour}, false, types.NullIDV7{}, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, testhelpers.PgxMockTimeInRange{Range: time.Minute}).
 			WillReturnRows(
 				mocks.write.NewRows(testhelpers.SessionColumns).
 					AddRow(testhelpers.SessionRow(
@@ -46,7 +46,7 @@ func Test_I_CreateSession(t *testing.T) {
 			Times(1)
 
 		mocks.write.ExpectQuery("-- name: InsertSession").
-			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: 24 * time.Hour}, true, types.NullIDV7{}, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}).
+			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: 24 * time.Hour}, true, types.NullIDV7{}, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, testhelpers.PgxMockTimeInRange{Range: time.Minute}).
 			WillReturnRows(
 				mocks.write.NewRows(testhelpers.SessionColumns).
 					AddRow(testhelpers.SessionRow(
@@ -100,7 +100,7 @@ func Test_I_CreateSession(t *testing.T) {
 			Return(24*time.Hour, nil).Once()
 
 		mocks.write.ExpectQuery("-- name: InsertSession").
-			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: time.Hour}, false, workspaceIDDB, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}).
+			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: time.Hour}, false, workspaceIDDB, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, testhelpers.PgxMockTimeInRange{Range: time.Minute}).
 			WillReturnRows(
 				mocks.write.NewRows(testhelpers.SessionColumns).
 					AddRow(testhelpers.SessionRow(
@@ -114,7 +114,7 @@ func Test_I_CreateSession(t *testing.T) {
 			Times(1)
 
 		mocks.write.ExpectQuery("-- name: InsertSession").
-			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: 24 * time.Hour}, true, workspaceIDDB, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}).
+			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: 24 * time.Hour}, true, workspaceIDDB, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, testhelpers.PgxMockTimeInRange{Range: time.Minute}).
 			WillReturnRows(
 				mocks.write.NewRows(testhelpers.SessionColumns).
 					AddRow(testhelpers.SessionRow(
@@ -178,7 +178,7 @@ func Test_I_CreateSession(t *testing.T) {
 			Return(time.Hour, nil).Once()
 
 		mocks.write.ExpectQuery("-- name: InsertSession").
-			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: time.Hour}, false, types.NullIDV7{}, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}).
+			WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: time.Hour}, false, types.NullIDV7{}, "password", false, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, testhelpers.PgxMockTimeInRange{Range: time.Minute}).
 			Times(1).
 			WillReturnError(assert.AnError)
 
@@ -189,6 +189,29 @@ func Test_I_CreateSession(t *testing.T) {
 		require.ErrorIs(t, err, assert.AnError)
 		assert.Nil(t, sess)
 	})
+}
+
+func Test_I_CreateSession_AuthenticatedAt(t *testing.T) {
+	i, mocks := getInstance(t)
+	user := testhelpers.GetTestUser(t)
+	confirmed := time.Now().Add(-10 * time.Minute)
+
+	mocks.settings.On("GetDuration", mock.Anything, mock.Anything, auth.SettingsAuthLongSessionsDuration).
+		Return(24*time.Hour, nil).Once()
+	mocks.write.ExpectQuery("-- name: InsertSession").
+		WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: 24 * time.Hour}, true, types.NullIDV7{}, "google", true, pgtype.Text{}, "unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, confirmed).
+		WillReturnRows(mocks.write.NewRows(testhelpers.SessionColumns).AddRow(testhelpers.SessionRow(
+			types.NewIDV7Random(), user.ID(), time.Now(), time.Now(), time.Now().Add(24*time.Hour), true,
+			types.NullIDV7{}, "google", true, pgtype.Text{}, confirmed,
+		)...))
+	mocks.broker.On("Publish", mock.Anything, broker.ChannelNormal, mock.Anything).
+		Return(types.NewIDV7Random(), nil).Once()
+
+	sess, err := i.CreateSession(t.Context(), auth.CreateSessionParams{
+		User: user, Long: true, Method: "google", MFA: true, AuthenticatedAt: confirmed,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, confirmed, sess.AuthenticatedAt)
 }
 
 func Test_I_RefreshSession(t *testing.T) {

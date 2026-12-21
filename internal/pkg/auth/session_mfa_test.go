@@ -65,6 +65,24 @@ func Test_I_Reauthenticated(t *testing.T) {
 	assert.Equal(t, now, sess.AuthenticatedAt)
 }
 
+func Test_I_AuthenticatedAt(t *testing.T) {
+	i, mocks := getInstance(t)
+	id := types.NewIDV7Random()
+	now := time.Now()
+	confirmed := now.Add(-2 * time.Minute)
+
+	mocks.write.ExpectQuery("-- name: UpdateSessionAuthenticatedAt").WithArgs(confirmed, id).WillReturnRows(
+		mocks.write.NewRows(testhelpers.SessionColumns).
+			AddRow(testhelpers.SessionRow(id, types.NewIDV7Random(), now, now,
+				now.Add(time.Hour), false, types.NullIDV7{}, "password", false, db.FromStringPTR(nil), confirmed)...),
+	)
+	mocks.store.On("Delete", mock.Anything, fmt.Sprintf("session:%s", id.String())).Return().Once()
+
+	sess, err := i.AuthenticatedAt(t.Context(), id, confirmed)
+	require.NoError(t, err)
+	assert.Equal(t, confirmed, sess.AuthenticatedAt)
+}
+
 func TestRecentlyAuthenticated(t *testing.T) {
 	now := time.Now()
 	assert.True(t, auth.RecentlyAuthenticated(&repository.Session{AuthenticatedAt: now.Add(-time.Minute)}, now))

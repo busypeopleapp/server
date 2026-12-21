@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 13:57+0100\n"
+"POT-Creation-Date: 2026-12-20 17:16+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -34,8 +34,14 @@ msgstr ""
 "partie"
 
 #: internal/pkg/rest/resources/sessions/inputs.go:68
-msgid "A code of the user's authenticator app"
-msgstr "Un code de l’application d’authentification de l’utilisateur"
+msgid ""
+"A code of the user's authenticator app; with code_verifier, in a desktop, "
+"mobile or command line app, the one-time code of POST /sessions/app with "
+"intent reauth"
+msgstr ""
+"Un code de l’application d’authentification de l’utilisateur ; avec "
+"code_verifier, dans une application de bureau, mobile ou en ligne de "
+"commande, le code à usage unique de POST /sessions/app avec l’intent reauth"
 
 #: internal/pkg/rest/resources/mfa/inputs.go:25
 msgid "A code the app shows"
@@ -179,7 +185,7 @@ msgstr ""
 msgid "A project with this name already exists in the workspace"
 msgstr "Un projet portant ce nom existe déjà dans l’espace de travail"
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:83
+#: internal/pkg/rest/resources/sessions/route_post_app.go:97
 msgid ""
 "A redirect_uri that is not the app's, or a challenge that is not S256 "
 "(InvalidRequest)"
@@ -200,13 +206,18 @@ msgstr ""
 msgid "A server error occurred"
 msgstr "Une erreur serveur est survenue"
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:75
+#: internal/pkg/rest/resources/sessions/route_post_app.go:89
 msgid ""
 "A session outside any workspace (the admin host) of a user who is not an "
-"instance admin (NotInstanceAdmin)"
+"instance admin (NotInstanceAdmin), or, with intent reauth, a session that "
+"did not confirm it was the user in the last five minutes "
+"(RecentAuthRequired: POST /sessions/reauth in the browser first)"
 msgstr ""
 "Une session hors de tout espace de travail (l’hôte d’administration) d’un "
-"utilisateur qui n’est pas administrateur de l’instance (NotInstanceAdmin)"
+"utilisateur qui n’est pas administrateur de l’instance (NotInstanceAdmin), "
+"ou, avec l’intent reauth, une session qui n’a pas confirmé qu’il s’agissait "
+"bien de l’utilisateur dans les cinq dernières minutes (RecentAuthRequired : "
+"d’abord POST /sessions/reauth dans le navigateur)"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:24
 msgid ""
@@ -1076,7 +1087,7 @@ msgstr ""
 msgid "Ask for credentials recovery"
 msgstr "Demander la récupération des identifiants"
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:108
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:123
 msgid "Asks for a security key"
 msgstr "Demande une clé de sécurité"
 
@@ -1769,11 +1780,11 @@ msgstr "Commits, du plus ancien au plus récent"
 msgid "Confirms an authenticator app"
 msgstr "Confirme une application d’authentification"
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:61
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:76
 msgid "Confirms it is the user"
 msgstr "Confirme qu’il s’agit bien de l’utilisateur"
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:63
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:78
 msgid ""
 "Confirms it is the user of the session with their password (their directory "
 "password for a session opened with an LDAP identity provider), a code of "
@@ -1781,7 +1792,14 @@ msgid ""
 "sessions/reauth/options), or a sign-in at a provider linked to the account "
 "(signin_code, from the callback of POST /auth/{provider}/link with intent "
 "reauth). The session then counts as a recent sign-in for five minutes: "
-"changes to the second factors need one (RecentAuthRequired otherwise)"
+"changes to the second factors need one (RecentAuthRequired otherwise). In a "
+"desktop, mobile or command line app, code and code_verifier hand over a "
+"confirmation made in the browser: code is the one-time code of POST /"
+"sessions/app with intent reauth, code_verifier the verifier of its PKCE "
+"challenge. The code must be the same user's, in the same workspace, and "
+"works once, a refused one included (BadAuthentication); the session then "
+"counts as a recent sign-in from when the browser confirmed, for the rest of "
+"its five minutes"
 msgstr ""
 "Confirme qu’il s’agit bien de l’utilisateur de la session avec son mot de "
 "passe (son mot de passe d’annuaire pour une session ouverte avec un "
@@ -1790,7 +1808,15 @@ msgstr ""
 "options), ou une connexion chez un fournisseur lié au compte (signin_code, "
 "depuis le callback de POST /auth/{provider}/link avec l’intent reauth). La "
 "session compte alors comme une connexion récente pendant cinq minutes : les "
-"changements des seconds facteurs en exigent une (RecentAuthRequired sinon)"
+"changements des seconds facteurs en exigent une (RecentAuthRequired sinon). "
+"Dans une application de bureau, mobile ou en ligne de commande, code et "
+"code_verifier transmettent une confirmation faite dans le navigateur : code "
+"est le code à usage unique de POST /sessions/app avec l’intent reauth, "
+"code_verifier le vérificateur de son challenge PKCE. Le code doit être celui "
+"du même utilisateur, dans le même espace de travail, et ne sert qu’une fois, "
+"même refusé (BadAuthentication) ; la session compte alors comme une "
+"connexion récente à partir du moment où le navigateur a confirmé, pour le "
+"reste de ses cinq minutes"
 
 #: internal/pkg/rest/resources/documents/route_comments.go:227
 msgid "Conflict: the comment already has 50 distinct emoji"
@@ -4069,7 +4095,7 @@ msgstr ""
 "l’appelant peut sortir le projet de son groupe (un administrateur du groupe "
 "ou de l’espace de travail) ; faux quand le projet n’est dans aucun groupe"
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:92
+#: internal/pkg/rest/resources/sessions/route_post_app.go:109
 msgid ""
 "Gives a one-time code that a desktop, mobile or command line app trades at "
 "POST /sessions with code and code_verifier for its own long session, with "
@@ -4086,8 +4112,18 @@ msgid ""
 "redirect_uri is urn:ietf:wg:oauth:2.0:oob: the code is 12 characters of "
 "Crockford's base32 (0-9 and A-Z without I, L, O, U), which the browser shows "
 "and the user types in the app (its case, spaces and dashes do not matter), "
-"it lives ten minutes, and there is no redirect. The web app calls it when "
-"the user chooses to open the app, never on its own"
+"it lives ten minutes, and there is no redirect. The app's session keeps the "
+"time the caller's session last confirmed it was the user: it counts as a "
+"recent sign-in no longer than the caller's does. With intent reauth, the "
+"code confirms it is the user in the app instead, for a user who can only "
+"confirm with a method the browser has (a security key, a passkey, a "
+"provider): the caller's session must have confirmed it in the last five "
+"minutes (RecentAuthRequired otherwise: confirm in the browser, then ask "
+"again), and the app trades the code at POST /sessions/reauth with code and "
+"code_verifier, with its own session, in the same workspace; its session then "
+"counts as a recent sign-in from when the browser confirmed. A code of one "
+"intent is refused by the other's route. The web app calls it when the user "
+"chooses to open the app, or to confirm in the app, never on its own"
 msgstr ""
 "Donne un code à usage unique qu’une application de bureau, mobile ou en "
 "ligne de commande échange sur POST /sessions avec code et code_verifier "
@@ -4107,8 +4143,21 @@ msgstr ""
 "vaut urn:ietf:wg:oauth:2.0:oob : le code fait 12 caractères en base32 de "
 "Crockford (0-9 et A-Z sans I, L, O, U), que le navigateur affiche et que "
 "l’utilisateur tape dans l’application (sa casse, ses espaces et ses tirets "
-"n’ont pas d’importance), il vit dix minutes, et il n’y a pas de redirect. "
-"L’application web l’appelle quand l’utilisateur choisit d’ouvrir "
+"n’ont pas d’importance), il vit dix minutes, et il n’y a pas de redirect. La "
+"session de l’application garde le moment où la session de l’appelant a "
+"confirmé pour la dernière fois qu’il s’agissait bien de l’utilisateur : elle "
+"ne compte pas comme une connexion récente plus longtemps que celle de "
+"l’appelant. Avec l’intent reauth, le code confirme plutôt qu’il s’agit bien "
+"de l’utilisateur dans l’application, pour un utilisateur qui ne peut "
+"confirmer qu’avec une méthode dont dispose le navigateur (une clé de "
+"sécurité, une clé d’accès, un fournisseur) : la session de l’appelant doit "
+"l’avoir confirmé dans les cinq dernières minutes (RecentAuthRequired sinon : "
+"confirmer dans le navigateur, puis redemander), et l’application échange le "
+"code sur POST /sessions/reauth avec code et code_verifier, avec sa propre "
+"session, dans le même espace de travail ; sa session compte alors comme une "
+"connexion récente à partir du moment où le navigateur a confirmé. Un code "
+"d’un intent est refusé par la route de l’autre. L’application web l’appelle "
+"quand l’utilisateur choisit d’ouvrir l’application, ou de confirmer dans "
 "l’application, jamais d’elle-même"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:119
@@ -4224,11 +4273,13 @@ msgstr "Méthode HTTP"
 msgid "HTTP status answered"
 msgstr "Statut HTTP répondu"
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:89
-msgid "Hands the sign-in to a desktop, mobile or command line app"
+#: internal/pkg/rest/resources/sessions/route_post_app.go:103
+msgid ""
+"Hands the sign-in, or a confirmation that it is the user, to a desktop, "
+"mobile or command line app"
 msgstr ""
-"Passe la connexion à une application de bureau, mobile ou en ligne de "
-"commande"
+"Passe la connexion, ou une confirmation qu’il s’agit bien de l’utilisateur, "
+"à une application de bureau, mobile ou en ligne de commande"
 
 #: internal/pkg/rest/resources/monitoring/outputs.go:13
 msgid ""
@@ -4386,7 +4437,7 @@ msgstr ""
 "batched_per_day e-mails par jour, espacés, aucun tant qu'il est en ligne ; "
 "ou off."
 
-#: internal/pkg/rest/resources/sessions/inputs.go:90
+#: internal/pkg/rest/resources/sessions/inputs.go:91
 msgid "How the challenge was made: S256 only"
 msgstr "Comment le challenge a été fait : S256 seulement"
 
@@ -12516,7 +12567,7 @@ msgstr ""
 "leurs membres ; les canaux et sujets ont des salons vocaux. Pas dans les "
 "discussions privées."
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:110
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:125
 msgid ""
 "Starts a confirmation with one of the user's security keys: pass options to "
 "navigator.credentials.get, then send its result to POST /sessions/reauth "
@@ -13269,7 +13320,7 @@ msgstr ""
 "Le PublicKeyCredential donné par navigator.credentials.create, dans sa forme "
 "JSON W3C (toJSON)"
 
-#: internal/pkg/rest/resources/sessions/inputs.go:71
+#: internal/pkg/rest/resources/sessions/inputs.go:72
 msgid ""
 "The PublicKeyCredential navigator.credentials.get gave for the options of "
 "POST /sessions/reauth/options, in its W3C JSON form (toJSON)"
@@ -13429,7 +13480,7 @@ msgstr ""
 "Le client OAuth de l’application ; null une fois l’application retirée du "
 "serveur"
 
-#: internal/pkg/rest/resources/sessions/inputs.go:89
+#: internal/pkg/rest/resources/sessions/inputs.go:90
 msgid ""
 "The app's PKCE challenge: the unpadded base64url of the SHA-256 of its "
 "verifier"
@@ -13460,7 +13511,7 @@ msgstr ""
 msgid "The app's name when the content was written"
 msgstr "Le nom de l’application quand le contenu a été écrit"
 
-#: internal/pkg/rest/resources/sessions/inputs.go:92
+#: internal/pkg/rest/resources/sessions/inputs.go:93
 msgid "The app's state, given back with the code"
 msgstr "Le state de l’application, rendu avec le code"
 
@@ -14912,7 +14963,7 @@ msgid "The notifications to mark read, up to 200; none for all of them"
 msgstr ""
 "Les notifications à marquer comme lues, jusqu'à 200 ; aucune pour toutes"
 
-#: internal/pkg/rest/resources/sessions/inputs.go:69
+#: internal/pkg/rest/resources/sessions/inputs.go:70
 msgid ""
 "The one-time code a re-authentication at a provider handed the web app's /"
 "auth/callback (POST /auth/{provider}/link with intent reauth)"
@@ -14921,7 +14972,7 @@ msgstr ""
 "au /auth/callback de l’application web (POST /auth/{provider}/link avec "
 "l’intent reauth)"
 
-#: internal/pkg/rest/resources/sessions/route_post_app.go:67
+#: internal/pkg/rest/resources/sessions/route_post_app.go:81
 msgid ""
 "The one-time code, and where the browser goes to hand it to the app (none "
 "out of band: the browser shows the code)"
@@ -14969,7 +15020,7 @@ msgstr "L'option, sans espaces superflus"
 msgid "The option, up to 200 characters"
 msgstr "L'option, 200 caractères au plus"
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:101
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:116
 msgid "The options to pass to navigator.credentials.get"
 msgstr "Les options à passer à navigator.credentials.get"
 
@@ -15514,7 +15565,7 @@ msgid "The session's sign-in is not recent: POST /sessions/reauth first"
 msgstr ""
 "La connexion de la session n’est pas récente : POST /sessions/reauth d’abord"
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:54
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:66
 msgid "The session, now a recent sign-in (its token is not repeated)"
 msgstr ""
 "La session, désormais une connexion récente (son jeton n’est pas répété)"
@@ -15697,7 +15748,7 @@ msgstr "L’utilisateur a un second facteur"
 msgid "The user has no second factor"
 msgstr "L’utilisateur n’a pas de second facteur"
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:106
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:121
 msgid "The user has no security key"
 msgstr "L’utilisateur n’a pas de clé de sécurité"
 
@@ -17177,6 +17228,18 @@ msgstr ""
 "connexion uniquement, pour nommer la session ; un type inconnu est gardé "
 "comme unknown"
 
+#: internal/pkg/rest/resources/sessions/inputs.go:94
+msgid ""
+"What the code is for: signin (the default) opens the app's session at POST /"
+"sessions; reauth confirms it is the user in the app, at POST /sessions/"
+"reauth, and needs the caller's session to have confirmed it recently "
+"(RecentAuthRequired otherwise)"
+msgstr ""
+"À quoi sert le code : signin (par défaut) ouvre la session de l’application "
+"sur POST /sessions ; reauth confirme qu’il s’agit bien de l’utilisateur dans "
+"l’application, sur POST /sessions/reauth, et exige que la session de "
+"l’appelant l’ait confirmé récemment (RecentAuthRequired sinon)"
+
 #: internal/pkg/rest/resources/calendars/outputs.go:124
 msgid ""
 "What the event says; absent for a busy slot (a private calendar or event)"
@@ -17656,7 +17719,7 @@ msgstr ""
 "D’où vient le droit d’administrateur (faux et null pour un membre qui n’est "
 "pas administrateur) : le retirer est refusé tant que seul le groupe le donne"
 
-#: internal/pkg/rest/resources/sessions/inputs.go:91
+#: internal/pkg/rest/resources/sessions/inputs.go:92
 msgid ""
 "Where the app takes the code: busypeople://auth/callback, or its loopback "
 "server http://127.0.0.1:<port>/callback (or [::1]); or "
@@ -18353,7 +18416,7 @@ msgstr ""
 "Avec all : la corbeille contenait plus qu'un appel ne supprime (500 pages et "
 "500 dossiers) ; rappelez"
 
-#: internal/pkg/rest/resources/sessions/inputs.go:70
+#: internal/pkg/rest/resources/sessions/inputs.go:71
 msgid "With assertion: the ceremony of POST /sessions/reauth/options"
 msgstr "Avec assertion : la cérémonie de POST /sessions/reauth/options"
 
@@ -18376,6 +18439,19 @@ msgstr ""
 "Avec code, pour une application de bureau, mobile ou en ligne de commande : "
 "le vérificateur PKCE du challenge donné à POST /sessions/app. La session "
 "ouverte est toujours une session longue"
+
+#: internal/pkg/rest/resources/sessions/inputs.go:69
+msgid ""
+"With code, in a desktop, mobile or command line app: the PKCE verifier of "
+"the challenge given to POST /sessions/app with intent reauth. The app's "
+"session then counts as a recent sign-in from when the browser confirmed it "
+"was the user"
+msgstr ""
+"Avec code, dans une application de bureau, mobile ou en ligne de commande : "
+"le vérificateur PKCE du challenge donné à POST /sessions/app avec l’intent "
+"reauth. La session de l’application compte alors comme une connexion récente "
+"à partir du moment où le navigateur a confirmé qu’il s’agissait bien de "
+"l’utilisateur"
 
 #: internal/pkg/rest/resources/projects/inputs.go:443
 msgid ""
@@ -18855,11 +18931,15 @@ msgstr ""
 "d’identité (SignInMethodRevoked, méthode password), ou fournisseur "
 "d’identité LDAP qui ne peut pas connecter (SignInMethodRevoked, sa méthode)"
 
-#: internal/pkg/rest/resources/sessions/route_post_reauth.go:59
-msgid "Wrong password (BadAuthentication), code or security key (MfaInvalid)"
+#: internal/pkg/rest/resources/sessions/route_post_reauth.go:71
+msgid ""
+"Wrong password, or a code of POST /sessions/app that is not valid for this "
+"session (BadAuthentication); wrong code of the authenticator app or security "
+"key (MfaInvalid)"
 msgstr ""
-"Mot de passe incorrect (BadAuthentication), code ou clé de sécurité "
-"incorrects (MfaInvalid)"
+"Mot de passe incorrect, ou code de POST /sessions/app qui n’est pas valable "
+"pour cette session (BadAuthentication) ; code de l’application "
+"d’authentification ou clé de sécurité incorrects (MfaInvalid)"
 
 #: internal/pkg/rest/statusesrest/outputs.go:36
 msgid "X coordinate of the status node in the visual editor; absent when unset"
@@ -19639,6 +19719,90 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid "A code of the user's authenticator app"
+#~ msgstr "Un code de l’application d’authentification de l’utilisateur"
+
+#~ msgid ""
+#~ "A session outside any workspace (the admin host) of a user who is not an "
+#~ "instance admin (NotInstanceAdmin)"
+#~ msgstr ""
+#~ "Une session hors de tout espace de travail (l’hôte d’administration) d’un "
+#~ "utilisateur qui n’est pas administrateur de l’instance (NotInstanceAdmin)"
+
+#~ msgid ""
+#~ "Confirms it is the user of the session with their password (their "
+#~ "directory password for a session opened with an LDAP identity provider), "
+#~ "a code of their authenticator app, a security key (ceremony and "
+#~ "assertion, from POST /sessions/reauth/options), or a sign-in at a "
+#~ "provider linked to the account (signin_code, from the callback of POST /"
+#~ "auth/{provider}/link with intent reauth). The session then counts as a "
+#~ "recent sign-in for five minutes: changes to the second factors need one "
+#~ "(RecentAuthRequired otherwise)"
+#~ msgstr ""
+#~ "Confirme qu’il s’agit bien de l’utilisateur de la session avec son mot de "
+#~ "passe (son mot de passe d’annuaire pour une session ouverte avec un "
+#~ "fournisseur d’identité LDAP), un code de son application "
+#~ "d’authentification, une clé de sécurité (ceremony et assertion, depuis "
+#~ "POST /sessions/reauth/options), ou une connexion chez un fournisseur lié "
+#~ "au compte (signin_code, depuis le callback de POST /auth/{provider}/link "
+#~ "avec l’intent reauth). La session compte alors comme une connexion "
+#~ "récente pendant cinq minutes : les changements des seconds facteurs en "
+#~ "exigent une (RecentAuthRequired sinon)"
+
+#~ msgid ""
+#~ "Gives a one-time code that a desktop, mobile or command line app trades "
+#~ "at POST /sessions with code and code_verifier for its own long session, "
+#~ "with the same sign-in method and second factor. The code is bound to the "
+#~ "app's PKCE challenge (S256): only the app that made it can trade it. The "
+#~ "session is in the workspace of the caller's session (trade it with that "
+#~ "workspace's X-Busypeople-Workspace header). A caller's session outside "
+#~ "any workspace, on the admin host, gives a session outside any workspace "
+#~ "too (trade it without the header): to instance admins only. redirect_uri "
+#~ "is the app's scheme (busypeople://auth/callback) or its loopback server "
+#~ "(http://127.0.0.1:<port>/callback, or [::1]), and the code lives two "
+#~ "minutes: the browser goes to redirect, which carries the code and the "
+#~ "app's state. Out of band, for an app that cannot take the code itself (a "
+#~ "command line app over SSH), redirect_uri is urn:ietf:wg:oauth:2.0:oob: "
+#~ "the code is 12 characters of Crockford's base32 (0-9 and A-Z without I, "
+#~ "L, O, U), which the browser shows and the user types in the app (its "
+#~ "case, spaces and dashes do not matter), it lives ten minutes, and there "
+#~ "is no redirect. The web app calls it when the user chooses to open the "
+#~ "app, never on its own"
+#~ msgstr ""
+#~ "Donne un code à usage unique qu’une application de bureau, mobile ou en "
+#~ "ligne de commande échange sur POST /sessions avec code et code_verifier "
+#~ "contre sa propre session longue, avec la même méthode de connexion et le "
+#~ "même second facteur. Le code est lié au challenge PKCE de l’application "
+#~ "(S256) : seule l’application qui l’a créé peut l’échanger. La session est "
+#~ "dans l’espace de travail de la session de l’appelant (à échanger avec "
+#~ "l’en-tête X-Busypeople-Workspace de cet espace de travail). Une session "
+#~ "de l’appelant hors de tout espace de travail, sur l’hôte "
+#~ "d’administration, donne aussi une session hors de tout espace de travail "
+#~ "(à échanger sans l’en-tête) : aux administrateurs de l’instance "
+#~ "seulement. redirect_uri est le schéma de l’application (busypeople://auth/"
+#~ "callback) ou son serveur local (http://127.0.0.1:<port>/callback, ou "
+#~ "[::1]), et le code vit deux minutes : le navigateur va sur redirect, qui "
+#~ "porte le code et le state de l’application. Hors bande, pour une "
+#~ "application qui ne peut pas recevoir le code elle-même (une application "
+#~ "en ligne de commande par SSH), redirect_uri vaut "
+#~ "urn:ietf:wg:oauth:2.0:oob : le code fait 12 caractères en base32 de "
+#~ "Crockford (0-9 et A-Z sans I, L, O, U), que le navigateur affiche et que "
+#~ "l’utilisateur tape dans l’application (sa casse, ses espaces et ses "
+#~ "tirets n’ont pas d’importance), il vit dix minutes, et il n’y a pas de "
+#~ "redirect. L’application web l’appelle quand l’utilisateur choisit "
+#~ "d’ouvrir l’application, jamais d’elle-même"
+
+#~ msgid "Hands the sign-in to a desktop, mobile or command line app"
+#~ msgstr ""
+#~ "Passe la connexion à une application de bureau, mobile ou en ligne de "
+#~ "commande"
+
+#~ msgid ""
+#~ "Wrong password (BadAuthentication), code or security key (MfaInvalid)"
+#~ msgstr ""
+#~ "Mot de passe incorrect (BadAuthentication), code ou clé de sécurité "
+#~ "incorrects (MfaInvalid)"
 
 #~ msgid ""
 #~ "Creates a single-use ticket, valid for 30 seconds, to open the realtime "

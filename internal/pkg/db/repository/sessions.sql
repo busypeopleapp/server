@@ -2,10 +2,14 @@
 SELECT * FROM sessions WHERE id = $1;
 
 -- name: InsertSession :one
+--
+-- authenticated_at is when the user last proved who they are: now for a
+-- sign-in, the browser's for an app session it hands over.
+--
 INSERT INTO sessions
 ("user", expiration, long, workspace, method, mfa, restricted,
- client_kind, client_version, user_agent, ip, country, region, city)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+ client_kind, client_version, user_agent, ip, country, region, city, authenticated_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
 RETURNING *;
 
 -- name: UpdateSessionMFAPassed :one
@@ -40,6 +44,18 @@ UPDATE sessions SET
     authenticated_at = NOW(),
     updated = NOW()
 WHERE id = $1
+RETURNING *;
+
+-- name: UpdateSessionAuthenticatedAt :one
+--
+-- The user proved who they are at a given time, elsewhere (a browser that
+-- handed its confirmation to an app): the session counts as a recent
+-- sign-in from then, never earlier than it already did.
+--
+UPDATE sessions SET
+    authenticated_at = GREATEST(authenticated_at, sqlc.arg(authenticated_at)::TIMESTAMPTZ),
+    updated = NOW()
+WHERE id = sqlc.arg(id)
 RETURNING *;
 
 -- name: UpdateSession :one
