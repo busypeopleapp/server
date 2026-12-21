@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.8.0"></a>
+
+## [v1.8.0] - 2026-12-21
+
 ### Feat
 
 #### database
@@ -21,7 +25,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### translations
 - sessions keep the name of the device an app runs on ([#16](https://github.com/busypeopleapp/server/issues/16)) ([d3fb3f8](https://github.com/busypeopleapp/server/commit/d3fb3f8a4ce5dc26a768f14c9d63166e39b91d93))
-
 
 <a name="v1.7.0"></a>
 
@@ -213,7 +216,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.8.0...HEAD
+[v1.8.0]: https://github.com/busypeopleapp/server/compare/v1.7.0...v1.8.0
 [v1.7.0]: https://github.com/busypeopleapp/server/compare/v1.6.0...v1.7.0
 [v1.6.0]: https://github.com/busypeopleapp/server/compare/v1.5.0...v1.6.0
 [v1.5.0]: https://github.com/busypeopleapp/server/compare/v1.4.0...v1.5.0
