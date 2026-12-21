@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### documentation
+- thread lists return comments in Markdown on demand, and instances can refuse apps older than a minimum version ([#15](https://github.com/busypeopleapp/server/issues/15)) ([40d9115](https://github.com/busypeopleapp/server/commit/40d9115b9953725e5e54c0fa299d1bead2383c1f))
+
+#### foundation
+- thread lists return comments in Markdown on demand, and instances can refuse apps older than a minimum version ([#15](https://github.com/busypeopleapp/server/issues/15)) ([40d9115](https://github.com/busypeopleapp/server/commit/40d9115b9953725e5e54c0fa299d1bead2383c1f))
+
+#### translations
+- thread lists return comments in Markdown on demand, and instances can refuse apps older than a minimum version ([#15](https://github.com/busypeopleapp/server/issues/15)) ([40d9115](https://github.com/busypeopleapp/server/commit/40d9115b9953725e5e54c0fa299d1bead2383c1f))
+
+
 <a name="v1.6.0"></a>
 
 ## [v1.6.0] - 2026-12-21
