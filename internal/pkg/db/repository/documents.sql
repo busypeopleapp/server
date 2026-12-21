@@ -468,14 +468,16 @@ INSERT INTO documents_versions
     version,    -- $2
     diff,       -- $3
     via_app,
-    via_app_name
+    via_app_name,
+    created_by
 )
 VALUES (
     $1,
     $2,
     $3,
     sqlc.narg(via_app)::UUID,
-    sqlc.narg(via_app_name)::TEXT
+    sqlc.narg(via_app_name)::TEXT,
+    sqlc.narg(created_by)::UUID
 )
 RETURNING *;
 

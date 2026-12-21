@@ -59,7 +59,7 @@ func Test_Instance_Threads(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"max_version"}).AddRow(int32(2)))
 	verID := types.NewIDV7Random()
 	m.read.ExpectQuery("-- name: SelectDocumentVersionByNumber").WithArgs(doc, int32(2)).
-		WillReturnRows(pgxmock.NewRows(versionRowColumns).AddRow(verID, doc, int32(2), []byte(`{}`), saved, types.NullIDV7{}, pgtype.Text{}))
+		WillReturnRows(pgxmock.NewRows(versionRowColumns).AddRow(verID, doc, int32(2), []byte(`{}`), saved, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 	m.read.ExpectQuery("-- name: SelectDocumentVersionBlocks").WithArgs(verID).
 		WillReturnRows(pgxmock.NewRows(versionBlockJoinColumns).AddRow(types.NewIDV7Random(),
 			repository.DocumentBlockTypeParagraph,
@@ -107,7 +107,7 @@ func Test_Instance_BlockThreads(t *testing.T) {
 		mock.ExpectQuery("-- name: SelectMaxDocumentVersion").WithArgs(doc).
 			WillReturnRows(pgxmock.NewRows([]string{"max_version"}).AddRow(int32(2)))
 		mock.ExpectQuery("-- name: SelectDocumentVersionByNumber").WithArgs(doc, int32(2)).
-			WillReturnRows(pgxmock.NewRows(versionRowColumns).AddRow(verID, doc, int32(2), []byte(`{}`), saved, types.NullIDV7{}, pgtype.Text{}))
+			WillReturnRows(pgxmock.NewRows(versionRowColumns).AddRow(verID, doc, int32(2), []byte(`{}`), saved, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 		// The latest version holds b2, which replaced b1.
 		mock.ExpectQuery("-- name: SelectDocumentVersionBlocks").WithArgs(verID).
 			WillReturnRows(pgxmock.NewRows(versionBlockJoinColumns).AddRow(b2, repository.DocumentBlockTypeDiagram,

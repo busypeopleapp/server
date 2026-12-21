@@ -8206,11 +8206,14 @@ type DocumentsTreeOutput struct {
 
 // DocumentsVersionMetaOutput defines model for documentsVersionMetaOutput.
 type DocumentsVersionMetaOutput struct {
-	CreatedAt time.Time          `json:"created_at"`
-	Diff      map[string]any     `json:"diff"`
-	Document  openapi_types.UUID `json:"document"`
-	Id        openapi_types.UUID `json:"id"`
-	Version   int64              `json:"version"`
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreatedBy The member who saved it, themselves or through the AI app; null for versions saved before it was recorded, and once they are deleted or erased
+	CreatedBy *openapi_types.UUID `json:"created_by"`
+	Diff      map[string]any      `json:"diff"`
+	Document  openapi_types.UUID  `json:"document"`
+	Id        openapi_types.UUID  `json:"id"`
+	Version   int64               `json:"version"`
 
 	// ViaApp The AI app the version was written with, through MCP; null when a member saved it in BusyPeople
 	ViaApp *struct {
@@ -8228,11 +8231,14 @@ type DocumentsVersionMetaOutput struct {
 // DocumentsVersionOutput defines model for documentsVersionOutput.
 type DocumentsVersionOutput struct {
 	// Content ProseMirror doc JSON ({ type: 'doc', content: [...] }). Every top-level node carries attrs.busypeople.id as a UUIDv7.
-	Content   map[string]any     `json:"content"`
-	CreatedAt time.Time          `json:"created_at"`
-	Diff      map[string]any     `json:"diff"`
-	Document  openapi_types.UUID `json:"document"`
-	Id        openapi_types.UUID `json:"id"`
+	Content   map[string]any `json:"content"`
+	CreatedAt time.Time      `json:"created_at"`
+
+	// CreatedBy The member who saved it, themselves or through the AI app; null for versions saved before it was recorded, and once they are deleted or erased
+	CreatedBy *openapi_types.UUID `json:"created_by"`
+	Diff      map[string]any      `json:"diff"`
+	Document  openapi_types.UUID  `json:"document"`
+	Id        openapi_types.UUID  `json:"id"`
 
 	// Markdown With markdown=true: the content in Markdown, BusyPeople's links as x-busypeople: URIs, as the markdown of POST /documents/{document_id}/versions takes it back
 	Markdown *string `json:"markdown"`

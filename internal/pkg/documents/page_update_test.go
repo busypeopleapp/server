@@ -36,7 +36,8 @@ func Test_Instance_PageVersion(t *testing.T) {
 		verID, block := types.NewIDV7Random(), types.NewIDV7Random()
 		m.read.ExpectQuery("-- name: SelectDocumentVersionByNumber").WithArgs(doc, int32(3)).
 			WillReturnRows(pgxmock.NewRows(versionRowColumns).
-				AddRow(verID, doc, int32(3), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}))
+				AddRow(verID, doc, int32(3), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+			)
 		m.read.ExpectQuery("-- name: SelectDocumentVersionBlocks").WithArgs(verID).
 			WillReturnRows(pgxmock.NewRows(versionBlockJoinColumns).AddRow(block,
 				repository.DocumentBlockTypeParagraph, []byte(`{"type":"paragraph"}`), pgtype.Text{}, types.NullIDV7{},
@@ -219,7 +220,7 @@ func expectLatestBlocks(m mocks, doc types.IDV7, latest int32, blocks ...prevBlo
 	verID := types.NewIDV7Random()
 	m.write.ExpectQuery("-- name: SelectDocumentVersionByNumber").WithArgs(doc, latest).
 		WillReturnRows(m.write.NewRows(versionRowColumns).
-			AddRow(verID, doc, latest, []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}))
+			AddRow(verID, doc, latest, []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 	rows := m.write.NewRows(versionBlockJoinColumns)
 	for idx, b := range blocks {
 		rows.AddRow(b.id, b.blockType, []byte(b.content), pgtype.Text{}, types.NullIDV7{}, time.Now(), time.Now(),

@@ -138,7 +138,7 @@ func expectReadLatestBlocks(m mocks, doc types.IDV7, latest int32, blocks ...pre
 	verID := types.NewIDV7Random()
 	m.read.ExpectQuery("-- name: SelectDocumentVersionByNumber").WithArgs(doc, latest).
 		WillReturnRows(m.read.NewRows(versionRowColumns).
-			AddRow(verID, doc, latest, []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}))
+			AddRow(verID, doc, latest, []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 	rows := m.read.NewRows(versionBlockJoinColumns)
 	for idx, b := range blocks {
 		rows.AddRow(b.id, b.blockType, []byte(b.content), pgtype.Text{}, types.NullIDV7{}, time.Now(), time.Now(),

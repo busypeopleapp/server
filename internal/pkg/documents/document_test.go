@@ -149,9 +149,10 @@ func Test_Instance_Create(t *testing.T) {
 				types.NewNullIDV7FromIDV7(&actor), types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(docRow{ID: id, Workspace: ws, Name: "Spec"}.rows())
 		m.write.ExpectQuery("-- name: InsertDocumentVersion").
-			WithArgs(id, int32(1), []byte(`{}`), types.NullIDV7{}, pgtype.Text{}).
+			WithArgs(id, int32(1), []byte(`{}`), types.NullIDV7{}, pgtype.Text{}, pgxmock.AnyArg()).
 			WillReturnRows(pgxmock.NewRows(versionRowColumns).
-				AddRow(types.NewIDV7Random(), id, int32(1), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}))
+				AddRow(types.NewIDV7Random(), id, int32(1), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+			)
 		m.write.ExpectExec("-- name: InsertDocumentOwner").WithArgs(id, actor).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		// At the root, the workspace members view it.
@@ -189,8 +190,9 @@ func Test_Instance_Create(t *testing.T) {
 			WillReturnRows(docRow{ID: id, Workspace: ws, Folder: folderID, Name: "Spec"}.rows())
 		m.write.ExpectQuery("-- name: InsertDocumentVersion").
 			WillReturnRows(pgxmock.NewRows(versionRowColumns).
-				AddRow(types.NewIDV7Random(), id, int32(1), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{})).
-			WithArgs(id, int32(1), []byte(`{}`), types.NullIDV7{}, pgtype.Text{})
+				AddRow(types.NewIDV7Random(), id, int32(1), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+			).
+			WithArgs(id, int32(1), []byte(`{}`), types.NullIDV7{}, pgtype.Text{}, types.NewNullIDV7FromIDV7(&actor))
 		m.write.ExpectExec("-- name: InsertDocumentOwner").WithArgs(id, actor).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		m.write.ExpectExec("-- name: InsertDocumentProject").
@@ -289,9 +291,10 @@ func Test_Instance_CreateDescription(t *testing.T) {
 			Profile: repository.DocumentProfileTaskDescription,
 		}.rows())
 	m.write.ExpectQuery("-- name: InsertDocumentVersion").
-		WithArgs(id, int32(1), []byte(`{}`), types.NullIDV7{}, pgtype.Text{}).
+		WithArgs(id, int32(1), []byte(`{}`), types.NullIDV7{}, pgtype.Text{}, pgxmock.AnyArg()).
 		WillReturnRows(pgxmock.NewRows(versionRowColumns).
-			AddRow(types.NewIDV7Random(), id, int32(1), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}))
+			AddRow(types.NewIDV7Random(), id, int32(1), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+		)
 	expectPublish(m, messages.TypeDocumentCreated)
 	m.write.ExpectCommit()
 
