@@ -456,6 +456,16 @@ WHERE b.created_by = sqlc.arg(user_id)::UUID
       WHERE vb.block_id = b.id AND d.workspace = sqlc.arg(workspace)::UUID
   );
 
+-- name: AnonymizeDocumentsVersions :execrows
+--
+-- The versions they saved of the workspace's pages stay, without them.
+--
+UPDATE documents_versions v SET created_by = NULL
+FROM documents d
+WHERE v.created_by = sqlc.arg(user_id)::UUID
+  AND d.id = v.document
+  AND d.workspace = sqlc.arg(workspace)::UUID;
+
 -- ----------------------------------------------------------------------------
 --                            Calendars and projects
 -- ----------------------------------------------------------------------------

@@ -476,6 +476,7 @@ func (i *Instance) insert(
 		Diff:       []byte(`{}`),
 		ViaApp:     params.ViaApp,
 		ViaAppName: params.ViaAppName,
+		CreatedBy:  params.CreatedBy,
 	}); err != nil {
 		i.logger.With(zap.Error(err)).Warn("failed to insert initial document version")
 		return Document{}, db.Error(err)

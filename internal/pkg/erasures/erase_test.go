@@ -39,6 +39,7 @@ var eraseSteps = []struct {
 	{"EraseDocumentsPersonal", true, false},
 	{"AnonymizeDocuments", true, true},
 	{"AnonymizeDocumentsBlocks", false, true},
+	{"AnonymizeDocumentsVersions", false, true},
 	{"EraseCalendars", true, false},
 	{"EraseGuestInvitations", true, false},
 	{"EraseProjects", true, false},

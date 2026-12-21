@@ -11,7 +11,7 @@ A document belongs to a workspace and has a **profile**: `page` (the documents b
 
 A document's content lives in three related tables:
 
-- `documents_versions` — append-only snapshots. Each save materializes a new row.
+- `documents_versions` — append-only snapshots. Each save materializes a new row, with the member who saved it (`created_by`, the actor of `CreateVersion` or of the page's creation; null for the versions saved before it was recorded, once the member is deleted, or erased from the workspace by `AnonymizeDocumentsVersions`) and the AI app it came through (`via_app`).
 - `documents_blocks` — immutable block rows (paragraph, heading, blockquote, ...). Once written, a block is never updated.
 - `documents_versions_blocks` — link table tying ordered blocks to a specific version.
 

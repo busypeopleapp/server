@@ -32,7 +32,10 @@ type Version struct {
 	Diff     []byte
 	// ViaApp is the AI app the version was written with; nil for a
 	// member in BusyPeople.
-	ViaApp    *viaapp.Mark
+	ViaApp *viaapp.Mark
+	// CreatedBy is the member who saved it; null before it was recorded,
+	// and once they are deleted or erased from the workspace.
+	CreatedBy types.NullIDV7
 	CreatedAt time.Time
 }
 
@@ -158,7 +161,7 @@ func (i *Instance) CreateVersion(
 		return Version{}, err
 	}
 
-	versionRow, err := i.insertVersion(ctx, q, params.Document, next, diff, rowIDs)
+	versionRow, err := i.insertVersion(ctx, q, params.Document, next, diff, rowIDs, params.Actor)
 	if err != nil {
 		return Version{}, err
 	}
@@ -309,6 +312,7 @@ func (i *Instance) insertVersion(
 	number int32,
 	diff json.RawMessage,
 	rowIDs []types.IDV7,
+	actor *types.IDV7,
 ) (*repository.DocumentsVersion, error) {
 	app, appName := viaapp.Columns(ctx)
 	versionRow, err := q.InsertDocumentVersion(ctx, &repository.InsertDocumentVersionParams{
@@ -317,6 +321,7 @@ func (i *Instance) insertVersion(
 		Diff:       diff,
 		ViaApp:     app,
 		ViaAppName: appName,
+		CreatedBy:  types.NewNullIDV7FromIDV7(actor),
 	})
 	if db.IsUniqueViolation(err) {
 		// Should be impossible under the row lock, but if it happens
@@ -525,6 +530,7 @@ func (i *Instance) ListVersions(
 			Version:   r.Version,
 			Diff:      r.Diff,
 			ViaApp:    viaapp.FromColumns(r.ViaApp, r.ViaAppName),
+			CreatedBy: r.CreatedBy,
 			CreatedAt: r.CreatedAt,
 		}
 	}), total, nil
@@ -594,6 +600,7 @@ func versionFromDB(r *repository.DocumentsVersion) Version {
 		Version:   r.Version,
 		Diff:      r.Diff,
 		ViaApp:    viaapp.FromColumns(r.ViaApp, r.ViaAppName),
+		CreatedBy: r.CreatedBy,
 		CreatedAt: r.CreatedAt,
 	}
 }

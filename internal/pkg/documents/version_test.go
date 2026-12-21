@@ -22,7 +22,7 @@ import (
 
 // versionRowColumns matches RETURNING * for InsertDocumentVersion.
 var versionRowColumns = []string{
-	"id", "document", "version", "diff", "created_at", "via_app", "via_app_name",
+	"id", "document", "version", "diff", "created_at", "via_app", "via_app_name", "created_by",
 }
 
 // captureArg is a pgxmock.Argument that always matches and snapshots
@@ -82,7 +82,8 @@ func Test_Instance_CreateVersion(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectDocumentVersionByNumber").
 			WithArgs(docID, int32(1)).
 			WillReturnRows(m.write.NewRows(versionRowColumns).
-				AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+				AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+			)
 		// v1 had no blocks — every incoming block is "added".
 		m.write.ExpectQuery("-- name: SelectDocumentVersionBlocks").
 			WithArgs(prevVerID).
@@ -119,9 +120,10 @@ func Test_Instance_CreateVersion(t *testing.T) {
 		// are "added". Match shape rather than exact bytes since the
 		// keys are random UUIDv7s.
 		m.write.ExpectQuery("-- name: InsertDocumentVersion").
-			WithArgs(docID, int32(2), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}).
+			WithArgs(docID, int32(2), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}, types.NewNullIDV7FromIDV7(&actor)).
 			WillReturnRows(m.write.NewRows(versionRowColumns).
-				AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+				AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{},
+					types.NewNullIDV7FromIDV7(&actor)))
 		// Two join rows, block_order 0 and 1.
 		m.write.ExpectExec("-- name: InsertDocumentVersionBlock").
 			WithArgs(newVerID, block1ID, int32(0)).
@@ -162,6 +164,7 @@ func Test_Instance_CreateVersion(t *testing.T) {
 		created(1)
 		assert.Equal(t, newVerID, out.ID)
 		assert.Equal(t, int32(2), out.Version)
+		assert.Equal(t, types.NewNullIDV7FromIDV7(&actor), out.CreatedBy, "who saved it")
 	})
 
 	t.Run("invalid block type rejected", func(t *testing.T) {
@@ -255,7 +258,8 @@ func Test_Instance_CreateVersion(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectDocumentVersionByNumber").
 			WithArgs(docID, int32(1)).
 			WillReturnRows(m.write.NewRows(versionRowColumns).
-				AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+				AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+			)
 		// Prev-version blocks carry real ProseMirror content so that
 		// BlockMarkdown can derive `from` text for the diff entries
 		// of the edited / removed blocks.
@@ -331,9 +335,9 @@ func Test_Instance_CreateVersion(t *testing.T) {
 		// matchers), so we use a tiny inline matcher.
 		diffCapture := &captureArg{}
 		m.write.ExpectQuery("-- name: InsertDocumentVersion").
-			WithArgs(docID, int32(2), diffCapture, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs(docID, int32(2), diffCapture, types.NullIDV7{}, pgtype.Text{}, pgxmock.AnyArg()).
 			WillReturnRows(m.write.NewRows(versionRowColumns).
-				AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+				AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 		// Link rows for A (reused), B (new), D (stale), E (new),
 		// in incoming order.
 		m.write.ExpectExec("-- name: InsertDocumentVersionBlock").
@@ -445,7 +449,8 @@ func Test_Instance_CreateVersion(t *testing.T) {
 			m.write.ExpectQuery("-- name: SelectDocumentVersionByNumber").
 				WithArgs(docID, int32(1)).
 				WillReturnRows(m.write.NewRows(versionRowColumns).
-					AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+					AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+				)
 			m.write.ExpectQuery("-- name: SelectDocumentVersionBlocks").
 				WithArgs(prevVerID).
 				WillReturnRows(m.write.NewRows(versionBlockJoinColumns))
@@ -460,9 +465,10 @@ func Test_Instance_CreateVersion(t *testing.T) {
 						[]byte(`{"type":"paragraph"}`), pgtype.Text{Valid: true, String: "new text"},
 						types.NewNullIDV7FromIDV7(&actor), now, now, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}))
 			m.write.ExpectQuery("-- name: InsertDocumentVersion").
-				WithArgs(docID, int32(2), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}).
+				WithArgs(docID, int32(2), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}, pgxmock.AnyArg()).
 				WillReturnRows(m.write.NewRows(versionRowColumns).
-					AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+					AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+				)
 			m.write.ExpectExec("-- name: InsertDocumentVersionBlock").
 				WithArgs(newVerID, newRowID, int32(0)).
 				WillReturnResult(pgxmock.NewResult("INSERT", 1))
@@ -527,7 +533,8 @@ func Test_Instance_CreateVersion(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectDocumentVersionByNumber").
 			WithArgs(docID, int32(1)).
 			WillReturnRows(m.write.NewRows(versionRowColumns).
-				AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+				AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+			)
 		m.write.ExpectQuery("-- name: SelectDocumentVersionBlocks").
 			WithArgs(prevVerID).
 			WillReturnRows(m.write.NewRows(versionBlockJoinColumns))
@@ -541,9 +548,9 @@ func Test_Instance_CreateVersion(t *testing.T) {
 					[]byte(`{"type":"paragraph"}`), pgtype.Text{},
 					types.NewNullIDV7FromIDV7(&actor), now, now, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}))
 		m.write.ExpectQuery("-- name: InsertDocumentVersion").
-			WithArgs(docID, int32(2), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}).
+			WithArgs(docID, int32(2), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}, pgxmock.AnyArg()).
 			WillReturnRows(m.write.NewRows(versionRowColumns).
-				AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+				AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 		m.write.ExpectExec("-- name: InsertDocumentVersionBlock").
 			WithArgs(newVerID, newRowID, int32(0)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
@@ -593,7 +600,8 @@ func Test_Instance_CreateVersion(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectDocumentVersionByNumber").
 			WithArgs(docID, int32(1)).
 			WillReturnRows(m.write.NewRows(versionRowColumns).
-				AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+				AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+			)
 		m.write.ExpectQuery("-- name: SelectDocumentVersionBlocks").
 			WithArgs(prevVerID).
 			WillReturnRows(m.write.NewRows(versionBlockJoinColumns))
@@ -607,9 +615,9 @@ func Test_Instance_CreateVersion(t *testing.T) {
 					[]byte(`{"type":"paragraph"}`), pgtype.Text{},
 					types.NewNullIDV7FromIDV7(&actor), now, now, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}))
 		m.write.ExpectQuery("-- name: InsertDocumentVersion").
-			WithArgs(docID, int32(2), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}).
+			WithArgs(docID, int32(2), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}, pgxmock.AnyArg()).
 			WillReturnRows(m.write.NewRows(versionRowColumns).
-				AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+				AddRow(newVerID, docID, int32(2), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 		m.write.ExpectExec("-- name: InsertDocumentVersionBlock").
 			WithArgs(newVerID, newRowID, int32(0)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
@@ -676,7 +684,7 @@ func expectPrevVersion(m mocks, docID, wsID types.IDV7, blocks ...prevBlock) {
 	m.write.ExpectQuery("-- name: SelectDocumentVersionByNumber").
 		WithArgs(docID, int32(1)).
 		WillReturnRows(m.write.NewRows(versionRowColumns).
-			AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+			AddRow(prevVerID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 	rows := m.write.NewRows(versionBlockJoinColumns)
 	for idx, b := range blocks {
 		rows.AddRow(b.id, b.blockType, []byte(b.content), pgtype.Text{},
@@ -731,9 +739,9 @@ func expectLineage(m mocks) {
 func expectVersionRows(m mocks, docID types.IDV7, version int32, diff *captureArg, blockIDs ...types.IDV7) {
 	verID := types.NewIDV7Random()
 	m.write.ExpectQuery("-- name: InsertDocumentVersion").
-		WithArgs(docID, version, diff, types.NullIDV7{}, pgtype.Text{}).
+		WithArgs(docID, version, diff, types.NullIDV7{}, pgtype.Text{}, pgxmock.AnyArg()).
 		WillReturnRows(m.write.NewRows(versionRowColumns).
-			AddRow(verID, docID, version, []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}))
+			AddRow(verID, docID, version, []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 	for idx, id := range blockIDs {
 		m.write.ExpectExec("-- name: InsertDocumentVersionBlock").
 			WithArgs(verID, id, int32(idx)).
@@ -1096,12 +1104,14 @@ func Test_Instance_ListVersions(t *testing.T) {
 	i, m := getInstance(t)
 	v1 := types.NewIDV7Random()
 	v2 := types.NewIDV7Random()
+	author := types.NewIDV7Random()
 
 	m.read.ExpectQuery("-- name: SelectDocumentVersions").
 		WithArgs(docID, int32(10), int32(0)).
 		WillReturnRows(m.read.NewRows(versionListColumns).
-			AddRow(v2, docID, int32(2), []byte(`{"a":1}`), now, types.NullIDV7{}, pgtype.Text{}, int64(2)).
-			AddRow(v1, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, int64(2)))
+			AddRow(v2, docID, int32(2), []byte(`{"a":1}`), now, types.NullIDV7{}, pgtype.Text{},
+				types.NewNullIDV7FromIDV7(&author), int64(2)).
+			AddRow(v1, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, int64(2)))
 
 	out, total, err := i.ListVersions(t.Context(), documents.ListVersionsParams{
 		Document: docID, Limit: 10,
@@ -1112,6 +1122,9 @@ func Test_Instance_ListVersions(t *testing.T) {
 	// Newest-first.
 	assert.Equal(t, int32(2), out[0].Version)
 	assert.Equal(t, int32(1), out[1].Version)
+	// Who saved each, null before it was recorded.
+	assert.Equal(t, types.NewNullIDV7FromIDV7(&author), out[0].CreatedBy)
+	assert.False(t, out[1].CreatedBy.Valid)
 }
 
 // notID matches a set block id other than one.

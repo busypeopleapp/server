@@ -99,6 +99,7 @@ type VersionMetaOutput struct {
 	Version   uint32                   `json:"version"`
 	Diff      json.RawMessage          `json:"diff"`
 	ViaApp    *viaapprest.ViaAppOutput `json:"via_app"    description:"The AI app the version was written with, through MCP; null when a member saved it in BusyPeople"`
+	CreatedBy types.NullIDV7           `json:"created_by" description:"The member who saved it, themselves or through the AI app; null for versions saved before it was recorded, and once they are deleted or erased"`
 	CreatedAt time.Time                `json:"created_at"`
 }
 
@@ -217,6 +218,7 @@ func getVersionMetaOutput(v docsModule.Version) VersionMetaOutput {
 		Document:  v.Document,
 		Version:   numbers.Unsigned[uint32](v.Version),
 		Diff:      v.Diff,
+		CreatedBy: v.CreatedBy,
 		CreatedAt: v.CreatedAt,
 	}
 }

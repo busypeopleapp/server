@@ -39,7 +39,7 @@ func expectCommentBody(m mocks, body types.IDV7, version int32, content string) 
 		WillReturnRows(m.write.NewRows([]string{"max_version"}).AddRow(version))
 	m.write.ExpectQuery("-- name: SelectDocumentVersionByNumber").WithArgs(body, version).
 		WillReturnRows(m.write.NewRows(versionRowColumns).
-			AddRow(verID, body, version, []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}))
+			AddRow(verID, body, version, []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 	m.write.ExpectQuery("-- name: SelectDocumentVersionBlocks").WithArgs(verID).
 		WillReturnRows(m.write.NewRows(versionBlockJoinColumns).AddRow(types.NewIDV7Random(),
 			repository.DocumentBlockTypeParagraph,

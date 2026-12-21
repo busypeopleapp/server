@@ -15,7 +15,8 @@ import (
 const erasuresMigration = "20261208094714_add_workspaces_erasures.sql"
 
 func TestErasures_SQL(t *testing.T) {
-	tx := testhelpers.RealDBTx(t, erasuresMigration, "20261216103505_create_projects_favorites.sql")
+	tx := testhelpers.RealDBTx(t, erasuresMigration, "20261216103505_create_projects_favorites.sql",
+		"20261221154206_add_created_by_to_documents_versions.sql")
 	s := seed{t, tx}
 	q := repository.New(tx)
 	ctx := t.Context()
@@ -122,7 +123,12 @@ func TestErasures_SQL(t *testing.T) {
 	s.exec(`INSERT INTO documents_favorites (document, "user") VALUES ($1, $2)`, open, me)
 	inPage := file(ws, me, nil, nil)
 	version, block := types.NewIDV7Random(), types.NewIDV7Random()
-	s.exec(`INSERT INTO documents_versions (id, document, version, diff) VALUES ($1, $2, 1, '{}')`, version, open)
+	s.exec(
+		`INSERT INTO documents_versions (id, document, version, diff, created_by) VALUES ($1, $2, 1, '{}', $3)`,
+		version,
+		open,
+		me,
+	)
 	s.exec(
 		`INSERT INTO documents_blocks (id, block_type, content, created_by) VALUES ($1, 'paragraph', '{}', $2)`,
 		block,
@@ -242,6 +248,11 @@ func TestErasures_SQL(t *testing.T) {
 		int64(1),
 		count(`SELECT COUNT(1) FROM documents_blocks WHERE id = $1 AND created_by IS NULL`, block),
 	)
+	assert.Equal(
+		t,
+		int64(1),
+		count(`SELECT COUNT(1) FROM documents_versions WHERE id = $1 AND created_by IS NULL`, version),
+	)
 	assert.Equal(t, int64(1), count(`SELECT COUNT(1) FROM files WHERE id = $1 AND uploader IS NULL`, inPage))
 	assert.Zero(t, count(`SELECT COUNT(1) FROM documents_threads WHERE id = $1`, taskThread))
 	assert.Equal(t, int64(1), count(`SELECT COUNT(1) FROM documents_comments WHERE id = $1
@@ -296,7 +307,7 @@ func TestErasures_SQL(t *testing.T) {
 }
 
 func TestErasures_queue_SQL(t *testing.T) {
-	tx := testhelpers.RealDBTx(t, erasuresMigration)
+	tx := testhelpers.RealDBTx(t, erasuresMigration, "20261221154206_add_created_by_to_documents_versions.sql")
 	s := seed{t, tx}
 	q := repository.New(tx)
 	ctx := t.Context()
@@ -353,6 +364,7 @@ func eraseAll(t *testing.T, q *repository.Queries, ws, user types.IDV7) int64 {
 	add(q.EraseDocumentsPersonal(ctx, &repository.EraseDocumentsPersonalParams{Workspace: ws, UserID: user}))
 	add(q.AnonymizeDocuments(ctx, &repository.AnonymizeDocumentsParams{Workspace: ws, UserID: user}))
 	add(q.AnonymizeDocumentsBlocks(ctx, &repository.AnonymizeDocumentsBlocksParams{Workspace: ws, UserID: user}))
+	add(q.AnonymizeDocumentsVersions(ctx, &repository.AnonymizeDocumentsVersionsParams{Workspace: ws, UserID: user}))
 	add(q.EraseCalendars(ctx, &repository.EraseCalendarsParams{Workspace: ws, UserID: user}))
 	add(q.EraseProjects(ctx, &repository.EraseProjectsParams{Workspace: ws, UserID: user}))
 	add(q.EraseFilesUploader(ctx, &repository.EraseFilesUploaderParams{Workspace: ws, UserID: user}))

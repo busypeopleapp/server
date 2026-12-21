@@ -160,8 +160,8 @@ func Test_Instance_CreateVersion_FileBlocks(t *testing.T) {
 
 		verID := types.NewIDV7Random()
 		m.write.ExpectQuery("-- name: InsertDocumentVersion").
-			WithArgs(docID, int32(1), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}).
-			WillReturnRows(m.write.NewRows(versionRowColumns).AddRow(verID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}))
+			WithArgs(docID, int32(1), pgxmock.AnyArg(), types.NullIDV7{}, pgtype.Text{}, pgxmock.AnyArg()).
+			WillReturnRows(m.write.NewRows(versionRowColumns).AddRow(verID, docID, int32(1), []byte(`{}`), now, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}))
 		m.write.ExpectExec("-- name: InsertDocumentVersionBlock").
 			WithArgs(verID, imgRowID, int32(0)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))

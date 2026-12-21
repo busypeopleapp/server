@@ -24814,6 +24814,11 @@ components:
                         - logo_uri
                     description: The AI app the version was written with, through MCP; null when a member saved it in BusyPeople
                     nullable: true
+                created_by:
+                    type: string
+                    format: uuid
+                    description: The member who saved it, themselves or through the AI app; null for versions saved before it was recorded, and once they are deleted or erased
+                    nullable: true
                 created_at:
                     type: string
                     format: date-time
@@ -24823,6 +24828,7 @@ components:
                 - version
                 - diff
                 - via_app
+                - created_by
                 - created_at
         documentsVersionsOutput:
             type: object
@@ -24871,6 +24877,11 @@ components:
                         - logo_uri
                     description: The AI app the version was written with, through MCP; null when a member saved it in BusyPeople
                     nullable: true
+                created_by:
+                    type: string
+                    format: uuid
+                    description: The member who saved it, themselves or through the AI app; null for versions saved before it was recorded, and once they are deleted or erased
+                    nullable: true
                 created_at:
                     type: string
                     format: date-time
@@ -24888,6 +24899,7 @@ components:
                 - version
                 - diff
                 - via_app
+                - created_by
                 - created_at
                 - content
         documentsPostVersionInput:

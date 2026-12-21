@@ -153,6 +153,9 @@ var steps = []step{
 	{"pages blocks", func(ctx context.Context, q *repository.Queries, w, u types.IDV7) (int64, error) {
 		return q.AnonymizeDocumentsBlocks(ctx, &repository.AnonymizeDocumentsBlocksParams{Workspace: w, UserID: u})
 	}},
+	{"pages versions", func(ctx context.Context, q *repository.Queries, w, u types.IDV7) (int64, error) {
+		return q.AnonymizeDocumentsVersions(ctx, &repository.AnonymizeDocumentsVersionsParams{Workspace: w, UserID: u})
+	}},
 	{"calendars", func(ctx context.Context, q *repository.Queries, w, u types.IDV7) (int64, error) {
 		return q.EraseCalendars(ctx, &repository.EraseCalendarsParams{Workspace: w, UserID: u})
 	}},

@@ -132,7 +132,8 @@ func Test_Instance_CreateVersion_Mentions(t *testing.T) {
 			WillReturnRows(m.write.NewRows([]string{"max_version"}).AddRow(int32(1)))
 		m.write.ExpectQuery("-- name: SelectDocumentVersionByNumber").WithArgs(docID, int32(1)).
 			WillReturnRows(m.write.NewRows(versionRowColumns).
-				AddRow(prevVerID, docID, int32(1), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}))
+				AddRow(prevVerID, docID, int32(1), []byte(`{}`), time.Now(), types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}),
+			)
 		m.write.ExpectQuery("-- name: SelectDocumentVersionBlocks").WithArgs(prevVerID).
 			WillReturnRows(m.write.NewRows(versionBlockJoinColumns).AddRow(types.NewIDV7Random(),
 				repository.DocumentBlockTypeParagraph,
