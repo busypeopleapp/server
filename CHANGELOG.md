@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### database
+- document versions keep who saved them ([#17](https://github.com/busypeopleapp/server/issues/17)) ([34ac84f](https://github.com/busypeopleapp/server/commit/34ac84fa07e68452af9427b89942d1711f380daa))
+
+#### documentation
+- document versions keep who saved them ([#17](https://github.com/busypeopleapp/server/issues/17)) ([34ac84f](https://github.com/busypeopleapp/server/commit/34ac84fa07e68452af9427b89942d1711f380daa))
+
+#### foundation
+- document versions keep who saved them ([#17](https://github.com/busypeopleapp/server/issues/17)) ([34ac84f](https://github.com/busypeopleapp/server/commit/34ac84fa07e68452af9427b89942d1711f380daa))
+
+
 <a name="v1.8.0"></a>
 
 ## [v1.8.0] - 2026-12-21
