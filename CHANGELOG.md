@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.7.0"></a>
+
+## [v1.7.0] - 2026-12-21
+
 ### Feat
 
 #### documentation
@@ -18,7 +22,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### translations
 - thread lists return comments in Markdown on demand, and instances can refuse apps older than a minimum version ([#15](https://github.com/busypeopleapp/server/issues/15)) ([40d9115](https://github.com/busypeopleapp/server/commit/40d9115b9953725e5e54c0fa299d1bead2383c1f))
-
 
 <a name="v1.6.0"></a>
 
@@ -190,7 +193,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.7.0...HEAD
+[v1.7.0]: https://github.com/busypeopleapp/server/compare/v1.6.0...v1.7.0
 [v1.6.0]: https://github.com/busypeopleapp/server/compare/v1.5.0...v1.6.0
 [v1.5.0]: https://github.com/busypeopleapp/server/compare/v1.4.0...v1.5.0
 [v1.4.0]: https://github.com/busypeopleapp/server/compare/v1.3.0...v1.4.0
