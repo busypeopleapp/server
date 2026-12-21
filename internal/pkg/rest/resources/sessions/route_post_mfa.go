@@ -46,7 +46,7 @@ func (r *Resources) HandlePostMFA(ctx context.Context, in PostMFAInput) (route.R
 		Workspace: pending.Workspace,
 		Method:    authPkg.Method(pending.Method),
 		MFA:       passed,
-		Device:    newDevice(ctx, in.Client, in.UserAgent),
+		Device:    newDevice(ctx, in.Client, in.Device, in.UserAgent),
 	}, device)
 }
 

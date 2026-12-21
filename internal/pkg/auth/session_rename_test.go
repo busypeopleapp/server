@@ -22,7 +22,7 @@ func Test_I_RenameSession(t *testing.T) {
 	sessionRow := func(id, user types.IDV7, name pgtype.Text) []any {
 		row := testhelpers.SessionRow(id, user, time.Now(), time.Now(), time.Now().Add(time.Hour), false,
 			types.NullIDV7{}, "password", false, pgtype.Text{}, time.Now())
-		row[len(row)-1] = name
+		row[len(row)-2] = name
 		return row
 	}
 

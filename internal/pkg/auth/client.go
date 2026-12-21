@@ -2,8 +2,11 @@
 package auth
 
 import (
+	"net/url"
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // ClientHeader is the header in which a client says what it is, as
@@ -11,6 +14,18 @@ import (
 // sign-in, and lets the instance refuse an app older than its minimum
 // version of it (appversions): it never grants anything.
 const ClientHeader = "X-BusyPeople-Client"
+
+// DeviceHeader is the header in which an app gives the name of the device
+// it runs on, as the user set it in their system ("Julien's MacBook Pro"),
+// in UTF-8, percent-encoded when it is not ASCII (fetch only sends Latin-1
+// header values). It names the session's device in the user's sessions
+// list, beside the session's own name: a label, never trusted for
+// anything. Browsers cannot send it.
+const DeviceHeader = "X-BusyPeople-Device"
+
+// MaxDeviceName is the most characters of a device's name kept on a
+// session.
+const MaxDeviceName = 64
 
 // maxUserAgent is the longest user agent kept on a session.
 const maxUserAgent = 256
@@ -77,6 +92,42 @@ func ParseClient(header, userAgent string) Client {
 		version = ""
 	}
 	return Client{Kind: kind, Version: version}
+}
+
+// ParseDeviceName reads a [DeviceHeader] value: percent-decoded when it
+// decodes, then cleaned ([CleanDeviceName]). Empty means none. It never
+// fails: a name that cannot be read is cleaned as it came.
+func ParseDeviceName(header string) string {
+	if strings.Contains(header, "%") {
+		if decoded, err := url.PathUnescape(header); err == nil {
+			header = decoded
+		}
+	}
+	return CleanDeviceName(header)
+}
+
+// CleanDeviceName makes a device's name fit to keep: invalid UTF-8 and
+// control characters dropped, spaces trimmed, cut at [MaxDeviceName]
+// characters, never inside one. Empty means none.
+func CleanDeviceName(name string) string {
+	name = strings.ToValidUTF8(name, "")
+	name = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, name)
+	name = strings.TrimSpace(name)
+	if utf8.RuneCountInString(name) <= MaxDeviceName {
+		return name
+	}
+	cut, count := 0, 0
+	for cut < len(name) && count < MaxDeviceName {
+		_, size := utf8.DecodeRuneInString(name[cut:])
+		cut += size
+		count++
+	}
+	return strings.TrimSpace(name[:cut])
 }
 
 // TruncateUserAgent cuts a user agent to the length kept on a session.

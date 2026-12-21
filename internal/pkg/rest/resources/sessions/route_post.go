@@ -72,7 +72,7 @@ func (r *Resources) HandlePost(ctx context.Context, in PostInput) (route.Respons
 	}
 
 	pending := mfa.Pending{User: usr.ID(), Workspace: wsID, Long: in.Long, Method: string(authPkg.MethodPassword)}
-	return r.secondFactor(ctx, usr, pending, in.DeviceToken, newDevice(ctx, in.Client, in.UserAgent))
+	return r.secondFactor(ctx, usr, pending, in.DeviceToken, newDevice(ctx, in.Client, in.Device, in.UserAgent))
 }
 
 // RegisterPostRoute registers the session POST route on the server.
@@ -150,7 +150,13 @@ func (r *Resources) postLDAP(ctx context.Context, in PostInput) (route.Response,
 		return route.Response{}, true, ldapError(in, err)
 	}
 	pending := mfa.Pending{User: signed.User.ID(), Workspace: wsID, Long: in.Long, Method: signed.Provider}
-	resp, err := r.secondFactor(ctx, signed.User, pending, in.DeviceToken, newDevice(ctx, in.Client, in.UserAgent))
+	resp, err := r.secondFactor(
+		ctx,
+		signed.User,
+		pending,
+		in.DeviceToken,
+		newDevice(ctx, in.Client, in.Device, in.UserAgent),
+	)
 	return resp, true, err
 }
 
@@ -204,7 +210,7 @@ func (r *Resources) postCode(ctx context.Context, in PostInput) (route.Response,
 			Workspace: wsID,
 			Method:    authPkg.Method(signed.Provider),
 			MFA:       true,
-			Device:    newDevice(ctx, in.Client, in.UserAgent),
+			Device:    newDevice(ctx, in.Client, in.Device, in.UserAgent),
 		}, mfa.Device{})
 	}
 	pending := mfa.Pending{
@@ -214,7 +220,7 @@ func (r *Resources) postCode(ctx context.Context, in PostInput) (route.Response,
 		Method:    signed.Provider,
 		Optional:  true,
 	}
-	return r.secondFactor(ctx, signed.User, pending, in.DeviceToken, newDevice(ctx, in.Client, in.UserAgent))
+	return r.secondFactor(ctx, signed.User, pending, in.DeviceToken, newDevice(ctx, in.Client, in.Device, in.UserAgent))
 }
 
 // secondFactor asks a sign-in with valid credentials for the second factor
@@ -302,6 +308,6 @@ func (r *Resources) sessionResponse(
 }
 
 // newDevice is the device of a sign-in request.
-func newDevice(ctx context.Context, client, userAgent string) authPkg.Device {
-	return authPkg.NewDevice(client, userAgent, remoteaddr.Get(ctx).IP)
+func newDevice(ctx context.Context, client, device, userAgent string) authPkg.Device {
+	return authPkg.NewDevice(client, device, userAgent, remoteaddr.Get(ctx).IP)
 }

@@ -38,7 +38,8 @@ func Test_I_CreateSession_Device(t *testing.T) {
 	mocks.write.ExpectQuery("-- name: InsertSession").
 		WithArgs(user.ID(), testhelpers.PgxMockTimeInRange{Range: time.Hour}, false, types.NullIDV7{}, "password", false,
 			pgtype.Text{}, "desktop", db.FromString("1.4.2"), ua, &addr, db.FromString("FR"), pgtype.Text{},
-			db.FromString("Paris"), testhelpers.PgxMockTimeInRange{Range: time.Minute}).
+			db.FromString("Paris"), testhelpers.PgxMockTimeInRange{Range: time.Minute},
+			db.FromString("Julien’s MacBook Pro")).
 		WillReturnRows(mocks.write.NewRows(testhelpers.SessionColumns).AddRow(testhelpers.SessionRow(
 			id, user.ID(), time.Now(), time.Now(), time.Now().Add(time.Hour), false, types.NullIDV7{}, "password",
 			false, pgtype.Text{}, time.Now(),
@@ -51,7 +52,7 @@ func Test_I_CreateSession_Device(t *testing.T) {
 	_, err := i.CreateSession(t.Context(), auth.CreateSessionParams{
 		User:   user,
 		Method: auth.MethodPassword,
-		Device: auth.NewDevice("desktop/1.4.2", ua, ip),
+		Device: auth.NewDevice("desktop/1.4.2", "Julien%E2%80%99s MacBook Pro", ua, ip),
 	})
 	require.NoError(t, err)
 	require.NoError(t, mocks.write.ExpectationsWereMet())

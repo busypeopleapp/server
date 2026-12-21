@@ -20,7 +20,12 @@ type Auth interface {
 	CreateSession(ctx context.Context, params authPkg.CreateSessionParams, tx ...pgx.Tx) (*repository.Session, error)
 	CreateToken(ctx context.Context, session *repository.Session) (string, error)
 	DeleteSession(ctx context.Context, sessionID types.IDV7, tx ...pgx.Tx) error
-	RefreshSession(ctx context.Context, sess *repository.Session, withTX ...pgx.Tx) (*repository.Session, string, error)
+	RefreshSession(
+		ctx context.Context,
+		sess *repository.Session,
+		deviceName string,
+		withTX ...pgx.Tx,
+	) (*repository.Session, string, error)
 	Reauthenticated(ctx context.Context, sessionID types.IDV7, tx ...pgx.Tx) (*repository.Session, error)
 	// AuthenticatedAt records that the user of a session proved who they
 	// are at a given time, in the browser that handed it to the app.

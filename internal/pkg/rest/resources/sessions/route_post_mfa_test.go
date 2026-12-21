@@ -20,6 +20,27 @@ import (
 )
 
 func Test_Resource_HandlePostMFA(t *testing.T) {
+	t.Run("keeps the app's device name", func(t *testing.T) {
+		r, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+		ws := testhelpers.GetTestWorkspace(t)
+		sess := testhelpers.GetTestSession(t)
+
+		m.mfa.On("PassChallenge", mock.Anything, "chal", mfa.KindTOTP, "123456").
+			Return(pending(usr, ws.NullID()), nil).Once()
+		m.users.On("Get", mock.Anything, usr.ID()).Return(usr, nil).Once()
+		m.auth.On("CreateSession", mock.Anything, authPkg.CreateSessionParams{
+			Device: authPkg.Device{Client: authPkg.Client{Kind: authPkg.ClientKindDesktop}, Name: "Work laptop"},
+			User:   usr, Workspace: ws.NullID(), Method: authPkg.MethodPassword, MFA: true,
+		}).Return(sess, nil).Once()
+		m.auth.On("CreateToken", mock.Anything, sess).Return("jwt", nil).Once()
+
+		in := mfaInput(mfa.KindTOTP, "123456")
+		in.Client, in.Device = "desktop", " Work laptop\n"
+		_, err := r.HandlePostMFA(t.Context(), in)
+		require.NoError(t, err)
+	})
+
 	t.Run("a right code opens a session that passed the second factor", func(t *testing.T) {
 		r, m := getInstance(t)
 		usr := testhelpers.GetTestUser(t)

@@ -28,6 +28,7 @@ func TestNew_SendsTheSessionHeaders(t *testing.T) {
 	c := newClient(t, srv.URL,
 		api.WithToken("tok"),
 		api.WithClientName("desktop/1.2.3"),
+		api.WithDeviceName("Julien’s MacBook Pro"),
 		api.WithWorkspace("0b5d6a3e-0000-4000-8000-000000000001"),
 		api.WithHeader("Accept-Language", "fr"),
 	)
@@ -42,6 +43,7 @@ func TestNew_SendsTheSessionHeaders(t *testing.T) {
 	for key, want := range map[string]string{
 		"Authorization":          "Bearer tok",
 		"X-BusyPeople-Client":    "desktop/1.2.3",
+		"X-BusyPeople-Device":    "Julien%E2%80%99s%20MacBook%20Pro",
 		"X-BusyPeople-Workspace": "0b5d6a3e-0000-4000-8000-000000000001",
 		"Accept-Language":        "fr",
 	} {
@@ -128,7 +130,7 @@ func TestSessionsRefreshGet(t *testing.T) {
 	})
 	c := newClient(t, srv.URL, api.WithToken("old"))
 
-	res, err := c.SessionsRefreshGetWithResponse(t.Context())
+	res, err := c.SessionsRefreshGetWithResponse(t.Context(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

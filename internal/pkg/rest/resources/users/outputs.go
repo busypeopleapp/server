@@ -35,6 +35,7 @@ type UserSessionsOutput struct {
 type UserSessionOutput struct {
 	ID         types.IDV7                  `json:"id"           description:"Identifier of the session"`
 	Name       *string                     `json:"name"         description:"The name the user gave the session (PATCH /sessions); null when none"`
+	DeviceName *string                     `json:"device_name"  description:"The device's name as its app gave it (X-BusyPeople-Device), null when none; the session's own name is name"`
 	Client     UserSessionClientOutput     `json:"client"       description:"The client that opened the session"`
 	Browser    *string                     `json:"browser"      description:"The browser, read from the user agent (Firefox, Chrome, Safari...); null when unknown"`
 	OS         *string                     `json:"os"           description:"The operating system, read from the user agent (macOS, Windows, iOS, Android...); null when unknown"`

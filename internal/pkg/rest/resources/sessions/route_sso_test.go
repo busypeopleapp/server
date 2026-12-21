@@ -68,7 +68,7 @@ func Test_Resource_SSO(t *testing.T) {
 
 		m.signin.EXPECT().CheckSession(mock.Anything, sess.User, sess.Workspace, method).Return(nil).Once()
 		m.signin.EXPECT().MethodName(mock.Anything, method).Return("Acme SSO", true).Once()
-		m.auth.On("RefreshSession", mock.Anything, mock.Anything).Return(&refreshed, "jwt", nil).Once()
+		m.auth.On("RefreshSession", mock.Anything, mock.Anything, "").Return(&refreshed, "jwt", nil).Once()
 
 		resp, err := r.HandleRefreshGet(
 			t.Context(),

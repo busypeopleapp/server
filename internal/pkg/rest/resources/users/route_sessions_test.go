@@ -52,6 +52,7 @@ func Test_Resource_HandleGetMeSessions(t *testing.T) {
 		Country:       db.FromString("FR"),
 		LastUsedAt:    time.Now(),
 		Name:          db.FromString("Work laptop"),
+		DeviceName:    db.FromString("Julien's MacBook Pro"),
 	}
 	adminHost := current
 	adminHost.Workspace = types.NullIDV7{}
@@ -76,6 +77,7 @@ func Test_Resource_HandleGetMeSessions(t *testing.T) {
 
 	got := out[0]
 	assert.Equal(t, new("Work laptop"), got.Name)
+	assert.Equal(t, new("Julien's MacBook Pro"), got.DeviceName)
 	assert.Equal(t, "desktop", got.Client.Kind)
 	assert.Equal(t, "Desktop app", got.Client.Name)
 	assert.Equal(t, new("1.4.2"), got.Client.Version)
@@ -104,6 +106,7 @@ func Test_Resource_HandleGetMeSessions(t *testing.T) {
 	assert.Nil(t, got.MethodName)
 	assert.Nil(t, got.Workspace)
 	assert.Nil(t, got.Name)
+	assert.Nil(t, got.DeviceName)
 }
 
 func Test_Resource_HandleGetMeSessions_Pages(t *testing.T) {

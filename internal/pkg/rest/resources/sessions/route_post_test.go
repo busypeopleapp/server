@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -47,6 +48,54 @@ func Test_Resource_HandlePost(t *testing.T) {
 		assert.Equal(t, "jwt", out.Session.Token)
 		assert.Equal(t, "password", out.Session.Method)
 		assert.Equal(t, sess.Created, out.Session.AuthenticatedAt)
+	})
+
+	t.Run("keeps the app's device name, cleaned, and never refuses the sign-in for it", func(t *testing.T) {
+		for header, want := range map[string]string{
+			"Julien's MacBook Pro":             "Julien's MacBook Pro",
+			"":                                 "",
+			"   ":                              "",
+			"\x00\x1b\x7f":                     "",
+			"  Work\x00 laptop ":               "Work laptop",
+			strings.Repeat("é", 100):           strings.Repeat("é", authPkg.MaxDeviceName),
+			"Julien%E2%80%99s%20MacBook%20Pro": "Julien\u2019s MacBook Pro",
+		} {
+			r, m := getInstance(t)
+			usr := testhelpers.GetTestUser(t)
+			ws := testhelpers.GetTestWorkspace(t)
+			sess := testhelpers.GetTestSession(t)
+			if want != "" {
+				sess.DeviceName = db.FromString(want)
+			}
+
+			m.auth.On("Classic", mock.Anything, "foo@bar.com", "secret").Return(usr, nil).Once()
+			m.wsSettings.On("EmailAllowed", mock.Anything, ws.ID(), "foo@bar.com").Return(true, nil).Once()
+			m.mfa.On("SignIn", mock.Anything, pending(usr, ws.NullID()), "").Return(mfa.Outcome{}, nil).Once()
+			m.auth.On("CreateSession", mock.Anything, authPkg.CreateSessionParams{
+				Device: authPkg.Device{
+					Client: authPkg.Client{Kind: authPkg.ClientKindDesktop, Version: "1.4.2"},
+					Name:   want,
+				},
+				User:      usr,
+				Workspace: ws.NullID(),
+				Method:    authPkg.MethodPassword,
+			}).Return(sess, nil).Once()
+			m.auth.On("CreateToken", mock.Anything, sess).Return("jwt", nil).Once()
+
+			in := postInput(ws)
+			in.Client, in.Device = "desktop/1.4.2", header
+			resp, err := r.HandlePost(t.Context(), in)
+			require.NoError(t, err, header)
+			assert.Equal(t, http.StatusCreated, resp.StatusCode)
+			out, ok := resp.Response.(sessions.PostOutput)
+			require.True(t, ok)
+			if want == "" {
+				assert.Nil(t, out.Session.DeviceName, header)
+			} else {
+				assert.Equal(t, new(want), out.Session.DeviceName, header)
+			}
+			assert.Nil(t, out.Session.Name, "the device's name is not the session's")
+		}
 	})
 
 	t.Run("an invited account not activated yet is a bad authentication, as a wrong password", func(t *testing.T) {

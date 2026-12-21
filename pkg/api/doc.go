@@ -71,6 +71,13 @@
 //
 //	c, err := api.New(ctx, api.WithURL(u), api.WithClientName("desktop/1.2.3"))
 //
+// [WithDeviceName] is the name of the device the app runs on, as its user
+// set it in their system, sent percent-encoded as X-BusyPeople-Device: the
+// server names the session's device with it (device_name), beside the name
+// the user gives the session:
+//
+//	c, err := api.New(ctx, api.WithURL(u), api.WithDeviceName(hostname))
+//
 // [WithWorkspace] is the workspace every request is about, sent as
 // X-BusyPeople-Workspace, unless a call's params give another:
 //

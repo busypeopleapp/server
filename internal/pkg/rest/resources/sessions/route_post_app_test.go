@@ -168,14 +168,18 @@ func Test_Resource_HandlePost_AppCode(t *testing.T) {
 		// The browser confirmed it was the user 10 minutes ago: the app's
 		// session keeps that, and is not a recent sign-in.
 		m.auth.On("CreateSession", mock.Anything, authPkg.CreateSessionParams{
-			Device: authPkg.Device{Client: authPkg.Client{Kind: authPkg.ClientKindDesktop, Version: "1.0.0"}},
-			User:   usr, Workspace: ws.NullID(), Method: authPkg.Method(signin.ProviderGoogle), MFA: true, Long: true,
+			Device: authPkg.Device{
+				Client: authPkg.Client{Kind: authPkg.ClientKindDesktop, Version: "1.0.0"},
+				Name:   "Julien\u2019s MacBook Pro",
+			},
+			User: usr, Workspace: ws.NullID(), Method: authPkg.Method(signin.ProviderGoogle), MFA: true, Long: true,
 			AuthenticatedAt: confirmed,
 		}).Return(sess, nil).Once()
 		m.auth.On("CreateToken", mock.Anything, sess).Return("jwt", nil).Once()
 
 		in := sessions.PostInput{
 			Code: "abc", CodeVerifier: "verifier", WorkspaceID: ws.ID(), Workspace: ws, Client: "desktop/1.0.0",
+			Device: "Julien%E2%80%99s MacBook Pro",
 		}
 		resp, err := r.HandlePost(t.Context(), in)
 		require.NoError(t, err)

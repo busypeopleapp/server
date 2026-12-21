@@ -100,6 +100,7 @@ func ExpectGetSessionByID(t testing.TB, mockDB pgxmock.PgxConnIface, id types.ID
 			sess.LastUsedAt,
 			sess.EndReason,
 			sess.Name,
+			sess.DeviceName,
 		)).Times(1)
 }
 
@@ -108,16 +109,16 @@ var SessionColumns = []string{
 	"id", "user", "created", "updated", "expiration", "long", "workspace", "method",
 	"mfa", "restricted", "authenticated_at",
 	"client_kind", "client_version", "user_agent", "ip", "country", "region", "city",
-	"last_used_at", "end_reason", "name",
+	"last_used_at", "end_reason", "name", "device_name",
 }
 
 // SessionRow completes the values of the first 11 columns of a sessions
 // row (up to authenticated_at) with those of the device columns: an
-// unknown client, no user agent, IP, location, end reason or name, used
-// now.
+// unknown client, no user agent, IP, location, end reason, name or device
+// name, used now.
 func SessionRow(values ...any) []any {
 	return append(values,
 		"unknown", pgtype.Text{}, "", (*netip.Addr)(nil), pgtype.Text{}, pgtype.Text{}, pgtype.Text{},
-		time.Now(), pgtype.Text{}, pgtype.Text{},
+		time.Now(), pgtype.Text{}, pgtype.Text{}, pgtype.Text{},
 	)
 }

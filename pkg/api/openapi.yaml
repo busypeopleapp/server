@@ -15249,6 +15249,7 @@ paths:
                   required: false
                   schema:
                     type: string
+                - $ref: '#/components/parameters/DeviceHeader'
             requestBody:
                 content:
                     application/json:
@@ -15386,7 +15387,13 @@ paths:
             summary: Refreshes a session
             description: 'Refreshes session by extending its expiration time. A session opened with a workspace''s identity provider is checked there again first, with its refresh token: one the provider or the workspace no longer lets in is ended'
             operationId: sessions-refresh-get
-            parameters: []
+            parameters:
+                - name: X-BusyPeople-Device
+                  in: header
+                  description: 'The name of the device the app runs on (see POST /sessions): replaces the session''s device_name when given; without it the name stays as it is'
+                  required: false
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: Refreshed session information
@@ -15432,6 +15439,7 @@ paths:
                     type: string
                     maxLength: 1024
                 - $ref: '#/components/parameters/ClientHeader'
+                - $ref: '#/components/parameters/DeviceHeader'
             requestBody:
                 content:
                     application/json:
@@ -16531,6 +16539,12 @@ paths:
                 - $ref: '#/components/parameters/WorkspaceHeaderOptional'
                 - $ref: '#/components/parameters/UserAgentHeader'
                 - $ref: '#/components/parameters/ClientHeader'
+                - name: X-BusyPeople-Device
+                  in: header
+                  description: The name of the device the app runs on (see POST /sessions)
+                  required: false
+                  schema:
+                    type: string
             requestBody:
                 content:
                     application/json:
@@ -16662,7 +16676,7 @@ paths:
             tags:
                 - users
             summary: List my sessions
-            description: 'Lists the caller''s active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.'
+            description: 'Lists the caller''s active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, the name of its device as the app gave it, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.'
             operationId: users-me-sessions-get
             parameters:
                 - $ref: '#/components/parameters/RangeHeader'
@@ -33577,6 +33591,10 @@ components:
                             type: string
                             description: The name the user gave the session (PATCH /sessions), null when none
                             nullable: true
+                        device_name:
+                            type: string
+                            description: The device's name as its app gave it (X-BusyPeople-Device), null when none; the session's own name is name
+                            nullable: true
                         authenticated_at:
                             type: string
                             format: date-time
@@ -33596,6 +33614,7 @@ components:
                         - method
                         - method_name
                         - name
+                        - device_name
                         - authenticated_at
                         - mfa
                         - restricted
@@ -33773,6 +33792,10 @@ components:
                             type: string
                             description: The name the user gave the session (PATCH /sessions), null when none
                             nullable: true
+                        device_name:
+                            type: string
+                            description: The device's name as its app gave it (X-BusyPeople-Device), null when none; the session's own name is name
+                            nullable: true
                         authenticated_at:
                             type: string
                             format: date-time
@@ -33792,6 +33815,7 @@ components:
                         - method
                         - method_name
                         - name
+                        - device_name
                         - authenticated_at
                         - mfa
                         - restricted
@@ -34658,6 +34682,10 @@ components:
                     type: string
                     description: The name the user gave the session (PATCH /sessions); null when none
                     nullable: true
+                device_name:
+                    type: string
+                    description: The device's name as its app gave it (X-BusyPeople-Device), null when none; the session's own name is name
+                    nullable: true
                 client:
                     type: object
                     properties:
@@ -34757,6 +34785,7 @@ components:
             required:
                 - id
                 - name
+                - device_name
                 - client
                 - browser
                 - os
@@ -37565,6 +37594,13 @@ components:
             schema:
                 type: string
                 format: uuid
+        DeviceHeader:
+            name: X-BusyPeople-Device
+            in: header
+            description: The name of the device the app runs on, as the user set it in their system (Julien's MacBook Pro), in UTF-8, percent-encoded when not ASCII. Names the session's device (device_name) beside its own name; cleaned and cut at 64 characters, never refused. Apps only
+            required: false
+            schema:
+                type: string
         DeviceIdPath:
             name: id
             in: path

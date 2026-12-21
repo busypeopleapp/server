@@ -15,7 +15,7 @@ import (
 )
 
 func Test_SessionAuthenticatedAt_SQL(t *testing.T) {
-	tx := testhelpers.RealDBTx(t, deviceMigration, nameMigration)
+	tx := testhelpers.RealDBTx(t, deviceMigration, nameMigration, deviceNameMigration)
 	ctx := context.Background()
 	user := types.NewIDV7Random()
 	_, err := tx.Exec(ctx, `INSERT INTO users (id, email, instance_admin, active) VALUES ($1, $2, FALSE, TRUE)`,
