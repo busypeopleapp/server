@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.6.0"></a>
+
+## [v1.6.0] - 2026-12-21
+
 ### Feat
 
 #### database
@@ -21,7 +25,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### translations
 - apps can confirm identity through the browser from this release, and app sessions no longer count as freshly confirmed ([#14](https://github.com/busypeopleapp/server/issues/14)) ([8f9ce3a](https://github.com/busypeopleapp/server/commit/8f9ce3a24fc3cf0187e9f7dd409333b5d96f1398))
-
 
 <a name="v1.5.0"></a>
 
@@ -170,7 +173,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.6.0...HEAD
+[v1.6.0]: https://github.com/busypeopleapp/server/compare/v1.5.0...v1.6.0
 [v1.5.0]: https://github.com/busypeopleapp/server/compare/v1.4.0...v1.5.0
 [v1.4.0]: https://github.com/busypeopleapp/server/compare/v1.3.0...v1.4.0
 [v1.3.0]: https://github.com/busypeopleapp/server/compare/v1.2.1...v1.3.0
