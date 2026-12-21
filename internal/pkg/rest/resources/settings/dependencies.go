@@ -3,6 +3,7 @@ package settings
 import (
 	"context"
 
+	"busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/i18n"
 	module "busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/pkg/types"
@@ -32,6 +33,12 @@ type Feature interface {
 // (mailing), PDF exports (gotenberg).
 type Service interface {
 	Enabled(ctx context.Context) bool
+}
+
+// AppVersions gives the minimum version in force of each app kind that
+// has one.
+type AppVersions interface {
+	MinVersions(ctx context.Context) map[auth.ClientKind]string
 }
 
 // MFA tells whether a user has a second factor, which an instance admin

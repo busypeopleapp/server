@@ -433,7 +433,7 @@ func (h *Handler) contentMarkdown(ctx context.Context, c *Caller, id types.IDV7)
 	if err != nil {
 		return "", fmt.Errorf("failed to read the link base: %w", err)
 	}
-	return renderMarkdown(content, links), nil
+	return documents.ProseMirrorMarkdown(content, links), nil
 }
 
 // managedPage is a page the caller manages (moves, trashes).
@@ -543,23 +543,6 @@ func updatePageParams(c *Caller, id types.IDV7, in UpdateDocumentInput) (documen
 // renderBlocks renders a version's blocks in Markdown, its BusyPeople
 // links as `x-busypeople:` URIs.
 func renderBlocks(blocks []documents.Block, links documents.LinkBase) string {
-	parts := make([]string, 0, len(blocks))
-	for _, b := range blocks {
-		if md := documents.BlockMarkdownLinks(b.Content, links); md != "" {
-			parts = append(parts, md)
-		}
-	}
-	return strings.Join(parts, "\n\n")
-}
-
-// renderMarkdown renders a document's content in Markdown, its BusyPeople
-// links as `x-busypeople:` URIs; empty for an empty document.
-func renderMarkdown(content json.RawMessage, links documents.LinkBase) string {
-	blocks, err := documents.ParseProseMirror(content)
-	if err != nil {
-		// An empty document has no block to render.
-		return ""
-	}
 	parts := make([]string, 0, len(blocks))
 	for _, b := range blocks {
 		if md := documents.BlockMarkdownLinks(b.Content, links); md != "" {

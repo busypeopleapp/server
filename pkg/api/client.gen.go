@@ -2544,6 +2544,33 @@ func (e RealtimePutPresenceInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for ResterrorsErrorDataAppKind.
+const (
+	ResterrorsErrorDataAppKindAndroid ResterrorsErrorDataAppKind = "android"
+	ResterrorsErrorDataAppKindCli     ResterrorsErrorDataAppKind = "cli"
+	ResterrorsErrorDataAppKindDesktop ResterrorsErrorDataAppKind = "desktop"
+	ResterrorsErrorDataAppKindIpad    ResterrorsErrorDataAppKind = "ipad"
+	ResterrorsErrorDataAppKindIphone  ResterrorsErrorDataAppKind = "iphone"
+)
+
+// Valid indicates whether the value is a known member of the ResterrorsErrorDataAppKind enum.
+func (e ResterrorsErrorDataAppKind) Valid() bool {
+	switch e {
+	case ResterrorsErrorDataAppKindAndroid:
+		return true
+	case ResterrorsErrorDataAppKindCli:
+		return true
+	case ResterrorsErrorDataAppKindDesktop:
+		return true
+	case ResterrorsErrorDataAppKindIpad:
+		return true
+	case ResterrorsErrorDataAppKindIphone:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ResterrorsErrorDataEndReason.
 const (
 	AccountDeactivated ResterrorsErrorDataEndReason = "account_deactivated"
@@ -2577,6 +2604,7 @@ func (e ResterrorsErrorDataEndReason) Valid() bool {
 // Defines values for ResterrorsErrorType.
 const (
 	AccountNotActivated          ResterrorsErrorType = "AccountNotActivated"
+	AppUpdateRequired            ResterrorsErrorType = "AppUpdateRequired"
 	BadAuthentication            ResterrorsErrorType = "BadAuthentication"
 	BadRequest                   ResterrorsErrorType = "BadRequest"
 	ClientClosedRequest          ResterrorsErrorType = "ClientClosedRequest"
@@ -2671,6 +2699,8 @@ const (
 func (e ResterrorsErrorType) Valid() bool {
 	switch e {
 	case AccountNotActivated:
+		return true
+	case AppUpdateRequired:
 		return true
 	case BadAuthentication:
 		return true
@@ -3350,31 +3380,31 @@ func (e UsersUserOutputKind) Valid() bool {
 
 // Defines values for UsersUserSessionOutputClientKind.
 const (
-	Android UsersUserSessionOutputClientKind = "android"
-	Cli     UsersUserSessionOutputClientKind = "cli"
-	Desktop UsersUserSessionOutputClientKind = "desktop"
-	Ipad    UsersUserSessionOutputClientKind = "ipad"
-	Iphone  UsersUserSessionOutputClientKind = "iphone"
-	Unknown UsersUserSessionOutputClientKind = "unknown"
-	Web     UsersUserSessionOutputClientKind = "web"
+	UsersUserSessionOutputClientKindAndroid UsersUserSessionOutputClientKind = "android"
+	UsersUserSessionOutputClientKindCli     UsersUserSessionOutputClientKind = "cli"
+	UsersUserSessionOutputClientKindDesktop UsersUserSessionOutputClientKind = "desktop"
+	UsersUserSessionOutputClientKindIpad    UsersUserSessionOutputClientKind = "ipad"
+	UsersUserSessionOutputClientKindIphone  UsersUserSessionOutputClientKind = "iphone"
+	UsersUserSessionOutputClientKindUnknown UsersUserSessionOutputClientKind = "unknown"
+	UsersUserSessionOutputClientKindWeb     UsersUserSessionOutputClientKind = "web"
 )
 
 // Valid indicates whether the value is a known member of the UsersUserSessionOutputClientKind enum.
 func (e UsersUserSessionOutputClientKind) Valid() bool {
 	switch e {
-	case Android:
+	case UsersUserSessionOutputClientKindAndroid:
 		return true
-	case Cli:
+	case UsersUserSessionOutputClientKindCli:
 		return true
-	case Desktop:
+	case UsersUserSessionOutputClientKindDesktop:
 		return true
-	case Ipad:
+	case UsersUserSessionOutputClientKindIpad:
 		return true
-	case Iphone:
+	case UsersUserSessionOutputClientKindIphone:
 		return true
-	case Unknown:
+	case UsersUserSessionOutputClientKindUnknown:
 		return true
-	case Web:
+	case UsersUserSessionOutputClientKindWeb:
 		return true
 	default:
 		return false
@@ -6798,6 +6828,9 @@ type DocumentsCommentOutput struct {
 
 	// Id Identifier
 	Id openapi_types.UUID `json:"id"`
+
+	// Markdown With markdown=true on a thread list: the body in Markdown, mentions and BusyPeople's links as x-busypeople: URIs, as the markdown of POST .../threads and PATCH .../comments/{comment_id} takes it back; null otherwise, and when deleted
+	Markdown *string `json:"markdown"`
 
 	// Reactions Emoji reactions, in the order the emoji were first used; empty when deleted
 	Reactions []DocumentsReactionOutput `json:"reactions"`
@@ -11924,6 +11957,9 @@ type RealtimeTicketOutput struct {
 type ResterrorsError struct {
 	// Data Structured values of some errors
 	Data *struct {
+		// AppKind AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad or cli
+		AppKind *ResterrorsErrorDataAppKind `json:"app_kind"`
+
 		// AttemptsLeft MfaInvalid, GuestCodeInvalid: how many codes are still accepted
 		AttemptsLeft *int64 `json:"attempts_left"`
 
@@ -11945,6 +11981,9 @@ type ResterrorsError struct {
 		// Method SignInMethodRevoked: the session's sign-in method, which the workspace no longer allows
 		Method *string `json:"method"`
 
+		// MinVersion AppUpdateRequired: the oldest version of that app the instance takes (major.minor.patch)
+		MinVersion *string `json:"min_version"`
+
 		// OpensAt EventCallNotOpen: when the call opens
 		OpensAt *time.Time `json:"opens_at"`
 
@@ -11964,6 +12003,9 @@ type ResterrorsError struct {
 	// Type Type of the error
 	Type ResterrorsErrorType `json:"type"`
 }
+
+// ResterrorsErrorDataAppKind AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad or cli
+type ResterrorsErrorDataAppKind string
 
 // ResterrorsErrorDataEndReason SessionEnded: why the session ended: signed_out (it signed itself out), ended_elsewhere (ended from another session), password_changed or password_reset (the other sessions were signed out with a password change or reset), ended_by_admin (an instance admin, or an admin of its workspace, signed it out), account_deactivated (an instance admin deactivated the account)
 type ResterrorsErrorDataEndReason string
@@ -12613,6 +12655,9 @@ type SettingsPublicSettingOutputType string
 
 // SettingsPublicSettingsOutput defines model for settingsPublicSettingsOutput.
 type SettingsPublicSettingsOutput struct {
+	// AppMinVersions The oldest version (major.minor.patch) the instance takes of each app kind that has a minimum: desktop, android, iphone, ipad, cli; the kinds without one are left out. An older app is answered 426 AppUpdateRequired, except here, on GET /monitoring/version and on DELETE /sessions
+	AppMinVersions map[string]string `json:"app_min_versions"`
+
 	// List List of settings
 	List []SettingsPublicSettingOutput `json:"list"`
 
@@ -15119,6 +15164,12 @@ type Error422TheUserIsNotAMemberOfThisWorkspace = ResterrorsError
 // Error422UnknownFeatureOrLimit defines model for error422UnknownFeatureOrLimit.
 type Error422UnknownFeatureOrLimit = ResterrorsError
 
+// Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt defines model for error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt.
+type Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt = ResterrorsError
+
+// Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated defines model for error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated.
+type Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated = ResterrorsError
+
 // Error429 defines model for error429.
 type Error429 = ResterrorsError
 
@@ -16498,6 +16549,9 @@ type DocumentsDocumentIdTemplatePutParams struct {
 
 // DocumentsDocumentIdThreadsGetParams defines parameters for DocumentsDocumentIdThreadsGet.
 type DocumentsDocumentIdThreadsGetParams struct {
+	// Markdown Also return the content in Markdown, as markdown writes take it back
+	Markdown *MarkdownQuery `form:"markdown,omitempty" json:"markdown,omitempty"`
+
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -17744,6 +17798,9 @@ type ProjectsIdTasksTaskIdPositionPutParams struct {
 
 // ProjectsIdTasksTaskIdThreadsGetParams defines parameters for ProjectsIdTasksTaskIdThreadsGet.
 type ProjectsIdTasksTaskIdThreadsGetParams struct {
+	// Markdown Also return the content in Markdown, as markdown writes take it back
+	Markdown *MarkdownQuery `form:"markdown,omitempty" json:"markdown,omitempty"`
+
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -23119,7 +23176,7 @@ type ClientInterface interface {
 
 	// SettingsPublicGet Gets public settings
 	//
-	// Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), and whether documents can be exported as PDF (pdf_enabled)
+	// Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), whether documents can be exported as PDF (pdf_enabled), and the oldest version of each app it takes (app_min_versions). An app older than its minimum still reads it.
 	//
 	// Corresponds with GET /settings/public (the `SettingsPublicGet` operationId).
 	SettingsPublicGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -33733,7 +33790,7 @@ func (c *Client) SettingsCategoriesGet(ctx context.Context, reqEditors ...Reques
 
 // SettingsPublicGet Gets public settings
 //
-// Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), and whether documents can be exported as PDF (pdf_enabled)
+// Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), whether documents can be exported as PDF (pdf_enabled), and the oldest version of each app it takes (app_min_versions). An app older than its minimum still reads it.
 //
 // Corresponds with GET /settings/public (the `SettingsPublicGet` operationId).
 func (c *Client) SettingsPublicGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -46938,6 +46995,33 @@ func NewDocumentsDocumentIdThreadsGetRequest(server string, documentId PageIdPat
 		return nil, err
 	}
 
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Markdown != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "markdown", *params.Markdown, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
@@ -57593,6 +57677,33 @@ func NewProjectsIdTasksTaskIdThreadsGetRequest(server string, id ProjectIdPath, 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Markdown != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "markdown", *params.Markdown, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -68660,7 +68771,7 @@ type ClientWithResponsesInterface interface {
 
 	// SettingsPublicGetWithResponse Gets public settings
 	//
-	// Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), and whether documents can be exported as PDF (pdf_enabled)
+	// Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), whether documents can be exported as PDF (pdf_enabled), and the oldest version of each app it takes (app_min_versions). An app older than its minimum still reads it.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -69907,6 +70018,8 @@ type AuthProvidersGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -69936,6 +70049,11 @@ func (r AuthProvidersGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r AuthProvidersGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r AuthProvidersGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -69990,6 +70108,8 @@ type AuthSsoConnectionLinkPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70019,6 +70139,11 @@ func (r AuthSsoConnectionLinkPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r AuthSsoConnectionLinkPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r AuthSsoConnectionLinkPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70073,6 +70198,8 @@ type AuthProviderLinkPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70102,6 +70229,11 @@ func (r AuthProviderLinkPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r AuthProviderLinkPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r AuthProviderLinkPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70156,6 +70288,8 @@ type CalendarsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70185,6 +70319,11 @@ func (r CalendarsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70239,6 +70378,8 @@ type CalendarsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70268,6 +70409,11 @@ func (r CalendarsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70322,6 +70468,8 @@ type CalendarsAppPasswordsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70351,6 +70499,11 @@ func (r CalendarsAppPasswordsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsAppPasswordsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsAppPasswordsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70405,6 +70558,8 @@ type CalendarsAppPasswordsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70434,6 +70589,11 @@ func (r CalendarsAppPasswordsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsAppPasswordsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsAppPasswordsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70486,6 +70646,8 @@ type CalendarsAppPasswordsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70510,6 +70672,11 @@ func (r CalendarsAppPasswordsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsAppPasswordsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsAppPasswordsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70562,6 +70729,8 @@ type CalendarsEventsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70586,6 +70755,11 @@ func (r CalendarsEventsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70640,6 +70814,8 @@ type CalendarsEventsIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70669,6 +70845,11 @@ func (r CalendarsEventsIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70723,6 +70904,8 @@ type CalendarsEventsIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70752,6 +70935,11 @@ func (r CalendarsEventsIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70804,6 +70992,8 @@ type CalendarsEventsIdAnswerDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70828,6 +71018,11 @@ func (r CalendarsEventsIdAnswerDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdAnswerDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdAnswerDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70882,6 +71077,8 @@ type CalendarsEventsIdAnswerPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70911,6 +71108,11 @@ func (r CalendarsEventsIdAnswerPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdAnswerPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdAnswerPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -70965,6 +71167,8 @@ type CalendarsEventsIdCallGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -70994,6 +71198,11 @@ func (r CalendarsEventsIdCallGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdCallGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdCallGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71052,6 +71261,8 @@ type CalendarsEventsIdCallPostResponse struct {
 	JSON410 *Error410TheCallTakesNobodyAnyMoreEventCallOver
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71091,6 +71302,11 @@ func (r CalendarsEventsIdCallPostResponse) GetJSON410() *Error410TheCallTakesNob
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdCallPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdCallPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71143,6 +71359,8 @@ type CalendarsEventsIdCallEndPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71167,6 +71385,11 @@ func (r CalendarsEventsIdCallEndPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdCallEndPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdCallEndPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71225,6 +71448,8 @@ type CalendarsEventsIdCallJoinPostResponse struct {
 	JSON410 *Error410TheCallTakesNobodyAnyMoreEventCallOver
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71264,6 +71489,11 @@ func (r CalendarsEventsIdCallJoinPostResponse) GetJSON410() *Error410TheCallTake
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdCallJoinPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdCallJoinPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71316,6 +71546,8 @@ type CalendarsEventsIdCallLeavePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71340,6 +71572,11 @@ func (r CalendarsEventsIdCallLeavePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsEventsIdCallLeavePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdCallLeavePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71392,6 +71629,8 @@ type CalendarsFeedsTokenGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71416,6 +71655,11 @@ func (r CalendarsFeedsTokenGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsFeedsTokenGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsFeedsTokenGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71470,6 +71714,8 @@ type CalendarsInvitationsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71499,6 +71745,11 @@ func (r CalendarsInvitationsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsInvitationsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsInvitationsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71553,6 +71804,8 @@ type CalendarsMembersUserGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71582,6 +71835,11 @@ func (r CalendarsMembersUserGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsMembersUserGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsMembersUserGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71636,6 +71894,8 @@ type CalendarsMembersUserNextFreeGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71665,6 +71925,11 @@ func (r CalendarsMembersUserNextFreeGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsMembersUserNextFreeGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsMembersUserNextFreeGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71719,6 +71984,8 @@ type CalendarsProjectsProjectEventsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71748,6 +72015,11 @@ func (r CalendarsProjectsProjectEventsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsProjectsProjectEventsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsProjectsProjectEventsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71800,6 +72072,8 @@ type CalendarsProjectsProjectFeedDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71824,6 +72098,11 @@ func (r CalendarsProjectsProjectFeedDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsProjectsProjectFeedDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsProjectsProjectFeedDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71878,6 +72157,8 @@ type CalendarsProjectsProjectFeedGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71907,6 +72188,11 @@ func (r CalendarsProjectsProjectFeedGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsProjectsProjectFeedGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsProjectsProjectFeedGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -71961,6 +72247,8 @@ type CalendarsProjectsProjectFeedPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -71990,6 +72278,11 @@ func (r CalendarsProjectsProjectFeedPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsProjectsProjectFeedPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsProjectsProjectFeedPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72061,6 +72354,12 @@ type CalendarsSharedGetResponse422Headers struct {
 	Link         *string
 }
 
+// CalendarsSharedGetResponse426Headers the declared response headers of an HTTP 426 response for CalendarsSharedGet
+type CalendarsSharedGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // CalendarsSharedGetResponse500Headers the declared response headers of an HTTP 500 response for CalendarsSharedGet
 type CalendarsSharedGetResponse500Headers struct {
 	ContentRange *string
@@ -72084,6 +72383,8 @@ type CalendarsSharedGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72098,6 +72399,8 @@ type CalendarsSharedGetResponse struct {
 	Headers416 *CalendarsSharedGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *CalendarsSharedGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *CalendarsSharedGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *CalendarsSharedGetResponse500Headers
 }
@@ -72135,6 +72438,11 @@ func (r CalendarsSharedGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsSharedGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsSharedGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72189,6 +72497,8 @@ type CalendarsStatsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72218,6 +72528,11 @@ func (r CalendarsStatsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsStatsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsStatsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72270,6 +72585,8 @@ type CalendarsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72294,6 +72611,11 @@ func (r CalendarsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72348,6 +72670,8 @@ type CalendarsIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72377,6 +72701,11 @@ func (r CalendarsIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72431,6 +72760,8 @@ type CalendarsIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72460,6 +72791,11 @@ func (r CalendarsIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72514,6 +72850,8 @@ type CalendarsIdEventsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72543,6 +72881,11 @@ func (r CalendarsIdEventsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdEventsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdEventsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72597,6 +72940,8 @@ type CalendarsIdEventsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72626,6 +72971,11 @@ func (r CalendarsIdEventsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdEventsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdEventsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72678,6 +73028,8 @@ type CalendarsIdFeedDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72702,6 +73054,11 @@ func (r CalendarsIdFeedDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdFeedDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdFeedDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72756,6 +73113,8 @@ type CalendarsIdFeedGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72785,6 +73144,11 @@ func (r CalendarsIdFeedGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdFeedGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdFeedGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72839,6 +73203,8 @@ type CalendarsIdFeedPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72868,6 +73234,11 @@ func (r CalendarsIdFeedPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdFeedPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdFeedPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72920,6 +73291,8 @@ type CalendarsIdPrefsDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -72944,6 +73317,11 @@ func (r CalendarsIdPrefsDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdPrefsDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdPrefsDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -72998,6 +73376,8 @@ type CalendarsIdPrefsPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73027,6 +73407,11 @@ func (r CalendarsIdPrefsPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdPrefsPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdPrefsPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73079,6 +73464,8 @@ type CalendarsIdSubscriptionDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73103,6 +73490,11 @@ func (r CalendarsIdSubscriptionDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdSubscriptionDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdSubscriptionDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73157,6 +73549,8 @@ type CalendarsIdSubscriptionPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73186,6 +73580,11 @@ func (r CalendarsIdSubscriptionPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r CalendarsIdSubscriptionPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsIdSubscriptionPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73240,6 +73639,8 @@ type ChatsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73269,6 +73670,11 @@ func (r ChatsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73325,6 +73731,8 @@ type ChatsPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73359,6 +73767,11 @@ func (r ChatsPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73413,6 +73826,8 @@ type ChatsBackgroundsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73442,6 +73857,11 @@ func (r ChatsBackgroundsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsBackgroundsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsBackgroundsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73496,6 +73916,8 @@ type ChatsBackgroundsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73525,6 +73947,11 @@ func (r ChatsBackgroundsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsBackgroundsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsBackgroundsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73577,6 +74004,8 @@ type ChatsBackgroundsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73601,6 +74030,11 @@ func (r ChatsBackgroundsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsBackgroundsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsBackgroundsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73655,6 +74089,8 @@ type ChatsBackgroundsIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73684,6 +74120,11 @@ func (r ChatsBackgroundsIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsBackgroundsIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsBackgroundsIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73738,6 +74179,8 @@ type ChatsDirectPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73767,6 +74210,11 @@ func (r ChatsDirectPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsDirectPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsDirectPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73838,6 +74286,12 @@ type ChatsDirectoryGetResponse422Headers struct {
 	Link         *string
 }
 
+// ChatsDirectoryGetResponse426Headers the declared response headers of an HTTP 426 response for ChatsDirectoryGet
+type ChatsDirectoryGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ChatsDirectoryGetResponse500Headers the declared response headers of an HTTP 500 response for ChatsDirectoryGet
 type ChatsDirectoryGetResponse500Headers struct {
 	ContentRange *string
@@ -73861,6 +74315,8 @@ type ChatsDirectoryGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73875,6 +74331,8 @@ type ChatsDirectoryGetResponse struct {
 	Headers416 *ChatsDirectoryGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ChatsDirectoryGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ChatsDirectoryGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ChatsDirectoryGetResponse500Headers
 }
@@ -73912,6 +74370,11 @@ func (r ChatsDirectoryGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsDirectoryGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsDirectoryGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -73966,6 +74429,8 @@ type ChatsMlsWelcomesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -73995,6 +74460,11 @@ func (r ChatsMlsWelcomesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsMlsWelcomesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsMlsWelcomesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74047,6 +74517,8 @@ type ChatsMlsWelcomesWelcomeIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74071,6 +74543,11 @@ func (r ChatsMlsWelcomesWelcomeIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsMlsWelcomesWelcomeIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsMlsWelcomesWelcomeIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74125,6 +74602,8 @@ type ChatsNotificationsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74154,6 +74633,11 @@ func (r ChatsNotificationsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsNotificationsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsNotificationsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74208,6 +74692,8 @@ type ChatsNotificationsPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74237,6 +74723,11 @@ func (r ChatsNotificationsPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsNotificationsPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsNotificationsPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74291,6 +74782,8 @@ type ChatsSearchGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74320,6 +74813,11 @@ func (r ChatsSearchGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsSearchGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsSearchGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74374,6 +74872,8 @@ type ChatsSyncGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74403,6 +74903,11 @@ func (r ChatsSyncGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsSyncGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsSyncGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74457,6 +74962,8 @@ type ChatsTopicsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74486,6 +74993,11 @@ func (r ChatsTopicsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsTopicsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsTopicsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74538,6 +75050,8 @@ type ChatsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74562,6 +75076,11 @@ func (r ChatsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74618,6 +75137,8 @@ type ChatsIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74652,6 +75173,11 @@ func (r ChatsIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74706,6 +75232,8 @@ type ChatsIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74735,6 +75263,11 @@ func (r ChatsIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74806,6 +75339,12 @@ type ChatsIdBansGetResponse422Headers struct {
 	Link         *string
 }
 
+// ChatsIdBansGetResponse426Headers the declared response headers of an HTTP 426 response for ChatsIdBansGet
+type ChatsIdBansGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ChatsIdBansGetResponse500Headers the declared response headers of an HTTP 500 response for ChatsIdBansGet
 type ChatsIdBansGetResponse500Headers struct {
 	ContentRange *string
@@ -74829,6 +75368,8 @@ type ChatsIdBansGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74843,6 +75384,8 @@ type ChatsIdBansGetResponse struct {
 	Headers416 *ChatsIdBansGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ChatsIdBansGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ChatsIdBansGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ChatsIdBansGetResponse500Headers
 }
@@ -74880,6 +75423,11 @@ func (r ChatsIdBansGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdBansGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdBansGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -74932,6 +75480,8 @@ type ChatsIdBansUserIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -74956,6 +75506,11 @@ func (r ChatsIdBansUserIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdBansUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdBansUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75008,6 +75563,8 @@ type ChatsIdBansUserIdPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75032,6 +75589,11 @@ func (r ChatsIdBansUserIdPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdBansUserIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdBansUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75086,6 +75648,8 @@ type ChatsIdCallsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75115,6 +75679,11 @@ func (r ChatsIdCallsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75169,6 +75738,8 @@ type ChatsIdCallsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75198,6 +75769,11 @@ func (r ChatsIdCallsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75252,6 +75828,8 @@ type ChatsIdCallsCurrentGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75281,6 +75859,11 @@ func (r ChatsIdCallsCurrentGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsCurrentGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCurrentGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75333,6 +75916,8 @@ type ChatsIdCallsCallIdDeclinePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75357,6 +75942,11 @@ func (r ChatsIdCallsCallIdDeclinePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsCallIdDeclinePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdDeclinePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75409,6 +75999,8 @@ type ChatsIdCallsCallIdEndPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75433,6 +76025,11 @@ func (r ChatsIdCallsCallIdEndPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsCallIdEndPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdEndPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75487,6 +76084,8 @@ type ChatsIdCallsCallIdGuestsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75516,6 +76115,11 @@ func (r ChatsIdCallsCallIdGuestsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsCallIdGuestsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdGuestsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75570,6 +76174,8 @@ type ChatsIdCallsCallIdGuestsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75599,6 +76205,11 @@ func (r ChatsIdCallsCallIdGuestsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsCallIdGuestsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdGuestsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75651,6 +76262,8 @@ type ChatsIdCallsCallIdGuestsInvitationDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75675,6 +76288,11 @@ func (r ChatsIdCallsCallIdGuestsInvitationDeleteResponse) GetJSON408() *Error408
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsCallIdGuestsInvitationDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdGuestsInvitationDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75729,6 +76347,8 @@ type ChatsIdCallsCallIdJoinPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75758,6 +76378,11 @@ func (r ChatsIdCallsCallIdJoinPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsCallIdJoinPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdJoinPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75810,6 +76435,8 @@ type ChatsIdCallsCallIdLeavePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75834,6 +76461,11 @@ func (r ChatsIdCallsCallIdLeavePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdCallsCallIdLeavePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdLeavePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75888,6 +76520,8 @@ type ChatsIdEventsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -75917,6 +76551,11 @@ func (r ChatsIdEventsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdEventsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdEventsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -75971,6 +76610,8 @@ type ChatsIdJoinPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76000,6 +76641,11 @@ func (r ChatsIdJoinPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdJoinPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdJoinPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76052,6 +76698,8 @@ type ChatsIdLeavePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76076,6 +76724,11 @@ func (r ChatsIdLeavePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdLeavePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdLeavePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76147,6 +76800,12 @@ type ChatsIdMembersGetResponse422Headers struct {
 	Link         *string
 }
 
+// ChatsIdMembersGetResponse426Headers the declared response headers of an HTTP 426 response for ChatsIdMembersGet
+type ChatsIdMembersGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ChatsIdMembersGetResponse500Headers the declared response headers of an HTTP 500 response for ChatsIdMembersGet
 type ChatsIdMembersGetResponse500Headers struct {
 	ContentRange *string
@@ -76170,6 +76829,8 @@ type ChatsIdMembersGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76184,6 +76845,8 @@ type ChatsIdMembersGetResponse struct {
 	Headers416 *ChatsIdMembersGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ChatsIdMembersGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ChatsIdMembersGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ChatsIdMembersGetResponse500Headers
 }
@@ -76221,6 +76884,11 @@ func (r ChatsIdMembersGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMembersGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMembersGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76275,6 +76943,8 @@ type ChatsIdMembersPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76304,6 +76974,11 @@ func (r ChatsIdMembersPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMembersPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMembersPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76356,6 +77031,8 @@ type ChatsIdMembersUserIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76380,6 +77057,11 @@ func (r ChatsIdMembersUserIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMembersUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMembersUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76434,6 +77116,8 @@ type ChatsIdMembersUserIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76463,6 +77147,11 @@ func (r ChatsIdMembersUserIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMembersUserIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMembersUserIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76517,6 +77206,8 @@ type ChatsIdMessagesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76546,6 +77237,11 @@ func (r ChatsIdMessagesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76600,6 +77296,8 @@ type ChatsIdMessagesPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76629,6 +77327,11 @@ func (r ChatsIdMessagesPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76681,6 +77384,8 @@ type ChatsIdMessagesMessageIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76705,6 +77410,11 @@ func (r ChatsIdMessagesMessageIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76759,6 +77469,8 @@ type ChatsIdMessagesMessageIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76788,6 +77500,11 @@ func (r ChatsIdMessagesMessageIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76840,6 +77557,8 @@ type ChatsIdMessagesMessageIdClosePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76864,6 +77583,11 @@ func (r ChatsIdMessagesMessageIdClosePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdClosePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdClosePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -76918,6 +77642,8 @@ type ChatsIdMessagesMessageIdEditsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -76947,6 +77673,11 @@ func (r ChatsIdMessagesMessageIdEditsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdEditsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdEditsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77001,6 +77732,8 @@ type ChatsIdMessagesMessageIdOptionsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77030,6 +77763,11 @@ func (r ChatsIdMessagesMessageIdOptionsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdOptionsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdOptionsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77082,6 +77820,8 @@ type ChatsIdMessagesMessageIdPinDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77106,6 +77846,11 @@ func (r ChatsIdMessagesMessageIdPinDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdPinDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdPinDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77158,6 +77903,8 @@ type ChatsIdMessagesMessageIdPinPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77182,6 +77929,11 @@ func (r ChatsIdMessagesMessageIdPinPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdPinPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdPinPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77234,6 +77986,8 @@ type ChatsIdMessagesMessageIdReactionsEmojiDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77258,6 +78012,11 @@ func (r ChatsIdMessagesMessageIdReactionsEmojiDeleteResponse) GetJSON408() *Erro
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdReactionsEmojiDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdReactionsEmojiDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77310,6 +78069,8 @@ type ChatsIdMessagesMessageIdReactionsEmojiPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77334,6 +78095,11 @@ func (r ChatsIdMessagesMessageIdReactionsEmojiPutResponse) GetJSON408() *Error40
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdReactionsEmojiPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdReactionsEmojiPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77388,6 +78154,8 @@ type ChatsIdMessagesMessageIdThreadGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77417,6 +78185,11 @@ func (r ChatsIdMessagesMessageIdThreadGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdThreadGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdThreadGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77469,6 +78242,8 @@ type ChatsIdMessagesMessageIdVotesDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77493,6 +78268,11 @@ func (r ChatsIdMessagesMessageIdVotesDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdVotesDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdVotesDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77545,6 +78325,8 @@ type ChatsIdMessagesMessageIdVotesPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77569,6 +78351,11 @@ func (r ChatsIdMessagesMessageIdVotesPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMessagesMessageIdVotesPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdVotesPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77623,6 +78410,8 @@ type ChatsIdMlsCommitsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77652,6 +78441,11 @@ func (r ChatsIdMlsCommitsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMlsCommitsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMlsCommitsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77708,6 +78502,8 @@ type ChatsIdMlsCommitsPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77742,6 +78538,11 @@ func (r ChatsIdMlsCommitsPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdMlsCommitsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMlsCommitsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77796,6 +78597,8 @@ type ChatsIdPinsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77825,6 +78628,11 @@ func (r ChatsIdPinsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdPinsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdPinsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77879,6 +78687,8 @@ type ChatsIdPrefsPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77908,6 +78718,11 @@ func (r ChatsIdPrefsPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdPrefsPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdPrefsPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -77962,6 +78777,8 @@ type ChatsIdReadPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -77991,6 +78808,11 @@ func (r ChatsIdReadPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdReadPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdReadPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78045,6 +78867,8 @@ type ChatsIdThreadsMessageIdReadPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78074,6 +78898,11 @@ func (r ChatsIdThreadsMessageIdReadPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ChatsIdThreadsMessageIdReadPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdThreadsMessageIdReadPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78145,6 +78974,12 @@ type DocumentsGetResponse422Headers struct {
 	Link         *string
 }
 
+// DocumentsGetResponse426Headers the declared response headers of an HTTP 426 response for DocumentsGet
+type DocumentsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // DocumentsGetResponse500Headers the declared response headers of an HTTP 500 response for DocumentsGet
 type DocumentsGetResponse500Headers struct {
 	ContentRange *string
@@ -78168,6 +79003,8 @@ type DocumentsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78182,6 +79019,8 @@ type DocumentsGetResponse struct {
 	Headers416 *DocumentsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *DocumentsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *DocumentsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *DocumentsGetResponse500Headers
 }
@@ -78219,6 +79058,11 @@ func (r DocumentsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78275,6 +79119,8 @@ type DocumentsPostResponse struct {
 	JSON409 *Error409ThePageOrItsFolderIsInTheTrashOrInAnArchivedProject
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78309,6 +79155,11 @@ func (r DocumentsPostResponse) GetJSON409() *Error409ThePageOrItsFolderIsInTheTr
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78363,6 +79214,8 @@ type DocumentsFavoritesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78392,6 +79245,11 @@ func (r DocumentsFavoritesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFavoritesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFavoritesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78448,6 +79306,8 @@ type DocumentsFoldersPostResponse struct {
 	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78482,6 +79342,11 @@ func (r DocumentsFoldersPostResponse) GetJSON409() *Error409ASiblingFolderHasThe
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFoldersPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFoldersPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78536,6 +79401,8 @@ type DocumentsFoldersFolderIdDeleteResponse struct {
 	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78565,6 +79432,11 @@ func (r DocumentsFoldersFolderIdDeleteResponse) GetJSON409() *Error409ASiblingFo
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFoldersFolderIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFoldersFolderIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78619,6 +79491,8 @@ type DocumentsFoldersFolderIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78648,6 +79522,11 @@ func (r DocumentsFoldersFolderIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFoldersFolderIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFoldersFolderIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78704,6 +79583,8 @@ type DocumentsFoldersFolderIdPatchResponse struct {
 	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78738,6 +79619,11 @@ func (r DocumentsFoldersFolderIdPatchResponse) GetJSON409() *Error409ASiblingFol
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFoldersFolderIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFoldersFolderIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78792,6 +79678,8 @@ type DocumentsFoldersFolderIdAccessGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78821,6 +79709,11 @@ func (r DocumentsFoldersFolderIdAccessGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFoldersFolderIdAccessGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFoldersFolderIdAccessGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78877,6 +79770,8 @@ type DocumentsFoldersFolderIdAccessPutResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -78911,6 +79806,11 @@ func (r DocumentsFoldersFolderIdAccessPutResponse) GetJSON409() *ResterrorsError
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFoldersFolderIdAccessPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFoldersFolderIdAccessPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -78967,6 +79867,8 @@ type DocumentsFoldersFolderIdMovePostResponse struct {
 	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79001,6 +79903,11 @@ func (r DocumentsFoldersFolderIdMovePostResponse) GetJSON409() *Error409ASibling
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFoldersFolderIdMovePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFoldersFolderIdMovePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79055,6 +79962,8 @@ type DocumentsFoldersFolderIdPathGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79084,6 +79993,11 @@ func (r DocumentsFoldersFolderIdPathGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFoldersFolderIdPathGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFoldersFolderIdPathGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79140,6 +80054,8 @@ type DocumentsFoldersFolderIdRestorePostResponse struct {
 	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79174,6 +80090,11 @@ func (r DocumentsFoldersFolderIdRestorePostResponse) GetJSON409() *Error409ASibl
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsFoldersFolderIdRestorePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsFoldersFolderIdRestorePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79228,6 +80149,8 @@ type DocumentsImportPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79257,6 +80180,11 @@ func (r DocumentsImportPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsImportPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsImportPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79311,6 +80239,8 @@ type DocumentsLabelsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79340,6 +80270,11 @@ func (r DocumentsLabelsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsLabelsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsLabelsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79396,6 +80331,8 @@ type DocumentsLabelsPostResponse struct {
 	JSON409 *Error409TheNameOrShortNameIsAlreadyUsed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79430,6 +80367,11 @@ func (r DocumentsLabelsPostResponse) GetJSON409() *Error409TheNameOrShortNameIsA
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsLabelsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsLabelsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79482,6 +80424,8 @@ type DocumentsLabelsCategoryIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79506,6 +80450,11 @@ func (r DocumentsLabelsCategoryIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsLabelsCategoryIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsLabelsCategoryIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79560,6 +80509,8 @@ type DocumentsLabelsCategoryIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79589,6 +80540,11 @@ func (r DocumentsLabelsCategoryIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsLabelsCategoryIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsLabelsCategoryIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79643,6 +80599,8 @@ type DocumentsLabelsCategoryIdValuesPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79672,6 +80630,11 @@ func (r DocumentsLabelsCategoryIdValuesPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsLabelsCategoryIdValuesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsLabelsCategoryIdValuesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79724,6 +80687,8 @@ type DocumentsLabelsCategoryIdValuesValueIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79748,6 +80713,11 @@ func (r DocumentsLabelsCategoryIdValuesValueIdDeleteResponse) GetJSON408() *Erro
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsLabelsCategoryIdValuesValueIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsLabelsCategoryIdValuesValueIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79802,6 +80772,8 @@ type DocumentsLabelsCategoryIdValuesValueIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79831,6 +80803,11 @@ func (r DocumentsLabelsCategoryIdValuesValueIdPatchResponse) GetJSON408() *Error
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsLabelsCategoryIdValuesValueIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsLabelsCategoryIdValuesValueIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79885,6 +80862,8 @@ type DocumentsRecentGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79914,6 +80893,11 @@ func (r DocumentsRecentGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsRecentGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRecentGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -79968,6 +80952,8 @@ type DocumentsRemindersGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -79997,6 +80983,11 @@ func (r DocumentsRemindersGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsRemindersGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRemindersGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80053,6 +81044,8 @@ type DocumentsRemindersPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -80087,6 +81080,11 @@ func (r DocumentsRemindersPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsRemindersPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRemindersPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80141,6 +81139,8 @@ type DocumentsRemindersCountGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -80170,6 +81170,11 @@ func (r DocumentsRemindersCountGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsRemindersCountGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRemindersCountGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80224,6 +81229,8 @@ type DocumentsRemindersOthersGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -80253,6 +81260,11 @@ func (r DocumentsRemindersOthersGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsRemindersOthersGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRemindersOthersGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80307,6 +81319,8 @@ type DocumentsRemindersReminderIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -80336,6 +81350,11 @@ func (r DocumentsRemindersReminderIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsRemindersReminderIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRemindersReminderIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80394,6 +81413,8 @@ type DocumentsRemindersReminderIdPatchResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -80433,6 +81454,11 @@ func (r DocumentsRemindersReminderIdPatchResponse) GetJSON409() *ResterrorsError
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsRemindersReminderIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRemindersReminderIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80487,6 +81513,8 @@ type DocumentsRenderGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -80516,6 +81544,11 @@ func (r DocumentsRenderGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsRenderGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRenderGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80568,6 +81601,8 @@ type DocumentsRenderPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON501 the response for an HTTP 501 `application/json` response
@@ -80594,6 +81629,11 @@ func (r DocumentsRenderPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsRenderPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRenderPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80653,6 +81693,8 @@ type DocumentsResolvePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -80682,6 +81724,11 @@ func (r DocumentsResolvePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsResolvePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsResolvePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80753,6 +81800,12 @@ type DocumentsSearchGetResponse422Headers struct {
 	Link         *string
 }
 
+// DocumentsSearchGetResponse426Headers the declared response headers of an HTTP 426 response for DocumentsSearchGet
+type DocumentsSearchGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // DocumentsSearchGetResponse500Headers the declared response headers of an HTTP 500 response for DocumentsSearchGet
 type DocumentsSearchGetResponse500Headers struct {
 	ContentRange *string
@@ -80776,6 +81829,8 @@ type DocumentsSearchGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -80790,6 +81845,8 @@ type DocumentsSearchGetResponse struct {
 	Headers416 *DocumentsSearchGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *DocumentsSearchGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *DocumentsSearchGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *DocumentsSearchGetResponse500Headers
 }
@@ -80827,6 +81884,11 @@ func (r DocumentsSearchGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsSearchGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsSearchGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -80898,6 +81960,12 @@ type DocumentsSharedGetResponse422Headers struct {
 	Link         *string
 }
 
+// DocumentsSharedGetResponse426Headers the declared response headers of an HTTP 426 response for DocumentsSharedGet
+type DocumentsSharedGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // DocumentsSharedGetResponse500Headers the declared response headers of an HTTP 500 response for DocumentsSharedGet
 type DocumentsSharedGetResponse500Headers struct {
 	ContentRange *string
@@ -80921,6 +81989,8 @@ type DocumentsSharedGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -80935,6 +82005,8 @@ type DocumentsSharedGetResponse struct {
 	Headers416 *DocumentsSharedGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *DocumentsSharedGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *DocumentsSharedGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *DocumentsSharedGetResponse500Headers
 }
@@ -80972,6 +82044,11 @@ func (r DocumentsSharedGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsSharedGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsSharedGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81026,6 +82103,8 @@ type DocumentsStartHereGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81055,6 +82134,11 @@ func (r DocumentsStartHereGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsStartHereGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsStartHereGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81107,6 +82191,8 @@ type DocumentsStartHereOrderPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81131,6 +82217,11 @@ func (r DocumentsStartHereOrderPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsStartHereOrderPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsStartHereOrderPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81185,6 +82276,8 @@ type DocumentsTemplatesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81214,6 +82307,11 @@ func (r DocumentsTemplatesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsTemplatesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsTemplatesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81268,6 +82366,8 @@ type DocumentsTrashGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81297,6 +82397,11 @@ func (r DocumentsTrashGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsTrashGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsTrashGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81351,6 +82456,8 @@ type DocumentsTrashPurgePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81380,6 +82487,11 @@ func (r DocumentsTrashPurgePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsTrashPurgePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsTrashPurgePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81434,6 +82546,8 @@ type DocumentsTreeGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81463,6 +82577,11 @@ func (r DocumentsTreeGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsTreeGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsTreeGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81517,6 +82636,8 @@ type DocumentsDocumentIdDeleteResponse struct {
 	JSON409 *Error409ThePageOrItsFolderIsInTheTrashOrInAnArchivedProject
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81546,6 +82667,11 @@ func (r DocumentsDocumentIdDeleteResponse) GetJSON409() *Error409ThePageOrItsFol
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81600,6 +82726,8 @@ type DocumentsDocumentIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81629,6 +82757,11 @@ func (r DocumentsDocumentIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81685,6 +82818,8 @@ type DocumentsDocumentIdPatchResponse struct {
 	JSON409 *Error409ThePageOrItsFolderIsInTheTrashOrInAnArchivedProject
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81719,6 +82854,11 @@ func (r DocumentsDocumentIdPatchResponse) GetJSON409() *Error409ThePageOrItsFold
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81773,6 +82913,8 @@ type DocumentsDocumentIdAccessGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81802,6 +82944,11 @@ func (r DocumentsDocumentIdAccessGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdAccessGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdAccessGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81858,6 +83005,8 @@ type DocumentsDocumentIdAccessPutResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81892,6 +83041,11 @@ func (r DocumentsDocumentIdAccessPutResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdAccessPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdAccessPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -81946,6 +83100,8 @@ type DocumentsDocumentIdApprovalsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -81975,6 +83131,11 @@ func (r DocumentsDocumentIdApprovalsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdApprovalsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdApprovalsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82029,6 +83190,8 @@ type DocumentsDocumentIdApprovalsPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82058,6 +83221,11 @@ func (r DocumentsDocumentIdApprovalsPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdApprovalsPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdApprovalsPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82129,6 +83297,12 @@ type DocumentsDocumentIdBacklinksGetResponse422Headers struct {
 	Link         *string
 }
 
+// DocumentsDocumentIdBacklinksGetResponse426Headers the declared response headers of an HTTP 426 response for DocumentsDocumentIdBacklinksGet
+type DocumentsDocumentIdBacklinksGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // DocumentsDocumentIdBacklinksGetResponse500Headers the declared response headers of an HTTP 500 response for DocumentsDocumentIdBacklinksGet
 type DocumentsDocumentIdBacklinksGetResponse500Headers struct {
 	ContentRange *string
@@ -82152,6 +83326,8 @@ type DocumentsDocumentIdBacklinksGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82166,6 +83342,8 @@ type DocumentsDocumentIdBacklinksGetResponse struct {
 	Headers416 *DocumentsDocumentIdBacklinksGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *DocumentsDocumentIdBacklinksGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *DocumentsDocumentIdBacklinksGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *DocumentsDocumentIdBacklinksGetResponse500Headers
 }
@@ -82203,6 +83381,11 @@ func (r DocumentsDocumentIdBacklinksGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdBacklinksGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdBacklinksGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82257,6 +83440,8 @@ type DocumentsDocumentIdBlocksBlockIdHistoryGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82286,6 +83471,11 @@ func (r DocumentsDocumentIdBlocksBlockIdHistoryGetResponse) GetJSON408() *Error4
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdBlocksBlockIdHistoryGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdBlocksBlockIdHistoryGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82340,6 +83530,8 @@ type DocumentsDocumentIdCollabGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82369,6 +83561,11 @@ func (r DocumentsDocumentIdCollabGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdCollabGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdCollabGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82421,6 +83618,8 @@ type DocumentsDocumentIdCommentsCommentIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82445,6 +83644,11 @@ func (r DocumentsDocumentIdCommentsCommentIdDeleteResponse) GetJSON408() *Error4
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdCommentsCommentIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdCommentsCommentIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82499,6 +83703,8 @@ type DocumentsDocumentIdCommentsCommentIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82528,6 +83734,11 @@ func (r DocumentsDocumentIdCommentsCommentIdPatchResponse) GetJSON408() *Error40
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdCommentsCommentIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdCommentsCommentIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82580,6 +83791,8 @@ type DocumentsDocumentIdCommentsCommentIdReactionsEmojiDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82604,6 +83817,11 @@ func (r DocumentsDocumentIdCommentsCommentIdReactionsEmojiDeleteResponse) GetJSO
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdCommentsCommentIdReactionsEmojiDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdCommentsCommentIdReactionsEmojiDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82658,6 +83876,8 @@ type DocumentsDocumentIdCommentsCommentIdReactionsEmojiPutResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422InvalidRequestEmojiIsNotOneEmojiNorALiveCustomEmoji
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82687,6 +83907,11 @@ func (r DocumentsDocumentIdCommentsCommentIdReactionsEmojiPutResponse) GetJSON40
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdCommentsCommentIdReactionsEmojiPutResponse) GetJSON422() *Error422InvalidRequestEmojiIsNotOneEmojiNorALiveCustomEmoji {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdCommentsCommentIdReactionsEmojiPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82741,6 +83966,8 @@ type DocumentsDocumentIdEditorsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82770,6 +83997,11 @@ func (r DocumentsDocumentIdEditorsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdEditorsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdEditorsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82822,6 +84054,8 @@ type DocumentsDocumentIdExportGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON501 the response for an HTTP 501 `application/json` response
@@ -82848,6 +84082,11 @@ func (r DocumentsDocumentIdExportGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdExportGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdExportGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82905,6 +84144,8 @@ type DocumentsDocumentIdFavoriteDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -82929,6 +84170,11 @@ func (r DocumentsDocumentIdFavoriteDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdFavoriteDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdFavoriteDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -82981,6 +84227,8 @@ type DocumentsDocumentIdFavoritePutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83005,6 +84253,11 @@ func (r DocumentsDocumentIdFavoritePutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdFavoritePutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdFavoritePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83059,6 +84312,8 @@ type DocumentsDocumentIdFoldersFolderIdDeleteResponse struct {
 	JSON409 *Error409ThePageIsInTheTrashOrInAnArchivedProjectOrTheChangeIsNotAllowed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83088,6 +84343,11 @@ func (r DocumentsDocumentIdFoldersFolderIdDeleteResponse) GetJSON409() *Error409
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdFoldersFolderIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdFoldersFolderIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83142,6 +84402,8 @@ type DocumentsDocumentIdFoldersFolderIdPutResponse struct {
 	JSON409 *Error409ThePageIsInTheTrashOrInAnArchivedProjectOrTheChangeIsNotAllowed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83171,6 +84433,11 @@ func (r DocumentsDocumentIdFoldersFolderIdPutResponse) GetJSON409() *Error409The
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdFoldersFolderIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdFoldersFolderIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83225,6 +84492,8 @@ type DocumentsDocumentIdFoldersFolderIdMovePostResponse struct {
 	JSON409 *Error409ThePageIsInTheTrashOrInAnArchivedProjectOrTheChangeIsNotAllowed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83254,6 +84523,11 @@ func (r DocumentsDocumentIdFoldersFolderIdMovePostResponse) GetJSON409() *Error4
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdFoldersFolderIdMovePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdFoldersFolderIdMovePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83306,6 +84580,8 @@ type DocumentsDocumentIdFollowDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83330,6 +84606,11 @@ func (r DocumentsDocumentIdFollowDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdFollowDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdFollowDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83384,6 +84665,8 @@ type DocumentsDocumentIdFollowGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83413,6 +84696,11 @@ func (r DocumentsDocumentIdFollowGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdFollowGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdFollowGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83465,6 +84753,8 @@ type DocumentsDocumentIdFollowPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83489,6 +84779,11 @@ func (r DocumentsDocumentIdFollowPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdFollowPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdFollowPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83543,6 +84838,8 @@ type DocumentsDocumentIdGuestsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83572,6 +84869,11 @@ func (r DocumentsDocumentIdGuestsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdGuestsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdGuestsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83626,6 +84928,8 @@ type DocumentsDocumentIdGuestsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83655,6 +84959,11 @@ func (r DocumentsDocumentIdGuestsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdGuestsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdGuestsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83707,6 +85016,8 @@ type DocumentsDocumentIdGuestsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83731,6 +85042,11 @@ func (r DocumentsDocumentIdGuestsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdGuestsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdGuestsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83787,6 +85103,8 @@ type DocumentsDocumentIdMovePostResponse struct {
 	JSON409 *Error409ThePageOrItsFolderIsInTheTrashOrInAnArchivedProject
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83821,6 +85139,11 @@ func (r DocumentsDocumentIdMovePostResponse) GetJSON409() *Error409ThePageOrItsF
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdMovePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdMovePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83873,6 +85196,8 @@ type DocumentsDocumentIdOpenedPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83897,6 +85222,11 @@ func (r DocumentsDocumentIdOpenedPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdOpenedPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdOpenedPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -83951,6 +85281,8 @@ type DocumentsDocumentIdOwnersUserIdDeleteResponse struct {
 	JSON409 *Error409ThePageIsInTheTrashOrInAnArchivedProjectOrTheChangeIsNotAllowed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -83980,6 +85312,11 @@ func (r DocumentsDocumentIdOwnersUserIdDeleteResponse) GetJSON409() *Error409The
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdOwnersUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdOwnersUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84034,6 +85371,8 @@ type DocumentsDocumentIdOwnersUserIdPutResponse struct {
 	JSON409 *Error409ThePageIsInTheTrashOrInAnArchivedProjectOrTheChangeIsNotAllowed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84063,6 +85402,11 @@ func (r DocumentsDocumentIdOwnersUserIdPutResponse) GetJSON409() *Error409ThePag
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdOwnersUserIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdOwnersUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84117,6 +85461,8 @@ type DocumentsDocumentIdPathGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84146,6 +85492,11 @@ func (r DocumentsDocumentIdPathGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdPathGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdPathGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84200,6 +85551,8 @@ type DocumentsDocumentIdProjectsProjectDeleteResponse struct {
 	JSON409 *Error409ThePageIsInTheTrashOrInAnArchivedProjectOrTheChangeIsNotAllowed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84229,6 +85582,11 @@ func (r DocumentsDocumentIdProjectsProjectDeleteResponse) GetJSON409() *Error409
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdProjectsProjectDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdProjectsProjectDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84283,6 +85641,8 @@ type DocumentsDocumentIdProjectsProjectPutResponse struct {
 	JSON409 *Error409ThePageIsInTheTrashOrInAnArchivedProjectOrTheChangeIsNotAllowed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84312,6 +85672,11 @@ func (r DocumentsDocumentIdProjectsProjectPutResponse) GetJSON409() *Error409The
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdProjectsProjectPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdProjectsProjectPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84366,6 +85731,8 @@ type DocumentsDocumentIdPropertiesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84395,6 +85762,11 @@ func (r DocumentsDocumentIdPropertiesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdPropertiesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdPropertiesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84449,6 +85821,8 @@ type DocumentsDocumentIdPropertiesPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84478,6 +85852,11 @@ func (r DocumentsDocumentIdPropertiesPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdPropertiesPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdPropertiesPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84530,6 +85909,8 @@ type DocumentsDocumentIdPurgeDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84554,6 +85935,11 @@ func (r DocumentsDocumentIdPurgeDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdPurgeDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdPurgeDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84608,6 +85994,8 @@ type DocumentsDocumentIdRestorePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84637,6 +86025,11 @@ func (r DocumentsDocumentIdRestorePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdRestorePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdRestorePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84689,6 +86082,8 @@ type DocumentsDocumentIdStartHereDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84713,6 +86108,11 @@ func (r DocumentsDocumentIdStartHereDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdStartHereDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdStartHereDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84767,6 +86167,8 @@ type DocumentsDocumentIdStartHerePutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84796,6 +86198,11 @@ func (r DocumentsDocumentIdStartHerePutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdStartHerePutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdStartHerePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84852,6 +86259,8 @@ type DocumentsDocumentIdStepsGetResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84886,6 +86295,11 @@ func (r DocumentsDocumentIdStepsGetResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdStepsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdStepsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -84942,6 +86356,8 @@ type DocumentsDocumentIdStepsPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -84976,6 +86392,11 @@ func (r DocumentsDocumentIdStepsPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdStepsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdStepsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85030,6 +86451,8 @@ type DocumentsDocumentIdTasksTaskIdDeleteResponse struct {
 	JSON409 *Error409ThePageIsInTheTrashOrInAnArchivedProjectOrTheChangeIsNotAllowed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85059,6 +86482,11 @@ func (r DocumentsDocumentIdTasksTaskIdDeleteResponse) GetJSON409() *Error409TheP
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdTasksTaskIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdTasksTaskIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85113,6 +86541,8 @@ type DocumentsDocumentIdTasksTaskIdPutResponse struct {
 	JSON409 *Error409ThePageIsInTheTrashOrInAnArchivedProjectOrTheChangeIsNotAllowed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85142,6 +86572,11 @@ func (r DocumentsDocumentIdTasksTaskIdPutResponse) GetJSON409() *Error409ThePage
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdTasksTaskIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdTasksTaskIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85194,6 +86629,8 @@ type DocumentsDocumentIdTemplatePutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85218,6 +86655,11 @@ func (r DocumentsDocumentIdTemplatePutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdTemplatePutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdTemplatePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85272,6 +86714,8 @@ type DocumentsDocumentIdThreadsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85301,6 +86745,11 @@ func (r DocumentsDocumentIdThreadsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdThreadsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdThreadsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85355,6 +86804,8 @@ type DocumentsDocumentIdThreadsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85384,6 +86835,11 @@ func (r DocumentsDocumentIdThreadsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdThreadsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdThreadsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85438,6 +86894,8 @@ type DocumentsDocumentIdThreadsThreadIdCommentsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85467,6 +86925,11 @@ func (r DocumentsDocumentIdThreadsThreadIdCommentsPostResponse) GetJSON408() *Er
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdThreadsThreadIdCommentsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdThreadsThreadIdCommentsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85521,6 +86984,8 @@ type DocumentsDocumentIdThreadsThreadIdReopenPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85550,6 +87015,11 @@ func (r DocumentsDocumentIdThreadsThreadIdReopenPostResponse) GetJSON408() *Erro
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdThreadsThreadIdReopenPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdThreadsThreadIdReopenPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85604,6 +87074,8 @@ type DocumentsDocumentIdThreadsThreadIdResolvePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85633,6 +87105,11 @@ func (r DocumentsDocumentIdThreadsThreadIdResolvePostResponse) GetJSON408() *Err
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdThreadsThreadIdResolvePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdThreadsThreadIdResolvePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85704,6 +87181,12 @@ type DocumentsDocumentIdVersionsGetResponse422Headers struct {
 	Link         *string
 }
 
+// DocumentsDocumentIdVersionsGetResponse426Headers the declared response headers of an HTTP 426 response for DocumentsDocumentIdVersionsGet
+type DocumentsDocumentIdVersionsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // DocumentsDocumentIdVersionsGetResponse500Headers the declared response headers of an HTTP 500 response for DocumentsDocumentIdVersionsGet
 type DocumentsDocumentIdVersionsGetResponse500Headers struct {
 	ContentRange *string
@@ -85727,6 +87210,8 @@ type DocumentsDocumentIdVersionsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85741,6 +87226,8 @@ type DocumentsDocumentIdVersionsGetResponse struct {
 	Headers416 *DocumentsDocumentIdVersionsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *DocumentsDocumentIdVersionsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *DocumentsDocumentIdVersionsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *DocumentsDocumentIdVersionsGetResponse500Headers
 }
@@ -85778,6 +87265,11 @@ func (r DocumentsDocumentIdVersionsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdVersionsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdVersionsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85834,6 +87326,8 @@ type DocumentsDocumentIdVersionsPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85868,6 +87362,11 @@ func (r DocumentsDocumentIdVersionsPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdVersionsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdVersionsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -85922,6 +87421,8 @@ type DocumentsDocumentIdVersionsVersionIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -85951,6 +87452,11 @@ func (r DocumentsDocumentIdVersionsVersionIdGetResponse) GetJSON408() *Error408 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdVersionsVersionIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdVersionsVersionIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86005,6 +87511,8 @@ type DocumentsDocumentIdVersionsVersionIdRestorePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86034,6 +87542,11 @@ func (r DocumentsDocumentIdVersionsVersionIdRestorePostResponse) GetJSON408() *E
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r DocumentsDocumentIdVersionsVersionIdRestorePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdVersionsVersionIdRestorePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86086,6 +87599,8 @@ type E2eeBackupDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86110,6 +87625,11 @@ func (r E2eeBackupDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeBackupDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeBackupDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86164,6 +87684,8 @@ type E2eeBackupGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86193,6 +87715,11 @@ func (r E2eeBackupGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeBackupGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeBackupGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86247,6 +87774,8 @@ type E2eeBackupPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86276,6 +87805,11 @@ func (r E2eeBackupPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeBackupPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeBackupPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86330,6 +87864,8 @@ type E2eeBackupPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86359,6 +87895,11 @@ func (r E2eeBackupPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeBackupPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeBackupPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86413,6 +87954,8 @@ type E2eeBackupChunksGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86442,6 +87985,11 @@ func (r E2eeBackupChunksGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeBackupChunksGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeBackupChunksGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86496,6 +88044,8 @@ type E2eeBackupChunksPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86525,6 +88075,11 @@ func (r E2eeBackupChunksPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeBackupChunksPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeBackupChunksPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86579,6 +88134,8 @@ type E2eeBackupPolicyGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86608,6 +88165,11 @@ func (r E2eeBackupPolicyGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeBackupPolicyGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeBackupPolicyGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86660,6 +88222,8 @@ type E2eeBackupRestoredPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86684,6 +88248,11 @@ func (r E2eeBackupRestoredPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeBackupRestoredPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeBackupRestoredPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86738,6 +88307,8 @@ type E2eeDevicesPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86767,6 +88338,11 @@ func (r E2eeDevicesPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeDevicesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeDevicesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86819,6 +88395,8 @@ type E2eeDevicesIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86843,6 +88421,11 @@ func (r E2eeDevicesIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeDevicesIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeDevicesIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86897,6 +88480,8 @@ type E2eeDevicesIdKeyPackagesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -86926,6 +88511,11 @@ func (r E2eeDevicesIdKeyPackagesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeDevicesIdKeyPackagesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeDevicesIdKeyPackagesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -86980,6 +88570,8 @@ type E2eeDevicesIdKeyPackagesPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87009,6 +88601,11 @@ func (r E2eeDevicesIdKeyPackagesPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeDevicesIdKeyPackagesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeDevicesIdKeyPackagesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87063,6 +88660,8 @@ type E2eeIdentityGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87092,6 +88691,11 @@ func (r E2eeIdentityGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeIdentityGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeIdentityGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87146,6 +88750,8 @@ type E2eeIdentityPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87175,6 +88781,11 @@ func (r E2eeIdentityPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeIdentityPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeIdentityPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87229,6 +88840,8 @@ type E2eeKeyPackagesClaimPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87258,6 +88871,11 @@ func (r E2eeKeyPackagesClaimPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeKeyPackagesClaimPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeKeyPackagesClaimPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87312,6 +88930,8 @@ type E2eeLinksPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87341,6 +88961,11 @@ func (r E2eeLinksPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeLinksPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeLinksPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87395,6 +89020,8 @@ type E2eeLinksIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87424,6 +89051,11 @@ func (r E2eeLinksIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeLinksIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeLinksIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87476,6 +89108,8 @@ type E2eeLinksIdPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87500,6 +89134,11 @@ func (r E2eeLinksIdPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeLinksIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeLinksIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87554,6 +89193,8 @@ type E2eeLinksIdConsumePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87583,6 +89224,11 @@ func (r E2eeLinksIdConsumePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeLinksIdConsumePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeLinksIdConsumePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87637,6 +89283,8 @@ type E2eeUsersIdentitiesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87666,6 +89314,11 @@ func (r E2eeUsersIdentitiesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeUsersIdentitiesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeUsersIdentitiesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87720,6 +89373,8 @@ type E2eeUsersUserIdIdentityGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87749,6 +89404,11 @@ func (r E2eeUsersUserIdIdentityGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeUsersUserIdIdentityGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeUsersUserIdIdentityGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87803,6 +89463,8 @@ type E2eeVerificationsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87832,6 +89494,11 @@ func (r E2eeVerificationsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeVerificationsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeVerificationsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87884,6 +89551,8 @@ type E2eeVerificationsUserIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87908,6 +89577,11 @@ func (r E2eeVerificationsUserIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeVerificationsUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeVerificationsUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -87960,6 +89634,8 @@ type E2eeVerificationsUserIdPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -87984,6 +89660,11 @@ func (r E2eeVerificationsUserIdPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r E2eeVerificationsUserIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r E2eeVerificationsUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -88038,6 +89719,8 @@ type ExportsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -88067,6 +89750,11 @@ func (r ExportsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ExportsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ExportsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -88123,6 +89811,8 @@ type ExportsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *Error429
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -88159,6 +89849,11 @@ func (r ExportsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ExportsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ExportsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -88222,6 +89917,8 @@ type ExportsAdminIdMembersUserIdPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *Error429
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -88263,6 +89960,11 @@ func (r ExportsAdminIdMembersUserIdPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ExportsAdminIdMembersUserIdPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ExportsAdminIdMembersUserIdPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -88322,6 +90024,8 @@ type ExportsExportIdContentGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -88351,6 +90055,11 @@ func (r ExportsExportIdContentGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ExportsExportIdContentGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ExportsExportIdContentGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -88422,6 +90131,12 @@ type FilesGetResponse422Headers struct {
 	Link         *string
 }
 
+// FilesGetResponse426Headers the declared response headers of an HTTP 426 response for FilesGet
+type FilesGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // FilesGetResponse500Headers the declared response headers of an HTTP 500 response for FilesGet
 type FilesGetResponse500Headers struct {
 	ContentRange *string
@@ -88445,6 +90160,8 @@ type FilesGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -88459,6 +90176,8 @@ type FilesGetResponse struct {
 	Headers416 *FilesGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *FilesGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *FilesGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *FilesGetResponse500Headers
 }
@@ -88496,6 +90215,11 @@ func (r FilesGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r FilesGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FilesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -88554,6 +90278,8 @@ type FilesPostResponse struct {
 	JSON415 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -88593,6 +90319,11 @@ func (r FilesPostResponse) GetJSON415() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r FilesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FilesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -88653,6 +90384,8 @@ type FilesUploadsTokenPutResponse struct {
 	JSON415 *Error415
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -88697,6 +90430,11 @@ func (r FilesUploadsTokenPutResponse) GetJSON415() *Error415 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r FilesUploadsTokenPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FilesUploadsTokenPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -88751,6 +90489,8 @@ type FilesIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -88780,6 +90520,11 @@ func (r FilesIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r FilesIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FilesIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -88836,6 +90581,8 @@ type FilesIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -88870,6 +90617,11 @@ func (r FilesIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r FilesIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FilesIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -88926,6 +90678,8 @@ type FilesIdContentGetResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -88960,6 +90714,11 @@ func (r FilesIdContentGetResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r FilesIdContentGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FilesIdContentGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89022,6 +90781,8 @@ type FilesIdContentPutResponse struct {
 	JSON415 *Error415
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89071,6 +90832,11 @@ func (r FilesIdContentPutResponse) GetJSON415() *Error415 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r FilesIdContentPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FilesIdContentPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89125,6 +90891,8 @@ type FilesIdVariantsKindWidthGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89154,6 +90922,11 @@ func (r FilesIdVariantsKindWidthGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r FilesIdVariantsKindWidthGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FilesIdVariantsKindWidthGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89214,6 +90987,8 @@ type GuestCallGetResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89258,6 +91033,11 @@ func (r GuestCallGetResponse) GetJSON410() *Error410TheInvitationIsOverGuestInvi
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestCallGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestCallGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89320,6 +91100,8 @@ type GuestCallJoinPostResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89369,6 +91151,11 @@ func (r GuestCallJoinPostResponse) GetJSON410() *Error410TheInvitationIsOverGues
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestCallJoinPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestCallJoinPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89427,6 +91214,8 @@ type GuestCallLeavePostResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89466,6 +91255,11 @@ func (r GuestCallLeavePostResponse) GetJSON410() *Error410TheInvitationIsOverGue
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestCallLeavePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestCallLeavePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89524,6 +91318,8 @@ type GuestCodePostResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89563,6 +91359,11 @@ func (r GuestCodePostResponse) GetJSON410() *Error410TheInvitationIsOverGuestInv
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestCodePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestCodePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89615,6 +91416,8 @@ type GuestEventGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89639,6 +91442,11 @@ func (r GuestEventGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestEventGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestEventGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89691,6 +91499,8 @@ type GuestEventAnswerPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89715,6 +91525,11 @@ func (r GuestEventAnswerPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestEventAnswerPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestEventAnswerPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89773,6 +91588,8 @@ type GuestInvitationGetResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89812,6 +91629,11 @@ func (r GuestInvitationGetResponse) GetJSON410() *Error410TheInvitationIsOverGue
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestInvitationGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestInvitationGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89872,6 +91694,8 @@ type GuestPageGetResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -89916,6 +91740,11 @@ func (r GuestPageGetResponse) GetJSON410() *Error410TheInvitationIsOverGuestInvi
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestPageGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestPageGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -89978,6 +91807,8 @@ type GuestPageApprovalPutResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90027,6 +91858,11 @@ func (r GuestPageApprovalPutResponse) GetJSON410() *Error410TheInvitationIsOverG
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestPageApprovalPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestPageApprovalPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90085,6 +91921,8 @@ type GuestPageFilesIdGetResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90124,6 +91962,11 @@ func (r GuestPageFilesIdGetResponse) GetJSON410() *Error410TheInvitationIsOverGu
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestPageFilesIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestPageFilesIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90184,6 +92027,8 @@ type GuestPageVersionGetResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90228,6 +92073,11 @@ func (r GuestPageVersionGetResponse) GetJSON410() *Error410TheInvitationIsOverGu
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestPageVersionGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestPageVersionGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90288,6 +92138,8 @@ type GuestSessionGetResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90332,6 +92184,11 @@ func (r GuestSessionGetResponse) GetJSON410() *Error410TheInvitationIsOverGuestI
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestSessionGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestSessionGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90392,6 +92249,8 @@ type GuestSessionPatchResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90436,6 +92295,11 @@ func (r GuestSessionPatchResponse) GetJSON410() *Error410TheInvitationIsOverGues
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestSessionPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestSessionPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90494,6 +92358,8 @@ type GuestSessionPostResponse struct {
 	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90533,6 +92399,11 @@ func (r GuestSessionPostResponse) GetJSON410() *Error410TheInvitationIsOverGuest
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestSessionPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestSessionPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90604,6 +92475,12 @@ type GuestsGetResponse422Headers struct {
 	Link         *string
 }
 
+// GuestsGetResponse426Headers the declared response headers of an HTTP 426 response for GuestsGet
+type GuestsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // GuestsGetResponse500Headers the declared response headers of an HTTP 500 response for GuestsGet
 type GuestsGetResponse500Headers struct {
 	ContentRange *string
@@ -90627,6 +92504,8 @@ type GuestsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90641,6 +92520,8 @@ type GuestsGetResponse struct {
 	Headers416 *GuestsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *GuestsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *GuestsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *GuestsGetResponse500Headers
 }
@@ -90678,6 +92559,11 @@ func (r GuestsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90730,6 +92616,8 @@ type GuestsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90754,6 +92642,11 @@ func (r GuestsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r GuestsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90808,6 +92701,8 @@ type HomePulseGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90837,6 +92732,11 @@ func (r HomePulseGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r HomePulseGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r HomePulseGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90891,6 +92791,8 @@ type HomeStartHereGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90920,6 +92822,11 @@ func (r HomeStartHereGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r HomeStartHereGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r HomeStartHereGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -90974,6 +92881,8 @@ type HomeSummaryGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91003,6 +92912,11 @@ func (r HomeSummaryGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r HomeSummaryGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r HomeSummaryGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91057,6 +92971,8 @@ type HomeTeamGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91086,6 +93002,11 @@ func (r HomeTeamGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r HomeTeamGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r HomeTeamGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91140,6 +93061,8 @@ type IntegrationsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91169,6 +93092,11 @@ func (r IntegrationsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91225,6 +93153,8 @@ type IntegrationsPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91259,6 +93189,11 @@ func (r IntegrationsPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91313,6 +93248,8 @@ type IntegrationsExchangePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91342,6 +93279,11 @@ func (r IntegrationsExchangePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsExchangePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsExchangePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91398,6 +93340,8 @@ type IntegrationsPreviewPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91432,6 +93376,11 @@ func (r IntegrationsPreviewPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsPreviewPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsPreviewPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91486,6 +93435,8 @@ type IntegrationsScopesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91515,6 +93466,11 @@ func (r IntegrationsScopesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsScopesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsScopesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91569,6 +93525,8 @@ type IntegrationsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91598,6 +93556,11 @@ func (r IntegrationsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91654,6 +93617,8 @@ type IntegrationsIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91688,6 +93653,11 @@ func (r IntegrationsIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91746,6 +93716,8 @@ type IntegrationsIdApprovePostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91785,6 +93757,11 @@ func (r IntegrationsIdApprovePostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsIdApprovePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdApprovePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -91862,6 +93839,12 @@ type IntegrationsIdCallsGetResponse422Headers struct {
 	Link         *string
 }
 
+// IntegrationsIdCallsGetResponse426Headers the declared response headers of an HTTP 426 response for IntegrationsIdCallsGet
+type IntegrationsIdCallsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // IntegrationsIdCallsGetResponse500Headers the declared response headers of an HTTP 500 response for IntegrationsIdCallsGet
 type IntegrationsIdCallsGetResponse500Headers struct {
 	ContentRange *string
@@ -91887,6 +93870,8 @@ type IntegrationsIdCallsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -91903,6 +93888,8 @@ type IntegrationsIdCallsGetResponse struct {
 	Headers416 *IntegrationsIdCallsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *IntegrationsIdCallsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *IntegrationsIdCallsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *IntegrationsIdCallsGetResponse500Headers
 }
@@ -91945,6 +93932,11 @@ func (r IntegrationsIdCallsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsIdCallsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdCallsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92022,6 +94014,12 @@ type IntegrationsIdDeliveriesGetResponse422Headers struct {
 	Link         *string
 }
 
+// IntegrationsIdDeliveriesGetResponse426Headers the declared response headers of an HTTP 426 response for IntegrationsIdDeliveriesGet
+type IntegrationsIdDeliveriesGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // IntegrationsIdDeliveriesGetResponse500Headers the declared response headers of an HTTP 500 response for IntegrationsIdDeliveriesGet
 type IntegrationsIdDeliveriesGetResponse500Headers struct {
 	ContentRange *string
@@ -92047,6 +94045,8 @@ type IntegrationsIdDeliveriesGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -92063,6 +94063,8 @@ type IntegrationsIdDeliveriesGetResponse struct {
 	Headers416 *IntegrationsIdDeliveriesGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *IntegrationsIdDeliveriesGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *IntegrationsIdDeliveriesGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *IntegrationsIdDeliveriesGetResponse500Headers
 }
@@ -92105,6 +94107,11 @@ func (r IntegrationsIdDeliveriesGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsIdDeliveriesGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdDeliveriesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92157,6 +94164,8 @@ type IntegrationsIdLogoGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -92181,6 +94190,11 @@ func (r IntegrationsIdLogoGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsIdLogoGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdLogoGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92237,6 +94251,8 @@ type IntegrationsIdSecretPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -92271,6 +94287,11 @@ func (r IntegrationsIdSecretPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsIdSecretPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdSecretPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92327,6 +94348,8 @@ type IntegrationsIdSetupPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -92361,6 +94384,11 @@ func (r IntegrationsIdSetupPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsIdSetupPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdSetupPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92419,6 +94447,8 @@ type IntegrationsIdWebhooksResumePostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -92458,6 +94488,11 @@ func (r IntegrationsIdWebhooksResumePostResponse) GetJSON409() *ResterrorsError 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r IntegrationsIdWebhooksResumePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdWebhooksResumePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92605,6 +94640,12 @@ type NotificationsGetResponse422Headers struct {
 	Link         *string
 }
 
+// NotificationsGetResponse426Headers the declared response headers of an HTTP 426 response for NotificationsGet
+type NotificationsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // NotificationsGetResponse500Headers the declared response headers of an HTTP 500 response for NotificationsGet
 type NotificationsGetResponse500Headers struct {
 	ContentRange *string
@@ -92628,6 +94669,8 @@ type NotificationsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -92642,6 +94685,8 @@ type NotificationsGetResponse struct {
 	Headers416 *NotificationsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *NotificationsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *NotificationsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *NotificationsGetResponse500Headers
 }
@@ -92679,6 +94724,11 @@ func (r NotificationsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r NotificationsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r NotificationsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92733,6 +94783,8 @@ type NotificationsEmailGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON501 the response for an HTTP 501 `application/json` response
@@ -92764,6 +94816,11 @@ func (r NotificationsEmailGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r NotificationsEmailGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r NotificationsEmailGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92823,6 +94880,8 @@ type NotificationsEmailPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON501 the response for an HTTP 501 `application/json` response
@@ -92854,6 +94913,11 @@ func (r NotificationsEmailPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r NotificationsEmailPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r NotificationsEmailPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92913,6 +94977,8 @@ type NotificationsReadPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -92942,6 +95008,11 @@ func (r NotificationsReadPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r NotificationsReadPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r NotificationsReadPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -92996,6 +95067,8 @@ type NotificationsUnreadCountGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93025,6 +95098,11 @@ func (r NotificationsUnreadCountGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r NotificationsUnreadCountGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r NotificationsUnreadCountGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93077,6 +95155,8 @@ type OauthClientsIdLogoGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93101,6 +95181,11 @@ func (r OauthClientsIdLogoGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r OauthClientsIdLogoGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r OauthClientsIdLogoGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93155,6 +95240,8 @@ type OauthGrantsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93184,6 +95271,11 @@ func (r OauthGrantsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r OauthGrantsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r OauthGrantsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93238,6 +95330,8 @@ type OauthGrantsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93267,6 +95361,11 @@ func (r OauthGrantsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r OauthGrantsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r OauthGrantsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93344,6 +95443,12 @@ type OauthGrantsIdCallsGetResponse422Headers struct {
 	Link         *string
 }
 
+// OauthGrantsIdCallsGetResponse426Headers the declared response headers of an HTTP 426 response for OauthGrantsIdCallsGet
+type OauthGrantsIdCallsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // OauthGrantsIdCallsGetResponse500Headers the declared response headers of an HTTP 500 response for OauthGrantsIdCallsGet
 type OauthGrantsIdCallsGetResponse500Headers struct {
 	ContentRange *string
@@ -93369,6 +95474,8 @@ type OauthGrantsIdCallsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93385,6 +95492,8 @@ type OauthGrantsIdCallsGetResponse struct {
 	Headers416 *OauthGrantsIdCallsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *OauthGrantsIdCallsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *OauthGrantsIdCallsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *OauthGrantsIdCallsGetResponse500Headers
 }
@@ -93427,6 +95536,11 @@ func (r OauthGrantsIdCallsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r OauthGrantsIdCallsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r OauthGrantsIdCallsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93483,6 +95597,8 @@ type OauthRequestsIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93517,6 +95633,11 @@ func (r OauthRequestsIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r OauthRequestsIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r OauthRequestsIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93575,6 +95696,8 @@ type OauthRequestsIdPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93614,6 +95737,11 @@ func (r OauthRequestsIdPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r OauthRequestsIdPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r OauthRequestsIdPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93685,6 +95813,12 @@ type PlansGetResponse422Headers struct {
 	Link         *string
 }
 
+// PlansGetResponse426Headers the declared response headers of an HTTP 426 response for PlansGet
+type PlansGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // PlansGetResponse500Headers the declared response headers of an HTTP 500 response for PlansGet
 type PlansGetResponse500Headers struct {
 	ContentRange *string
@@ -93708,6 +95842,8 @@ type PlansGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93722,6 +95858,8 @@ type PlansGetResponse struct {
 	Headers416 *PlansGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *PlansGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *PlansGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *PlansGetResponse500Headers
 }
@@ -93759,6 +95897,11 @@ func (r PlansGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r PlansGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r PlansGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93815,6 +95958,8 @@ type PlansPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422UnknownFeatureOrLimit
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93849,6 +95994,11 @@ func (r PlansPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r PlansPostResponse) GetJSON422() *Error422UnknownFeatureOrLimit {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r PlansPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93903,6 +96053,8 @@ type PlansFeaturesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -93932,6 +96084,11 @@ func (r PlansFeaturesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r PlansFeaturesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r PlansFeaturesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -93986,6 +96143,8 @@ type PlansLimitsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94015,6 +96174,11 @@ func (r PlansLimitsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r PlansLimitsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r PlansLimitsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94067,6 +96231,8 @@ type PlansIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94091,6 +96257,11 @@ func (r PlansIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r PlansIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r PlansIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94147,6 +96318,8 @@ type PlansIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94181,6 +96354,11 @@ func (r PlansIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r PlansIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r PlansIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94237,6 +96415,8 @@ type PlansIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422UnknownFeatureOrLimit
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94271,6 +96451,11 @@ func (r PlansIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r PlansIdPatchResponse) GetJSON422() *Error422UnknownFeatureOrLimit {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r PlansIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94342,6 +96527,12 @@ type ProjectGroupsGetResponse422Headers struct {
 	Link         *string
 }
 
+// ProjectGroupsGetResponse426Headers the declared response headers of an HTTP 426 response for ProjectGroupsGet
+type ProjectGroupsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ProjectGroupsGetResponse500Headers the declared response headers of an HTTP 500 response for ProjectGroupsGet
 type ProjectGroupsGetResponse500Headers struct {
 	ContentRange *string
@@ -94365,6 +96556,8 @@ type ProjectGroupsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94379,6 +96572,8 @@ type ProjectGroupsGetResponse struct {
 	Headers416 *ProjectGroupsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ProjectGroupsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ProjectGroupsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ProjectGroupsGetResponse500Headers
 }
@@ -94416,6 +96611,11 @@ func (r ProjectGroupsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94472,6 +96672,8 @@ type ProjectGroupsPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94506,6 +96708,11 @@ func (r ProjectGroupsPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94562,6 +96769,8 @@ type ProjectGroupsBySlugSlugGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94596,6 +96805,11 @@ func (r ProjectGroupsBySlugSlugGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsBySlugSlugGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsBySlugSlugGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94650,6 +96864,8 @@ type ProjectGroupsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94679,6 +96895,11 @@ func (r ProjectGroupsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94735,6 +96956,8 @@ type ProjectGroupsIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94769,6 +96992,11 @@ func (r ProjectGroupsIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94827,6 +97055,8 @@ type ProjectGroupsIdPatchResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94866,6 +97096,11 @@ func (r ProjectGroupsIdPatchResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -94920,6 +97155,8 @@ type ProjectGroupsIdAdminsUserIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -94949,6 +97186,11 @@ func (r ProjectGroupsIdAdminsUserIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdAdminsUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdAdminsUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95003,6 +97245,8 @@ type ProjectGroupsIdAdminsUserIdPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422TheUserIsNotAMemberOfThisWorkspace
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95032,6 +97276,11 @@ func (r ProjectGroupsIdAdminsUserIdPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdAdminsUserIdPutResponse) GetJSON422() *Error422TheUserIsNotAMemberOfThisWorkspace {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdAdminsUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95088,6 +97337,8 @@ type ProjectGroupsIdLabelsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95122,6 +97373,11 @@ func (r ProjectGroupsIdLabelsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdLabelsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdLabelsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95178,6 +97434,8 @@ type ProjectGroupsIdLabelsPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95212,6 +97470,11 @@ func (r ProjectGroupsIdLabelsPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdLabelsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdLabelsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95264,6 +97527,8 @@ type ProjectGroupsIdLabelsCategoryIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95288,6 +97553,11 @@ func (r ProjectGroupsIdLabelsCategoryIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdLabelsCategoryIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdLabelsCategoryIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95342,6 +97612,8 @@ type ProjectGroupsIdLabelsCategoryIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95371,6 +97643,11 @@ func (r ProjectGroupsIdLabelsCategoryIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdLabelsCategoryIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdLabelsCategoryIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95425,6 +97702,8 @@ type ProjectGroupsIdLabelsCategoryIdValuesPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95454,6 +97733,11 @@ func (r ProjectGroupsIdLabelsCategoryIdValuesPostResponse) GetJSON408() *Error40
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdLabelsCategoryIdValuesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdLabelsCategoryIdValuesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95506,6 +97790,8 @@ type ProjectGroupsIdLabelsCategoryIdValuesValueIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95530,6 +97816,11 @@ func (r ProjectGroupsIdLabelsCategoryIdValuesValueIdDeleteResponse) GetJSON408()
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdLabelsCategoryIdValuesValueIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdLabelsCategoryIdValuesValueIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95584,6 +97875,8 @@ type ProjectGroupsIdLabelsCategoryIdValuesValueIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95613,6 +97906,11 @@ func (r ProjectGroupsIdLabelsCategoryIdValuesValueIdPatchResponse) GetJSON408() 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdLabelsCategoryIdValuesValueIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdLabelsCategoryIdValuesValueIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95690,6 +97988,12 @@ type ProjectGroupsIdMembersGetResponse422Headers struct {
 	Link         *string
 }
 
+// ProjectGroupsIdMembersGetResponse426Headers the declared response headers of an HTTP 426 response for ProjectGroupsIdMembersGet
+type ProjectGroupsIdMembersGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ProjectGroupsIdMembersGetResponse500Headers the declared response headers of an HTTP 500 response for ProjectGroupsIdMembersGet
 type ProjectGroupsIdMembersGetResponse500Headers struct {
 	ContentRange *string
@@ -95715,6 +98019,8 @@ type ProjectGroupsIdMembersGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95731,6 +98037,8 @@ type ProjectGroupsIdMembersGetResponse struct {
 	Headers416 *ProjectGroupsIdMembersGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ProjectGroupsIdMembersGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ProjectGroupsIdMembersGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ProjectGroupsIdMembersGetResponse500Headers
 }
@@ -95773,6 +98081,11 @@ func (r ProjectGroupsIdMembersGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdMembersGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdMembersGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95827,6 +98140,8 @@ type ProjectGroupsIdMembersUserIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95856,6 +98171,11 @@ func (r ProjectGroupsIdMembersUserIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdMembersUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdMembersUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95910,6 +98230,8 @@ type ProjectGroupsIdMembersUserIdPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422TheUserIsNotAMemberOfThisWorkspace
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -95939,6 +98261,11 @@ func (r ProjectGroupsIdMembersUserIdPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdMembersUserIdPutResponse) GetJSON422() *Error422TheUserIsNotAMemberOfThisWorkspace {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdMembersUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -95995,6 +98322,8 @@ type ProjectGroupsIdTaskStatusesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96029,6 +98358,11 @@ func (r ProjectGroupsIdTaskStatusesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdTaskStatusesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdTaskStatusesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96085,6 +98419,8 @@ type ProjectGroupsIdTaskStatusesPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96119,6 +98455,11 @@ func (r ProjectGroupsIdTaskStatusesPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdTaskStatusesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdTaskStatusesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96171,6 +98512,8 @@ type ProjectGroupsIdTaskStatusesStatusIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96195,6 +98538,11 @@ func (r ProjectGroupsIdTaskStatusesStatusIdDeleteResponse) GetJSON408() *Error40
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdTaskStatusesStatusIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdTaskStatusesStatusIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96251,6 +98599,8 @@ type ProjectGroupsIdTaskStatusesStatusIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96285,6 +98635,11 @@ func (r ProjectGroupsIdTaskStatusesStatusIdPatchResponse) GetJSON408() *Error408
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectGroupsIdTaskStatusesStatusIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectGroupsIdTaskStatusesStatusIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96356,6 +98711,12 @@ type ProjectsGetResponse422Headers struct {
 	Link         *string
 }
 
+// ProjectsGetResponse426Headers the declared response headers of an HTTP 426 response for ProjectsGet
+type ProjectsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ProjectsGetResponse500Headers the declared response headers of an HTTP 500 response for ProjectsGet
 type ProjectsGetResponse500Headers struct {
 	ContentRange *string
@@ -96379,6 +98740,8 @@ type ProjectsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96393,6 +98756,8 @@ type ProjectsGetResponse struct {
 	Headers416 *ProjectsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ProjectsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ProjectsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ProjectsGetResponse500Headers
 }
@@ -96430,6 +98795,11 @@ func (r ProjectsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96488,6 +98858,8 @@ type ProjectsPostResponse struct {
 	JSON409 *Error409AProjectWithThisNameAlreadyExistsInTheWorkspace
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96527,6 +98899,11 @@ func (r ProjectsPostResponse) GetJSON409() *Error409AProjectWithThisNameAlreadyE
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96583,6 +98960,8 @@ type ProjectsBySlugSlugGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96617,6 +98996,11 @@ func (r ProjectsBySlugSlugGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsBySlugSlugGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsBySlugSlugGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96671,6 +99055,8 @@ type ProjectsMyGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96700,6 +99086,11 @@ func (r ProjectsMyGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsMyGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsMyGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96756,6 +99147,8 @@ type ProjectsTasksByNumberNumberGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96790,6 +99183,11 @@ func (r ProjectsTasksByNumberNumberGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsTasksByNumberNumberGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsTasksByNumberNumberGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96844,6 +99242,8 @@ type ProjectsTasksMineGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96873,6 +99273,11 @@ func (r ProjectsTasksMineGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsTasksMineGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsTasksMineGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -96944,6 +99349,12 @@ type ProjectsTasksSearchGetResponse422Headers struct {
 	Link         *string
 }
 
+// ProjectsTasksSearchGetResponse426Headers the declared response headers of an HTTP 426 response for ProjectsTasksSearchGet
+type ProjectsTasksSearchGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ProjectsTasksSearchGetResponse500Headers the declared response headers of an HTTP 500 response for ProjectsTasksSearchGet
 type ProjectsTasksSearchGetResponse500Headers struct {
 	ContentRange *string
@@ -96967,6 +99378,8 @@ type ProjectsTasksSearchGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -96981,6 +99394,8 @@ type ProjectsTasksSearchGetResponse struct {
 	Headers416 *ProjectsTasksSearchGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ProjectsTasksSearchGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ProjectsTasksSearchGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ProjectsTasksSearchGetResponse500Headers
 }
@@ -97018,6 +99433,11 @@ func (r ProjectsTasksSearchGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsTasksSearchGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsTasksSearchGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97072,6 +99492,8 @@ type ProjectsIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -97101,6 +99523,11 @@ func (r ProjectsIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97157,6 +99584,8 @@ type ProjectsIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -97191,6 +99620,11 @@ func (r ProjectsIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97249,6 +99683,8 @@ type ProjectsIdPatchResponse struct {
 	JSON409 *Error409AProjectWithThisNameAlreadyExistsInTheWorkspace
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -97288,6 +99724,11 @@ func (r ProjectsIdPatchResponse) GetJSON409() *Error409AProjectWithThisNameAlrea
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97365,6 +99806,12 @@ type ProjectsIdActivitiesGetResponse422Headers struct {
 	Link         *string
 }
 
+// ProjectsIdActivitiesGetResponse426Headers the declared response headers of an HTTP 426 response for ProjectsIdActivitiesGet
+type ProjectsIdActivitiesGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ProjectsIdActivitiesGetResponse500Headers the declared response headers of an HTTP 500 response for ProjectsIdActivitiesGet
 type ProjectsIdActivitiesGetResponse500Headers struct {
 	ContentRange *string
@@ -97390,6 +99837,8 @@ type ProjectsIdActivitiesGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -97406,6 +99855,8 @@ type ProjectsIdActivitiesGetResponse struct {
 	Headers416 *ProjectsIdActivitiesGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ProjectsIdActivitiesGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ProjectsIdActivitiesGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ProjectsIdActivitiesGetResponse500Headers
 }
@@ -97448,6 +99899,11 @@ func (r ProjectsIdActivitiesGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdActivitiesGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdActivitiesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97504,6 +99960,8 @@ type ProjectsIdActivitiesCountGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -97538,6 +99996,11 @@ func (r ProjectsIdActivitiesCountGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdActivitiesCountGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdActivitiesCountGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97594,6 +100057,8 @@ type ProjectsIdAdminsUserIdDeleteResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -97628,6 +100093,11 @@ func (r ProjectsIdAdminsUserIdDeleteResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdAdminsUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdAdminsUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97682,6 +100152,8 @@ type ProjectsIdAdminsUserIdPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -97711,6 +100183,11 @@ func (r ProjectsIdAdminsUserIdPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdAdminsUserIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdAdminsUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97765,6 +100242,8 @@ type ProjectsIdArchivePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -97794,6 +100273,11 @@ func (r ProjectsIdArchivePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdArchivePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdArchivePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97865,6 +100349,12 @@ type ProjectsIdBoardsGetResponse422Headers struct {
 	Link         *string
 }
 
+// ProjectsIdBoardsGetResponse426Headers the declared response headers of an HTTP 426 response for ProjectsIdBoardsGet
+type ProjectsIdBoardsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ProjectsIdBoardsGetResponse500Headers the declared response headers of an HTTP 500 response for ProjectsIdBoardsGet
 type ProjectsIdBoardsGetResponse500Headers struct {
 	ContentRange *string
@@ -97888,6 +100378,8 @@ type ProjectsIdBoardsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -97902,6 +100394,8 @@ type ProjectsIdBoardsGetResponse struct {
 	Headers416 *ProjectsIdBoardsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ProjectsIdBoardsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ProjectsIdBoardsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ProjectsIdBoardsGetResponse500Headers
 }
@@ -97939,6 +100433,11 @@ func (r ProjectsIdBoardsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdBoardsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdBoardsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -97993,6 +100492,8 @@ type ProjectsIdBoardsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98022,6 +100523,11 @@ func (r ProjectsIdBoardsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdBoardsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdBoardsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98078,6 +100584,8 @@ type ProjectsIdBoardsBySlugSlugGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98112,6 +100620,11 @@ func (r ProjectsIdBoardsBySlugSlugGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdBoardsBySlugSlugGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdBoardsBySlugSlugGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98164,6 +100677,8 @@ type ProjectsIdBoardsBoardIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98188,6 +100703,11 @@ func (r ProjectsIdBoardsBoardIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdBoardsBoardIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdBoardsBoardIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98244,6 +100764,8 @@ type ProjectsIdBoardsBoardIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98278,6 +100800,11 @@ func (r ProjectsIdBoardsBoardIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdBoardsBoardIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdBoardsBoardIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98334,6 +100861,8 @@ type ProjectsIdBoardsBoardIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98368,6 +100897,11 @@ func (r ProjectsIdBoardsBoardIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdBoardsBoardIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdBoardsBoardIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98422,6 +100956,8 @@ type ProjectsIdFavoriteDeleteResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98451,6 +100987,11 @@ func (r ProjectsIdFavoriteDeleteResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdFavoriteDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdFavoriteDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98505,6 +101046,8 @@ type ProjectsIdFavoritePutResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98534,6 +101077,11 @@ func (r ProjectsIdFavoritePutResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdFavoritePutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdFavoritePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98588,6 +101136,8 @@ type ProjectsIdLabelsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98617,6 +101167,11 @@ func (r ProjectsIdLabelsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdLabelsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdLabelsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98673,6 +101228,8 @@ type ProjectsIdLabelsPostResponse struct {
 	JSON409 *Error409TheNameOrShortNameIsAlreadyUsed
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98707,6 +101264,11 @@ func (r ProjectsIdLabelsPostResponse) GetJSON409() *Error409TheNameOrShortNameIs
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdLabelsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdLabelsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98759,6 +101321,8 @@ type ProjectsIdLabelsCategoryIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98783,6 +101347,11 @@ func (r ProjectsIdLabelsCategoryIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdLabelsCategoryIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdLabelsCategoryIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98837,6 +101406,8 @@ type ProjectsIdLabelsCategoryIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98866,6 +101437,11 @@ func (r ProjectsIdLabelsCategoryIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdLabelsCategoryIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdLabelsCategoryIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -98920,6 +101496,8 @@ type ProjectsIdLabelsCategoryIdValuesPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -98949,6 +101527,11 @@ func (r ProjectsIdLabelsCategoryIdValuesPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdLabelsCategoryIdValuesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdLabelsCategoryIdValuesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99001,6 +101584,8 @@ type ProjectsIdLabelsCategoryIdValuesValueIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99025,6 +101610,11 @@ func (r ProjectsIdLabelsCategoryIdValuesValueIdDeleteResponse) GetJSON408() *Err
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdLabelsCategoryIdValuesValueIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdLabelsCategoryIdValuesValueIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99079,6 +101669,8 @@ type ProjectsIdLabelsCategoryIdValuesValueIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99108,6 +101700,11 @@ func (r ProjectsIdLabelsCategoryIdValuesValueIdPatchResponse) GetJSON408() *Erro
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdLabelsCategoryIdValuesValueIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdLabelsCategoryIdValuesValueIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99185,6 +101782,12 @@ type ProjectsIdMembersGetResponse422Headers struct {
 	Link         *string
 }
 
+// ProjectsIdMembersGetResponse426Headers the declared response headers of an HTTP 426 response for ProjectsIdMembersGet
+type ProjectsIdMembersGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ProjectsIdMembersGetResponse500Headers the declared response headers of an HTTP 500 response for ProjectsIdMembersGet
 type ProjectsIdMembersGetResponse500Headers struct {
 	ContentRange *string
@@ -99210,6 +101813,8 @@ type ProjectsIdMembersGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99226,6 +101831,8 @@ type ProjectsIdMembersGetResponse struct {
 	Headers416 *ProjectsIdMembersGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ProjectsIdMembersGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ProjectsIdMembersGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ProjectsIdMembersGetResponse500Headers
 }
@@ -99268,6 +101875,11 @@ func (r ProjectsIdMembersGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMembersGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMembersGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99324,6 +101936,8 @@ type ProjectsIdMembersUserIdDeleteResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99358,6 +101972,11 @@ func (r ProjectsIdMembersUserIdDeleteResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMembersUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMembersUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99412,6 +102031,8 @@ type ProjectsIdMembersUserIdPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99441,6 +102062,11 @@ func (r ProjectsIdMembersUserIdPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMembersUserIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMembersUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99495,6 +102121,8 @@ type ProjectsIdMilestonesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99524,6 +102152,11 @@ func (r ProjectsIdMilestonesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMilestonesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMilestonesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99580,6 +102213,8 @@ type ProjectsIdMilestonesPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99614,6 +102249,11 @@ func (r ProjectsIdMilestonesPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMilestonesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMilestonesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99666,6 +102306,8 @@ type ProjectsIdMilestonesMilestoneIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99690,6 +102332,11 @@ func (r ProjectsIdMilestonesMilestoneIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMilestonesMilestoneIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMilestonesMilestoneIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99746,6 +102393,8 @@ type ProjectsIdMilestonesMilestoneIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99780,6 +102429,11 @@ func (r ProjectsIdMilestonesMilestoneIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMilestonesMilestoneIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMilestonesMilestoneIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99836,6 +102490,8 @@ type ProjectsIdMilestonesMilestoneIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99870,6 +102526,11 @@ func (r ProjectsIdMilestonesMilestoneIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMilestonesMilestoneIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMilestonesMilestoneIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -99926,6 +102587,8 @@ type ProjectsIdMilestonesMilestoneIdCompletedPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -99960,6 +102623,11 @@ func (r ProjectsIdMilestonesMilestoneIdCompletedPutResponse) GetJSON408() *Error
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMilestonesMilestoneIdCompletedPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMilestonesMilestoneIdCompletedPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100018,6 +102686,8 @@ type ProjectsIdMovePostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100057,6 +102727,11 @@ func (r ProjectsIdMovePostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdMovePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdMovePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100128,6 +102803,12 @@ type ProjectsIdSprintsGetResponse422Headers struct {
 	Link         *string
 }
 
+// ProjectsIdSprintsGetResponse426Headers the declared response headers of an HTTP 426 response for ProjectsIdSprintsGet
+type ProjectsIdSprintsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ProjectsIdSprintsGetResponse500Headers the declared response headers of an HTTP 500 response for ProjectsIdSprintsGet
 type ProjectsIdSprintsGetResponse500Headers struct {
 	ContentRange *string
@@ -100151,6 +102832,8 @@ type ProjectsIdSprintsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100165,6 +102848,8 @@ type ProjectsIdSprintsGetResponse struct {
 	Headers416 *ProjectsIdSprintsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ProjectsIdSprintsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ProjectsIdSprintsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ProjectsIdSprintsGetResponse500Headers
 }
@@ -100202,6 +102887,11 @@ func (r ProjectsIdSprintsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdSprintsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdSprintsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100258,6 +102948,8 @@ type ProjectsIdSprintsCurrentClosePostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100292,6 +102984,11 @@ func (r ProjectsIdSprintsCurrentClosePostResponse) GetJSON409() *ResterrorsError
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdSprintsCurrentClosePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdSprintsCurrentClosePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100348,6 +103045,8 @@ type ProjectsIdSprintsSprintGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100382,6 +103081,11 @@ func (r ProjectsIdSprintsSprintGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdSprintsSprintGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdSprintsSprintGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100438,6 +103142,8 @@ type ProjectsIdStartHereGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100472,6 +103178,11 @@ func (r ProjectsIdStartHereGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdStartHereGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdStartHereGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100524,6 +103235,8 @@ type ProjectsIdStartHereOrderPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100548,6 +103261,11 @@ func (r ProjectsIdStartHereOrderPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdStartHereOrderPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdStartHereOrderPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100600,6 +103318,8 @@ type ProjectsIdStartHereDocumentIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100624,6 +103344,11 @@ func (r ProjectsIdStartHereDocumentIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdStartHereDocumentIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdStartHereDocumentIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100678,6 +103403,8 @@ type ProjectsIdStartHereDocumentIdPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100707,6 +103434,11 @@ func (r ProjectsIdStartHereDocumentIdPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdStartHereDocumentIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdStartHereDocumentIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100765,6 +103497,8 @@ type ProjectsIdStatusesInheritancePutResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100804,6 +103538,11 @@ func (r ProjectsIdStatusesInheritancePutResponse) GetJSON409() *ResterrorsError 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdStatusesInheritancePutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdStatusesInheritancePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100860,6 +103599,8 @@ type ProjectsIdTaskStatusesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100894,6 +103635,11 @@ func (r ProjectsIdTaskStatusesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTaskStatusesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTaskStatusesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -100950,6 +103696,8 @@ type ProjectsIdTaskStatusesPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -100984,6 +103732,11 @@ func (r ProjectsIdTaskStatusesPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTaskStatusesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTaskStatusesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101036,6 +103789,8 @@ type ProjectsIdTaskStatusesStatusIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101060,6 +103815,11 @@ func (r ProjectsIdTaskStatusesStatusIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTaskStatusesStatusIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTaskStatusesStatusIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101116,6 +103876,8 @@ type ProjectsIdTaskStatusesStatusIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101150,6 +103912,11 @@ func (r ProjectsIdTaskStatusesStatusIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTaskStatusesStatusIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTaskStatusesStatusIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101221,6 +103988,12 @@ type ProjectsIdTasksGetResponse422Headers struct {
 	Link         *string
 }
 
+// ProjectsIdTasksGetResponse426Headers the declared response headers of an HTTP 426 response for ProjectsIdTasksGet
+type ProjectsIdTasksGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // ProjectsIdTasksGetResponse500Headers the declared response headers of an HTTP 500 response for ProjectsIdTasksGet
 type ProjectsIdTasksGetResponse500Headers struct {
 	ContentRange *string
@@ -101244,6 +104017,8 @@ type ProjectsIdTasksGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101258,6 +104033,8 @@ type ProjectsIdTasksGetResponse struct {
 	Headers416 *ProjectsIdTasksGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *ProjectsIdTasksGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *ProjectsIdTasksGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *ProjectsIdTasksGetResponse500Headers
 }
@@ -101295,6 +104072,11 @@ func (r ProjectsIdTasksGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101349,6 +104131,8 @@ type ProjectsIdTasksPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101378,6 +104162,11 @@ func (r ProjectsIdTasksPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101430,6 +104219,8 @@ type ProjectsIdTasksTaskIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101454,6 +104245,11 @@ func (r ProjectsIdTasksTaskIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101510,6 +104306,8 @@ type ProjectsIdTasksTaskIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101544,6 +104342,11 @@ func (r ProjectsIdTasksTaskIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101598,6 +104401,8 @@ type ProjectsIdTasksTaskIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101627,6 +104432,11 @@ func (r ProjectsIdTasksTaskIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101681,6 +104491,8 @@ type ProjectsIdTasksTaskIdArchivedPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101710,6 +104522,11 @@ func (r ProjectsIdTasksTaskIdArchivedPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdArchivedPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdArchivedPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101764,6 +104581,8 @@ type ProjectsIdTasksTaskIdClosedPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101793,6 +104612,11 @@ func (r ProjectsIdTasksTaskIdClosedPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdClosedPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdClosedPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101847,6 +104671,8 @@ type ProjectsIdTasksTaskIdCommentsCommentIdDeleteResponse struct {
 	JSON409 *Error409ProjectArchivedTheProjectIsArchived
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101876,6 +104702,11 @@ func (r ProjectsIdTasksTaskIdCommentsCommentIdDeleteResponse) GetJSON409() *Erro
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdCommentsCommentIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdCommentsCommentIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -101932,6 +104763,8 @@ type ProjectsIdTasksTaskIdCommentsCommentIdPatchResponse struct {
 	JSON409 *Error409ProjectArchivedTheProjectIsArchived
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -101966,6 +104799,11 @@ func (r ProjectsIdTasksTaskIdCommentsCommentIdPatchResponse) GetJSON409() *Error
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdCommentsCommentIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdCommentsCommentIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102020,6 +104858,8 @@ type ProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiDeleteResponse struct {
 	JSON409 *Error409ProjectArchivedTheProjectIsArchived
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102049,6 +104889,11 @@ func (r ProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiDeleteResponse) GetJ
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102103,6 +104948,8 @@ type ProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiPutResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422InvalidRequestEmojiIsNotOneEmojiNorALiveCustomEmoji
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102132,6 +104979,11 @@ func (r ProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiPutResponse) GetJSON
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiPutResponse) GetJSON422() *Error422InvalidRequestEmojiIsNotOneEmojiNorALiveCustomEmoji {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102186,6 +105038,8 @@ type ProjectsIdTasksTaskIdCompletedPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102215,6 +105069,11 @@ func (r ProjectsIdTasksTaskIdCompletedPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdCompletedPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdCompletedPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102271,6 +105130,8 @@ type ProjectsIdTasksTaskIdPositionPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102305,6 +105166,11 @@ func (r ProjectsIdTasksTaskIdPositionPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdPositionPutResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdPositionPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102359,6 +105225,8 @@ type ProjectsIdTasksTaskIdThreadsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102388,6 +105256,11 @@ func (r ProjectsIdTasksTaskIdThreadsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdThreadsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdThreadsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102444,6 +105317,8 @@ type ProjectsIdTasksTaskIdThreadsPostResponse struct {
 	JSON409 *Error409ProjectArchivedTheProjectIsArchived
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102478,6 +105353,11 @@ func (r ProjectsIdTasksTaskIdThreadsPostResponse) GetJSON409() *Error409ProjectA
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdThreadsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdThreadsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102534,6 +105414,8 @@ type ProjectsIdTasksTaskIdThreadsThreadIdCommentsPostResponse struct {
 	JSON409 *Error409ProjectArchivedTheProjectIsArchived
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102568,6 +105450,11 @@ func (r ProjectsIdTasksTaskIdThreadsThreadIdCommentsPostResponse) GetJSON409() *
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksTaskIdThreadsThreadIdCommentsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksTaskIdThreadsThreadIdCommentsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102624,6 +105511,8 @@ type ProjectsIdTasksBatchPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102658,6 +105547,11 @@ func (r ProjectsIdTasksBatchPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdTasksBatchPatchResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdTasksBatchPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102712,6 +105606,8 @@ type ProjectsIdUnarchivePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102741,6 +105637,11 @@ func (r ProjectsIdUnarchivePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ProjectsIdUnarchivePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ProjectsIdUnarchivePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102795,6 +105696,8 @@ type RealtimePresenceGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102824,6 +105727,11 @@ func (r RealtimePresenceGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r RealtimePresenceGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r RealtimePresenceGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102876,6 +105784,8 @@ type RealtimePresencePutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102900,6 +105810,11 @@ func (r RealtimePresencePutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r RealtimePresencePutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r RealtimePresencePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -102954,6 +105869,8 @@ type RealtimeTicketsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -102983,6 +105900,11 @@ func (r RealtimeTicketsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r RealtimeTicketsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r RealtimeTicketsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103037,6 +105959,8 @@ type SaasPlansExternalIdDeleteResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103066,6 +105990,11 @@ func (r SaasPlansExternalIdDeleteResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SaasPlansExternalIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SaasPlansExternalIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103124,6 +106053,8 @@ type SaasPlansExternalIdPutResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103163,6 +106094,11 @@ func (r SaasPlansExternalIdPutResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SaasPlansExternalIdPutResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SaasPlansExternalIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103217,6 +106153,8 @@ type SaasSlugsSlugGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103246,6 +106184,11 @@ func (r SaasSlugsSlugGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SaasSlugsSlugGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SaasSlugsSlugGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103300,6 +106243,8 @@ type SaasUsageGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103329,6 +106274,11 @@ func (r SaasUsageGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SaasUsageGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SaasUsageGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103381,6 +106331,8 @@ type SaasWorkspacesExternalIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103405,6 +106357,11 @@ func (r SaasWorkspacesExternalIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SaasWorkspacesExternalIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SaasWorkspacesExternalIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103461,6 +106418,8 @@ type SaasWorkspacesExternalIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103495,6 +106454,11 @@ func (r SaasWorkspacesExternalIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SaasWorkspacesExternalIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SaasWorkspacesExternalIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103553,6 +106517,8 @@ type SaasWorkspacesExternalIdPutResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103592,6 +106558,11 @@ func (r SaasWorkspacesExternalIdPutResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SaasWorkspacesExternalIdPutResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SaasWorkspacesExternalIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103648,6 +106619,8 @@ type SaasWorkspacesExternalIdPlanCheckPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103682,6 +106655,11 @@ func (r SaasWorkspacesExternalIdPlanCheckPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SaasWorkspacesExternalIdPlanCheckPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SaasWorkspacesExternalIdPlanCheckPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103805,6 +106783,8 @@ type SessionsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103834,6 +106814,11 @@ func (r SessionsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SessionsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SessionsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103886,6 +106871,8 @@ type SessionsHeadResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103910,6 +106897,11 @@ func (r SessionsHeadResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SessionsHeadResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SessionsHeadResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -103964,6 +106956,8 @@ type SessionsPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -103993,6 +106987,11 @@ func (r SessionsPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SessionsPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SessionsPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -104049,6 +107048,8 @@ type SessionsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *ResterrorsError
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -104085,6 +107086,11 @@ func (r SessionsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SessionsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SessionsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -104144,6 +107150,8 @@ type SessionsAppPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -104173,6 +107181,11 @@ func (r SessionsAppPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SessionsAppPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SessionsAppPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -104227,6 +107240,8 @@ type SessionsMfaPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *ResterrorsError
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -104258,6 +107273,11 @@ func (r SessionsMfaPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SessionsMfaPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SessionsMfaPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -104319,6 +107339,8 @@ type SessionsReauthPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -104353,6 +107375,11 @@ func (r SessionsReauthPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SessionsReauthPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SessionsReauthPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -104407,6 +107434,8 @@ type SessionsReauthOptionsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -104436,6 +107465,11 @@ func (r SessionsReauthOptionsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SessionsReauthOptionsPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SessionsReauthOptionsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -104492,6 +107526,8 @@ type SessionsRefreshGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -104526,6 +107562,11 @@ func (r SessionsRefreshGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SessionsRefreshGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SessionsRefreshGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -104597,6 +107638,12 @@ type SettingsGetResponse422Headers struct {
 	Link         *string
 }
 
+// SettingsGetResponse426Headers the declared response headers of an HTTP 426 response for SettingsGet
+type SettingsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // SettingsGetResponse500Headers the declared response headers of an HTTP 500 response for SettingsGet
 type SettingsGetResponse500Headers struct {
 	ContentRange *string
@@ -104620,6 +107667,8 @@ type SettingsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -104634,6 +107683,8 @@ type SettingsGetResponse struct {
 	Headers416 *SettingsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *SettingsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *SettingsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *SettingsGetResponse500Headers
 }
@@ -104671,6 +107722,11 @@ func (r SettingsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SettingsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SettingsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -104725,6 +107781,8 @@ type SettingsCategoriesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -104754,6 +107812,11 @@ func (r SettingsCategoriesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SettingsCategoriesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SettingsCategoriesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -104886,6 +107949,8 @@ type SettingsKeyGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -104920,6 +107985,11 @@ func (r SettingsKeyGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SettingsKeyGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SettingsKeyGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -104976,6 +108046,8 @@ type SettingsKeyPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105010,6 +108082,11 @@ func (r SettingsKeyPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r SettingsKeyPatchResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SettingsKeyPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105081,6 +108158,12 @@ type StoragesGetResponse422Headers struct {
 	Link         *string
 }
 
+// StoragesGetResponse426Headers the declared response headers of an HTTP 426 response for StoragesGet
+type StoragesGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // StoragesGetResponse500Headers the declared response headers of an HTTP 500 response for StoragesGet
 type StoragesGetResponse500Headers struct {
 	ContentRange *string
@@ -105104,6 +108187,8 @@ type StoragesGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105118,6 +108203,8 @@ type StoragesGetResponse struct {
 	Headers416 *StoragesGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *StoragesGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *StoragesGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *StoragesGetResponse500Headers
 }
@@ -105155,6 +108242,11 @@ func (r StoragesGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r StoragesGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r StoragesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105211,6 +108303,8 @@ type StoragesAzblobPostResponse struct {
 	JSON409 *Error409AStorageWithThisNameAlreadyExists
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422StorageNameIsInvalid
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105245,6 +108339,11 @@ func (r StoragesAzblobPostResponse) GetJSON409() *Error409AStorageWithThisNameAl
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r StoragesAzblobPostResponse) GetJSON422() *Error422StorageNameIsInvalid {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r StoragesAzblobPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105301,6 +108400,8 @@ type StoragesLocalPostResponse struct {
 	JSON409 *Error409AStorageWithThisNameAlreadyExists
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422StorageNameIsInvalid
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105335,6 +108436,11 @@ func (r StoragesLocalPostResponse) GetJSON409() *Error409AStorageWithThisNameAlr
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r StoragesLocalPostResponse) GetJSON422() *Error422StorageNameIsInvalid {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r StoragesLocalPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105391,6 +108497,8 @@ type StoragesS3PostResponse struct {
 	JSON409 *Error409AStorageWithThisNameAlreadyExists
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422StorageNameIsInvalid
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105425,6 +108533,11 @@ func (r StoragesS3PostResponse) GetJSON409() *Error409AStorageWithThisNameAlread
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r StoragesS3PostResponse) GetJSON422() *Error422StorageNameIsInvalid {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r StoragesS3PostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105477,6 +108590,8 @@ type StoragesValidatePostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105501,6 +108616,11 @@ func (r StoragesValidatePostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r StoragesValidatePostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r StoragesValidatePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105553,6 +108673,8 @@ type StoragesIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105577,6 +108699,11 @@ func (r StoragesIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r StoragesIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r StoragesIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105633,6 +108760,8 @@ type StoragesIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105667,6 +108796,11 @@ func (r StoragesIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r StoragesIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r StoragesIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105725,6 +108859,8 @@ type StoragesIdPatchResponse struct {
 	JSON409 *Error409AStorageWithThisNameAlreadyExists
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422StorageNameIsInvalid
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105764,6 +108900,11 @@ func (r StoragesIdPatchResponse) GetJSON409() *Error409AStorageWithThisNameAlrea
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r StoragesIdPatchResponse) GetJSON422() *Error422StorageNameIsInvalid {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r StoragesIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105818,6 +108959,8 @@ type StoragesIdDefaultPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105847,6 +108990,11 @@ func (r StoragesIdDefaultPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r StoragesIdDefaultPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r StoragesIdDefaultPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -105918,6 +109066,12 @@ type UsersGetResponse422Headers struct {
 	Link         *string
 }
 
+// UsersGetResponse426Headers the declared response headers of an HTTP 426 response for UsersGet
+type UsersGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // UsersGetResponse500Headers the declared response headers of an HTTP 500 response for UsersGet
 type UsersGetResponse500Headers struct {
 	ContentRange *string
@@ -105941,6 +109095,8 @@ type UsersGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -105955,6 +109111,8 @@ type UsersGetResponse struct {
 	Headers416 *UsersGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *UsersGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *UsersGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *UsersGetResponse500Headers
 }
@@ -105992,6 +109150,11 @@ func (r UsersGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106048,6 +109211,8 @@ type UsersPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106082,6 +109247,11 @@ func (r UsersPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106138,6 +109308,8 @@ type UsersActivatePatchResponse struct {
 	JSON410 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422InvalidPasswordFieldErrorOnPassword
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106172,6 +109344,11 @@ func (r UsersActivatePatchResponse) GetJSON410() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersActivatePatchResponse) GetJSON422() *Error422InvalidPasswordFieldErrorOnPassword {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersActivatePatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106226,6 +109403,8 @@ type UsersMePatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106255,6 +109434,11 @@ func (r UsersMePatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMePatchResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMePatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106309,6 +109493,8 @@ type UsersMeIdentitiesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106338,6 +109524,11 @@ func (r UsersMeIdentitiesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeIdentitiesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeIdentitiesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106392,6 +109583,8 @@ type UsersMeIdentitiesIdentityIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106421,6 +109614,11 @@ func (r UsersMeIdentitiesIdentityIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeIdentitiesIdentityIdDeleteResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeIdentitiesIdentityIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106475,6 +109673,8 @@ type UsersMeMfaGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106504,6 +109704,11 @@ func (r UsersMeMfaGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeMfaGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeMfaGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106558,6 +109763,8 @@ type UsersMeMfaRecoveryCodesPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106587,6 +109794,11 @@ func (r UsersMeMfaRecoveryCodesPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeMfaRecoveryCodesPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeMfaRecoveryCodesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106641,6 +109853,8 @@ type UsersMeMfaTotpPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106670,6 +109884,11 @@ func (r UsersMeMfaTotpPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeMfaTotpPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeMfaTotpPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106728,6 +109947,8 @@ type UsersMeMfaTotpConfirmPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106767,6 +109988,11 @@ func (r UsersMeMfaTotpConfirmPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeMfaTotpConfirmPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeMfaTotpConfirmPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106825,6 +110051,8 @@ type UsersMeMfaWebauthnPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106864,6 +110092,11 @@ func (r UsersMeMfaWebauthnPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeMfaWebauthnPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeMfaWebauthnPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -106918,6 +110151,8 @@ type UsersMeMfaWebauthnOptionsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -106947,6 +110182,11 @@ func (r UsersMeMfaWebauthnOptionsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeMfaWebauthnOptionsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeMfaWebauthnOptionsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107001,6 +110241,8 @@ type UsersMeMfaFactorIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -107030,6 +110272,11 @@ func (r UsersMeMfaFactorIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeMfaFactorIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeMfaFactorIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107084,6 +110331,8 @@ type UsersMeOnboardingGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -107113,6 +110362,11 @@ func (r UsersMeOnboardingGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeOnboardingGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeOnboardingGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107167,6 +110421,8 @@ type UsersMeOnboardingPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -107196,6 +110452,11 @@ func (r UsersMeOnboardingPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeOnboardingPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeOnboardingPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107248,6 +110509,8 @@ type UsersMePasswordPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *ResterrorsError
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -107274,6 +110537,11 @@ func (r UsersMePasswordPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMePasswordPatchResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMePasswordPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -107333,6 +110601,8 @@ type UsersMeSessionsDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -107362,6 +110632,11 @@ func (r UsersMeSessionsDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeSessionsDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeSessionsDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107433,6 +110708,12 @@ type UsersMeSessionsGetResponse422Headers struct {
 	Link         *string
 }
 
+// UsersMeSessionsGetResponse426Headers the declared response headers of an HTTP 426 response for UsersMeSessionsGet
+type UsersMeSessionsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // UsersMeSessionsGetResponse500Headers the declared response headers of an HTTP 500 response for UsersMeSessionsGet
 type UsersMeSessionsGetResponse500Headers struct {
 	ContentRange *string
@@ -107456,6 +110737,8 @@ type UsersMeSessionsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -107470,6 +110753,8 @@ type UsersMeSessionsGetResponse struct {
 	Headers416 *UsersMeSessionsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *UsersMeSessionsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *UsersMeSessionsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *UsersMeSessionsGetResponse500Headers
 }
@@ -107507,6 +110792,11 @@ func (r UsersMeSessionsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeSessionsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeSessionsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107561,6 +110851,8 @@ type UsersMeSessionsSessionIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -107590,6 +110882,11 @@ func (r UsersMeSessionsSessionIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeSessionsSessionIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeSessionsSessionIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107644,6 +110941,8 @@ type UsersMeTrustedBrowsersBrowserIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -107673,6 +110972,11 @@ func (r UsersMeTrustedBrowsersBrowserIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersMeTrustedBrowsersBrowserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersMeTrustedBrowsersBrowserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107729,6 +111033,8 @@ type UsersRecoverPatchResponse struct {
 	JSON410 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422InvalidPasswordFieldErrorOnPassword
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -107763,6 +111069,11 @@ func (r UsersRecoverPatchResponse) GetJSON410() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersRecoverPatchResponse) GetJSON422() *Error422InvalidPasswordFieldErrorOnPassword {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersRecoverPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107815,6 +111126,8 @@ type UsersRecoverPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON501 the response for an HTTP 501 `application/json` response
@@ -107841,6 +111154,11 @@ func (r UsersRecoverPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersRecoverPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersRecoverPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107902,6 +111220,8 @@ type UsersUserIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -107936,6 +111256,11 @@ func (r UsersUserIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersUserIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersUserIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -107992,6 +111317,8 @@ type UsersUserIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422InvalidPasswordFieldErrorOnPassword
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108026,6 +111353,11 @@ func (r UsersUserIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersUserIdPatchResponse) GetJSON422() *Error422InvalidPasswordFieldErrorOnPassword {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersUserIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108078,6 +111410,8 @@ type UsersUserIdMfaDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108102,6 +111436,11 @@ func (r UsersUserIdMfaDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersUserIdMfaDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersUserIdMfaDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108158,6 +111497,8 @@ type UsersUserIdNamesWorkspacePatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108192,6 +111533,11 @@ func (r UsersUserIdNamesWorkspacePatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersUserIdNamesWorkspacePatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersUserIdNamesWorkspacePatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108248,6 +111594,8 @@ type UsersUserIdSessionsDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108282,6 +111630,11 @@ func (r UsersUserIdSessionsDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersUserIdSessionsDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersUserIdSessionsDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108336,6 +111689,8 @@ type UsersUserIdWorkspacesGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108365,6 +111720,11 @@ func (r UsersUserIdWorkspacesGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UsersUserIdWorkspacesGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersUserIdWorkspacesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108417,6 +111777,8 @@ type ValidationsPasswordPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108441,6 +111803,11 @@ func (r ValidationsPasswordPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r ValidationsPasswordPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ValidationsPasswordPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108512,6 +111879,12 @@ type WorkspacesGetResponse422Headers struct {
 	Link         *string
 }
 
+// WorkspacesGetResponse426Headers the declared response headers of an HTTP 426 response for WorkspacesGet
+type WorkspacesGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // WorkspacesGetResponse500Headers the declared response headers of an HTTP 500 response for WorkspacesGet
 type WorkspacesGetResponse500Headers struct {
 	ContentRange *string
@@ -108535,6 +111908,8 @@ type WorkspacesGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108549,6 +111924,8 @@ type WorkspacesGetResponse struct {
 	Headers416 *WorkspacesGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *WorkspacesGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *WorkspacesGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *WorkspacesGetResponse500Headers
 }
@@ -108586,6 +111963,11 @@ func (r WorkspacesGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108640,6 +112022,8 @@ type WorkspacesPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108669,6 +112053,11 @@ func (r WorkspacesPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesPatchResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108725,6 +112114,8 @@ type WorkspacesPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108759,6 +112150,11 @@ func (r WorkspacesPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108813,6 +112209,8 @@ type WorkspacesActivityGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108842,6 +112240,11 @@ func (r WorkspacesActivityGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesActivityGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesActivityGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108896,6 +112299,8 @@ type WorkspacesAdminIdAdminsUserIdDeleteResponse struct {
 	JSON409 *Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -108925,6 +112330,11 @@ func (r WorkspacesAdminIdAdminsUserIdDeleteResponse) GetJSON409() *Error409TheUs
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesAdminIdAdminsUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesAdminIdAdminsUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -108979,6 +112389,8 @@ type WorkspacesAdminIdAdminsUserIdPutResponse struct {
 	JSON409 *Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109008,6 +112420,11 @@ func (r WorkspacesAdminIdAdminsUserIdPutResponse) GetJSON409() *Error409TheUserI
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesAdminIdAdminsUserIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesAdminIdAdminsUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109062,6 +112479,8 @@ type WorkspacesAdminIdMembersUserIdDeleteResponse struct {
 	JSON409 *Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109091,6 +112510,11 @@ func (r WorkspacesAdminIdMembersUserIdDeleteResponse) GetJSON409() *Error409TheU
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesAdminIdMembersUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109145,6 +112569,8 @@ type WorkspacesAdminIdMembersUserIdPutResponse struct {
 	JSON409 *Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109174,6 +112600,11 @@ func (r WorkspacesAdminIdMembersUserIdPutResponse) GetJSON409() *Error409TheUser
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesAdminIdMembersUserIdPutResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109230,6 +112661,8 @@ type WorkspacesAdminIdMembersUserIdDataDeleteResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109264,6 +112697,11 @@ func (r WorkspacesAdminIdMembersUserIdDataDeleteResponse) GetJSON409() *Resterro
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesAdminIdMembersUserIdDataDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdDataDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109318,6 +112756,8 @@ type WorkspacesAdminsUserIdDeleteResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109347,6 +112787,11 @@ func (r WorkspacesAdminsUserIdDeleteResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesAdminsUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesAdminsUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109401,6 +112846,8 @@ type WorkspacesAdminsUserIdPutResponse struct {
 	JSON409 *Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109430,6 +112877,11 @@ func (r WorkspacesAdminsUserIdPutResponse) GetJSON409() *Error409TheUserIsAnInte
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesAdminsUserIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesAdminsUserIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109484,6 +112936,8 @@ type WorkspacesBySlugSlugGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109513,6 +112967,11 @@ func (r WorkspacesBySlugSlugGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesBySlugSlugGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesBySlugSlugGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109567,6 +113026,8 @@ type WorkspacesConnectionsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109596,6 +113057,11 @@ func (r WorkspacesConnectionsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesConnectionsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesConnectionsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109650,6 +113116,8 @@ type WorkspacesConnectionsPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109679,6 +113147,11 @@ func (r WorkspacesConnectionsPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesConnectionsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesConnectionsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109731,6 +113204,8 @@ type WorkspacesConnectionsConnectionIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109755,6 +113230,11 @@ func (r WorkspacesConnectionsConnectionIdDeleteResponse) GetJSON408() *Error408 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesConnectionsConnectionIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesConnectionsConnectionIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109809,6 +113289,8 @@ type WorkspacesConnectionsConnectionIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109838,6 +113320,11 @@ func (r WorkspacesConnectionsConnectionIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesConnectionsConnectionIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesConnectionsConnectionIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109892,6 +113379,8 @@ type WorkspacesConnectionsConnectionIdTestPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -109921,6 +113410,11 @@ func (r WorkspacesConnectionsConnectionIdTestPostResponse) GetJSON408() *Error40
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesConnectionsConnectionIdTestPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesConnectionsConnectionIdTestPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109975,6 +113469,8 @@ type WorkspacesDomainsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110004,6 +113500,11 @@ func (r WorkspacesDomainsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesDomainsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesDomainsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110060,6 +113561,8 @@ type WorkspacesDomainsPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110094,6 +113597,11 @@ func (r WorkspacesDomainsPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesDomainsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesDomainsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110146,6 +113654,8 @@ type WorkspacesDomainsDomainIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110170,6 +113680,11 @@ func (r WorkspacesDomainsDomainIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesDomainsDomainIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesDomainsDomainIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110226,6 +113741,8 @@ type WorkspacesDomainsDomainIdVerifyPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110260,6 +113777,11 @@ func (r WorkspacesDomainsDomainIdVerifyPostResponse) GetJSON409() *ResterrorsErr
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesDomainsDomainIdVerifyPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesDomainsDomainIdVerifyPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110314,6 +113836,8 @@ type WorkspacesEmojiGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110343,6 +113867,11 @@ func (r WorkspacesEmojiGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesEmojiGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesEmojiGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110397,6 +113926,8 @@ type WorkspacesEmojiShortcodeDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110426,6 +113957,11 @@ func (r WorkspacesEmojiShortcodeDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesEmojiShortcodeDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesEmojiShortcodeDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110482,6 +114018,8 @@ type WorkspacesEmojiShortcodePutResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110516,6 +114054,11 @@ func (r WorkspacesEmojiShortcodePutResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesEmojiShortcodePutResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesEmojiShortcodePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110587,6 +114130,12 @@ type WorkspacesGroupsGetResponse422Headers struct {
 	Link         *string
 }
 
+// WorkspacesGroupsGetResponse426Headers the declared response headers of an HTTP 426 response for WorkspacesGroupsGet
+type WorkspacesGroupsGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // WorkspacesGroupsGetResponse500Headers the declared response headers of an HTTP 500 response for WorkspacesGroupsGet
 type WorkspacesGroupsGetResponse500Headers struct {
 	ContentRange *string
@@ -110610,6 +114159,8 @@ type WorkspacesGroupsGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110624,6 +114175,8 @@ type WorkspacesGroupsGetResponse struct {
 	Headers416 *WorkspacesGroupsGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *WorkspacesGroupsGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *WorkspacesGroupsGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *WorkspacesGroupsGetResponse500Headers
 }
@@ -110661,6 +114214,11 @@ func (r WorkspacesGroupsGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110717,6 +114275,8 @@ type WorkspacesGroupsPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110751,6 +114311,11 @@ func (r WorkspacesGroupsPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110805,6 +114370,8 @@ type WorkspacesGroupsGroupIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110834,6 +114401,11 @@ func (r WorkspacesGroupsGroupIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110890,6 +114462,8 @@ type WorkspacesGroupsGroupIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -110924,6 +114498,11 @@ func (r WorkspacesGroupsGroupIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -110980,6 +114559,8 @@ type WorkspacesGroupsGroupIdPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111014,6 +114595,11 @@ func (r WorkspacesGroupsGroupIdPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdPatchResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111091,6 +114677,12 @@ type WorkspacesGroupsGroupIdMembersGetResponse422Headers struct {
 	Link         *string
 }
 
+// WorkspacesGroupsGroupIdMembersGetResponse426Headers the declared response headers of an HTTP 426 response for WorkspacesGroupsGroupIdMembersGet
+type WorkspacesGroupsGroupIdMembersGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // WorkspacesGroupsGroupIdMembersGetResponse500Headers the declared response headers of an HTTP 500 response for WorkspacesGroupsGroupIdMembersGet
 type WorkspacesGroupsGroupIdMembersGetResponse500Headers struct {
 	ContentRange *string
@@ -111116,6 +114708,8 @@ type WorkspacesGroupsGroupIdMembersGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111132,6 +114726,8 @@ type WorkspacesGroupsGroupIdMembersGetResponse struct {
 	Headers416 *WorkspacesGroupsGroupIdMembersGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *WorkspacesGroupsGroupIdMembersGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *WorkspacesGroupsGroupIdMembersGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *WorkspacesGroupsGroupIdMembersGetResponse500Headers
 }
@@ -111174,6 +114770,11 @@ func (r WorkspacesGroupsGroupIdMembersGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdMembersGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdMembersGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111230,6 +114831,8 @@ type WorkspacesGroupsGroupIdMembersPostResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111264,6 +114867,11 @@ func (r WorkspacesGroupsGroupIdMembersPostResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdMembersPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdMembersPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111318,6 +114926,8 @@ type WorkspacesGroupsGroupIdMembersUserIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111347,6 +114957,11 @@ func (r WorkspacesGroupsGroupIdMembersUserIdDeleteResponse) GetJSON408() *Error4
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdMembersUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdMembersUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111403,6 +115018,8 @@ type WorkspacesGroupsGroupIdStartHereGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111437,6 +115054,11 @@ func (r WorkspacesGroupsGroupIdStartHereGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdStartHereGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdStartHereGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111489,6 +115111,8 @@ type WorkspacesGroupsGroupIdStartHereOrderPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111513,6 +115137,11 @@ func (r WorkspacesGroupsGroupIdStartHereOrderPutResponse) GetJSON408() *Error408
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdStartHereOrderPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdStartHereOrderPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111565,6 +115194,8 @@ type WorkspacesGroupsGroupIdStartHereDocumentIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111589,6 +115220,11 @@ func (r WorkspacesGroupsGroupIdStartHereDocumentIdDeleteResponse) GetJSON408() *
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdStartHereDocumentIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdStartHereDocumentIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111643,6 +115279,8 @@ type WorkspacesGroupsGroupIdStartHereDocumentIdPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111672,6 +115310,11 @@ func (r WorkspacesGroupsGroupIdStartHereDocumentIdPutResponse) GetJSON408() *Err
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesGroupsGroupIdStartHereDocumentIdPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesGroupsGroupIdStartHereDocumentIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111743,6 +115386,12 @@ type WorkspacesMembersGetResponse422Headers struct {
 	Link         *string
 }
 
+// WorkspacesMembersGetResponse426Headers the declared response headers of an HTTP 426 response for WorkspacesMembersGet
+type WorkspacesMembersGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
 // WorkspacesMembersGetResponse500Headers the declared response headers of an HTTP 500 response for WorkspacesMembersGet
 type WorkspacesMembersGetResponse500Headers struct {
 	ContentRange *string
@@ -111766,6 +115415,8 @@ type WorkspacesMembersGetResponse struct {
 	JSON416 *Error416
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500Paginated
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111780,6 +115431,8 @@ type WorkspacesMembersGetResponse struct {
 	Headers416 *WorkspacesMembersGetResponse416Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
 	Headers422 *WorkspacesMembersGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *WorkspacesMembersGetResponse426Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *WorkspacesMembersGetResponse500Headers
 }
@@ -111817,6 +115470,11 @@ func (r WorkspacesMembersGetResponse) GetJSON416() *Error416 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersGetResponse) GetJSON422() *Error422Paginated {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111873,6 +115531,8 @@ type WorkspacesMembersPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111907,6 +115567,11 @@ func (r WorkspacesMembersPostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -111961,6 +115626,8 @@ type WorkspacesMembersMePatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -111990,6 +115657,11 @@ func (r WorkspacesMembersMePatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersMePatchResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersMePatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112044,6 +115716,8 @@ type WorkspacesMembersMeDataDeleteResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112073,6 +115747,11 @@ func (r WorkspacesMembersMeDataDeleteResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersMeDataDeleteResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersMeDataDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112125,6 +115804,8 @@ type WorkspacesMembersMePictureDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112149,6 +115830,11 @@ func (r WorkspacesMembersMePictureDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersMePictureDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersMePictureDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112203,6 +115889,8 @@ type WorkspacesMembersMePicturePutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422InvalidPicture
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112232,6 +115920,11 @@ func (r WorkspacesMembersMePicturePutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersMePicturePutResponse) GetJSON422() *Error422InvalidPicture {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersMePicturePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112286,6 +115979,8 @@ type WorkspacesMembersUserIdDeleteResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112315,6 +116010,11 @@ func (r WorkspacesMembersUserIdDeleteResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersUserIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersUserIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112371,6 +116071,8 @@ type WorkspacesMembersUserIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112405,6 +116107,11 @@ func (r WorkspacesMembersUserIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersUserIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersUserIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112463,6 +116170,8 @@ type WorkspacesMembersUserIdPatchResponse struct {
 	JSON409 *Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112502,6 +116211,11 @@ func (r WorkspacesMembersUserIdPatchResponse) GetJSON409() *Error409TheUserIsAnI
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersUserIdPatchResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersUserIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112560,6 +116274,8 @@ type WorkspacesMembersUserIdInvitationPostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *ResterrorsError
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -112601,6 +116317,11 @@ func (r WorkspacesMembersUserIdInvitationPostResponse) GetJSON409() *ResterrorsE
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersUserIdInvitationPostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersUserIdInvitationPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -112662,6 +116383,8 @@ type WorkspacesMembersUserIdPictureDeleteResponse struct {
 	JSON409 *Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112696,6 +116419,11 @@ func (r WorkspacesMembersUserIdPictureDeleteResponse) GetJSON409() *Error409TheU
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersUserIdPictureDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersUserIdPictureDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112754,6 +116482,8 @@ type WorkspacesMembersUserIdPicturePutResponse struct {
 	JSON409 *Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422InvalidPicture
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112793,6 +116523,11 @@ func (r WorkspacesMembersUserIdPicturePutResponse) GetJSON409() *Error409TheUser
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersUserIdPicturePutResponse) GetJSON422() *Error422InvalidPicture {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersUserIdPicturePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112851,6 +116586,8 @@ type WorkspacesMembersUserIdSessionsDeleteResponse struct {
 	JSON409 *Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112890,6 +116627,11 @@ func (r WorkspacesMembersUserIdSessionsDeleteResponse) GetJSON409() *Error409The
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersUserIdSessionsDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersUserIdSessionsDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -112944,6 +116686,8 @@ type WorkspacesMembersBatchGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -112973,6 +116717,11 @@ func (r WorkspacesMembersBatchGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesMembersBatchGetResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesMembersBatchGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113027,6 +116776,8 @@ type WorkspacesPlanGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113056,6 +116807,11 @@ func (r WorkspacesPlanGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesPlanGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesPlanGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113110,6 +116866,8 @@ type WorkspacesPrincipalsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113139,6 +116897,11 @@ func (r WorkspacesPrincipalsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesPrincipalsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesPrincipalsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113193,6 +116956,8 @@ type WorkspacesSettingsGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113222,6 +116987,11 @@ func (r WorkspacesSettingsGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesSettingsGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesSettingsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113276,6 +117046,8 @@ type WorkspacesSettingsPatchResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113305,6 +117077,11 @@ func (r WorkspacesSettingsPatchResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesSettingsPatchResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesSettingsPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113359,6 +117136,8 @@ type WorkspacesWorkHoursGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113388,6 +117167,11 @@ func (r WorkspacesWorkHoursGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesWorkHoursGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesWorkHoursGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113442,6 +117226,8 @@ type WorkspacesWorkHoursPutResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113471,6 +117257,11 @@ func (r WorkspacesWorkHoursPutResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesWorkHoursPutResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesWorkHoursPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113525,6 +117316,8 @@ type WorkspacesIdDeleteResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113554,6 +117347,11 @@ func (r WorkspacesIdDeleteResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesIdDeleteResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113608,6 +117406,8 @@ type WorkspacesIdGetResponse struct {
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113637,6 +117437,11 @@ func (r WorkspacesIdGetResponse) GetJSON408() *Error408 {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesIdGetResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113695,6 +117500,8 @@ type WorkspacesIdPatchResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ResterrorsError
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113734,6 +117541,11 @@ func (r WorkspacesIdPatchResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesIdPatchResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -113792,6 +117604,8 @@ type WorkspacesIdRestorePostResponse struct {
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -113831,6 +117645,11 @@ func (r WorkspacesIdRestorePostResponse) GetJSON409() *ResterrorsError {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r WorkspacesIdRestorePostResponse) GetJSON422() *Error422 {
 	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesIdRestorePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -121802,7 +125621,7 @@ func (c *ClientWithResponses) SettingsCategoriesGetWithResponse(ctx context.Cont
 
 // SettingsPublicGetWithResponse Gets public settings
 //
-// Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), and whether documents can be exported as PDF (pdf_enabled)
+// Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), whether documents can be exported as PDF (pdf_enabled), and the oldest version of each app it takes (app_min_versions). An app older than its minimum still reads it.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -123906,6 +127725,13 @@ func ParseAuthProvidersGetResponse(rsp *http.Response) (*AuthProvidersGetRespons
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -123973,6 +127799,13 @@ func ParseAuthSsoConnectionLinkPostResponse(rsp *http.Response) (*AuthSsoConnect
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -124042,6 +127875,13 @@ func ParseAuthProviderLinkPostResponse(rsp *http.Response) (*AuthProviderLinkPos
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -124109,6 +127949,13 @@ func ParseCalendarsGetResponse(rsp *http.Response) (*CalendarsGetResponse, error
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -124178,6 +128025,13 @@ func ParseCalendarsPostResponse(rsp *http.Response) (*CalendarsPostResponse, err
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -124245,6 +128099,13 @@ func ParseCalendarsAppPasswordsGetResponse(rsp *http.Response) (*CalendarsAppPas
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -124314,6 +128175,13 @@ func ParseCalendarsAppPasswordsPostResponse(rsp *http.Response) (*CalendarsAppPa
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -124378,6 +128246,13 @@ func ParseCalendarsAppPasswordsIdDeleteResponse(rsp *http.Response) (*CalendarsA
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -124441,6 +128316,13 @@ func ParseCalendarsEventsIdDeleteResponse(rsp *http.Response) (*CalendarsEventsI
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -124510,6 +128392,13 @@ func ParseCalendarsEventsIdGetResponse(rsp *http.Response) (*CalendarsEventsIdGe
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -124578,6 +128467,13 @@ func ParseCalendarsEventsIdPatchResponse(rsp *http.Response) (*CalendarsEventsId
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -124641,6 +128537,13 @@ func ParseCalendarsEventsIdAnswerDeleteResponse(rsp *http.Response) (*CalendarsE
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -124710,6 +128613,13 @@ func ParseCalendarsEventsIdAnswerPutResponse(rsp *http.Response) (*CalendarsEven
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -124777,6 +128687,13 @@ func ParseCalendarsEventsIdCallGetResponse(rsp *http.Response) (*CalendarsEvents
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -124860,6 +128777,13 @@ func ParseCalendarsEventsIdCallPostResponse(rsp *http.Response) (*CalendarsEvent
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -124923,6 +128847,13 @@ func ParseCalendarsEventsIdCallEndPostResponse(rsp *http.Response) (*CalendarsEv
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -125006,6 +128937,13 @@ func ParseCalendarsEventsIdCallJoinPostResponse(rsp *http.Response) (*CalendarsE
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -125070,6 +129008,13 @@ func ParseCalendarsEventsIdCallLeavePostResponse(rsp *http.Response) (*Calendars
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -125130,6 +129075,13 @@ func ParseCalendarsFeedsTokenGetResponse(rsp *http.Response) (*CalendarsFeedsTok
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -125199,6 +129151,13 @@ func ParseCalendarsInvitationsGetResponse(rsp *http.Response) (*CalendarsInvitat
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -125266,6 +129225,13 @@ func ParseCalendarsMembersUserGetResponse(rsp *http.Response) (*CalendarsMembers
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -125335,6 +129301,13 @@ func ParseCalendarsMembersUserNextFreeGetResponse(rsp *http.Response) (*Calendar
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -125403,6 +129376,13 @@ func ParseCalendarsProjectsProjectEventsGetResponse(rsp *http.Response) (*Calend
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -125466,6 +129446,13 @@ func ParseCalendarsProjectsProjectFeedDeleteResponse(rsp *http.Response) (*Calen
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -125535,6 +129522,13 @@ func ParseCalendarsProjectsProjectFeedGetResponse(rsp *http.Response) (*Calendar
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -125602,6 +129596,13 @@ func ParseCalendarsProjectsProjectFeedPostResponse(rsp *http.Response) (*Calenda
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -125684,6 +129685,13 @@ func ParseCalendarsSharedGetResponse(rsp *http.Response) (*CalendarsSharedGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -125787,6 +129795,23 @@ func ParseCalendarsSharedGetResponse(rsp *http.Response) (*CalendarsSharedGetRes
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers CalendarsSharedGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers CalendarsSharedGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -125858,6 +129883,13 @@ func ParseCalendarsStatsGetResponse(rsp *http.Response) (*CalendarsStatsGetRespo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -125921,6 +129953,13 @@ func ParseCalendarsIdDeleteResponse(rsp *http.Response) (*CalendarsIdDeleteRespo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -125990,6 +130029,13 @@ func ParseCalendarsIdGetResponse(rsp *http.Response) (*CalendarsIdGetResponse, e
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -126057,6 +130103,13 @@ func ParseCalendarsIdPatchResponse(rsp *http.Response) (*CalendarsIdPatchRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -126126,6 +130179,13 @@ func ParseCalendarsIdEventsGetResponse(rsp *http.Response) (*CalendarsIdEventsGe
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -126194,6 +130254,13 @@ func ParseCalendarsIdEventsPostResponse(rsp *http.Response) (*CalendarsIdEventsP
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -126257,6 +130324,13 @@ func ParseCalendarsIdFeedDeleteResponse(rsp *http.Response) (*CalendarsIdFeedDel
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -126326,6 +130400,13 @@ func ParseCalendarsIdFeedGetResponse(rsp *http.Response) (*CalendarsIdFeedGetRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -126394,6 +130475,13 @@ func ParseCalendarsIdFeedPostResponse(rsp *http.Response) (*CalendarsIdFeedPostR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -126457,6 +130545,13 @@ func ParseCalendarsIdPrefsDeleteResponse(rsp *http.Response) (*CalendarsIdPrefsD
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -126526,6 +130621,13 @@ func ParseCalendarsIdPrefsPutResponse(rsp *http.Response) (*CalendarsIdPrefsPutR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -126589,6 +130691,13 @@ func ParseCalendarsIdSubscriptionDeleteResponse(rsp *http.Response) (*CalendarsI
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -126658,6 +130767,13 @@ func ParseCalendarsIdSubscriptionPutResponse(rsp *http.Response) (*CalendarsIdSu
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -126725,6 +130841,13 @@ func ParseChatsGetResponse(rsp *http.Response) (*ChatsGetResponse, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -126801,6 +130924,13 @@ func ParseChatsPostResponse(rsp *http.Response) (*ChatsPostResponse, error) {
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -126868,6 +130998,13 @@ func ParseChatsBackgroundsGetResponse(rsp *http.Response) (*ChatsBackgroundsGetR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -126937,6 +131074,13 @@ func ParseChatsBackgroundsPostResponse(rsp *http.Response) (*ChatsBackgroundsPos
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -127000,6 +131144,13 @@ func ParseChatsBackgroundsIdDeleteResponse(rsp *http.Response) (*ChatsBackground
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -127069,6 +131220,13 @@ func ParseChatsBackgroundsIdPatchResponse(rsp *http.Response) (*ChatsBackgrounds
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -127136,6 +131294,13 @@ func ParseChatsDirectPostResponse(rsp *http.Response) (*ChatsDirectPostResponse,
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -127218,6 +131383,13 @@ func ParseChatsDirectoryGetResponse(rsp *http.Response) (*ChatsDirectoryGetRespo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -127321,6 +131493,23 @@ func ParseChatsDirectoryGetResponse(rsp *http.Response) (*ChatsDirectoryGetRespo
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ChatsDirectoryGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ChatsDirectoryGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -127392,6 +131581,13 @@ func ParseChatsMlsWelcomesGetResponse(rsp *http.Response) (*ChatsMlsWelcomesGetR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -127455,6 +131651,13 @@ func ParseChatsMlsWelcomesWelcomeIdDeleteResponse(rsp *http.Response) (*ChatsMls
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -127524,6 +131727,13 @@ func ParseChatsNotificationsGetResponse(rsp *http.Response) (*ChatsNotifications
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -127591,6 +131801,13 @@ func ParseChatsNotificationsPutResponse(rsp *http.Response) (*ChatsNotifications
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -127660,6 +131877,13 @@ func ParseChatsSearchGetResponse(rsp *http.Response) (*ChatsSearchGetResponse, e
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -127727,6 +131951,13 @@ func ParseChatsSyncGetResponse(rsp *http.Response) (*ChatsSyncGetResponse, error
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -127796,6 +132027,13 @@ func ParseChatsTopicsPostResponse(rsp *http.Response) (*ChatsTopicsPostResponse,
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -127859,6 +132097,13 @@ func ParseChatsIdDeleteResponse(rsp *http.Response) (*ChatsIdDeleteResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -127935,6 +132180,13 @@ func ParseChatsIdGetResponse(rsp *http.Response) (*ChatsIdGetResponse, error) {
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -128002,6 +132254,13 @@ func ParseChatsIdPatchResponse(rsp *http.Response) (*ChatsIdPatchResponse, error
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -128084,6 +132343,13 @@ func ParseChatsIdBansGetResponse(rsp *http.Response) (*ChatsIdBansGetResponse, e
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -128187,6 +132453,23 @@ func ParseChatsIdBansGetResponse(rsp *http.Response) (*ChatsIdBansGetResponse, e
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ChatsIdBansGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ChatsIdBansGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -128254,6 +132537,13 @@ func ParseChatsIdBansUserIdDeleteResponse(rsp *http.Response) (*ChatsIdBansUserI
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -128317,6 +132607,13 @@ func ParseChatsIdBansUserIdPutResponse(rsp *http.Response) (*ChatsIdBansUserIdPu
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -128386,6 +132683,13 @@ func ParseChatsIdCallsGetResponse(rsp *http.Response) (*ChatsIdCallsGetResponse,
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -128453,6 +132757,13 @@ func ParseChatsIdCallsPostResponse(rsp *http.Response) (*ChatsIdCallsPostRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -128525,6 +132836,13 @@ func ParseChatsIdCallsCurrentGetResponse(rsp *http.Response) (*ChatsIdCallsCurre
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -128589,6 +132907,13 @@ func ParseChatsIdCallsCallIdDeclinePostResponse(rsp *http.Response) (*ChatsIdCal
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -128652,6 +132977,13 @@ func ParseChatsIdCallsCallIdEndPostResponse(rsp *http.Response) (*ChatsIdCallsCa
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -128721,6 +133053,13 @@ func ParseChatsIdCallsCallIdGuestsGetResponse(rsp *http.Response) (*ChatsIdCalls
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -128789,6 +133128,13 @@ func ParseChatsIdCallsCallIdGuestsPostResponse(rsp *http.Response) (*ChatsIdCall
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -128852,6 +133198,13 @@ func ParseChatsIdCallsCallIdGuestsInvitationDeleteResponse(rsp *http.Response) (
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -128921,6 +133274,13 @@ func ParseChatsIdCallsCallIdJoinPostResponse(rsp *http.Response) (*ChatsIdCallsC
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -128984,6 +133344,13 @@ func ParseChatsIdCallsCallIdLeavePostResponse(rsp *http.Response) (*ChatsIdCalls
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -129053,6 +133420,13 @@ func ParseChatsIdEventsGetResponse(rsp *http.Response) (*ChatsIdEventsGetRespons
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -129121,6 +133495,13 @@ func ParseChatsIdJoinPostResponse(rsp *http.Response) (*ChatsIdJoinPostResponse,
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -129184,6 +133565,13 @@ func ParseChatsIdLeavePostResponse(rsp *http.Response) (*ChatsIdLeavePostRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -129266,6 +133654,13 @@ func ParseChatsIdMembersGetResponse(rsp *http.Response) (*ChatsIdMembersGetRespo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -129369,6 +133764,23 @@ func ParseChatsIdMembersGetResponse(rsp *http.Response) (*ChatsIdMembersGetRespo
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ChatsIdMembersGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ChatsIdMembersGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -129440,6 +133852,13 @@ func ParseChatsIdMembersPostResponse(rsp *http.Response) (*ChatsIdMembersPostRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -129503,6 +133922,13 @@ func ParseChatsIdMembersUserIdDeleteResponse(rsp *http.Response) (*ChatsIdMember
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -129572,6 +133998,13 @@ func ParseChatsIdMembersUserIdPatchResponse(rsp *http.Response) (*ChatsIdMembers
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -129639,6 +134072,13 @@ func ParseChatsIdMessagesGetResponse(rsp *http.Response) (*ChatsIdMessagesGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -129708,6 +134148,13 @@ func ParseChatsIdMessagesPostResponse(rsp *http.Response) (*ChatsIdMessagesPostR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -129771,6 +134218,13 @@ func ParseChatsIdMessagesMessageIdDeleteResponse(rsp *http.Response) (*ChatsIdMe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -129840,6 +134294,13 @@ func ParseChatsIdMessagesMessageIdPatchResponse(rsp *http.Response) (*ChatsIdMes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -129903,6 +134364,13 @@ func ParseChatsIdMessagesMessageIdClosePostResponse(rsp *http.Response) (*ChatsI
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -129972,6 +134440,13 @@ func ParseChatsIdMessagesMessageIdEditsGetResponse(rsp *http.Response) (*ChatsId
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -130040,6 +134515,13 @@ func ParseChatsIdMessagesMessageIdOptionsPostResponse(rsp *http.Response) (*Chat
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -130103,6 +134585,13 @@ func ParseChatsIdMessagesMessageIdPinDeleteResponse(rsp *http.Response) (*ChatsI
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -130168,6 +134657,13 @@ func ParseChatsIdMessagesMessageIdPinPutResponse(rsp *http.Response) (*ChatsIdMe
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -130232,6 +134728,13 @@ func ParseChatsIdMessagesMessageIdReactionsEmojiDeleteResponse(rsp *http.Respons
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -130295,6 +134798,13 @@ func ParseChatsIdMessagesMessageIdReactionsEmojiPutResponse(rsp *http.Response) 
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -130364,6 +134874,13 @@ func ParseChatsIdMessagesMessageIdThreadGetResponse(rsp *http.Response) (*ChatsI
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -130428,6 +134945,13 @@ func ParseChatsIdMessagesMessageIdVotesDeleteResponse(rsp *http.Response) (*Chat
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -130491,6 +135015,13 @@ func ParseChatsIdMessagesMessageIdVotesPutResponse(rsp *http.Response) (*ChatsId
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -130559,6 +135090,13 @@ func ParseChatsIdMlsCommitsGetResponse(rsp *http.Response) (*ChatsIdMlsCommitsGe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -130635,6 +135173,13 @@ func ParseChatsIdMlsCommitsPostResponse(rsp *http.Response) (*ChatsIdMlsCommitsP
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -130702,6 +135247,13 @@ func ParseChatsIdPinsGetResponse(rsp *http.Response) (*ChatsIdPinsGetResponse, e
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -130771,6 +135323,13 @@ func ParseChatsIdPrefsPatchResponse(rsp *http.Response) (*ChatsIdPrefsPatchRespo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -130839,6 +135398,13 @@ func ParseChatsIdReadPostResponse(rsp *http.Response) (*ChatsIdReadPostResponse,
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -130906,6 +135472,13 @@ func ParseChatsIdThreadsMessageIdReadPostResponse(rsp *http.Response) (*ChatsIdT
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -130988,6 +135561,13 @@ func ParseDocumentsGetResponse(rsp *http.Response) (*DocumentsGetResponse, error
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -131091,6 +135671,23 @@ func ParseDocumentsGetResponse(rsp *http.Response) (*DocumentsGetResponse, error
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers DocumentsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers DocumentsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -131169,6 +135766,13 @@ func ParseDocumentsPostResponse(rsp *http.Response) (*DocumentsPostResponse, err
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -131236,6 +135840,13 @@ func ParseDocumentsFavoritesGetResponse(rsp *http.Response) (*DocumentsFavorites
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -131312,6 +135923,13 @@ func ParseDocumentsFoldersPostResponse(rsp *http.Response) (*DocumentsFoldersPos
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -131383,6 +136001,13 @@ func ParseDocumentsFoldersFolderIdDeleteResponse(rsp *http.Response) (*Documents
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -131450,6 +136075,13 @@ func ParseDocumentsFoldersFolderIdGetResponse(rsp *http.Response) (*DocumentsFol
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -131526,6 +136158,13 @@ func ParseDocumentsFoldersFolderIdPatchResponse(rsp *http.Response) (*DocumentsF
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -131593,6 +136232,13 @@ func ParseDocumentsFoldersFolderIdAccessGetResponse(rsp *http.Response) (*Docume
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -131669,6 +136315,13 @@ func ParseDocumentsFoldersFolderIdAccessPutResponse(rsp *http.Response) (*Docume
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -131744,6 +136397,13 @@ func ParseDocumentsFoldersFolderIdMovePostResponse(rsp *http.Response) (*Documen
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -131811,6 +136471,13 @@ func ParseDocumentsFoldersFolderIdPathGetResponse(rsp *http.Response) (*Document
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -131887,6 +136554,13 @@ func ParseDocumentsFoldersFolderIdRestorePostResponse(rsp *http.Response) (*Docu
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -131955,6 +136629,13 @@ func ParseDocumentsImportPostResponse(rsp *http.Response) (*DocumentsImportPostR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -132022,6 +136703,13 @@ func ParseDocumentsLabelsGetResponse(rsp *http.Response) (*DocumentsLabelsGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -132098,6 +136786,13 @@ func ParseDocumentsLabelsPostResponse(rsp *http.Response) (*DocumentsLabelsPostR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -132158,6 +136853,13 @@ func ParseDocumentsLabelsCategoryIdDeleteResponse(rsp *http.Response) (*Document
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -132227,6 +136929,13 @@ func ParseDocumentsLabelsCategoryIdPatchResponse(rsp *http.Response) (*Documents
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -132295,6 +137004,13 @@ func ParseDocumentsLabelsCategoryIdValuesPostResponse(rsp *http.Response) (*Docu
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -132355,6 +137071,13 @@ func ParseDocumentsLabelsCategoryIdValuesValueIdDeleteResponse(rsp *http.Respons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -132424,6 +137147,13 @@ func ParseDocumentsLabelsCategoryIdValuesValueIdPatchResponse(rsp *http.Response
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -132492,6 +137222,13 @@ func ParseDocumentsRecentGetResponse(rsp *http.Response) (*DocumentsRecentGetRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -132559,6 +137296,13 @@ func ParseDocumentsRemindersGetResponse(rsp *http.Response) (*DocumentsReminders
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -132635,6 +137379,13 @@ func ParseDocumentsRemindersPostResponse(rsp *http.Response) (*DocumentsReminder
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -132702,6 +137453,13 @@ func ParseDocumentsRemindersCountGetResponse(rsp *http.Response) (*DocumentsRemi
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -132771,6 +137529,13 @@ func ParseDocumentsRemindersOthersGetResponse(rsp *http.Response) (*DocumentsRem
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -132838,6 +137603,13 @@ func ParseDocumentsRemindersReminderIdDeleteResponse(rsp *http.Response) (*Docum
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -132921,6 +137693,13 @@ func ParseDocumentsRemindersReminderIdPatchResponse(rsp *http.Response) (*Docume
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -132989,6 +137768,13 @@ func ParseDocumentsRenderGetResponse(rsp *http.Response) (*DocumentsRenderGetRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -133049,6 +137835,13 @@ func ParseDocumentsRenderPostResponse(rsp *http.Response) (*DocumentsRenderPostR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -133124,6 +137917,13 @@ func ParseDocumentsResolvePostResponse(rsp *http.Response) (*DocumentsResolvePos
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -133206,6 +138006,13 @@ func ParseDocumentsSearchGetResponse(rsp *http.Response) (*DocumentsSearchGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -133309,6 +138116,23 @@ func ParseDocumentsSearchGetResponse(rsp *http.Response) (*DocumentsSearchGetRes
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers DocumentsSearchGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers DocumentsSearchGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -133393,6 +138217,13 @@ func ParseDocumentsSharedGetResponse(rsp *http.Response) (*DocumentsSharedGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -133496,6 +138327,23 @@ func ParseDocumentsSharedGetResponse(rsp *http.Response) (*DocumentsSharedGetRes
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers DocumentsSharedGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers DocumentsSharedGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -133567,6 +138415,13 @@ func ParseDocumentsStartHereGetResponse(rsp *http.Response) (*DocumentsStartHere
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -133627,6 +138482,13 @@ func ParseDocumentsStartHereOrderPutResponse(rsp *http.Response) (*DocumentsStar
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -133696,6 +138558,13 @@ func ParseDocumentsTemplatesGetResponse(rsp *http.Response) (*DocumentsTemplates
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -133763,6 +138632,13 @@ func ParseDocumentsTrashGetResponse(rsp *http.Response) (*DocumentsTrashGetRespo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -133832,6 +138708,13 @@ func ParseDocumentsTrashPurgePostResponse(rsp *http.Response) (*DocumentsTrashPu
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -133899,6 +138782,13 @@ func ParseDocumentsTreeGetResponse(rsp *http.Response) (*DocumentsTreeGetRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -133971,6 +138861,13 @@ func ParseDocumentsDocumentIdDeleteResponse(rsp *http.Response) (*DocumentsDocum
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -134038,6 +138935,13 @@ func ParseDocumentsDocumentIdGetResponse(rsp *http.Response) (*DocumentsDocument
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -134114,6 +139018,13 @@ func ParseDocumentsDocumentIdPatchResponse(rsp *http.Response) (*DocumentsDocume
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -134181,6 +139092,13 @@ func ParseDocumentsDocumentIdAccessGetResponse(rsp *http.Response) (*DocumentsDo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -134257,6 +139175,13 @@ func ParseDocumentsDocumentIdAccessPutResponse(rsp *http.Response) (*DocumentsDo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -134325,6 +139250,13 @@ func ParseDocumentsDocumentIdApprovalsGetResponse(rsp *http.Response) (*Document
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -134392,6 +139324,13 @@ func ParseDocumentsDocumentIdApprovalsPutResponse(rsp *http.Response) (*Document
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -134474,6 +139413,13 @@ func ParseDocumentsDocumentIdBacklinksGetResponse(rsp *http.Response) (*Document
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -134577,6 +139523,23 @@ func ParseDocumentsDocumentIdBacklinksGetResponse(rsp *http.Response) (*Document
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers DocumentsDocumentIdBacklinksGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers DocumentsDocumentIdBacklinksGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -134648,6 +139611,13 @@ func ParseDocumentsDocumentIdBlocksBlockIdHistoryGetResponse(rsp *http.Response)
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -134716,6 +139686,13 @@ func ParseDocumentsDocumentIdCollabGetResponse(rsp *http.Response) (*DocumentsDo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -134779,6 +139756,13 @@ func ParseDocumentsDocumentIdCommentsCommentIdDeleteResponse(rsp *http.Response)
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -134848,6 +139832,13 @@ func ParseDocumentsDocumentIdCommentsCommentIdPatchResponse(rsp *http.Response) 
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -134911,6 +139902,13 @@ func ParseDocumentsDocumentIdCommentsCommentIdReactionsEmojiDeleteResponse(rsp *
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -134983,6 +139981,13 @@ func ParseDocumentsDocumentIdCommentsCommentIdReactionsEmojiPutResponse(rsp *htt
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -135051,6 +140056,13 @@ func ParseDocumentsDocumentIdEditorsGetResponse(rsp *http.Response) (*DocumentsD
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -135111,6 +140123,13 @@ func ParseDocumentsDocumentIdExportGetResponse(rsp *http.Response) (*DocumentsDo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -135180,6 +140199,13 @@ func ParseDocumentsDocumentIdFavoriteDeleteResponse(rsp *http.Response) (*Docume
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -135240,6 +140266,13 @@ func ParseDocumentsDocumentIdFavoritePutResponse(rsp *http.Response) (*Documents
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -135312,6 +140345,13 @@ func ParseDocumentsDocumentIdFoldersFolderIdDeleteResponse(rsp *http.Response) (
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -135382,6 +140422,13 @@ func ParseDocumentsDocumentIdFoldersFolderIdPutResponse(rsp *http.Response) (*Do
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -135454,6 +140501,13 @@ func ParseDocumentsDocumentIdFoldersFolderIdMovePostResponse(rsp *http.Response)
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -135514,6 +140568,13 @@ func ParseDocumentsDocumentIdFollowDeleteResponse(rsp *http.Response) (*Document
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -135583,6 +140644,13 @@ func ParseDocumentsDocumentIdFollowGetResponse(rsp *http.Response) (*DocumentsDo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -135643,6 +140711,13 @@ func ParseDocumentsDocumentIdFollowPutResponse(rsp *http.Response) (*DocumentsDo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -135712,6 +140787,13 @@ func ParseDocumentsDocumentIdGuestsGetResponse(rsp *http.Response) (*DocumentsDo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -135780,6 +140862,13 @@ func ParseDocumentsDocumentIdGuestsPostResponse(rsp *http.Response) (*DocumentsD
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -135843,6 +140932,13 @@ func ParseDocumentsDocumentIdGuestsIdDeleteResponse(rsp *http.Response) (*Docume
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -135919,6 +141015,13 @@ func ParseDocumentsDocumentIdMovePostResponse(rsp *http.Response) (*DocumentsDoc
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -135979,6 +141082,13 @@ func ParseDocumentsDocumentIdOpenedPostResponse(rsp *http.Response) (*DocumentsD
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -136051,6 +141161,13 @@ func ParseDocumentsDocumentIdOwnersUserIdDeleteResponse(rsp *http.Response) (*Do
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -136122,6 +141239,13 @@ func ParseDocumentsDocumentIdOwnersUserIdPutResponse(rsp *http.Response) (*Docum
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -136189,6 +141313,13 @@ func ParseDocumentsDocumentIdPathGetResponse(rsp *http.Response) (*DocumentsDocu
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -136261,6 +141392,13 @@ func ParseDocumentsDocumentIdProjectsProjectDeleteResponse(rsp *http.Response) (
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -136332,6 +141470,13 @@ func ParseDocumentsDocumentIdProjectsProjectPutResponse(rsp *http.Response) (*Do
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -136399,6 +141544,13 @@ func ParseDocumentsDocumentIdPropertiesGetResponse(rsp *http.Response) (*Documen
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -136468,6 +141620,13 @@ func ParseDocumentsDocumentIdPropertiesPutResponse(rsp *http.Response) (*Documen
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -136528,6 +141687,13 @@ func ParseDocumentsDocumentIdPurgeDeleteResponse(rsp *http.Response) (*Documents
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -136597,6 +141763,13 @@ func ParseDocumentsDocumentIdRestorePostResponse(rsp *http.Response) (*Documents
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -136657,6 +141830,13 @@ func ParseDocumentsDocumentIdStartHereDeleteResponse(rsp *http.Response) (*Docum
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -136725,6 +141905,13 @@ func ParseDocumentsDocumentIdStartHerePutResponse(rsp *http.Response) (*Document
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -136801,6 +141988,13 @@ func ParseDocumentsDocumentIdStepsGetResponse(rsp *http.Response) (*DocumentsDoc
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -136876,6 +142070,13 @@ func ParseDocumentsDocumentIdStepsPostResponse(rsp *http.Response) (*DocumentsDo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -136946,6 +142147,13 @@ func ParseDocumentsDocumentIdTasksTaskIdDeleteResponse(rsp *http.Response) (*Doc
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -137018,6 +142226,13 @@ func ParseDocumentsDocumentIdTasksTaskIdPutResponse(rsp *http.Response) (*Docume
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -137078,6 +142293,13 @@ func ParseDocumentsDocumentIdTemplatePutResponse(rsp *http.Response) (*Documents
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -137147,6 +142369,13 @@ func ParseDocumentsDocumentIdThreadsGetResponse(rsp *http.Response) (*DocumentsD
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -137214,6 +142443,13 @@ func ParseDocumentsDocumentIdThreadsPostResponse(rsp *http.Response) (*Documents
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -137283,6 +142519,13 @@ func ParseDocumentsDocumentIdThreadsThreadIdCommentsPostResponse(rsp *http.Respo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -137351,6 +142594,13 @@ func ParseDocumentsDocumentIdThreadsThreadIdReopenPostResponse(rsp *http.Respons
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -137418,6 +142668,13 @@ func ParseDocumentsDocumentIdThreadsThreadIdResolvePostResponse(rsp *http.Respon
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -137500,6 +142757,13 @@ func ParseDocumentsDocumentIdVersionsGetResponse(rsp *http.Response) (*Documents
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -137603,6 +142867,23 @@ func ParseDocumentsDocumentIdVersionsGetResponse(rsp *http.Response) (*Documents
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers DocumentsDocumentIdVersionsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers DocumentsDocumentIdVersionsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -137681,6 +142962,13 @@ func ParseDocumentsDocumentIdVersionsPostResponse(rsp *http.Response) (*Document
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -137748,6 +143036,13 @@ func ParseDocumentsDocumentIdVersionsVersionIdGetResponse(rsp *http.Response) (*
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -137817,6 +143112,13 @@ func ParseDocumentsDocumentIdVersionsVersionIdRestorePostResponse(rsp *http.Resp
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -137880,6 +143182,13 @@ func ParseE2eeBackupDeleteResponse(rsp *http.Response) (*E2eeBackupDeleteRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -137949,6 +143258,13 @@ func ParseE2eeBackupGetResponse(rsp *http.Response) (*E2eeBackupGetResponse, err
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -138016,6 +143332,13 @@ func ParseE2eeBackupPatchResponse(rsp *http.Response) (*E2eeBackupPatchResponse,
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -138085,6 +143408,13 @@ func ParseE2eeBackupPutResponse(rsp *http.Response) (*E2eeBackupPutResponse, err
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -138152,6 +143482,13 @@ func ParseE2eeBackupChunksGetResponse(rsp *http.Response) (*E2eeBackupChunksGetR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -138221,6 +143558,13 @@ func ParseE2eeBackupChunksPostResponse(rsp *http.Response) (*E2eeBackupChunksPos
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -138289,6 +143633,13 @@ func ParseE2eeBackupPolicyGetResponse(rsp *http.Response) (*E2eeBackupPolicyGetR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -138352,6 +143703,13 @@ func ParseE2eeBackupRestoredPostResponse(rsp *http.Response) (*E2eeBackupRestore
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -138421,6 +143779,13 @@ func ParseE2eeDevicesPostResponse(rsp *http.Response) (*E2eeDevicesPostResponse,
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -138484,6 +143849,13 @@ func ParseE2eeDevicesIdDeleteResponse(rsp *http.Response) (*E2eeDevicesIdDeleteR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -138553,6 +143925,13 @@ func ParseE2eeDevicesIdKeyPackagesGetResponse(rsp *http.Response) (*E2eeDevicesI
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -138620,6 +143999,13 @@ func ParseE2eeDevicesIdKeyPackagesPostResponse(rsp *http.Response) (*E2eeDevices
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -138689,6 +144075,13 @@ func ParseE2eeIdentityGetResponse(rsp *http.Response) (*E2eeIdentityGetResponse,
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -138756,6 +144149,13 @@ func ParseE2eeIdentityPutResponse(rsp *http.Response) (*E2eeIdentityPutResponse,
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -138825,6 +144225,13 @@ func ParseE2eeKeyPackagesClaimPostResponse(rsp *http.Response) (*E2eeKeyPackages
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -138892,6 +144299,13 @@ func ParseE2eeLinksPostResponse(rsp *http.Response) (*E2eeLinksPostResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -138961,6 +144375,13 @@ func ParseE2eeLinksIdGetResponse(rsp *http.Response) (*E2eeLinksIdGetResponse, e
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -139024,6 +144445,13 @@ func ParseE2eeLinksIdPutResponse(rsp *http.Response) (*E2eeLinksIdPutResponse, e
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -139093,6 +144521,13 @@ func ParseE2eeLinksIdConsumePostResponse(rsp *http.Response) (*E2eeLinksIdConsum
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -139160,6 +144595,13 @@ func ParseE2eeUsersIdentitiesGetResponse(rsp *http.Response) (*E2eeUsersIdentiti
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -139229,6 +144671,13 @@ func ParseE2eeUsersUserIdIdentityGetResponse(rsp *http.Response) (*E2eeUsersUser
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -139297,6 +144746,13 @@ func ParseE2eeVerificationsGetResponse(rsp *http.Response) (*E2eeVerificationsGe
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -139361,6 +144817,13 @@ func ParseE2eeVerificationsUserIdDeleteResponse(rsp *http.Response) (*E2eeVerifi
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -139424,6 +144887,13 @@ func ParseE2eeVerificationsUserIdPutResponse(rsp *http.Response) (*E2eeVerificat
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -139492,6 +144962,13 @@ func ParseExportsGetResponse(rsp *http.Response) (*ExportsGetResponse, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -139567,6 +145044,13 @@ func ParseExportsPostResponse(rsp *http.Response) (*ExportsPostResponse, error) 
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest Error429
@@ -139657,6 +145141,13 @@ func ParseExportsAdminIdMembersUserIdPostResponse(rsp *http.Response) (*ExportsA
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest Error429
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -139731,6 +145222,13 @@ func ParseExportsExportIdContentGetResponse(rsp *http.Response) (*ExportsExportI
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -139813,6 +145311,13 @@ func ParseFilesGetResponse(rsp *http.Response) (*FilesGetResponse, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -139916,6 +145421,23 @@ func ParseFilesGetResponse(rsp *http.Response) (*FilesGetResponse, error) {
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers FilesGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers FilesGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -140000,6 +145522,13 @@ func ParseFilesPostResponse(rsp *http.Response) (*FilesPostResponse, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -140090,6 +145619,13 @@ func ParseFilesUploadsTokenPutResponse(rsp *http.Response) (*FilesUploadsTokenPu
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -140160,6 +145696,13 @@ func ParseFilesIdDeleteResponse(rsp *http.Response) (*FilesIdDeleteResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -140235,6 +145778,13 @@ func ParseFilesIdGetResponse(rsp *http.Response) (*FilesIdGetResponse, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -140313,6 +145863,13 @@ func ParseFilesIdContentGetResponse(rsp *http.Response) (*FilesIdContentGetRespo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -140410,6 +145967,13 @@ func ParseFilesIdContentPutResponse(rsp *http.Response) (*FilesIdContentPutRespo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -140480,6 +146044,13 @@ func ParseFilesIdVariantsKindWidthGetResponse(rsp *http.Response) (*FilesIdVaria
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -140569,6 +146140,13 @@ func ParseGuestCallGetResponse(rsp *http.Response) (*GuestCallGetResponse, error
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -140666,6 +146244,13 @@ func ParseGuestCallJoinPostResponse(rsp *http.Response) (*GuestCallJoinPostRespo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -140751,6 +146336,13 @@ func ParseGuestCallLeavePostResponse(rsp *http.Response) (*GuestCallLeavePostRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -140833,6 +146425,13 @@ func ParseGuestCodePostResponse(rsp *http.Response) (*GuestCodePostResponse, err
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -140894,6 +146493,13 @@ func ParseGuestEventGetResponse(rsp *http.Response) (*GuestEventGetResponse, err
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -140954,6 +146560,13 @@ func ParseGuestEventAnswerPutResponse(rsp *http.Response) (*GuestEventAnswerPutR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -141036,6 +146649,13 @@ func ParseGuestInvitationGetResponse(rsp *http.Response) (*GuestInvitationGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -141125,6 +146745,13 @@ func ParseGuestPageGetResponse(rsp *http.Response) (*GuestPageGetResponse, error
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -141222,6 +146849,13 @@ func ParseGuestPageApprovalPutResponse(rsp *http.Response) (*GuestPageApprovalPu
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -141303,6 +146937,13 @@ func ParseGuestPageFilesIdGetResponse(rsp *http.Response) (*GuestPageFilesIdGetR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -141393,6 +147034,13 @@ func ParseGuestPageVersionGetResponse(rsp *http.Response) (*GuestPageVersionGetR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -141481,6 +147129,13 @@ func ParseGuestSessionGetResponse(rsp *http.Response) (*GuestSessionGetResponse,
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -141571,6 +147226,13 @@ func ParseGuestSessionPatchResponse(rsp *http.Response) (*GuestSessionPatchRespo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -141653,6 +147315,13 @@ func ParseGuestSessionPostResponse(rsp *http.Response) (*GuestSessionPostRespons
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -141734,6 +147403,13 @@ func ParseGuestsGetResponse(rsp *http.Response) (*GuestsGetResponse, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -141837,6 +147513,23 @@ func ParseGuestsGetResponse(rsp *http.Response) (*GuestsGetResponse, error) {
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers GuestsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers GuestsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -141903,6 +147596,13 @@ func ParseGuestsIdDeleteResponse(rsp *http.Response) (*GuestsIdDeleteResponse, e
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -141972,6 +147672,13 @@ func ParseHomePulseGetResponse(rsp *http.Response) (*HomePulseGetResponse, error
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -142039,6 +147746,13 @@ func ParseHomeStartHereGetResponse(rsp *http.Response) (*HomeStartHereGetRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -142108,6 +147822,13 @@ func ParseHomeSummaryGetResponse(rsp *http.Response) (*HomeSummaryGetResponse, e
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -142176,6 +147897,13 @@ func ParseHomeTeamGetResponse(rsp *http.Response) (*HomeTeamGetResponse, error) 
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -142243,6 +147971,13 @@ func ParseIntegrationsGetResponse(rsp *http.Response) (*IntegrationsGetResponse,
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -142319,6 +148054,13 @@ func ParseIntegrationsPostResponse(rsp *http.Response) (*IntegrationsPostRespons
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -142386,6 +148128,13 @@ func ParseIntegrationsExchangePostResponse(rsp *http.Response) (*IntegrationsExc
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -142462,6 +148211,13 @@ func ParseIntegrationsPreviewPostResponse(rsp *http.Response) (*IntegrationsPrev
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -142529,6 +148285,13 @@ func ParseIntegrationsScopesGetResponse(rsp *http.Response) (*IntegrationsScopes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -142600,6 +148363,13 @@ func ParseIntegrationsIdDeleteResponse(rsp *http.Response) (*IntegrationsIdDelet
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -142675,6 +148445,13 @@ func ParseIntegrationsIdGetResponse(rsp *http.Response) (*IntegrationsIdGetRespo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -142757,6 +148534,13 @@ func ParseIntegrationsIdApprovePostResponse(rsp *http.Response) (*IntegrationsId
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -142846,6 +148630,13 @@ func ParseIntegrationsIdCallsGetResponse(rsp *http.Response) (*IntegrationsIdCal
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -142966,6 +148757,23 @@ func ParseIntegrationsIdCallsGetResponse(rsp *http.Response) (*IntegrationsIdCal
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers IntegrationsIdCallsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers IntegrationsIdCallsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -143057,6 +148865,13 @@ func ParseIntegrationsIdDeliveriesGetResponse(rsp *http.Response) (*Integrations
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -143177,6 +148992,23 @@ func ParseIntegrationsIdDeliveriesGetResponse(rsp *http.Response) (*Integrations
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers IntegrationsIdDeliveriesGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers IntegrationsIdDeliveriesGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -143243,6 +149075,13 @@ func ParseIntegrationsIdLogoGetResponse(rsp *http.Response) (*IntegrationsIdLogo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -143319,6 +149158,13 @@ func ParseIntegrationsIdSecretPostResponse(rsp *http.Response) (*IntegrationsIdS
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -143393,6 +149239,13 @@ func ParseIntegrationsIdSetupPostResponse(rsp *http.Response) (*IntegrationsIdSe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -143475,6 +149328,13 @@ func ParseIntegrationsIdWebhooksResumePostResponse(rsp *http.Response) (*Integra
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -143619,6 +149479,13 @@ func ParseNotificationsGetResponse(rsp *http.Response) (*NotificationsGetRespons
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -143721,6 +149588,23 @@ func ParseNotificationsGetResponse(rsp *http.Response) (*NotificationsGetRespons
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers NotificationsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers NotificationsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -143791,6 +149675,13 @@ func ParseNotificationsEmailGetResponse(rsp *http.Response) (*NotificationsEmail
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -143867,6 +149758,13 @@ func ParseNotificationsEmailPutResponse(rsp *http.Response) (*NotificationsEmail
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -143942,6 +149840,13 @@ func ParseNotificationsReadPostResponse(rsp *http.Response) (*NotificationsReadP
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -144010,6 +149915,13 @@ func ParseNotificationsUnreadCountGetResponse(rsp *http.Response) (*Notification
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -144073,6 +149985,13 @@ func ParseOauthClientsIdLogoGetResponse(rsp *http.Response) (*OauthClientsIdLogo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -144141,6 +150060,13 @@ func ParseOauthGrantsGetResponse(rsp *http.Response) (*OauthGrantsGetResponse, e
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -144212,6 +150138,13 @@ func ParseOauthGrantsIdDeleteResponse(rsp *http.Response) (*OauthGrantsIdDeleteR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -144301,6 +150234,13 @@ func ParseOauthGrantsIdCallsGetResponse(rsp *http.Response) (*OauthGrantsIdCalls
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -144421,6 +150361,23 @@ func ParseOauthGrantsIdCallsGetResponse(rsp *http.Response) (*OauthGrantsIdCalls
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers OauthGrantsIdCallsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers OauthGrantsIdCallsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -144498,6 +150455,13 @@ func ParseOauthRequestsIdGetResponse(rsp *http.Response) (*OauthRequestsIdGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -144581,6 +150545,13 @@ func ParseOauthRequestsIdPostResponse(rsp *http.Response) (*OauthRequestsIdPostR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -144662,6 +150633,13 @@ func ParsePlansGetResponse(rsp *http.Response) (*PlansGetResponse, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -144765,6 +150743,23 @@ func ParsePlansGetResponse(rsp *http.Response) (*PlansGetResponse, error) {
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers PlansGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers PlansGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -144843,6 +150838,13 @@ func ParsePlansPostResponse(rsp *http.Response) (*PlansPostResponse, error) {
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -144910,6 +150912,13 @@ func ParsePlansFeaturesGetResponse(rsp *http.Response) (*PlansFeaturesGetRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -144979,6 +150988,13 @@ func ParsePlansLimitsGetResponse(rsp *http.Response) (*PlansLimitsGetResponse, e
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -145042,6 +151058,13 @@ func ParsePlansIdDeleteResponse(rsp *http.Response) (*PlansIdDeleteResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -145118,6 +151141,13 @@ func ParsePlansIdGetResponse(rsp *http.Response) (*PlansIdGetResponse, error) {
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -145192,6 +151222,13 @@ func ParsePlansIdPatchResponse(rsp *http.Response) (*PlansIdPatchResponse, error
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -145274,6 +151311,13 @@ func ParseProjectGroupsGetResponse(rsp *http.Response) (*ProjectGroupsGetRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -145377,6 +151421,23 @@ func ParseProjectGroupsGetResponse(rsp *http.Response) (*ProjectGroupsGetRespons
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ProjectGroupsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ProjectGroupsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -145455,6 +151516,13 @@ func ParseProjectGroupsPostResponse(rsp *http.Response) (*ProjectGroupsPostRespo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -145530,6 +151598,13 @@ func ParseProjectGroupsBySlugSlugGetResponse(rsp *http.Response) (*ProjectGroups
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -145600,6 +151675,13 @@ func ParseProjectGroupsIdDeleteResponse(rsp *http.Response) (*ProjectGroupsIdDel
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -145675,6 +151757,13 @@ func ParseProjectGroupsIdGetResponse(rsp *http.Response) (*ProjectGroupsIdGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -145758,6 +151847,13 @@ func ParseProjectGroupsIdPatchResponse(rsp *http.Response) (*ProjectGroupsIdPatc
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -145829,6 +151925,13 @@ func ParseProjectGroupsIdAdminsUserIdDeleteResponse(rsp *http.Response) (*Projec
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -145899,6 +152002,13 @@ func ParseProjectGroupsIdAdminsUserIdPutResponse(rsp *http.Response) (*ProjectGr
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -145975,6 +152085,13 @@ func ParseProjectGroupsIdLabelsGetResponse(rsp *http.Response) (*ProjectGroupsId
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -146050,6 +152167,13 @@ func ParseProjectGroupsIdLabelsPostResponse(rsp *http.Response) (*ProjectGroupsI
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -146110,6 +152234,13 @@ func ParseProjectGroupsIdLabelsCategoryIdDeleteResponse(rsp *http.Response) (*Pr
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -146179,6 +152310,13 @@ func ParseProjectGroupsIdLabelsCategoryIdPatchResponse(rsp *http.Response) (*Pro
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -146247,6 +152385,13 @@ func ParseProjectGroupsIdLabelsCategoryIdValuesPostResponse(rsp *http.Response) 
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -146307,6 +152452,13 @@ func ParseProjectGroupsIdLabelsCategoryIdValuesValueIdDeleteResponse(rsp *http.R
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -146375,6 +152527,13 @@ func ParseProjectGroupsIdLabelsCategoryIdValuesValueIdPatchResponse(rsp *http.Re
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -146464,6 +152623,13 @@ func ParseProjectGroupsIdMembersGetResponse(rsp *http.Response) (*ProjectGroupsI
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -146584,6 +152750,23 @@ func ParseProjectGroupsIdMembersGetResponse(rsp *http.Response) (*ProjectGroupsI
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ProjectGroupsIdMembersGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ProjectGroupsIdMembersGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -146658,6 +152841,13 @@ func ParseProjectGroupsIdMembersUserIdDeleteResponse(rsp *http.Response) (*Proje
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -146728,6 +152918,13 @@ func ParseProjectGroupsIdMembersUserIdPutResponse(rsp *http.Response) (*ProjectG
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -146804,6 +153001,13 @@ func ParseProjectGroupsIdTaskStatusesGetResponse(rsp *http.Response) (*ProjectGr
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -146879,6 +153083,13 @@ func ParseProjectGroupsIdTaskStatusesPostResponse(rsp *http.Response) (*ProjectG
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -146939,6 +153150,13 @@ func ParseProjectGroupsIdTaskStatusesStatusIdDeleteResponse(rsp *http.Response) 
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -147014,6 +153232,13 @@ func ParseProjectGroupsIdTaskStatusesStatusIdPatchResponse(rsp *http.Response) (
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -147096,6 +153321,13 @@ func ParseProjectsGetResponse(rsp *http.Response) (*ProjectsGetResponse, error) 
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -147199,6 +153431,23 @@ func ParseProjectsGetResponse(rsp *http.Response) (*ProjectsGetResponse, error) 
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ProjectsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ProjectsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -147284,6 +153533,13 @@ func ParseProjectsPostResponse(rsp *http.Response) (*ProjectsPostResponse, error
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -147359,6 +153615,13 @@ func ParseProjectsBySlugSlugGetResponse(rsp *http.Response) (*ProjectsBySlugSlug
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -147426,6 +153689,13 @@ func ParseProjectsMyGetResponse(rsp *http.Response) (*ProjectsMyGetResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -147502,6 +153772,13 @@ func ParseProjectsTasksByNumberNumberGetResponse(rsp *http.Response) (*ProjectsT
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -147569,6 +153846,13 @@ func ParseProjectsTasksMineGetResponse(rsp *http.Response) (*ProjectsTasksMineGe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -147651,6 +153935,13 @@ func ParseProjectsTasksSearchGetResponse(rsp *http.Response) (*ProjectsTasksSear
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -147754,6 +154045,23 @@ func ParseProjectsTasksSearchGetResponse(rsp *http.Response) (*ProjectsTasksSear
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ProjectsTasksSearchGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ProjectsTasksSearchGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -147827,6 +154135,13 @@ func ParseProjectsIdDeleteResponse(rsp *http.Response) (*ProjectsIdDeleteRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -147902,6 +154217,13 @@ func ParseProjectsIdGetResponse(rsp *http.Response) (*ProjectsIdGetResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -147984,6 +154306,13 @@ func ParseProjectsIdPatchResponse(rsp *http.Response) (*ProjectsIdPatchResponse,
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -148073,6 +154402,13 @@ func ParseProjectsIdActivitiesGetResponse(rsp *http.Response) (*ProjectsIdActivi
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -148193,6 +154529,23 @@ func ParseProjectsIdActivitiesGetResponse(rsp *http.Response) (*ProjectsIdActivi
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ProjectsIdActivitiesGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ProjectsIdActivitiesGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -148270,6 +154623,13 @@ func ParseProjectsIdActivitiesCountGetResponse(rsp *http.Response) (*ProjectsIdA
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -148349,6 +154709,13 @@ func ParseProjectsIdAdminsUserIdDeleteResponse(rsp *http.Response) (*ProjectsIdA
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -148420,6 +154787,13 @@ func ParseProjectsIdAdminsUserIdPutResponse(rsp *http.Response) (*ProjectsIdAdmi
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -148487,6 +154861,13 @@ func ParseProjectsIdArchivePostResponse(rsp *http.Response) (*ProjectsIdArchiveP
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -148569,6 +154950,13 @@ func ParseProjectsIdBoardsGetResponse(rsp *http.Response) (*ProjectsIdBoardsGetR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -148672,6 +155060,23 @@ func ParseProjectsIdBoardsGetResponse(rsp *http.Response) (*ProjectsIdBoardsGetR
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ProjectsIdBoardsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ProjectsIdBoardsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -148742,6 +155147,13 @@ func ParseProjectsIdBoardsPostResponse(rsp *http.Response) (*ProjectsIdBoardsPos
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -148818,6 +155230,13 @@ func ParseProjectsIdBoardsBySlugSlugGetResponse(rsp *http.Response) (*ProjectsId
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -148878,6 +155297,13 @@ func ParseProjectsIdBoardsBoardIdDeleteResponse(rsp *http.Response) (*ProjectsId
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -148954,6 +155380,13 @@ func ParseProjectsIdBoardsBoardIdGetResponse(rsp *http.Response) (*ProjectsIdBoa
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -149029,6 +155462,13 @@ func ParseProjectsIdBoardsBoardIdPatchResponse(rsp *http.Response) (*ProjectsIdB
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -149099,6 +155539,13 @@ func ParseProjectsIdFavoriteDeleteResponse(rsp *http.Response) (*ProjectsIdFavor
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -149171,6 +155618,13 @@ func ParseProjectsIdFavoritePutResponse(rsp *http.Response) (*ProjectsIdFavorite
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -149238,6 +155692,13 @@ func ParseProjectsIdLabelsGetResponse(rsp *http.Response) (*ProjectsIdLabelsGetR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -149314,6 +155775,13 @@ func ParseProjectsIdLabelsPostResponse(rsp *http.Response) (*ProjectsIdLabelsPos
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -149374,6 +155842,13 @@ func ParseProjectsIdLabelsCategoryIdDeleteResponse(rsp *http.Response) (*Project
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -149443,6 +155918,13 @@ func ParseProjectsIdLabelsCategoryIdPatchResponse(rsp *http.Response) (*Projects
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -149511,6 +155993,13 @@ func ParseProjectsIdLabelsCategoryIdValuesPostResponse(rsp *http.Response) (*Pro
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -149571,6 +156060,13 @@ func ParseProjectsIdLabelsCategoryIdValuesValueIdDeleteResponse(rsp *http.Respon
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -149639,6 +156135,13 @@ func ParseProjectsIdLabelsCategoryIdValuesValueIdPatchResponse(rsp *http.Respons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -149728,6 +156231,13 @@ func ParseProjectsIdMembersGetResponse(rsp *http.Response) (*ProjectsIdMembersGe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -149848,6 +156358,23 @@ func ParseProjectsIdMembersGetResponse(rsp *http.Response) (*ProjectsIdMembersGe
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ProjectsIdMembersGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ProjectsIdMembersGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -149929,6 +156456,13 @@ func ParseProjectsIdMembersUserIdDeleteResponse(rsp *http.Response) (*ProjectsId
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -150000,6 +156534,13 @@ func ParseProjectsIdMembersUserIdPutResponse(rsp *http.Response) (*ProjectsIdMem
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -150067,6 +156608,13 @@ func ParseProjectsIdMilestonesGetResponse(rsp *http.Response) (*ProjectsIdMilest
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -150143,6 +156691,13 @@ func ParseProjectsIdMilestonesPostResponse(rsp *http.Response) (*ProjectsIdMiles
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -150203,6 +156758,13 @@ func ParseProjectsIdMilestonesMilestoneIdDeleteResponse(rsp *http.Response) (*Pr
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -150279,6 +156841,13 @@ func ParseProjectsIdMilestonesMilestoneIdGetResponse(rsp *http.Response) (*Proje
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -150354,6 +156923,13 @@ func ParseProjectsIdMilestonesMilestoneIdPatchResponse(rsp *http.Response) (*Pro
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -150428,6 +157004,13 @@ func ParseProjectsIdMilestonesMilestoneIdCompletedPutResponse(rsp *http.Response
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -150511,6 +157094,13 @@ func ParseProjectsIdMovePostResponse(rsp *http.Response) (*ProjectsIdMovePostRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -150592,6 +157182,13 @@ func ParseProjectsIdSprintsGetResponse(rsp *http.Response) (*ProjectsIdSprintsGe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -150695,6 +157292,23 @@ func ParseProjectsIdSprintsGetResponse(rsp *http.Response) (*ProjectsIdSprintsGe
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ProjectsIdSprintsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ProjectsIdSprintsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -150773,6 +157387,13 @@ func ParseProjectsIdSprintsCurrentClosePostResponse(rsp *http.Response) (*Projec
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -150847,6 +157468,13 @@ func ParseProjectsIdSprintsSprintGetResponse(rsp *http.Response) (*ProjectsIdSpr
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -150923,6 +157551,13 @@ func ParseProjectsIdStartHereGetResponse(rsp *http.Response) (*ProjectsIdStartHe
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -150984,6 +157619,13 @@ func ParseProjectsIdStartHereOrderPutResponse(rsp *http.Response) (*ProjectsIdSt
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -151044,6 +157686,13 @@ func ParseProjectsIdStartHereDocumentIdDeleteResponse(rsp *http.Response) (*Proj
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -151112,6 +157761,13 @@ func ParseProjectsIdStartHereDocumentIdPutResponse(rsp *http.Response) (*Project
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -151195,6 +157851,13 @@ func ParseProjectsIdStatusesInheritancePutResponse(rsp *http.Response) (*Project
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -151269,6 +157932,13 @@ func ParseProjectsIdTaskStatusesGetResponse(rsp *http.Response) (*ProjectsIdTask
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -151345,6 +158015,13 @@ func ParseProjectsIdTaskStatusesPostResponse(rsp *http.Response) (*ProjectsIdTas
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -151405,6 +158082,13 @@ func ParseProjectsIdTaskStatusesStatusIdDeleteResponse(rsp *http.Response) (*Pro
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -151480,6 +158164,13 @@ func ParseProjectsIdTaskStatusesStatusIdPatchResponse(rsp *http.Response) (*Proj
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -151562,6 +158253,13 @@ func ParseProjectsIdTasksGetResponse(rsp *http.Response) (*ProjectsIdTasksGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -151665,6 +158363,23 @@ func ParseProjectsIdTasksGetResponse(rsp *http.Response) (*ProjectsIdTasksGetRes
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers ProjectsIdTasksGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers ProjectsIdTasksGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -151736,6 +158451,13 @@ func ParseProjectsIdTasksPostResponse(rsp *http.Response) (*ProjectsIdTasksPostR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -151796,6 +158518,13 @@ func ParseProjectsIdTasksTaskIdDeleteResponse(rsp *http.Response) (*ProjectsIdTa
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -151872,6 +158601,13 @@ func ParseProjectsIdTasksTaskIdGetResponse(rsp *http.Response) (*ProjectsIdTasks
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -151939,6 +158675,13 @@ func ParseProjectsIdTasksTaskIdPatchResponse(rsp *http.Response) (*ProjectsIdTas
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -152008,6 +158751,13 @@ func ParseProjectsIdTasksTaskIdArchivedPutResponse(rsp *http.Response) (*Project
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -152075,6 +158825,13 @@ func ParseProjectsIdTasksTaskIdClosedPutResponse(rsp *http.Response) (*ProjectsI
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -152146,6 +158903,13 @@ func ParseProjectsIdTasksTaskIdCommentsCommentIdDeleteResponse(rsp *http.Respons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -152222,6 +158986,13 @@ func ParseProjectsIdTasksTaskIdCommentsCommentIdPatchResponse(rsp *http.Response
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -152292,6 +159063,13 @@ func ParseProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiDeleteResponse(rsp
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -152364,6 +159142,13 @@ func ParseProjectsIdTasksTaskIdCommentsCommentIdReactionsEmojiPutResponse(rsp *h
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -152431,6 +159216,13 @@ func ParseProjectsIdTasksTaskIdCompletedPutResponse(rsp *http.Response) (*Projec
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -152507,6 +159299,13 @@ func ParseProjectsIdTasksTaskIdPositionPutResponse(rsp *http.Response) (*Project
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -152574,6 +159373,13 @@ func ParseProjectsIdTasksTaskIdThreadsGetResponse(rsp *http.Response) (*Projects
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -152650,6 +159456,13 @@ func ParseProjectsIdTasksTaskIdThreadsPostResponse(rsp *http.Response) (*Project
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -152724,6 +159537,13 @@ func ParseProjectsIdTasksTaskIdThreadsThreadIdCommentsPostResponse(rsp *http.Res
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -152800,6 +159620,13 @@ func ParseProjectsIdTasksBatchPatchResponse(rsp *http.Response) (*ProjectsIdTask
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -152867,6 +159694,13 @@ func ParseProjectsIdUnarchivePostResponse(rsp *http.Response) (*ProjectsIdUnarch
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -152936,6 +159770,13 @@ func ParseRealtimePresenceGetResponse(rsp *http.Response) (*RealtimePresenceGetR
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -152999,6 +159840,13 @@ func ParseRealtimePresencePutResponse(rsp *http.Response) (*RealtimePresencePutR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -153067,6 +159915,13 @@ func ParseRealtimeTicketsPostResponse(rsp *http.Response) (*RealtimeTicketsPostR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -153138,6 +159993,13 @@ func ParseSaasPlansExternalIdDeleteResponse(rsp *http.Response) (*SaasPlansExter
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -153221,6 +160083,13 @@ func ParseSaasPlansExternalIdPutResponse(rsp *http.Response) (*SaasPlansExternal
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -153288,6 +160157,13 @@ func ParseSaasSlugsSlugGetResponse(rsp *http.Response) (*SaasSlugsSlugGetRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -153357,6 +160233,13 @@ func ParseSaasUsageGetResponse(rsp *http.Response) (*SaasUsageGetResponse, error
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -153420,6 +160303,13 @@ func ParseSaasWorkspacesExternalIdDeleteResponse(rsp *http.Response) (*SaasWorks
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -153495,6 +160385,13 @@ func ParseSaasWorkspacesExternalIdGetResponse(rsp *http.Response) (*SaasWorkspac
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -153578,6 +160475,13 @@ func ParseSaasWorkspacesExternalIdPutResponse(rsp *http.Response) (*SaasWorkspac
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -153652,6 +160556,13 @@ func ParseSaasWorkspacesExternalIdPlanCheckPostResponse(rsp *http.Response) (*Sa
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -153778,6 +160689,13 @@ func ParseSessionsGetResponse(rsp *http.Response) (*SessionsGetResponse, error) 
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -153841,6 +160759,13 @@ func ParseSessionsHeadResponse(rsp *http.Response) (*SessionsHeadResponse, error
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -153909,6 +160834,13 @@ func ParseSessionsPatchResponse(rsp *http.Response) (*SessionsPatchResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -153985,6 +160917,13 @@ func ParseSessionsPostResponse(rsp *http.Response) (*SessionsPostResponse, error
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ResterrorsError
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -154060,6 +160999,13 @@ func ParseSessionsAppPostResponse(rsp *http.Response) (*SessionsAppPostResponse,
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -154127,6 +161073,13 @@ func ParseSessionsMfaPostResponse(rsp *http.Response) (*SessionsMfaPostResponse,
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ResterrorsError
@@ -154210,6 +161163,13 @@ func ParseSessionsReauthPostResponse(rsp *http.Response) (*SessionsReauthPostRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -154277,6 +161237,13 @@ func ParseSessionsReauthOptionsPostResponse(rsp *http.Response) (*SessionsReauth
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -154352,6 +161319,13 @@ func ParseSessionsRefreshGetResponse(rsp *http.Response) (*SessionsRefreshGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -154434,6 +161408,13 @@ func ParseSettingsGetResponse(rsp *http.Response) (*SettingsGetResponse, error) 
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -154537,6 +161518,23 @@ func ParseSettingsGetResponse(rsp *http.Response) (*SettingsGetResponse, error) 
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers SettingsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers SettingsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -154607,6 +161605,13 @@ func ParseSettingsCategoriesGetResponse(rsp *http.Response) (*SettingsCategories
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -154744,6 +161749,13 @@ func ParseSettingsKeyGetResponse(rsp *http.Response) (*SettingsKeyGetResponse, e
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -154818,6 +161830,13 @@ func ParseSettingsKeyPatchResponse(rsp *http.Response) (*SettingsKeyPatchRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -154900,6 +161919,13 @@ func ParseStoragesGetResponse(rsp *http.Response) (*StoragesGetResponse, error) 
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -155003,6 +162029,23 @@ func ParseStoragesGetResponse(rsp *http.Response) (*StoragesGetResponse, error) 
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers StoragesGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers StoragesGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -155081,6 +162124,13 @@ func ParseStoragesAzblobPostResponse(rsp *http.Response) (*StoragesAzblobPostRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -155155,6 +162205,13 @@ func ParseStoragesLocalPostResponse(rsp *http.Response) (*StoragesLocalPostRespo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -155231,6 +162288,13 @@ func ParseStoragesS3PostResponse(rsp *http.Response) (*StoragesS3PostResponse, e
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -155295,6 +162359,13 @@ func ParseStoragesValidatePostResponse(rsp *http.Response) (*StoragesValidatePos
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -155358,6 +162429,13 @@ func ParseStoragesIdDeleteResponse(rsp *http.Response) (*StoragesIdDeleteRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -155433,6 +162511,13 @@ func ParseStoragesIdGetResponse(rsp *http.Response) (*StoragesIdGetResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -155516,6 +162601,13 @@ func ParseStoragesIdPatchResponse(rsp *http.Response) (*StoragesIdPatchResponse,
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -155586,6 +162678,13 @@ func ParseStoragesIdDefaultPutResponse(rsp *http.Response) (*StoragesIdDefaultPu
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -155668,6 +162767,13 @@ func ParseUsersGetResponse(rsp *http.Response) (*UsersGetResponse, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -155771,6 +162877,23 @@ func ParseUsersGetResponse(rsp *http.Response) (*UsersGetResponse, error) {
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers UsersGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers UsersGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -155849,6 +162972,13 @@ func ParseUsersPostResponse(rsp *http.Response) (*UsersPostResponse, error) {
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -155924,6 +163054,13 @@ func ParseUsersActivatePatchResponse(rsp *http.Response) (*UsersActivatePatchRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -155992,6 +163129,13 @@ func ParseUsersMePatchResponse(rsp *http.Response) (*UsersMePatchResponse, error
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -156059,6 +163203,13 @@ func ParseUsersMeIdentitiesGetResponse(rsp *http.Response) (*UsersMeIdentitiesGe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -156131,6 +163282,13 @@ func ParseUsersMeIdentitiesIdentityIdDeleteResponse(rsp *http.Response) (*UsersM
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -156198,6 +163356,13 @@ func ParseUsersMeMfaGetResponse(rsp *http.Response) (*UsersMeMfaGetResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -156267,6 +163432,13 @@ func ParseUsersMeMfaRecoveryCodesPostResponse(rsp *http.Response) (*UsersMeMfaRe
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -156334,6 +163506,13 @@ func ParseUsersMeMfaTotpPostResponse(rsp *http.Response) (*UsersMeMfaTotpPostRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -156417,6 +163596,13 @@ func ParseUsersMeMfaTotpConfirmPostResponse(rsp *http.Response) (*UsersMeMfaTotp
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -156499,6 +163685,13 @@ func ParseUsersMeMfaWebauthnPostResponse(rsp *http.Response) (*UsersMeMfaWebauth
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -156566,6 +163759,13 @@ func ParseUsersMeMfaWebauthnOptionsPostResponse(rsp *http.Response) (*UsersMeMfa
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -156638,6 +163838,13 @@ func ParseUsersMeMfaFactorIdDeleteResponse(rsp *http.Response) (*UsersMeMfaFacto
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -156705,6 +163912,13 @@ func ParseUsersMeOnboardingGetResponse(rsp *http.Response) (*UsersMeOnboardingGe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -156774,6 +163988,13 @@ func ParseUsersMeOnboardingPatchResponse(rsp *http.Response) (*UsersMeOnboarding
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -156837,6 +164058,13 @@ func ParseUsersMePasswordPatchResponse(rsp *http.Response) (*UsersMePasswordPatc
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ResterrorsError
@@ -156912,6 +164140,13 @@ func ParseUsersMeSessionsDeleteResponse(rsp *http.Response) (*UsersMeSessionsDel
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -156994,6 +164229,13 @@ func ParseUsersMeSessionsGetResponse(rsp *http.Response) (*UsersMeSessionsGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -157097,6 +164339,23 @@ func ParseUsersMeSessionsGetResponse(rsp *http.Response) (*UsersMeSessionsGetRes
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers UsersMeSessionsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers UsersMeSessionsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -157171,6 +164430,13 @@ func ParseUsersMeSessionsSessionIdDeleteResponse(rsp *http.Response) (*UsersMeSe
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -157241,6 +164507,13 @@ func ParseUsersMeTrustedBrowsersBrowserIdDeleteResponse(rsp *http.Response) (*Us
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -157317,6 +164590,13 @@ func ParseUsersRecoverPatchResponse(rsp *http.Response) (*UsersRecoverPatchRespo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -157377,6 +164657,13 @@ func ParseUsersRecoverPostResponse(rsp *http.Response) (*UsersRecoverPostRespons
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -157460,6 +164747,13 @@ func ParseUsersUserIdGetResponse(rsp *http.Response) (*UsersUserIdGetResponse, e
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -157535,6 +164829,13 @@ func ParseUsersUserIdPatchResponse(rsp *http.Response) (*UsersUserIdPatchRespons
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -157598,6 +164899,13 @@ func ParseUsersUserIdMfaDeleteResponse(rsp *http.Response) (*UsersUserIdMfaDelet
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -157674,6 +164982,13 @@ func ParseUsersUserIdNamesWorkspacePatchResponse(rsp *http.Response) (*UsersUser
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -157749,6 +165064,13 @@ func ParseUsersUserIdSessionsDeleteResponse(rsp *http.Response) (*UsersUserIdSes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -157817,6 +165139,13 @@ func ParseUsersUserIdWorkspacesGetResponse(rsp *http.Response) (*UsersUserIdWork
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -157877,6 +165206,13 @@ func ParseValidationsPasswordPostResponse(rsp *http.Response) (*ValidationsPassw
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -157959,6 +165295,13 @@ func ParseWorkspacesGetResponse(rsp *http.Response) (*WorkspacesGetResponse, err
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -158062,6 +165405,23 @@ func ParseWorkspacesGetResponse(rsp *http.Response) (*WorkspacesGetResponse, err
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers WorkspacesGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers WorkspacesGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -158132,6 +165492,13 @@ func ParseWorkspacesPatchResponse(rsp *http.Response) (*WorkspacesPatchResponse,
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -158208,6 +165575,13 @@ func ParseWorkspacesPostResponse(rsp *http.Response) (*WorkspacesPostResponse, e
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -158275,6 +165649,13 @@ func ParseWorkspacesActivityGetResponse(rsp *http.Response) (*WorkspacesActivity
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -158347,6 +165728,13 @@ func ParseWorkspacesAdminIdAdminsUserIdDeleteResponse(rsp *http.Response) (*Work
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -158417,6 +165805,13 @@ func ParseWorkspacesAdminIdAdminsUserIdPutResponse(rsp *http.Response) (*Workspa
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -158489,6 +165884,13 @@ func ParseWorkspacesAdminIdMembersUserIdDeleteResponse(rsp *http.Response) (*Wor
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -158559,6 +165961,13 @@ func ParseWorkspacesAdminIdMembersUserIdPutResponse(rsp *http.Response) (*Worksp
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -158638,6 +166047,13 @@ func ParseWorkspacesAdminIdMembersUserIdDataDeleteResponse(rsp *http.Response) (
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -158708,6 +166124,13 @@ func ParseWorkspacesAdminsUserIdDeleteResponse(rsp *http.Response) (*WorkspacesA
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -158780,6 +166203,13 @@ func ParseWorkspacesAdminsUserIdPutResponse(rsp *http.Response) (*WorkspacesAdmi
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -158847,6 +166277,13 @@ func ParseWorkspacesBySlugSlugGetResponse(rsp *http.Response) (*WorkspacesBySlug
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -158916,6 +166353,13 @@ func ParseWorkspacesConnectionsGetResponse(rsp *http.Response) (*WorkspacesConne
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -158984,6 +166428,13 @@ func ParseWorkspacesConnectionsPostResponse(rsp *http.Response) (*WorkspacesConn
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -159047,6 +166498,13 @@ func ParseWorkspacesConnectionsConnectionIdDeleteResponse(rsp *http.Response) (*
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -159116,6 +166574,13 @@ func ParseWorkspacesConnectionsConnectionIdPatchResponse(rsp *http.Response) (*W
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -159184,6 +166649,13 @@ func ParseWorkspacesConnectionsConnectionIdTestPostResponse(rsp *http.Response) 
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -159251,6 +166723,13 @@ func ParseWorkspacesDomainsGetResponse(rsp *http.Response) (*WorkspacesDomainsGe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -159327,6 +166806,13 @@ func ParseWorkspacesDomainsPostResponse(rsp *http.Response) (*WorkspacesDomainsP
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -159390,6 +166876,13 @@ func ParseWorkspacesDomainsDomainIdDeleteResponse(rsp *http.Response) (*Workspac
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -159466,6 +166959,13 @@ func ParseWorkspacesDomainsDomainIdVerifyPostResponse(rsp *http.Response) (*Work
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -159533,6 +167033,13 @@ func ParseWorkspacesEmojiGetResponse(rsp *http.Response) (*WorkspacesEmojiGetRes
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -159604,6 +167111,13 @@ func ParseWorkspacesEmojiShortcodeDeleteResponse(rsp *http.Response) (*Workspace
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -159679,6 +167193,13 @@ func ParseWorkspacesEmojiShortcodePutResponse(rsp *http.Response) (*WorkspacesEm
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -159761,6 +167282,13 @@ func ParseWorkspacesGroupsGetResponse(rsp *http.Response) (*WorkspacesGroupsGetR
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -159864,6 +167392,23 @@ func ParseWorkspacesGroupsGetResponse(rsp *http.Response) (*WorkspacesGroupsGetR
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers WorkspacesGroupsGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers WorkspacesGroupsGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -159942,6 +167487,13 @@ func ParseWorkspacesGroupsPostResponse(rsp *http.Response) (*WorkspacesGroupsPos
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -160012,6 +167564,13 @@ func ParseWorkspacesGroupsGroupIdDeleteResponse(rsp *http.Response) (*Workspaces
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -160088,6 +167647,13 @@ func ParseWorkspacesGroupsGroupIdGetResponse(rsp *http.Response) (*WorkspacesGro
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -160162,6 +167728,13 @@ func ParseWorkspacesGroupsGroupIdPatchResponse(rsp *http.Response) (*WorkspacesG
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -160251,6 +167824,13 @@ func ParseWorkspacesGroupsGroupIdMembersGetResponse(rsp *http.Response) (*Worksp
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -160371,6 +167951,23 @@ func ParseWorkspacesGroupsGroupIdMembersGetResponse(rsp *http.Response) (*Worksp
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers WorkspacesGroupsGroupIdMembersGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers WorkspacesGroupsGroupIdMembersGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -160449,6 +168046,13 @@ func ParseWorkspacesGroupsGroupIdMembersPostResponse(rsp *http.Response) (*Works
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -160519,6 +168123,13 @@ func ParseWorkspacesGroupsGroupIdMembersUserIdDeleteResponse(rsp *http.Response)
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -160595,6 +168206,13 @@ func ParseWorkspacesGroupsGroupIdStartHereGetResponse(rsp *http.Response) (*Work
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -160656,6 +168274,13 @@ func ParseWorkspacesGroupsGroupIdStartHereOrderPutResponse(rsp *http.Response) (
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -160716,6 +168341,13 @@ func ParseWorkspacesGroupsGroupIdStartHereDocumentIdDeleteResponse(rsp *http.Res
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -160784,6 +168416,13 @@ func ParseWorkspacesGroupsGroupIdStartHereDocumentIdPutResponse(rsp *http.Respon
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -160866,6 +168505,13 @@ func ParseWorkspacesMembersGetResponse(rsp *http.Response) (*WorkspacesMembersGe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500Paginated
@@ -160969,6 +168615,23 @@ func ParseWorkspacesMembersGetResponse(rsp *http.Response) (*WorkspacesMembersGe
 			headers.Link = &value
 		}
 		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers WorkspacesMembersGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
 	case rsp.StatusCode == 500:
 		var headers WorkspacesMembersGetResponse500Headers
 		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
@@ -161047,6 +168710,13 @@ func ParseWorkspacesMembersPostResponse(rsp *http.Response) (*WorkspacesMembersP
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -161114,6 +168784,13 @@ func ParseWorkspacesMembersMePatchResponse(rsp *http.Response) (*WorkspacesMembe
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -161186,6 +168863,13 @@ func ParseWorkspacesMembersMeDataDeleteResponse(rsp *http.Response) (*Workspaces
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -161249,6 +168933,13 @@ func ParseWorkspacesMembersMePictureDeleteResponse(rsp *http.Response) (*Workspa
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -161317,6 +169008,13 @@ func ParseWorkspacesMembersMePicturePutResponse(rsp *http.Response) (*Workspaces
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -161388,6 +169086,13 @@ func ParseWorkspacesMembersUserIdDeleteResponse(rsp *http.Response) (*Workspaces
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -161463,6 +169168,13 @@ func ParseWorkspacesMembersUserIdGetResponse(rsp *http.Response) (*WorkspacesMem
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -161546,6 +169258,13 @@ func ParseWorkspacesMembersUserIdPatchResponse(rsp *http.Response) (*WorkspacesM
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -161627,6 +169346,13 @@ func ParseWorkspacesMembersUserIdInvitationPostResponse(rsp *http.Response) (*Wo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ResterrorsError
@@ -161713,6 +169439,13 @@ func ParseWorkspacesMembersUserIdPictureDeleteResponse(rsp *http.Response) (*Wor
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -161794,6 +169527,13 @@ func ParseWorkspacesMembersUserIdPicturePutResponse(rsp *http.Response) (*Worksp
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -161877,6 +169617,13 @@ func ParseWorkspacesMembersUserIdSessionsDeleteResponse(rsp *http.Response) (*Wo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -161944,6 +169691,13 @@ func ParseWorkspacesMembersBatchGetResponse(rsp *http.Response) (*WorkspacesMemb
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -162013,6 +169767,13 @@ func ParseWorkspacesPlanGetResponse(rsp *http.Response) (*WorkspacesPlanGetRespo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -162080,6 +169841,13 @@ func ParseWorkspacesPrincipalsGetResponse(rsp *http.Response) (*WorkspacesPrinci
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -162149,6 +169917,13 @@ func ParseWorkspacesSettingsGetResponse(rsp *http.Response) (*WorkspacesSettings
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -162216,6 +169991,13 @@ func ParseWorkspacesSettingsPatchResponse(rsp *http.Response) (*WorkspacesSettin
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -162285,6 +170067,13 @@ func ParseWorkspacesWorkHoursGetResponse(rsp *http.Response) (*WorkspacesWorkHou
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -162352,6 +170141,13 @@ func ParseWorkspacesWorkHoursPutResponse(rsp *http.Response) (*WorkspacesWorkHou
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -162424,6 +170220,13 @@ func ParseWorkspacesIdDeleteResponse(rsp *http.Response) (*WorkspacesIdDeleteRes
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -162491,6 +170294,13 @@ func ParseWorkspacesIdGetResponse(rsp *http.Response) (*WorkspacesIdGetResponse,
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -162574,6 +170384,13 @@ func ParseWorkspacesIdPatchResponse(rsp *http.Response) (*WorkspacesIdPatchRespo
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -162655,6 +170472,13 @@ func ParseWorkspacesIdRestorePostResponse(rsp *http.Response) (*WorkspacesIdRest
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500

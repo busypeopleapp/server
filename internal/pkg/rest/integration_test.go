@@ -26,7 +26,7 @@ func Test_Server_IntegrationScopes(t *testing.T) {
 		Bot:         types.NewIDV7Random(),
 		Scopes:      []integrations.Scope{integrations.ScopeTasksRead},
 	}
-	s := rest.New(nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
+	s := rest.New(nil, nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
 	handler := func(_ context.Context, _ specsAnonInput) (route.Response, error) {
 		return route.Response{StatusCode: http.StatusOK, Response: &specsOutput{Name: "ok"}}, nil
 	}

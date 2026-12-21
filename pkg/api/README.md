@@ -39,17 +39,17 @@ if err != nil {
 fmt.Println(res.JSON200.Name)
 ```
 
-| Option                            | Does                                                                                       |
-|-----------------------------------|--------------------------------------------------------------------------------------------|
-| `WithURL(u)`                      | The address of the API, such as `https://api.example.com`. Required                        |
-| `WithHTTPClient(c)`               | The client requests go through, `http.DefaultClient` by default: give one with a timeout   |
-| `WithToken(token)`                | The session's token, sent as `Authorization: Bearer` on every request                      |
-| `WithTokenFunc(f)`                | The token of each request, such as the latest one a refresh returned; none sent when empty |
-| `WithClientName("desktop/1.2.3")` | `X-BusyPeople-Client`: what the client is, which names the session at sign-in              |
-| `WithWorkspace(id)`               | `X-BusyPeople-Workspace` on every request, unless a call's params give another             |
-| `WithHeader(key, value)`          | Any other header on every request, unless the call sets it                                 |
-| `WithLogger(l)`                   | Logs every request at debug level (see [Logs](#logs))                                      |
-| `WithoutVersionCheck()`           | Skips the [version check](#version-check)                                                  |
+| Option                            | Does                                                                                                                                                          |
+|-----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `WithURL(u)`                      | The address of the API, such as `https://api.example.com`. Required                                                                                           |
+| `WithHTTPClient(c)`               | The client requests go through, `http.DefaultClient` by default: give one with a timeout                                                                      |
+| `WithToken(token)`                | The session's token, sent as `Authorization: Bearer` on every request                                                                                         |
+| `WithTokenFunc(f)`                | The token of each request, such as the latest one a refresh returned; none sent when empty                                                                    |
+| `WithClientName("desktop/1.2.3")` | `X-BusyPeople-Client`: what the client is, which names the session at sign-in, and which the instance refuses when older than its minimum ([Errors](#errors)) |
+| `WithWorkspace(id)`               | `X-BusyPeople-Workspace` on every request, unless a call's params give another                                                                                |
+| `WithHeader(key, value)`          | Any other header on every request, unless the call sets it                                                                                                    |
+| `WithLogger(l)`                   | Logs every request at debug level (see [Logs](#logs))                                                                                                         |
+| `WithoutVersionCheck()`           | Skips the [version check](#version-check)                                                                                                                     |
 
 A call can still set its own headers, with its params or a `RequestEditorFn`: they win over the client's.
 
@@ -134,13 +134,14 @@ A server that is not a release (`0.0.0`, a development build) always does. Other
 
 Every answer outside 2xx is returned as the call's error, an `*api.APIError` with the HTTP status and the API error's `type`, `message`, `details`, `fields` and `data`. `errors.Is` matches it with:
 
-| Sentinel              | Status |
-|-----------------------|--------|
-| `api.ErrUnauthorized` | `401`  |
-| `api.ErrForbidden`    | `403`  |
-| `api.ErrNotFound`     | `404`  |
-| `api.ErrConflict`     | `409`  |
-| `api.ErrInvalid`      | `422`  |
+| Sentinel                   | Status |
+|----------------------------|--------|
+| `api.ErrUnauthorized`      | `401`  |
+| `api.ErrForbidden`         | `403`  |
+| `api.ErrNotFound`          | `404`  |
+| `api.ErrConflict`          | `409`  |
+| `api.ErrInvalid`           | `422`  |
+| `api.ErrAppUpdateRequired` | `426`  |
 
 ```go
 _, err := c.WorkspacesBySlugSlugGetWithResponse(ctx, "acme")
@@ -156,6 +157,17 @@ case err != nil:
 ```
 
 The answers' `JSON4xx` and `JSON5xx` fields are therefore always empty.
+
+An instance can refuse the apps older than a minimum version of each kind (`desktop`, `android`, `iphone`, `ipad`, `cli`), as `WithClientName` names them: every route then answers `426 AppUpdateRequired`, matched by `api.ErrAppUpdateRequired`, except `GET /monitoring/version`, `GET /settings/public` (whose `app_min_versions` gives the minimums in force) and `DELETE /sessions`, so that the app can tell its user and sign out. `APIError.AppUpdate()` gives the kind and the minimum:
+
+```go
+var apiErr *api.APIError
+if errors.As(err, &apiErr) {
+	if update, ok := apiErr.AppUpdate(); ok {
+		fmt.Printf("Update BusyPeople to version %s or later to use this workspace\n", update.MinVersion)
+	}
+}
+```
 
 ## Logs
 

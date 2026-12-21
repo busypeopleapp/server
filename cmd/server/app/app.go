@@ -7,6 +7,7 @@ import (
 	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/adminlogs"
+	"busypeople.tech/server/internal/pkg/appversions"
 	authPkg "busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/broker"
 	brokerCleaner "busypeople.tech/server/internal/pkg/broker/cleaner"
@@ -54,6 +55,7 @@ import (
 	"busypeople.tech/server/internal/pkg/realtime"
 	"busypeople.tech/server/internal/pkg/renders"
 	"busypeople.tech/server/internal/pkg/rest"
+	"busypeople.tech/server/internal/pkg/rest/middlewares/appversion"
 	authMiddleware "busypeople.tech/server/internal/pkg/rest/middlewares/auth"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/cors"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
@@ -196,6 +198,7 @@ func coreModules() []fx.Option {
 func serverModules() []fx.Option {
 	return []fx.Option{
 		// Background jobs and their domains
+		appversions.Module,
 		botviews.Module,
 		calendars.Module,
 		chats.Module,
@@ -210,6 +213,7 @@ func serverModules() []fx.Option {
 		signin.Module,
 
 		// Middlewares
+		appversion.Module,
 		authMiddleware.Module,
 		cors.Module,
 		locale.Module,

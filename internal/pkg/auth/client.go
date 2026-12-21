@@ -7,8 +7,9 @@ import (
 )
 
 // ClientHeader is the header in which a client says what it is, as
-// `<kind>/<version>` (`web/1.2.3`, `desktop/dev`). It is read at sign-in
-// only, as a label: it never grants anything.
+// `<kind>/<version>` (`web/1.2.3`, `desktop/dev`). It names the session at
+// sign-in, and lets the instance refuse an app older than its minimum
+// version of it (appversions): it never grants anything.
 const ClientHeader = "X-BusyPeople-Client"
 
 // maxUserAgent is the longest user agent kept on a session.

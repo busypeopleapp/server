@@ -31,9 +31,13 @@ func (r *Resources) HandleGetTaskThreads(ctx context.Context, in TaskThreadsInpu
 	if err != nil {
 		return route.Response{}, fmt.Errorf("failed to list task threads: %w", err)
 	}
+	links, err := docsResource.CommentMarkdownLinks(ctx, r.documents, in.WorkspaceID, in.Markdown)
+	if err != nil {
+		return route.Response{}, err
+	}
 	out := TaskThreadsOutput{List: make([]TaskThreadOutput, 0, len(threads))}
 	for _, th := range threads {
-		thread, errThread := r.taskThreadOutput(ctx, th)
+		thread, errThread := r.taskThreadOutput(ctx, th, links)
 		if errThread != nil {
 			return route.Response{}, errThread
 		}
@@ -60,7 +64,7 @@ func (r *Resources) HandlePostTaskThread(ctx context.Context, in PostTaskThreadI
 	if err != nil {
 		return route.Response{}, taskCommentError(ctx, err)
 	}
-	out, err := r.taskThreadOutput(ctx, th)
+	out, err := r.taskThreadOutput(ctx, th, nil)
 	if err != nil {
 		return route.Response{}, err
 	}
@@ -81,7 +85,7 @@ func (r *Resources) HandlePostTaskComment(ctx context.Context, in PostTaskCommen
 	if err != nil {
 		return route.Response{}, taskCommentError(ctx, err)
 	}
-	out, err := docsResource.CommentOutputOf(ctx, r.documents, r.apps, c)
+	out, err := docsResource.CommentOutputOf(ctx, r.documents, r.apps, c, nil)
 	if err != nil {
 		return route.Response{}, err
 	}
@@ -107,7 +111,7 @@ func (r *Resources) HandlePatchTaskComment(ctx context.Context, in PatchTaskComm
 	if c, err = r.documents.TaskComment(ctx, t, in.CommentID); err != nil {
 		return route.Response{}, taskCommentError(ctx, err)
 	}
-	out, err := docsResource.CommentOutputOf(ctx, r.documents, r.apps, c)
+	out, err := docsResource.CommentOutputOf(ctx, r.documents, r.apps, c, nil)
 	if err != nil {
 		return route.Response{}, err
 	}
@@ -321,15 +325,20 @@ func (r *Resources) loadTaskComment(
 	return p, t, c, nil
 }
 
-// taskThreadOutput returns a thread of a task with its comments' bodies.
-func (r *Resources) taskThreadOutput(ctx context.Context, th docsModule.Thread) (TaskThreadOutput, error) {
+// taskThreadOutput returns a thread of a task with its comments' bodies,
+// and with links, in Markdown too.
+func (r *Resources) taskThreadOutput(
+	ctx context.Context,
+	th docsModule.Thread,
+	links *docsModule.LinkBase,
+) (TaskThreadOutput, error) {
 	out := TaskThreadOutput{
 		ID: th.ID, Task: th.Task.IDV7, CreatedBy: th.CreatedBy, CreatedAt: th.CreatedAt,
 		StatusChange: statusChangeOutput(th.StatusChange),
 		Comments:     make([]docsResource.CommentOutput, 0, len(th.Comments)),
 	}
 	for _, c := range th.Comments {
-		comment, err := docsResource.CommentOutputOf(ctx, r.documents, r.apps, c)
+		comment, err := docsResource.CommentOutputOf(ctx, r.documents, r.apps, c, links)
 		if err != nil {
 			return TaskThreadOutput{}, err
 		}

@@ -32,6 +32,8 @@ func (r *Resources) RegisterDeleteRoute(s *rest.Server) {
 		"",
 		r.HandleDelete,
 		route.WithAllowedInRestrictedSession(),
+		// An app too old for the instance still signs out.
+		route.WithAnyAppVersion(),
 		route.WithResponse(
 			http.StatusNoContent,
 			nil,

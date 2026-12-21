@@ -59,6 +59,10 @@ func (s *Server) start(ctx context.Context) error {
 		logger.Middleware,
 		// locale: detects the client locale for translated error messages.
 		s.localeMiddleware.Middleware,
+		// appversion: refuses the apps older than the instance's minimum
+		// versions (426); needs locale for error translation. Before auth,
+		// so that an old app is told to update whatever its session.
+		s.appVersion.Middleware(s.routes),
 		// auth: authenticates the caller; needs locale for error translation.
 		s.authMiddleware.Middleware,
 		// workspace: resolves the workspace from the authenticated user; needs auth.

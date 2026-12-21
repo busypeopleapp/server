@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 17:18+0100\n"
+"POT-Creation-Date: 2026-12-21 09:27+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -119,7 +119,7 @@ msgstr "%s vous a invité à %s"
 #: internal/pkg/integrations/metrics.enum.go:161
 #: internal/pkg/integrations/metrics.enum.go:244
 #: internal/pkg/integrations/metrics.enum.go:298
-#: internal/pkg/rest/resterrors/errors.enum.go:491
+#: internal/pkg/rest/resterrors/errors.enum.go:496
 #: internal/pkg/rest/resterrors/metrics.enum.go:44
 #: internal/pkg/rest/middlewares/ratelimit/metrics.enum.go:44
 #: internal/pkg/rest/metrics.enum.go:54 internal/pkg/caldav/metrics.enum.go:58
@@ -190,12 +190,12 @@ msgstr "%s vous a mentionné dans %s"
 msgid "%s mentioned you in a comment on #%d %s"
 msgstr "%s vous a mentionné dans un commentaire sur #%d %s"
 
-#: internal/pkg/rest/router.go:281
+#: internal/pkg/rest/router.go:293
 #, go-format
 msgid "%s path is reserved to OpenAPI specifications"
 msgstr "le chemin %s est réservé aux spécifications OpenAPI"
 
-#: internal/pkg/rest/router.go:284
+#: internal/pkg/rest/router.go:296
 #, go-format
 msgid "%s path is reserved to Swagger UI"
 msgstr "le chemin %s est réservé à Swagger UI"
@@ -2247,16 +2247,16 @@ msgstr ""
 msgid "calls.turn_secret is empty"
 msgstr "calls.turn_secret est vide"
 
-#: internal/pkg/rest/router.go:274
+#: internal/pkg/rest/router.go:286
 msgid "cannot add route: OPTIONS is reserved for CORS"
 msgstr "impossible d'ajouter la route : OPTIONS est réservé au CORS"
 
-#: internal/pkg/rest/router.go:292
+#: internal/pkg/rest/router.go:304
 #, go-format
 msgid "cannot add route: [%s %s] is already registered"
 msgstr "impossible d'ajouter la route : [%s %s] est déjà enregistrée"
 
-#: internal/pkg/rest/router.go:277
+#: internal/pkg/rest/router.go:289
 #, go-format
 msgid "cannot add route: name [%s] is already registered"
 msgstr "impossible d'ajouter la route : le nom [%s] est déjà enregistré"
@@ -2331,7 +2331,7 @@ msgstr "client_uri n’est pas une URL https"
 msgid "code is expired"
 msgstr "le code a expiré"
 
-#: internal/pkg/rest/resources/documents/comment_outputs.go:52
+#: internal/pkg/rest/resources/documents/comment_outputs.go:78
 msgid "comment does not exist"
 msgstr "le commentaire n'existe pas"
 
@@ -2715,21 +2715,21 @@ msgstr "impossible d'ajouter le membre : %w"
 msgid "failed to add members to workspace %d: %w"
 msgstr "échec de l'ajout de membres à l'espace de travail %d : %w"
 
-#: internal/pkg/rest/route/options.go:128
+#: internal/pkg/rest/route/options.go:129
 msgid "failed to add paginated response: empty description"
 msgstr "impossible d'ajouter la réponse paginée : description vide"
 
-#: internal/pkg/rest/route/options.go:172
+#: internal/pkg/rest/route/options.go:173
 #, go-format
 msgid "failed to add response: %T is not a pointer to a struct"
 msgstr ""
 "impossible d’ajouter la réponse : %T n’est pas un pointeur vers une structure"
 
-#: internal/pkg/rest/route/options.go:165
+#: internal/pkg/rest/route/options.go:166
 msgid "failed to add response: empty description"
 msgstr "impossible d'ajouter la réponse : description vide"
 
-#: internal/pkg/rest/route/options.go:161
+#: internal/pkg/rest/route/options.go:162
 #, go-format
 msgid "failed to add response: invalid status code: %d"
 msgstr "impossible d'ajouter la réponse : code de statut invalide : %d"
@@ -2920,7 +2920,7 @@ msgstr "impossible de construire l’adresse de l’espace de travail : %w"
 msgid "failed to bulk update tasks: %w"
 msgstr "impossible de mettre à jour les tâches en lot : %w"
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:366
+#: internal/pkg/rest/resources/projects/route_task_comments.go:375
 #, go-format
 msgid "failed to change a task comment: %w"
 msgstr "échec de la modification d'un commentaire de tâche : %w"
@@ -5481,15 +5481,15 @@ msgstr "impossible d'analyser le template HTML : %w"
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:85
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:118
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:151
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:44
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:77
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:117
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:157
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:197
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:237
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:277
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:320
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:363
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:52
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:85
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:125
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:165
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:205
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:245
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:285
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:328
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:371
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:79
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:109
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:143
@@ -5734,13 +5734,13 @@ msgstr "impossible d'analyser le template HTML : %w"
 #: internal/pkg/rest/resources/projects/route_put_task_completed.gen.go:45
 #: internal/pkg/rest/resources/projects/route_put_task_position.gen.go:45
 #: internal/pkg/rest/resources/projects/route_search_tasks.gen.go:46
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:45
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:79
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:120
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:161
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:202
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:246
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:290
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:53
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:87
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:128
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:169
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:210
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:254
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:298
 #: internal/pkg/rest/resources/projectgroups/route_delete_admins.gen.go:45
 #: internal/pkg/rest/resources/projectgroups/route_delete_id.gen.go:38
 #: internal/pkg/rest/resources/projectgroups/route_delete_members.gen.go:45
@@ -6208,7 +6208,7 @@ msgstr "impossible de lire un membre de la discussion : %w"
 msgid "failed to read a client logo: %w"
 msgstr "échec de la lecture du logo d’un client : %w"
 
-#: internal/pkg/rest/resources/documents/comment_outputs.go:36
+#: internal/pkg/rest/resources/documents/comment_outputs.go:39
 #: internal/pkg/rest/resources/documents/route_export.go:328
 #, go-format
 msgid "failed to read a comment: %w"
@@ -6265,7 +6265,7 @@ msgid "failed to read a stored manifest: %w"
 msgstr "échec de la lecture d’un manifeste enregistré : %w"
 
 #: internal/pkg/documents/import_busypeople.go:761
-#: internal/pkg/mcp/tools_documents.go:698
+#: internal/pkg/mcp/tools_documents.go:681
 #, go-format
 msgid "failed to read a to-do's task: %w"
 msgstr "échec de la lecture de la tâche d’une tâche à cocher : %w"
@@ -6570,7 +6570,7 @@ msgid "failed to read the conversion: %w"
 msgstr "échec de la lecture de la conversion : %w"
 
 #: internal/pkg/documents/import_busypeople.go:724
-#: internal/pkg/mcp/tools_documents.go:671
+#: internal/pkg/mcp/tools_documents.go:654
 #, go-format
 msgid "failed to read the custom emoji: %w"
 msgstr "impossible de lire les emoji personnalisés : %w"
@@ -6711,6 +6711,7 @@ msgstr "échec de la lecture de la dernière version : %w"
 #: internal/pkg/mcp/tools_documents.go:465
 #: internal/pkg/mcp/tools_documents.go:509 internal/pkg/mcp/tools_files.go:182
 #: internal/pkg/mcp/tools_task_comments.go:346
+#: internal/pkg/rest/resources/documents/comment_outputs.go:63
 #: internal/pkg/rest/resources/documents/route_versions.go:74
 #, go-format
 msgid "failed to read the link base: %w"
@@ -7855,7 +7856,7 @@ msgstr ""
 msgid "failed to validate environment value"
 msgstr "impossible de valider la valeur d'environnement"
 
-#: internal/pkg/rest/resterrors/errors.go:194
+#: internal/pkg/rest/resterrors/errors.go:199
 msgid "failed to validate values"
 msgstr "impossible de valider les valeurs"
 
@@ -8054,14 +8055,14 @@ msgstr "champ CategoryID : %w"
 msgid "field Chat: %w"
 msgstr "champ Chat : %w"
 
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:219
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:259
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:299
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:342
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:149
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:190
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:231
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:275
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:227
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:267
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:307
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:350
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:157
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:198
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:239
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:283
 #, go-format
 msgid "field CommentID: %w"
 msgstr "champ CommentID : %w"
@@ -8122,15 +8123,15 @@ msgstr "champ Device : %w"
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:60
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:100
 #: internal/pkg/rest/resources/documents/route_collab.gen.go:133
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:26
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:59
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:92
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:132
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:172
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:212
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:252
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:292
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:335
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:27
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:67
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:100
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:140
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:180
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:220
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:260
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:300
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:343
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:125
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:161
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:198
@@ -8421,13 +8422,13 @@ msgstr "champ GroupID : %w"
 #: internal/pkg/rest/resources/projects/route_put_task_closed.gen.go:26
 #: internal/pkg/rest/resources/projects/route_put_task_completed.gen.go:26
 #: internal/pkg/rest/resources/projects/route_put_task_position.gen.go:26
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:26
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:60
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:94
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:135
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:176
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:217
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:261
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:27
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:68
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:102
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:143
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:184
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:225
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:269
 #: internal/pkg/rest/resources/projectgroups/route_delete_admins.gen.go:26
 #: internal/pkg/rest/resources/projectgroups/route_delete_id.gen.go:26
 #: internal/pkg/rest/resources/projectgroups/route_delete_members.gen.go:26
@@ -8483,8 +8484,10 @@ msgstr "champ Invitation : %w"
 msgid "field Limit: %w"
 msgstr "champ Limit : %w"
 
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:34
 #: internal/pkg/rest/resources/documents/route_history.gen.go:81
 #: internal/pkg/rest/resources/documents/route_versions.gen.go:82
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:41
 #, go-format
 msgid "field Markdown: %w"
 msgstr "champ Markdown : %w"
@@ -8688,21 +8691,21 @@ msgstr "champ Task : %w"
 #: internal/pkg/rest/resources/projects/route_put_task_closed.gen.go:33
 #: internal/pkg/rest/resources/projects/route_put_task_completed.gen.go:33
 #: internal/pkg/rest/resources/projects/route_put_task_position.gen.go:33
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:33
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:67
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:101
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:142
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:183
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:224
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:268
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:34
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:75
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:109
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:150
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:191
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:232
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:276
 #, go-format
 msgid "field TaskID: %w"
 msgstr "champ TaskID : %w"
 
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:99
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:139
-#: internal/pkg/rest/resources/documents/route_comments.gen.go:179
-#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:108
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:107
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:147
+#: internal/pkg/rest/resources/documents/route_comments.gen.go:187
+#: internal/pkg/rest/resources/projects/route_task_comments.gen.go:116
 #, go-format
 msgid "field ThreadID: %w"
 msgstr "champ ThreadID : %w"
@@ -9067,6 +9070,10 @@ msgstr ""
 msgid "give a token of at least 16 characters, or none"
 msgstr "indiquez un jeton d'au moins 16 caractères, ou aucun"
 
+#: internal/pkg/appversions/settings.go:53
+msgid "give a version, such as 1.2.3, or nothing for no minimum"
+msgstr "indiquez une version, comme 1.2.3, ou rien pour aucun minimum"
+
 #: internal/pkg/rest/resources/calendars/module.go:179
 msgid "give an RFC 5545 repeat rule, at most hourly, for a series"
 msgstr ""
@@ -9428,7 +9435,7 @@ msgstr "configuration de connexion invalide"
 msgid "invalid contact preferences link: %w"
 msgstr "lien des préférences de contact invalide : %w"
 
-#: internal/pkg/rest/route/options.go:74
+#: internal/pkg/rest/route/options.go:75
 #, go-format
 msgid ""
 "invalid custom metric name %q: want [a-z][a-z0-9_]*, 64 characters at most"
@@ -9451,7 +9458,7 @@ msgstr "liaison d’appareil invalide"
 #: internal/pkg/documents/block.go:30
 #: internal/pkg/rest/resources/documents/access.go:201
 #: internal/pkg/rest/resources/projects/description.go:58
-#: internal/pkg/rest/resources/projects/route_task_comments.go:362
+#: internal/pkg/rest/resources/projects/route_task_comments.go:371
 msgid "invalid document block"
 msgstr "bloc de document invalide"
 
@@ -10388,13 +10395,13 @@ msgid "must be from 1 to 3650 days"
 msgstr "doit être compris entre 1 et 3650 jours"
 
 #: internal/pkg/rest/resources/chats/module.go:279
-#: internal/pkg/rest/resources/documents/comment_outputs.go:55
+#: internal/pkg/rest/resources/documents/comment_outputs.go:81
 msgid "must be one emoji, or :shortcode: of a custom emoji of the workspace"
 msgstr ""
 "doit être un seul emoji, ou le :code: d’un emoji personnalisé de l’espace de "
 "travail"
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:357
+#: internal/pkg/rest/resources/projects/route_task_comments.go:366
 msgid ""
 "must be your own status change, completion or archiving of this task, "
 "without a thread yet"
@@ -10465,14 +10472,14 @@ msgstr "aucune identité de chiffrement de bout en bout"
 msgid "no favicon (%w), and no home page: %w"
 msgstr "pas de favicon (%w), ni de page d’accueil : %w"
 
-#: internal/pkg/rest/router.go:333
+#: internal/pkg/rest/router.go:345
 #, go-format
 msgid "no input parser registered for route %s %s (missing go:generate?)"
 msgstr ""
 "aucun analyseur d'entrée enregistré pour la route %s %s (go:generate "
 "manquant ?)"
 
-#: internal/pkg/rest/router.go:327
+#: internal/pkg/rest/router.go:339
 #, go-format
 msgid "no input parser registered for route %s (missing go:generate?)"
 msgstr ""
@@ -10865,7 +10872,7 @@ msgstr "pas une redirection de l’application"
 msgid "not a string, a number nor a boolean"
 msgstr "ni une chaîne, ni un nombre, ni un booléen"
 
-#: internal/pkg/mcp/tools_documents.go:706
+#: internal/pkg/mcp/tools_documents.go:689
 msgid "not a task reference"
 msgstr "pas une référence de tâche"
 
@@ -10941,7 +10948,7 @@ msgstr "EndReason invalide"
 msgid "not a valid EntriesMetric"
 msgstr "EntriesMetric invalide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:285
+#: internal/pkg/rest/resterrors/errors.enum.go:288
 msgid "not a valid ErrorType"
 msgstr "type d'erreur non valide"
 
@@ -11253,17 +11260,17 @@ msgstr ""
 msgid "only calls and palette are reported done"
 msgstr "seules calls et palette peuvent être signalées faites"
 
-#: internal/pkg/rest/resources/documents/route_comments.go:100
-#: internal/pkg/rest/resources/projects/route_task_comments.go:98
+#: internal/pkg/rest/resources/documents/route_comments.go:104
+#: internal/pkg/rest/resources/projects/route_task_comments.go:102
 msgid "only its author can edit a comment"
 msgstr "seul son auteur peut modifier un commentaire"
 
-#: internal/pkg/rest/resources/documents/route_comments.go:129
+#: internal/pkg/rest/resources/documents/route_comments.go:133
 msgid "only its author or a page manager can delete a comment"
 msgstr ""
 "seul son auteur ou un gestionnaire de la page peut supprimer un commentaire"
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:130
+#: internal/pkg/rest/resources/projects/route_task_comments.go:134
 msgid ""
 "only its author, a project admin or a workspace admin can delete a comment"
 msgstr ""
@@ -11538,8 +11545,8 @@ msgstr "requête %q : %w"
 msgid "quoted message is not in this chat"
 msgstr "le message cité n’est pas dans cette discussion"
 
-#: internal/pkg/rest/route/options.go:219
-#: internal/pkg/rest/route/options.go:239
+#: internal/pkg/rest/route/options.go:220
+#: internal/pkg/rest/route/options.go:240
 msgid "rate limit cannot be 0"
 msgstr "la limite de débit ne peut pas être 0"
 
@@ -11548,7 +11555,7 @@ msgstr "la limite de débit ne peut pas être 0"
 msgid "read content: %w"
 msgstr "lecture du contenu : %w"
 
-#: internal/pkg/rest/route/options.go:194
+#: internal/pkg/rest/route/options.go:195
 msgid "read timeout cannot be greater than route timeout"
 msgstr "le délai de lecture ne peut pas être supérieur au délai de la route"
 
@@ -11660,12 +11667,12 @@ msgstr "les relecteurs sont des membres actifs de l'espace de travail"
 msgid "root_path is required"
 msgstr "le champ « root_path » est requis"
 
-#: internal/pkg/rest/router.go:169
+#: internal/pkg/rest/router.go:181
 #, go-format
 msgid "route [%s %s]: unknown integration scope %q"
 msgstr "route [%s %s] : portée d’intégration %q inconnue"
 
-#: internal/pkg/rest/route/options.go:208
+#: internal/pkg/rest/route/options.go:209
 msgid "route timeout cannot be less than read timeout"
 msgstr "le délai de la route ne peut pas être inférieur au délai de lecture"
 
@@ -11697,7 +11704,7 @@ msgstr ""
 msgid "sender for channel %s already registered"
 msgstr "l'expéditeur pour le canal %s est déjà enregistré"
 
-#: internal/pkg/rest/server.go:108
+#: internal/pkg/rest/server.go:112
 msgid "server did not stop in time"
 msgstr "le serveur ne s'est pas arrêté à temps"
 
@@ -12426,7 +12433,7 @@ msgstr "cet appel est terminé"
 msgid "this chat already has 100 pinned messages"
 msgstr "cette discussion a déjà 100 messages épinglés"
 
-#: internal/pkg/rest/resources/documents/comment_outputs.go:58
+#: internal/pkg/rest/resources/documents/comment_outputs.go:84
 msgid "this comment already has 50 different reactions"
 msgstr "ce commentaire a déjà 50 réactions différentes"
 
@@ -12578,7 +12585,7 @@ msgstr "cet espace de travail ne propose pas ce fournisseur"
 msgid "this workspace does not use profile pictures"
 msgstr "cet espace de travail n'utilise pas les photos de profil"
 
-#: internal/pkg/rest/resources/documents/comment_outputs.go:50
+#: internal/pkg/rest/resources/documents/comment_outputs.go:76
 msgid "thread does not exist"
 msgstr "le fil de discussion n'existe pas"
 
@@ -12739,7 +12746,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/access.go:229
 #: internal/pkg/rest/resources/projects/module.go:420
-#: internal/pkg/rest/resources/projects/route_task_comments.go:364
+#: internal/pkg/rest/resources/projects/route_task_comments.go:373
 msgid "unarchive the project to change it"
 msgstr "désarchivez le projet pour le modifier"
 
@@ -13553,95 +13560,95 @@ msgctxt "password error"
 msgid "wrong password"
 msgstr "mot de passe incorrect"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:553
+#: internal/pkg/rest/resterrors/errors.enum.go:558
 msgctxt "rest errors"
 msgid "Add a second factor to your account first"
 msgstr "Ajoutez d’abord un second facteur à votre compte"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:647
+#: internal/pkg/rest/resterrors/errors.enum.go:652
 msgctxt "rest errors"
 msgid "Add a second factor to your own account first"
 msgstr "Ajoutez d’abord un second facteur à votre propre compte"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:665
+#: internal/pkg/rest/resterrors/errors.enum.go:672
 msgctxt "rest errors"
 msgid "An internal server occurred, please try again later"
 msgstr "Une erreur interne est survenue, veuillez réessayer plus tard"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:599
+#: internal/pkg/rest/resterrors/errors.enum.go:604
 msgctxt "rest errors"
 msgid "Another workspace verified this domain"
 msgstr "Un autre espace de travail a vérifié ce domaine"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:505
+#: internal/pkg/rest/resterrors/errors.enum.go:510
 msgctxt "rest errors"
 msgid "Bad authentication"
 msgstr "Authentification invalide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:569
+#: internal/pkg/rest/resterrors/errors.enum.go:574
 msgctxt "rest errors"
 msgid "Client closed the request"
 msgstr "Le client a fermé la requête"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:555
+#: internal/pkg/rest/resterrors/errors.enum.go:560
 msgctxt "rest errors"
 msgid "Confirm it is you first"
 msgstr "Confirmez d’abord qu’il s’agit bien de vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:571
+#: internal/pkg/rest/resterrors/errors.enum.go:576
 msgctxt "rest errors"
 msgid "Created resource would be in conflict with other resource"
 msgstr "La ressource créée entrerait en conflit avec une ressource existante"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:517
+#: internal/pkg/rest/resterrors/errors.enum.go:522
 msgctxt "rest errors"
 msgid "Enter the code sent to your email address again"
 msgstr "Saisissez à nouveau le code envoyé à votre adresse e-mail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:527
+#: internal/pkg/rest/resterrors/errors.enum.go:532
 #: internal/pkg/rest/openapi3.go:550
 msgctxt "rest errors"
 msgid "Forbidden action"
 msgstr "Action interdite"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:551
+#: internal/pkg/rest/resterrors/errors.enum.go:556
 msgctxt "rest errors"
 msgid "Guest access is turned off"
 msgstr "L’accès invité est désactivé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:669
+#: internal/pkg/rest/resterrors/errors.enum.go:676
 msgctxt "rest errors"
 msgid "Instance has disabled live updates (no cache store)"
 msgstr "L’instance a désactivé les mises à jour en direct (pas de cache)"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:667
+#: internal/pkg/rest/resterrors/errors.enum.go:674
 msgctxt "rest errors"
 msgid "Instance has disabled mailing, cannot perform operation"
 msgstr ""
 "L'envoi d'emails est désactivé sur cette instance, impossible d'effectuer "
 "l'opération"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:671
+#: internal/pkg/rest/resterrors/errors.enum.go:678
 msgctxt "rest errors"
 msgid "Instance has no PDF converter"
 msgstr "L'instance n'a pas de convertisseur PDF"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:543
+#: internal/pkg/rest/resterrors/errors.enum.go:548
 msgctxt "rest errors"
 msgid "Integrations are turned off"
 msgstr "Les intégrations sont désactivées"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:539
+#: internal/pkg/rest/resterrors/errors.enum.go:544
 msgctxt "rest errors"
 msgid "Managed by the SaaS that sells this instance: change it there"
 msgstr "Géré par le SaaS qui vend cette instance : modifiez-le là-bas"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:631
+#: internal/pkg/rest/resterrors/errors.enum.go:636
 msgctxt "rest errors"
 msgid "Media type is not accepted"
 msgstr "Le type de média n'est pas accepté"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:605
+#: internal/pkg/rest/resterrors/errors.enum.go:610
 msgctxt "rest errors"
 msgid ""
 "Members are editing the page live and their latest changes are not saved "
@@ -13650,94 +13657,94 @@ msgstr ""
 "Des membres modifient la page en direct et leurs derniers changements ne "
 "sont pas encore enregistrés : réessayez dans quelques minutes"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:577
+#: internal/pkg/rest/resterrors/errors.enum.go:582
 msgctxt "rest errors"
 msgid "Name another admin of the workspace first"
 msgstr "Nommez d'abord un autre administrateur de l'espace de travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:677
+#: internal/pkg/rest/resterrors/errors.enum.go:684
 msgctxt "rest errors"
 msgid "No storage backend is available to hold the content"
 msgstr "Aucun espace de stockage n'est disponible pour accueillir le contenu"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:607
+#: internal/pkg/rest/resterrors/errors.enum.go:612
 msgctxt "rest errors"
 msgid "Nobody from the workspace is in the call yet"
 msgstr "Aucun membre de l’espace de travail n’est encore dans l’appel"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:533
+#: internal/pkg/rest/resterrors/errors.enum.go:538
 msgctxt "rest errors"
 msgid "Not allowed outside the workspace's working hours"
 msgstr "Non autorisé hors des horaires de travail de l’espace de travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:531
+#: internal/pkg/rest/resterrors/errors.enum.go:536
 msgctxt "rest errors"
 msgid "Not included in the workspace's plan"
 msgstr "Non inclus dans le forfait de l'espace de travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:625
+#: internal/pkg/rest/resterrors/errors.enum.go:630
 msgctxt "rest errors"
 msgid "One time token is expired or already used"
 msgstr "Le jeton à usage unique est expiré ou déjà utilisé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:557
+#: internal/pkg/rest/resterrors/errors.enum.go:562
 msgctxt "rest errors"
 msgid "Only instance administrators can do this"
 msgstr "Seuls les administrateurs de l’instance peuvent faire cela"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:529
+#: internal/pkg/rest/resterrors/errors.enum.go:534
 msgctxt "rest errors"
 msgid "Plan quota exceeded"
 msgstr "Quota du forfait dépassé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:573
+#: internal/pkg/rest/resterrors/errors.enum.go:578
 msgctxt "rest errors"
 msgid "Remove the member's admin rights first"
 msgstr "Retirez d’abord les droits d’administration du membre"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:635
+#: internal/pkg/rest/resterrors/errors.enum.go:640
 msgctxt "rest errors"
 msgid "Request body is unparseable (invalid JSON)"
 msgstr "Corps de requête invalide (JSON non valide)"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:503
+#: internal/pkg/rest/resterrors/errors.enum.go:508
 msgctxt "rest errors"
 msgid "Request is invalid"
 msgstr "Requête invalide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:637
+#: internal/pkg/rest/resterrors/errors.enum.go:642
 msgctxt "rest errors"
 msgid "Request parameters are invalid"
 msgstr "Paramètres de requête invalides"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:567
+#: internal/pkg/rest/resterrors/errors.enum.go:572
 #: internal/pkg/rest/openapi3.go:1199
 msgctxt "rest errors"
 msgid "Request timed out while reading"
 msgstr "La requête a expiré pendant la lecture"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:633
+#: internal/pkg/rest/resterrors/errors.enum.go:638
 msgctxt "rest errors"
 msgid "Requested range for pagination is not satisfiable"
 msgstr "La plage demandée pour la pagination ne peut être satisfaite"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:627
+#: internal/pkg/rest/resterrors/errors.enum.go:632
 msgctxt "rest errors"
 msgid "Resource is no longer available"
 msgstr "La ressource n’est plus disponible"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:563
+#: internal/pkg/rest/resterrors/errors.enum.go:568
 msgctxt "rest errors"
 msgid "Resource not found"
 msgstr "Ressource introuvable"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:675
+#: internal/pkg/rest/resterrors/errors.enum.go:682
 #: internal/pkg/rest/openapi3.go:1224
 msgctxt "rest errors"
 msgid "Server timed out while generating the response"
 msgstr "Le serveur a expiré lors de la génération de la réponse"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:649
+#: internal/pkg/rest/resterrors/errors.enum.go:654
 msgctxt "rest errors"
 msgid ""
 "Sign in with one of the workspace's identity providers before turning off "
@@ -13746,90 +13753,90 @@ msgstr ""
 "Connectez-vous avec l’un des fournisseurs d’identité de l’espace de travail "
 "avant de désactiver les mots de passe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:541
+#: internal/pkg/rest/resterrors/errors.enum.go:546
 msgctxt "rest errors"
 msgid "The SaaS API is disabled on this instance"
 msgstr "L’API SaaS est désactivée sur cette instance"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:609
+#: internal/pkg/rest/resterrors/errors.enum.go:614
 msgctxt "rest errors"
 msgid "The call is full"
 msgstr "L’appel est complet"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:611
+#: internal/pkg/rest/resterrors/errors.enum.go:616
 msgctxt "rest errors"
 msgid "The call of this event is not open yet"
 msgstr "L’appel de cet événement n’est pas encore ouvert"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:619
+#: internal/pkg/rest/resterrors/errors.enum.go:624
 msgctxt "rest errors"
 msgid "The call of this event is over"
 msgstr "L’appel de cet événement est terminé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:593
+#: internal/pkg/rest/resterrors/errors.enum.go:598
 msgctxt "rest errors"
 msgid "The document changed outside co-editing: reload it"
 msgstr "Le document a changé hors coédition : rechargez-le"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:639
+#: internal/pkg/rest/resterrors/errors.enum.go:644
 msgctxt "rest errors"
 msgid "The document content does not follow its schema"
 msgstr "Le contenu du document ne respecte pas son schéma"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:601
+#: internal/pkg/rest/resterrors/errors.enum.go:606
 msgctxt "rest errors"
 msgid "The event changed since it was read: read it again"
 msgstr "L’événement a changé depuis sa lecture : relisez-le"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:613
+#: internal/pkg/rest/resterrors/errors.enum.go:618
 msgctxt "rest errors"
 msgid "The event no longer takes answers"
 msgstr "L’événement n’accepte plus de réponse"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:643
+#: internal/pkg/rest/resterrors/errors.enum.go:648
 msgctxt "rest errors"
 msgid "The integration's manifest could not be fetched"
 msgstr "Le manifeste de l’intégration n’a pas pu être récupéré"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:641
+#: internal/pkg/rest/resterrors/errors.enum.go:646
 msgctxt "rest errors"
 msgid "The integration's manifest is invalid"
 msgstr "Le manifeste de l’intégration est invalide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:545
+#: internal/pkg/rest/resterrors/errors.enum.go:550
 msgctxt "rest errors"
 msgid "The integration's token does not allow this"
 msgstr "Le jeton de l’intégration ne le permet pas"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:597
+#: internal/pkg/rest/resterrors/errors.enum.go:602
 msgctxt "rest errors"
 msgid "The manifest changed since it was shown: review it again"
 msgstr "Le manifeste a changé depuis son affichage : vérifiez-le à nouveau"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:603
+#: internal/pkg/rest/resterrors/errors.enum.go:608
 msgctxt "rest errors"
 msgid "The page changed since it was read: read it again"
 msgstr "La page a changé depuis sa lecture : relisez-la"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:579
+#: internal/pkg/rest/resterrors/errors.enum.go:584
 msgctxt "rest errors"
 msgid "The project is archived: it is read-only until unarchived"
 msgstr ""
 "Le projet est archivé : il est en lecture seule jusqu’à son désarchivage"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:589
+#: internal/pkg/rest/resterrors/errors.enum.go:594
 msgctxt "rest errors"
 msgid "The project is in no project group"
 msgstr "Le projet n’est dans aucun groupe de projets"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:561
+#: internal/pkg/rest/resterrors/errors.enum.go:566
 msgctxt "rest errors"
 msgid "The project uses its group's task statuses: change them in the group"
 msgstr ""
 "Le projet utilise les statuts de tâche de son groupe : modifiez-les dans le "
 "groupe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:585
+#: internal/pkg/rest/resterrors/errors.enum.go:590
 msgctxt "rest errors"
 msgid ""
 "The project's labels conflict with the target group's: rename or merge them, "
@@ -13838,7 +13845,7 @@ msgstr ""
 "Les étiquettes du projet sont en conflit avec celles du groupe cible : "
 "renommez-les ou fusionnez-les, puis déplacez à nouveau le projet"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:591
+#: internal/pkg/rest/resterrors/errors.enum.go:596
 msgctxt "rest errors"
 msgid ""
 "The steps are not based on the latest version: fetch the missing steps and "
@@ -13847,7 +13854,7 @@ msgstr ""
 "Les étapes ne partent pas de la dernière version : récupérez les étapes "
 "manquantes et renvoyez-les"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:653
+#: internal/pkg/rest/resterrors/errors.enum.go:658
 msgctxt "rest errors"
 msgid ""
 "The verification record of the domain was not found: check it, then try again"
@@ -13855,84 +13862,90 @@ msgstr ""
 "L’enregistrement de vérification du domaine est introuvable : vérifiez-le, "
 "puis réessayez"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:661
+#: internal/pkg/rest/resterrors/errors.enum.go:668
 msgctxt "rest errors"
 msgid "The workspace invited too many people by email today"
 msgstr "L’espace de travail a invité trop de personnes par e-mail aujourd’hui"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:537
+#: internal/pkg/rest/resterrors/errors.enum.go:542
 msgctxt "rest errors"
 msgid "The workspace is locked"
 msgstr "L’espace de travail est verrouillé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:535
+#: internal/pkg/rest/resterrors/errors.enum.go:540
 msgctxt "rest errors"
 msgid "The workspace is read-only: its members can only read"
 msgstr ""
 "L’espace de travail est en lecture seule : ses membres peuvent seulement lire"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:679
+#: internal/pkg/rest/resterrors/errors.enum.go:686
 msgctxt "rest errors"
 msgid "The workspace's directory cannot be reached: try again later"
 msgstr ""
 "L’annuaire de l’espace de travail est injoignable : réessayez plus tard"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:583
+#: internal/pkg/rest/resterrors/errors.enum.go:588
 msgctxt "rest errors"
 msgid "This admin right comes from the project's group: revoke it in the group"
 msgstr ""
 "Ce droit d’administrateur vient du groupe du projet : retirez-le dans le "
 "groupe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:621
+#: internal/pkg/rest/resterrors/errors.enum.go:660
+msgctxt "rest errors"
+msgid "This app is too old for this instance: update it"
+msgstr ""
+"Cette application est trop ancienne pour cette instance : mettez-la à jour"
+
+#: internal/pkg/rest/resterrors/errors.enum.go:626
 msgctxt "rest errors"
 msgid "This call has ended"
 msgstr "Cet appel est terminé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:645
+#: internal/pkg/rest/resterrors/errors.enum.go:650
 msgctxt "rest errors"
 msgid "This change would lock you out of the workspace"
 msgstr "Ce changement vous empêcherait d’accéder à l’espace de travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:515
-#: internal/pkg/rest/resterrors/errors.enum.go:521
+#: internal/pkg/rest/resterrors/errors.enum.go:520
+#: internal/pkg/rest/resterrors/errors.enum.go:526
 msgctxt "rest errors"
 msgid "This code is not valid"
 msgstr "Ce code n’est pas valide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:623
+#: internal/pkg/rest/resterrors/errors.enum.go:628
 msgctxt "rest errors"
 msgid "This code no longer works: ask for another one"
 msgstr "Ce code ne fonctionne plus : demandez-en un autre"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:673
+#: internal/pkg/rest/resterrors/errors.enum.go:680
 msgctxt "rest errors"
 msgid "This instance cannot draw this kind of content"
 msgstr "Cette instance ne peut pas dessiner ce type de contenu"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:615
+#: internal/pkg/rest/resterrors/errors.enum.go:620
 msgctxt "rest errors"
 msgid "This invitation has expired"
 msgstr "Cette invitation a expiré"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:617
+#: internal/pkg/rest/resterrors/errors.enum.go:622
 msgctxt "rest errors"
 msgid "This invitation was cancelled"
 msgstr "Cette invitation a été annulée"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:595
+#: internal/pkg/rest/resterrors/errors.enum.go:600
 msgctxt "rest errors"
 msgid "This is an integration's bot: manage it from its integration"
 msgstr "C’est le bot d’une intégration : gérez-le depuis son intégration"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:651
+#: internal/pkg/rest/resterrors/errors.enum.go:656
 msgctxt "rest errors"
 msgid "This is the last way to sign in to your account: add another one first"
 msgstr ""
 "C’est le dernier moyen de vous connecter à votre compte : ajoutez-en d’abord "
 "un autre"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:559
+#: internal/pkg/rest/resterrors/errors.enum.go:564
 msgctxt "rest errors"
 msgid ""
 "This label category belongs to the project's group: change it in the group"
@@ -13940,73 +13953,73 @@ msgstr ""
 "Cette catégorie d’étiquettes appartient au groupe du projet : modifiez-la "
 "dans le groupe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:565
+#: internal/pkg/rest/resterrors/errors.enum.go:570
 msgctxt "rest errors"
 msgid "This link is not valid"
 msgstr "Ce lien n’est pas valide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:547
+#: internal/pkg/rest/resterrors/errors.enum.go:552
 msgctxt "rest errors"
 msgid "This link is unavailable for now"
 msgstr "Ce lien est indisponible pour le moment"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:581
+#: internal/pkg/rest/resterrors/errors.enum.go:586
 msgctxt "rest errors"
 msgid ""
 "This member belongs to the project through its group: remove them from the "
 "group"
 msgstr "Ce membre fait partie du projet par son groupe : retirez-le du groupe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:507
+#: internal/pkg/rest/resterrors/errors.enum.go:512
 msgctxt "rest errors"
 msgid "This session was opened in another workspace: sign in again"
 msgstr ""
 "Cette session a été ouverte dans un autre espace de travail : reconnectez-"
 "vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:525
+#: internal/pkg/rest/resterrors/errors.enum.go:530
 msgctxt "rest errors"
 msgid "This session was signed out: sign in again"
 msgstr "Cette session a été déconnectée : reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:523
+#: internal/pkg/rest/resterrors/errors.enum.go:528
 msgctxt "rest errors"
 msgid "This sign-in took too long: sign in again"
 msgstr "Cette connexion a pris trop de temps : reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:509
+#: internal/pkg/rest/resterrors/errors.enum.go:514
 msgctxt "rest errors"
 msgid "This workspace no longer allows this sign-in method: sign in again"
 msgstr ""
 "Cet espace de travail n’autorise plus cette méthode de connexion : "
 "reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:519
+#: internal/pkg/rest/resterrors/errors.enum.go:524
 msgctxt "rest errors"
 msgid "This workspace requires a second factor: sign in again"
 msgstr "Cet espace de travail exige un second facteur : reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:655
+#: internal/pkg/rest/resterrors/errors.enum.go:662
 msgctxt "rest errors"
 msgid "Too many requests"
 msgstr "Trop de requêtes"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:657
+#: internal/pkg/rest/resterrors/errors.enum.go:664
 msgctxt "rest errors"
 msgid "Too many wrong codes: ask for another one"
 msgstr "Trop de codes erronés : demandez-en un autre"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:663
+#: internal/pkg/rest/resterrors/errors.enum.go:670
 msgctxt "rest errors"
 msgid "Too many wrong codes: sign in again"
 msgstr "Trop de codes incorrects : reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:629
+#: internal/pkg/rest/resterrors/errors.enum.go:634
 msgctxt "rest errors"
 msgid "Uploaded content is too large"
 msgstr "Le contenu envoyé est trop volumineux"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:587
+#: internal/pkg/rest/resterrors/errors.enum.go:592
 msgctxt "rest errors"
 msgid ""
 "You already have the maximum number of favorite projects in this group: "
@@ -14015,29 +14028,29 @@ msgstr ""
 "Vous avez déjà le nombre maximal de projets favoris dans ce groupe : retirez-"
 "en un d’abord"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:549
+#: internal/pkg/rest/resterrors/errors.enum.go:554
 msgctxt "rest errors"
 msgid "You cannot approve this page"
 msgstr "Vous ne pouvez pas approuver cette page"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:575
+#: internal/pkg/rest/resterrors/errors.enum.go:580
 msgctxt "rest errors"
 msgid "You cannot revoke your own admin rights"
 msgstr "Vous ne pouvez pas retirer vos propres droits d’administration"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:659
+#: internal/pkg/rest/resterrors/errors.enum.go:666
 msgctxt "rest errors"
 msgid "You invited too many people by email today"
 msgstr "Vous avez invité trop de personnes par e-mail aujourd’hui"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:511
+#: internal/pkg/rest/resterrors/errors.enum.go:516
 msgctxt "rest errors"
 msgid "Your email address is not in a domain this workspace allows"
 msgstr ""
 "Votre adresse e-mail n’est pas dans un domaine autorisé par cet espace de "
 "travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:513
+#: internal/pkg/rest/resterrors/errors.enum.go:518
 msgctxt "rest errors"
 msgid ""
 "Your invitation is waiting: open the link in the invitation email to accept "
@@ -14177,6 +14190,20 @@ msgctxt "setting category description"
 msgid "The documents base of the workspace: folders and pages"
 msgstr "La base documentaire de l’espace de travail : dossiers et pages"
 
+#: internal/pkg/appversions/settings.go:62
+msgctxt "setting category description"
+msgid ""
+"The oldest version of each BusyPeople app the instance takes. An app older "
+"than its minimum can no longer sign in or use the instance: it asks its user "
+"to update it, and its sessions can only sign out. Empty, any version is "
+"taken, as long as the server still works with it."
+msgstr ""
+"La version la plus ancienne de chaque application BusyPeople que l'instance "
+"accepte. Une application plus ancienne que son minimum ne peut plus se "
+"connecter ni utiliser l'instance : elle demande à son utilisateur de la "
+"mettre à jour, et ses sessions peuvent seulement se déconnecter. Vide, toute "
+"version est acceptée, tant que le serveur fonctionne encore avec elle."
+
 #: internal/pkg/health/healthsettings/settings.go:190
 msgctxt "setting category description"
 msgid "Timeouts and thresholds of the checks behind the readiness route"
@@ -14227,6 +14254,11 @@ msgstr "Assistants IA"
 msgctxt "setting category title"
 msgid "AI assistants (MCP)"
 msgstr "Assistants IA (MCP)"
+
+#: internal/pkg/appversions/settings.go:61
+msgctxt "setting category title"
+msgid "App versions"
+msgstr "Versions des applications"
 
 #: internal/pkg/auth/module.go:86
 msgctxt "setting category title"
@@ -15534,6 +15566,50 @@ msgctxt "setting description"
 msgid "The client secret the provider gave this instance"
 msgstr "Le secret client que le fournisseur a attribué à cette instance"
 
+#: internal/pkg/appversions/settings.go:86
+msgctxt "setting description"
+msgid ""
+"The oldest Android app the instance takes, such as 1.2.3; any version when "
+"empty"
+msgstr ""
+"L'application Android la plus ancienne que l'instance accepte, comme 1.2.3 ; "
+"toute version si vide"
+
+#: internal/pkg/appversions/settings.go:125
+msgctxt "setting description"
+msgid ""
+"The oldest command line app (bp) the instance takes, such as 1.2.3; any "
+"version when empty"
+msgstr ""
+"L'application en ligne de commande (bp) la plus ancienne que l'instance "
+"accepte, comme 1.2.3 ; toute version si vide"
+
+#: internal/pkg/appversions/settings.go:73
+msgctxt "setting description"
+msgid ""
+"The oldest desktop app the instance takes, such as 1.2.3; any version when "
+"empty"
+msgstr ""
+"L'application de bureau la plus ancienne que l'instance accepte, comme "
+"1.2.3 ; toute version si vide"
+
+#: internal/pkg/appversions/settings.go:112
+msgctxt "setting description"
+msgid ""
+"The oldest iPad app the instance takes, such as 1.2.3; any version when empty"
+msgstr ""
+"L'application iPad la plus ancienne que l'instance accepte, comme 1.2.3 ; "
+"toute version si vide"
+
+#: internal/pkg/appversions/settings.go:99
+msgctxt "setting description"
+msgid ""
+"The oldest iPhone app the instance takes, such as 1.2.3; any version when "
+"empty"
+msgstr ""
+"L'application iPhone la plus ancienne que l'instance accepte, comme 1.2.3 ; "
+"toute version si vide"
+
 #: internal/pkg/metrics/exporter/settings.go:208
 msgctxt "setting description"
 msgid ""
@@ -16132,6 +16208,31 @@ msgctxt "setting title"
 msgid "Microsoft client secret"
 msgstr "Secret client Microsoft"
 
+#: internal/pkg/appversions/settings.go:85
+msgctxt "setting title"
+msgid "Minimum Android app version"
+msgstr "Version minimale de l'application Android"
+
+#: internal/pkg/appversions/settings.go:124
+msgctxt "setting title"
+msgid "Minimum command line app version"
+msgstr "Version minimale de l'application en ligne de commande"
+
+#: internal/pkg/appversions/settings.go:72
+msgctxt "setting title"
+msgid "Minimum desktop app version"
+msgstr "Version minimale de l'application de bureau"
+
+#: internal/pkg/appversions/settings.go:111
+msgctxt "setting title"
+msgid "Minimum iPad app version"
+msgstr "Version minimale de l'application iPad"
+
+#: internal/pkg/appversions/settings.go:98
+msgctxt "setting title"
+msgid "Minimum iPhone app version"
+msgstr "Version minimale de l'application iPhone"
+
 #: internal/pkg/chats/settings.go:141
 msgctxt "setting title"
 msgid "Most attachments per message"
@@ -16496,6 +16597,42 @@ msgstr ""
 "Le baisser purge aussitôt les espaces de travail supprimés depuis plus "
 "longtemps que la nouvelle valeur"
 
+#: internal/pkg/appversions/settings.go:90
+msgctxt "setting warning"
+msgid "Older Android apps stop working at once, until their users update them"
+msgstr ""
+"Les applications Android plus anciennes cessent aussitôt de fonctionner, "
+"jusqu'à ce que leurs utilisateurs les mettent à jour"
+
+#: internal/pkg/appversions/settings.go:129
+msgctxt "setting warning"
+msgid ""
+"Older command line apps stop working at once, until their users update them"
+msgstr ""
+"Les applications en ligne de commande plus anciennes cessent aussitôt de "
+"fonctionner, jusqu'à ce que leurs utilisateurs les mettent à jour"
+
+#: internal/pkg/appversions/settings.go:77
+msgctxt "setting warning"
+msgid "Older desktop apps stop working at once, until their users update them"
+msgstr ""
+"Les applications de bureau plus anciennes cessent aussitôt de fonctionner, "
+"jusqu'à ce que leurs utilisateurs les mettent à jour"
+
+#: internal/pkg/appversions/settings.go:116
+msgctxt "setting warning"
+msgid "Older iPad apps stop working at once, until their users update them"
+msgstr ""
+"Les applications iPad plus anciennes cessent aussitôt de fonctionner, "
+"jusqu'à ce que leurs utilisateurs les mettent à jour"
+
+#: internal/pkg/appversions/settings.go:103
+msgctxt "setting warning"
+msgid "Older iPhone apps stop working at once, until their users update them"
+msgstr ""
+"Les applications iPhone plus anciennes cessent aussitôt de fonctionner, "
+"jusqu'à ce que leurs utilisateurs les mettent à jour"
+
 #: internal/pkg/auth/module.go:216 internal/pkg/auth/module.go:247
 msgctxt "setting warning"
 msgid "Setting this to a low value may compromise security"
@@ -16588,39 +16725,39 @@ msgctxt "test context"
 msgid "single message static"
 msgstr "depuis statique 4"
 
-#: internal/pkg/rest/resterrors/errors.go:201
+#: internal/pkg/rest/resterrors/errors.go:206
 msgctxt "validation error"
 msgid "Invalid email address"
 msgstr "Adresse email invalide"
 
-#: internal/pkg/rest/resterrors/errors.go:199
+#: internal/pkg/rest/resterrors/errors.go:204
 msgctxt "validation error"
 msgid "This field is required"
 msgstr "Ce champ est requis"
 
-#: internal/pkg/rest/resterrors/errors.go:331
+#: internal/pkg/rest/resterrors/errors.go:346
 msgctxt "validation error"
 msgid "value must be at least %d"
 msgstr "la valeur doit être au minimum %d"
 
-#: internal/pkg/rest/resterrors/errors.go:376
+#: internal/pkg/rest/resterrors/errors.go:391
 msgctxt "validation error"
 msgid "value must be at most %d"
 msgstr "la valeur doit être au maximum %d"
 
-#: internal/pkg/rest/resterrors/errors.go:209
+#: internal/pkg/rest/resterrors/errors.go:214
 msgctxt "validation error"
 msgid "value must be one of: %s"
 msgstr "la valeur doit être parmi %s"
 
-#: internal/pkg/rest/resterrors/errors.go:321
+#: internal/pkg/rest/resterrors/errors.go:336
 msgctxt "validation error"
 msgid "value must have at least %d character"
 msgid_plural "value must have at least %d characters"
 msgstr[0] "la valeur doit avoir au moins %d caractère"
 msgstr[1] "la valeur doit avoir au moins %d caractères"
 
-#: internal/pkg/rest/resterrors/errors.go:366
+#: internal/pkg/rest/resterrors/errors.go:381
 msgctxt "validation error"
 msgid "value must have at most %d character"
 msgid_plural "value must have at most %d characters"

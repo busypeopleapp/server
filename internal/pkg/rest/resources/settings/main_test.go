@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"go.uber.org/zap"
 
+	"busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/rest/resources/settings"
 	settingsMocks "busypeople.tech/server/testhelpers/mocks/internals/rest/resources/settings"
 )
@@ -16,6 +17,7 @@ type mocks struct {
 	mailing  *settingsMocks.Service
 	pdf      *settingsMocks.Service
 	mfa      *settingsMocks.MFA
+	apps     *settingsMocks.AppVersions
 }
 
 func getInstance(t testing.TB) (*settings.Resources, *mocks) {
@@ -27,17 +29,19 @@ func getInstance(t testing.TB) (*settings.Resources, *mocks) {
 		mailing:  settingsMocks.NewService(t),
 		pdf:      settingsMocks.NewService(t),
 		mfa:      settingsMocks.NewMFA(t),
+		apps:     settingsMocks.NewAppVersions(t),
 	}
 
 	m.realtime.On("Enabled").Return(true).Maybe()
 	m.mailing.On("Enabled", mock.Anything).Return(true).Maybe()
 	m.pdf.On("Enabled", mock.Anything).Return(true).Maybe()
+	m.apps.On("MinVersions", mock.Anything).Return(map[auth.ClientKind]string{}).Maybe()
 
 	t.Cleanup(func() {
 		m.settings.AssertExpectations(t)
 	})
 
-	instance := settings.New(m.settings, m.realtime, m.mailing, m.pdf, m.mfa, zap.NewNop())
+	instance := settings.New(m.settings, m.realtime, m.mailing, m.pdf, m.mfa, m.apps, zap.NewNop())
 
 	return instance, &m
 }

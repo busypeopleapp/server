@@ -14,7 +14,9 @@ import (
 // Headers the client sets on every request.
 const (
 	// HeaderClient tells what the client is, as <kind>/<version>
-	// (desktop/1.2.3): the server names the session with it at sign-in.
+	// (desktop/1.2.3): the server names the session with it at sign-in,
+	// and refuses an app older than the instance's minimum version of it
+	// ([ErrAppUpdateRequired]).
 	HeaderClient = "X-BusyPeople-Client"
 	// HeaderWorkspace is the workspace the request is about.
 	HeaderWorkspace = "X-BusyPeople-Workspace"

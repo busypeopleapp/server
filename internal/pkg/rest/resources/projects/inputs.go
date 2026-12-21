@@ -777,8 +777,9 @@ type PostCloseSprintInput struct {
 type TaskThreadsInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
-	ID     types.IDV7 `path:"id"      description:"Identifier of the project"`
-	TaskID types.IDV7 `path:"task_id" description:"Identifier of the task"`
+	ID       types.IDV7 `path:"id"      description:"Identifier of the project"`
+	TaskID   types.IDV7 `path:"task_id" description:"Identifier of the task"`
+	Markdown bool       `               description:"Also return the content in Markdown, as markdown writes take it back" query:"markdown"`
 }
 
 // PostTaskThreadInput opens a comment thread on a task.

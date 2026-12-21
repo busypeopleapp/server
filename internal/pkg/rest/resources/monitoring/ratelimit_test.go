@@ -15,7 +15,7 @@ import (
 // address: a rate limit on them takes the pods out of service.
 func TestResources_ProbesAreNotRateLimited(t *testing.T) {
 	r, _ := getInstance(t)
-	s := rest.New(nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
+	s := rest.New(nil, nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
 	r.RegisterLivenessRoute(s)
 	r.RegisterReadinessRoute(s)
 

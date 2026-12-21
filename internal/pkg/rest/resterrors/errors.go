@@ -112,6 +112,7 @@ MfaNotSetUp				// 422: Add a second factor to your own account first
 PasswordOffRefused		// 422: Sign in with one of the workspace's identity providers before turning off passwords
 LastSignInMethod		// 422: This is the last way to sign in to your account: add another one first
 DomainNotVerified		// 422: The verification record of the domain was not found: check it, then try again
+AppUpdateRequired		// 426: This app is too old for this instance: update it
 RateLimit				// 429: Too many requests
 GuestCodeTooManyAttempts	// 429: Too many wrong codes: ask for another one
 GuestLimitMember		// 429: You invited too many people by email today
@@ -155,6 +156,10 @@ type ErrorData struct {
 	Method *string `json:"method,omitempty" description:"SignInMethodRevoked: the session's sign-in method, which the workspace no longer allows"`
 	// EndReason is why a session ended (SessionEnded).
 	EndReason *string `json:"end_reason,omitempty" description:"SessionEnded: why the session ended: signed_out (it signed itself out), ended_elsewhere (ended from another session), password_changed or password_reset (the other sessions were signed out with a password change or reset), ended_by_admin (an instance admin, or an admin of its workspace, signed it out), account_deactivated (an instance admin deactivated the account)" validate:"omitempty,oneof=signed_out ended_elsewhere password_changed password_reset ended_by_admin account_deactivated"`
+	// AppKind and MinVersion are the kind of app refused, and the
+	// minimum version of that kind (AppUpdateRequired).
+	AppKind    *string `json:"app_kind,omitempty"    description:"AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad or cli"        validate:"omitempty,oneof=desktop android iphone ipad cli"`
+	MinVersion *string `json:"min_version,omitempty" description:"AppUpdateRequired: the oldest version of that app the instance takes (major.minor.patch)"`
 	// Group is the project group a member, an admin right, a label
 	// category or task statuses come from (ProjectMemberInherited,
 	// ProjectAdminInherited, LabelCategoryManagedByGroup,
@@ -277,6 +282,16 @@ func (e *Error) WithConflicts(conflicts []ErrorConflictData) *Error {
 		e.Data = &ErrorData{}
 	}
 	e.Data.Conflicts = conflicts
+	return e
+}
+
+// WithAppUpdate adds the kind of app refused and the minimum version of
+// that kind (AppUpdateRequired).
+func (e *Error) WithAppUpdate(kind, minVersion string) *Error {
+	if e.Data == nil {
+		e.Data = &ErrorData{}
+	}
+	e.Data.AppKind, e.Data.MinVersion = &kind, &minVersion
 	return e
 }
 

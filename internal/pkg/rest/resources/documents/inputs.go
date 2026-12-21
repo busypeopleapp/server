@@ -331,6 +331,7 @@ type ThreadsInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
 	DocumentID types.IDV7 `path:"document_id" description:"Identifier of the page"`
+	Markdown   bool       `                   description:"Also return the content in Markdown, as markdown writes take it back" query:"markdown"`
 }
 
 // PostThreadInput opens a comment thread on a page.

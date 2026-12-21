@@ -158,7 +158,7 @@ var testEmojiDate = time.Date(2026, 12, 14, 8, 0, 0, 0, time.UTC)
 // wrong one panics at startup.
 func Test_Resource_RegisterEmojiRoutes(t *testing.T) {
 	r, _ := getInstance(t)
-	s := rest.New(nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
+	s := rest.New(nil, nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
 
 	require.NotPanics(t, func() { r.RegisterEmojiRoutes(s) })
 }

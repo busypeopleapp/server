@@ -362,7 +362,7 @@ func (w *commentWriter) comment(ctx context.Context, cm documents.Comment) (Task
 	if err != nil {
 		return TaskComment{}, fmt.Errorf("failed to read the comment's content: %w", err)
 	}
-	out.Text = renderMarkdown(content, w.links)
+	out.Text = documents.ProseMirrorMarkdown(content, w.links)
 	return out, nil
 }
 

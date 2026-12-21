@@ -20,6 +20,9 @@ func (r *Resources) RegisterGetPublicRoute(s *rest.Server) {
 		http.MethodGet,
 		"/public",
 		r.HandleGetPublic,
+		// An app too old for the instance still reads app_min_versions, to
+		// tell its user.
+		route.WithAnyAppVersion(),
 		route.WithResponse(
 			http.StatusOK,
 			&PublicSettingsOutput{},
@@ -29,7 +32,7 @@ func (r *Resources) RegisterGetPublicRoute(s *rest.Server) {
 		route.WithDescription(
 			loc.GetD(
 				route.SPECS_DOC_DOMAIN,
-				"Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), and whether documents can be exported as PDF (pdf_enabled)",
+				"Gets the list of public settings, whether live updates run on the instance (realtime_enabled), whether it sends emails (mailing_enabled), whether documents can be exported as PDF (pdf_enabled), and the oldest version of each app it takes (app_min_versions). An app older than its minimum still reads it.",
 			),
 		),
 	)
@@ -49,6 +52,12 @@ func (r *Resources) HandleGetPublic(ctx context.Context, _ InputGetPublic) (rout
 		}
 	}
 
+	mins := r.apps.MinVersions(ctx)
+	appMins := make(map[string]string, len(mins))
+	for kind, v := range mins {
+		appMins[string(kind)] = v
+	}
+
 	return route.Response{
 		StatusCode: http.StatusOK,
 		Response: PublicSettingsOutput{
@@ -56,6 +65,7 @@ func (r *Resources) HandleGetPublic(ctx context.Context, _ InputGetPublic) (rout
 			RealtimeEnabled: r.realtime.Enabled(),
 			MailingEnabled:  r.mailing.Enabled(ctx),
 			PDFEnabled:      r.pdf.Enabled(ctx),
+			AppMinVersions:  appMins,
 		},
 	}, nil
 }

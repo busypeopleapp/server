@@ -415,10 +415,11 @@ type CommentOutput struct {
 	ViaApp       *viaapprest.ViaAppOutput `json:"via_app"        description:"The AI app the comment was written with, through MCP; null when the author wrote it in BusyPeople, and when deleted"`
 	EditedViaApp *viaapprest.ViaAppOutput `json:"edited_via_app" description:"The AI app of the comment's latest edit, through MCP; null when never edited, when the latest edit was made in BusyPeople, and when deleted"`
 	Content      json.RawMessage          `json:"content"        description:"Body, as ProseMirror JSON; null when deleted"`
+	Markdown     *string                  `json:"markdown"       description:"With markdown=true on a thread list: the body in Markdown, mentions and BusyPeople's links as x-busypeople: URIs, as the markdown of POST .../threads and PATCH .../comments/{comment_id} takes it back; null otherwise, and when deleted"`
 	CreatedAt    time.Time                `json:"created_at"     description:"When it was written"`
 	EditedAt     *time.Time               `json:"edited_at"      description:"When it was last edited"`
 	DeletedAt    *time.Time               `json:"deleted_at"     description:"When it was deleted"`
-	Reactions    []ReactionOutput         `json:"reactions"      description:"Emoji reactions, in the order the emoji were first used; empty when deleted"                                                                 validate:"required"`
+	Reactions    []ReactionOutput         `json:"reactions"      description:"Emoji reactions, in the order the emoji were first used; empty when deleted"                                                                                                                                                               validate:"required"`
 }
 
 // ReactionOutput is an emoji reaction to a comment.

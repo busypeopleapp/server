@@ -5,6 +5,7 @@ import (
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 
+	"busypeople.tech/server/internal/pkg/appversions"
 	"busypeople.tech/server/internal/pkg/gotenberg"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/mailing"
@@ -29,6 +30,7 @@ var Module = fx.Module("rest/routes/settings",
 			new(*mailing.Instance),
 			new(*gotenberg.Instance),
 			new(*mfa.Instance),
+			new(*appversions.Instance),
 		),
 	)),
 	fx.Invoke(registerRoutes),
@@ -36,6 +38,7 @@ var Module = fx.Module("rest/routes/settings",
 
 // Resources holds the dependencies for the settings REST resource handlers.
 type Resources struct {
+	apps     AppVersions
 	log      *zap.Logger
 	realtime Feature
 	mailing  Service
@@ -52,9 +55,11 @@ func New(
 	m Service,
 	pdf Service,
 	mf MFA,
+	apps AppVersions,
 	logger *zap.Logger,
 ) *Resources {
 	return &Resources{
+		apps:     apps,
 		log:      log.ComponentLogger(logger, "rest", "routes", "settings"),
 		realtime: rt,
 		mailing:  m,
