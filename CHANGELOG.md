@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### database
+- apps can confirm identity through the browser from this release, and app sessions no longer count as freshly confirmed ([#14](https://github.com/busypeopleapp/server/issues/14)) ([8f9ce3a](https://github.com/busypeopleapp/server/commit/8f9ce3a24fc3cf0187e9f7dd409333b5d96f1398))
+
+#### documentation
+- apps can confirm identity through the browser from this release, and app sessions no longer count as freshly confirmed ([#14](https://github.com/busypeopleapp/server/issues/14)) ([8f9ce3a](https://github.com/busypeopleapp/server/commit/8f9ce3a24fc3cf0187e9f7dd409333b5d96f1398))
+
+#### foundation
+- apps can confirm identity through the browser from this release, and app sessions no longer count as freshly confirmed ([#14](https://github.com/busypeopleapp/server/issues/14)) ([8f9ce3a](https://github.com/busypeopleapp/server/commit/8f9ce3a24fc3cf0187e9f7dd409333b5d96f1398))
+
+#### translations
+- apps can confirm identity through the browser from this release, and app sessions no longer count as freshly confirmed ([#14](https://github.com/busypeopleapp/server/issues/14)) ([8f9ce3a](https://github.com/busypeopleapp/server/commit/8f9ce3a24fc3cf0187e9f7dd409333b5d96f1398))
+
+
 <a name="v1.5.0"></a>
 
 ## [v1.5.0] - 2026-12-20
