@@ -81,7 +81,7 @@ func (r *Resources) HandleActivatePatch(ctx context.Context, in ActivatePatchInp
 		Workspace:  wsID,
 		Method:     auth.MethodPassword,
 		Restricted: restricted,
-		Device:     auth.NewDevice(in.Client, in.UserAgent, remoteaddr.Get(ctx).IP),
+		Device:     auth.NewDevice(in.Client, in.Device, in.UserAgent, remoteaddr.Get(ctx).IP),
 	}, tx...)
 	if err != nil {
 		return route.Response{}, fmt.Errorf("failed to create session: %w", err)

@@ -132,7 +132,7 @@ func (r *Resources) postAppCode(ctx context.Context, in PostInput, wsID types.Nu
 		Workspace:       wsID,
 		Method:          authPkg.Method(signed.Provider),
 		MFA:             signed.MFA,
-		Device:          newDevice(ctx, in.Client, in.UserAgent),
+		Device:          newDevice(ctx, in.Client, in.Device, in.UserAgent),
 		AuthenticatedAt: signed.AuthenticatedAt,
 	}, mfa.Device{})
 }

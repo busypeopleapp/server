@@ -90,7 +90,7 @@ func (r *Resources) RegisterSessionsRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "List my sessions")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.",
+			"Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, the name of its device as the app gave it, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.",
 		)),
 	)
 	rest.AddNoOutputRoute(s, ResourceID, http.MethodDelete, "/me/sessions/{session_id}", r.HandleDeleteMeSession,
@@ -134,8 +134,9 @@ func (r *Resources) getUserSessionOutput(
 	}
 	info := useragent.Parse(sess.UserAgent)
 	out := UserSessionOutput{
-		ID:   sess.ID,
-		Name: db.ToStringPTR(sess.Name),
+		ID:         sess.ID,
+		Name:       db.ToStringPTR(sess.Name),
+		DeviceName: db.ToStringPTR(sess.DeviceName),
 		Client: UserSessionClientOutput{
 			Kind:    kind.String(),
 			Name:    clientName(locale.Get(ctx), kind),

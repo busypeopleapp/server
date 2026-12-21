@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 
+	authPkg "busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
@@ -15,7 +16,8 @@ import (
 
 // HandleRefreshGet handles session refresh requests.
 // A session opened with a workspace's identity provider is checked there
-// again: one the provider or the workspace no longer lets in is ended.
+// again: one the provider or the workspace no longer lets in is ended. An
+// app's X-BusyPeople-Device renames the session's device.
 func (r *Resources) HandleRefreshGet(ctx context.Context, in RefreshGetInput) (route.Response, error) {
 	err := r.signin.CheckSession(ctx, in.Session.User, in.Session.Workspace, in.Session.Method)
 	if errors.Is(err, signin.ErrSessionRevoked) {
@@ -27,7 +29,7 @@ func (r *Resources) HandleRefreshGet(ctx context.Context, in RefreshGetInput) (r
 	if err != nil {
 		return route.Response{}, fmt.Errorf("failed to check the session at its identity provider: %w", err)
 	}
-	sess, token, err := r.auth.RefreshSession(ctx, &in.Session)
+	sess, token, err := r.auth.RefreshSession(ctx, &in.Session, authPkg.ParseDeviceName(in.Device))
 
 	if err != nil {
 		return route.Response{}, fmt.Errorf("failed to update session: %w", err)

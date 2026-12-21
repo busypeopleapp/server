@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/rest/resources/sessions"
 	"busypeople.tech/server/testhelpers"
 )
@@ -27,7 +28,7 @@ func Test_Resource_HandleRefreshGet(t *testing.T) {
 		refreshedSess := testhelpers.GetTestSession(t)
 		refreshedToken := "refreshed-jwt-token"
 
-		m.auth.On("RefreshSession", t.Context(), mock.AnythingOfType("*repository.Session")).
+		m.auth.On("RefreshSession", t.Context(), mock.AnythingOfType("*repository.Session"), "").
 			Return(refreshedSess, refreshedToken, nil).Once()
 
 		resp, err := r.HandleRefreshGet(t.Context(), input)
@@ -45,6 +46,27 @@ func Test_Resource_HandleRefreshGet(t *testing.T) {
 		assert.Equal(t, usr.Email(), out.User.Email)
 	})
 
+	t.Run("renames the device with the app's header", func(t *testing.T) {
+		r, m := getInstance(t)
+		sess := testhelpers.GetTestSession(t)
+		refreshed := testhelpers.GetTestSession(t)
+		refreshed.DeviceName = db.FromString("Julien\u2019s MacBook Air")
+
+		m.auth.On("RefreshSession", t.Context(), mock.AnythingOfType("*repository.Session"), "Julien\u2019s MacBook Air").
+			Return(refreshed, "jwt", nil).
+			Once()
+
+		resp, err := r.HandleRefreshGet(t.Context(), sessions.RefreshGetInput{
+			Session: *sess,
+			User:    testhelpers.GetTestUser(t),
+			Device:  "Julien%E2%80%99s MacBook Air",
+		})
+		require.NoError(t, err)
+		out, ok := resp.Response.(sessions.PostOutput)
+		require.True(t, ok)
+		assert.Equal(t, new("Julien\u2019s MacBook Air"), out.Session.DeviceName)
+	})
+
 	t.Run("refresh error", func(t *testing.T) {
 		r, m := getInstance(t)
 
@@ -56,7 +78,7 @@ func Test_Resource_HandleRefreshGet(t *testing.T) {
 			User:    usr,
 		}
 
-		m.auth.On("RefreshSession", t.Context(), mock.AnythingOfType("*repository.Session")).
+		m.auth.On("RefreshSession", t.Context(), mock.AnythingOfType("*repository.Session"), "").
 			Return(nil, "", assert.AnError).Once()
 
 		_, err := r.HandleRefreshGet(t.Context(), input)

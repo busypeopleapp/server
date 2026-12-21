@@ -26,6 +26,7 @@ c, err := api.New(ctx,
 	api.WithHTTPClient(&http.Client{Timeout: 30 * time.Second}),
 	api.WithTokenFunc(func(ctx context.Context) (string, error) { return store.Token(ctx) }),
 	api.WithClientName("desktop/1.2.3"),
+	api.WithDeviceName(deviceName),
 	api.WithWorkspace(workspaceID.String()),
 )
 if err != nil {
@@ -39,17 +40,18 @@ if err != nil {
 fmt.Println(res.JSON200.Name)
 ```
 
-| Option                            | Does                                                                                                                                                          |
-|-----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `WithURL(u)`                      | The address of the API, such as `https://api.example.com`. Required                                                                                           |
-| `WithHTTPClient(c)`               | The client requests go through, `http.DefaultClient` by default: give one with a timeout                                                                      |
-| `WithToken(token)`                | The session's token, sent as `Authorization: Bearer` on every request                                                                                         |
-| `WithTokenFunc(f)`                | The token of each request, such as the latest one a refresh returned; none sent when empty                                                                    |
-| `WithClientName("desktop/1.2.3")` | `X-BusyPeople-Client`: what the client is, which names the session at sign-in, and which the instance refuses when older than its minimum ([Errors](#errors)) |
-| `WithWorkspace(id)`               | `X-BusyPeople-Workspace` on every request, unless a call's params give another                                                                                |
-| `WithHeader(key, value)`          | Any other header on every request, unless the call sets it                                                                                                    |
-| `WithLogger(l)`                   | Logs every request at debug level (see [Logs](#logs))                                                                                                         |
-| `WithoutVersionCheck()`           | Skips the [version check](#version-check)                                                                                                                     |
+| Option                            | Does                                                                                                                                                                               |
+|-----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `WithURL(u)`                      | The address of the API, such as `https://api.example.com`. Required                                                                                                                |
+| `WithHTTPClient(c)`               | The client requests go through, `http.DefaultClient` by default: give one with a timeout                                                                                           |
+| `WithToken(token)`                | The session's token, sent as `Authorization: Bearer` on every request                                                                                                              |
+| `WithTokenFunc(f)`                | The token of each request, such as the latest one a refresh returned; none sent when empty                                                                                         |
+| `WithClientName("desktop/1.2.3")` | `X-BusyPeople-Client`: what the client is, which names the session at sign-in, and which the instance refuses when older than its minimum ([Errors](#errors))                      |
+| `WithDeviceName(name)`            | `X-BusyPeople-Device`, percent-encoded: the name of the device the app runs on, as its user set it ("Julien's MacBook Pro"), shown as the session's `device_name`; none when empty |
+| `WithWorkspace(id)`               | `X-BusyPeople-Workspace` on every request, unless a call's params give another                                                                                                     |
+| `WithHeader(key, value)`          | Any other header on every request, unless the call sets it                                                                                                                         |
+| `WithLogger(l)`                   | Logs every request at debug level (see [Logs](#logs))                                                                                                                              |
+| `WithoutVersionCheck()`           | Skips the [version check](#version-check)                                                                                                                                          |
 
 A call can still set its own headers, with its params or a `RequestEditorFn`: they win over the client's.
 

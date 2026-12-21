@@ -18,6 +18,11 @@ const (
 	// and refuses an app older than the instance's minimum version of it
 	// ([ErrAppUpdateRequired]).
 	HeaderClient = "X-BusyPeople-Client"
+	// HeaderDevice is the name of the device the app runs on, as its user
+	// set it in their system ("Julien's MacBook Pro"), UTF-8 and
+	// percent-encoded: it names the session's device (device_name) at
+	// sign-in, and again at each refresh. A label, never trusted.
+	HeaderDevice = "X-BusyPeople-Device"
 	// HeaderWorkspace is the workspace the request is about.
 	HeaderWorkspace = "X-BusyPeople-Workspace"
 )

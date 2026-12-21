@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 )
 
 // Logger is what [WithLogger] logs to: an [*slog.Logger] is one.
@@ -47,6 +48,18 @@ func WithTokenFunc(f func(ctx context.Context) (string, error)) Option {
 // desktop/dev). Sent as X-BusyPeople-Client on every request.
 func WithClientName(name string) Option {
 	return WithHeader(HeaderClient, name)
+}
+
+// WithDeviceName is the name of the device the app runs on, as its user
+// set it in their system ("Julien's MacBook Pro"), so that they can tell
+// their sessions apart. Sent percent-encoded as X-BusyPeople-Device on
+// every request: the server keeps it on the session at sign-in, and
+// renames it at a refresh. Empty sends none.
+func WithDeviceName(name string) Option {
+	if name == "" {
+		return func(*options) {}
+	}
+	return WithHeader(HeaderDevice, url.PathEscape(name))
 }
 
 // WithWorkspace is the workspace requests are about, sent as

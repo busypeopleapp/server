@@ -42,8 +42,9 @@ type PostInput struct {
 	Connection   types.NullIDV7 `json:"connection,omitzero"                                                                                       description:"With email and password, in a workspace: the LDAP identity provider to sign in at; without it, the workspace's LDAP identity providers are tried when the email is on one of its verified domains, then the account's password"`
 	Long         bool           `json:"long,omitempty"                                                                                            description:"create a long session"`
 	DeviceToken  string         `json:"device_token,omitempty"  validate:"max=128"                                                                description:"Device token of a browser trusted in this workspace: it skips the second factor while trusted"`
-	UserAgent    string         `                               validate:"max=1024"                                                               description:"The browser's user agent: names the session in the user's sessions list"                                                                                                                                                        header:"User-Agent"`
-	Client       string         `                                                                                                                 description:"What the client is, as <kind>/<version>: web, desktop, android, iphone, ipad or cli, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown"                  header:"X-BusyPeople-Client"`
+	UserAgent    string         `                               validate:"max=1024"                                                               description:"The browser's user agent: names the session in the user's sessions list"                                                                                                                                                                                               header:"User-Agent"`
+	Client       string         `                                                                                                                 description:"What the client is, as <kind>/<version>: web, desktop, android, iphone, ipad or cli, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown"                                                         header:"X-BusyPeople-Client"`
+	Device       string         `                                                                                                                 description:"The name of the device the app runs on, as the user set it in their system (Julien's MacBook Pro), in UTF-8, percent-encoded when not ASCII. Names the session's device (device_name) beside its own name; cleaned and cut at 64 characters, never refused. Apps only" header:"X-BusyPeople-Device"`
 }
 
 // PostMFAInput answers the second factor a sign-in asked for.
@@ -55,8 +56,9 @@ type PostMFAInput struct {
 	Code         string          `json:"code,omitempty"          validate:"max=32"                                          description:"The code, for totp and recovery_code"`
 	Assertion    json.RawMessage `json:"assertion,omitempty"                                                                description:"For webauthn, the PublicKeyCredential navigator.credentials.get gave for the challenge's webauthn options, in its W3C JSON form (toJSON)"`
 	TrustBrowser bool            `json:"trust_browser,omitempty"                                                            description:"Trust this browser in the workspace: the answer carries its device token"`
-	UserAgent    string          `                               validate:"max=1024"                                        description:"Names the trusted browser and the session in the user's lists"                                                                            header:"User-Agent"`
-	Client       string          `                                                                                          description:"What the client is, as <kind>/<version> (see POST /sessions)"                                                                             header:"X-BusyPeople-Client"`
+	UserAgent    string          `                               validate:"max=1024"                                        description:"Names the trusted browser and the session in the user's lists"                                                                                                                                                                                                         header:"User-Agent"`
+	Client       string          `                                                                                          description:"What the client is, as <kind>/<version> (see POST /sessions)"                                                                                                                                                                                                          header:"X-BusyPeople-Client"`
+	Device       string          `                                                                                          description:"The name of the device the app runs on, as the user set it in their system (Julien's MacBook Pro), in UTF-8, percent-encoded when not ASCII. Names the session's device (device_name) beside its own name; cleaned and cut at 64 characters, never refused. Apps only" header:"X-BusyPeople-Device"`
 }
 
 // PostReauthInput confirms it is the user, for changes that need a recent
@@ -81,6 +83,8 @@ type PostReauthOptionsInput struct {
 // RefreshGetInput is the input for GET session route.
 type RefreshGetInput struct {
 	auth.AuthenticatedUser
+
+	Device string `description:"The name of the device the app runs on (see POST /sessions): replaces the session's device_name when given; without it the name stays as it is" header:"X-BusyPeople-Device"`
 }
 
 // PostAppInput hands the browser's sign-in to the app.

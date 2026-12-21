@@ -66,12 +66,20 @@ type Device struct {
 	// IP is where the sign-in came from; its location is looked up and
 	// kept with it. Nil when unknown.
 	IP net.IP
+	// Name is the device's name as its app gave it ([DeviceHeader]);
+	// empty when none. Kept cleaned ([CleanDeviceName]).
+	Name string
 }
 
-// NewDevice reads a sign-in's device from its [ClientHeader] and
-// User-Agent headers, and its IP.
-func NewDevice(clientHeader, userAgent string, ip net.IP) Device {
-	return Device{Client: ParseClient(clientHeader, userAgent), UserAgent: userAgent, IP: ip}
+// NewDevice reads a sign-in's device from its [ClientHeader],
+// [DeviceHeader] and User-Agent headers, and its IP.
+func NewDevice(clientHeader, deviceHeader, userAgent string, ip net.IP) Device {
+	return Device{
+		Client:    ParseClient(clientHeader, userAgent),
+		UserAgent: userAgent,
+		IP:        ip,
+		Name:      ParseDeviceName(deviceHeader),
+	}
 }
 
 // CreateSession opens a session.
@@ -100,6 +108,7 @@ func (i *I) CreateSession(ctx context.Context, params CreateSessionParams, tx ..
 		ClientVersion:   db.NullString(params.Device.Client.Version),
 		UserAgent:       TruncateUserAgent(params.Device.UserAgent),
 		AuthenticatedAt: authenticatedAt,
+		DeviceName:      db.NullString(CleanDeviceName(params.Device.Name)),
 	}
 	if addr, ok := netip.AddrFromSlice(params.Device.IP); ok {
 		insert.Ip = new(addr.Unmap())
@@ -202,9 +211,12 @@ func RecentlyAuthenticated(sess *repository.Session, now time.Time) bool {
 const RecentAuthWindow = 5 * time.Minute
 
 // RefreshSession refreshes a session and returns the generated a new token.
+// A deviceName ([ParseDeviceName]) replaces the session's (the user renamed
+// their device); empty leaves it as it is.
 func (i *I) RefreshSession(
 	ctx context.Context,
 	sess *repository.Session,
+	deviceName string,
 	withTX ...pgx.Tx,
 ) (*repository.Session, string, error) {
 	var tx pgx.Tx
@@ -242,6 +254,7 @@ func (i *I) RefreshSession(
 	newSess, err := q.UpdateSession(ctx, &repository.UpdateSessionParams{
 		ID:         sess.ID,
 		Expiration: db.FromTime(sess.Expiration),
+		DeviceName: db.NullString(CleanDeviceName(deviceName)),
 	})
 	if err != nil {
 		return nil, "", err

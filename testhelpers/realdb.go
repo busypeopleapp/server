@@ -64,16 +64,43 @@ func RunMigration(t testing.TB, tx pgx.Tx, name string) bool {
 	return true
 }
 
+// RunMigrationDown runs the Down section of a migration (a file of
+// db/migrations) in a transaction, to test that it undoes the Up section.
+func RunMigrationDown(t testing.TB, tx pgx.Tx, name string) {
+	t.Helper()
+	_, err := tx.Exec(context.Background(), migrationDown(t, name))
+	require.NoError(t, err, name)
+}
+
 // migrationUp is the Up section of a migration of db/migrations.
 func migrationUp(t testing.TB, name string) string {
+	t.Helper()
+	up, _, _ := strings.Cut(migrationFile(t, name), "-- +goose Down")
+	return withoutGooseAnnotations(up)
+}
+
+// migrationDown is the Down section of a migration of db/migrations.
+func migrationDown(t testing.TB, name string) string {
+	t.Helper()
+	_, down, found := strings.Cut(migrationFile(t, name), "-- +goose Down")
+	require.True(t, found, "%s has no Down section", name)
+	return withoutGooseAnnotations(down)
+}
+
+// migrationFile is the content of a migration of db/migrations.
+func migrationFile(t testing.TB, name string) string {
 	t.Helper()
 	_, file, _, ok := runtime.Caller(0)
 	require.True(t, ok)
 	raw, err := os.ReadFile(filepath.Join(filepath.Dir(file), "..", "db", "migrations", name))
 	require.NoError(t, err)
-	up, _, _ := strings.Cut(string(raw), "-- +goose Down")
+	return string(raw)
+}
+
+// withoutGooseAnnotations drops the goose annotation lines of SQL.
+func withoutGooseAnnotations(sql string) string {
 	var b strings.Builder
-	for line := range strings.Lines(up) {
+	for line := range strings.Lines(sql) {
 		if !strings.HasPrefix(strings.TrimSpace(line), "-- +goose") {
 			b.WriteString(line)
 		}

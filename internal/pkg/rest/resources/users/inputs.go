@@ -88,6 +88,7 @@ type ActivatePatchInput struct {
 	Long      bool   `json:"long,omitempty"                     description:"Open a long session (remember me), like long when signing in"`
 	UserAgent string `                      validate:"max=1024" description:"The browser's user agent: names the session in the user's sessions list" header:"User-Agent"`
 	Client    string `                                          description:"What the client is, as <kind>/<version> (see POST /sessions)"            header:"X-BusyPeople-Client"`
+	Device    string `                                          description:"The name of the device the app runs on (see POST /sessions)"             header:"X-BusyPeople-Device"`
 }
 
 // RecoverPatchInput is the input for user credentials recovery PATCH.

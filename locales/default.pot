@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 09:28+0100\n"
+"POT-Creation-Date: 2026-12-21 11:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -3019,7 +3019,7 @@ msgstr ""
 msgid "failed to check the requester's membership: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post.go:231
+#: internal/pkg/rest/resources/sessions/route_post.go:237
 #: internal/pkg/rest/resources/sessions/route_post_mfa.go:107
 #, go-format,go-format
 msgid "failed to check the second factor: %w"
@@ -3030,7 +3030,7 @@ msgstr ""
 msgid "failed to check the security key: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_refresh_get.go:28
+#: internal/pkg/rest/resources/sessions/route_refresh_get.go:30
 #, go-format
 msgid "failed to check the session at its identity provider: %w"
 msgstr ""
@@ -3188,7 +3188,7 @@ msgstr ""
 #: internal/pkg/users/update.go:101
 #: internal/pkg/users/update.go:283
 #: internal/pkg/settings/manipulate.go:190
-#: internal/pkg/auth/session.go:256
+#: internal/pkg/auth/session.go:269
 #, go-format,go-format,go-format,go-format,go-format,go-format
 msgid "failed to commit transaction: %w"
 msgstr ""
@@ -3440,7 +3440,7 @@ msgstr ""
 msgid "failed to create sender for channel %s: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post.go:288
+#: internal/pkg/rest/resources/sessions/route_post.go:294
 #: internal/pkg/rest/resources/users/route_activate_patch.go:87
 #, go-format,go-format
 msgid "failed to create session: %w"
@@ -3511,13 +3511,13 @@ msgstr ""
 msgid "failed to create the workspace: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post.go:292
+#: internal/pkg/rest/resources/sessions/route_post.go:298
 #: internal/pkg/rest/resources/users/route_activate_patch.go:94
 #, go-format,go-format
 msgid "failed to create token: %w"
 msgstr ""
 
-#: internal/pkg/auth/session.go:220
+#: internal/pkg/auth/session.go:232
 #, go-format
 msgid "failed to create transaction: %w"
 msgstr ""
@@ -3869,7 +3869,7 @@ msgstr ""
 msgid "failed to encrypt setting value: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_refresh_get.go:23
+#: internal/pkg/rest/resources/sessions/route_refresh_get.go:25
 #, go-format
 msgid "failed to end a revoked session: %w"
 msgstr ""
@@ -4353,8 +4353,8 @@ msgstr ""
 msgid "failed to get public settings: %w"
 msgstr ""
 
-#: internal/pkg/auth/session.go:297
-#: internal/pkg/auth/session.go:302
+#: internal/pkg/auth/session.go:310
+#: internal/pkg/auth/session.go:315
 #, go-format,go-format
 msgid "failed to get session duration: %w"
 msgstr ""
@@ -4487,12 +4487,12 @@ msgstr ""
 msgid "failed to get the workspace: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/outputs.go:222
+#: internal/pkg/rest/resources/users/outputs.go:223
 #, go-format
 msgid "failed to get user names: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/outputs.go:219
+#: internal/pkg/rest/resources/users/outputs.go:220
 #: internal/pkg/rest/resources/users/route_get_workspaces.go:30
 #: internal/pkg/rest/resources/users/route_get_workspaces.go:34
 #, go-format,go-format,go-format
@@ -5745,12 +5745,12 @@ msgstr ""
 #: internal/pkg/rest/resources/sessions/route_get.gen.go:29
 #: internal/pkg/rest/resources/sessions/route_head.gen.go:29
 #: internal/pkg/rest/resources/sessions/route_patch.gen.go:30
-#: internal/pkg/rest/resources/sessions/route_post.gen.go:51
+#: internal/pkg/rest/resources/sessions/route_post.gen.go:54
 #: internal/pkg/rest/resources/sessions/route_post_app.gen.go:29
-#: internal/pkg/rest/resources/sessions/route_post_mfa.gen.go:36
+#: internal/pkg/rest/resources/sessions/route_post_mfa.gen.go:39
 #: internal/pkg/rest/resources/sessions/route_post_reauth.gen.go:29
 #: internal/pkg/rest/resources/sessions/route_post_reauth.gen.go:49
-#: internal/pkg/rest/resources/sessions/route_refresh_get.gen.go:29
+#: internal/pkg/rest/resources/sessions/route_refresh_get.gen.go:33
 #: internal/pkg/rest/resources/settings/route_get.gen.go:47
 #: internal/pkg/rest/resources/settings/route_get_categories.gen.go:29
 #: internal/pkg/rest/resources/settings/route_get_key.gen.go:41
@@ -5768,7 +5768,7 @@ msgstr ""
 #: internal/pkg/rest/resources/storages/route_post_s3.gen.go:29
 #: internal/pkg/rest/resources/storages/route_post_validate.gen.go:29
 #: internal/pkg/rest/resources/storages/route_put_default.gen.go:38
-#: internal/pkg/rest/resources/users/route_activate_patch.gen.go:50
+#: internal/pkg/rest/resources/users/route_activate_patch.gen.go:53
 #: internal/pkg/rest/resources/users/route_delete_sessions_by_id.gen.go:38
 #: internal/pkg/rest/resources/users/route_get.gen.go:67
 #: internal/pkg/rest/resources/users/route_get_by_id.gen.go:46
@@ -6012,12 +6012,12 @@ msgstr ""
 msgid "failed to publish the plan change: %w"
 msgstr ""
 
-#: internal/pkg/auth/session.go:118
+#: internal/pkg/auth/session.go:127
 #, go-format
 msgid "failed to publish the session start: %w"
 msgstr ""
 
-#: internal/pkg/auth/session.go:189
+#: internal/pkg/auth/session.go:198
 #, go-format
 msgid "failed to publish the session's name: %w"
 msgstr ""
@@ -6828,7 +6828,7 @@ msgid "failed to read the trash retention: %w"
 msgstr ""
 
 #: internal/pkg/mfa/trust.go:47
-#: internal/pkg/rest/resources/sessions/route_post.go:261
+#: internal/pkg/rest/resources/sessions/route_post.go:267
 #, go-format,go-format
 msgid "failed to read the trust days: %w"
 msgstr ""
@@ -7548,7 +7548,7 @@ msgstr ""
 msgid "failed to set working hours: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post.go:178
+#: internal/pkg/rest/resources/sessions/route_post.go:184
 #, go-format
 msgid "failed to sign in at the directory: %w"
 msgstr ""
@@ -7686,7 +7686,7 @@ msgstr ""
 msgid "failed to trade the app code: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_post.go:198
+#: internal/pkg/rest/resources/sessions/route_post.go:204
 #: internal/pkg/rest/resources/sessions/route_post_reauth.go:161
 #, go-format,go-format
 msgid "failed to trade the sign-in code: %w"
@@ -7737,7 +7737,7 @@ msgstr ""
 msgid "failed to update project: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_refresh_get.go:33
+#: internal/pkg/rest/resources/sessions/route_refresh_get.go:35
 #, go-format
 msgid "failed to update session: %w"
 msgstr ""
@@ -13200,37 +13200,37 @@ msgstr ""
 msgid "your access to it does not allow this"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_sessions.go:183
+#: internal/pkg/rest/resources/users/route_sessions.go:184
 msgctxt "client kind"
 msgid "Android app"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_sessions.go:189
+#: internal/pkg/rest/resources/users/route_sessions.go:190
 msgctxt "client kind"
 msgid "Command line app"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_sessions.go:181
+#: internal/pkg/rest/resources/users/route_sessions.go:182
 msgctxt "client kind"
 msgid "Desktop app"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_sessions.go:193
+#: internal/pkg/rest/resources/users/route_sessions.go:194
 msgctxt "client kind"
 msgid "Unknown device"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_sessions.go:179
+#: internal/pkg/rest/resources/users/route_sessions.go:180
 msgctxt "client kind"
 msgid "Web browser"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_sessions.go:187
+#: internal/pkg/rest/resources/users/route_sessions.go:188
 msgctxt "client kind"
 msgid "iPad app"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_sessions.go:185
+#: internal/pkg/rest/resources/users/route_sessions.go:186
 msgctxt "client kind"
 msgid "iPhone app"
 msgstr ""

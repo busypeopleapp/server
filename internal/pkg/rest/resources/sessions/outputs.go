@@ -66,6 +66,7 @@ type SessionOutput struct {
 	Method     string      `json:"method"      description:"How the session was signed in: password, or a provider (google, apple, microsoft, linkedin, github)"`
 	MethodName *string     `json:"method_name" description:"The provider's name (Google, ...), null for password"`
 	Name       *string     `json:"name"        description:"The name the user gave the session (PATCH /sessions), null when none"`
+	DeviceName *string     `json:"device_name" description:"The device's name as its app gave it (X-BusyPeople-Device), null when none; the session's own name is name"`
 	// AuthenticatedAt is when the user last proved who they are.
 	AuthenticatedAt time.Time `json:"authenticated_at" description:"When the user signed in, or last confirmed it was them (POST /sessions/reauth); a refresh keeps it"`
 	MFA             bool      `json:"mfa"              description:"Whether the session passed a second factor (or a trusted browser)"`
@@ -106,6 +107,7 @@ func getSessionOutput(sess repository.Session, token string, name *string) Sessi
 		MFA:        sess.Mfa,
 		MethodName: name,
 		Name:       db.ToStringPTR(sess.Name),
+		DeviceName: db.ToStringPTR(sess.DeviceName),
 
 		AuthenticatedAt: sess.AuthenticatedAt,
 		Restricted:      db.ToStringPTR(sess.Restricted),

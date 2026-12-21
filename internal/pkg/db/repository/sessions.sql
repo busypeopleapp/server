@@ -4,12 +4,13 @@ SELECT * FROM sessions WHERE id = $1;
 -- name: InsertSession :one
 --
 -- authenticated_at is when the user last proved who they are: now for a
--- sign-in, the browser's for an app session it hands over.
+-- sign-in, the browser's for an app session it hands over. device_name is
+-- the device's name as its app gave it, null when none.
 --
 INSERT INTO sessions
 ("user", expiration, long, workspace, method, mfa, restricted,
- client_kind, client_version, user_agent, ip, country, region, city, authenticated_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+ client_kind, client_version, user_agent, ip, country, region, city, authenticated_at, device_name)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
 RETURNING *;
 
 -- name: UpdateSessionMFAPassed :one
@@ -60,11 +61,13 @@ RETURNING *;
 
 -- name: UpdateSession :one
 --
--- A refresh: the session was used now.
+-- A refresh: the session was used now. A device_name replaces the one
+-- kept (the user renamed their device); null leaves it as it is.
 --
 UPDATE sessions SET
     expiration = COALESCE(sqlc.narg(expiration)::TIMESTAMPTZ, expiration),
     long = COALESCE(sqlc.narg(long)::BOOLEAN, long),
+    device_name = COALESCE(sqlc.narg(device_name)::TEXT, device_name),
     updated = NOW(),
     last_used_at = NOW()
 WHERE id = $1

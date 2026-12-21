@@ -22,7 +22,7 @@ var (
 		language.Header,
 		requestid.Header,
 		workspace.Header,
-		auth.ClientHeader,
+		auth.ClientHeader, auth.DeviceHeader,
 	}
 	// DefaultOutHeaders is the default set of exposed response headers for CORS.
 	DefaultOutHeaders = []string{

@@ -56,10 +56,10 @@ These are merged with the default headers when building the CORS configuration.
 
 ### Default headers
 
-| Direction | Headers                                                                                                                                 |
-|-----------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| Request   | `Authorization`, `Content-Type`, `X-BusyPeople-Locale`, `X-Request-ID`, `X-BusyPeople-Workspace`, `X-BusyPeople-Client`                 |
-| Response  | `Content-Type`, `X-BusyPeople-Locale`, `X-Request-ID`, `Retry-After`, `X-Ratelimit-Limit`, `X-Ratelimit-Remaining`, `X-Ratelimit-Reset` |
+| Direction | Headers                                                                                                                                        |
+|-----------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| Request   | `Authorization`, `Content-Type`, `X-BusyPeople-Locale`, `X-Request-ID`, `X-BusyPeople-Workspace`, `X-BusyPeople-Client`, `X-BusyPeople-Device` |
+| Response  | `Content-Type`, `X-BusyPeople-Locale`, `X-Request-ID`, `Retry-After`, `X-Ratelimit-Limit`, `X-Ratelimit-Remaining`, `X-Ratelimit-Reset`        |
 
 Paginated routes additionally expose `Accept-Ranges`, `Content-Range`, and `Link`.
 

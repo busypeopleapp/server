@@ -12354,6 +12354,9 @@ type SessionsGetOutput struct {
 		// AuthenticatedAt When the user signed in, or last confirmed it was them (POST /sessions/reauth); a refresh keeps it
 		AuthenticatedAt time.Time `json:"authenticated_at"`
 
+		// DeviceName The device's name as its app gave it (X-BusyPeople-Device), null when none; the session's own name is name
+		DeviceName *string `json:"device_name"`
+
 		// Expire When the session expires
 		Expire time.Time `json:"expire"`
 
@@ -12516,6 +12519,9 @@ type SessionsPostOutput struct {
 	Session *struct {
 		// AuthenticatedAt When the user signed in, or last confirmed it was them (POST /sessions/reauth); a refresh keeps it
 		AuthenticatedAt time.Time `json:"authenticated_at"`
+
+		// DeviceName The device's name as its app gave it (X-BusyPeople-Device), null when none; the session's own name is name
+		DeviceName *string `json:"device_name"`
 
 		// Expire When the session expires
 		Expire time.Time `json:"expire"`
@@ -13313,6 +13319,9 @@ type UsersUserSessionOutput struct {
 
 	// Current This is the session making the request
 	Current bool `json:"current"`
+
+	// DeviceName The device's name as its app gave it (X-BusyPeople-Device), null when none; the session's own name is name
+	DeviceName *string `json:"device_name"`
 
 	// ExpiresAt When the session expires unless refreshed again
 	ExpiresAt time.Time `json:"expires_at"`
@@ -14785,6 +14794,9 @@ type CommentIdPath = openapi_types.UUID
 
 // ConnectionIdPath defines model for ConnectionIdPath.
 type ConnectionIdPath = openapi_types.UUID
+
+// DeviceHeader defines model for DeviceHeader.
+type DeviceHeader = string
 
 // DeviceIdPath defines model for DeviceIdPath.
 type DeviceIdPath = openapi_types.UUID
@@ -17848,6 +17860,9 @@ type SessionsPostParams struct {
 
 	// XBusyPeopleClient What the client is, as <kind>/<version>: web, desktop, android, iphone, ipad or cli, then its version (web/1.2.3, desktop/dev). Read at sign-in only, to name the session; an unknown kind is kept as unknown
 	XBusyPeopleClient *string `json:"X-BusyPeople-Client,omitempty"`
+
+	// XBusyPeopleDevice The name of the device the app runs on, as the user set it in their system (Julien's MacBook Pro), in UTF-8, percent-encoded when not ASCII. Names the session's device (device_name) beside its own name; cleaned and cut at 64 characters, never refused. Apps only
+	XBusyPeopleDevice *DeviceHeader `json:"X-BusyPeople-Device,omitempty"`
 }
 
 // SessionsMfaPostParams defines parameters for SessionsMfaPost.
@@ -17857,6 +17872,15 @@ type SessionsMfaPostParams struct {
 
 	// XBusyPeopleClient What the client is, as <kind>/<version> (see POST /sessions)
 	XBusyPeopleClient *ClientHeader `json:"X-BusyPeople-Client,omitempty"`
+
+	// XBusyPeopleDevice The name of the device the app runs on, as the user set it in their system (Julien's MacBook Pro), in UTF-8, percent-encoded when not ASCII. Names the session's device (device_name) beside its own name; cleaned and cut at 64 characters, never refused. Apps only
+	XBusyPeopleDevice *DeviceHeader `json:"X-BusyPeople-Device,omitempty"`
+}
+
+// SessionsRefreshGetParams defines parameters for SessionsRefreshGet.
+type SessionsRefreshGetParams struct {
+	// XBusyPeopleDevice The name of the device the app runs on (see POST /sessions): replaces the session's device_name when given; without it the name stays as it is
+	XBusyPeopleDevice *string `json:"X-BusyPeople-Device,omitempty"`
 }
 
 // SettingsGetParams defines parameters for SettingsGet.
@@ -17938,6 +17962,9 @@ type UsersActivatePatchParams struct {
 
 	// XBusyPeopleClient What the client is, as <kind>/<version> (see POST /sessions)
 	XBusyPeopleClient *ClientHeader `json:"X-BusyPeople-Client,omitempty"`
+
+	// XBusyPeopleDevice The name of the device the app runs on (see POST /sessions)
+	XBusyPeopleDevice *string `json:"X-BusyPeople-Device,omitempty"`
 }
 
 // UsersMeOnboardingGetParams defines parameters for UsersMeOnboardingGet.
@@ -23158,7 +23185,7 @@ type ClientInterface interface {
 	// Refreshes session by extending its expiration time. A session opened with a workspace's identity provider is checked there again first, with its refresh token: one the provider or the workspace no longer lets in is ended
 	//
 	// Corresponds with GET /sessions/refresh (the `SessionsRefreshGet` operationId).
-	SessionsRefreshGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SessionsRefreshGet(ctx context.Context, params *SessionsRefreshGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SettingsGet Gets settings
 	//
@@ -23522,7 +23549,7 @@ type ClientInterface interface {
 
 	// UsersMeSessionsGet List my sessions
 	//
-	// Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.
+	// Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, the name of its device as the app gave it, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.
 	//
 	// Corresponds with GET /users/me/sessions (the `UsersMeSessionsGet` operationId).
 	UsersMeSessionsGet(ctx context.Context, params *UsersMeSessionsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -33742,8 +33769,8 @@ func (c *Client) SessionsReauthOptionsPost(ctx context.Context, reqEditors ...Re
 // Refreshes session by extending its expiration time. A session opened with a workspace's identity provider is checked there again first, with its refresh token: one the provider or the workspace no longer lets in is ended
 //
 // Corresponds with GET /sessions/refresh (the `SessionsRefreshGet` operationId).
-func (c *Client) SessionsRefreshGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSessionsRefreshGetRequest(c.Server)
+func (c *Client) SessionsRefreshGet(ctx context.Context, params *SessionsRefreshGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSessionsRefreshGetRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -34556,7 +34583,7 @@ func (c *Client) UsersMeSessionsDelete(ctx context.Context, reqEditors ...Reques
 
 // UsersMeSessionsGet List my sessions
 //
-// Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.
+// Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, the name of its device as the app gave it, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.
 //
 // Corresponds with GET /users/me/sessions (the `UsersMeSessionsGet` operationId).
 func (c *Client) UsersMeSessionsGet(ctx context.Context, params *UsersMeSessionsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -58606,6 +58633,17 @@ func NewSessionsPostRequestWithBody(server string, params *SessionsPostParams, c
 			req.Header.Set("X-BusyPeople-Client", headerParam2)
 		}
 
+		if params.XBusyPeopleDevice != nil {
+			var headerParam3 string
+
+			headerParam3, err = runtime.StyleParamWithOptions("simple", false, "X-BusyPeople-Device", *params.XBusyPeopleDevice, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-BusyPeople-Device", headerParam3)
+		}
+
 	}
 
 	return req, nil
@@ -58712,6 +58750,17 @@ func NewSessionsMfaPostRequestWithBody(server string, params *SessionsMfaPostPar
 			req.Header.Set("X-BusyPeople-Client", headerParam1)
 		}
 
+		if params.XBusyPeopleDevice != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithOptions("simple", false, "X-BusyPeople-Device", *params.XBusyPeopleDevice, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-BusyPeople-Device", headerParam2)
+		}
+
 	}
 
 	return req, nil
@@ -58785,7 +58834,7 @@ func NewSessionsReauthOptionsPostRequest(server string) (*http.Request, error) {
 }
 
 // NewSessionsRefreshGetRequest constructs an http.Request for the SessionsRefreshGet method
-func NewSessionsRefreshGetRequest(server string) (*http.Request, error) {
+func NewSessionsRefreshGetRequest(server string, params *SessionsRefreshGetParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -58806,6 +58855,21 @@ func NewSessionsRefreshGetRequest(server string) (*http.Request, error) {
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XBusyPeopleDevice != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-BusyPeople-Device", *params.XBusyPeopleDevice, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-BusyPeople-Device", headerParam0)
+		}
+
 	}
 
 	return req, nil
@@ -59734,6 +59798,17 @@ func NewUsersActivatePatchRequestWithBody(server string, params *UsersActivatePa
 			}
 
 			req.Header.Set("X-BusyPeople-Client", headerParam2)
+		}
+
+		if params.XBusyPeopleDevice != nil {
+			var headerParam3 string
+
+			headerParam3, err = runtime.StyleParamWithOptions("simple", false, "X-BusyPeople-Device", *params.XBusyPeopleDevice, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-BusyPeople-Device", headerParam3)
 		}
 
 	}
@@ -68749,7 +68824,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /sessions/refresh (the `SessionsRefreshGet` operationId).
-	SessionsRefreshGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SessionsRefreshGetResponse, error)
+	SessionsRefreshGetWithResponse(ctx context.Context, params *SessionsRefreshGetParams, reqEditors ...RequestEditorFn) (*SessionsRefreshGetResponse, error)
 
 	// SettingsGetWithResponse Gets settings
 	//
@@ -69149,7 +69224,7 @@ type ClientWithResponsesInterface interface {
 
 	// UsersMeSessionsGetWithResponse List my sessions
 	//
-	// Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.
+	// Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, the name of its device as the app gave it, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -125581,8 +125656,8 @@ func (c *ClientWithResponses) SessionsReauthOptionsPostWithResponse(ctx context.
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /sessions/refresh (the `SessionsRefreshGet` operationId).
-func (c *ClientWithResponses) SessionsRefreshGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SessionsRefreshGetResponse, error) {
-	rsp, err := c.SessionsRefreshGet(ctx, reqEditors...)
+func (c *ClientWithResponses) SessionsRefreshGetWithResponse(ctx context.Context, params *SessionsRefreshGetParams, reqEditors ...RequestEditorFn) (*SessionsRefreshGetResponse, error) {
+	rsp, err := c.SessionsRefreshGet(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -126251,7 +126326,7 @@ func (c *ClientWithResponses) UsersMeSessionsDeleteWithResponse(ctx context.Cont
 
 // UsersMeSessionsGetWithResponse List my sessions
 //
-// Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.
+// Lists the caller's active sessions, in every workspace and outside any, by page (Range, 20 by default): the current one first, then the most recently used, Content-Range carrying how many there are. For each: the client that opened each one, the name of its device as the app gave it, its browser and system, the IP and location at sign-in, its workspace, and which one is making the request (current). Unknown values are null. The sockets of the user get a sessions.changed frame when a session starts or ends.
 //
 // Returns a wrapper object for the known response body format(s).
 //
