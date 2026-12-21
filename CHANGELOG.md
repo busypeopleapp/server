@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### database
+- sessions keep the name of the device an app runs on ([#16](https://github.com/busypeopleapp/server/issues/16)) ([d3fb3f8](https://github.com/busypeopleapp/server/commit/d3fb3f8a4ce5dc26a768f14c9d63166e39b91d93))
+
+#### documentation
+- sessions keep the name of the device an app runs on ([#16](https://github.com/busypeopleapp/server/issues/16)) ([d3fb3f8](https://github.com/busypeopleapp/server/commit/d3fb3f8a4ce5dc26a768f14c9d63166e39b91d93))
+
+#### foundation
+- sessions keep the name of the device an app runs on ([#16](https://github.com/busypeopleapp/server/issues/16)) ([d3fb3f8](https://github.com/busypeopleapp/server/commit/d3fb3f8a4ce5dc26a768f14c9d63166e39b91d93))
+
+#### translations
+- sessions keep the name of the device an app runs on ([#16](https://github.com/busypeopleapp/server/issues/16)) ([d3fb3f8](https://github.com/busypeopleapp/server/commit/d3fb3f8a4ce5dc26a768f14c9d63166e39b91d93))
+
+
 <a name="v1.7.0"></a>
 
 ## [v1.7.0] - 2026-12-21
