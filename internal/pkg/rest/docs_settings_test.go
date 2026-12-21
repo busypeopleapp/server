@@ -25,7 +25,7 @@ func (d docsSettings) GetBool(_ context.Context, _, key settings.Key, _ ...bool)
 }
 
 func TestServer_ReloadDocs(t *testing.T) {
-	s := rest.New(nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
+	s := rest.New(nil, nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
 	status := func(path string) int {
 		rec := httptest.NewRecorder()
 		s.Handler().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil))

@@ -138,7 +138,10 @@ func TestSessionsRefreshGet(t *testing.T) {
 }
 
 func TestAPIError(t *testing.T) {
-	sentinels := []error{api.ErrUnauthorized, api.ErrForbidden, api.ErrNotFound, api.ErrConflict, api.ErrInvalid}
+	sentinels := []error{
+		api.ErrUnauthorized, api.ErrForbidden, api.ErrNotFound, api.ErrConflict, api.ErrInvalid,
+		api.ErrAppUpdateRequired,
+	}
 	tests := []struct {
 		status int
 		want   error
@@ -148,6 +151,7 @@ func TestAPIError(t *testing.T) {
 		{http.StatusNotFound, api.ErrNotFound},
 		{http.StatusConflict, api.ErrConflict},
 		{http.StatusUnprocessableEntity, api.ErrInvalid},
+		{http.StatusUpgradeRequired, api.ErrAppUpdateRequired},
 		{http.StatusInternalServerError, nil},
 	}
 	for _, tt := range tests {
@@ -181,6 +185,33 @@ func TestAPIError(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestAPIError_AppUpdate(t *testing.T) {
+	srv := server(t, api.Version, func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusUpgradeRequired, map[string]any{
+			"type":    "AppUpdateRequired",
+			"message": "This app is too old for this instance: update it",
+			"data":    map[string]any{"app_kind": "desktop", "min_version": "1.2.0"},
+		})
+	})
+	c := newClient(t, srv.URL, api.WithClientName("desktop/1.1.0"))
+
+	_, err := c.WorkspacesBySlugSlugGetWithResponse(t.Context(), "acme")
+	if !errors.Is(err, api.ErrAppUpdateRequired) {
+		t.Fatalf("err = %v, want ErrAppUpdateRequired", err)
+	}
+	var apiErr *api.APIError
+	if !errors.As(err, &apiErr) {
+		t.Fatalf("err = %v, want an *APIError", err)
+	}
+	update, ok := apiErr.AppUpdate()
+	if !ok || update != (api.AppUpdate{Kind: "desktop", MinVersion: "1.2.0"}) {
+		t.Errorf("AppUpdate() = %+v, %t", update, ok)
+	}
+	if _, ok = (&api.APIError{Status: http.StatusNotFound}).AppUpdate(); ok {
+		t.Error("a 404 tells an app update")
 	}
 }
 

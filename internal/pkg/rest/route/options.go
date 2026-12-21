@@ -44,6 +44,7 @@ type Options struct {
 	Timeout                        time.Duration
 	WorkspaceStates                WorkspaceStates
 	AllowRestrictedSession         bool
+	AnyAppVersion                  bool
 }
 
 // ResponseDescriptor describes an HTTP response for OpenAPI specification generation.

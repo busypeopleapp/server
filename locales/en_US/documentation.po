@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 08:56+0100\n"
+"POT-Creation-Date: 2026-12-21 09:27+0100\n"
 "PO-Revision-Date: 2026-02-18 00:27+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -665,11 +665,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:136
+#: internal/pkg/rest/resterrors/errors.go:137
 msgid "An optional list of details for the error"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:137
+#: internal/pkg/rest/resterrors/errors.go:138
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 
@@ -766,6 +766,24 @@ msgstr ""
 
 #: internal/pkg/rest/resources/calendars/outputs.go:182
 msgid "App passwords, oldest first, without the passwords"
+msgstr ""
+
+#: internal/pkg/rest/router.go:174
+msgid ""
+"AppUpdateRequired: the app is older than the instance's minimum version of "
+"it (see app_min_versions of GET /settings/public): update it"
+msgstr ""
+
+#: internal/pkg/rest/resterrors/errors.go:161
+msgid ""
+"AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad "
+"or cli"
+msgstr ""
+
+#: internal/pkg/rest/resterrors/errors.go:162
+msgid ""
+"AppUpdateRequired: the oldest version of that app the instance takes "
+"(major.minor.patch)"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:460
@@ -1078,7 +1096,7 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
-#: internal/pkg/rest/resources/settings/outputs.go:69
+#: internal/pkg/rest/resources/settings/outputs.go:70
 msgid "Category description"
 msgstr ""
 
@@ -2125,7 +2143,7 @@ msgid ""
 "occurrence (named by occurrence), or it and the following ones"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_delete.go:40
+#: internal/pkg/rest/resources/sessions/route_delete.go:42
 msgid "Deletes session"
 msgstr ""
 
@@ -2135,7 +2153,7 @@ msgid ""
 "loses the history"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_delete.go:42
+#: internal/pkg/rest/resources/sessions/route_delete.go:44
 msgid "Deletes the session associated with provided token"
 msgstr ""
 
@@ -2613,7 +2631,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:152
+#: internal/pkg/rest/resterrors/errors.go:153
 msgid "EventCallNotOpen: when the call opens"
 msgstr ""
 
@@ -3333,7 +3351,7 @@ msgstr ""
 msgid "Gets projects"
 msgstr ""
 
-#: internal/pkg/rest/resources/settings/route_get_public.go:28
+#: internal/pkg/rest/resources/settings/route_get_public.go:31
 msgid "Gets public settings"
 msgstr ""
 
@@ -3363,11 +3381,13 @@ msgid ""
 "a member of: their favorites first, then the most recently active"
 msgstr ""
 
-#: internal/pkg/rest/resources/settings/route_get_public.go:30
+#: internal/pkg/rest/resources/settings/route_get_public.go:33
 msgid ""
 "Gets the list of public settings, whether live updates run on the instance "
-"(realtime_enabled), whether it sends emails (mailing_enabled), and whether "
-"documents can be exported as PDF (pdf_enabled)"
+"(realtime_enabled), whether it sends emails (mailing_enabled), whether "
+"documents can be exported as PDF (pdf_enabled), and the oldest version of "
+"each app it takes (app_min_versions). An app older than its minimum still "
+"reads it."
 msgstr ""
 
 #: internal/pkg/rest/resources/users/route_get.go:61
@@ -4169,7 +4189,7 @@ msgstr ""
 msgid "Identifier of the project"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:177
+#: internal/pkg/rest/resterrors/errors.go:182
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -5533,7 +5553,7 @@ msgstr ""
 msgid "List of boards"
 msgstr ""
 
-#: internal/pkg/rest/resources/settings/outputs.go:74
+#: internal/pkg/rest/resources/settings/outputs.go:75
 msgid "List of categories"
 msgstr ""
 
@@ -6530,7 +6550,7 @@ msgstr ""
 msgid "Messages, oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:147
+#: internal/pkg/rest/resterrors/errors.go:148
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr ""
 
@@ -6784,7 +6804,7 @@ msgstr ""
 msgid "Name of the parent task; absent once it is deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:178
+#: internal/pkg/rest/resterrors/errors.go:183
 msgid "Name of the project group"
 msgstr ""
 
@@ -8474,14 +8494,14 @@ msgid ""
 "50 distinct emoji"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:165
+#: internal/pkg/rest/resterrors/errors.go:170
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
 "label category or the task statuses come from"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:164
+#: internal/pkg/rest/resterrors/errors.go:169
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 
@@ -8618,7 +8638,7 @@ msgid ""
 "authenticated extensions, defaults at the spec root."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:150
+#: internal/pkg/rest/resterrors/errors.go:151
 msgid ""
 "RateLimit, when asking for a guest's code: seconds to wait before asking "
 "again"
@@ -9570,7 +9590,7 @@ msgid ""
 "with the task's creator and assignee, and makes the caller a member"
 msgstr ""
 
-#: internal/pkg/rest/resources/monitoring/route_version_get.go:27
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:29
 msgid ""
 "Returns the version of the server, a semantic version (v1.2.3): a client "
 "checks with it that it speaks the same API, the same major version, with no "
@@ -9983,7 +10003,7 @@ msgstr ""
 msgid "Session and user information"
 msgstr ""
 
-#: internal/pkg/rest/resources/sessions/route_delete.go:38
+#: internal/pkg/rest/resources/sessions/route_delete.go:40
 msgid "Session deleted"
 msgstr ""
 
@@ -10000,7 +10020,7 @@ msgstr ""
 msgid "Session exists and is valid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:157
+#: internal/pkg/rest/resterrors/errors.go:158
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -10200,7 +10220,7 @@ msgid ""
 "or stops sharing it (its owner, or a workspace admin)"
 msgstr ""
 
-#: internal/pkg/rest/resources/settings/outputs.go:68
+#: internal/pkg/rest/resources/settings/outputs.go:69
 msgid "Short category title"
 msgstr ""
 
@@ -10293,7 +10313,7 @@ msgid ""
 "out"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:155
+#: internal/pkg/rest/resterrors/errors.go:156
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -10761,7 +10781,7 @@ msgid ""
 "as JSON, and may not pass the declared size."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:139
+#: internal/pkg/rest/resterrors/errors.go:140
 msgid "Structured values of some errors"
 msgstr ""
 
@@ -10955,7 +10975,7 @@ msgid ""
 "call ends"
 msgstr ""
 
-#: internal/pkg/rest/resources/monitoring/route_version_get.go:25
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:27
 msgid "Tells the version of the server"
 msgstr ""
 
@@ -11683,7 +11703,7 @@ msgid ""
 "newest first."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:172
+#: internal/pkg/rest/resterrors/errors.go:177
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr ""
@@ -12522,6 +12542,14 @@ msgstr ""
 
 #: internal/pkg/rest/resources/notifications/inputs.go:26
 msgid "The notifications to mark read, up to 200; none for all of them"
+msgstr ""
+
+#: internal/pkg/rest/resources/settings/outputs.go:63
+msgid ""
+"The oldest version (major.minor.patch) the instance takes of each app kind "
+"that has a minimum: desktop, android, iphone, ipad, cli; the kinds without "
+"one are left out. An older app is answered 426 AppUpdateRequired, except "
+"here, on GET /monitoring/version and on DELETE /sessions"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/inputs.go:70
@@ -13608,7 +13636,7 @@ msgstr ""
 msgid "Translated label of the value; absent when the value speaks for itself"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:135
+#: internal/pkg/rest/resterrors/errors.go:136
 msgid "Translated message describing the error"
 msgstr ""
 
@@ -13754,7 +13782,7 @@ msgid ""
 "day event has none: send false with all_day"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:134
+#: internal/pkg/rest/resterrors/errors.go:135
 msgid "Type of the error"
 msgstr ""
 
@@ -13786,7 +13814,7 @@ msgstr ""
 msgid "Unarchived project"
 msgstr ""
 
-#: internal/pkg/rest/resources/settings/outputs.go:67
+#: internal/pkg/rest/resources/settings/outputs.go:68
 msgid "Unique key of the category"
 msgstr ""
 
@@ -14329,7 +14357,7 @@ msgstr ""
 msgid "Version of the backup key; a new key empties the backup"
 msgstr ""
 
-#: internal/pkg/rest/resources/monitoring/route_version_get.go:24
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:26
 msgid "Version of the server"
 msgstr ""
 
@@ -15987,7 +16015,7 @@ msgstr ""
 msgid "audio or video (default), when it starts"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:171
+#: internal/pkg/rest/resterrors/errors.go:176
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr ""
 
@@ -16541,7 +16569,7 @@ msgid "Setting not found"
 msgstr ""
 
 #: internal/pkg/rest/resources/settings/route_get.go:28
-#: internal/pkg/rest/resources/settings/route_get_public.go:26
+#: internal/pkg/rest/resources/settings/route_get_public.go:29
 msgctxt "response"
 msgid "Settings list"
 msgstr ""

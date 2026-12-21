@@ -53,6 +53,8 @@ And `mailing_enabled`: whether the instance sends emails ([mailing](../../../mai
 
 And `pdf_enabled`: whether documents can be exported as PDF, that is a Gotenberg service is configured (the `gotenberg.url` instance setting) ([gotenberg](../../../gotenberg/README.md)). Without it, clients leave PDF out of the export formats; a PDF export answers `501 NoPDF`.
 
+And `app_min_versions`: the oldest version (`major.minor.patch`) the instance takes of each app kind that has a minimum, such as `{"desktop": "1.2.0"}`; the kinds without one are left out, so it is `{}` when none has ([appversions](../../../appversions/README.md): the higher of the code's floor and the `apps.<kind>_min_version` setting). An app older than its minimum is answered `426 AppUpdateRequired` everywhere but here, `GET /monitoring/version` and `DELETE /sessions` ([appversion middleware](../../middlewares/appversion/README.md)), so it can read this to tell its user to update it.
+
 ## GET /{key} — Get setting
 
 Returns a single setting by its key. Sensitive values are masked unless `sensitive=true` is passed.
@@ -117,15 +119,16 @@ Turning on `auth.mfa_required_for_instance_admins` while the admin making the ch
 
 ## Dependencies
 
-| Dependency                                            | Description                           |
-|-------------------------------------------------------|---------------------------------------|
-| [`settings.Handler`](../../../settings/README.md)     | Settings storage and lookup           |
-| `Feature` ([realtime](../../../realtime/README.md))   | Whether live updates run              |
-| `Service` ([mailing](../../../mailing/README.md))     | Whether the instance sends emails     |
-| `Service` ([gotenberg](../../../gotenberg/README.md)) | Whether PDF exports are available     |
-| [`MFA`](../../../mfa/README.md)                       | Whether the admin has a second factor |
-| `*zap.Logger`                                         | Structured logging                    |
-| [`rest.Server`](../../README.md)                      | HTTP server for route registration    |
+| Dependency                                                    | Description                           |
+|---------------------------------------------------------------|---------------------------------------|
+| [`settings.Handler`](../../../settings/README.md)             | Settings storage and lookup           |
+| `Feature` ([realtime](../../../realtime/README.md))           | Whether live updates run              |
+| `Service` ([mailing](../../../mailing/README.md))             | Whether the instance sends emails     |
+| `Service` ([gotenberg](../../../gotenberg/README.md))         | Whether PDF exports are available     |
+| `AppVersions` ([appversions](../../../appversions/README.md)) | The minimum app versions in force     |
+| [`MFA`](../../../mfa/README.md)                               | Whether the admin has a second factor |
+| `*zap.Logger`                                                 | Structured logging                    |
+| [`rest.Server`](../../README.md)                              | HTTP server for route registration    |
 
 ## fx integration
 

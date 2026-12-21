@@ -21,7 +21,7 @@ import (
 // the route has no integration scope, whatever scopes the token holds.
 func Test_Resource_CreateRefusesIntegrations(t *testing.T) {
 	r, _ := getInstance(t)
-	s := rest.New(nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
+	s := rest.New(nil, nil, nil, nil, nil, nil, nil, nil, rest.Config{}, zap.NewNop())
 	r.RegisterPostRoute(s)
 	ctx := integrations.WithAccess(t.Context(), integrations.Access{
 		Integration: types.NewIDV7Random(),

@@ -165,6 +165,18 @@ func (s *Server) addRoute(
 			panic(fmt.Errorf("invalid option: %w", err))
 		}
 	}
+	if !routeOpts.AnyAppVersion {
+		if routeOpts.Responses == nil {
+			routeOpts.Responses = make(map[int]route.ResponseDescriptor)
+		}
+		routeOpts.Responses[http.StatusUpgradeRequired] = route.ResponseDescriptor{
+			Schema: &resterrors.Error{},
+			Description: loc.GetD(
+				route.SPECS_DOC_DOMAIN,
+				"AppUpdateRequired: the app is older than the instance's minimum version of it (see app_min_versions of GET /settings/public): update it",
+			),
+		}
+	}
 	if sc := routeOpts.Scope; sc != "" && sc != route.ScopeAnyIntegration && !integrations.Scope(sc).Known() {
 		panic(fmt.Errorf("route [%s %s]: unknown integration scope %q", method, fullPath, sc))
 	}

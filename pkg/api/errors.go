@@ -24,6 +24,11 @@ var (
 	ErrConflict = errors.New("conflict")
 	// ErrInvalid is a 422: an invalid field, see [APIError.Fields].
 	ErrInvalid = errors.New("invalid request")
+	// ErrAppUpdateRequired is a 426 (AppUpdateRequired): the app, as
+	// [WithClientName] names it, is older than the instance's minimum
+	// version of it. Tell the user to update it; [APIError.AppUpdate]
+	// gives the minimum. Its session can still sign out.
+	ErrAppUpdateRequired = errors.New("app update required")
 	// ErrIncompatibleVersion is a [*VersionError]: the server does not
 	// speak the client's API.
 	ErrIncompatibleVersion = errors.New("incompatible server version")
@@ -65,7 +70,7 @@ func (e *APIError) Error() string {
 }
 
 // Is matches the error with ErrUnauthorized, ErrForbidden, ErrNotFound,
-// ErrConflict and ErrInvalid.
+// ErrConflict, ErrInvalid and ErrAppUpdateRequired.
 func (e *APIError) Is(target error) bool {
 	switch target {
 	case ErrUnauthorized:
@@ -78,9 +83,32 @@ func (e *APIError) Is(target error) bool {
 		return e.Status == http.StatusConflict
 	case ErrInvalid:
 		return e.Status == http.StatusUnprocessableEntity
+	case ErrAppUpdateRequired:
+		return e.Status == http.StatusUpgradeRequired
 	default:
 		return false
 	}
+}
+
+// AppUpdate is what an [ErrAppUpdateRequired] error tells: the app the
+// instance refused, and the oldest version of it the instance takes.
+type AppUpdate struct {
+	// Kind is the kind of app refused: desktop, android, iphone, ipad or
+	// cli.
+	Kind string `json:"app_kind"`
+	// MinVersion is the oldest version of it the instance takes, as
+	// major.minor.patch.
+	MinVersion string `json:"min_version"`
+}
+
+// AppUpdate returns what an [ErrAppUpdateRequired] error tells; false for
+// any other error.
+func (e *APIError) AppUpdate() (AppUpdate, bool) {
+	var out AppUpdate
+	if !errors.Is(e, ErrAppUpdateRequired) || len(e.Data) == 0 || json.Unmarshal(e.Data, &out) != nil {
+		return AppUpdate{}, false
+	}
+	return out, true
 }
 
 // VersionError is the error of [New] when the server does not speak the

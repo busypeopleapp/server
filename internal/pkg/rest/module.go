@@ -12,6 +12,7 @@ import (
 	authPkg "busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/broker"
 	"busypeople.tech/server/internal/pkg/log"
+	"busypeople.tech/server/internal/pkg/rest/middlewares/appversion"
 	authMiddleware "busypeople.tech/server/internal/pkg/rest/middlewares/auth"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/cors"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
@@ -54,6 +55,7 @@ var Module = fx.Module("rest",
 
 // Server is the REST HTTP server that manages routing, middleware, and OpenAPI specs.
 type Server struct {
+	appVersion          *appversion.Middleware
 	auth                *authPkg.I
 	authMiddleware      *authMiddleware.Middleware
 	config              Config
@@ -82,6 +84,7 @@ type Server struct {
 // New creates a new Server from the provided dependencies, initializes the
 // router and runs registered init callbacks.
 func New(
+	appVersion *appversion.Middleware,
 	auth *authPkg.I,
 	authMiddleware *authMiddleware.Middleware,
 	corsMiddleware *cors.Middleware,
@@ -93,6 +96,7 @@ func New(
 	logger *zap.Logger,
 ) *Server {
 	s := &Server{
+		appVersion:          appVersion,
 		auth:                auth,
 		authMiddleware:      authMiddleware,
 		config:              cfg,

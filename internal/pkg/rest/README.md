@@ -62,6 +62,8 @@ rest.AddNoOutputRoute(s, resource, http.MethodHead, "/", handler, options...)
 
 `Server.Routes()` returns a copy of the options of the routes added so far, the ones the middlewares read (such as the [rate limits](middlewares/ratelimit/README.md)): tests check a route's options with it.
 
+Every route documents a `426` answer (`AppUpdateRequired`, see the [appversion middleware](middlewares/appversion/README.md)), except those registered with `route.WithAnyAppVersion()`, which take any app version.
+
 See the [route](route/) package for handler signatures, options, and naming conventions.
 
 ### Integration tokens
@@ -119,6 +121,7 @@ Middleware is applied in order during `start`:
 - **[Request ID](middlewares/requestid/README.md)** — used by logger
 - **[Logger](middlewares/logger/README.md)** — records the request log line; needs request ID
 - **[Locale](middlewares/locale/README.md)** — detects the client locale for translated error messages
+- **[App version](middlewares/appversion/README.md)** — answers `426 AppUpdateRequired` to an app older than the instance's minimum version of it (`X-BusyPeople-Client`), except on the routes registered with `route.WithAnyAppVersion()`; needs locale for error translation, before auth so that an old app is told to update whatever its session
 - **[Auth](middlewares/auth/README.md)** — authenticates the caller (a session, or an integration's token, rate limited and recorded); needs locale for error translation
 - **[Workspace](middlewares/workspace/README.md)** — resolves the workspace from the authenticated user; needs auth
 - **[SaaS](middlewares/saas/README.md)** — gives the routes a SaaS calls the verifier of its tokens (`X-Saas-Token` header, the `saasToken` security scheme of the OpenAPI document)

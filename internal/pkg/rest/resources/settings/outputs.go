@@ -56,10 +56,11 @@ type SettingsOutput struct {
 
 // PublicSettingsOutput represents a list of public settings in REST responses.
 type PublicSettingsOutput struct {
-	List            []PublicSettingOutput `json:"list"             description:"List of settings"                                                                                                                     validate:"required"`
+	List            []PublicSettingOutput `json:"list"             description:"List of settings"                                                                                                                                                                                                                                                                        validate:"required"`
 	RealtimeEnabled bool                  `json:"realtime_enabled" description:"Whether live updates (the realtime socket) run on the instance; without them, clients poll and documents are saved as whole versions"`
 	MailingEnabled  bool                  `json:"mailing_enabled"  description:"Whether the instance sends emails; without them, email preferences (notification and chat emails) are not offered"`
 	PDFEnabled      bool                  `json:"pdf_enabled"      description:"Whether documents can be exported as PDF (a Gotenberg service is configured); without it, PDF exports answer 501"`
+	AppMinVersions  map[string]string     `json:"app_min_versions" description:"The oldest version (major.minor.patch) the instance takes of each app kind that has a minimum: desktop, android, iphone, ipad, cli; the kinds without one are left out. An older app is answered 426 AppUpdateRequired, except here, on GET /monitoring/version and on DELETE /sessions" validate:"required"`
 }
 
 // CategoryOutput represents a single setting category in REST responses.

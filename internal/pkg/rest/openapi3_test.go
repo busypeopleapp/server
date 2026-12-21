@@ -971,7 +971,7 @@ func addSpecsRoutes(s *rest.Server) {
 // specification requested with the given Accept-Language header.
 func renderSpecsOf(t *testing.T, cfg rest.Config, acceptLanguage string, add func(*rest.Server)) []byte {
 	t.Helper()
-	s := rest.New(nil, nil, nil, nil, nil, nil, nil, cfg, zap.NewNop())
+	s := rest.New(nil, nil, nil, nil, nil, nil, nil, nil, cfg, zap.NewNop())
 	add(s)
 	require.NoError(t, s.ReloadDocs(t.Context(), docsSettings{specs: true}))
 

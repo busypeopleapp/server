@@ -21,6 +21,8 @@ func (r *Resources) RegisterVersionRoute(s *rest.Server) {
 		http.MethodGet,
 		"/version",
 		r.HandleVersion,
+		// An app too old for the instance still reads it, to tell its user.
+		route.WithAnyAppVersion(),
 		route.WithResponse(http.StatusOK, &VersionOutput{}, loc.GetD(route.SPECS_DOC_DOMAIN, "Version of the server")),
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Tells the version of the server")),
 		route.WithDescription(

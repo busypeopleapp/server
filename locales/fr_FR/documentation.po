@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 08:56+0100\n"
+"POT-Creation-Date: 2026-12-21 09:27+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -831,11 +831,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr "Une invitation a été envoyée il y a moins d’une heure"
 
-#: internal/pkg/rest/resterrors/errors.go:136
+#: internal/pkg/rest/resterrors/errors.go:137
 msgid "An optional list of details for the error"
 msgstr "Liste optionnelle de détails relatifs à l’erreur"
 
-#: internal/pkg/rest/resterrors/errors.go:137
+#: internal/pkg/rest/resterrors/errors.go:138
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 "Liste optionnelle d’erreurs par champ lors de la soumission d’un formulaire"
@@ -955,6 +955,31 @@ msgid "App passwords, oldest first, without the passwords"
 msgstr ""
 "Mots de passe d'application, du plus ancien au plus récent, sans les mots de "
 "passe"
+
+#: internal/pkg/rest/router.go:174
+msgid ""
+"AppUpdateRequired: the app is older than the instance's minimum version of "
+"it (see app_min_versions of GET /settings/public): update it"
+msgstr ""
+"AppUpdateRequired : l'application est plus ancienne que la version minimale "
+"que l'instance en accepte (voir app_min_versions de GET /settings/public) : "
+"mettez-la à jour"
+
+#: internal/pkg/rest/resterrors/errors.go:161
+msgid ""
+"AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad "
+"or cli"
+msgstr ""
+"AppUpdateRequired : le type d'application refusée : desktop, android, "
+"iphone, ipad ou cli"
+
+#: internal/pkg/rest/resterrors/errors.go:162
+msgid ""
+"AppUpdateRequired: the oldest version of that app the instance takes "
+"(major.minor.patch)"
+msgstr ""
+"AppUpdateRequired : la version la plus ancienne de cette application que "
+"l'instance accepte (majeure.mineure.correctif)"
 
 #: internal/pkg/rest/resources/documents/inputs.go:460
 msgid "Append the comment threads as endnotes (html, docx, pdf)"
@@ -1321,7 +1346,7 @@ msgstr "Catégories sur lesquelles filtrer"
 msgid "Category"
 msgstr "Catégorie"
 
-#: internal/pkg/rest/resources/settings/outputs.go:69
+#: internal/pkg/rest/resources/settings/outputs.go:70
 msgid "Category description"
 msgstr "Description de la catégorie"
 
@@ -2590,7 +2615,7 @@ msgstr ""
 "défaut), une occurrence (one, désignée par occurrence), ou celle-ci et les "
 "suivantes (following)"
 
-#: internal/pkg/rest/resources/sessions/route_delete.go:40
+#: internal/pkg/rest/resources/sessions/route_delete.go:42
 msgid "Deletes session"
 msgstr "Supprimer la session"
 
@@ -2602,7 +2627,7 @@ msgstr ""
 "Supprime la sauvegarde de clés de l’appelant et ses fragments : perdre tous "
 "ses appareils fait alors perdre l’historique"
 
-#: internal/pkg/rest/resources/sessions/route_delete.go:42
+#: internal/pkg/rest/resources/sessions/route_delete.go:44
 msgid "Deletes the session associated with provided token"
 msgstr "Supprimer la session associée au jeton fourni"
 
@@ -3177,7 +3202,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr "Événement supprimé"
 
-#: internal/pkg/rest/resterrors/errors.go:152
+#: internal/pkg/rest/resterrors/errors.go:153
 msgid "EventCallNotOpen: when the call opens"
 msgstr "EventCallNotOpen : quand l’appel ouvre"
 
@@ -4022,7 +4047,7 @@ msgstr "Obtenir les forfaits"
 msgid "Gets projects"
 msgstr "Récupérer les projets"
 
-#: internal/pkg/rest/resources/settings/route_get_public.go:28
+#: internal/pkg/rest/resources/settings/route_get_public.go:31
 msgid "Gets public settings"
 msgstr "Récupérer les réglages publics"
 
@@ -4055,16 +4080,20 @@ msgstr ""
 "l’utilisateur authentifié est membre : ses favoris d’abord, puis les plus "
 "récemment actifs"
 
-#: internal/pkg/rest/resources/settings/route_get_public.go:30
+#: internal/pkg/rest/resources/settings/route_get_public.go:33
 msgid ""
 "Gets the list of public settings, whether live updates run on the instance "
-"(realtime_enabled), whether it sends emails (mailing_enabled), and whether "
-"documents can be exported as PDF (pdf_enabled)"
+"(realtime_enabled), whether it sends emails (mailing_enabled), whether "
+"documents can be exported as PDF (pdf_enabled), and the oldest version of "
+"each app it takes (app_min_versions). An app older than its minimum still "
+"reads it."
 msgstr ""
-"Liste les réglages publics, indique si les mises à jour en direct "
-"fonctionnent sur l'instance (realtime_enabled), si elle envoie des e-mails "
-"(mailing_enabled) et si les documents peuvent être exportés en PDF "
-"(pdf_enabled)"
+"Obtient la liste des paramètres publics, si les mises à jour en direct "
+"fonctionnent sur l'instance (realtime_enabled), si elle envoie des emails "
+"(mailing_enabled), si les documents peuvent être exportés en PDF "
+"(pdf_enabled), et la version la plus ancienne de chaque application qu'elle "
+"accepte (app_min_versions). Une application plus ancienne que son minimum "
+"peut encore la lire."
 
 #: internal/pkg/rest/resources/users/route_get.go:61
 msgid "Gets users"
@@ -4975,7 +5004,7 @@ msgstr "Identifiant du message de sondage"
 msgid "Identifier of the project"
 msgstr "Identifiant du projet"
 
-#: internal/pkg/rest/resterrors/errors.go:177
+#: internal/pkg/rest/resterrors/errors.go:182
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -6569,7 +6598,7 @@ msgstr "Lister les notifications"
 msgid "List of boards"
 msgstr "Liste des tableaux"
 
-#: internal/pkg/rest/resources/settings/outputs.go:74
+#: internal/pkg/rest/resources/settings/outputs.go:75
 msgid "List of categories"
 msgstr "Liste des catégories"
 
@@ -7817,7 +7846,7 @@ msgstr "Messages trouvés, les plus récents ou les plus pertinents d’abord"
 msgid "Messages, oldest first"
 msgstr "Messages, du plus ancien au plus récent"
 
-#: internal/pkg/rest/resterrors/errors.go:147
+#: internal/pkg/rest/resterrors/errors.go:148
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr "MfaInvalid, GuestCodeInvalid : combien de codes sont encore acceptés"
 
@@ -8122,7 +8151,7 @@ msgstr "Nom de la page ; vide si elle n’en a pas"
 msgid "Name of the parent task; absent once it is deleted"
 msgstr "Nom de la tâche parente ; absent une fois qu’elle est supprimée"
 
-#: internal/pkg/rest/resterrors/errors.go:178
+#: internal/pkg/rest/resterrors/errors.go:183
 msgid "Name of the project group"
 msgstr "Nom du groupe de projets"
 
@@ -10072,7 +10101,7 @@ msgstr ""
 "ProjectArchived : le projet est archivé ; Conflict : le commentaire a déjà "
 "50 emoji différents"
 
-#: internal/pkg/rest/resterrors/errors.go:165
+#: internal/pkg/rest/resterrors/errors.go:170
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
@@ -10082,7 +10111,7 @@ msgstr ""
 "TaskStatusManagedByGroup : le groupe de projets d’où viennent le membre, le "
 "droit d’administrateur, la catégorie d’étiquettes ou les statuts de tâche"
 
-#: internal/pkg/rest/resterrors/errors.go:164
+#: internal/pkg/rest/resterrors/errors.go:169
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 "ProjectMoveConflicts : chaque conflit d’étiquettes qui empêche le déplacement"
@@ -10259,7 +10288,7 @@ msgstr ""
 "dans les extensions x-ratelimit-anonymous / x-ratelimit-authenticated, les "
 "valeurs par défaut à la racine de la spécification."
 
-#: internal/pkg/rest/resterrors/errors.go:150
+#: internal/pkg/rest/resterrors/errors.go:151
 msgid ""
 "RateLimit, when asking for a guest's code: seconds to wait before asking "
 "again"
@@ -11440,7 +11469,7 @@ msgstr ""
 "première fois avec le créateur et l’assigné de la tâche, et rend l’appelant "
 "membre"
 
-#: internal/pkg/rest/resources/monitoring/route_version_get.go:27
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:29
 msgid ""
 "Returns the version of the server, a semantic version (v1.2.3): a client "
 "checks with it that it speaks the same API, the same major version, with no "
@@ -11956,7 +11985,7 @@ msgstr "Le service est prêt : aucune vérification n’est red"
 msgid "Session and user information"
 msgstr "Informations sur la session et l’utilisateur"
 
-#: internal/pkg/rest/resources/sessions/route_delete.go:38
+#: internal/pkg/rest/resources/sessions/route_delete.go:40
 msgid "Session deleted"
 msgstr "Session supprimée"
 
@@ -11973,7 +12002,7 @@ msgstr "Session terminée"
 msgid "Session exists and is valid"
 msgstr "La session existe et est valide"
 
-#: internal/pkg/rest/resterrors/errors.go:157
+#: internal/pkg/rest/resterrors/errors.go:158
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -12221,7 +12250,7 @@ msgstr ""
 "limites) ou arrête de le partager (son propriétaire, ou un administrateur de "
 "l’espace de travail)"
 
-#: internal/pkg/rest/resources/settings/outputs.go:68
+#: internal/pkg/rest/resources/settings/outputs.go:69
 msgid "Short category title"
 msgstr "Titre court de la catégorie"
 
@@ -12324,7 +12353,7 @@ msgstr ""
 "Déconnecter toutes les sessions de l’utilisateur (raison password_reset) ; "
 "false si absent"
 
-#: internal/pkg/rest/resterrors/errors.go:155
+#: internal/pkg/rest/resterrors/errors.go:156
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -12882,7 +12911,7 @@ msgstr ""
 "qu’une fois et expire (réglage files.upload_url_duration). Le corps est "
 "envoyé tel quel, pas en JSON, et ne peut pas dépasser la taille déclarée."
 
-#: internal/pkg/rest/resterrors/errors.go:139
+#: internal/pkg/rest/resterrors/errors.go:140
 msgid "Structured values of some errors"
 msgstr "Valeurs structurées de certaines erreurs"
 
@@ -13120,7 +13149,7 @@ msgstr ""
 "Indique aux membres que l’appelant refuse un appel qui sonne ; dans une "
 "discussion directe, l’appel se termine"
 
-#: internal/pkg/rest/resources/monitoring/route_version_get.go:25
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:27
 msgid "Tells the version of the server"
 msgstr "Indique la version du serveur"
 
@@ -13999,7 +14028,7 @@ msgstr ""
 "Les appels (comme les appels d’outils MCP) faits avec l’une des "
 "autorisations de l’appelant, les plus récents en premier."
 
-#: internal/pkg/rest/resterrors/errors.go:172
+#: internal/pkg/rest/resterrors/errors.go:177
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr "Les catégories concernées, ou category::value pour value_missing"
@@ -14964,6 +14993,19 @@ msgstr "Le statut de tâche nouvellement créé"
 msgid "The notifications to mark read, up to 200; none for all of them"
 msgstr ""
 "Les notifications à marquer comme lues, jusqu'à 200 ; aucune pour toutes"
+
+#: internal/pkg/rest/resources/settings/outputs.go:63
+msgid ""
+"The oldest version (major.minor.patch) the instance takes of each app kind "
+"that has a minimum: desktop, android, iphone, ipad, cli; the kinds without "
+"one are left out. An older app is answered 426 AppUpdateRequired, except "
+"here, on GET /monitoring/version and on DELETE /sessions"
+msgstr ""
+"La version la plus ancienne (majeure.mineure.correctif) que l'instance "
+"accepte de chaque type d'application qui a un minimum : desktop, android, "
+"iphone, ipad, cli ; les types sans minimum sont omis. Une application plus "
+"ancienne reçoit 426 AppUpdateRequired, sauf ici, sur GET /monitoring/version "
+"et sur DELETE /sessions"
 
 #: internal/pkg/rest/resources/sessions/inputs.go:70
 msgid ""
@@ -16217,7 +16259,7 @@ msgid "Translated label of the value; absent when the value speaks for itself"
 msgstr ""
 "Libellé traduit de la valeur ; absent quand la valeur parle d’elle-même"
 
-#: internal/pkg/rest/resterrors/errors.go:135
+#: internal/pkg/rest/resterrors/errors.go:136
 msgid "Translated message describing the error"
 msgstr "Message traduit décrivant l'erreur"
 
@@ -16406,7 +16448,7 @@ msgstr ""
 "Active ou désactive son appel, pour toute la série (pas avec scope one) ; un "
 "événement d’une journée entière n’en a pas : envoyez false avec all_day"
 
-#: internal/pkg/rest/resterrors/errors.go:134
+#: internal/pkg/rest/resterrors/errors.go:135
 msgid "Type of the error"
 msgstr "Type de l'erreur"
 
@@ -16439,7 +16481,7 @@ msgstr "Désarchiver le projet"
 msgid "Unarchived project"
 msgstr "Projet désarchivé"
 
-#: internal/pkg/rest/resources/settings/outputs.go:67
+#: internal/pkg/rest/resources/settings/outputs.go:68
 msgid "Unique key of the category"
 msgstr "Clé unique de la catégorie"
 
@@ -17034,7 +17076,7 @@ msgstr "Version de la clé de sauvegarde qui l’a chiffré"
 msgid "Version of the backup key; a new key empties the backup"
 msgstr "Version de la clé de sauvegarde ; une nouvelle clé vide la sauvegarde"
 
-#: internal/pkg/rest/resources/monitoring/route_version_get.go:24
+#: internal/pkg/rest/resources/monitoring/route_version_get.go:26
 msgid "Version of the server"
 msgstr "Version du serveur"
 
@@ -19016,7 +19058,7 @@ msgstr "audio ou vidéo"
 msgid "audio or video (default), when it starts"
 msgstr "audio ou video (par défaut), au lancement"
 
-#: internal/pkg/rest/resterrors/errors.go:171
+#: internal/pkg/rest/resterrors/errors.go:176
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr "category_name_used, short_name_used, value_missing ou single_value"
 
@@ -19684,7 +19726,7 @@ msgid "Setting not found"
 msgstr "Réglage introuvable"
 
 #: internal/pkg/rest/resources/settings/route_get.go:28
-#: internal/pkg/rest/resources/settings/route_get_public.go:26
+#: internal/pkg/rest/resources/settings/route_get_public.go:29
 msgctxt "response"
 msgid "Settings list"
 msgstr "Liste des réglages"
@@ -19733,6 +19775,16 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid ""
+#~ "Gets the list of public settings, whether live updates run on the "
+#~ "instance (realtime_enabled), whether it sends emails (mailing_enabled), "
+#~ "and whether documents can be exported as PDF (pdf_enabled)"
+#~ msgstr ""
+#~ "Liste les réglages publics, indique si les mises à jour en direct "
+#~ "fonctionnent sur l'instance (realtime_enabled), si elle envoie des e-"
+#~ "mails (mailing_enabled) et si les documents peuvent être exportés en PDF "
+#~ "(pdf_enabled)"
 
 #~ msgid "A code of the user's authenticator app"
 #~ msgstr "Un code de l’application d’authentification de l’utilisateur"

@@ -106,7 +106,9 @@
 //
 // Every answer outside 2xx is an [*APIError], returned as the call's error,
 // which [errors.Is] matches with [ErrUnauthorized], [ErrForbidden],
-// [ErrNotFound], [ErrConflict] and [ErrInvalid]. A server that does not
+// [ErrNotFound], [ErrConflict], [ErrInvalid] and [ErrAppUpdateRequired]
+// (an app older than the instance's minimum version of it, see
+// [APIError.AppUpdate]). A server that does not
 // speak the client's API makes [New] return a [*VersionError], matched
 // with [ErrIncompatibleVersion].
 //
