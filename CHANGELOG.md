@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [v1.7.0] - 2026-12-21
 
+### Docs
+
+#### documentation
+- changelog of v1.7.0 ([af42a02](https://github.com/busypeopleapp/server/commit/af42a022e5df3c2a2b102f31cbfd0331620a634e))
+
 ### Feat
 
 #### documentation
