@@ -59,6 +59,8 @@ jobs:
         with:
           ref: ${{ inputs.from }}
           fetch-depth: 0
+      - name: Check the dependencies on our other repositories
+        run: .github/scripts/check-dependencies.sh release
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod

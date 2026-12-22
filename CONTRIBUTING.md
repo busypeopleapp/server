@@ -98,7 +98,7 @@ and lint what you staged: Go code with `make go-lint`, SQL queries with `make sq
 
 ## Review and merge
 
-Every push to a pull request runs the `Checks` workflow ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)): `make generate`, then `make lint` and `make test`. Lint also fails if formatting changed a tracked file, or if a dependency's license is forbidden, restricted (GPL, AGPL) or unknown. A pull request that changes no code (only documentation, skills, CI or deployment files) skips these three jobs, and the workflow still succeeds. The first pull request of a new contributor waits for a maintainer to approve its workflow run.
+Every push to a pull request runs the `Checks` workflow ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)): `make generate`, then `make lint` and `make test`. Lint also fails if formatting changed a tracked file, or if a dependency's license is forbidden, restricted (GPL, AGPL) or unknown. A pull request that changes no code (only documentation, skills, CI or deployment files) skips these three jobs, and the workflow still succeeds. The first pull request of a new contributor waits for a maintainer to approve its workflow run. It also checks that the repository depends on our other repositories only through published versions ([`.github/scripts/check-dependencies.sh`](.github/scripts/check-dependencies.sh)): releases on `main`, and also versions of a commit of `next` on `next`.
 
 A pull request is merged by a maintainer, once a maintainer approved it and its checks succeed. It lands on `next` as one squashed commit, titled after the pull request: give it a conventional commit title (`feat(foundation): ...`), it appears in the changelog.
 

@@ -49,3 +49,4 @@ Guidance for AI coding agents working in this repository. The rules below always
 | [`upgrade-deps`](skills/upgrade-deps/SKILL.md)         | Updating Go dependencies                                                                                      |
 | [`go-style`](skills/go-style/SKILL.md)                 | Writing Go that needs a pointer to a value (use `new(expr)`) or writes to a builder (no `WriteString(a + b)`) |
 | [`ai-contributions`](skills/ai-contributions/SKILL.md) | Committing, or opening or describing a pull request                                                           |
+| [`next-branch`](skills/next-branch/SKILL.md)           | Starting a branch or a hotfix, or requiring our other packages                                                |

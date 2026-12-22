@@ -44,6 +44,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fork the project, work on a br
 
 Only BusyPeople maintainers publish releases; contributors have nothing to do for them. A release is a run of the `Release` workflow, which releases `next` and moves `main` to it (`gh workflow run release.yml -f version=v1.2.3`, see [Releases](CONTRIBUTING.md#releases)). The changelog and release workflows commit to `next`, move `main` and tag as the organization's release bot GitHub App (`RELEASE_BOT_CLIENT_ID` variable and `RELEASE_BOT_PRIVATE_KEY` secret), the only actor allowed past the protection of `next` and `main`.
 
+### The next branch
+
+`next` gathers the next release, and `main` only holds released code. Branch from `next` and open your pull request into it; only a hotfix starts from `main`. Merging into `next` releases nothing. See [CONTRIBUTING.md](CONTRIBUTING.md#releases) for releases, and the [`next-branch` skill](skills/next-branch/SKILL.md) for a summary, with the versions of our other packages each branch accepts.
+
 ## Requirements
 
 - Go, at the version in [`go.mod`](go.mod) (currently 1.27.4) or later
