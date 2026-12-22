@@ -53,8 +53,12 @@ func main() {
 func checkBranch() {
 	fmt.Fprintln(os.Stdout, "\n>> Checking the branch")
 	branch := strings.TrimSpace(git("rev-parse", "--abbrev-ref", "HEAD"))
-	if branch == "main" {
-		fmt.Fprintln(os.Stderr, "⚠️  Committing on main is not allowed: every change goes through a pull request.")
+	if branch == "main" || branch == "next" {
+		fmt.Fprintf(
+			os.Stderr,
+			"⚠️  Committing on %s is not allowed: every change goes through a pull request.\n",
+			branch,
+		)
 		fmt.Fprintln(os.Stderr, "Move your work to a branch with: git switch -c <branch>")
 		os.Exit(1)
 	}

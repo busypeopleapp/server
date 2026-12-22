@@ -1,15 +1,21 @@
-# Releases main as VERSION (v1.2.3), run by hand by a maintainer (Actions →
-# Release → Run workflow, or gh workflow run release.yml -f version=v1.2.3):
+# Releases FROM (next by default, main for a hotfix) as VERSION (v1.2.3), run
+# by hand by a maintainer (Actions → Release → Run workflow, or
+# gh workflow run release.yml -f version=v1.2.3 [-f from=main]):
 # checks that pkg/api's committed client and OpenAPI document match the
 # routes, writes the changelog with that version's section first, and the
 # version in the Go clients of pkg/api and pkg/e2ee and in pkg/api's
-# OpenAPI document (its info.version), commits them on main, then
-# tags that commit VERSION, pkg/api/VERSION, pkg/e2ee/VERSION and
+# OpenAPI document (its info.version), commits them on FROM, then
+#   - from next: fast-forwards main to that commit (main only ever holds
+#     released code), and fails if main has commits next lacks (a hotfix not
+#     merged back yet: merge main into next first);
+# then tags that commit VERSION, pkg/api/VERSION, pkg/e2ee/VERSION and
 # pkg/realtime/VERSION (the Go clients are versioned with the server, even
 # when nothing of theirs changed). The tag, made with the release bot's
 # token, starts the publish workflow, and the changelog at the tag already
 # lists its version instead of "Unreleased". Releases are BusyPeople staff's
 # job: only maintainers can run this workflow and create v* tags.
+# Last, from main (a hotfix), merges main back into next and pushes it. If that
+# fails (conflicts), the release is out all the same: merge by hand.
 name: Release
 
 on:
@@ -19,6 +25,12 @@ on:
         description: The new version, like v1.2.3
         required: true
         type: string
+      from:
+        description: The branch to release, next (the usual) or main (a hotfix)
+        required: true
+        type: choice
+        options: [next, main]
+        default: next
 
 permissions:
   contents: read
@@ -45,7 +57,7 @@ jobs:
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ inputs.from }}
           fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -57,13 +69,20 @@ jobs:
       - run: make deps generate api-client-check
       - env:
           VERSION: ${{ inputs.version }}
+          FROM: ${{ inputs.from }}
           GH_TOKEN: ${{ steps.bot.outputs.token }}
+          BOT: ${{ steps.bot.outputs.app-slug }}
         run: |
           for tag in "$VERSION" "pkg/api/${VERSION}" "pkg/e2ee/${VERSION}" "pkg/realtime/${VERSION}"; do
             if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
               echo "${tag} is already tagged"; exit 1
             fi
           done
+          # From next, main must be able to fast-forward to it: checked before
+          # anything is committed.
+          if [ "$FROM" = next ] && ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "main has commits next lacks (a hotfix?): merge main into next first"; exit 1
+          fi
           make changelog NEXT_TAG="$VERSION"
           # The server's version the Go client was released with: api.New
           # checks the server's against it.
@@ -80,11 +99,57 @@ jobs:
           # No [skip ci] here: GitHub would also skip the tag's workflows,
           # since the tag points to this commit. The changelog workflow that
           # this commit starts finds CHANGELOG.md up to date.
-          commit=$(.github/scripts/signed-commit.sh main "docs(documentation): changelog of ${VERSION}" \
+          commit=$(.github/scripts/signed-commit.sh "$FROM" "docs(documentation): changelog of ${VERSION}" \
             CHANGELOG.md pkg/api/version.go pkg/api/openapi.yaml pkg/api/openapi.json pkg/e2ee/version.go)
+          # From next, main moves to the released commit before it is tagged
+          # (the publish workflow refuses a tag that is not on main). Never
+          # forced: GitHub refuses it if main has commits next lacks.
+          if [ "$FROM" = next ]; then
+            if ! gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/heads/main" \
+              -f sha="$commit" -F force=false >/dev/null; then
+              echo "main moved meanwhile and can't fast-forward to ${commit}: merge main into next, then release again"; exit 1
+            fi
+          fi
           # The Go client's tag first: it exists by the time the server's
           # starts the publish workflow.
           .github/scripts/create-tag.sh "pkg/api/${VERSION}" "$commit"
           .github/scripts/create-tag.sh "pkg/e2ee/${VERSION}" "$commit"
           .github/scripts/create-tag.sh "pkg/realtime/${VERSION}" "$commit"
           .github/scripts/create-tag.sh "$VERSION" "$commit"
+          # A hotfix released from main goes back into next with a real merge
+          # commit (a squashed one would stop main from fast-forwarding to
+          # next). next keeps its own CHANGELOG.md: the changelog workflow,
+          # started by this push, regenerates it with the hotfix's section.
+          # The release is already published here: if this fails, merge by hand.
+          if [ "$FROM" = main ]; then
+            by_hand="${VERSION} is released, but main must be merged into next by hand (see CONTRIBUTING.md)"
+            # The repository's own hooks refuse commits and pushes on next.
+            git config core.hooksPath /dev/null
+            git config user.name "${BOT}[bot]"
+            git config user.email "${BOT}[bot]@users.noreply.github.com"
+            git fetch --quiet origin main next || { echo "$by_hand"; exit 1; }
+            git switch --quiet --discard-changes --detach origin/next
+            if git merge-base --is-ancestor origin/main HEAD; then
+              echo "next already has everything main has"; exit 0
+            fi
+            # Fails on conflicts, handled below; without MERGE_HEAD, it failed
+            # for another reason.
+            git merge --no-ff --no-commit origin/main || true
+            if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+              echo "the merge could not start: ${by_hand}"; exit 1
+            fi
+            git checkout HEAD -- CHANGELOG.md
+            conflicts=$(git diff --name-only --diff-filter=U)
+            if [ -n "$conflicts" ]; then
+              printf 'conflicts in:\n%s\n' "$conflicts"
+              echo "$by_hand"; exit 1
+            fi
+            git commit --quiet -m "chore: merge ${VERSION} back into next"
+            # Pushed as the release bot (gh reads GH_TOKEN), without the
+            # read-only token that actions/checkout set as a header.
+            if ! git -c "http.${GITHUB_SERVER_URL}/.extraheader=" \
+              -c credential.helper= -c credential.helper='!gh auth git-credential' \
+              push origin HEAD:refs/heads/next; then
+              echo "the push to next failed: ${by_hand}"; exit 1
+            fi
+          fi

@@ -5,7 +5,7 @@
 <h1 align="center">BusyPeople Server</h1>
 
 <p align="center">
-  <a href="https://github.com/busypeopleapp/server/actions/workflows/checks.yml"><img src="https://github.com/busypeopleapp/server/actions/workflows/checks.yml/badge.svg?branch=main" alt="Checks"></a>
+  <a href="https://github.com/busypeopleapp/server/actions/workflows/checks.yml"><img src="https://github.com/busypeopleapp/server/actions/workflows/checks.yml/badge.svg?branch=next" alt="Checks"></a>
   <a href="https://github.com/busypeopleapp/server/releases/latest"><img src="https://img.shields.io/github/v/release/busypeopleapp/server" alt="Latest release"></a>
   <a href="https://pkg.go.dev/busypeople.tech/server"><img src="https://pkg.go.dev/badge/busypeople.tech/server.svg" alt="Go Reference"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
@@ -40,9 +40,9 @@ go run cmd/server/main.go        # run
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fork the project, work on a branch and open a pull request; `main` is protected, a maintainer must approve it and its checks (`make generate`, `make lint`, `make test`) must pass before merging, and a workflow regenerates `CHANGELOG.md` after each merge.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fork the project, work on a branch and open a pull request to `next`; `next` (the next release) and `main` (released code) are protected, a maintainer must approve it and its checks (`make generate`, `make lint`, `make test`) must pass before merging, and a workflow regenerates `CHANGELOG.md` after each merge.
 
-Only BusyPeople maintainers publish releases; contributors have nothing to do for them. A release is a run of the `Release` workflow on `main` (`gh workflow run release.yml -f version=v1.2.3`, see [Releases](CONTRIBUTING.md#releases)). The changelog and release workflows commit to `main` and tag as the organization's release bot GitHub App (`RELEASE_BOT_CLIENT_ID` variable and `RELEASE_BOT_PRIVATE_KEY` secret), the only actor allowed past the protection of `main`.
+Only BusyPeople maintainers publish releases; contributors have nothing to do for them. A release is a run of the `Release` workflow, which releases `next` and moves `main` to it (`gh workflow run release.yml -f version=v1.2.3`, see [Releases](CONTRIBUTING.md#releases)). The changelog and release workflows commit to `next`, move `main` and tag as the organization's release bot GitHub App (`RELEASE_BOT_CLIENT_ID` variable and `RELEASE_BOT_PRIVATE_KEY` secret), the only actor allowed past the protection of `next` and `main`.
 
 ## Requirements
 
@@ -83,7 +83,7 @@ Only BusyPeople maintainers publish releases; contributors have nothing to do fo
 | `make db-next`                   | Apply the next single migration                                                                                        |
 | `make db-prev`                   | Roll back the last migration                                                                                           |
 | `make swagger-ui-update`         | Update the embedded Swagger UI to the latest release ([`thirdparty/`](thirdparty/README.md))                           |
-| `make changelog`                 | Regenerate `CHANGELOG.md` from git history (a workflow does it on `main`)                                              |
+| `make changelog`                 | Regenerate `CHANGELOG.md` from git history (a workflow does it on `next`)                                              |
 | `make release-notes`             | Print the changelog section of one release (`TAG=...`), for its GitHub release                                         |
 
 ## Project structure

@@ -1,5 +1,5 @@
 # Pull request checks: generate the code, then lint and test it. The
-# ruleset of main requires the `checks` job only, which sums up the others:
+# rulesets of next and main require the `checks` job only, which sums up the others:
 # a pull request that changes no code (documentation, skills, CI or
 # deployment files only) skips generate, lint and test, and `checks` still
 # succeeds. A pull request changing the images' files also builds the
@@ -133,7 +133,7 @@ jobs:
               --build-arg REVISION="${{ github.sha }}" .
           done
 
-  # The only check the ruleset of main requires: succeeds when every job
+  # The only check the rulesets of next and main require: succeeds when every job
   # above succeeded or was skipped.
   checks:
     needs: [changes, generate, lint, test, images]
