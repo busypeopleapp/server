@@ -42,6 +42,7 @@ jobs:
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "${VERSION} is not on main: tag a commit of main"; exit 1
           fi
+      - run: .github/scripts/check-dependencies.sh release
 
   images:
     needs: tag-on-main

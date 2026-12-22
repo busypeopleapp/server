@@ -133,10 +133,22 @@ jobs:
               --build-arg REVISION="${{ github.sha }}" .
           done
 
+  # On our other repositories: published versions only (exact releases into
+  # main, also versions of a commit of next into next).
+  dependencies:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env:
+          CHECK_COMMITS: 'true'
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ github.base_ref == 'main' && 'release' || 'next' }}
+        run: .github/scripts/check-dependencies.sh "$MODE"
+
   # The only check the rulesets of next and main require: succeeds when every job
   # above succeeded or was skipped.
   checks:
-    needs: [changes, generate, lint, test, images]
+    needs: [dependencies, changes, generate, lint, test, images]
     if: always()
     runs-on: ubuntu-24.04
     steps:
