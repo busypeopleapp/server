@@ -118,7 +118,21 @@ gh workflow run release.yml -f version=v1.2.3
 
 It first checks that `pkg/api`'s committed client and OpenAPI document match the routes (`make api-client-check`), and stops otherwise. Then it writes the changelog with that version's section and the version in the Go clients of [`pkg/api`](pkg/api/README.md) and [`pkg/e2ee`](pkg/e2ee/README.md) (their `version.go`, and `pkg/api`'s OpenAPI document), commits them to `next`, fast-forwards `main` to that commit, then tags it four times: `v1.2.3`, `pkg/api/v1.2.3`, `pkg/e2ee/v1.2.3` and `pkg/realtime/v1.2.3` (the realtime socket's client, [`pkg/realtime`](pkg/realtime/README.md), which has no `version.go`), which publish the Go clients with the same version, even when nothing of theirs changed. The `v1.2.3` tag runs the `Publish` workflow, which builds and publishes the images, the binaries and the GitHub release, to which it attaches `pkg/api`'s OpenAPI document (`openapi.yaml`, `openapi.json`); the `pkg/` tags run nothing.
 
-A hotfix of the last release starts from `main`: branch from it (`git switch -c hotfix/my-fix --no-track upstream/main`), open a pull request to `main`, merge it, then release from `main` (`gh workflow run release.yml -f version=v1.2.4 -f from=main`). The workflow then opens a pull request merging `main` back into `next`: merge it with a merge commit, not squashed, or `main` can't fast-forward to `next` at the next release. A release from `next` refuses to run while `main` has commits `next` lacks.
+A hotfix of the last release starts from `main`: branch from it (`git switch -c hotfix/my-fix --no-track upstream/main`), open a pull request to `main`, merge it, then release from `main` (`gh workflow run release.yml -f version=v1.2.4 -f from=main`). The workflow then merges `main` back into `next` itself, with a merge commit, and pushes it; `next` keeps its own `CHANGELOG.md`, which the `Changelog` workflow regenerates.
+
+If that merge conflicts, the `Release` run fails after the release is published, and lists the files in conflict. An organization admin, whom the protection of `next` lets through, then merges by hand:
+
+```sh
+git fetch upstream
+git switch -c merge-main --no-track upstream/next
+git merge --no-ff --no-commit upstream/main
+git checkout HEAD -- CHANGELOG.md
+# ... resolve the other conflicts, git add them, then ...
+git commit -m "chore: merge v1.2.4 back into next"
+git push --no-verify upstream HEAD:next
+```
+
+It must stay a merge commit, never squashed, or `main` can't fast-forward to `next` at the next release. A release from `next` refuses to run while `main` has commits `next` lacks.
 
 The other Go SDKs keep their own versions: [`pkg/integration`](pkg/integration/README.md) is tagged `pkg/integration/vX.Y.Z` by hand when it changes, and [`pkg/saasclient`](pkg/saasclient/README.md) is not tagged.
 

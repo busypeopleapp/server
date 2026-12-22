@@ -18,7 +18,7 @@ Migrations are goose SQL files in `db/migrations/`. See [`db/migrations/README.m
 
   The script names the file with the current UTC timestamp and the slugified name, so the migration sorts after every existing one. Never write or rename a migration file by hand, and never pick its timestamp: a guessed one can sort before migrations already applied, or after ones added later.
 - The script creates a placeholder (`SELECT 'up SQL query';`). Replace all of it.
-- Never edit a migration that is already merged on `next`: add a new one (staging may have run it already).
+- Never edit a migration that is already merged on `next`: add a new one.
 
 ## Writing one
 
