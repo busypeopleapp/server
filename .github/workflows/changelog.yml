@@ -1,13 +1,14 @@
-# After each merge on main: regenerates CHANGELOG.md and commits it on main
+# After each merge on next (the branch of the next release): regenerates
+# CHANGELOG.md and commits it on next
 # through GitHub's API with the release bot's token (signed by GitHub,
-# allowed past the ruleset of main). The commit message carries [skip ci],
+# allowed past the ruleset of next). The commit message carries [skip ci],
 # so it starts no workflow. One run at a time: a run started while another
 # one commits waits for it.
 name: Changelog
 
 on:
   push:
-    branches: [main]
+    branches: [next]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +29,7 @@ jobs:
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: next
           fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -41,4 +42,4 @@ jobs:
             echo "CHANGELOG.md is up to date"
             exit 0
           fi
-          .github/scripts/signed-commit.sh main "docs(documentation): update changelog [skip ci]" CHANGELOG.md
+          .github/scripts/signed-commit.sh next "docs(documentation): update changelog [skip ci]" CHANGELOG.md

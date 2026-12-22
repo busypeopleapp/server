@@ -41,18 +41,23 @@ Generated code (`*.gen.go`, `*.sql.go`, `*.enum.go`, `*.pb.go`, mocks included) 
 
 ## Make a change
 
-`main` is protected: nobody commits or pushes to it directly. Every change goes through a pull request, from a branch of your fork.
+Two branches are protected, and nobody commits or pushes to them directly:
+
+- `next`, the default branch, gathers the changes of the next release: every pull request targets it;
+- `main` holds released code only. The `Release` workflow moves it to the released commit of `next`; the only pull requests into `main` are hotfixes of the last release, made by maintainers.
+
+Every change goes through a pull request to `next`, from a branch of your fork.
 
 ```sh
 git fetch upstream
-git switch -c my-change --no-track upstream/main
+git switch -c my-change --no-track upstream/next
 # ... edit, then check ...
 make lint && make test
 git commit -m "feat: add the thing"
 git push -u origin my-change
 ```
 
-Then open the pull request, from the link `git push` prints or from your fork's page on GitHub, with `main` of `busypeopleapp/server` as its base. Leave "Allow edits by maintainers" checked, so that a maintainer can help on your branch.
+Then open the pull request, from the link `git push` prints or from your fork's page on GitHub, with `next` of `busypeopleapp/server` as its base (the default). Leave "Allow edits by maintainers" checked, so that a maintainer can help on your branch.
 
 Maintainers, who can push to the project, work on a branch of the project itself, without a fork: `git push -u origin my-change`, then `gh pr create --fill`.
 
@@ -85,7 +90,7 @@ You don't need to get the scopes right: the `commit-msg` hook sets them from the
 
 `make prepare` (or `make install-hooks`) points git at the hooks in [`.git-templates/hooks`](.git-templates/hooks). They refuse:
 
-- commits and pushes on `main`;
+- commits and pushes on `main` and `next`;
 - generated files;
 - edits to `CHANGELOG.md`;
 
@@ -95,23 +100,25 @@ and lint what you staged: Go code with `make go-lint`, SQL queries with `make sq
 
 Every push to a pull request runs the `Checks` workflow ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)): `make generate`, then `make lint` and `make test`. Lint also fails if formatting changed a tracked file, or if a dependency's license is forbidden, restricted (GPL, AGPL) or unknown. A pull request that changes no code (only documentation, skills, CI or deployment files) skips these three jobs, and the workflow still succeeds. The first pull request of a new contributor waits for a maintainer to approve its workflow run.
 
-A pull request is merged by a maintainer, once a maintainer approved it and its checks succeed. It lands on `main` as one squashed commit, titled after the pull request: give it a conventional commit title (`feat(foundation): ...`), it appears in the changelog.
+A pull request is merged by a maintainer, once a maintainer approved it and its checks succeed. It lands on `next` as one squashed commit, titled after the pull request: give it a conventional commit title (`feat(foundation): ...`), it appears in the changelog.
 
 ## Changelog
 
-Never edit [`CHANGELOG.md`](CHANGELOG.md) by hand. After each merge, the `Changelog` workflow regenerates it from the commit messages and commits it to `main` with `[skip ci]`.
+Never edit [`CHANGELOG.md`](CHANGELOG.md) by hand. After each merge, the `Changelog` workflow regenerates it from the commit messages and commits it to `next` with `[skip ci]`.
 
 ## Releases
 
 Releases are the responsibility of the BusyPeople staff. Contributors don't make them: don't create tags, change a version or write a changelog entry in a pull request. Your change ships with the next release after it's merged.
 
-Maintainers never tag a release by hand either: the changelog at the tag would still list its changes as "Unreleased". Run the `Release` workflow on `main` with the new version instead:
+Maintainers never tag a release by hand either: the changelog at the tag would still list its changes as "Unreleased". Run the `Release` workflow with the new version instead. It releases `next`:
 
 ```sh
 gh workflow run release.yml -f version=v1.2.3
 ```
 
-It first checks that `pkg/api`'s committed client and OpenAPI document match the routes (`make api-client-check`), and stops otherwise. Then it writes the changelog with that version's section and the version in the Go clients of [`pkg/api`](pkg/api/README.md) and [`pkg/e2ee`](pkg/e2ee/README.md) (their `version.go`, and `pkg/api`'s OpenAPI document), commits them to `main`, then tags that commit four times: `v1.2.3`, `pkg/api/v1.2.3`, `pkg/e2ee/v1.2.3` and `pkg/realtime/v1.2.3` (the realtime socket's client, [`pkg/realtime`](pkg/realtime/README.md), which has no `version.go`), which publish the Go clients with the same version, even when nothing of theirs changed. The `v1.2.3` tag runs the `Publish` workflow, which builds and publishes the images, the binaries and the GitHub release, to which it attaches `pkg/api`'s OpenAPI document (`openapi.yaml`, `openapi.json`); the `pkg/` tags run nothing.
+It first checks that `pkg/api`'s committed client and OpenAPI document match the routes (`make api-client-check`), and stops otherwise. Then it writes the changelog with that version's section and the version in the Go clients of [`pkg/api`](pkg/api/README.md) and [`pkg/e2ee`](pkg/e2ee/README.md) (their `version.go`, and `pkg/api`'s OpenAPI document), commits them to `next`, fast-forwards `main` to that commit, then tags it four times: `v1.2.3`, `pkg/api/v1.2.3`, `pkg/e2ee/v1.2.3` and `pkg/realtime/v1.2.3` (the realtime socket's client, [`pkg/realtime`](pkg/realtime/README.md), which has no `version.go`), which publish the Go clients with the same version, even when nothing of theirs changed. The `v1.2.3` tag runs the `Publish` workflow, which builds and publishes the images, the binaries and the GitHub release, to which it attaches `pkg/api`'s OpenAPI document (`openapi.yaml`, `openapi.json`); the `pkg/` tags run nothing.
+
+A hotfix of the last release starts from `main`: branch from it (`git switch -c hotfix/my-fix --no-track upstream/main`), open a pull request to `main`, merge it, then release from `main` (`gh workflow run release.yml -f version=v1.2.4 -f from=main`). The workflow then opens a pull request merging `main` back into `next`: merge it with a merge commit, not squashed, or `main` can't fast-forward to `next` at the next release. A release from `next` refuses to run while `main` has commits `next` lacks.
 
 The other Go SDKs keep their own versions: [`pkg/integration`](pkg/integration/README.md) is tagged `pkg/integration/vX.Y.Z` by hand when it changes, and [`pkg/saasclient`](pkg/saasclient/README.md) is not tagged.
 

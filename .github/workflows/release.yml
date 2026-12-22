@@ -1,10 +1,15 @@
-# Releases main as VERSION (v1.2.3), run by hand by a maintainer (Actions →
-# Release → Run workflow, or gh workflow run release.yml -f version=v1.2.3):
+# Releases FROM (next by default, main for a hotfix) as VERSION (v1.2.3), run
+# by hand by a maintainer (Actions → Release → Run workflow, or
+# gh workflow run release.yml -f version=v1.2.3 [-f from=main]):
 # checks that pkg/api's committed client and OpenAPI document match the
 # routes, writes the changelog with that version's section first, and the
 # version in the Go clients of pkg/api and pkg/e2ee and in pkg/api's
-# OpenAPI document (its info.version), commits them on main, then
-# tags that commit VERSION, pkg/api/VERSION, pkg/e2ee/VERSION and
+# OpenAPI document (its info.version), commits them on FROM, then
+#   - from next: fast-forwards main to that commit (main only ever holds
+#     released code), and fails if main has commits next lacks (a hotfix not
+#     merged back yet: merge main into next first);
+#   - from main (a hotfix): opens a pull request merging main back into next;
+# then tags that commit VERSION, pkg/api/VERSION, pkg/e2ee/VERSION and
 # pkg/realtime/VERSION (the Go clients are versioned with the server, even
 # when nothing of theirs changed). The tag, made with the release bot's
 # token, starts the publish workflow, and the changelog at the tag already
@@ -19,6 +24,12 @@ on:
         description: The new version, like v1.2.3
         required: true
         type: string
+      from:
+        description: The branch to release, next (the usual) or main (a hotfix)
+        required: true
+        type: choice
+        options: [next, main]
+        default: next
 
 permissions:
   contents: read
@@ -45,7 +56,7 @@ jobs:
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ inputs.from }}
           fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -57,6 +68,7 @@ jobs:
       - run: make deps generate api-client-check
       - env:
           VERSION: ${{ inputs.version }}
+          FROM: ${{ inputs.from }}
           GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: |
           for tag in "$VERSION" "pkg/api/${VERSION}" "pkg/e2ee/${VERSION}" "pkg/realtime/${VERSION}"; do
@@ -64,6 +76,11 @@ jobs:
               echo "${tag} is already tagged"; exit 1
             fi
           done
+          # From next, main must be able to fast-forward to it: checked before
+          # anything is committed.
+          if [ "$FROM" = next ] && ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "main has commits next lacks (a hotfix?): merge main into next first"; exit 1
+          fi
           make changelog NEXT_TAG="$VERSION"
           # The server's version the Go client was released with: api.New
           # checks the server's against it.
@@ -80,11 +97,26 @@ jobs:
           # No [skip ci] here: GitHub would also skip the tag's workflows,
           # since the tag points to this commit. The changelog workflow that
           # this commit starts finds CHANGELOG.md up to date.
-          commit=$(.github/scripts/signed-commit.sh main "docs(documentation): changelog of ${VERSION}" \
+          commit=$(.github/scripts/signed-commit.sh "$FROM" "docs(documentation): changelog of ${VERSION}" \
             CHANGELOG.md pkg/api/version.go pkg/api/openapi.yaml pkg/api/openapi.json pkg/e2ee/version.go)
+          # From next, main moves to the released commit before it is tagged
+          # (the publish workflow refuses a tag that is not on main). Never
+          # forced: GitHub refuses it if main has commits next lacks.
+          if [ "$FROM" = next ]; then
+            if ! gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/heads/main" \
+              -f sha="$commit" -F force=false >/dev/null; then
+              echo "main moved meanwhile and can't fast-forward to ${commit}: merge main into next, then release again"; exit 1
+            fi
+          fi
           # The Go client's tag first: it exists by the time the server's
           # starts the publish workflow.
           .github/scripts/create-tag.sh "pkg/api/${VERSION}" "$commit"
           .github/scripts/create-tag.sh "pkg/e2ee/${VERSION}" "$commit"
           .github/scripts/create-tag.sh "pkg/realtime/${VERSION}" "$commit"
           .github/scripts/create-tag.sh "$VERSION" "$commit"
+          # A hotfix released from main goes back into next.
+          if [ "$FROM" = main ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/pulls" -f head=main -f base=next \
+              -f title="chore: merge ${VERSION} back into next" \
+              -f body="Brings the hotfix release ${VERSION} from main back into next." --jq .html_url
+          fi
