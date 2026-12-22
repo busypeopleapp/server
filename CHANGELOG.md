@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Ci
+
+#### documentation
+- gather the next release on the next branch, main holds released code only ([#18](https://github.com/busypeopleapp/server/issues/18)) ([f704afc](https://github.com/busypeopleapp/server/commit/f704afcad54515136714190d308bea5990f9a1bb))
+
+#### tooling
+- gather the next release on the next branch, main holds released code only ([#18](https://github.com/busypeopleapp/server/issues/18)) ([f704afc](https://github.com/busypeopleapp/server/commit/f704afcad54515136714190d308bea5990f9a1bb))
+
+
 <a name="v1.9.0"></a>
 
 ## [v1.9.0] - 2026-12-21
