@@ -136,6 +136,8 @@ It must stay a merge commit, never squashed, or `main` can't fast-forward to `ne
 
 The other Go SDKs keep their own versions: [`pkg/integration`](pkg/integration/README.md) is tagged `pkg/integration/vX.Y.Z` by hand when it changes, and [`pkg/saasclient`](pkg/saasclient/README.md) is not tagged.
 
+The images of commits of `next` that the `Staging image` workflow builds (`staging-<first 7 characters of the commit>`) don't pile up: the `Clean images` workflow looks at them each Monday, and keeps the 20 newest of each package. It only lists the others, until the repository variable `CLEAN_IMAGES` is `true`. It never touches a release.
+
 ## Dependencies and third-party code
 
 - New Go dependencies must pass `make license-check`: permissive (MIT, BSD, Apache-2.0...) and reciprocal (MPL-2.0) licenses are fine; GPL, AGPL and unlicensed modules are not.

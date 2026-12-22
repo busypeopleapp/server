@@ -1,0 +1,40 @@
+# Deletes the old images of next from GitHub's registry, each Monday: all but
+# the 20 newest (.github/scripts/clean-images.sh). Releases are never touched.
+#
+# It only lists them, until the repository variable CLEAN_IMAGES is `true`.
+# By hand (Actions → Clean images → Run workflow), it lists them too, unless
+# "delete" is ticked. The workflow's own token deletes them: this repository
+# publishes these packages, so it already manages them.
+name: Clean images
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: Delete them, instead of only listing them
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: clean-images
+  cancel-in-progress: false
+
+jobs:
+  clean:
+    if: github.repository_owner == 'busypeopleapp' && github.ref == 'refs/heads/next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Clean
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DELETE: ${{ github.event_name == 'schedule' && vars.CLEAN_IMAGES == 'true' || inputs.delete == true }}
+        run: .github/scripts/clean-images.sh server server/sfu server/turn 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
