@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Ci
+- build the images of a commit of next on demand ([#19](https://github.com/busypeopleapp/server/issues/19)) ([14631a8](https://github.com/busypeopleapp/server/commit/14631a86f77d832d703a0fc6bf191e9a5bcff104))
 
 #### documentation
 - gather the next release on the next branch, main holds released code only ([#18](https://github.com/busypeopleapp/server/issues/18)) ([f704afc](https://github.com/busypeopleapp/server/commit/f704afcad54515136714190d308bea5990f9a1bb))
