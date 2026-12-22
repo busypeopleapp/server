@@ -1,0 +1,57 @@
+# Builds the images of a commit of next, to try it before it's released: run
+# by hand (Actions → Staging image → Run workflow, or gh workflow run
+# staging.yml [-f commit=<sha>]), for the tip of next by default. Built and
+# checked like a release's, then tagged staging-<first 7 characters of the
+# commit> only: never latest nor a version, and nothing else is published.
+# Does nothing when that commit's image exists already.
+name: Staging image
+run-name: Staging image of ${{ inputs.commit || 'next' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit to build, on next (its SHA); empty for the tip of next
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-image-${{ inputs.commit || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  commit:
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+      tag: ${{ steps.commit.outputs.tag }}
+      version: ${{ steps.commit.outputs.version }}
+      exists: ${{ steps.commit.outputs.exists }}
+    steps:
+      - name: Check the branch
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/next ]; then
+            echo "run this workflow on next, not on ${GITHUB_REF_NAME}"; exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: commit
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: .github/scripts/staging-commit.sh busypeopleapp/server busypeopleapp/server/sfu busypeopleapp/server/turn
+
+  images:
+    needs: commit
+    if: needs.commit.outputs.exists == 'false'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/images.yml
+    with:
+      commit: ${{ needs.commit.outputs.commit }}
+      version: ${{ needs.commit.outputs.version }}
+      tags: ${{ needs.commit.outputs.tag }}
