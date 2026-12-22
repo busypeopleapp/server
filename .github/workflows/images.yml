@@ -26,6 +26,10 @@ on:
         description: Also push the image under its commit's SHA, before it's checked
         type: boolean
         default: false
+      from-next:
+        description: Make the image from the one the Staging image workflow built of the same code, if any
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -82,6 +86,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      actions: read
     strategy:
       matrix:
         include:
@@ -103,6 +108,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.commit }}
+          fetch-depth: ${{ inputs.from-next && '0' || '1' }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: image-binaries
@@ -114,7 +120,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build
+        env:
+          FROM_NEXT: ${{ inputs.from-next }}
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ matrix.target }}
         run: |
+          if [ "$FROM_NEXT" = true ]; then
+            rc=0
+            .github/scripts/release-from-next.sh "$REF" "$NAME" || rc=$?
+            # 3: there is no such image.
+            [ "$rc" = 3 ] || exit "$rc"
+          fi
           docker build --platform linux/amd64 --file deployments/Dockerfile --target "${{ matrix.target }}" \
             --build-arg VERSION="$VERSION" --build-arg REVISION="$COMMIT" \
             --label org.opencontainers.image.source="https://github.com/${GITHUB_REPOSITORY}" \
@@ -153,3 +169,15 @@ jobs:
             docker tag "${REF}:${COMMIT}" "${REF}:${tag}"
             docker push "${REF}:${tag}"
           done
+      # What a release made from this image looks for
+      # (.github/scripts/release-from-next.sh).
+      - name: Digest
+        if: ${{ !inputs.from-next }}
+        run: |
+          docker image inspect --format '{{index .RepoDigests 0}}' "${REF}:${COMMIT}" | sed 's/.*@//' > digest
+          grep -Eqx 'sha256:[0-9a-f]{64}' digest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !inputs.from-next }}
+        with:
+          name: image-${{ matrix.target }}-${{ inputs.commit }}
+          path: digest

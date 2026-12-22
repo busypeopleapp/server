@@ -1,0 +1,12 @@
+# The image of a release, from the one already built of the same code
+# (.github/scripts/release-from-next.sh): only the version changes, which the
+# binaries read from the environment (pkg/version). No layer is added.
+ARG FROM
+FROM ${FROM}
+
+ARG VERSION
+ARG REVISION
+ENV BUSYPEOPLE_VERSION=${VERSION} \
+    BUSYPEOPLE_BUILD=${REVISION}
+LABEL org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"

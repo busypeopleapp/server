@@ -4,7 +4,8 @@
 # registry: ghcr.io/busypeopleapp/server, …/server/sfu and …/server/turn,
 # each pushed by commit, checked, then tagged like the git tag and latest, by
 # images.yml (deployments/compose/README.md runs the server's with Docker
-# Compose).
+# Compose). When the Staging image workflow already built the same code, the
+# images are those, with the version set (.github/scripts/release-from-next.sh).
 # Next to them, the binaries of the other platforms are built, one job
 # each; once every image is published, the GitHub release of the tag gets
 # those binaries and the tag's section of the changelog as its notes.
@@ -49,12 +50,14 @@ jobs:
     permissions:
       contents: read
       packages: write
+      actions: read
     uses: ./.github/workflows/images.yml
     with:
       commit: ${{ github.sha }}
       version: ${{ github.ref_name }}
       tags: ${{ github.ref_name }} latest
       by-commit: true
+      from-next: true
 
   binaries:
     needs: images
