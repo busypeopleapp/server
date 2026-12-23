@@ -51,10 +51,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fix
 
+#### database
+- ignore accents in page search ([#29](https://github.com/busypeopleapp/server/issues/29)) ([c18578a](https://github.com/busypeopleapp/server/commit/c18578a0ffd75b358b485c14f698e888a09772cb))
+
 #### documentation
+- ignore accents in page search ([#29](https://github.com/busypeopleapp/server/issues/29)) ([c18578a](https://github.com/busypeopleapp/server/commit/c18578a0ffd75b358b485c14f698e888a09772cb))
 - answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
 
 #### foundation
+- ignore accents in page search ([#29](https://github.com/busypeopleapp/server/issues/29)) ([c18578a](https://github.com/busypeopleapp/server/commit/c18578a0ffd75b358b485c14f698e888a09772cb))
 - answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
 
 
