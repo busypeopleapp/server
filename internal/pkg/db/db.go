@@ -130,16 +130,14 @@ func IsUniqueViolationOn(err error, constraint string) bool {
 // IsForeignKeyViolation checks if the error is a foreign-key violation —
 // i.e. an INSERT or UPDATE referenced a row that does not exist, or a
 // DELETE was blocked by ON DELETE RESTRICT because dependent rows still
-// exist.
+// exist (a code of its own since PostgreSQL 18).
 func IsForeignKeyViolation(err error) bool {
 	if err == nil {
 		return false
 	}
 	var e *pgconn.PgError
-	if errors.As(err, &e) && e.Code == pgerrcode.ForeignKeyViolation {
-		return true
-	}
-	return false
+	return errors.As(err, &e) &&
+		(e.Code == pgerrcode.ForeignKeyViolation || e.Code == pgerrcode.RestrictViolation)
 }
 
 type connDriver struct {

@@ -17,6 +17,8 @@ Plans also decide which workspace settings a workspace may use (see [`workspaces
 
 A workspace without a plan, or whose plan was deleted, has every feature and no limit: self-hosted instances never assign plans. `Entitlements(ctx, workspace)` returns what a workspace's plan allows; the plan of a workspace is cached one minute (`workspace_plan:<id>`), and `ForgetWorkspace` drops it when another is assigned.
 
+Instance admins delete a local plan with [`workspaces.DeletePlan`](../workspaces/README.md), which takes it off its workspaces first. The SaaS deletes its own with `Delete`, refused while workspaces have the plan.
+
 When `Update` changes the features, limits or `call_participants` of a plan, it publishes `PlanUpdated` in its transaction, with what the plan allowed before and allows now (`Entitlements.Snapshot`, read back with `EntitlementsFromSnapshot`). Assigning another plan to a workspace publishes `WorkspacePlanChanged` likewise (see [workspaces](../workspaces/README.md)). The [workspace settings](../workspacesettings/README.md) module reports the settings these changes turn off or lower.
 
 Titles and descriptions of features and limits are registered in English with `i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "...")` (and `SETTING_DESCRIPTION_CONTEXT`) so they are extracted for translation.
@@ -30,7 +32,8 @@ A plan the [saas](../saas/README.md) package creates carries the identifier the 
 | Method            | Description                                                                                                                           |
 |-------------------|---------------------------------------------------------------------------------------------------------------------------------------|
 | `Create`          | Creates a new plan, with its features, limits on settings and optional description                                                    |
-| `Delete`          | Deletes a plan by ID                                                                                                                  |
+| `Delete`          | Deletes a plan no workspace has, `ErrPlanInUse` otherwise                                                                             |
+| `Forget`          | Drops a cached plan, once deleted in a caller's transaction                                                                           |
 | `Entitlements`    | What a workspace's plan allows (everything without a plan)                                                                            |
 | `GetByExternalID` | Retrieves the plan a SaaS manages under an external id, with its features and limits (not cached); `ErrNoSuchPlan` when there is none |
 | `ForgetWorkspace` | Drops the cached plan of a workspace                                                                                                  |
@@ -45,6 +48,7 @@ A plan the [saas](../saas/README.md) package creates carries the identifier the 
 |--------------------------|---------------------------------------------------------------------------------------|
 | `ErrNoSuchPlan`          | Plan not found by ID                                                                  |
 | `ErrNameAlreadyExists`   | Unique name constraint violated                                                       |
+| `ErrPlanInUse`           | `Delete` of a plan workspaces have, deleted ones not purged yet included              |
 | `ErrUsedExternalID`      | `CreateParams.ExternalID` is already another plan's (it was created at the same time) |
 | `ErrUnknownFeature`      | A plan is given a feature no package registered                                       |
 | `ErrUnknownLimit`        | A plan is given an unregistered limit, `call_participants`, or a negative value       |

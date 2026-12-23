@@ -93,7 +93,7 @@ Returns `404 Not Found` if the plan does not exist, `403 SaaSManaged` if the Saa
 
 ## DELETE /{id} — Delete plan
 
-Deletes a plan by its identifier. Idempotent: an unknown plan is a `204` too. `403 SaaSManaged` if the SaaS manages it.
+Deletes a plan by its identifier, and takes it off the workspaces that have it: they are left without a plan, with every feature and no limit. Idempotent: an unknown plan is a `204` too. `403 SaaSManaged` if the SaaS manages it.
 
 | Field | Source | Type   | Required | Description            |
 |-------|--------|--------|----------|------------------------|
@@ -101,11 +101,12 @@ Deletes a plan by its identifier. Idempotent: an unknown plan is a `204` too. `4
 
 ## Dependencies
 
-| Dependency                                  | Description                        |
-|---------------------------------------------|------------------------------------|
-| [`plans.Handler`](../../../plans/README.md) | Plan operations                    |
-| `*zap.Logger`                               | Structured logging                 |
-| [`rest.Server`](../../README.md)            | HTTP server for route registration |
+| Dependency                                    | Description                         |
+|-----------------------------------------------|-------------------------------------|
+| [`plans.Handler`](../../../plans/README.md)   | Plan operations                     |
+| [`Workspaces`](../../../workspaces/README.md) | Deletes a plan with its assignments |
+| `*zap.Logger`                                 | Structured logging                  |
+| [`rest.Server`](../../README.md)              | HTTP server for route registration  |
 
 ## fx integration
 

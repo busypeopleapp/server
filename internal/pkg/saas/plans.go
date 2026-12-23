@@ -89,7 +89,11 @@ func (i *Instance) DeletePlan(ctx context.Context, externalID string) error {
 	if count > 0 {
 		return ErrPlanInUse
 	}
-	if err = i.plans.Delete(ctx, existing.ID()); err != nil && !errors.Is(err, plans.ErrNoSuchPlan) {
+	err = i.plans.Delete(ctx, existing.ID())
+	if errors.Is(err, plans.ErrPlanInUse) { // given to a workspace since the count
+		return ErrPlanInUse
+	}
+	if err != nil && !errors.Is(err, plans.ErrNoSuchPlan) {
 		return fmt.Errorf("failed to delete the plan: %w", err)
 	}
 	return nil

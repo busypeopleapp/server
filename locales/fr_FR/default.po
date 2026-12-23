@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:12+0100\n"
+"POT-Creation-Date: 2026-12-23 16:44+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -3662,7 +3662,7 @@ msgstr "impossible de supprimer le fichier %s : %w"
 msgid "failed to delete milestone: %w"
 msgstr "impossible de supprimer le jalon : %w"
 
-#: internal/pkg/rest/resources/plans/route_delete.go:28
+#: internal/pkg/rest/resources/plans/route_delete.go:30
 #, go-format
 msgid "failed to delete plan: %w"
 msgstr "échec de la suppression du forfait : %w"
@@ -3682,7 +3682,7 @@ msgstr "échec de la suppression de l'espace de stockage : %w"
 msgid "failed to delete task: %w"
 msgstr "impossible de supprimer la tâche : %w"
 
-#: internal/pkg/saas/plans.go:93
+#: internal/pkg/workspaces/delete_plan.go:42 internal/pkg/saas/plans.go:97
 #, go-format
 msgid "failed to delete the plan: %w"
 msgstr "impossible de supprimer le forfait : %w"
@@ -6123,6 +6123,7 @@ msgstr "impossible de publier le nom de la session : %w"
 msgid "failed to publish the settings cut by the plan: %w"
 msgstr "échec de la publication des paramètres réduits par le forfait : %w"
 
+#: internal/pkg/workspaces/delete_plan.go:80
 #: internal/pkg/workspaces/quota.go:138
 #, go-format
 msgid "failed to publish the workspace plan change: %w"
@@ -7157,7 +7158,7 @@ msgstr "impossible de lire si l'espace de travail utilise les surnoms : %w"
 msgid "failed to read whether the workspace uses pictures: %w"
 msgstr "impossible de savoir si l'espace de travail utilise les photos : %w"
 
-#: internal/pkg/integrations/settings.go:288
+#: internal/pkg/integrations/settings.go:291
 #, go-format
 msgid "failed to read whether webhooks may reach private addresses: %w"
 msgstr ""
@@ -10478,7 +10479,7 @@ msgstr "doit être d'au moins 1 jour"
 msgid "must be from 1 to 1000"
 msgstr "doit être entre 1 et 1000"
 
-#: internal/pkg/integrations/settings.go:83
+#: internal/pkg/integrations/settings.go:84
 msgid "must be from 1 to 365 days"
 msgstr "doit être compris entre 1 et 365 jours"
 
@@ -11498,7 +11499,7 @@ msgstr "le mot de passe est trop simple"
 msgid "path escapes storage root"
 msgstr "le chemin sort de la racine du stockage"
 
-#: internal/pkg/saas/plans.go:15
+#: internal/pkg/plans/delete.go:16 internal/pkg/saas/plans.go:15
 msgid "plan assigned to workspaces"
 msgstr "forfait attribué à des espaces de travail"
 
@@ -14249,13 +14250,13 @@ msgstr ""
 "Métriques Prometheus, servies sur leurs propres adresses d'écoute, jamais "
 "sur l'API publique"
 
-#: internal/pkg/integrations/settings.go:203
+#: internal/pkg/integrations/settings.go:204
 msgctxt "setting category description"
 msgid "Services added to the workspace as bots, acting through the API"
 msgstr ""
 "Services ajoutés à l’espace de travail comme bots, qui agissent via l’API"
 
-#: internal/pkg/integrations/settings.go:91
+#: internal/pkg/integrations/settings.go:92
 msgctxt "setting category description"
 msgid ""
 "Services run outside the instance that workspaces add as bots, acting "
@@ -14432,8 +14433,8 @@ msgctxt "setting category title"
 msgid "Health checks"
 msgstr "Vérifications de santé"
 
-#: internal/pkg/integrations/settings.go:90
-#: internal/pkg/integrations/settings.go:202
+#: internal/pkg/integrations/settings.go:91
+#: internal/pkg/integrations/settings.go:203
 msgctxt "setting category title"
 msgid "Integrations"
 msgstr "Intégrations"
@@ -14508,7 +14509,7 @@ msgstr ""
 "Adresse du serveur média SFU des appels ; vide, le SFU intégré au serveur, "
 "s’il y en a un"
 
-#: internal/pkg/integrations/settings.go:159
+#: internal/pkg/integrations/settings.go:160
 msgctxt "setting description"
 msgid ""
 "Admins add integrations to the workspace: services acting as bots through "
@@ -14734,7 +14735,7 @@ msgctxt "setting description"
 msgid "Exporting documents as Markdown, HTML, DOCX or PDF"
 msgstr "Exporter des documents en Markdown, HTML, DOCX ou PDF"
 
-#: internal/pkg/integrations/settings.go:145
+#: internal/pkg/integrations/settings.go:146
 msgctxt "setting description"
 msgid ""
 "For developing an integration: its manifest, logo, setup and webhook URLs "
@@ -14854,7 +14855,7 @@ msgstr ""
 "Durée pendant laquelle la santé des stockages est resservie au lieu de les "
 "interroger, jusqu’à 1 heure ; 0 les interroge à chaque vérification"
 
-#: internal/pkg/integrations/settings.go:240
+#: internal/pkg/integrations/settings.go:243
 msgctxt "setting description"
 msgid ""
 "How many API calls each integration may make in a minute; past it, its calls "
@@ -14908,7 +14909,7 @@ msgstr ""
 "Combien d'e-mails peuvent être envoyés en un seul lot depuis la boîte "
 "d'envoi (toutes les 10 secondes) ?"
 
-#: internal/pkg/integrations/settings.go:228
+#: internal/pkg/integrations/settings.go:231
 msgctxt "setting description"
 msgid ""
 "How many integrations the workspace may have. Lowered, the ones already "
@@ -14953,7 +14954,7 @@ msgstr ""
 "Combien d’appels d’outils une application d’IA connectée peut faire par "
 "minute, au-delà desquels ils sont refusés : de 1 à 1000"
 
-#: internal/pkg/integrations/settings.go:252
+#: internal/pkg/integrations/settings.go:255
 msgctxt "setting description"
 msgid ""
 "How many webhook deliveries may wait for each integration; past it, the "
@@ -15072,7 +15073,7 @@ msgstr ""
 "gérer ses espaces de travail et ses forfaits sur cette instance. Renseignez "
 "d’abord les clés publiques du SaaS. Désactivée, tous ses appels sont refusés"
 
-#: internal/pkg/integrations/settings.go:216
+#: internal/pkg/integrations/settings.go:219
 msgctxt "setting description"
 msgid ""
 "Lets admins add integrations to this workspace. Off, its integrations stop; "
@@ -15134,7 +15135,7 @@ msgctxt "setting description"
 msgid "Lets several members edit a page at once"
 msgstr "Permet à plusieurs membres de modifier une page en même temps"
 
-#: internal/pkg/integrations/settings.go:133
+#: internal/pkg/integrations/settings.go:134
 msgctxt "setting description"
 msgid ""
 "Lets the integrations' webhooks reach private, loopback and link-local "
@@ -15145,7 +15146,7 @@ msgstr ""
 "bouclage et de lien local, pour les intégrations hébergées dans le réseau de "
 "l’instance. Désactivé, les webhooks ne vont qu’aux adresses publiques."
 
-#: internal/pkg/integrations/settings.go:103
+#: internal/pkg/integrations/settings.go:104
 msgctxt "setting description"
 msgid ""
 "Lets the workspaces' admins add integrations. Off, every integration stops; "
@@ -15397,7 +15398,7 @@ msgstr ""
 "plus anciens sont supprimés, et les espaces de travail ne peuvent pas "
 "conserver davantage"
 
-#: internal/pkg/integrations/settings.go:178
+#: internal/pkg/integrations/settings.go:179
 msgctxt "setting description"
 msgid "Most API calls of each integration in a minute"
 msgstr "Nombre maximal d’appels API de chaque intégration par minute"
@@ -15416,7 +15417,7 @@ msgctxt "setting description"
 msgid "Most files attached to a chat message"
 msgstr "Nombre maximal de fichiers joints à un message de discussion"
 
-#: internal/pkg/integrations/settings.go:170
+#: internal/pkg/integrations/settings.go:171
 msgctxt "setting description"
 msgid "Most integrations in a workspace"
 msgstr "Nombre maximal d’intégrations dans un espace de travail"
@@ -15438,7 +15439,7 @@ msgstr ""
 "Nombre maximal de versions qu'un espace de travail peut laisser une page "
 "conserver"
 
-#: internal/pkg/integrations/settings.go:186
+#: internal/pkg/integrations/settings.go:187
 msgctxt "setting description"
 msgid "Most webhook deliveries waiting for each integration"
 msgstr "Nombre maximal d’envois de webhook en attente pour chaque intégration"
@@ -15492,7 +15493,7 @@ msgstr ""
 "Nombre de jours de conservation de l’historique des appels des applications "
 "connectées : de 1 à 3650"
 
-#: internal/pkg/integrations/settings.go:115
+#: internal/pkg/integrations/settings.go:116
 msgctxt "setting description"
 msgid ""
 "Number of days the history of the integrations' API calls is kept: 1 to 365"
@@ -15878,7 +15879,7 @@ msgctxt "setting title"
 msgid "AI assistants (MCP)"
 msgstr "Assistants IA (MCP)"
 
-#: internal/pkg/integrations/settings.go:239
+#: internal/pkg/integrations/settings.go:242
 msgctxt "setting title"
 msgid "API calls per minute"
 msgstr "Appels API par minute"
@@ -15903,17 +15904,17 @@ msgctxt "setting title"
 msgid "Allow guest access"
 msgstr "Autoriser l’accès invité"
 
-#: internal/pkg/integrations/settings.go:102
+#: internal/pkg/integrations/settings.go:103
 msgctxt "setting title"
 msgid "Allow integrations"
 msgstr "Autoriser les intégrations"
 
-#: internal/pkg/integrations/settings.go:144
+#: internal/pkg/integrations/settings.go:145
 msgctxt "setting title"
 msgid "Allow local integrations (development)"
 msgstr "Autoriser les intégrations locales (développement)"
 
-#: internal/pkg/integrations/settings.go:132
+#: internal/pkg/integrations/settings.go:133
 msgctxt "setting title"
 msgid "Allow webhooks to private addresses"
 msgstr "Autoriser les webhooks vers les adresses privées"
@@ -16176,24 +16177,24 @@ msgctxt "setting title"
 msgid "Instance administrator contact"
 msgstr "Contact des administrateurs de l’instance"
 
-#: internal/pkg/integrations/settings.go:177
+#: internal/pkg/integrations/settings.go:178
 msgctxt "setting title"
 msgid "Integration API calls per minute"
 msgstr "Appels API des intégrations par minute"
 
-#: internal/pkg/integrations/settings.go:114
+#: internal/pkg/integrations/settings.go:115
 msgctxt "setting title"
 msgid "Integration calls retention (days)"
 msgstr "Conservation des appels des intégrations (jours)"
 
-#: internal/pkg/integrations/settings.go:185
+#: internal/pkg/integrations/settings.go:186
 msgctxt "setting title"
 msgid "Integration webhook backlog"
 msgstr "File d’attente des webhooks des intégrations"
 
-#: internal/pkg/integrations/settings.go:158
-#: internal/pkg/integrations/settings.go:169
-#: internal/pkg/integrations/settings.go:215
+#: internal/pkg/integrations/settings.go:159
+#: internal/pkg/integrations/settings.go:170
+#: internal/pkg/integrations/settings.go:218
 msgctxt "setting title"
 msgid "Integrations"
 msgstr "Intégrations"
@@ -16378,7 +16379,7 @@ msgctxt "setting title"
 msgid "Most attachments per message"
 msgstr "Pièces jointes maximales par message"
 
-#: internal/pkg/integrations/settings.go:227
+#: internal/pkg/integrations/settings.go:230
 msgctxt "setting title"
 msgid "Most integrations"
 msgstr "Nombre maximal d’intégrations"
@@ -16688,7 +16689,7 @@ msgctxt "setting title"
 msgid "Versions kept"
 msgstr "Versions conservées"
 
-#: internal/pkg/integrations/settings.go:251
+#: internal/pkg/integrations/settings.go:254
 msgctxt "setting title"
 msgid "Webhook backlog"
 msgstr "File d’attente des webhooks"

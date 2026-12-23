@@ -118,6 +118,16 @@ func Test_Instance_DeletePlan(t *testing.T) {
 		require.ErrorIs(t, i.DeletePlan(t.Context(), "pro"), saas.ErrPlanInUse)
 	})
 
+	t.Run("a plan given to a workspace since the count is kept", func(t *testing.T) {
+		i, m := getInstance(t)
+		existing := managedPlan()
+		m.plans.On("GetByExternalID", mock.Anything, "pro").Return(existing, nil).Once()
+		m.plans.On("WorkspacesCount", mock.Anything, existing.ID()).Return(int64(0), nil).Once()
+		m.plans.On("Delete", mock.Anything, existing.ID()).Return(plans.ErrPlanInUse).Once()
+
+		require.ErrorIs(t, i.DeletePlan(t.Context(), "pro"), saas.ErrPlanInUse)
+	})
+
 	t.Run("an unused plan is deleted", func(t *testing.T) {
 		i, m := getInstance(t)
 		existing := managedPlan()

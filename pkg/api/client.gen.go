@@ -21949,7 +21949,7 @@ type ClientInterface interface {
 
 	// PlansIdDelete Delete a plan
 	//
-	// Delete a plan by providing its identifier. A plan the SaaS manages cannot be deleted here.
+	// Delete a plan by providing its identifier. The workspaces that have it are left without a plan: every feature, and no limit. A plan the SaaS manages cannot be deleted here.
 	//
 	// Corresponds with DELETE /plans/{id} (the `PlansIdDelete` operationId).
 	PlansIdDelete(ctx context.Context, id PlanIdPath, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -30950,7 +30950,7 @@ func (c *Client) PlansLimitsGet(ctx context.Context, reqEditors ...RequestEditor
 
 // PlansIdDelete Delete a plan
 //
-// Delete a plan by providing its identifier. A plan the SaaS manages cannot be deleted here.
+// Delete a plan by providing its identifier. The workspaces that have it are left without a plan: every feature, and no limit. A plan the SaaS manages cannot be deleted here.
 //
 // Corresponds with DELETE /plans/{id} (the `PlansIdDelete` operationId).
 func (c *Client) PlansIdDelete(ctx context.Context, id PlanIdPath, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -67530,7 +67530,7 @@ type ClientWithResponsesInterface interface {
 
 	// PlansIdDeleteWithResponse Delete a plan
 	//
-	// Delete a plan by providing its identifier. A plan the SaaS manages cannot be deleted here.
+	// Delete a plan by providing its identifier. The workspaces that have it are left without a plan: every feature, and no limit. A plan the SaaS manages cannot be deleted here.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -123507,7 +123507,7 @@ func (c *ClientWithResponses) PlansLimitsGetWithResponse(ctx context.Context, re
 
 // PlansIdDeleteWithResponse Delete a plan
 //
-// Delete a plan by providing its identifier. A plan the SaaS manages cannot be deleted here.
+// Delete a plan by providing its identifier. The workspaces that have it are left without a plan: every feature, and no limit. A plan the SaaS manages cannot be deleted here.
 //
 // Returns a wrapper object for the known response body format(s).
 //

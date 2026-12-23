@@ -59,6 +59,12 @@ UPDATE plans SET
 WHERE id = $1
 RETURNING *;
 
+-- name: LockPlan :one
+--
+-- Locks a plan about to be deleted: no workspace can be given it meanwhile.
+--
+SELECT id FROM plans WHERE id = $1 FOR UPDATE;
+
 -- name: DeletePlan :exec
 DELETE FROM plans WHERE id = $1;
 

@@ -10915,7 +10915,7 @@ paths:
             tags:
                 - plans
             summary: Delete a plan
-            description: Delete a plan by providing its identifier. A plan the SaaS manages cannot be deleted here.
+            description: 'Delete a plan by providing its identifier. The workspaces that have it are left without a plan: every feature, and no limit. A plan the SaaS manages cannot be deleted here.'
             operationId: plans-id-delete
             parameters:
                 - $ref: '#/components/parameters/PlanIdPath'

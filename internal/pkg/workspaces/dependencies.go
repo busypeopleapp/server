@@ -32,6 +32,10 @@ type Broker interface {
 
 // Plans is the subset of the plans handler used by the workspaces module.
 type Plans interface {
+	// Delete deletes a plan no workspace has.
+	Delete(ctx context.Context, id types.IDV7, tx ...pgx.Tx) error
+	// Forget drops the cached plan.
+	Forget(ctx context.Context, id types.IDV7)
 	// Get retrieves a plan by its identifier.
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (*plans.Plan, error)
 	// ForgetWorkspace drops the cached plan of a workspace.
