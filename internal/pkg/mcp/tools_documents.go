@@ -20,7 +20,7 @@ import (
 
 // SearchDocumentsInput searches the pages.
 type SearchDocumentsInput struct {
-	Query  string `json:"query"            jsonschema:"words to find in the pages' names and contents"`
+	Query  string `json:"query"            jsonschema:"words to find in the pages' names and contents (each word as the start of a word, case and accents ignored)"`
 	Limit  int    `json:"limit,omitempty"  jsonschema:"how many pages to return, 20 by default, 100 at most"`
 	Offset int    `json:"offset,omitempty" jsonschema:"how many pages to skip, for the next page"`
 }
