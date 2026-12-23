@@ -98,14 +98,14 @@ func Test_Resource_HandlePostMember(t *testing.T) {
 		}), mock.Anything).Return(usr, nil).Once()
 		m.mailing.On("Enabled", mock.Anything).Return(true).Once()
 		m.ws.On("AddMember", mock.Anything, added(in, usr, true), mock.Anything).Return(nil).Once()
-		m.auth.On("GetValidOneTimeToken", mock.Anything, usr.ID(), "activate", mock.Anything).
+		m.tokens.On("GetValidOneTimeToken", mock.Anything, usr.ID(), "activate", mock.Anything).
 			Return("tok", time.Now().Add(time.Hour), nil).Once()
 		inviter := usersMocks.NewUser(t)
 		inviter.On("Email").Return("lea@example.com").Maybe()
 		inviter.On("GetNames", mock.Anything, mock.Anything, mock.Anything).
 			Return(usersPkg.Names{FirstName: new("Léa"), LastName: new("Martin")}, nil).Once()
 		m.users.On("Get", mock.Anything, in.Session.User, mock.Anything).Return(inviter, nil).Once()
-		m.mailing.On("NewMail", mock.Anything, mock.MatchedBy(func(msg *mailing.Message) bool {
+		m.invMailing.On("NewMail", mock.Anything, mock.MatchedBy(func(msg *mailing.Message) bool {
 			return msg.Data.Layout == mailing.LayoutPass && msg.Data.Facts[0].Value == "Léa Martin" &&
 				msg.Data.Workspace.Initial == "T"
 		}), mock.Anything).Return(types.NewIDV7Random(), nil).Once()
@@ -134,7 +134,7 @@ func Test_Resource_HandlePostMember(t *testing.T) {
 		}), mock.Anything).Return(usr, nil).Once()
 		m.mailing.On("Enabled", mock.Anything).Return(false).Once()
 		m.ws.On("AddMember", mock.Anything, added(in, usr, false), mock.Anything).Return(nil).Once()
-		m.auth.On("GetValidOneTimeToken", mock.Anything, usr.ID(), "activate", mock.Anything).
+		m.tokens.On("GetValidOneTimeToken", mock.Anything, usr.ID(), "activate", mock.Anything).
 			Return("tok", time.Now().Add(time.Hour), nil).Once()
 		m.write.ExpectCommit()
 		expectMember(m, in, usr, false)

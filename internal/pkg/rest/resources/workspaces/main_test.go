@@ -7,11 +7,13 @@ import (
 	"github.com/stretchr/testify/mock"
 	"go.uber.org/zap"
 
+	"busypeople.tech/server/internal/pkg/invitations"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/resources/workspaces"
 	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
+	invMocks "busypeople.tech/server/testhelpers/mocks/internals/invitations"
 	wsMocks "busypeople.tech/server/testhelpers/mocks/internals/rest/resources/workspaces"
 )
 
@@ -26,6 +28,8 @@ type mocks struct {
 	documents    *wsMocks.Counter
 	users        *wsMocks.Users
 	auth         *wsMocks.Auth
+	tokens       *invMocks.Auth
+	invMailing   *invMocks.Mailing
 	mailing      *wsMocks.Mailing
 	instance     *wsMocks.InstanceSettings
 	groups       *wsMocks.Groups
@@ -58,6 +62,8 @@ func getInstance(t testing.TB) (*workspaces.Resources, *mocks) {
 		documents:    wsMocks.NewCounter(t),
 		users:        wsMocks.NewUsers(t),
 		auth:         wsMocks.NewAuth(t),
+		tokens:       invMocks.NewAuth(t),
+		invMailing:   invMocks.NewMailing(t),
 		mailing:      wsMocks.NewMailing(t),
 		instance:     wsMocks.NewInstanceSettings(t),
 		groups:       wsMocks.NewGroups(t),
@@ -79,7 +85,8 @@ func getInstance(t testing.TB) (*workspaces.Resources, *mocks) {
 	})
 
 	// Nicknames are used unless a test says otherwise.
-	m.wsSettings.On("Bool", mock.Anything, mock.Anything, workspacesettings.UseNicknames).Return(true, nil).Maybe()
+	nicknames := invMocks.NewWorkspaceSettings(t)
+	nicknames.On("Bool", mock.Anything, mock.Anything, workspacesettings.UseNicknames).Return(true, nil).Maybe()
 	instance := workspaces.New(
 		m.ws,
 		m.wsSettings,
@@ -104,6 +111,7 @@ func getInstance(t testing.TB) (*workspaces.Resources, *mocks) {
 		m.connections,
 		m.adminLogs,
 		m.emoji,
+		invitations.New(m.tokens, m.invMailing, m.users, nicknames),
 		rest.Config{PublicURL: "https://api.example.com"},
 		dbDriver,
 		zap.NewNop(),

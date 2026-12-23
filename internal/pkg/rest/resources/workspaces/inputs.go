@@ -310,6 +310,15 @@ type AdminMemberInput struct {
 	LastName    string     `               description:"Workspace-scoped last name for the member (mandatory on PUT)"  json:"last_name,omitempty"  validate:"max=128"`
 }
 
+// AdminInvitationInput is the input for instance admins resending the
+// invitation of a member of any workspace.
+type AdminInvitationInput struct {
+	auth.AuthenticatedInstanceAdmin
+
+	WorkspaceID types.IDV7 `path:"id"      description:"Identifier of the workspace"`
+	UserID      types.IDV7 `path:"user_id" description:"Identifier of the user"`
+}
+
 // PatchInput is the input for workspace admins changing the name and
 // description of their workspace. A field left out (or null) is
 // unchanged; the description is cleared with an empty string. The slug,

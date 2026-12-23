@@ -16,6 +16,7 @@ import (
 	"busypeople.tech/server/internal/pkg/erasures"
 	"busypeople.tech/server/internal/pkg/groups"
 	"busypeople.tech/server/internal/pkg/integrations"
+	"busypeople.tech/server/internal/pkg/invitations"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/projects"
@@ -47,8 +48,7 @@ type AdminLogs interface {
 	Create(ctx context.Context, params adminlogs.CreateParams, tx ...pgx.Tx) (*adminlogs.AdminLog, error)
 }
 
-// Auth hands out the tokens that let invited members choose a password,
-// and signs members out of the workspace.
+// Auth signs members out of the workspace.
 type Auth interface {
 	EndWorkspaceSessions(
 		ctx context.Context,
@@ -58,11 +58,15 @@ type Auth interface {
 		tx ...pgx.Tx,
 	) ([]types.IDV7, error)
 	ForgetSessions(ctx context.Context, sessions []types.IDV7)
-	GetOneTimeToken(ctx context.Context, user types.IDV7, usage string, tx ...pgx.Tx) (string, time.Time, error)
-	GetValidOneTimeToken(ctx context.Context, user types.IDV7, usage string, tx ...pgx.Tx) (string, time.Time, error)
 }
 
-// Mailing sends the invitations, when the instance has mailing enabled.
+// Invitations invites the members who have no password yet.
+type Invitations interface {
+	Invite(ctx context.Context, params invitations.Params, tx pgx.Tx) (string, error)
+}
+
+// Mailing tells members they were signed out, and whether invitations are
+// mailed: when the instance has mailing enabled.
 type Mailing interface {
 	Enabled(ctx context.Context) bool
 	NewMail(ctx context.Context, msg *mailing.Message, tx ...pgx.Tx) (types.IDV7, error)
@@ -78,7 +82,6 @@ type InstanceSettings interface {
 type WorkspaceSettings interface {
 	List(ctx context.Context, workspace types.IDV7) ([]workspacesettings.Setting, error)
 	String(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (string, error)
-	Bool(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (bool, error)
 	Set(
 		ctx context.Context,
 		workspace types.IDV7,

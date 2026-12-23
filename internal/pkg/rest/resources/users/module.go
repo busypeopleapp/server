@@ -9,6 +9,7 @@ import (
 	authPkg "busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/cachestore"
 	"busypeople.tech/server/internal/pkg/db"
+	"busypeople.tech/server/internal/pkg/invitations"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/mfa"
@@ -17,6 +18,7 @@ import (
 	"busypeople.tech/server/internal/pkg/signin"
 	usersPkg "busypeople.tech/server/internal/pkg/users"
 	wsPkg "busypeople.tech/server/internal/pkg/workspaces"
+	"busypeople.tech/server/internal/pkg/workspacesettings"
 )
 
 const (
@@ -37,6 +39,8 @@ var Module = fx.Module("rest/routes/users",
 			new(*mfa.Instance),
 			new(*signin.Instance),
 			new(*adminlogs.Instance),
+			new(*invitations.Instance),
+			new(*workspacesettings.Instance),
 		),
 	)),
 	fx.Invoke(registerRoutes),
@@ -44,17 +48,19 @@ var Module = fx.Module("rest/routes/users",
 
 // Resources holds the dependencies for the users REST resource handlers.
 type Resources struct {
-	adminLogs  AdminLogs
-	auth       Auth
-	cache      cachestore.Storer
-	db         db.Handler
-	logger     *zap.Logger
-	mailing    Mailing
-	mfa        MFA
-	onboarding Onboarding
-	signin     Signin
-	users      Users
-	workspaces Workspaces
+	adminLogs   AdminLogs
+	auth        Auth
+	cache       cachestore.Storer
+	db          db.Handler
+	invitations Invitations
+	logger      *zap.Logger
+	mailing     Mailing
+	mfa         MFA
+	onboarding  Onboarding
+	signin      Signin
+	users       Users
+	workspaces  Workspaces
+	wsSettings  WorkspaceSettings
 }
 
 // New creates a new Resources instance. Bridged (fx.From) params come first so
@@ -68,22 +74,26 @@ func New(
 	m MFA,
 	signin Signin,
 	adminLogs AdminLogs,
+	inv Invitations,
+	wsSettings WorkspaceSettings,
 	cache cachestore.Storer,
 	db db.Handler,
 	logger *zap.Logger,
 ) *Resources {
 	return &Resources{
-		adminLogs:  adminLogs,
-		auth:       auth,
-		cache:      cache,
-		db:         db,
-		logger:     log.ComponentLogger(logger, "rest", "routes", "users"),
-		mailing:    mailing,
-		mfa:        m,
-		onboarding: onboarding,
-		signin:     signin,
-		users:      users,
-		workspaces: workspaces,
+		adminLogs:   adminLogs,
+		auth:        auth,
+		cache:       cache,
+		db:          db,
+		invitations: inv,
+		logger:      log.ComponentLogger(logger, "rest", "routes", "users"),
+		mailing:     mailing,
+		mfa:         m,
+		onboarding:  onboarding,
+		signin:      signin,
+		users:       users,
+		workspaces:  workspaces,
+		wsSettings:  wsSettings,
 	}
 }
 

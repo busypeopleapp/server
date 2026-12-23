@@ -54,7 +54,7 @@ func Test_Resource_HandlePostInvitation(t *testing.T) {
 		m.write.ExpectBegin()
 		m.mailing.On("Enabled", mock.Anything).Return(true).Once()
 		m.ws.On("MarkInvited", mock.Anything, in.WorkspaceID, in.UserID, mock.Anything).Return(nil).Once()
-		m.auth.On("GetValidOneTimeToken", mock.Anything, in.UserID, "activate", mock.Anything).
+		m.tokens.On("GetValidOneTimeToken", mock.Anything, in.UserID, "activate", mock.Anything).
 			Return("tok", time.Now().Add(time.Hour), nil).Once()
 		m.users.On("Get", mock.Anything, in.Session.User, mock.Anything).Return(nil, assert.AnError).Once()
 		apollo, archived := projectsMocks.NewProject(t), projectsMocks.NewProject(t)
@@ -63,7 +63,7 @@ func Test_Resource_HandlePostInvitation(t *testing.T) {
 		archived.On("ArchivedAt").Return(new(time.Now())).Once()
 		m.projects.On("GetUserProjectsInWorkspace", mock.Anything, in.UserID, in.WorkspaceID).
 			Return([]projectsPkg.Project{apollo, archived}, nil).Once()
-		m.mailing.On("NewMail", mock.Anything, mock.MatchedBy(func(msg *mailing.Message) bool {
+		m.invMailing.On("NewMail", mock.Anything, mock.MatchedBy(func(msg *mailing.Message) bool {
 			return len(msg.Data.Lines) == 1 && strings.Contains(msg.Data.Lines[0], "Apollo")
 		}), mock.Anything).Return(types.NewIDV7Random(), nil).Once()
 		m.write.ExpectCommit()
@@ -94,7 +94,7 @@ func Test_Resource_HandlePostInvitation(t *testing.T) {
 		pending(m, in)
 		m.write.ExpectBegin()
 		m.mailing.On("Enabled", mock.Anything).Return(false).Once()
-		m.auth.On("GetValidOneTimeToken", mock.Anything, in.UserID, "activate", mock.Anything).
+		m.tokens.On("GetValidOneTimeToken", mock.Anything, in.UserID, "activate", mock.Anything).
 			Return("tok", time.Now().Add(time.Hour), nil).Once()
 		m.write.ExpectCommit()
 
@@ -126,6 +126,75 @@ func Test_Resource_HandlePostInvitation(t *testing.T) {
 			Return(wsPkg.WorkspaceMember{UserID: in.UserID, Removed: true}, nil).Once()
 
 		_, err := r.HandlePostInvitation(t.Context(), in)
+		var restErr *resterrors.Error
+		require.ErrorAs(t, err, &restErr)
+		assert.Equal(t, resterrors.NotFound, restErr.Type)
+	})
+}
+
+func Test_Resource_HandlePostAdminInvitation(t *testing.T) {
+	setup := func(t *testing.T) (*workspaces.Resources, *mocks, workspaces.AdminInvitationInput) {
+		t.Helper()
+		r, m := getInstance(t)
+		in := workspaces.AdminInvitationInput{WorkspaceID: types.NewIDV7Random(), UserID: types.NewIDV7Random()}
+		in.Session.User = types.NewIDV7Random()
+		return r, m, in
+	}
+	expectWorkspace := func(t *testing.T, m *mocks, in workspaces.AdminInvitationInput) {
+		t.Helper()
+		ws := workspacesMocks.NewWorkspace(t)
+		ws.On("ID").Return(in.WorkspaceID).Maybe()
+		ws.On("URL", mock.Anything).Return("https://test.example.com", nil).Maybe()
+		m.ws.On("Get", mock.Anything, in.WorkspaceID).Return(ws, nil).Once()
+	}
+	expectPending := func(t *testing.T, m *mocks, in workspaces.AdminInvitationInput) {
+		t.Helper()
+		m.ws.On("GetMember", mock.Anything, in.WorkspaceID, in.UserID).
+			Return(wsPkg.WorkspaceMember{UserID: in.UserID}, nil).Once()
+		usr := usersMocks.NewUser(t)
+		usr.On("ID").Return(in.UserID).Maybe()
+		usr.On("Locale").Return(i18n.DefaultLocale).Maybe()
+		m.users.On("Get", mock.Anything, in.UserID).Return(usr, nil).Once()
+	}
+
+	t.Run("without mailing, returns the link of the workspace given", func(t *testing.T) {
+		r, m, in := setup(t)
+		expectWorkspace(t, m, in)
+		expectPending(t, m, in)
+		m.write.ExpectBegin()
+		m.mailing.On("Enabled", mock.Anything).Return(false).Once()
+		m.tokens.On("GetValidOneTimeToken", mock.Anything, in.UserID, "activate", mock.Anything).
+			Return("tok", time.Now().Add(time.Hour), nil).Once()
+		m.write.ExpectCommit()
+
+		resp, err := r.HandlePostAdminInvitation(t.Context(), in)
+		require.NoError(t, err)
+		assert.Equal(t, workspaces.InvitationOutput{
+			ActivationLink: "https://test.example.com/activate/tok?locale=en_US",
+		}, resp.Response)
+	})
+
+	t.Run("at most once an hour", func(t *testing.T) {
+		r, m, in := setup(t)
+		expectWorkspace(t, m, in)
+		expectPending(t, m, in)
+		m.write.ExpectBegin()
+		m.mailing.On("Enabled", mock.Anything).Return(true).Once()
+		m.ws.On("MarkInvited", mock.Anything, in.WorkspaceID, in.UserID, mock.Anything).
+			Return(&wsPkg.InvitationTooSoonError{Next: time.Now().Add(30 * time.Minute)}).Once()
+		m.write.ExpectRollback()
+
+		_, err := r.HandlePostAdminInvitation(t.Context(), in)
+		var restErr *resterrors.Error
+		require.ErrorAs(t, err, &restErr)
+		assert.Equal(t, resterrors.RateLimit, restErr.Type)
+	})
+
+	t.Run("an unknown workspace is a 404", func(t *testing.T) {
+		r, m, in := setup(t)
+		m.ws.On("Get", mock.Anything, in.WorkspaceID).Return(nil, wsPkg.ErrNoSuchWorkspace).Once()
+
+		_, err := r.HandlePostAdminInvitation(t.Context(), in)
 		var restErr *resterrors.Error
 		require.ErrorAs(t, err, &restErr)
 		assert.Equal(t, resterrors.NotFound, restErr.Type)

@@ -9,10 +9,12 @@ import (
 	"busypeople.tech/server/internal/pkg/adminlogs"
 	"busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/invitations"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/onboarding"
 	usersPkg "busypeople.tech/server/internal/pkg/users"
 	wsPkg "busypeople.tech/server/internal/pkg/workspaces"
+	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -74,8 +76,20 @@ type Users interface {
 	) (usersPkg.User, error)
 }
 
+// Invitations invites the users created.
+type Invitations interface {
+	Invite(ctx context.Context, params invitations.Params, tx pgx.Tx) (string, error)
+}
+
+// WorkspaceSettings reads the default language of a workspace.
+type WorkspaceSettings interface {
+	String(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (string, error)
+}
+
 // Workspaces is the subset of the workspaces handler used by the users resource.
 type Workspaces interface {
+	AddMember(ctx context.Context, params wsPkg.AddMemberParams, tx ...pgx.Tx) error
+	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (wsPkg.Workspace, error)
 	GetUserWorkspaceMemberships(
 		ctx context.Context,
 		userID types.IDV7,

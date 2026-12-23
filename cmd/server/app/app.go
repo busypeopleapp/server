@@ -35,6 +35,7 @@ import (
 	"busypeople.tech/server/internal/pkg/integrationevents"
 	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/integrations/botviews"
+	"busypeople.tech/server/internal/pkg/invitations"
 	"busypeople.tech/server/internal/pkg/labels"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/mailing"
@@ -166,6 +167,7 @@ func coreModules() []fx.Option {
 		healthsettings.Module,
 		i18n.Module,
 		integrationevents.Module,
+		invitations.Module,
 		labels.Module,
 		mailing.Module,
 		mailingHandlers.Module,
