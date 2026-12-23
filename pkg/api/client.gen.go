@@ -23363,7 +23363,7 @@ type ClientInterface interface {
 
 	// StoragesIdDelete Delete a storage
 	//
-	// Delete a storage by providing its identifier.
+	// Delete a storage by providing its identifier. A storage that workspaces, deleted ones not purged yet included, or files are still on cannot be deleted.
 	//
 	// Corresponds with DELETE /storages/{id} (the `StoragesIdDelete` operationId).
 	StoragesIdDelete(ctx context.Context, id StorageIdPath, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -34124,7 +34124,7 @@ func (c *Client) StoragesValidatePost(ctx context.Context, body StoragesValidate
 
 // StoragesIdDelete Delete a storage
 //
-// Delete a storage by providing its identifier.
+// Delete a storage by providing its identifier. A storage that workspaces, deleted ones not purged yet included, or files are still on cannot be deleted.
 //
 // Corresponds with DELETE /storages/{id} (the `StoragesIdDelete` operationId).
 func (c *Client) StoragesIdDelete(ctx context.Context, id StorageIdPath, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -69100,7 +69100,7 @@ type ClientWithResponsesInterface interface {
 
 	// StoragesIdDeleteWithResponse Delete a storage
 	//
-	// Delete a storage by providing its identifier.
+	// Delete a storage by providing its identifier. A storage that workspaces, deleted ones not purged yet included, or files are still on cannot be deleted.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -108973,6 +108973,8 @@ type StoragesIdDeleteResponse struct {
 	JSON403 *Error403
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
 	// JSON426 the response for an HTTP 426 `application/json` response
@@ -108996,6 +108998,11 @@ func (r StoragesIdDeleteResponse) GetJSON403() *Error403 {
 // GetJSON408 returns the response for an HTTP 408 `application/json` response
 func (r StoragesIdDeleteResponse) GetJSON408() *Error408 {
 	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r StoragesIdDeleteResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
@@ -117788,8 +117795,8 @@ func (r WorkspacesIdGetResponse) ContentType() string {
 type WorkspacesIdPatchResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	// JSON201 the response for an HTTP 201 `application/json` response
-	JSON201 *WorkspacesWorkspaceOutput
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspacesWorkspaceOutput
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error400
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -117810,9 +117817,9 @@ type WorkspacesIdPatchResponse struct {
 	JSON503 *Error503
 }
 
-// GetJSON201 returns the response for an HTTP 201 `application/json` response
-func (r WorkspacesIdPatchResponse) GetJSON201() *WorkspacesWorkspaceOutput {
-	return r.JSON201
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r WorkspacesIdPatchResponse) GetJSON200() *WorkspacesWorkspaceOutput {
+	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -126133,7 +126140,7 @@ func (c *ClientWithResponses) StoragesValidatePostWithResponse(ctx context.Conte
 
 // StoragesIdDeleteWithResponse Delete a storage
 //
-// Delete a storage by providing its identifier.
+// Delete a storage by providing its identifier. A storage that workspaces, deleted ones not purged yet included, or files are still on cannot be deleted.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -162815,6 +162822,13 @@ func ParseStoragesIdDeleteResponse(rsp *http.Response) (*StoragesIdDeleteRespons
 		}
 		response.JSON408 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest Error422
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -170727,12 +170741,12 @@ func ParseWorkspacesIdPatchResponse(rsp *http.Response) (*WorkspacesIdPatchRespo
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest WorkspacesWorkspaceOutput
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
-		response.JSON201 = &dest
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest Error400

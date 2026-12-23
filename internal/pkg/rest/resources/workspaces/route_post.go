@@ -47,7 +47,10 @@ func (r *Resources) HandlePost(ctx context.Context, in PostInput) (route.Respons
 		return route.Response{}, restErr
 	}
 
-	return r.getWSResponse(ctx, ws, nil)
+	return route.Response{
+		StatusCode: http.StatusCreated,
+		Response:   r.getWorkspaceOutput(ctx, ws),
+	}, nil
 }
 
 //go:generate bptool inputs -in $GOFILE

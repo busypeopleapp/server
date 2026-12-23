@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:29+0100\n"
+"POT-Creation-Date: 2026-12-23 16:51+0100\n"
 "PO-Revision-Date: 2026-02-18 00:27+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1628,7 +1628,7 @@ msgid ""
 "quota applies either way."
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:77
+#: internal/pkg/rest/resources/workspaces/route_post.go:80
 msgid "Create a new workspace"
 msgstr ""
 
@@ -1734,7 +1734,7 @@ msgid ""
 "Instance admins cannot change it."
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:75
+#: internal/pkg/rest/resources/workspaces/route_post.go:78
 msgid "Create workspace"
 msgstr ""
 
@@ -1784,7 +1784,7 @@ msgstr ""
 msgid "Created user information"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:68
+#: internal/pkg/rest/resources/workspaces/route_post.go:71
 msgid "Created workspace information"
 msgstr ""
 
@@ -2044,12 +2044,15 @@ msgstr ""
 msgid "Delete a project group; its projects stay, out of any group"
 msgstr ""
 
-#: internal/pkg/rest/resources/storages/route_delete.go:37
+#: internal/pkg/rest/resources/storages/route_delete.go:51
 msgid "Delete a storage"
 msgstr ""
 
-#: internal/pkg/rest/resources/storages/route_delete.go:39
-msgid "Delete a storage by providing its identifier"
+#: internal/pkg/rest/resources/storages/route_delete.go:53
+msgid ""
+"Delete a storage by providing its identifier. A storage that workspaces, "
+"deleted ones not purged yet included, or files are still on cannot be "
+"deleted."
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_delete_task.go:44
@@ -10385,7 +10388,7 @@ msgstr ""
 msgid "Skip a setup step, dismiss or reset the checklist"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:73
+#: internal/pkg/rest/resources/workspaces/route_post.go:76
 msgid "Slug is already used"
 msgstr ""
 
@@ -10703,7 +10706,7 @@ msgid ""
 "factor again"
 msgstr ""
 
-#: internal/pkg/rest/resources/storages/route_delete.go:35
+#: internal/pkg/rest/resources/storages/route_delete.go:44
 msgid "Storage deleted"
 msgstr ""
 
@@ -16016,6 +16019,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/saas/outputs.go:120
 msgid "Workspaces in use and read-only"
+msgstr ""
+
+#: internal/pkg/rest/resources/storages/route_delete.go:49
+msgid "Workspaces or files are still on the storage"
 msgstr ""
 
 #: internal/pkg/rest/resources/saas/route_plans.go:94

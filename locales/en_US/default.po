@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:44+0100\n"
+"POT-Creation-Date: 2026-12-23 16:51+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1552,6 +1552,10 @@ msgstr ""
 
 #: internal/pkg/exports/archive.go:185
 msgid "The tasks you created or are assigned, descriptions as text"
+msgstr ""
+
+#: internal/pkg/rest/resources/storages/route_delete.go:24
+msgid "This storage is in use: workspaces or files are still on it."
 msgstr ""
 
 #: internal/pkg/docexport/locale.go:19
@@ -3555,7 +3559,7 @@ msgstr ""
 msgid "failed to delete session: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/storages/route_delete.go:18
+#: internal/pkg/rest/resources/storages/route_delete.go:27
 #, go-format
 msgid "failed to delete storage: %w"
 msgstr ""
@@ -11763,6 +11767,10 @@ msgstr ""
 
 #: internal/pkg/storage/driver.go:24
 msgid "storage driver is unavailable"
+msgstr ""
+
+#: internal/pkg/storage/delete.go:15
+msgid "storage is in use"
 msgstr ""
 
 #: internal/pkg/storage/create.go:19
