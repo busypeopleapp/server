@@ -1,9 +1,11 @@
 package broker_test
 
 import (
+	"context"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/pashagolub/pgxmock/v6"
 	"github.com/stretchr/testify/assert"
@@ -327,4 +329,37 @@ func (m *SenderBogusMessage) GetType() messages.Type {
 // MarshalJSON implements the [json.Marshaler] interface for SenderBogusMessage.
 func (m *SenderBogusMessage) MarshalJSON() ([]byte, error) {
 	return nil, assert.AnError
+}
+
+func TestInstance_SetRecorder(t *testing.T) {
+	user := types.NewIDV7Random()
+
+	t.Run("records a message in its transaction, before the outbox", func(t *testing.T) {
+		i, m := getTestInstance(t)
+		m.write.ExpectBegin()
+		tx, err := m.write.Begin(t.Context())
+		require.NoError(t, err)
+		var recorded types.IDV7
+		i.SetRecorder(func(_ context.Context, got pgx.Tx, env *messages.Envelope) error {
+			assert.Equal(t, tx, got)
+			assert.Equal(t, messages.TypeUserLogin, env.Type)
+			recorded = env.ID
+			return assert.AnError
+		})
+		// Its failure fails the publication: nothing goes to the outbox.
+		_, err = i.Publish(t.Context(), broker.ChannelNormal, messages.NewUserLogin(user), broker.WithTX(tx))
+		require.ErrorIs(t, err, assert.AnError)
+		assert.False(t, recorded.Zero())
+	})
+
+	t.Run("an immediate message is not recorded", func(t *testing.T) {
+		i, m := getTestInstance(t)
+		i.SetRecorder(func(context.Context, pgx.Tx, *messages.Envelope) error {
+			t.Error("recorded")
+			return nil
+		})
+		m.sender.On("Send", mock.Anything, mock.Anything).Return(nil).Once()
+		_, err := i.Publish(t.Context(), broker.ChannelNormal, messages.NewUserLogin(user), broker.WithImmediate())
+		require.NoError(t, err)
+	})
 }

@@ -53,6 +53,7 @@ import (
 	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/internal/pkg/pulse"
 	"busypeople.tech/server/internal/pkg/realtime"
+	realtimeChanges "busypeople.tech/server/internal/pkg/realtime/changes"
 	"busypeople.tech/server/internal/pkg/renders"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/appversion"
@@ -179,6 +180,7 @@ func coreModules() []fx.Option {
 		projects.Module,
 		pulse.Module,
 		realtime.Module,
+		realtimeChanges.Module,
 		renders.Module,
 		saas.Module,
 		settings.Module,

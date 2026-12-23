@@ -129,6 +129,25 @@ A `WorkspaceEmojiChanged` on `ChannelChat` (routed by workspace) is sent to the 
 
 A `WorkspaceRemovedMember` (normal channel, handled once) is fanned out as `RealtimeDisconnect` on `ChannelChat`, routed by the workspace; every instance with sockets for it closes the user's sockets with `4403`, and clients reconnect with a fresh list of workspaces. A `WorkspaceDeleted` is fanned out the same way, as a `RealtimeDisconnect` with `WholeWorkspace` set: every socket of the workspace closes with `4403` (`DisconnectWorkspace`), and its members reconnect without it.
 
+## Stored changes
+
+The [`changes`](changes) package stores the live changes in `realtime_changes`, so that a client that was away can catch up on them. For now they are only stored: no route or socket replays them yet.
+
+- **What.** Every frame above that tells of a change, `ChangeFromEnvelope` being the one place that reads it from its broker message, for the sockets and the storage alike: project and project group events, project access and favorites, calendar and document events, notifications, members, workspace state, custom emoji, integrations, and the user's own changes (preferences, encryption identity, sessions). Not stored: presence, typing, awareness and document steps, which are read again, and `chat.event`: chats keep [their own log](../chats/README.md).
+- **When.** The broker calls the [recorder](../broker/README.md#recording) as it saves the message to the outbox, in the transaction of the change: a change rolled back stores nothing, and a package that publishes such a message has nothing to do.
+- **For whom.** One row per audience: the workspace (its id) for a change told to everyone, or each user told. A user's own changes have no `workspace`.
+- **Id.** A row has the id of the broker message, which the live frame carries as `id`: the client's cursor. Ids are given before the commit, so a slow transaction may add a row with an id older than one already sent.
+
+**Compaction.** Every minute, one server instance at a time deletes the changes that a later one repeats for the same audience (same type, workspace and data, compared by `content_hash`): a task updated 200 times ends up as one row. Changes saying different things are all kept, in order: a page moved from A to B, then from B to C, names different folders to reload. The transactions of the changes only insert, so they never wait for each other.
+
+**Retention.** The same job deletes the changes older than the retention, 10000 at a time:
+
+| Setting                           | Type     | Default | Description                                                                      |
+|-----------------------------------|----------|---------|----------------------------------------------------------------------------------|
+| `realtime.changes.retention_days` | `uint16` | `3`     | Days a change is kept, from 1 to 30; a client away for longer reloads everything |
+
+**Personal data.** Frames carry identifiers, except `workspace.member.updated`, which carries the member's names: erasing a member deletes theirs, in the same transaction.
+
 ## Integration sockets
 
 A member's ticket is stored as `<user>:<session>`, followed by `:native` when its session is a non-browser client's (the desktop, mobile or command line app); the REST resource skips the socket's Origin check for those. A browser's keeps the format from before the flag, so every server of a rolling deploy reads it, and a ticket without the flag reads as a browser's.
@@ -208,7 +227,7 @@ Tickets, presence and the relay live in Redis. The cache store connects in its o
 
 ## Metrics
 
-Declared in [metrics.go](metrics.go) (`bp_realtime_<category>_...`). Sockets and frames are those of this instance: add them up across instances.
+Declared in [metrics.go](metrics.go) and [changes/metrics.go](changes/metrics.go) (`bp_realtime_<category>_...`). Sockets and frames are those of this instance: add them up across instances.
 
 | Metric                               | Type      | Labels    | Description                                                                                                                                                                                                                                                     |
 |--------------------------------------|-----------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -219,6 +238,9 @@ Declared in [metrics.go](metrics.go) (`bp_realtime_<category>_...`). Sockets and
 | `integrations_sockets_refused_total` | counter   |           | Integration sockets refused, past `MaxIntegrationSockets` open for their integration                                                                                                                                                                            |
 | `integrations_catchups_total`        | counter   | `outcome` | Integration sockets opened with a last event id: `replayed` (caught up from it) or `gap` (no longer stored)                                                                                                                                                     |
 | `integrations_events_sent_total`     | counter   | `via`     | Integration events queued to sockets: `replay` (catching up) or `live`; each is also in `frames_sent_total` (`integration.event`)                                                                                                                               |
+| `changes_recorded_total`             | counter   | `type`    | Live changes stored, by frame type: one per audience (a user, or a whole workspace)                                                                                                                                                                             |
+| `changes_compacted_total`            | counter   |           | Stored changes deleted because a later one says the same                                                                                                                                                                                                        |
+| `changes_expired_total`              | counter   |           | Stored changes deleted past their retention                                                                                                                                                                                                                     |
 | `frames_sent_total`                  | counter   | `type`    | Frames queued to sockets, by frame type: one per socket                                                                                                                                                                                                         |
 | `frames_dropped_total`               | counter   |           | Frames not queued because a socket's buffer was full (that socket is closed as too slow)                                                                                                                                                                        |
 | `frames_relayed_total`               | counter   |           | Frames relayed to the other instances through Redis                                                                                                                                                                                                             |

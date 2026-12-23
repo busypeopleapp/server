@@ -107,6 +107,10 @@ id, err := broker.Publish(ctx, broker.ChannelNormal, messages.NewUserLogin(userI
 
 By default, messages are saved to the outbox table and published asynchronously by the outbox processor, usually within milliseconds of the commit (see [Wake-up on commit](#wake-up-on-commit)). Use `WithImmediate()` only when the message must be sent right away and outbox guarantees are not needed.
 
+### Recording
+
+`SetRecorder` sets a function called with each message as it is saved to the outbox, before it, with its transaction (nil without one). Its error fails the publication. [realtime](../realtime/README.md#stored-changes) sets it to store the live changes its clients catch up on. Messages published with `WithImmediate()` are not recorded.
+
 ### Sending right after commit
 
 To get both the outbox guarantee and low latency (chat events), publish in the transaction, then call `Flush` with the returned ids once it committed:
