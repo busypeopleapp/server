@@ -16269,7 +16269,7 @@ paths:
             tags:
                 - storages
             summary: Delete a storage
-            description: Delete a storage by providing its identifier
+            description: Delete a storage by providing its identifier. A storage that workspaces, deleted ones not purged yet included, or files are still on cannot be deleted.
             operationId: storages-id-delete
             parameters:
                 - $ref: '#/components/parameters/StorageIdPath'
@@ -16282,6 +16282,12 @@ paths:
                     $ref: '#/components/responses/error403'
                 "408":
                     $ref: '#/components/responses/error408'
+                "409":
+                    description: Workspaces or files are still on the storage
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
                 "422":
                     $ref: '#/components/responses/error422'
                 "426":
@@ -18804,7 +18810,7 @@ paths:
                             $ref: '#/components/schemas/workspacesPatchIDInput'
                 required: true
             responses:
-                "201":
+                "200":
                     description: Updated workspace information
                     content:
                         application/json:

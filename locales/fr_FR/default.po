@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:44+0100\n"
+"POT-Creation-Date: 2026-12-23 16:51+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -1594,6 +1594,12 @@ msgid "The tasks you created or are assigned, descriptions as text"
 msgstr ""
 "Les tâches que vous avez créées ou qui vous sont assignées, descriptions en "
 "texte"
+
+#: internal/pkg/rest/resources/storages/route_delete.go:24
+msgid "This storage is in use: workspaces or files are still on it."
+msgstr ""
+"Ce stockage est utilisé : des espaces de travail ou des fichiers s’y "
+"trouvent encore."
 
 #: internal/pkg/docexport/locale.go:19
 msgid "To-do list"
@@ -3672,7 +3678,7 @@ msgstr "échec de la suppression du forfait : %w"
 msgid "failed to delete session: %w"
 msgstr "impossible de supprimer la session : %w"
 
-#: internal/pkg/rest/resources/storages/route_delete.go:18
+#: internal/pkg/rest/resources/storages/route_delete.go:27
 #, go-format
 msgid "failed to delete storage: %w"
 msgstr "échec de la suppression de l'espace de stockage : %w"
@@ -12039,6 +12045,10 @@ msgstr "stockage inconnu"
 #: internal/pkg/storage/driver.go:24
 msgid "storage driver is unavailable"
 msgstr "le pilote de stockage est indisponible"
+
+#: internal/pkg/storage/delete.go:15
+msgid "storage is in use"
+msgstr "le stockage est utilisé"
 
 #: internal/pkg/storage/create.go:19
 msgid "storage name is already used"

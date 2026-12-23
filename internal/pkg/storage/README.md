@@ -30,7 +30,7 @@ The `azblob` driver stores files in one private container of an Azure Blob Stora
 | `CreateS3`         | Creates a new S3 / S3-compatible storage; first-ever storage is promoted to default                                       |
 | `CreateAzureBlob`  | Creates a new Azure Blob Storage storage; first-ever storage is promoted to default                                       |
 | `DefaultDriver`    | Returns the instance-default storage and its live driver                                                                  |
-| `Delete`           | Deletes a storage by ID                                                                                                   |
+| `Delete`           | Deletes a storage by ID; `ErrStorageInUse` when workspaces or files are on it                                             |
 | `Driver`           | Returns the live driver for a storage ID                                                                                  |
 | `Get`              | Retrieves a storage by ID                                                                                                 |
 | `List`             | Paginated list with optional name (ILIKE) and type filters; sortable by `name` or `updated`                               |

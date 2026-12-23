@@ -124,7 +124,7 @@ Returns `404 Not Found` if the storage does not exist.
 
 ## DELETE /{id} — Delete a storage
 
-Deletes a storage by its identifier.
+Deletes a storage by its identifier. Returns `409 Conflict`, with the reason in `details`, when workspaces (deleted ones not purged yet included) or files are still on it.
 
 | Field | Source | Type   | Required | Description               |
 |-------|--------|--------|----------|---------------------------|

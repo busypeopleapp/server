@@ -99,7 +99,7 @@ func (r *Resources) RegisterPatchIDRoute(s *rest.Server) {
 		r.HandlePatchID,
 		route.WithDecodeBody(),
 		route.WithResponse(
-			http.StatusCreated,
+			http.StatusOK,
 			&WorkspaceOutput{},
 			loc.GetD(route.SPECS_DOC_DOMAIN, "Updated workspace information"),
 		),

@@ -35,7 +35,7 @@ func Test_Resource_HandlePost(t *testing.T) {
 			Slug:        "my-workspace",
 		})
 		require.NoError(t, err)
-		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, http.StatusCreated, resp.StatusCode)
 
 		out, ok := resp.Response.(workspaces.WorkspaceOutput)
 		require.True(t, ok)
@@ -56,7 +56,7 @@ func Test_Resource_HandlePost(t *testing.T) {
 			Name: "My Workspace",
 		})
 		require.NoError(t, err)
-		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, http.StatusCreated, resp.StatusCode)
 
 		out, ok := resp.Response.(workspaces.WorkspaceOutput)
 		require.True(t, ok)
@@ -79,7 +79,7 @@ func Test_Resource_HandlePost(t *testing.T) {
 			Plan: types.NewNullIDV7FromIDV7(&planID),
 		})
 		require.NoError(t, err)
-		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, http.StatusCreated, resp.StatusCode)
 	})
 
 	t.Run("invalid slug", func(t *testing.T) {
@@ -134,7 +134,7 @@ func Test_Resource_HandlePost(t *testing.T) {
 			Storage: types.NewNullIDV7FromIDV7(&storageID),
 		})
 		require.NoError(t, err)
-		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, http.StatusCreated, resp.StatusCode)
 	})
 
 	t.Run("invalid storage bubbles 422 with field error", func(t *testing.T) {

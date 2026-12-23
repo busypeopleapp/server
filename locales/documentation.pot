@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:44+0100\n"
+"POT-Creation-Date: 2026-12-23 16:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -1322,7 +1322,7 @@ msgstr ""
 msgid "Create a new project in the session workspace, or in one of its project groups (group): the project then has the group's members, admins and label categories. Outside a group, only workspace admins may create a project; in a group, the group's admins and workspace admins. The workspace's project quota applies either way."
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:77
+#: internal/pkg/rest/resources/workspaces/route_post.go:80
 msgid "Create a new workspace"
 msgstr ""
 
@@ -1410,7 +1410,7 @@ msgstr ""
 msgid "Create the workspace the SaaS manages under this identifier, or bring it to the workspace sent, restoring it when it was deleted and not purged yet. Its owner becomes an admin of it: an account is created for an unknown email, and until the owner chooses a password the response gives the link to redirect them to. Naming another owner before then removes the previous one from the workspace. Sending the same workspace again changes nothing. Instance admins cannot change it."
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:75
+#: internal/pkg/rest/resources/workspaces/route_post.go:78
 msgid "Create workspace"
 msgstr ""
 
@@ -1460,7 +1460,7 @@ msgstr ""
 msgid "Created user information"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:68
+#: internal/pkg/rest/resources/workspaces/route_post.go:71
 msgid "Created workspace information"
 msgstr ""
 
@@ -1685,12 +1685,12 @@ msgstr ""
 msgid "Delete a project group; its projects stay, out of any group"
 msgstr ""
 
-#: internal/pkg/rest/resources/storages/route_delete.go:37
+#: internal/pkg/rest/resources/storages/route_delete.go:51
 msgid "Delete a storage"
 msgstr ""
 
-#: internal/pkg/rest/resources/storages/route_delete.go:39
-msgid "Delete a storage by providing its identifier"
+#: internal/pkg/rest/resources/storages/route_delete.go:53
+msgid "Delete a storage by providing its identifier. A storage that workspaces, deleted ones not purged yet included, or files are still on cannot be deleted."
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_delete_task.go:44
@@ -8854,7 +8854,7 @@ msgstr ""
 msgid "Skip a setup step, dismiss or reset the checklist"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:73
+#: internal/pkg/rest/resources/workspaces/route_post.go:76
 msgid "Slug is already used"
 msgstr ""
 
@@ -9129,7 +9129,7 @@ msgstr ""
 msgid "Stops trusting a browser of the user: its next sign-in asks for the second factor again"
 msgstr ""
 
-#: internal/pkg/rest/resources/storages/route_delete.go:35
+#: internal/pkg/rest/resources/storages/route_delete.go:44
 msgid "Storage deleted"
 msgstr ""
 
@@ -13734,6 +13734,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/saas/outputs.go:120
 msgid "Workspaces in use and read-only"
+msgstr ""
+
+#: internal/pkg/rest/resources/storages/route_delete.go:49
+msgid "Workspaces or files are still on the storage"
 msgstr ""
 
 #: internal/pkg/rest/resources/saas/route_plans.go:94

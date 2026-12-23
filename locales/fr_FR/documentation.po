@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:29+0100\n"
+"POT-Creation-Date: 2026-12-23 16:51+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -2017,7 +2017,7 @@ msgstr ""
 "travail. Le quota de projets de l’espace de travail s’applique dans les deux "
 "cas."
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:77
+#: internal/pkg/rest/resources/workspaces/route_post.go:80
 msgid "Create a new workspace"
 msgstr "Créer un nouvel espace de travail"
 
@@ -2142,7 +2142,7 @@ msgstr ""
 "travail. Renvoyer le même espace de travail ne change rien. Les "
 "administrateurs de l’instance ne peuvent pas le modifier."
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:75
+#: internal/pkg/rest/resources/workspaces/route_post.go:78
 msgid "Create workspace"
 msgstr "Créer un espace de travail"
 
@@ -2194,7 +2194,7 @@ msgstr "Informations relatives au stockage créé"
 msgid "Created user information"
 msgstr "Informations sur l’utilisateur créé"
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:68
+#: internal/pkg/rest/resources/workspaces/route_post.go:71
 msgid "Created workspace information"
 msgstr "Informations sur l’espace de travail créé"
 
@@ -2498,13 +2498,19 @@ msgid "Delete a project group; its projects stay, out of any group"
 msgstr ""
 "Supprime un groupe de projets ; ses projets restent, hors de tout groupe"
 
-#: internal/pkg/rest/resources/storages/route_delete.go:37
+#: internal/pkg/rest/resources/storages/route_delete.go:51
 msgid "Delete a storage"
 msgstr "Supprimer un espace de stockage"
 
-#: internal/pkg/rest/resources/storages/route_delete.go:39
-msgid "Delete a storage by providing its identifier"
-msgstr "Supprimer un espace de stockage en indiquant son identifiant"
+#: internal/pkg/rest/resources/storages/route_delete.go:53
+msgid ""
+"Delete a storage by providing its identifier. A storage that workspaces, "
+"deleted ones not purged yet included, or files are still on cannot be "
+"deleted."
+msgstr ""
+"Supprime un stockage à partir de son identifiant. Un stockage où se trouvent "
+"encore des espaces de travail, y compris supprimés mais pas encore purgés, "
+"ou des fichiers ne peut pas être supprimé."
 
 #: internal/pkg/rest/resources/projects/route_delete_task.go:44
 msgid "Delete a task (cascades sub-tasks)"
@@ -12439,7 +12445,7 @@ msgstr "Taille du rendu en octets"
 msgid "Skip a setup step, dismiss or reset the checklist"
 msgstr "Passer une étape de démarrage, masquer ou recommencer la liste"
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:73
+#: internal/pkg/rest/resources/workspaces/route_post.go:76
 msgid "Slug is already used"
 msgstr "Ce slug est déjà utilisé"
 
@@ -12814,7 +12820,7 @@ msgstr ""
 "Ne fait plus confiance à un navigateur de l’utilisateur : sa prochaine "
 "connexion redemande le second facteur"
 
-#: internal/pkg/rest/resources/storages/route_delete.go:35
+#: internal/pkg/rest/resources/storages/route_delete.go:44
 msgid "Storage deleted"
 msgstr "Suppression de l'espace de stockage"
 
@@ -19073,6 +19079,11 @@ msgstr "Espaces de travail en service et verrouillés"
 msgid "Workspaces in use and read-only"
 msgstr "Espaces de travail en service et en lecture seule"
 
+#: internal/pkg/rest/resources/storages/route_delete.go:49
+msgid "Workspaces or files are still on the storage"
+msgstr ""
+"Des espaces de travail ou des fichiers se trouvent encore sur le stockage"
+
 #: internal/pkg/rest/resources/saas/route_plans.go:94
 msgid "Workspaces still have the plan"
 msgstr "Des espaces de travail ont encore ce forfait"
@@ -19901,6 +19912,9 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid "Delete a storage by providing its identifier"
+#~ msgstr "Supprimer un espace de stockage en indiquant son identifiant"
 
 #~ msgid ""
 #~ "Delete a plan by providing its identifier. A plan the SaaS manages cannot "
