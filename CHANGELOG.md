@@ -58,11 +58,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - ignore accents in page search ([#29](https://github.com/busypeopleapp/server/issues/29)) ([c18578a](https://github.com/busypeopleapp/server/commit/c18578a0ffd75b358b485c14f698e888a09772cb))
 - report integrations as unavailable while the instance has them off ([#30](https://github.com/busypeopleapp/server/issues/30)) ([d3c1418](https://github.com/busypeopleapp/server/commit/d3c14187ed9170b95b0436433ff858e7bf56d29b))
 - answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
+- make the legal text of emails an instance setting ([#31](https://github.com/busypeopleapp/server/issues/31)) ([33eee5d](https://github.com/busypeopleapp/server/commit/33eee5d3dfbd748ee4c02968e7200d61487d1d2a))
 
 #### foundation
 - ignore accents in page search ([#29](https://github.com/busypeopleapp/server/issues/29)) ([c18578a](https://github.com/busypeopleapp/server/commit/c18578a0ffd75b358b485c14f698e888a09772cb))
 - report integrations as unavailable while the instance has them off ([#30](https://github.com/busypeopleapp/server/issues/30)) ([d3c1418](https://github.com/busypeopleapp/server/commit/d3c14187ed9170b95b0436433ff858e7bf56d29b))
 - answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
+- make the legal text of emails an instance setting ([#31](https://github.com/busypeopleapp/server/issues/31)) ([33eee5d](https://github.com/busypeopleapp/server/commit/33eee5d3dfbd748ee4c02968e7200d61487d1d2a))
+
+#### translations
+- make the legal text of emails an instance setting ([#31](https://github.com/busypeopleapp/server/issues/31)) ([33eee5d](https://github.com/busypeopleapp/server/commit/33eee5d3dfbd748ee4c02968e7200d61487d1d2a))
 
 
 <a name="v1.9.0"></a>
