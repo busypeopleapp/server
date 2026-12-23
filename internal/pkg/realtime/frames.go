@@ -28,6 +28,9 @@ const (
 	FrameDocumentEvent = "document.event"
 	// FrameNotification tells a member they were notified.
 	FrameNotification = "notification"
+	// FrameNotificationsRead tells a member's own sockets they marked
+	// notifications read, on any device.
+	FrameNotificationsRead = "notifications.read"
 	// FrameUserUpdated tells a user's own sockets their preferences changed.
 	FrameUserUpdated = "user.updated"
 	// FrameE2EEUpdated tells a user's own sockets their end-to-end

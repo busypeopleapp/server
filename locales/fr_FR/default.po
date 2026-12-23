@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:12+0100\n"
+"POT-Creation-Date: 2026-12-23 08:41+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -72,7 +72,7 @@ msgid "%s invited you to %s"
 msgstr "%s vous a invité à %s"
 
 #: internal/pkg/health/metrics.enum.go:49 internal/pkg/health/status.enum.go:59
-#: internal/pkg/broker/messages/types.enum.go:378
+#: internal/pkg/broker/messages/types.enum.go:383
 #: internal/pkg/broker/channels.enum.go:84
 #: internal/pkg/broker/channels.enum.go:156
 #: internal/pkg/broker/metrics.enum.go:49
@@ -3984,12 +3984,12 @@ msgstr "impossible d'exécuter le template HTML : %w"
 msgid "failed to execute text template: %w"
 msgstr "impossible d'exécuter le template texte : %w"
 
-#: internal/pkg/realtime/handlers.go:348
+#: internal/pkg/realtime/handlers.go:361
 #, go-format
 msgid "failed to fan out the member removal: %w"
 msgstr "échec de la diffusion du retrait du membre : %w"
 
-#: internal/pkg/realtime/handlers.go:331
+#: internal/pkg/realtime/handlers.go:344
 #, go-format
 msgid "failed to fan out the workspace deletion: %w"
 msgstr "impossible de diffuser la suppression de l’espace de travail : %w"
@@ -6065,6 +6065,11 @@ msgstr "impossible de publier le message de mise à jour de la tâche : %w"
 #, go-format
 msgid "failed to publish the end of sessions: %w"
 msgstr "impossible de publier la fin des sessions : %w"
+
+#: internal/pkg/notifications/notification.go:162
+#, go-format
+msgid "failed to publish the notifications read: %w"
+msgstr "échec de la publication des notifications lues : %w"
 
 #: internal/pkg/plans/update.go:93
 #, go-format
@@ -11159,7 +11164,7 @@ msgstr "TokensMetric invalide"
 msgid "not a valid ToolsMetric"
 msgstr "ToolsMetric invalide"
 
-#: internal/pkg/broker/messages/types.enum.go:214
+#: internal/pkg/broker/messages/types.enum.go:217
 #, go-format
 msgid "not a valid Type, try [%s]"
 msgstr "type non valide, essayez [%s]"

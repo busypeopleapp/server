@@ -93,6 +93,8 @@ A [`DocumentEvent`](../documents/README.md#live-events) on `ChannelDocuments` is
 
 A [`NotificationCreated`](../notifications/README.md#live-notifications) on `ChannelNotifications` is forwarded by every instance with sockets for its workspace as a `notification` frame (`{kind}`) to the sockets of the members notified only.
 
+A [`NotificationsRead`](../notifications/README.md#live-notifications) is forwarded the same way, as a `notifications.read` frame, to the sockets of the member who marked notifications read only, the one that did included: `{ids}`, or `{all: true}` for all those of the workspace. Clients update their list, and read the unread count back through REST.
+
 ## Calendar events
 
 A [`CalendarEvent`](../calendars/README.md#live-events) on `ChannelCalendars` is forwarded by every instance with sockets for its workspace as a `calendar.event` frame to every socket of the workspace, `data` being `{type, calendar, data}`. It carries identifiers only, so it goes to everyone: clients read the change back through REST, which shows each reader what they may see of the calendar.

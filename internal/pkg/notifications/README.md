@@ -29,6 +29,8 @@ Members are told by email about their unread notifications, per workspace (`noti
 
 `Notify` writes a [`NotificationCreated`](../broker/messages/notification_created.go) to the outbox on `ChannelNotifications`, routed by workspace, in the caller's transaction: the notified members and the kind. [realtime](../realtime/README.md#notifications) sends them a `notification` frame once it commits.
 
+`MarkRead` writes a [`NotificationsRead`](../broker/messages/notifications_read.go) the same way when it marked any, in the transaction that marks them: the member and the ids, none for all. Their devices get a `notifications.read` frame, live or when they [catch up](../realtime/README.md#catch-up).
+
 ## Metrics
 
 Declared in [metrics.go](metrics.go) (`bp_notifications_notifications_...`).

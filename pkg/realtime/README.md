@@ -103,7 +103,7 @@ A `4403` close (removed from a workspace, or a workspace deleted) reconnects at 
 
 ## Frames
 
-`Frame*` constants name the frame types a member's socket gets (`FrameChatEvent`, `FrameProjectEvent`, `FrameDocumentEvent`, `FrameDocumentSteps`, `FramePresence`, `FrameNotification`...) and the ones it sends (`FrameHeartbeat`, `FrameChatWatch`, `FrameDocumentJoin`...). The project, document and presence frames have typed readers, which check the frame's type:
+`Frame*` constants name the frame types a member's socket gets (`FrameChatEvent`, `FrameProjectEvent`, `FrameDocumentEvent`, `FrameDocumentSteps`, `FramePresence`, `FrameNotification`...) and the ones it sends (`FrameHeartbeat`, `FrameChatWatch`, `FrameDocumentJoin`...). The project, document, presence and notifications read frames have typed readers, which check the frame's type:
 
 | Reader                      | Frame                | Gives                                                                                           |
 |-----------------------------|----------------------|-------------------------------------------------------------------------------------------------|
@@ -113,6 +113,7 @@ A `4403` close (removed from a workspace, or a workspace deleted) reconnects at 
 | `Frame.DocumentEditors()`   | `document.editors`   | `{Document, Editors}`: who has the document open                                                |
 | `Frame.DocumentAwareness()` | `document.awareness` | `{Document, User, ClientID, State}`: another editor's cursor and selection                      |
 | `Frame.Presence()`          | `presence`           | `{User, Status, LastSeen, Auto}`: a member's presence changed                                   |
+| `Frame.NotificationsRead()` | `notifications.read` | `{IDs, All}`: the user marked these notifications read, or all of the workspace's               |
 
 The other frames' `Data` is read with `encoding/json`, as the server's [realtime package](../../internal/pkg/realtime/README.md#sockets) describes it.
 

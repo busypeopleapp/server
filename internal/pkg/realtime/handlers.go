@@ -24,6 +24,7 @@ const (
 	handlerCalendarEvent     = "realtime_calendar_event"
 	handlerDocumentEvent     = "realtime_document_event"
 	handlerNotification      = "realtime_notification"
+	handlerNotificationsRead = "realtime_notifications_read"
 	handlerUserUpdated       = "realtime_user_updated"
 	handlerE2EEUpdated       = "realtime_e2ee_updated"
 	handlerMemberUpdated     = "realtime_member_updated"
@@ -93,6 +94,13 @@ type integrationData struct {
 // read their notifications back through REST.
 type notificationData struct {
 	Kind string `json:"kind"`
+}
+
+// notificationsReadData is the data of a notifications.read frame: the
+// notifications marked read, or all of those of the workspace.
+type notificationsReadData struct {
+	IDs []string `json:"ids,omitempty"`
+	All bool     `json:"all,omitempty"`
 }
 
 // e2eeUpdatedData is the data of an e2ee.updated frame: the version of
@@ -185,6 +193,10 @@ func (i *Instance) registerHandlers() error {
 		messages.TypeNotificationCreated, i.handleChange); err != nil {
 		return err
 	}
+	if err := i.broker.RegisterHandler(handlerNotificationsRead, broker.ChannelNotifications,
+		messages.TypeNotificationsRead, i.handleChange); err != nil {
+		return err
+	}
 	if err := i.broker.RegisterHandler(handlerUserUpdated, broker.ChannelNormal, messages.TypeUserUpdated,
 		i.handleOwnChange); err != nil {
 		return err
@@ -265,6 +277,7 @@ func (i *Instance) unregisterHandlers() {
 	i.broker.UnregisterHandler(handlerCalendarEvent, broker.ChannelCalendars, messages.TypeCalendarEvent)
 	i.broker.UnregisterHandler(handlerDocumentEvent, broker.ChannelDocuments, messages.TypeDocumentEvent)
 	i.broker.UnregisterHandler(handlerNotification, broker.ChannelNotifications, messages.TypeNotificationCreated)
+	i.broker.UnregisterHandler(handlerNotificationsRead, broker.ChannelNotifications, messages.TypeNotificationsRead)
 	i.broker.UnregisterHandler(handlerUserUpdated, broker.ChannelNormal, messages.TypeUserUpdated)
 	i.broker.UnregisterHandler(handlerE2EEUpdated, broker.ChannelNormal, messages.TypeE2EEIdentityUpdated)
 	i.broker.UnregisterHandler(handlerMemberUpdated, broker.ChannelChat, messages.TypeWorkspaceMemberUpdated)

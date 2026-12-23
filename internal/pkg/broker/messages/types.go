@@ -41,6 +41,7 @@ ENUM(
 	CalendarEvent,						// A calendar or its events changed (routed by workspace)
 	DocumentEvent,						// The documents tree, an access or a version changed (routed by workspace)
 	NotificationCreated,				// Members were notified (routed by workspace)
+	NotificationsRead,					// A member marked notifications read (routed by workspace)
 	ProjectEvent,						// A project, its board or a task changed (routed by workspace)
 	ProjectGroupEvent,					// A project group, its members or its labels changed (routed by workspace)
 	E2EEIdentityUpdated,				// A user's encryption identity or devices changed

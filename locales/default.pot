@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:14+0100\n"
+"POT-Creation-Date: 2026-12-23 08:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -73,7 +73,7 @@ msgstr ""
 
 #: internal/pkg/health/metrics.enum.go:49
 #: internal/pkg/health/status.enum.go:59
-#: internal/pkg/broker/messages/types.enum.go:378
+#: internal/pkg/broker/messages/types.enum.go:383
 #: internal/pkg/broker/channels.enum.go:84
 #: internal/pkg/broker/channels.enum.go:156
 #: internal/pkg/broker/metrics.enum.go:49
@@ -3930,12 +3930,12 @@ msgstr ""
 msgid "failed to execute text template: %w"
 msgstr ""
 
-#: internal/pkg/realtime/handlers.go:348
+#: internal/pkg/realtime/handlers.go:361
 #, go-format
 msgid "failed to fan out the member removal: %w"
 msgstr ""
 
-#: internal/pkg/realtime/handlers.go:331
+#: internal/pkg/realtime/handlers.go:344
 #, go-format
 msgid "failed to fan out the workspace deletion: %w"
 msgstr ""
@@ -6026,6 +6026,11 @@ msgstr ""
 #: internal/pkg/auth/session_end.go:157
 #, go-format
 msgid "failed to publish the end of sessions: %w"
+msgstr ""
+
+#: internal/pkg/notifications/notification.go:162
+#, go-format
+msgid "failed to publish the notifications read: %w"
 msgstr ""
 
 #: internal/pkg/plans/update.go:93
@@ -11039,7 +11044,7 @@ msgstr ""
 msgid "not a valid ToolsMetric"
 msgstr ""
 
-#: internal/pkg/broker/messages/types.enum.go:214
+#: internal/pkg/broker/messages/types.enum.go:217
 #, go-format
 msgid "not a valid Type, try [%s]"
 msgstr ""
