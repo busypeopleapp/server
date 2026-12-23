@@ -47,6 +47,10 @@ const (
 	// settingsFromName is the sender display name.
 	// Setting type: string.
 	settingsFromName settings.Key = "from.name"
+	// settingsLegalText is the line at the bottom of every email telling who
+	// sends it; none when empty.
+	// Setting type: string.
+	settingsLegalText settings.Key = "legal_text"
 	// settingsOutboxMaxRetries is how many times to retry a failed email.
 	// Setting type: uint8.
 	settingsOutboxMaxRetries settings.Key = "outbox.retry"
@@ -292,6 +296,19 @@ func init() {
 			Description: i18n.DefaultLocale.GetC(
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Name used as sender for outgoing emails",
+			),
+		},
+		settings.RegisterParams{
+			Key:      settingsLegalText,
+			Category: settingsCategory,
+			Default:  "",
+			Title: i18n.DefaultLocale.GetC(
+				settings.SETTING_TITLE_CONTEXT,
+				"Legal text",
+			),
+			Description: i18n.DefaultLocale.GetC(
+				settings.SETTING_DESCRIPTION_CONTEXT,
+				"Line at the bottom of every email, such as the name and address of the organization that sends it. The same in every language; left out when empty.",
 			),
 		},
 		settings.RegisterParams{

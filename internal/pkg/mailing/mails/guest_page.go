@@ -58,7 +58,6 @@ func GuestPageInvitation(l i18n.Locale, workspace workspaces.Workspace, p GuestP
 			l.GetD(EMAILS_DOMAIN, "If you do not expect this invitation, please ignore this email."),
 		},
 	})
-	data.ContactPreferences = mailing.MessageDataLink{}
 	return &mailing.Message{
 		Template:  "guest_page_invitation",
 		Address:   p.Email,

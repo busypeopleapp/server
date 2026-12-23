@@ -34,10 +34,15 @@
 {{range .Notes}}{{.}}
 {{end}}
 {{- end}}
+{{- if or .FooterNote .LegalText .ContactPreferences.Link}}
 --
-{{if .FooterNote}}{{.FooterNote}}
-{{end}}
-{{- .LegalText}}
+{{- if .FooterNote}}
+{{.FooterNote}}
+{{- end}}
+{{- if .LegalText}}
+{{.LegalText}}
+{{- end}}
 {{- if .ContactPreferences.Link}}
 {{.ContactPreferences.Text}}: {{.ContactPreferences.Link}}
+{{- end}}
 {{- end}}

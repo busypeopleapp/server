@@ -44,7 +44,6 @@ func GuestCallInvitation(l i18n.Locale, workspace workspaces.Workspace, c GuestC
 			l.GetD(EMAILS_DOMAIN, "If you do not expect this invitation, please ignore this email."),
 		},
 	})
-	data.ContactPreferences = mailing.MessageDataLink{}
 	return &mailing.Message{
 		Template:  "guest_call_invitation",
 		Address:   c.Email,
@@ -114,7 +113,6 @@ func GuestEventCallInvitation(l i18n.Locale, workspace workspaces.Workspace, c G
 	if c.Repeats {
 		data.Lines = []string{l.GetD(EMAILS_DOMAIN, "It repeats: the same link opens each call.")}
 	}
-	data.ContactPreferences = mailing.MessageDataLink{}
 	return &mailing.Message{
 		Template:  "guest_event_call_invitation",
 		Address:   c.Email,

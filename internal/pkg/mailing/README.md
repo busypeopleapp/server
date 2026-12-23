@@ -29,6 +29,7 @@ The `mailing` package queues emails into a database outbox and delivers them in 
 | `mailing.enabled`          | bool   | `false`                        | Enable/disable mailing                        |
 | `mailing.from.address`     | string | `noreply@dev.busypeople.email` | Sender email address                          |
 | `mailing.from.name`        | string | `BusyPeople`                   | Sender display name                           |
+| `mailing.legal_text`       | string | `""`                           | Last footer line (who sends); none when empty |
 | `mailing.outbox.retry`     | uint8  | `0`                            | Max retries for a failed email (0 = no retry) |
 | `mailing.outbox.volume`    | uint32 | `100`                          | Emails per batch (every 10s)                  |
 | `mailing.smtp.address`     | string | `""`                           | SMTP server hostname                          |
@@ -63,8 +64,7 @@ msg := &mailing.Message{
         More:       "+4 more notifications",
         Action:     &mailing.MessageDataLink{Text: "Open my notifications", Link: "/notifications"},
         FooterNote: "You can choose to get these emails once a day...",
-        LegalText:  "Legal notice",
-        ContactPreferences: mailing.MessageDataLink{Text: "Preferences", Link: "/prefs"},
+        ContactPreferences: mailing.MessageDataLink{Text: "Preferences", Link: "/preferences#emails"},
     },
 }
 ```
@@ -88,7 +88,9 @@ msg := &mailing.Message{
 | `LegalText`, `ContactPreferences` | Last footer line                                                                                                               |
 | `Calendar`                        | Not shown: an iCalendar document (`METHOD:PUBLISH`), attached as `invite.ics`                                                  |
 
-A mail goes to a user (`Recipient`) or to the email address of someone without an account (`Address`), never both. A mail to an address has no `ContactPreferences`: its reader has no preferences to manage.
+A mail goes to a user (`Recipient`) or to the email address of someone without an account (`Address`), never both.
+
+`ContactPreferences` is only for the mails their reader can turn off: the notifications and chat digests, which link to the web app's preferences. The others are always sent, so they have none. `LegalText` is not queued: sending sets it from `mailing.legal_text`, the same text in every language, and a mail without it has no such line.
 
 The calendar file is published (`METHOD:PUBLISH`), not requested: with `REQUEST`, calendar apps show answer buttons of their own, whose answers go by mail, which the server does not receive.
 

@@ -116,9 +116,13 @@ type MessageData struct {
 	// FooterNote is the first line of the footer (how often a digest
 	// comes).
 	FooterNote string `json:"footerNote,omitempty"`
-	LegalText  string `json:"legalText"`
-	// ContactPreferences is empty in a mail to an address: its reader has
-	// no account, so no preferences.
+	// LegalText tells who sends the mail: the instance's setting
+	// `mailing.legal_text`, read when it is sent, never queued with it.
+	// Empty, the line is left out.
+	LegalText string `json:"-"`
+	// ContactPreferences is where the reader chooses to get such mails;
+	// empty when they cannot (they are always sent, or their reader has no
+	// account).
 	ContactPreferences MessageDataLink `json:"contactPreferences"`
 	// Calendar is an iCalendar document (METHOD:PUBLISH) attached as
 	// [CalendarFile], for the reader to add to their calendar app.
@@ -168,7 +172,7 @@ func (m *Message) validate() error {
 		return errors.New("expiration is missing")
 	}
 
-	if m.Address == "" || m.Data.ContactPreferences != (MessageDataLink{}) {
+	if m.Data.ContactPreferences != (MessageDataLink{}) {
 		if err := validateAndCleanLink(&m.Data.ContactPreferences); err != nil {
 			return fmt.Errorf("invalid contact preferences link: %w", err)
 		}

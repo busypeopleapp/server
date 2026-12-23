@@ -30,7 +30,6 @@ func GuestCode(l i18n.Locale, workspace workspaces.Workspace, c GuestCodeData) *
 			l.GetD(EMAILS_DOMAIN, "If you did not ask for this code, please ignore this email."),
 		},
 	})
-	data.ContactPreferences = mailing.MessageDataLink{}
 	return &mailing.Message{
 		Template:  "guest_code",
 		Address:   c.Email,

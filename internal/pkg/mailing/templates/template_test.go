@@ -48,7 +48,7 @@ func Test_Templates(t *testing.T) {
 		FooterNote: "Daily at 08:00",
 		LegalText:  "BusyPeople - Paris",
 		ContactPreferences: mailing.MessageDataLink{
-			Text: "Manage my notification emails", Link: "https://x.test/notifications/settings",
+			Text: "Manage my notification emails", Link: "https://x.test/preferences#emails",
 		},
 	}
 	invitation := mailing.MessageData{
@@ -67,9 +67,6 @@ func Test_Templates(t *testing.T) {
 		Notes:      []string{"If you do not expect this invitation, please ignore this email."},
 		ButtonHelp: "Button not working?",
 		LegalText:  "BusyPeople - Paris",
-		ContactPreferences: mailing.MessageDataLink{
-			Text: "Manage my email preferences", Link: "https://x.test/contact",
-		},
 	}
 
 	t.Run("ledger: rows with their subject stressed, escaped, the logo inline", func(t *testing.T) {
@@ -136,6 +133,40 @@ func Test_Templates(t *testing.T) {
 		assert.Contains(t, text, "Yes: https://northwind.x.test/guest/event?locale=en_US#t=tok&a=yes\n")
 		assert.Contains(t, text, "No: https://northwind.x.test/guest/event?locale=en_US#t=tok&a=no\n")
 		assert.True(t, strings.HasSuffix(strings.TrimSpace(text), "BusyPeople - Paris"), "no preferences line")
+	})
+
+	t.Run("footer: with or without the legal text and the preferences", func(t *testing.T) {
+		preferences := mailing.MessageDataLink{Text: "My emails", Link: "https://x.test/prefs"}
+		for name, c := range map[string]struct {
+			legal       string
+			preferences mailing.MessageDataLink
+			html, text  string
+		}{
+			"both": {legal: "ACME", preferences: preferences,
+				html: "ACME · <a", text: "\n--\nACME\nMy emails: https://x.test/prefs"},
+			"legal text only":  {legal: "ACME", html: ">ACME</div>", text: "\n--\nACME"},
+			"preferences only": {preferences: preferences, text: "\n--\nMy emails: https://x.test/prefs"},
+			"none":             {},
+		} {
+			for _, layout := range []mailing.MessageLayout{"", mailing.LayoutPass} {
+				data := mailing.MessageData{
+					Layout:             layout,
+					Workspace:          &mailing.MessageWorkspace{Name: "Northwind", Initial: "N"},
+					Title:              "Hello",
+					LegalText:          c.legal,
+					ContactPreferences: c.preferences,
+				}
+				html, text := renderHTML(t, data), strings.TrimRight(renderText(t, data), "\n")
+				assert.Contains(t, html, c.html, name)
+				assert.Equal(t, c.preferences.Link != "", strings.Contains(html, "https://x.test/prefs"), name)
+				assert.Equal(t, name == "both", strings.Contains(html, "· <a"), name)
+				if c.text == "" {
+					assert.NotContains(t, text, "--", name)
+				} else {
+					assert.True(t, strings.HasSuffix(text, c.text), "%s: %q", name, text)
+				}
+			}
+		}
 	})
 
 	if dir := os.Getenv("BP_MAIL_PREVIEW_DIR"); dir != "" {

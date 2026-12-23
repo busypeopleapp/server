@@ -86,6 +86,12 @@ func (i *Instance) createMailObj(ctx context.Context, mailObj *repository.Mail, 
 		return nil, fmt.Errorf("failed to prepare mail data: %w", err)
 	}
 
+	data.LegalText, err = i.settings.GetString(ctx, settingsCategory, settingsLegalText)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get legal text setting: %w", err)
+	}
+	data.LegalText = strings.TrimSpace(data.LegalText)
+
 	fromAddr, err := i.settings.GetString(ctx, settingsCategory, settingsFromAddress)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get from address setting: %w", err)

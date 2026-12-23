@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:25+0100\n"
+"POT-Creation-Date: 2026-12-23 16:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -42,12 +42,12 @@ msgid_plural "%d unread notifications"
 msgstr[0] ""
 msgstr[1] ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:162
+#: internal/pkg/mailing/mails/calendar_event.go:161
 #. %s are the organizer and the event title
 msgid "%s cancelled \"%s\"."
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:156
+#: internal/pkg/mailing/mails/calendar_event.go:155
 #. %s are the organizer and the event title
 msgid "%s changed \"%s\"."
 msgstr ""
@@ -62,12 +62,12 @@ msgstr ""
 msgid "%s invited you. Set a password and you are in."
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:150
+#: internal/pkg/mailing/mails/calendar_event.go:149
 #. %s are the organizer and the event title
 msgid "%s invites you to \"%s\"."
 msgstr ""
 
-#: internal/pkg/mailing/mails/guest_call.go:53
+#: internal/pkg/mailing/mails/guest_call.go:52
 #. %s is the name of who invites
 msgid "%s invites you to a call"
 msgstr ""
@@ -77,7 +77,7 @@ msgstr ""
 msgid "%s invites you to a call going on now."
 msgstr ""
 
-#: internal/pkg/mailing/mails/guest_page.go:67
+#: internal/pkg/mailing/mails/guest_page.go:66
 #. %s are the name of who invites and the page's name
 msgid "%s invites you to read \"%s\""
 msgstr ""
@@ -92,7 +92,7 @@ msgstr ""
 msgid "%s invites you to read this page."
 msgstr ""
 
-#: internal/pkg/mailing/mails/guest_call.go:99
+#: internal/pkg/mailing/mails/guest_call.go:98
 #. %s are the name of who invites and the event title
 msgid "%s invites you to the call of \"%s\"."
 msgstr ""
@@ -170,20 +170,16 @@ msgstr ""
 msgid "Answer"
 msgstr ""
 
-#: internal/pkg/mailing/mails/mails.go:88
-msgid "BusyPeople - 60 rue François 1er - 75008 Paris - France"
-msgstr ""
-
-#: internal/pkg/mailing/mails/mails.go:79
+#: internal/pkg/mailing/mails/mails.go:83
 msgid "Button not working? Paste this link in your browser:"
 msgstr ""
 
-#: internal/pkg/mailing/mails/guest_call.go:123
+#: internal/pkg/mailing/mails/guest_call.go:121
 #. %s is the event title
 msgid "Call of \"%s\""
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:159
+#: internal/pkg/mailing/mails/calendar_event.go:158
 #. %s is the event title
 msgid "Cancelled: \"%s\""
 msgstr ""
@@ -217,7 +213,7 @@ msgid "Enter this code in the page you opened. It works for 10 minutes, once."
 msgstr ""
 
 #: internal/pkg/mailing/mails/guest_call.go:35
-#: internal/pkg/mailing/mails/guest_call.go:101
+#: internal/pkg/mailing/mails/guest_call.go:100
 #: internal/pkg/mailing/mails/guest_page.go:46
 #: internal/pkg/mailing/mails/workspace_invitation.go:70
 msgid "From"
@@ -271,7 +267,7 @@ msgstr ""
 
 #: internal/pkg/mailing/mails/calendar_event.go:111
 #: internal/pkg/mailing/mails/guest_call.go:44
-#: internal/pkg/mailing/mails/guest_call.go:110
+#: internal/pkg/mailing/mails/guest_call.go:109
 #: internal/pkg/mailing/mails/guest_page.go:58
 #: internal/pkg/mailing/mails/workspace_invitation.go:90
 msgid "If you do not expect this invitation, please ignore this email."
@@ -311,13 +307,13 @@ msgid "If you think this is an error, please ignore this email."
 msgstr ""
 
 #: internal/pkg/mailing/mails/guest_call.go:30
-#: internal/pkg/mailing/mails/guest_call.go:96
+#: internal/pkg/mailing/mails/guest_call.go:95
 #: internal/pkg/mailing/mails/guest_page.go:42
 #: internal/pkg/mailing/mails/workspace_invitation.go:80
 msgid "Invitation"
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:147
+#: internal/pkg/mailing/mails/calendar_event.go:146
 #. %s is the event title
 msgid "Invitation: \"%s\""
 msgstr ""
@@ -326,20 +322,20 @@ msgstr ""
 msgid "It has a call: join it with your own link, from the start of the event."
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:175
+#: internal/pkg/mailing/mails/calendar_event.go:174
 msgid "It repeats."
 msgstr ""
 
-#: internal/pkg/mailing/mails/guest_call.go:115
+#: internal/pkg/mailing/mails/guest_call.go:114
 msgid "It repeats: the same link opens each call."
 msgstr ""
 
 #: internal/pkg/mailing/mails/calendar_event.go:118
 #: internal/pkg/mailing/mails/guest_call.go:31
 #: internal/pkg/mailing/mails/guest_call.go:39
-#: internal/pkg/mailing/mails/guest_call.go:84
-#: internal/pkg/mailing/mails/guest_call.go:97
-#: internal/pkg/mailing/mails/guest_call.go:105
+#: internal/pkg/mailing/mails/guest_call.go:83
+#: internal/pkg/mailing/mails/guest_call.go:96
+#: internal/pkg/mailing/mails/guest_call.go:104
 msgid "Join the call"
 msgstr ""
 
@@ -349,10 +345,6 @@ msgstr ""
 
 #: internal/pkg/mailing/mails/chat_digest.go:73
 msgid "Manage my chat notifications"
-msgstr ""
-
-#: internal/pkg/mailing/mails/mails.go:83
-msgid "Manage my email preferences"
 msgstr ""
 
 #: internal/pkg/mailing/mails/notifications_digest.go:52
@@ -403,7 +395,7 @@ msgstr ""
 msgid "Open the workspace settings"
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:171
+#: internal/pkg/mailing/mails/calendar_event.go:170
 msgid "Organizer"
 msgstr ""
 
@@ -476,7 +468,7 @@ msgstr ""
 msgid "The recovery link you previously received is now invalid."
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:178
+#: internal/pkg/mailing/mails/calendar_event.go:177
 msgid "The time changed: please answer again."
 msgstr ""
 
@@ -494,7 +486,7 @@ msgstr ""
 msgid "Unread notifications in %s"
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:153
+#: internal/pkg/mailing/mails/calendar_event.go:152
 #. %s is the event title
 msgid "Updated: \"%s\""
 msgstr ""
@@ -520,16 +512,16 @@ msgstr ""
 msgid "Welcome aboard, %s"
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:166
-#: internal/pkg/mailing/mails/guest_call.go:102
+#: internal/pkg/mailing/mails/calendar_event.go:165
+#: internal/pkg/mailing/mails/guest_call.go:101
 msgid "When"
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:168
+#: internal/pkg/mailing/mails/calendar_event.go:167
 msgid "Where"
 msgstr ""
 
-#: internal/pkg/mailing/mails/mails.go:106
+#: internal/pkg/mailing/mails/mails.go:101
 #. %s is the list of project names
 msgid "You are a member of the project %s."
 msgid_plural "You are a member of the projects %s."
@@ -647,8 +639,8 @@ msgid "You have been removed from \"%s\""
 msgstr ""
 
 #: internal/pkg/mailing/mails/guest_call.go:43
-#: internal/pkg/mailing/mails/guest_call.go:85
-#: internal/pkg/mailing/mails/guest_call.go:109
+#: internal/pkg/mailing/mails/guest_call.go:84
+#: internal/pkg/mailing/mails/guest_call.go:108
 #: internal/pkg/mailing/mails/guest_page.go:57
 msgid "You need no account. This link is yours: please do not forward it."
 msgstr ""
@@ -675,7 +667,7 @@ msgstr ""
 msgid "Your account is ready"
 msgstr ""
 
-#: internal/pkg/mailing/mails/guest_code.go:39
+#: internal/pkg/mailing/mails/guest_code.go:38
 #. %s is the workspace's name
 msgid "Your code to open an invitation from %s"
 msgstr ""
@@ -779,12 +771,12 @@ msgctxt "preview_text"
 msgid "An administrator signed you out"
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:154
+#: internal/pkg/mailing/mails/calendar_event.go:153
 msgctxt "preview_text"
 msgid "An event you are invited to changed"
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:160
+#: internal/pkg/mailing/mails/calendar_event.go:159
 msgctxt "preview_text"
 msgid "An event you were invited to is cancelled"
 msgstr ""
@@ -819,7 +811,7 @@ msgctxt "preview_text"
 msgid "You are invited to a call going on now"
 msgstr ""
 
-#: internal/pkg/mailing/mails/calendar_event.go:148
+#: internal/pkg/mailing/mails/calendar_event.go:147
 msgctxt "preview_text"
 msgid "You are invited to an event"
 msgstr ""
@@ -859,7 +851,7 @@ msgctxt "preview_text"
 msgid "You are now an instance administrator"
 msgstr ""
 
-#: internal/pkg/mailing/mails/guest_call.go:94
+#: internal/pkg/mailing/mails/guest_call.go:93
 msgctxt "preview_text"
 msgid "You can join the call of an event"
 msgstr ""
