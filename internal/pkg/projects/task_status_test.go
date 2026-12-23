@@ -23,7 +23,7 @@ import (
 // SELECT-list order, so this list must mirror it.
 var taskStatusColumns = []string{
 	"id", "project", "name", "after_statuses", "from_todo",
-	"color", "created_at", "updated_at", "visual_editor_x", "visual_editor_y", "project_group",
+	"color", "created_at", "updated_at", "visual_editor_x", "visual_editor_y", "project_group", "completes",
 }
 
 // expectStatusesScope stages the read of where a project's statuses come
@@ -45,13 +45,13 @@ func Test_Instance_CreateTaskStatus(t *testing.T) {
 		m.write.ExpectBegin()
 		expectStatusesScope(m, pid, types.NullIDV7{}, false)
 		m.write.ExpectQuery("-- name: InsertTaskStatus").
-			WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, "Open", true, pgtype.Text{Valid: true, String: "#0a0"}, []types.IDV7(nil), pgtype.Float8{}, pgtype.Float8{}).
+			WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, "Open", true, pgtype.Text{Valid: true, String: "#0a0"}, []types.IDV7(nil), pgtype.Float8{}, pgtype.Float8{}, false).
 			WillReturnRows(m.write.NewRows(taskStatusColumns).
 				AddRow(newID, types.NewNullIDV7FromIDV7(&pid), "Open", []types.IDV7{}, true,
 					pgtype.Text{
 						Valid:  true,
 						String: "#0a0",
-					}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+					}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectCommit()
 
@@ -77,10 +77,14 @@ func Test_Instance_CreateTaskStatus(t *testing.T) {
 		expectStatusesScope(m, pid, types.NullIDV7{}, false)
 		m.write.ExpectQuery("-- name: InsertTaskStatus").
 			WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, "Open", true, pgtype.Text{}, []types.IDV7(nil),
-				pgtype.Float8{Valid: true, Float64: x}, pgtype.Float8{Valid: true, Float64: y}).
+				pgtype.Float8{Valid: true, Float64: x}, pgtype.Float8{Valid: true, Float64: y}, false).
 			WillReturnRows(m.write.NewRows(taskStatusColumns).
 				AddRow(newID, types.NewNullIDV7FromIDV7(&pid), "Open", []types.IDV7{}, true, pgtype.Text{}, now, now,
-					pgtype.Float8{Valid: true, Float64: x}, pgtype.Float8{Valid: true, Float64: y}, types.NullIDV7{}))
+					pgtype.Float8{
+						Valid:   true,
+						Float64: x,
+					}, pgtype.Float8{Valid: true, Float64: y}, types.NullIDV7{}, false),
+			)
 		m.write.ExpectCommit()
 
 		s, err := i.CreateTaskStatus(t.Context(), projects.CreateTaskStatusParams{
@@ -110,12 +114,12 @@ func Test_Instance_CreateTaskStatus(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectTaskStatuses").
 			WithArgs(pid).
 			WillReturnRows(m.write.NewRows(taskStatusColumns).
-				AddRow(existingID, types.NewNullIDV7FromIDV7(&pid), "todo", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+				AddRow(existingID, types.NewNullIDV7FromIDV7(&pid), "todo", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectQuery("-- name: InsertTaskStatus").
-			WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, "Done", false, pgtype.Text{}, []types.IDV7{existingID}, pgtype.Float8{}, pgtype.Float8{}).
+			WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, "Done", false, pgtype.Text{}, []types.IDV7{existingID}, pgtype.Float8{}, pgtype.Float8{}, false).
 			WillReturnRows(m.write.NewRows(taskStatusColumns).
-				AddRow(newID, types.NewNullIDV7FromIDV7(&pid), "Done", []types.IDV7{existingID}, false, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+				AddRow(newID, types.NewNullIDV7FromIDV7(&pid), "Done", []types.IDV7{existingID}, false, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectCommit()
 
@@ -174,7 +178,7 @@ func Test_Instance_CreateTaskStatus(t *testing.T) {
 		m.write.ExpectBegin()
 		expectStatusesScope(m, pid, types.NullIDV7{}, false)
 		m.write.ExpectQuery("-- name: InsertTaskStatus").
-			WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, "Open", true, pgtype.Text{}, []types.IDV7(nil), pgtype.Float8{}, pgtype.Float8{}).
+			WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, "Open", true, pgtype.Text{}, []types.IDV7(nil), pgtype.Float8{}, pgtype.Float8{}, false).
 			WillReturnError(testhelpers.ViolationErr())
 		m.write.ExpectRollback()
 
@@ -197,8 +201,8 @@ func Test_Instance_ListTaskStatuses(t *testing.T) {
 	m.read.ExpectQuery("-- name: SelectTaskStatuses").
 		WithArgs(pid).
 		WillReturnRows(m.read.NewRows(taskStatusColumns).
-			AddRow(id1, types.NewNullIDV7FromIDV7(&pid), "Open", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}).
-			AddRow(id2, types.NewNullIDV7FromIDV7(&pid), "Done", []types.IDV7{id1}, false, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+			AddRow(id1, types.NewNullIDV7FromIDV7(&pid), "Open", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false).
+			AddRow(id2, types.NewNullIDV7FromIDV7(&pid), "Done", []types.IDV7{id1}, false, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false),
 		)
 
 	out, err := i.ListTaskStatuses(t.Context(), pid)
@@ -220,7 +224,7 @@ func Test_Instance_DeleteTaskStatus(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectTaskStatusByID").
 			WithArgs(sid).
 			WillReturnRows(m.write.NewRows(taskStatusColumns).
-				AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "X", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+				AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "X", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectQuery("-- name: CountTasksWithStatus").
 			WithArgs(types.NewNullIDV7FromIDV7(&sid)).
@@ -245,7 +249,7 @@ func Test_Instance_DeleteTaskStatus(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectTaskStatusByID").
 			WithArgs(sid).
 			WillReturnRows(m.write.NewRows(taskStatusColumns).
-				AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "X", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+				AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "X", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectQuery("-- name: CountTasksWithStatus").
 			WithArgs(types.NewNullIDV7FromIDV7(&sid)).
@@ -262,7 +266,7 @@ func Test_Instance_DeleteTaskStatus(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectTaskStatusByID").
 			WithArgs(sid).
 			WillReturnRows(m.write.NewRows(taskStatusColumns).
-				AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "X", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+				AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "X", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectQuery("-- name: CountTasksWithStatus").
 			WithArgs(types.NewNullIDV7FromIDV7(&sid)).
@@ -286,7 +290,7 @@ func Test_Instance_GetTaskStatus(t *testing.T) {
 		m.read.ExpectQuery("-- name: SelectTaskStatusByID").
 			WithArgs(sid).
 			WillReturnRows(m.read.NewRows(taskStatusColumns).
-				AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "Open", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+				AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "Open", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false),
 			)
 
 		s, err := i.GetTaskStatus(t.Context(), sid)
@@ -312,7 +316,7 @@ func Test_Instance_GroupTaskStatuses(t *testing.T) {
 	now := time.Now().UTC()
 	groupRow := func(rows *pgxmock.Rows, id types.IDV7, name string) *pgxmock.Rows {
 		return rows.AddRow(id, types.NullIDV7{}, name, []types.IDV7{}, true, pgtype.Text{}, now, now,
-			pgtype.Float8{}, pgtype.Float8{}, types.NewNullIDV7FromIDV7(&group))
+			pgtype.Float8{}, pgtype.Float8{}, types.NewNullIDV7FromIDV7(&group), false)
 	}
 
 	t.Run("a group's status is created in the group, and its inheriting projects told", func(t *testing.T) {
@@ -322,7 +326,7 @@ func Test_Instance_GroupTaskStatuses(t *testing.T) {
 		m.write.ExpectBegin()
 		m.write.ExpectQuery("-- name: InsertTaskStatus").
 			WithArgs(types.NullIDV7{}, types.NewNullIDV7FromIDV7(&group), "Review", true, pgtype.Text{},
-				[]types.IDV7(nil), pgtype.Float8{}, pgtype.Float8{}).
+				[]types.IDV7(nil), pgtype.Float8{}, pgtype.Float8{}, false).
 			WillReturnRows(groupRow(m.write.NewRows(taskStatusColumns), newID, "Review"))
 		m.write.ExpectQuery("-- name: SelectGroupInheritingProjects").WithArgs(group).
 			WillReturnRows(m.write.NewRows([]string{"id"}).AddRow(pid))

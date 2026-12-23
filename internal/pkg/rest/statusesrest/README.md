@@ -4,10 +4,10 @@ What REST resources share about task statuses ([projects](../../projects/README.
 
 ## Outputs
 
-| Type                 | Holds                                                                                                                                                                                                       |
-|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `TaskStatusOutput`   | A status: name, color, `from_todo`, `after_statuses`, visual editor coordinates, `scope` (`project` for a project's own status, `group` for its group's), and `project` or `group`, whichever it belongs to |
-| `TaskStatusesOutput` | A list of statuses, in creation order                                                                                                                                                                       |
+| Type                 | Holds                                                                                                                                                                                                                                                      |
+|----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TaskStatusOutput`   | A status: name, color, `from_todo`, `after_statuses`, visual editor coordinates, `completes` (and `open_tasks` once turned on), `scope` (`project` for a project's own status, `group` for its group's), and `project` or `group`, whichever it belongs to |
+| `TaskStatusesOutput` | A list of statuses, in creation order                                                                                                                                                                                                                      |
 
 `TaskStatus` and `TaskStatuses` build them.
 

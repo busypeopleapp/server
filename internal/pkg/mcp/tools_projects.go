@@ -152,9 +152,10 @@ type ListTaskStatusesOutput struct {
 
 // TaskStatus is a column of a project's tasks.
 type TaskStatus struct {
-	ID    string `json:"id"              jsonschema:"the status id, or todo for the implicit first status"`
-	Name  string `json:"name"`
-	Scope string `json:"scope,omitempty" jsonschema:"project for a status of the project's own, group for one of its group's, which the project uses (changed in the group); absent for todo"`
+	ID        string `json:"id"              jsonschema:"the status id, or todo for the implicit first status"`
+	Name      string `json:"name"`
+	Scope     string `json:"scope,omitempty" jsonschema:"project for a status of the project's own, group for one of its group's, which the project uses (changed in the group); absent for todo"`
+	Completes bool   `json:"completes"       jsonschema:"a task moved to this status is completed, and reopened when it leaves it for one that does not complete"`
 }
 
 // CreateTaskInput describes a new task.
@@ -238,16 +239,18 @@ func (h *Handler) registerProjectTools(full, read *sdk.Server) {
 			"sub-tasks and its description in Markdown.",
 	}, h.getTask)
 	addTool(h, full, read, toolSpec{
-		name:        "list_task_statuses",
-		title:       "List task statuses",
-		description: "Lists the statuses (columns) of a project's tasks, todo first.",
+		name:  "list_task_statuses",
+		title: "List task statuses",
+		description: "Lists the statuses (columns) of a project's tasks, todo first, and which ones complete the " +
+			"tasks moved to them.",
 	}, h.listTaskStatuses)
 	addTool(h, full, read, toolSpec{
 		name:  "create_task",
 		title: "Create a task",
 		description: "Creates a task in a project the user is a member of, with an optional rich Markdown " +
 			"description, status, assignee (a project member), due date, labels, milestone, sprint and " +
-			"parent task, and maybe its sub-tasks.",
+			"parent task, and maybe its sub-tasks. Created in a status that completes (see " +
+			"list_task_statuses), it is completed at once.",
 		write: true,
 	}, h.createTask)
 	addTool(h, full, read, toolSpec{
@@ -256,7 +259,9 @@ func (h *Handler) registerProjectTools(full, read *sdk.Server) {
 		description: "Changes a task: name, rich Markdown description (replaced as a whole), status, assignee, " +
 			"due date, labels (replaced, added or removed), milestone, sprint, completion (with its open " +
 			"sub-tasks, if asked) or archiving (its sub-tasks go and come back with it), with a comment " +
-			"explaining the change. Only the fields given change. To add sub-tasks, use create_task with a parent.",
+			"explaining the change. Only the fields given change. A status that completes (see " +
+			"list_task_statuses) completes the task, and leaving it for one that does not reopens it. To add " +
+			"sub-tasks, use create_task with a parent.",
 		write:       true,
 		destructive: true,
 	}, h.updateTask)
@@ -403,7 +408,9 @@ func (h *Handler) listTaskStatuses(
 		if !s.Group.Zero() {
 			scope = statusScopeGroup
 		}
-		out.Statuses = append(out.Statuses, TaskStatus{ID: s.ID.String(), Name: s.Name, Scope: scope})
+		out.Statuses = append(out.Statuses, TaskStatus{
+			ID: s.ID.String(), Name: s.Name, Scope: scope, Completes: s.Completes,
+		})
 	}
 	return out, projectTarget(p), nil
 }

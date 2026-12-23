@@ -299,7 +299,7 @@ type PostTaskInput struct {
 	Description         json.RawMessage `          description:"Initial description: a ProseMirror doc JSON, saved as the first version of the description document the server creates with it (edit it later through /documents/{id})" json:"description,omitempty"          validate:"excluded_with=DescriptionMarkdown"`
 	DescriptionMarkdown string          `          description:"Instead of description: the initial description in Markdown, 1 MiB at most"                                                                                             json:"description_markdown,omitempty" validate:"max=1048576"`
 	Assignee            types.NullIDV7  `          description:"Optional assignee user id"                                                                                                                                              json:"assignee,omitzero"`
-	Status              types.NullIDV7  `          description:"Optional status id (must belong to the same project)"                                                                                                                   json:"status,omitzero"`
+	Status              types.NullIDV7  `          description:"Optional status id (must belong to the same project); one that completes tasks completes the new task"                                                                  json:"status,omitzero"`
 	DueDate             *time.Time      `          description:"Optional due date"                                                                                                                                                      json:"due_date,omitempty"`
 	Milestone           types.NullIDV7  `          description:"Optional milestone of the project (top-level tasks only; milestones must be enabled)"                                                                                   json:"milestone,omitzero"`
 	Sprint              *int32          `          description:"Optional sprint number to plan the task in (top-level tasks only; not a closed sprint; sprints must be enabled)"                                                        json:"sprint,omitempty"`
@@ -382,13 +382,13 @@ type PatchTaskInput struct {
 
 	ID        types.IDV7              `path:"id"      description:"Identifier of the project"`
 	TaskID    types.IDV7              `path:"task_id" description:"Identifier of the task to update"`
-	Name      *string                 `               description:"New task name"                                                                                                json:"name,omitempty"     validate:"omitempty,max=256"`
-	Assignee  types.Patch[types.IDV7] `               description:"New assignee; null unassigns the task"                                                                        json:"assignee,omitzero"`
-	Status    types.Patch[types.IDV7] `               description:"New status; null puts the task back to todo"                                                                  json:"status,omitzero"`
-	Milestone types.Patch[types.IDV7] `               description:"New milestone (top-level tasks only); null removes it"                                                        json:"milestone,omitzero"`
-	Sprint    types.Patch[int32]      `               description:"New sprint number (top-level tasks only; not a closed sprint); null unplans the task"                         json:"sprint,omitzero"`
-	Labels    *[]string               `               description:"New labels (category::value, or value ids; up to 50), replacing the current ones; an empty list removes them" json:"labels,omitempty"   validate:"omitempty,max=50"`
-	DueDate   types.Patch[time.Time]  `               description:"New due date; null removes it"                                                                                json:"due_date,omitzero"`
+	Name      *string                 `               description:"New task name"                                                                                                                              json:"name,omitempty"     validate:"omitempty,max=256"`
+	Assignee  types.Patch[types.IDV7] `               description:"New assignee; null unassigns the task"                                                                                                      json:"assignee,omitzero"`
+	Status    types.Patch[types.IDV7] `               description:"New status; null puts the task back to todo. A status that completes tasks completes it; leaving one for a status that does not reopens it" json:"status,omitzero"`
+	Milestone types.Patch[types.IDV7] `               description:"New milestone (top-level tasks only); null removes it"                                                                                      json:"milestone,omitzero"`
+	Sprint    types.Patch[int32]      `               description:"New sprint number (top-level tasks only; not a closed sprint); null unplans the task"                                                       json:"sprint,omitzero"`
+	Labels    *[]string               `               description:"New labels (category::value, or value ids; up to 50), replacing the current ones; an empty list removes them"                               json:"labels,omitempty"   validate:"omitempty,max=50"`
+	DueDate   types.Patch[time.Time]  `               description:"New due date; null removes it"                                                                                                              json:"due_date,omitzero"`
 }
 
 // PatchTasksBatchInput applies one partial-update payload to a set of
@@ -469,10 +469,10 @@ type PutTaskPositionInput struct {
 
 	ID         types.IDV7              `path:"id"      description:"Identifier of the project"`
 	TaskID     types.IDV7              `path:"task_id" description:"Identifier of the task to move"`
-	ParentTask types.Patch[types.IDV7] `               description:"Task to move it under, a top-level task of the project; null makes it a task of its own; omit to keep its parent" json:"parent_task,omitzero"`
-	Status     types.Patch[types.IDV7] `               description:"Target status; null moves the task to the todo column; omit to keep its status"                                   json:"status,omitzero"`
-	After      types.NullIDV7          `               description:"Task to place it behind in the target group; omit or null to put it first"                                        json:"after,omitzero"`
-	Reopen     bool                    `               description:"Also reopen the task if it is completed (same transaction, same events as PUT .../completed with false)"          json:"reopen,omitempty"`
+	ParentTask types.Patch[types.IDV7] `               description:"Task to move it under, a top-level task of the project; null makes it a task of its own; omit to keep its parent"                                                               json:"parent_task,omitzero"`
+	Status     types.Patch[types.IDV7] `               description:"Target status; null moves the task to the todo column; omit to keep its status. A status that completes tasks completes it; leaving one for a status that does not reopens it"  json:"status,omitzero"`
+	After      types.NullIDV7          `               description:"Task to place it behind in the target group; omit or null to put it first"                                                                                                      json:"after,omitzero"`
+	Reopen     bool                    `               description:"Also reopen the task if it is completed (same transaction, same events as PUT .../completed with false); a target status that completes tasks wins: the task ends up completed" json:"reopen,omitempty"`
 }
 
 // PutTaskArchivedInput toggles archived state. Body carries `archived`.

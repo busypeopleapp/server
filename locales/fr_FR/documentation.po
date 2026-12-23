@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:15+0100\n"
+"POT-Creation-Date: 2026-12-23 17:45+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -242,11 +242,11 @@ msgstr "Une étape passée à faire revenir"
 msgid "A sprint"
 msgstr "Un sprint"
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:122
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:124
 msgid "A status with the same name already exists in the group"
 msgstr "Un statut du même nom existe déjà dans le groupe"
 
-#: internal/pkg/rest/resources/projects/route_post_task_status.go:51
+#: internal/pkg/rest/resources/projects/route_post_task_status.go:52
 msgid "A status with the same name already exists in the project"
 msgstr "Un statut avec ce nom existe déjà dans le projet"
 
@@ -741,10 +741,12 @@ msgstr "Déjà membre de l’espace de travail"
 #: internal/pkg/rest/resources/projects/inputs.go:475
 msgid ""
 "Also reopen the task if it is completed (same transaction, same events as "
-"PUT .../completed with false)"
+"PUT .../completed with false); a target status that completes tasks wins: "
+"the task ends up completed"
 msgstr ""
 "Rouvre aussi la tâche si elle est terminée (même transaction, mêmes "
-"événements que PUT .../completed avec false)"
+"événements que PUT .../completed avec false) ; un statut cible qui termine "
+"les tâches l’emporte : la tâche est alors terminée"
 
 #: internal/pkg/rest/resources/chats/inputs.go:17
 msgid "Also return archived chats"
@@ -2056,7 +2058,7 @@ msgstr "Créer une catégorie d’étiquettes d’un groupe de projets"
 msgid "Create a project group label value"
 msgstr "Créer une valeur d’étiquette d’un groupe de projets"
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:123
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:125
 msgid "Create a project group task status"
 msgstr "Créer un statut de tâche d’un groupe de projets"
 
@@ -2068,7 +2070,7 @@ msgstr "Créer un ticket temps réel"
 msgid "Create a task"
 msgstr "Créer une tâche"
 
-#: internal/pkg/rest/resources/projects/route_post_task_status.go:54
+#: internal/pkg/rest/resources/projects/route_post_task_status.go:55
 msgid "Create a task status"
 msgstr "Créer un statut de tâche"
 
@@ -2486,7 +2488,7 @@ msgstr "Supprimer une catégorie d’étiquettes d’un groupe de projets"
 msgid "Delete a project group label value"
 msgstr "Supprimer une valeur d’étiquette d’un groupe de projets"
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:135
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:137
 msgid "Delete a project group task status"
 msgstr "Supprimer un statut de tâche d’un groupe de projets"
 
@@ -6754,7 +6756,7 @@ msgstr "Lister les tableaux du projet"
 msgid "List project group label categories"
 msgstr "Lister les catégories d’étiquettes d’un groupe de projets"
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:114
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:116
 msgid "List project group task statuses"
 msgstr "Lister les statuts de tâche d’un groupe de projets"
 
@@ -8308,11 +8310,11 @@ msgstr ""
 msgid "Never a member of the workspace"
 msgstr "Jamais membre de l'espace de travail"
 
-#: internal/pkg/rest/statusesrest/inputs.go:31
+#: internal/pkg/rest/statusesrest/inputs.go:33
 msgid "New X coordinate of the status node in the visual editor"
 msgstr "Nouvelle coordonnée X du nœud de statut dans l’éditeur visuel"
 
-#: internal/pkg/rest/statusesrest/inputs.go:32
+#: internal/pkg/rest/statusesrest/inputs.go:34
 msgid "New Y coordinate of the status node in the visual editor"
 msgstr "Nouvelle coordonnée Y du nœud de statut dans l’éditeur visuel"
 
@@ -8322,7 +8324,7 @@ msgstr ""
 "Nouvelles colonnes de statut actives, dans l’ordre d’affichage ; vide pour "
 "tous les statuts"
 
-#: internal/pkg/rest/statusesrest/inputs.go:30
+#: internal/pkg/rest/statusesrest/inputs.go:32
 msgid "New after_statuses list"
 msgstr "Nouvelle liste after_statuses"
 
@@ -8400,7 +8402,7 @@ msgstr ""
 msgid "New folder name"
 msgstr "Nouveau nom du dossier"
 
-#: internal/pkg/rest/statusesrest/inputs.go:29
+#: internal/pkg/rest/statusesrest/inputs.go:31
 msgid "New from_todo flag"
 msgstr "Nouvelle valeur de l’indicateur from_todo"
 
@@ -8562,17 +8564,22 @@ msgstr ""
 "seulement) ou locked (les membres peuvent seulement partir avec leurs "
 "données)"
 
-#: internal/pkg/rest/statusesrest/inputs.go:28
+#: internal/pkg/rest/statusesrest/inputs.go:30
 msgid "New status color (empty string = no color)"
 msgstr "Nouvelle couleur du statut (chaîne vide = aucune couleur)"
 
-#: internal/pkg/rest/statusesrest/inputs.go:27
+#: internal/pkg/rest/statusesrest/inputs.go:29
 msgid "New status name"
 msgstr "Nouveau nom du statut"
 
 #: internal/pkg/rest/resources/projects/inputs.go:387
-msgid "New status; null puts the task back to todo"
-msgstr "Nouveau statut ; null remet la tâche « à faire »"
+msgid ""
+"New status; null puts the task back to todo. A status that completes tasks "
+"completes it; leaving one for a status that does not reopens it"
+msgstr ""
+"Nouveau statut ; null remet la tâche à faire. Un statut qui termine les "
+"tâches la termine ; le quitter pour un statut qui ne les termine pas la "
+"rouvre"
 
 #: internal/pkg/rest/resources/projects/inputs.go:385
 msgid "New task name"
@@ -9153,6 +9160,15 @@ msgstr ""
 msgid "Only for a bot: the integration behind it"
 msgstr "Uniquement pour un bot : l’intégration qui le gère"
 
+#: internal/pkg/rest/statusesrest/outputs.go:39
+msgid ""
+"Only in the answer to a PATCH that turned completes on: how many tasks in "
+"this status are open, and stay so (in every project using it, for a group's)"
+msgstr ""
+"Seulement dans la réponse à un PATCH qui a activé completes : nombre de "
+"tâches de ce statut qui sont ouvertes, et le restent (dans tous les projets "
+"qui l’utilisent, pour celui d’un groupe)"
+
 #: internal/pkg/rest/resources/chats/inputs.go:301
 msgid "Only in this chat"
 msgstr "Seulement dans cette discussion"
@@ -9415,16 +9431,16 @@ msgstr ""
 "Ouvre un fil avec son premier commentaire ; marquez le texte commenté d'une "
 "marque de commentaire qui le nomme. Nécessite le niveau commentaire."
 
-#: internal/pkg/rest/statusesrest/inputs.go:17
+#: internal/pkg/rest/statusesrest/inputs.go:18
 msgid "Optional UI color (free-form string, e.g. hex)"
 msgstr ""
 "Couleur d’interface optionnelle (chaîne libre, par exemple hexadécimale)"
 
-#: internal/pkg/rest/statusesrest/inputs.go:20
+#: internal/pkg/rest/statusesrest/inputs.go:21
 msgid "Optional X coordinate of the status node in the visual editor"
 msgstr "Coordonnée X optionnelle du nœud de statut dans l’éditeur visuel"
 
-#: internal/pkg/rest/statusesrest/inputs.go:21
+#: internal/pkg/rest/statusesrest/inputs.go:22
 msgid "Optional Y coordinate of the status node in the visual editor"
 msgstr "Coordonnée Y optionnelle du nœud de statut dans l’éditeur visuel"
 
@@ -9517,8 +9533,12 @@ msgstr ""
 "activés)"
 
 #: internal/pkg/rest/resources/projects/inputs.go:302
-msgid "Optional status id (must belong to the same project)"
-msgstr "Identifiant de statut optionnel (doit appartenir au même projet)"
+msgid ""
+"Optional status id (must belong to the same project); one that completes "
+"tasks completes the new task"
+msgstr ""
+"Identifiant de statut facultatif (doit appartenir au même projet) ; un "
+"statut qui termine les tâches termine la nouvelle tâche"
 
 #: internal/pkg/rest/resources/chats/inputs.go:312
 msgid "Options, 2 to 20, up to 200 characters each"
@@ -10150,7 +10170,7 @@ msgstr "Groupe de projets supprimé"
 #: internal/pkg/rest/resources/projectgroups/route_patch_id.go:51
 #: internal/pkg/rest/resources/projectgroups/route_put_admins.go:39
 #: internal/pkg/rest/resources/projectgroups/route_put_members.go:38
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:113
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:115
 msgid "Project group does not exist in this workspace"
 msgstr "Le groupe de projets n’existe pas dans cet espace de travail"
 
@@ -12813,12 +12833,12 @@ msgstr "États, du plus récent au plus ancien"
 msgid "States, newest first (100 at most)"
 msgstr "États, du plus récent au plus ancien (100 au plus)"
 
-#: internal/pkg/rest/statusesrest/inputs.go:19
+#: internal/pkg/rest/statusesrest/inputs.go:20
 #: internal/pkg/rest/statusesrest/outputs.go:35
 msgid "Status ids that may transition INTO this one"
 msgstr "Identifiants des statuts pouvant transitionner VERS celui-ci"
 
-#: internal/pkg/rest/statusesrest/inputs.go:16
+#: internal/pkg/rest/statusesrest/inputs.go:17
 msgid "Status name (must be unique within the project, or the group)"
 msgstr "Nom du statut (unique dans le projet, ou dans le groupe)"
 
@@ -13116,10 +13136,12 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/inputs.go:473
 msgid ""
 "Target status; null moves the task to the todo column; omit to keep its "
-"status"
+"status. A status that completes tasks completes it; leaving one for a status "
+"that does not reopens it"
 msgstr ""
-"Statut cible ; null déplace la tâche dans la colonne « à faire » ; omettre "
-"pour garder son statut"
+"Statut cible ; null déplace la tâche dans la colonne à faire ; à omettre "
+"pour garder son statut. Un statut qui termine les tâches la termine ; le "
+"quitter pour un statut qui ne les termine pas la rouvre"
 
 #: internal/pkg/rest/resources/projects/route_get_task.go:50
 msgid "Task does not exist"
@@ -13162,11 +13184,11 @@ msgstr ""
 "Numéro de la tâche, unique dans l’espace de travail ; affiché aux "
 "utilisateurs sous la forme #123"
 
-#: internal/pkg/rest/resources/projects/route_patch_task_status.go:53
+#: internal/pkg/rest/resources/projects/route_patch_task_status.go:54
 msgid "Task status does not exist"
 msgstr "Le statut de tâche n’existe pas"
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:130
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:132
 msgid "Task status does not exist in this group"
 msgstr "Le statut de tâche n’existe pas dans ce groupe"
 
@@ -13174,7 +13196,7 @@ msgstr "Le statut de tâche n’existe pas dans ce groupe"
 msgid "Task statuses of the project"
 msgstr "Statuts de tâche du projet"
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:111
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:113
 msgid "Task statuses of the project group, in their order"
 msgstr "Statuts de tâche du groupe de projets, dans leur ordre"
 
@@ -13193,11 +13215,11 @@ msgstr ""
 "Tâche derrière laquelle la placer dans le groupe cible ; omettre ou null "
 "pour la mettre en premier"
 
-#: internal/pkg/rest/resources/projects/route_patch_task_status.go:55
+#: internal/pkg/rest/resources/projects/route_patch_task_status.go:56
 msgid "TaskStatusManagedByGroup: a status of the project's group"
 msgstr "TaskStatusManagedByGroup : un statut du groupe du projet"
 
-#: internal/pkg/rest/resources/projects/route_post_task_status.go:53
+#: internal/pkg/rest/resources/projects/route_post_task_status.go:54
 msgid "TaskStatusManagedByGroup: the project uses its group's statuses"
 msgstr "TaskStatusManagedByGroup : le projet utilise les statuts de son groupe"
 
@@ -14340,7 +14362,7 @@ msgstr "La valeur d'étiquette créée"
 msgid "The created milestone"
 msgstr "Le jalon créé"
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:120
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:122
 msgid "The created task status"
 msgstr "Le statut de tâche créé"
 
@@ -15171,7 +15193,7 @@ msgstr "La nouvelle version"
 msgid "The newly-created task"
 msgstr "La tâche nouvellement créée"
 
-#: internal/pkg/rest/resources/projects/route_post_task_status.go:49
+#: internal/pkg/rest/resources/projects/route_post_task_status.go:50
 msgid "The newly-created task status"
 msgstr "Le statut de tâche nouvellement créé"
 
@@ -15846,7 +15868,7 @@ msgstr ""
 "renvoyé par un PATCH changeant le statut, PUT completed, PUT archived ou PUT "
 "position"
 
-#: internal/pkg/rest/statusesrest/outputs.go:45
+#: internal/pkg/rest/statusesrest/outputs.go:47
 msgid "The statuses, ordered by position"
 msgstr "Les statuts, triés par position"
 
@@ -15961,8 +15983,8 @@ msgstr "Le jalon mis à jour"
 msgid "The updated task"
 msgstr "La tâche mise à jour"
 
-#: internal/pkg/rest/resources/projects/route_patch_task_status.go:51
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:128
+#: internal/pkg/rest/resources/projects/route_patch_task_status.go:52
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:130
 msgid "The updated task status"
 msgstr "Le statut de tâche mis à jour"
 
@@ -16554,6 +16576,22 @@ msgstr ""
 "sub_tasks=nested, ne filtre que les tâches de premier niveau ; ignoré avec "
 "parent_task."
 
+#: internal/pkg/rest/statusesrest/inputs.go:23
+msgid ""
+"True to complete the tasks that reach this status, and reopen those that "
+"leave it for one that does not complete"
+msgstr ""
+"True pour terminer les tâches qui arrivent dans ce statut, et rouvrir celles "
+"qui le quittent pour un statut qui ne les termine pas"
+
+#: internal/pkg/rest/statusesrest/outputs.go:38
+msgid ""
+"True when a task reaching this status is completed, and reopened when it "
+"leaves it for one that does not complete"
+msgstr ""
+"True quand une tâche qui arrive dans ce statut est terminée, et rouverte "
+"quand elle le quitte pour un statut qui ne termine pas les tâches"
+
 #: internal/pkg/rest/statusesrest/outputs.go:34
 msgid ""
 "True when a task with no status (the implicit todo state) may transition "
@@ -16562,7 +16600,7 @@ msgstr ""
 "Vrai lorsqu’une tâche sans statut (l’état implicite « à faire ») peut "
 "transitionner vers celui-ci"
 
-#: internal/pkg/rest/statusesrest/inputs.go:18
+#: internal/pkg/rest/statusesrest/inputs.go:19
 msgid "True when a task with no status may transition into this status"
 msgstr "Vrai lorsqu’une tâche sans statut peut transitionner vers ce statut"
 
@@ -16858,7 +16896,7 @@ msgstr "Mettre à jour un forfait"
 msgid "Update a project group label category"
 msgstr "Modifier une catégorie d’étiquettes d’un groupe de projets"
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:131
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:133
 msgid "Update a project group task status"
 msgstr "Modifier un statut de tâche d’un groupe de projets"
 
@@ -16870,7 +16908,7 @@ msgstr "Mettre à jour un espace de stockage"
 msgid "Update a task"
 msgstr "Mettre à jour une tâche"
 
-#: internal/pkg/rest/resources/projects/route_patch_task_status.go:56
+#: internal/pkg/rest/resources/projects/route_patch_task_status.go:57
 msgid "Update a task status"
 msgstr "Mettre à jour un statut de tâche"
 
@@ -18355,6 +18393,15 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/outputs.go:663
 msgid "Whether the sprint was closed"
 msgstr "Indique si le sprint a été clôturé"
+
+#: internal/pkg/rest/statusesrest/inputs.go:35
+msgid ""
+"Whether the status completes the tasks that reach it. The tasks already in "
+"it stay as they are: turning it on returns how many are open (open_tasks)"
+msgstr ""
+"Indique si le statut termine les tâches qui y arrivent. Celles qui y sont "
+"déjà restent telles quelles : l’activer renvoie le nombre de tâches ouvertes "
+"(open_tasks)"
 
 #: internal/pkg/rest/resources/projects/outputs.go:301
 msgid "Whether the todo column (tasks with no status) is shown, first"
@@ -19995,6 +20042,26 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid ""
+#~ "Also reopen the task if it is completed (same transaction, same events as "
+#~ "PUT .../completed with false)"
+#~ msgstr ""
+#~ "Rouvre aussi la tâche si elle est terminée (même transaction, mêmes "
+#~ "événements que PUT .../completed avec false)"
+
+#~ msgid "New status; null puts the task back to todo"
+#~ msgstr "Nouveau statut ; null remet la tâche « à faire »"
+
+#~ msgid "Optional status id (must belong to the same project)"
+#~ msgstr "Identifiant de statut optionnel (doit appartenir au même projet)"
+
+#~ msgid ""
+#~ "Target status; null moves the task to the todo column; omit to keep its "
+#~ "status"
+#~ msgstr ""
+#~ "Statut cible ; null déplace la tâche dans la colonne « à faire » ; "
+#~ "omettre pour garder son statut"
 
 #~ msgid "Creates a new user"
 #~ msgstr "Créer un nouvel utilisateur"

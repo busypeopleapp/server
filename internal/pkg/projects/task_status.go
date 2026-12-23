@@ -87,8 +87,14 @@ type TaskStatus struct {
 	AfterStatuses []types.IDV7
 	VisualEditorX *float64
 	VisualEditorY *float64
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
+	// Completes tells a task reaching the status is completed, and
+	// reopened when it leaves it for one that does not complete.
+	Completes bool
+	// OpenTasks is how many tasks in the status are open, only set by the
+	// [Instance.UpdateTaskStatus] that turns Completes on: they stay open.
+	OpenTasks *int64
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 // CreateTaskStatusParams carries the fields for creating a task status.
@@ -114,6 +120,8 @@ type CreateTaskStatusParams struct {
 	AfterStatuses []types.IDV7
 	VisualEditorX *float64
 	VisualEditorY *float64
+	// Completes makes the status complete the tasks that reach it.
+	Completes bool
 }
 
 // UpdateTaskStatusParams is a partial update — every field is a
@@ -136,6 +144,9 @@ type UpdateTaskStatusParams struct {
 	AfterStatuses *[]types.IDV7
 	VisualEditorX *float64
 	VisualEditorY *float64
+	// Completes applies to the tasks that change status from then on:
+	// those already in the status stay as they are.
+	Completes *bool
 }
 
 // CreateTaskStatus inserts a new status. Validates the flow shape
@@ -184,6 +195,7 @@ func (i *Instance) CreateTaskStatus(
 		AfterStatuses: after,
 		VisualEditorX: db.FromFloat8PTR(params.VisualEditorX),
 		VisualEditorY: db.FromFloat8PTR(params.VisualEditorY),
+		Completes:     params.Completes,
 	}
 	if params.Color != "" {
 		dbParams.Color = db.FromString(params.Color)
@@ -299,7 +311,8 @@ func (i *Instance) GroupTaskStatus(ctx context.Context, group, id types.IDV7, tx
 
 // UpdateTaskStatus partially updates a task status. The merged state
 // is re-validated for reachability, self-reference, and same-project
-// after_statuses references.
+// after_statuses references. Turning `Completes` on completes no task
+// already in the status: the returned status tells how many are open.
 func (i *Instance) UpdateTaskStatus(
 	ctx context.Context,
 	id types.IDV7,
@@ -362,11 +375,17 @@ func (i *Instance) UpdateTaskStatus(
 	if err = i.publishStatusEvent(ctx, tx[0], scope, EventStatusUpdated, row.ID); err != nil {
 		return TaskStatus{}, err
 	}
+	s := taskStatusFromDB(row)
+	if row.Completes && !current.Completes {
+		if s.OpenTasks, err = i.countOpenTasks(ctx, q, id); err != nil {
+			return TaskStatus{}, err
+		}
+	}
 
 	if err = db.CommitIfOwned(ctx, &ownTx); err != nil {
 		return TaskStatus{}, err
 	}
-	return taskStatusFromDB(row), nil
+	return s, nil
 }
 
 // DeleteTaskStatus deletes a task status, a project's or a group's.
@@ -462,6 +481,16 @@ func (i *Instance) CountTasksWithStatus(ctx context.Context, status types.IDV7, 
 	return n, nil
 }
 
+// countOpenTasks counts the open tasks in a status.
+func (i *Instance) countOpenTasks(ctx context.Context, q repository.TXQuerier, status types.IDV7) (*int64, error) {
+	n, err := q.CountOpenTasksWithStatus(ctx, status)
+	if err != nil {
+		i.logger.With(zap.Error(err)).Warn("failed to count the open tasks with status")
+		return nil, db.Error(err)
+	}
+	return &n, nil
+}
+
 // buildUpdateTaskStatusParams maps the partial-update domain params
 // onto the sqlc args struct, keeping `UpdateTaskStatus` itself shy of
 // gocognit's threshold.
@@ -488,6 +517,9 @@ func buildUpdateTaskStatusParams(
 	}
 	if params.VisualEditorY != nil {
 		out.VisualEditorY = db.FromFloat8(*params.VisualEditorY)
+	}
+	if params.Completes != nil {
+		out.Completes = db.FromBool(*params.Completes)
 	}
 	return out
 }
@@ -684,6 +716,7 @@ func taskStatusFromDB(r *repository.TasksStatus) TaskStatus {
 		AfterStatuses: r.AfterStatuses,
 		VisualEditorX: db.ToFloat8PTR(r.VisualEditorX),
 		VisualEditorY: db.ToFloat8PTR(r.VisualEditorY),
+		Completes:     r.Completes,
 		CreatedAt:     r.CreatedAt,
 		UpdatedAt:     r.UpdatedAt,
 	}

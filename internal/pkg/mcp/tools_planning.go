@@ -190,7 +190,7 @@ type MoveTaskInput struct {
 	Parent  *string `json:"parent,omitempty"  jsonschema:"the task to make it a sub-task of (id or #123), a top-level task of the project, or none to make it a task of its own; its parent is kept when not given"`
 	Status  *string `json:"status,omitempty"  jsonschema:"the status (column) to move it to, by name or id, or todo; its status is kept when not given"`
 	After   string  `json:"after,omitempty"   jsonschema:"the task to put it right after (id or #123), in the target column, or among the target parent's sub-tasks for a sub-task; on top when not given"`
-	Reopen  bool    `json:"reopen,omitempty"  jsonschema:"also mark a completed task not completed"`
+	Reopen  bool    `json:"reopen,omitempty"  jsonschema:"also mark a completed task not completed; a status that completes tasks wins over it"`
 	Comment *string `json:"comment,omitempty" jsonschema:"a comment to add to the task, in rich Markdown (paragraphs, lists, quotes, code blocks, mentions, links and text marks; no headings or tables): it opens a thread on the task, tied to the change of status the move makes, if any; saved with the move or not at all"`
 }
 
@@ -272,7 +272,8 @@ func (h *Handler) registerPlanningTools(full, read *sdk.Server) {
 		description: "Moves a task on the project's board: to another status (column), and to a place in it, " +
 			"right after another task or on top. A sub-task moves among its siblings. With parent, it makes the " +
 			"task a sub-task of another task, or (none) a task of its own: a task with sub-tasks cannot become " +
-			"one, and a task made a sub-task leaves its milestone and sprint.",
+			"one, and a task made a sub-task leaves its milestone and sprint. A status that completes (see " +
+			"list_task_statuses) completes the task, and leaving it for one that does not reopens it.",
 		write: true,
 	}, h.moveTask)
 	h.registerLabelTools(full, read)

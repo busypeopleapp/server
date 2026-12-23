@@ -345,7 +345,7 @@ func Test_Instance_UpdateTask_SubTaskStatusKeepsPosition(t *testing.T) {
 // completion is cleared, TaskCompleted{false} is published and a
 // `complete` activity recorded (detailed `reopened`), as
 // SetTaskCompleted(false) does.
-func expectReopen(t testing.TB, m mocks, f taskFixture, status types.NullIDV7, position int32, actor types.IDV7) {
+func expectReopen(t testing.TB, m mocks, f taskFixture, status types.NullIDV7, actor types.IDV7) {
 	t.Helper()
 	now := time.Now().UTC()
 	m.write.ExpectQuery("-- name: SetTaskCompleted").
@@ -354,7 +354,7 @@ func expectReopen(t testing.TB, m mocks, f taskFixture, status types.NullIDV7, p
 			AddRow(f.id, f.project, f.parent, "T",
 				types.NullIDV7{}, status,
 				pgtype.Timestamptz{}, pgtype.Timestamptz{}, pgtype.Timestamptz{},
-				types.NullIDV7{}, now, now, types.NullIDV7{}, position, types.NullIDV7{}, taskWorkspace, int64(1), pgtype.Int4{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}, false),
+				types.NullIDV7{}, now, now, types.NullIDV7{}, int32(0), types.NullIDV7{}, taskWorkspace, int64(1), pgtype.Int4{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}, false),
 		)
 	m.broker.On("Publish",
 		mock.Anything, broker.ChannelNormal,
@@ -395,7 +395,7 @@ func Test_Instance_MoveTask_Reopen(t *testing.T) {
 		expectShift(m, pid, 1, 0, types.NewNullIDV7FromIDV7(&task.id), types.NullIDV7{}, types.NullIDV7{})
 		expectPlacement(m, task, types.NullIDV7{}, 0)
 		expectMovedEvents(t, m, task, actor, repository.ProjectActivitySubjectTask, "status")
-		expectReopen(t, m, task, types.NullIDV7{}, 0, actor)
+		expectReopen(t, m, task, types.NullIDV7{}, actor)
 		m.write.ExpectCommit()
 		expectInvalidateProjectCache(t, m, pid)
 
@@ -414,7 +414,7 @@ func Test_Instance_MoveTask_Reopen(t *testing.T) {
 
 		m.write.ExpectBegin()
 		expectLockTask(m, task)
-		expectReopen(t, m, task, done, 0, actor)
+		expectReopen(t, m, task, done, actor)
 		m.write.ExpectCommit()
 		expectInvalidateProjectCache(t, m, pid)
 
@@ -429,7 +429,7 @@ func Test_Instance_MoveTask_Reopen(t *testing.T) {
 
 		m.write.ExpectBegin()
 		expectLockTask(m, task)
-		expectReopen(t, m, task, done, 0, actor)
+		expectReopen(t, m, task, done, actor)
 		m.write.ExpectCommit()
 		expectInvalidateProjectCache(t, m, pid)
 

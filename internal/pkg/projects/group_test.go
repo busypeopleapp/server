@@ -340,12 +340,13 @@ func expectCopyStatuses(m mocks, project, group, status, statusCopy, task types.
 	now := time.Now().UTC()
 	m.write.ExpectQuery("-- name: SelectGroupTaskStatuses").WithArgs(group).
 		WillReturnRows(m.write.NewRows(taskStatusColumns).AddRow(status, types.NullIDV7{}, "Doing", []types.IDV7{},
-			true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NewNullIDV7FromIDV7(&group)))
+			true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NewNullIDV7FromIDV7(&group), true))
 	m.write.ExpectQuery("-- name: InsertTaskStatus").
 		WithArgs(types.NewNullIDV7FromIDV7(&project), types.NullIDV7{}, "Doing", true, pgtype.Text{}, []types.IDV7{},
-			pgtype.Float8{}, pgtype.Float8{}).
+			pgtype.Float8{}, pgtype.Float8{}, true).
 		WillReturnRows(m.write.NewRows(taskStatusColumns).AddRow(statusCopy, types.NewNullIDV7FromIDV7(&project),
-			"Doing", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}))
+			"Doing", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, true),
+		)
 	m.write.ExpectQuery("-- name: RemapProjectTaskStatuses").
 		WithArgs(project, []types.IDV7{status}, []types.IDV7{statusCopy}).
 		WillReturnRows(m.write.NewRows([]string{"id"}).AddRow(task))
