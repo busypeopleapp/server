@@ -50,7 +50,7 @@ func NotificationsDigest(
 		FooterNote: footer,
 		ContactPreferences: mailing.MessageDataLink{
 			Text: l.GetD(EMAILS_DOMAIN, "Manage my notification emails"),
-			Link: "/notifications/settings",
+			Link: emailPreferencesPath,
 		},
 	})
 

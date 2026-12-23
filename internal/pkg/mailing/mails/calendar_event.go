@@ -121,7 +121,6 @@ func CalendarExternalEvent(
 		data.Notes = append(data.Notes, l.GetD(EMAILS_DOMAIN, "These links are yours: please do not forward them."))
 	}
 	data = completeMailVars(l, data)
-	data.ContactPreferences = mailing.MessageDataLink{}
 	return &mailing.Message{
 		Template:   "calendar_external_event",
 		Address:    email,

@@ -71,21 +71,16 @@ func firstName(ctx context.Context, usr users.User, workspace ...types.IDV7) str
 	return *names.FirstName
 }
 
-// completeMailVars fills what every mail has: its language, the help
-// above the written-out link, the footer.
+// emailPreferencesPath is where members choose which emails they get: the
+// digests, the only mails they can turn off.
+const emailPreferencesPath = "/preferences#emails"
+
+// completeMailVars fills what every mail has: its language and the help
+// above the written-out link.
 func completeMailVars(l i18n.Locale, vars mailing.MessageData) mailing.MessageData {
 	vars.Lang = l.Language()
 	if vars.ButtonHelp == "" {
 		vars.ButtonHelp = l.GetD(EMAILS_DOMAIN, "Button not working? Paste this link in your browser:")
-	}
-	if vars.ContactPreferences.Link == "" || vars.ContactPreferences.Text == "" {
-		vars.ContactPreferences = mailing.MessageDataLink{
-			Text: l.GetD(EMAILS_DOMAIN, "Manage my email preferences"),
-			Link: "/contact",
-		}
-	}
-	if vars.LegalText == "" {
-		vars.LegalText = l.GetD(EMAILS_DOMAIN, "BusyPeople - 60 rue François 1er - 75008 Paris - France")
 	}
 	return vars
 }

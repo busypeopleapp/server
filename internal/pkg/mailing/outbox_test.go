@@ -1,6 +1,7 @@
 package mailing_test
 
 import (
+	"encoding/json"
 	"errors"
 	"testing"
 	"time"
@@ -330,4 +331,16 @@ func TestNewMail_toAnAddress(t *testing.T) {
 			require.ErrorContains(t, err, tc.want)
 		})
 	}
+}
+
+func TestMessageData_LegalTextNotQueued(t *testing.T) {
+	// The instance's setting applies when the mail is sent, to those queued
+	// with a text before it too.
+	data, err := json.Marshal(mailing.MessageData{Title: "Hello", LegalText: "Legal"})
+	require.NoError(t, err)
+	assert.NotContains(t, string(data), "Legal")
+
+	var queued mailing.MessageData
+	require.NoError(t, json.Unmarshal([]byte(`{"title":"Hello","legalText":"Old address"}`), &queued))
+	assert.Equal(t, mailing.MessageData{Title: "Hello"}, queued)
 }

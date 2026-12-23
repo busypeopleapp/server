@@ -71,7 +71,7 @@ func ChatDigest(
 		FooterNote: l.GetD(EMAILS_DOMAIN, "You can choose to get these emails as they come, once a day, or never."),
 		ContactPreferences: mailing.MessageDataLink{
 			Text: l.GetD(EMAILS_DOMAIN, "Manage my chat notifications"),
-			Link: "/chats/notifications",
+			Link: emailPreferencesPath,
 		},
 	})
 

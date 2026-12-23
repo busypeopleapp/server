@@ -87,7 +87,7 @@
     {{- range .Notes}}<div>{{.}}</div>{{end}}
     {{- if .Action}}<div style="margin-top:6px;">{{.ButtonHelp}} <a href="{{.Action.Link}}" style="color:#66717d;word-break:break-all;">{{.Action.Link}}</a></div>{{end}}
     {{- if .FooterNote}}<div style="margin-top:6px;">{{.FooterNote}}</div>{{end}}
-    <div style="margin-top:6px;">{{.LegalText}}{{if .ContactPreferences.Link}} · <a href="{{.ContactPreferences.Link}}" style="color:#66717d;">{{.ContactPreferences.Text}}</a>{{end}}</div>
+    {{- if or .LegalText .ContactPreferences.Link}}<div style="margin-top:6px;">{{.LegalText}}{{if and .LegalText .ContactPreferences.Link}} · {{end}}{{if .ContactPreferences.Link}}<a href="{{.ContactPreferences.Link}}" style="color:#66717d;">{{.ContactPreferences.Text}}</a>{{end}}</div>{{end}}
   </td></tr>
 </table>
 </td></tr>
@@ -176,7 +176,7 @@
     <div style="border-top:1px solid #ececef;padding-top:14px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#9ca3af;">
       {{- if .Action}}<div>{{.ButtonHelp}} <a href="{{.Action.Link}}" style="color:#6b7280;word-break:break-all;">{{.Action.Link}}</a></div>{{end}}
       {{- if .FooterNote}}<div>{{.FooterNote}}</div>{{end}}
-      <div>{{.LegalText}}{{if .ContactPreferences.Link}} · <a href="{{.ContactPreferences.Link}}" style="color:#6b7280;">{{.ContactPreferences.Text}}</a>{{end}}</div>
+      {{- if or .LegalText .ContactPreferences.Link}}<div>{{.LegalText}}{{if and .LegalText .ContactPreferences.Link}} · {{end}}{{if .ContactPreferences.Link}}<a href="{{.ContactPreferences.Link}}" style="color:#6b7280;">{{.ContactPreferences.Text}}</a>{{end}}</div>{{end}}
     </div>
   </td></tr>
 </table>
