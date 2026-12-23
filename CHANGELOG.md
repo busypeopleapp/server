@@ -60,6 +60,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - delete a plan that workspaces use ([#32](https://github.com/busypeopleapp/server/issues/32)) ([c73984f](https://github.com/busypeopleapp/server/commit/c73984f7ff53533017e7014fedcf5c030438b441))
 - report integrations as unavailable while the instance has them off ([#30](https://github.com/busypeopleapp/server/issues/30)) ([d3c1418](https://github.com/busypeopleapp/server/commit/d3c14187ed9170b95b0436433ff858e7bf56d29b))
 - answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
+- tell why a storage cannot be deleted, and answer 201 to a created workspace ([#33](https://github.com/busypeopleapp/server/issues/33)) ([df46970](https://github.com/busypeopleapp/server/commit/df46970f078cd84c9ee60b534ae2b7473e849d10))
 - make the legal text of emails an instance setting ([#31](https://github.com/busypeopleapp/server/issues/31)) ([33eee5d](https://github.com/busypeopleapp/server/commit/33eee5d3dfbd748ee4c02968e7200d61487d1d2a))
 
 #### foundation
@@ -67,10 +68,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - delete a plan that workspaces use ([#32](https://github.com/busypeopleapp/server/issues/32)) ([c73984f](https://github.com/busypeopleapp/server/commit/c73984f7ff53533017e7014fedcf5c030438b441))
 - report integrations as unavailable while the instance has them off ([#30](https://github.com/busypeopleapp/server/issues/30)) ([d3c1418](https://github.com/busypeopleapp/server/commit/d3c14187ed9170b95b0436433ff858e7bf56d29b))
 - answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
+- tell why a storage cannot be deleted, and answer 201 to a created workspace ([#33](https://github.com/busypeopleapp/server/issues/33)) ([df46970](https://github.com/busypeopleapp/server/commit/df46970f078cd84c9ee60b534ae2b7473e849d10))
 - make the legal text of emails an instance setting ([#31](https://github.com/busypeopleapp/server/issues/31)) ([33eee5d](https://github.com/busypeopleapp/server/commit/33eee5d3dfbd748ee4c02968e7200d61487d1d2a))
 
 #### translations
 - delete a plan that workspaces use ([#32](https://github.com/busypeopleapp/server/issues/32)) ([c73984f](https://github.com/busypeopleapp/server/commit/c73984f7ff53533017e7014fedcf5c030438b441))
+- tell why a storage cannot be deleted, and answer 201 to a created workspace ([#33](https://github.com/busypeopleapp/server/issues/33)) ([df46970](https://github.com/busypeopleapp/server/commit/df46970f078cd84c9ee60b534ae2b7473e849d10))
 - make the legal text of emails an instance setting ([#31](https://github.com/busypeopleapp/server/issues/31)) ([33eee5d](https://github.com/busypeopleapp/server/commit/33eee5d3dfbd748ee4c02968e7200d61487d1d2a))
 
 
