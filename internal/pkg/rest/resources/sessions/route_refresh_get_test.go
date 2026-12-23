@@ -33,7 +33,7 @@ func Test_Resource_HandleRefreshGet(t *testing.T) {
 
 		resp, err := r.HandleRefreshGet(t.Context(), input)
 		require.NoError(t, err)
-		assert.Equal(t, http.StatusCreated, resp.StatusCode)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 		out, ok := resp.Response.(sessions.PostOutput)
 		require.True(t, ok)
