@@ -97,9 +97,12 @@ func getInstance(t testing.TB) (*workspacesettings.Instance, *mocks) {
 		write:     write,
 	}
 	// Settings other packages register are listed too: the second
-	// factor's trust days read their instance cap.
+	// factor's trust days and the integrations switch read their instance
+	// cap.
 	m.settings.On("GetInt64", mock.Anything, settings.Key("auth"), settings.Key("mfa_trust_days_max")).
 		Return(int64(30), nil).Maybe()
+	m.settings.On("GetBool", mock.Anything, settings.Key("integrations"), settings.Key("integrations.enabled")).
+		Return(true, nil).Maybe()
 	m.settings.EXPECT().GetBool(mock.Anything, capCategory, flagCapKey).
 		RunAndReturn(func(context.Context, settings.Key, settings.Key, ...bool) (bool, error) { return !m.flagCapOff, nil }).
 		Maybe()
