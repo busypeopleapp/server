@@ -16,6 +16,7 @@ import (
 	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -82,6 +83,9 @@ type CreateParams struct {
 	// nil records a system-initiated event. The REST layer typically sets this
 	// from the authenticated context (`authctx.GetUserID(ctx)`).
 	Actor *types.IDV7
+	// Locale is the language of the default statuses' names, the
+	// creator's; nil for [i18n.DefaultLocale].
+	Locale i18n.Locale
 }
 
 // initialMember pairs a user ID with the role assigned at project
@@ -186,7 +190,7 @@ func (i *Instance) Create(
 
 	// A project created in a group inherits its statuses: none of its own.
 	if params.Group == nil {
-		if err = i.seedDefaultTaskStatuses(ctx, q, res.ID); err != nil {
+		if err = i.seedDefaultTaskStatuses(ctx, q, res.ID, params.Locale); err != nil {
 			return nil, err
 		}
 	}
@@ -310,8 +314,8 @@ func countRights(rights map[types.IDV7]bool) (int64, int64) {
 // seedDefaultTaskStatuses inserts the default status flow into a
 // freshly-created project. NULL = "todo" so we don't seed a Todo
 // status — only In progress (reachable from todo) and Done
-// (reachable only from In progress). Names are display-friendly and
-// localizable at render time.
+// (reachable only from In progress). They are named in `l`, once and for
+// all: a status has one name, which the project admins may change.
 //
 // Runs in the same transaction as InsertProject, so a failed seed
 // rolls the project insert back too. Insertion order matters for the
@@ -320,10 +324,16 @@ func (i *Instance) seedDefaultTaskStatuses(
 	ctx context.Context,
 	q repository.TXQuerier,
 	project types.IDV7,
+	l i18n.Locale,
 ) error {
+	if l == nil {
+		l = i18n.DefaultLocale
+	}
+	inProgressName := l.GetC("task status", "In progress")
+	doneName := l.GetC("task status", "Done")
 	inProgress, err := q.InsertTaskStatus(ctx, &repository.InsertTaskStatusParams{
 		Project:       types.NewNullIDV7FromIDV7(&project),
-		Name:          "In progress",
+		Name:          inProgressName,
 		FromTodo:      true,
 		AfterStatuses: []types.IDV7{},
 	})
@@ -331,25 +341,25 @@ func (i *Instance) seedDefaultTaskStatuses(
 		i.logger.Warn(
 			"failed to seed default task status",
 			zap.String("project_id", project.String()),
-			zap.String("name", "In progress"),
+			zap.String("name", inProgressName),
 			zap.Error(err),
 		)
-		return fmt.Errorf("failed to seed default task status %q: %w", "In progress", err)
+		return fmt.Errorf("failed to seed default task status %q: %w", inProgressName, err)
 	}
 
 	if _, err = q.InsertTaskStatus(ctx, &repository.InsertTaskStatusParams{
 		Project:       types.NewNullIDV7FromIDV7(&project),
-		Name:          "Done",
+		Name:          doneName,
 		FromTodo:      false,
 		AfterStatuses: []types.IDV7{inProgress.ID},
 	}); err != nil {
 		i.logger.Warn(
 			"failed to seed default task status",
 			zap.String("project_id", project.String()),
-			zap.String("name", "Done"),
+			zap.String("name", doneName),
 			zap.Error(err),
 		)
-		return fmt.Errorf("failed to seed default task status %q: %w", "Done", err)
+		return fmt.Errorf("failed to seed default task status %q: %w", doneName, err)
 	}
 	return nil
 }

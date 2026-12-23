@@ -642,7 +642,7 @@ A NULL status on a task means **todo** and is conceptually one of:
 - **archived** if `archived_at IS NOT NULL`
 - **new / todo** otherwise
 
-The default seed installed on every new project is the minimal `In progress` (`from_todo=true`, no `after_statuses`) → `Done` (`after_statuses=[in_progress.id]`) flow. `Todo` is implicit (NULL).
+The default seed installed on every new project is the minimal `In progress` (`from_todo=true`, no `after_statuses`) → `Done` (`after_statuses=[in_progress.id]`) flow. They are named in the language of `CreateParams.Locale` (English when nil; `POST /projects` gives the request's): plain names, which members of every language see and the project admins may change. `Todo` is implicit (NULL).
 
 #### Transition rule
 

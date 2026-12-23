@@ -8,7 +8,9 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"busypeople.tech/server/internal/pkg/db/repository"
 	projectsPkg "busypeople.tech/server/internal/pkg/projects"
+	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
 	"busypeople.tech/server/internal/pkg/rest/resources/projects"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
 	"busypeople.tech/server/pkg/types"
@@ -62,6 +64,21 @@ func Test_Resource_HandlePost(t *testing.T) {
 		).Return(newProjectMock(t, pid, wsID), nil).Once()
 
 		_, err := r.HandlePost(t.Context(), projects.PostInput{Name: "Plan", Group: &group, WorkspaceID: wsID})
+		require.NoError(t, err)
+	})
+
+	t.Run("forwards the language of the request", func(t *testing.T) {
+		r, m := getInstance(t)
+		m.projects.On("Create",
+			mock.Anything,
+			mock.MatchedBy(func(cp projectsPkg.CreateParams) bool {
+				return cp.Locale != nil && cp.Locale.Code() == repository.LocaleFrFR
+			}),
+			mock.Anything,
+		).Return(newProjectMock(t, types.NewIDV7Random(), wsID), nil).Once()
+
+		ctx := locale.WithID(t.Context(), repository.LocaleFrFR)
+		_, err := r.HandlePost(ctx, projects.PostInput{Name: "Plan", WorkspaceID: wsID})
 		require.NoError(t, err)
 	})
 

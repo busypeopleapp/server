@@ -66,6 +66,7 @@ func (r *Resources) HandlePost(ctx context.Context, in PostInput) (route.Respons
 		Admins:            in.Admins,
 		Members:           in.Members,
 		Actor:             authctx.GetUserID(ctx),
+		Locale:            loc,
 	})
 
 	switch {

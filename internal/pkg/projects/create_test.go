@@ -15,6 +15,7 @@ import (
 	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/pkg/types"
@@ -29,6 +30,13 @@ import (
 // implicit "todo" so we do NOT seed a Todo status.
 func expectDefaultTaskStatusSeeds(t testing.TB, m mocks, pid types.IDV7) {
 	t.Helper()
+	expectNamedTaskStatusSeeds(t, m, pid, "In progress", "Done")
+}
+
+// expectNamedTaskStatusSeeds is expectDefaultTaskStatusSeeds with the names
+// the two statuses are expected to have.
+func expectNamedTaskStatusSeeds(t testing.TB, m mocks, pid types.IDV7, inProgress, done string) {
+	t.Helper()
 	now := time.Now().UTC()
 	cols := []string{
 		"id", "project", "name", "after_statuses", "from_todo",
@@ -38,15 +46,15 @@ func expectDefaultTaskStatusSeeds(t testing.TB, m mocks, pid types.IDV7) {
 	doneID := types.NewIDV7Random()
 
 	m.write.ExpectQuery("-- name: InsertTaskStatus").
-		WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, "In progress", true, pgtype.Text{}, []types.IDV7{}, pgtype.Float8{}, pgtype.Float8{}).
+		WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, inProgress, true, pgtype.Text{}, []types.IDV7{}, pgtype.Float8{}, pgtype.Float8{}).
 		WillReturnRows(m.write.NewRows(cols).
-			AddRow(inProgressID, types.NewNullIDV7FromIDV7(&pid), "In progress", []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+			AddRow(inProgressID, types.NewNullIDV7FromIDV7(&pid), inProgress, []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
 		)
 
 	m.write.ExpectQuery("-- name: InsertTaskStatus").
-		WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, "Done", false, pgtype.Text{}, []types.IDV7{inProgressID}, pgtype.Float8{}, pgtype.Float8{}).
+		WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, done, false, pgtype.Text{}, []types.IDV7{inProgressID}, pgtype.Float8{}, pgtype.Float8{}).
 		WillReturnRows(m.write.NewRows(cols).
-			AddRow(doneID, types.NewNullIDV7FromIDV7(&pid), "Done", []types.IDV7{inProgressID}, false, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+			AddRow(doneID, types.NewNullIDV7FromIDV7(&pid), done, []types.IDV7{inProgressID}, false, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
 		)
 }
 
@@ -123,6 +131,34 @@ func Test_Instance_Create(t *testing.T) {
 		assert.Equal(t, "Plan", p.Name())
 		assert.Equal(t, wsID, p.Workspace())
 		assert.False(t, p.Private())
+	})
+
+	t.Run("names the default statuses in the given language", func(t *testing.T) {
+		french, err := i18n.Get(repository.LocaleFrFR)
+		require.NoError(t, err)
+		require.NoError(t, french.Load(t.Context(), nil))
+
+		i, m := getInstance(t)
+		wsID := types.NewIDV7Random()
+		pid := types.NewIDV7Random()
+		now := time.Now().UTC()
+
+		m.write.ExpectBegin()
+		expectNoQuotaWorkspace(t, m, wsID)
+		expectProjectSlugPick(m, wsID, "plan")
+		m.write.ExpectQuery("-- name: InsertProject").
+			WithArgs("Plan", wsID, pgtype.Text{}, pgtype.Text{}, false, "plan", false, false, pgtype.Int2{}, pgtype.Int4{}, pgtype.Date{}, types.NullIDV7{}).
+			WillReturnRows(
+				m.write.NewRows([]string{"id", "name", "description", "workspace", "created_at", "updated_at", "lucide_icon", "private", "slug", "milestones_enabled", "sprints_enabled", "sprint_start_day", "sprint_length_days", "sprint_begin_date", "current_sprint", "archived_at", "project_group", "statuses_from_group"}).
+					AddRow(pid, "Plan", pgtype.Text{}, wsID, now, now, pgtype.Text{}, false, "slug", false, false, pgtype.Int2{}, pgtype.Int4{}, pgtype.Date{}, int32(1), nil, nil, false),
+			)
+		expectBrokerProjectCreated(t, m, pid, wsID)
+		expectAdminLogProjectCreated(t, m, pid, nil)
+		expectNamedTaskStatusSeeds(t, m, pid, "En cours", "Fait")
+		m.write.ExpectCommit()
+
+		_, err = i.Create(t.Context(), projects.CreateParams{Name: "Plan", Workspace: wsID, Locale: french})
+		require.NoError(t, err)
 	})
 
 	t.Run("private project forwards the flag", func(t *testing.T) {
