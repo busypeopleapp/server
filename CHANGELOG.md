@@ -21,6 +21,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - accept only published versions of our other repositories ([#20](https://github.com/busypeopleapp/server/issues/20)) ([8f1333c](https://github.com/busypeopleapp/server/commit/8f1333cc0f6f075941180988318581c0aecf625e))
 - gather the next release on the next branch, main holds released code only ([#18](https://github.com/busypeopleapp/server/issues/18)) ([f704afc](https://github.com/busypeopleapp/server/commit/f704afcad54515136714190d308bea5990f9a1bb))
 
+### Feat
+
+#### database
+- store the live changes clients will catch up on ([#24](https://github.com/busypeopleapp/server/issues/24)) ([7dbabb1](https://github.com/busypeopleapp/server/commit/7dbabb17dbbed01165ebb842918045c95cf92aee))
+
+#### documentation
+- store the live changes clients will catch up on ([#24](https://github.com/busypeopleapp/server/issues/24)) ([7dbabb1](https://github.com/busypeopleapp/server/commit/7dbabb17dbbed01165ebb842918045c95cf92aee))
+
+#### foundation
+- store the live changes clients will catch up on ([#24](https://github.com/busypeopleapp/server/issues/24)) ([7dbabb1](https://github.com/busypeopleapp/server/commit/7dbabb17dbbed01165ebb842918045c95cf92aee))
+
+#### translations
+- store the live changes clients will catch up on ([#24](https://github.com/busypeopleapp/server/issues/24)) ([7dbabb1](https://github.com/busypeopleapp/server/commit/7dbabb17dbbed01165ebb842918045c95cf92aee))
+
 ### Fix
 
 #### documentation
