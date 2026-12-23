@@ -74,7 +74,7 @@ Nothing is credited to the storage counter until the row actually flips, and `Ma
 | `ErrContentMismatch`    | Uploaded bytes sniff as a type the instance refuses                                                            |
 | `ErrInvalidPicture`     | A profile picture is refused (a `*PictureError` naming its `Problem`)                                          |
 | `ErrNameInvalid`        | File name is empty or longer than 255 characters                                                               |
-| `ErrNoStorage`          | Neither the workspace nor the instance has a usable storage backend                                            |
+| `ErrNoStorage`          | The workspace has no storage, or an unavailable one                                                            |
 | `ErrNoSuchFile`         | File not found by ID                                                                                           |
 | `ErrNoSuchVariant`      | File has no rendition of the requested kind and width                                                          |
 | `ErrNotPending`         | Content was already uploaded, or the row was never awaiting it                                                 |

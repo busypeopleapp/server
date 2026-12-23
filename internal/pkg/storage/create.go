@@ -52,6 +52,8 @@ func (i *Instance) CreateAzureBlob(
 	return i.create(ctx, name, repository.StorageTypeAzblob, set)
 }
 
+// create inserts a storage. The first one becomes the default, and goes to
+// the workspaces waiting for a storage in the same transaction.
 func (i *Instance) create(
 	ctx context.Context,
 	name string,
@@ -66,7 +68,13 @@ func (i *Instance) create(
 		return nil, err
 	}
 
-	row, err := i.db.Write().GetRepository().InsertStorage(ctx, &repository.InsertStorageParams{
+	tx, _, err := db.EnsureTx(ctx, i.db, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer db.RollbackIfNeeded(ctx, &tx, i.logger)
+
+	row, err := i.db.Write().GetRepository().WithTx(tx).InsertStorage(ctx, &repository.InsertStorageParams{
 		Name:     name,
 		Type:     typ,
 		Settings: settings,
@@ -78,6 +86,16 @@ func (i *Instance) create(
 		i.logger.Warn("failed to insert storage", zap.Error(err))
 		return nil, db.Error(err)
 	}
+	forget := func(context.Context) {}
+	if row.IsDefault {
+		if forget, err = i.workspaces.AssignDefaultStorage(ctx, tx); err != nil {
+			return nil, fmt.Errorf("failed to assign the storage to workspaces: %w", err)
+		}
+	}
+	if err = db.CommitIfOwned(ctx, &tx); err != nil {
+		return nil, err
+	}
+	forget(ctx)
 
 	if refreshErr := i.refreshList(ctx); refreshErr != nil {
 		return nil, refreshErr

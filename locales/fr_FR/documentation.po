@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:45+0100\n"
+"POT-Creation-Date: 2026-12-23 18:26+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -342,11 +342,11 @@ msgstr "Indicateur d'activation"
 msgid "Active members"
 msgstr "Membres actifs"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:427
+#: internal/pkg/rest/resources/workspaces/inputs.go:428
 msgid "Active members of the workspace to add"
 msgstr "Membres actifs de l’espace de travail à ajouter"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:451
+#: internal/pkg/rest/resources/workspaces/inputs.go:452
 msgid ""
 "Active members of the workspace to add; those already in the group are "
 "skipped"
@@ -777,7 +777,7 @@ msgstr "Un événement sur la journée entière"
 msgid "An all-day event: start and end at midnight UTC"
 msgstr "Un événement sur la journée entière : début et fin à minuit UTC"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:133
+#: internal/pkg/rest/resources/workspaces/inputs.go:134
 msgid "An email to look up in the directory, without signing in"
 msgstr "Un e-mail à chercher dans l’annuaire, sans connexion"
 
@@ -1654,7 +1654,7 @@ msgstr "Vérifier le slug d’un espace de travail"
 msgid "Check session"
 msgstr "Vérifier la session"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:367
+#: internal/pkg/rest/resources/workspaces/inputs.go:368
 msgid ""
 "Check the changes and return the settings as they would be, without saving "
 "them"
@@ -2020,7 +2020,7 @@ msgstr ""
 "travail. Le quota de projets de l’espace de travail s’applique dans les deux "
 "cas."
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:80
+#: internal/pkg/rest/resources/workspaces/route_post.go:91
 msgid "Create a new workspace"
 msgstr "Créer un nouvel espace de travail"
 
@@ -2145,7 +2145,16 @@ msgstr ""
 "travail. Renvoyer le même espace de travail ne change rien. Les "
 "administrateurs de l’instance ne peuvent pas le modifier."
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:78
+#: internal/pkg/rest/resources/workspaces/inputs.go:47
+msgid ""
+"Create the workspace without a storage, even when the instance has a default "
+"one: it takes no file until one is assigned, once; not with storage"
+msgstr ""
+"Créer l’espace de travail sans stockage, même quand l’instance en a un par "
+"défaut : il n’accepte aucun fichier tant qu’un stockage ne lui est pas "
+"attribué, une seule fois ; pas avec storage"
+
+#: internal/pkg/rest/resources/workspaces/route_post.go:89
 msgid "Create workspace"
 msgstr "Créer un espace de travail"
 
@@ -2197,7 +2206,7 @@ msgstr "Informations relatives au stockage créé"
 msgid "Created user information"
 msgstr "Informations sur l’utilisateur créé"
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:71
+#: internal/pkg/rest/resources/workspaces/route_post.go:77
 msgid "Created workspace information"
 msgstr "Informations sur l’espace de travail créé"
 
@@ -2937,7 +2946,7 @@ msgstr "Adresse e-mail du compte du propriétaire, créé s’il n’existe pas"
 msgid "Email address of the person"
 msgstr "Adresse e-mail de la personne"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:157
+#: internal/pkg/rest/resources/workspaces/inputs.go:158
 msgid "Email address of the person to add"
 msgstr "Adresse email de la personne à ajouter"
 
@@ -3053,7 +3062,7 @@ msgstr "Fin du créneau (UTC) ; null quand aucun ne tient avant searched_until"
 msgid "End one of my sessions"
 msgstr "Terminer une de mes sessions"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:379
+#: internal/pkg/rest/resources/workspaces/inputs.go:380
 msgid "End, HH:MM (24:00 for midnight)"
 msgstr "Fin, HH:MM (24:00 pour minuit)"
 
@@ -3253,7 +3262,7 @@ msgstr "Chaque type, et si cette instance le dessine"
 msgid "Every scope"
 msgstr "Toutes les portées"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:272
+#: internal/pkg/rest/resources/workspaces/inputs.go:273
 #: internal/pkg/rest/resources/projects/inputs.go:505
 #: internal/pkg/rest/resources/projectgroups/inputs.go:76
 msgid "Exact email match"
@@ -4281,11 +4290,11 @@ msgstr "Portées accordées de la ressource, comme mcp:read et mcp:write"
 msgid "Group deleted"
 msgstr "Groupe supprimé"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:426
+#: internal/pkg/rest/resources/workspaces/inputs.go:427
 msgid "Group description"
 msgstr "Description du groupe"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:425
+#: internal/pkg/rest/resources/workspaces/inputs.go:426
 msgid "Group name, unique in the workspace whatever its case"
 msgstr ""
 "Nom du groupe, unique dans l’espace de travail quelle que soit la casse"
@@ -4294,7 +4303,7 @@ msgstr ""
 msgid "Groups of the workspace"
 msgstr "Groupes de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:167
+#: internal/pkg/rest/resources/workspaces/inputs.go:168
 msgid "Groups of the workspace to add the member to"
 msgstr "Groupes de l'espace de travail auxquels ajouter le membre"
 
@@ -4445,7 +4454,7 @@ msgstr "Combien de notifications sont non lues"
 msgid "How many notifications were marked read"
 msgstr "Combien de notifications ont été marquées comme lues"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:467
+#: internal/pkg/rest/resources/workspaces/inputs.go:468
 msgid "How many of each kind, up to 50 (10 by default)"
 msgstr "Combien de chaque sorte, jusqu'à 50 (10 par défaut)"
 
@@ -4732,7 +4741,7 @@ msgstr "Identifiant de l’appareil"
 msgid "Identifier of the document"
 msgstr "Identifiant du document"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:65
+#: internal/pkg/rest/resources/workspaces/inputs.go:66
 msgid "Identifier of the domain"
 msgstr "Identifiant du domaine"
 
@@ -4799,12 +4808,12 @@ msgstr "Identifiant du dossier dans lequel elle est liée"
 msgid "Identifier of the grant"
 msgstr "Identifiant de l’autorisation"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:410
-#: internal/pkg/rest/resources/workspaces/inputs.go:418
-#: internal/pkg/rest/resources/workspaces/inputs.go:434
-#: internal/pkg/rest/resources/workspaces/inputs.go:443
-#: internal/pkg/rest/resources/workspaces/inputs.go:450
-#: internal/pkg/rest/resources/workspaces/inputs.go:458
+#: internal/pkg/rest/resources/workspaces/inputs.go:411
+#: internal/pkg/rest/resources/workspaces/inputs.go:419
+#: internal/pkg/rest/resources/workspaces/inputs.go:435
+#: internal/pkg/rest/resources/workspaces/inputs.go:444
+#: internal/pkg/rest/resources/workspaces/inputs.go:451
+#: internal/pkg/rest/resources/workspaces/inputs.go:459
 #: internal/pkg/rest/resources/documents/inputs.go:545
 #: internal/pkg/rest/resources/documents/inputs.go:553
 #: internal/pkg/rest/resources/documents/inputs.go:561
@@ -4819,9 +4828,9 @@ msgstr "Identifiant de l’appareil de l’invité, qui distingue ses appareils"
 msgid "Identifier of the identity"
 msgstr "Identifiant de l’identité"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:89
-#: internal/pkg/rest/resources/workspaces/inputs.go:132
-#: internal/pkg/rest/resources/workspaces/inputs.go:140
+#: internal/pkg/rest/resources/workspaces/inputs.go:90
+#: internal/pkg/rest/resources/workspaces/inputs.go:133
+#: internal/pkg/rest/resources/workspaces/inputs.go:141
 msgid "Identifier of the identity provider"
 msgstr "Identifiant du fournisseur d’identité"
 
@@ -4879,7 +4888,7 @@ msgstr "Identifiant de la liaison"
 #: internal/pkg/rest/resources/chats/inputs.go:103
 #: internal/pkg/rest/resources/chats/inputs.go:112
 #: internal/pkg/rest/resources/chats/outputs.go:19
-#: internal/pkg/rest/resources/workspaces/inputs.go:492
+#: internal/pkg/rest/resources/workspaces/inputs.go:493
 #: internal/pkg/rest/resources/exports/inputs.go:21
 msgid "Identifier of the member"
 msgstr "Identifiant du membre"
@@ -5138,14 +5147,14 @@ msgid "Identifier of the trusted browser"
 msgstr "Identifiant du navigateur de confiance"
 
 #: internal/pkg/rest/resources/chats/inputs.go:146
-#: internal/pkg/rest/resources/workspaces/inputs.go:148
-#: internal/pkg/rest/resources/workspaces/inputs.go:177
-#: internal/pkg/rest/resources/workspaces/inputs.go:212
-#: internal/pkg/rest/resources/workspaces/inputs.go:220
-#: internal/pkg/rest/resources/workspaces/inputs.go:256
-#: internal/pkg/rest/resources/workspaces/inputs.go:308
-#: internal/pkg/rest/resources/workspaces/inputs.go:319
-#: internal/pkg/rest/resources/workspaces/inputs.go:459
+#: internal/pkg/rest/resources/workspaces/inputs.go:149
+#: internal/pkg/rest/resources/workspaces/inputs.go:178
+#: internal/pkg/rest/resources/workspaces/inputs.go:213
+#: internal/pkg/rest/resources/workspaces/inputs.go:221
+#: internal/pkg/rest/resources/workspaces/inputs.go:257
+#: internal/pkg/rest/resources/workspaces/inputs.go:309
+#: internal/pkg/rest/resources/workspaces/inputs.go:320
+#: internal/pkg/rest/resources/workspaces/inputs.go:460
 #: internal/pkg/rest/resources/documents/inputs.go:158
 #: internal/pkg/rest/resources/e2ee/inputs.go:24
 #: internal/pkg/rest/resources/mfa/inputs.go:67
@@ -5179,10 +5188,10 @@ msgid "Identifier of the welcome"
 msgstr "Identifiant du welcome"
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:28
-#: internal/pkg/rest/resources/workspaces/inputs.go:307
-#: internal/pkg/rest/resources/workspaces/inputs.go:318
-#: internal/pkg/rest/resources/workspaces/inputs.go:352
-#: internal/pkg/rest/resources/workspaces/inputs.go:491
+#: internal/pkg/rest/resources/workspaces/inputs.go:308
+#: internal/pkg/rest/resources/workspaces/inputs.go:319
+#: internal/pkg/rest/resources/workspaces/inputs.go:353
+#: internal/pkg/rest/resources/workspaces/inputs.go:492
 #: internal/pkg/rest/resources/exports/inputs.go:20
 msgid "Identifier of the workspace"
 msgstr "Identifiant de l’espace de travail"
@@ -5200,7 +5209,7 @@ msgstr "Identifiant de l’espace de travail dans le SaaS"
 msgid "Identifier of the workspace on the instance"
 msgstr "Identifiant de l’espace de travail sur l’instance"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:337
+#: internal/pkg/rest/resources/workspaces/inputs.go:338
 msgid "Identifier of the workspace to update"
 msgstr "Identifiant de l’espace de travail à mettre à jour"
 
@@ -5323,7 +5332,7 @@ msgstr "Si vrai, ne renvoie que les administrateurs du projet"
 msgid "If true, only return the group admins"
 msgstr "Si vrai, ne renvoie que les administrateurs du groupe"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:273
+#: internal/pkg/rest/resources/workspaces/inputs.go:274
 msgid "If true, only return workspace admins"
 msgstr "Si vrai, ne renvoie que les administrateurs de l’espace de travail"
 
@@ -5691,6 +5700,10 @@ msgstr "Forfait invalide, fonctionnalités ou limites inconnues"
 #: internal/pkg/rest/resources/workspaces/route_emoji.go:87
 msgid "Invalid shortcode or image"
 msgstr "Code ou image invalide"
+
+#: internal/pkg/rest/resources/workspaces/route_post.go:87
+msgid "Invalid slug, unknown storage, or a storage given with no_storage"
+msgstr "Slug invalide, stockage inconnu, ou stockage indiqué avec no_storage"
 
 #: internal/pkg/rest/resources/users/route_activate_patch.go:116
 #: internal/pkg/rest/resources/users/route_recover_patch.go:100
@@ -6212,7 +6225,7 @@ msgstr ""
 "Étiquettes : catégorie::valeur, ou identifiants de valeur, des catégories "
 "d'étiquettes de pages de l'espace de travail (jusqu'à 50)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:163
+#: internal/pkg/rest/resources/workspaces/inputs.go:164
 msgid ""
 "Language of a new account (default: the workspace's default language); "
 "ignored for an existing account"
@@ -6346,23 +6359,23 @@ msgstr ""
 "lequel. Le contenu reste lisible par les administrateurs de l’espace de "
 "travail."
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:275
+#: internal/pkg/rest/resources/workspaces/inputs.go:276
 msgid "Leaves out the members of this group"
 msgstr "Exclut les membres de ce groupe"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:277
+#: internal/pkg/rest/resources/workspaces/inputs.go:278
 msgid "Leaves out the members of this project group"
 msgstr "Exclut les membres de ce groupe de projets"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:276
+#: internal/pkg/rest/resources/workspaces/inputs.go:277
 msgid "Leaves out the members of this project, its own and its group's"
 msgstr "Exclut les membres de ce projet, les siens et ceux de son groupe"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:278
+#: internal/pkg/rest/resources/workspaces/inputs.go:279
 msgid "Leaves out the participants of this chat"
 msgstr "Exclut les participants de cette discussion"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:280
+#: internal/pkg/rest/resources/workspaces/inputs.go:281
 msgid ""
 "Leaves out these users (repeat the param: ?exclude=a&exclude=b), up to 100"
 msgstr ""
@@ -7498,7 +7511,7 @@ msgstr ""
 msgid "Make the group private or open"
 msgstr "Rend le groupe privé ou ouvert"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:164
+#: internal/pkg/rest/resources/workspaces/inputs.go:165
 msgid "Make the member a workspace admin"
 msgstr "Faire du membre un administrateur de l’espace de travail"
 
@@ -7818,7 +7831,7 @@ msgstr "Membres du groupe qui sont membres actifs de l’espace de travail"
 msgid "Members the restrictions do not apply to"
 msgstr "Membres auxquels les restrictions ne s’appliquent pas"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:388
+#: internal/pkg/rest/resources/workspaces/inputs.go:389
 msgid "Members the restrictions outside working hours do not apply to"
 msgstr ""
 "Membres auxquels les restrictions hors des horaires de travail ne "
@@ -8370,7 +8383,7 @@ msgstr "Nouveau jour de la semaine où commencent les sprints"
 msgid "New description (empty string removes it)"
 msgstr "Nouvelle description (une chaîne vide la supprime)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:436
+#: internal/pkg/rest/resources/workspaces/inputs.go:437
 msgid "New description; an empty string clears it"
 msgstr "Nouvelle description ; une chaîne vide l’efface"
 
@@ -8406,7 +8419,7 @@ msgstr "Nouveau nom du dossier"
 msgid "New from_todo flag"
 msgstr "Nouvelle valeur de l’indicateur from_todo"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:435
+#: internal/pkg/rest/resources/workspaces/inputs.go:436
 msgid "New group name"
 msgstr "Nouveau nom du groupe"
 
@@ -8555,7 +8568,7 @@ msgstr ""
 "Nouveau numéro de sprint (tâches de premier niveau uniquement ; pas un "
 "sprint clôturé) ; null retire la tâche de son sprint"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:344
+#: internal/pkg/rest/resources/workspaces/inputs.go:345
 msgid ""
 "New state: active (everything allowed), read_only (members only read) or "
 "locked (members only leave with their data)"
@@ -8598,24 +8611,24 @@ msgid "New value as string"
 msgstr "Nouvelle valeur sous forme de chaîne de caractères"
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:44
-#: internal/pkg/rest/resources/workspaces/inputs.go:340
 msgid "New workspace description"
 msgstr "Nouvelle description de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:330
+#: internal/pkg/rest/resources/workspaces/inputs.go:331
+#: internal/pkg/rest/resources/workspaces/inputs.go:341
 msgid "New workspace description; an empty string clears it"
 msgstr "Nouvelle description de l’espace de travail ; une chaîne vide l’efface"
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:42
-#: internal/pkg/rest/resources/workspaces/inputs.go:338
+#: internal/pkg/rest/resources/workspaces/inputs.go:339
 msgid "New workspace name"
 msgstr "Nouveau nom de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:329
+#: internal/pkg/rest/resources/workspaces/inputs.go:330
 msgid "New workspace name; cannot be blank"
 msgstr "Nouveau nom de l’espace de travail ; ne peut pas être vide"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:339
+#: internal/pkg/rest/resources/workspaces/inputs.go:340
 msgid "New workspace slug"
 msgstr "Nouveau slug de l’espace de travail"
 
@@ -8726,7 +8739,7 @@ msgid "No such request, or it expired"
 msgstr "Demande inexistante, ou expirée"
 
 #: internal/pkg/rest/resources/workspaces/route_delete_id.go:48
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:114
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:112
 msgid "No such workspace"
 msgstr "Aucun espace de travail correspondant"
 
@@ -9301,7 +9314,11 @@ msgstr ""
 "Seulement les tâches ayant cette étiquette, catégorie::valeur (répéter le "
 "paramètre, jusqu'à 50)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:475
+#: internal/pkg/rest/resources/users/inputs.go:17
+msgid "Only the current members of this workspace"
+msgstr "Seulement les membres actuels de cet espace de travail"
+
+#: internal/pkg/rest/resources/workspaces/inputs.go:476
 msgid "Only the events after this moment (RFC 3339)"
 msgstr "Seulement les événements après ce moment (RFC 3339)"
 
@@ -9788,14 +9805,14 @@ msgstr ""
 "Correspondance partielle insensible à la casse sur le nom de la tâche ; un "
 "numéro de tâche (123 ou #123) correspond aussi à cette tâche"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:466
+#: internal/pkg/rest/resources/workspaces/inputs.go:467
 msgid ""
 "Partial, case-insensitive match on names; empty for the first of each kind"
 msgstr ""
 "Correspondance partielle sur les noms, sans tenir compte de la casse ; vide "
 "pour les premiers de chaque sorte"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:403
+#: internal/pkg/rest/resources/workspaces/inputs.go:404
 msgid "Partial, case-insensitive match on the group name"
 msgstr "Correspondance partielle, insensible à la casse, sur le nom du groupe"
 
@@ -10004,7 +10021,7 @@ msgstr ""
 "Fonctionnalité de forfait qui conditionne le paramètre (voir GET /workspaces/"
 "plan)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:341
+#: internal/pkg/rest/resources/workspaces/inputs.go:342
 msgid "Plan identifier to assign"
 msgstr "Identifiant du forfait à attribuer"
 
@@ -10036,7 +10053,7 @@ msgstr "Sondage clos"
 msgid "Position in the workspace"
 msgstr "Poste dans l'espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:165
+#: internal/pkg/rest/resources/workspaces/inputs.go:166
 msgid ""
 "Position in the workspace (up to 100 characters, on one line), for an "
 "existing account too"
@@ -10044,8 +10061,8 @@ msgstr ""
 "Poste dans l'espace de travail (100 caractères au plus, sur une ligne), "
 "aussi pour un compte existant"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:184
-#: internal/pkg/rest/resources/workspaces/inputs.go:192
+#: internal/pkg/rest/resources/workspaces/inputs.go:185
+#: internal/pkg/rest/resources/workspaces/inputs.go:193
 msgid ""
 "Position in the workspace (up to 100 characters, on one line); empty or null "
 "clears it"
@@ -10238,7 +10255,7 @@ msgstr "Projets"
 msgid "Projects a page is linked to"
 msgstr "Projets auxquels une page est liée"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:166
+#: internal/pkg/rest/resources/workspaces/inputs.go:167
 msgid ""
 "Projects of the workspace, not archived, to add the member to (as a member)"
 msgstr ""
@@ -10841,7 +10858,7 @@ msgstr "Retirer un membre du groupe de projets"
 msgid "Remove project member"
 msgstr "Retirer un membre du projet"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:342
+#: internal/pkg/rest/resources/workspaces/inputs.go:343
 msgid "Remove the assigned plan"
 msgstr "Retirer le forfait attribué"
 
@@ -12318,7 +12335,7 @@ msgstr ""
 "Paramètres que l’offre désactiverait ou abaisserait ; leurs valeurs sont "
 "conservées"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:366
+#: internal/pkg/rest/resources/workspaces/inputs.go:367
 msgid ""
 "Settings to change, by key: the new value as a string, or null to reset it "
 "to its default"
@@ -12407,11 +12424,11 @@ msgstr "Identifiant TURN de courte durée"
 msgid "Short-lived TURN username"
 msgstr "Nom d’utilisateur TURN de courte durée"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:242
+#: internal/pkg/rest/resources/workspaces/inputs.go:243
 msgid "Shortcode of the emoji, without colons"
 msgstr "Code de l’emoji, sans les deux-points"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:234
+#: internal/pkg/rest/resources/workspaces/inputs.go:235
 msgid ""
 "Shortcode of the emoji, without colons: 2 to 32 lowercase letters, digits, _ "
 "or -"
@@ -12537,11 +12554,11 @@ msgstr "Taille du rendu en octets"
 msgid "Skip a setup step, dismiss or reset the checklist"
 msgstr "Passer une étape de démarrage, masquer ou recommencer la liste"
 
-#: internal/pkg/rest/resources/workspaces/route_post.go:76
+#: internal/pkg/rest/resources/workspaces/route_post.go:82
 msgid "Slug is already used"
 msgstr "Ce slug est déjà utilisé"
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:119
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:117
 msgid "Slug is already used or storage is already set"
 msgstr "Le slug est déjà utilisé ou l'espace de stockage est déjà défini"
 
@@ -12594,7 +12611,7 @@ msgstr ""
 "Ordre de tri : created (par défaut), name, assignee, due_date, done_at, "
 "position (ordre manuel ; filtrer sur un seul statut ou un seul parent)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:274
+#: internal/pkg/rest/resources/workspaces/inputs.go:275
 msgid ""
 "Sort order: name (last then first name, the default), joined (newest first) "
 "or admins_first (admins, then by name)"
@@ -12705,7 +12722,7 @@ msgstr "Début de la cible : la série, ou l’occurrence"
 msgid "Start with a table of contents (html, docx, pdf)"
 msgstr "Commencer par une table des matières (html, docx, pdf)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:378
+#: internal/pkg/rest/resources/workspaces/inputs.go:379
 msgid "Start, HH:MM"
 msgstr "Début, HH:MM"
 
@@ -12924,7 +12941,7 @@ msgstr "Suppression de l'espace de stockage"
 msgid "Storage display name"
 msgstr "Nom d'affichage du stockage"
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:124
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:122
 #: internal/pkg/rest/resources/storages/route_get_by_id.go:57
 #: internal/pkg/rest/resources/storages/route_patch.go:72
 #: internal/pkg/rest/resources/storages/route_put_default.go:49
@@ -12936,7 +12953,7 @@ msgstr "Le stockage n'existe pas"
 msgid "Storage driver type"
 msgstr "Type de pilote de stockage"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:343
+#: internal/pkg/rest/resources/workspaces/inputs.go:344
 msgid ""
 "Storage identifier to assign. Allowed only when the workspace currently has "
 "no storage; sticky once set."
@@ -12947,12 +12964,13 @@ msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:46
 msgid ""
-"Storage identifier to assign. When omitted, the instance default storage is "
-"used (or none if no default is configured). Immutable after creation."
+"Storage identifier to assign. When omitted or null, the instance default "
+"storage is used (or, while there is none, the first one created later). "
+"Immutable after creation."
 msgstr ""
-"Identifiant de stockage à attribuer. S'il est omis, le stockage par défaut "
-"de l'instance est utilisé (ou aucun si aucun stockage par défaut n'est "
-"configuré). Immuable après création."
+"Identifiant du stockage à attribuer. S’il est omis ou null, le stockage par "
+"défaut de l’instance est utilisé (ou, tant qu’il n’y en a pas, le premier "
+"créé ensuite). Non modifiable après la création."
 
 #: internal/pkg/rest/resources/storages/route_get_by_id.go:52
 msgid "Storage information"
@@ -13428,7 +13446,7 @@ msgstr ""
 msgid "The CalDAV server address, given with the password"
 msgstr "L'adresse du serveur CalDAV, donnée avec le mot de passe"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:120
+#: internal/pkg/rest/resources/workspaces/inputs.go:121
 msgid "The DN of the service account that finds the users"
 msgstr "Le DN du compte de service qui trouve les utilisateurs"
 
@@ -13440,7 +13458,7 @@ msgstr "Le statut HTTP de la dernière réponse ; null sans réponse"
 msgid "The ID token claim holding the email"
 msgstr "Le claim de l’ID token qui contient l’e-mail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:103
+#: internal/pkg/rest/resources/workspaces/inputs.go:104
 msgid "The ID token claim holding the email, email by default"
 msgstr "Le claim de l’ID token qui contient l’e-mail, email par défaut"
 
@@ -13448,7 +13466,7 @@ msgstr "Le claim de l’ID token qui contient l’e-mail, email par défaut"
 msgid "The IP the session signed in from; null when unknown"
 msgstr "L’IP depuis laquelle la session s’est connectée ; null si inconnue"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:94
+#: internal/pkg/rest/resources/workspaces/inputs.go:95
 msgid ""
 "The LDAP configuration, replaced whole; an empty bind_password keeps the "
 "current one"
@@ -13456,11 +13474,11 @@ msgstr ""
 "La configuration LDAP, remplacée entièrement ; un bind_password vide "
 "conserve l’actuel"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:82
+#: internal/pkg/rest/resources/workspaces/inputs.go:83
 msgid "The LDAP configuration, required for ldap"
 msgstr "La configuration LDAP, requise pour ldap"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:92
+#: internal/pkg/rest/resources/workspaces/inputs.go:93
 msgid ""
 "The OpenID Connect configuration, replaced whole; an empty client_secret "
 "keeps the current one"
@@ -13468,11 +13486,11 @@ msgstr ""
 "La configuration OpenID Connect, remplacée entièrement ; un client_secret "
 "vide conserve l’actuel"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:80
+#: internal/pkg/rest/resources/workspaces/inputs.go:81
 msgid "The OpenID Connect configuration, required for oidc"
 msgstr "La configuration OpenID Connect, requise pour oidc"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:119
+#: internal/pkg/rest/resources/workspaces/inputs.go:120
 msgid ""
 "The PEM certificate of the private authority that signed the directory's "
 "certificate; the system's otherwise"
@@ -13515,11 +13533,11 @@ msgstr ""
 "de ses appels par minute, seul le premier de chaque minute. Conservés "
 "integrations.calls_retention_days jours."
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:93
+#: internal/pkg/rest/resources/workspaces/inputs.go:94
 msgid "The SAML configuration, replaced whole"
 msgstr "La configuration SAML, remplacée entièrement"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:81
+#: internal/pkg/rest/resources/workspaces/inputs.go:82
 msgid "The SAML configuration, required for saml"
 msgstr "La configuration SAML, requise pour saml"
 
@@ -13541,7 +13559,7 @@ msgid "The SaaS manages the plan"
 msgstr "Le SaaS gère ce forfait"
 
 #: internal/pkg/rest/resources/workspaces/route_delete_id.go:46
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:109
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:107
 #: internal/pkg/rest/resources/workspaces/route_post_restore.go:43
 msgid "The SaaS manages the workspace"
 msgstr "Le SaaS gère cet espace de travail"
@@ -13550,7 +13568,7 @@ msgstr "Le SaaS gère cet espace de travail"
 msgid "The TXT record was not found, or the DNS did not answer"
 msgstr "L’enregistrement TXT est introuvable, ou le DNS n’a pas répondu"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:109
+#: internal/pkg/rest/resources/workspaces/inputs.go:110
 msgid ""
 "The URL of the identity provider's metadata, read again every hour; or "
 "metadata_xml"
@@ -13695,7 +13713,7 @@ msgstr "L'archive, un fichier ZIP"
 msgid "The assertion attribute holding the email, when set"
 msgstr "L’attribut de l’assertion qui contient l’e-mail, s’il est défini"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:111
+#: internal/pkg/rest/resources/workspaces/inputs.go:112
 msgid ""
 "The assertion attribute holding the email; empty looks for email, mail and "
 "the emailaddress claim, then an email NameID"
@@ -13707,7 +13725,7 @@ msgstr ""
 msgid "The attribute holding a user's email"
 msgstr "L’attribut qui contient l’e-mail d’un utilisateur"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:124
+#: internal/pkg/rest/resources/workspaces/inputs.go:125
 msgid "The attribute holding a user's email, mail by default"
 msgstr "L’attribut qui contient l’e-mail d’un utilisateur, mail par défaut"
 
@@ -14260,11 +14278,11 @@ msgstr "La liste de démarrage"
 msgid "The chunks"
 msgstr "Les fragments"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:101
+#: internal/pkg/rest/resources/workspaces/inputs.go:102
 msgid "The client ID registered at the identity provider"
 msgstr "Le client ID enregistré chez le fournisseur d’identité"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:102
+#: internal/pkg/rest/resources/workspaces/inputs.go:103
 msgid "The client secret; required to create, empty to keep the current one"
 msgstr "Le secret client ; requis à la création, vide pour conserver l’actuel"
 
@@ -14464,7 +14482,7 @@ msgstr ""
 msgid "The direct chat"
 msgstr "La discussion directe"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:117
+#: internal/pkg/rest/resources/workspaces/inputs.go:118
 msgid ""
 "The directory's URL: ldaps://host[:636], or ldap://host[:389] with start_tls"
 msgstr ""
@@ -14496,7 +14514,7 @@ msgstr ""
 msgid "The domain is removed"
 msgstr "Le domaine est retiré"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:58
+#: internal/pkg/rest/resources/workspaces/inputs.go:59
 msgid "The domain name, e.g. example.com"
 msgstr "Le nom de domaine, par ex. example.com"
 
@@ -14635,7 +14653,7 @@ msgid "The filter finding a user, {email} replaced by the escaped email"
 msgstr ""
 "Le filtre qui trouve un utilisateur, {email} remplacé par l’e-mail échappé"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:123
+#: internal/pkg/rest/resources/workspaces/inputs.go:124
 msgid ""
 "The filter finding a user, {email} replaced by the escaped email; "
 "(mail={email}) by default"
@@ -14726,7 +14744,7 @@ msgstr "Le fournisseur d’identité"
 msgid "The identity provider is removed"
 msgstr "Le fournisseur d’identité est retiré"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:110
+#: internal/pkg/rest/resources/workspaces/inputs.go:111
 msgid "The identity provider's metadata (XML); or metadata_url"
 msgstr "Les métadonnées du fournisseur d’identité (XML) ; ou metadata_url"
 
@@ -14815,7 +14833,7 @@ msgstr ""
 msgid "The invitations"
 msgstr "Les invitations"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:100
+#: internal/pkg/rest/resources/workspaces/inputs.go:101
 msgid ""
 "The issuer URL, whose discovery document is at <issuer>/.well-known/openid-"
 "configuration"
@@ -14833,7 +14851,7 @@ msgstr "La discussion rejointe"
 msgid "The key backup"
 msgstr "La sauvegarde de clés"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:77
+#: internal/pkg/rest/resources/workspaces/inputs.go:78
 msgid ""
 "The kind of identity provider: oidc (OpenID Connect), saml (SAML 2.0) or "
 "ldap (an LDAP directory)"
@@ -15125,8 +15143,8 @@ msgstr ""
 "(device_name) à côté de son propre nom ; nettoyé et coupé à 64 caractères, "
 "jamais refusé. Applications seulement"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:78
-#: internal/pkg/rest/resources/workspaces/inputs.go:90
+#: internal/pkg/rest/resources/workspaces/inputs.go:79
+#: internal/pkg/rest/resources/workspaces/inputs.go:91
 #: internal/pkg/rest/resources/workspaces/outputs.go:274
 msgid "The name on the sign-in button"
 msgstr "Le nom sur le bouton de connexion"
@@ -15745,7 +15763,7 @@ msgstr ""
 msgid "The series it is an occurrence of"
 msgstr "La série dont c’est une occurrence"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:121
+#: internal/pkg/rest/resources/workspaces/inputs.go:122
 msgid ""
 "The service account's password; required to create, empty to keep the "
 "current one"
@@ -16262,7 +16280,7 @@ msgstr ""
 "Les fonds partagés dans l’espace de travail et ceux de l’appelant, des plus "
 "récents aux plus anciens"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:483
+#: internal/pkg/rest/resources/workspaces/inputs.go:484
 msgid "The workspace's slug, typed by the member to confirm"
 msgstr ""
 "L'identifiant de l'espace de travail, saisi par le membre pour confirmer"
@@ -16964,7 +16982,7 @@ msgstr "Modifier un groupe de projets"
 msgid "Update some project properties"
 msgstr "Met à jour certaines propriétés du projet"
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:128
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:126
 msgid ""
 "Update some workspace properties. A workspace the SaaS manages cannot be "
 "changed here."
@@ -16995,7 +17013,7 @@ msgstr ""
 "sessions (account_deactivated). Les utilisateurs changent leur propre fuseau "
 "horaire avec PATCH /users/me."
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:126
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:124
 msgid "Update workspace"
 msgstr "Mettre à jour un espace de travail"
 
@@ -17043,11 +17061,11 @@ msgid "Updated user names"
 msgstr "Noms de l'utilisateur mis à jour"
 
 #: internal/pkg/rest/resources/workspaces/route_patch.go:57
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:104
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:102
 msgid "Updated workspace information"
 msgstr "Informations sur l’espace de travail mis à jour"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:118
+#: internal/pkg/rest/resources/workspaces/inputs.go:119
 msgid "Upgrade an ldap:// connection with StartTLS (required for ldap://)"
 msgstr ""
 "Passer une connexion ldap:// en TLS avec StartTLS (requis pour ldap://)"
@@ -17141,7 +17159,7 @@ msgstr ""
 msgid "User identifiers to add as project members"
 msgstr "Identifiants des utilisateurs à ajouter comme membres du projet"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:298
+#: internal/pkg/rest/resources/workspaces/inputs.go:299
 msgid "User ids to look up (repeat the param)"
 msgstr "Identifiants des utilisateurs à rechercher (répéter le paramètre)"
 
@@ -18044,7 +18062,7 @@ msgstr ""
 "D’où vient l’appartenance : retirer le membre est refusé tant que seul le "
 "groupe la donne"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:122
+#: internal/pkg/rest/resources/workspaces/inputs.go:123
 msgid "Where the users are searched"
 msgstr "Où les utilisateurs sont cherchés"
 
@@ -18224,11 +18242,11 @@ msgstr ""
 "Si les membres sont appelés (discussions directes et groupes) ; les canaux "
 "et sujets ont des salons vocaux"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:91
+#: internal/pkg/rest/resources/workspaces/inputs.go:92
 msgid "Whether members can sign in with it"
 msgstr "Si les membres peuvent se connecter avec"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:79
+#: internal/pkg/rest/resources/workspaces/inputs.go:80
 msgid ""
 "Whether members can sign in with it; needs the plan and the instance to "
 "allow it"
@@ -18876,7 +18894,7 @@ msgstr ""
 "dont un champ, ou un mot de ce champ, commence par un des mots viennent "
 "d'abord, puis par nom, au lieu des administrateurs d'abord"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:271
+#: internal/pkg/rest/resources/workspaces/inputs.go:272
 msgid ""
 "Words, split on spaces, each found inside the first name, last name, email "
 "or nickname, anywhere in the field, ignoring case and accents (jerome finds "
@@ -18898,7 +18916,7 @@ msgstr ""
 "mail ou le surnom, sans tenir compte de la casse ni des accents ; au moins 3 "
 "caractères"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:387
+#: internal/pkg/rest/resources/workspaces/inputs.go:388
 msgid ""
 "Working ranges by week day (monday ... sunday); a day left out or empty is "
 "not worked"
@@ -19026,11 +19044,11 @@ msgstr "L’espace de travail n’existe pas ou est désactivé"
 msgid "Workspace exported from; null once deleted"
 msgstr "Espace de travail exporté ; null une fois supprimé"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:159
+#: internal/pkg/rest/resources/workspaces/inputs.go:160
 msgid "Workspace first name"
 msgstr "Prénom dans l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:179
+#: internal/pkg/rest/resources/workspaces/inputs.go:180
 msgid "Workspace first name; cannot be cleared"
 msgstr "Prénom dans l’espace de travail ; ne peut pas être effacé"
 
@@ -19061,11 +19079,11 @@ msgstr "Informations de l’espace de travail, avec la manière de s’y connect
 msgid "Workspace it is trusted in"
 msgstr "Espace de travail dans lequel il est de confiance"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:161
+#: internal/pkg/rest/resources/workspaces/inputs.go:162
 msgid "Workspace last name"
 msgstr "Nom dans l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:181
+#: internal/pkg/rest/resources/workspaces/inputs.go:182
 msgid "Workspace last name; cannot be cleared"
 msgstr "Nom dans l’espace de travail ; ne peut pas être effacé"
 
@@ -19073,11 +19091,11 @@ msgstr "Nom dans l’espace de travail ; ne peut pas être effacé"
 msgid "Workspace member information"
 msgstr "Informations sur le membre de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:160
+#: internal/pkg/rest/resources/workspaces/inputs.go:161
 msgid "Workspace middle name"
 msgstr "Deuxième prénom dans l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:180
+#: internal/pkg/rest/resources/workspaces/inputs.go:181
 msgid "Workspace middle name; empty clears it"
 msgstr "Deuxième prénom dans l’espace de travail ; vide l’efface"
 
@@ -19087,11 +19105,11 @@ msgstr "Deuxième prénom dans l’espace de travail ; vide l’efface"
 msgid "Workspace name"
 msgstr "Nom de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:162
+#: internal/pkg/rest/resources/workspaces/inputs.go:163
 msgid "Workspace nickname"
 msgstr "Surnom dans l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:182
+#: internal/pkg/rest/resources/workspaces/inputs.go:183
 msgid "Workspace nickname; empty clears it"
 msgstr "Surnom dans l’espace de travail ; vide l’efface"
 
@@ -19153,11 +19171,11 @@ msgstr "Slug de l’espace de travail, son adresse : <slug>.<domain>"
 msgid "Workspace storage quota is reached"
 msgstr "Le quota de stockage de l’espace de travail est atteint"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:158
+#: internal/pkg/rest/resources/workspaces/inputs.go:159
 msgid "Workspace title (civility)"
 msgstr "Titre (civilité) dans l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:178
+#: internal/pkg/rest/resources/workspaces/inputs.go:179
 msgid "Workspace title (civility); empty clears it"
 msgstr "Titre (civilité) dans l’espace de travail ; vide l’efface"
 
@@ -19177,11 +19195,11 @@ msgstr ""
 "Espace de travail dont le fragment concerne les discussions privées, le cas "
 "échéant"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:309
+#: internal/pkg/rest/resources/workspaces/inputs.go:310
 msgid "Workspace-scoped first name for the member (mandatory on PUT)"
 msgstr "Prénom du membre propre à l’espace de travail (obligatoire en PUT)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:310
+#: internal/pkg/rest/resources/workspaces/inputs.go:311
 msgid "Workspace-scoped last name for the member (mandatory on PUT)"
 msgstr "Nom du membre propre à l’espace de travail (obligatoire en PUT)"
 
@@ -19648,7 +19666,7 @@ msgstr ""
 msgid "pending until uploaded, then ready"
 msgstr "pending jusqu'à l'envoi, puis ready"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:279
+#: internal/pkg/rest/resources/workspaces/inputs.go:280
 msgid ""
 "person keeps people only, bot integrations' bots only; both when left out. A "
 "bot's text search matches its handle, never an email"
@@ -19766,10 +19784,6 @@ msgstr "rechercher des projets par nom"
 #: internal/pkg/rest/resources/users/inputs.go:16
 msgid "search users by email"
 msgstr "rechercher les utilisateurs par adresse email"
-
-#: internal/pkg/rest/resources/users/inputs.go:17
-msgid "search users by workspace"
-msgstr "rechercher les utilisateurs par espace de travail"
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:18
 msgid "search workspaces by name"
@@ -20042,6 +20056,34 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid ""
+#~ "Create the workspace without a storage, even when the instance has a "
+#~ "default one; not with storage. One can be assigned later, once"
+#~ msgstr ""
+#~ "Créer l’espace de travail sans stockage, même quand l’instance en a un "
+#~ "par défaut ; pas avec storage. Un stockage peut être attribué plus tard, "
+#~ "une seule fois"
+
+#~ msgid ""
+#~ "Storage identifier to assign. When omitted or null, the instance default "
+#~ "storage is used (or none if no default is configured). Immutable after "
+#~ "creation."
+#~ msgstr ""
+#~ "Identifiant du stockage à attribuer. S’il est omis ou null, le stockage "
+#~ "par défaut de l’instance est utilisé (ou aucun si aucun stockage par "
+#~ "défaut n’est configuré). Non modifiable après la création."
+
+#~ msgid ""
+#~ "Storage identifier to assign. When omitted, the instance default storage "
+#~ "is used (or none if no default is configured). Immutable after creation."
+#~ msgstr ""
+#~ "Identifiant de stockage à attribuer. S'il est omis, le stockage par "
+#~ "défaut de l'instance est utilisé (ou aucun si aucun stockage par défaut "
+#~ "n'est configuré). Immuable après création."
+
+#~ msgid "search users by workspace"
+#~ msgstr "rechercher les utilisateurs par espace de travail"
 
 #~ msgid ""
 #~ "Also reopen the task if it is completed (same transaction, same events as "

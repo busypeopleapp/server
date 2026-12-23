@@ -5,6 +5,7 @@ import (
 
 	"github.com/pashagolub/pgxmock/v6"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
 	"busypeople.tech/server/internal/pkg/db"
@@ -20,10 +21,12 @@ func Test_Instance_CreateLocal(t *testing.T) {
 
 		row := testDBStorage()
 		row.Name = "primary"
+		m.write.ExpectBegin()
 		m.write.ExpectQuery("-- name: InsertStorage").
 			WithArgs(repository.StorageTypeLocal, "primary", pgxmock.AnyArg()).
 			WillReturnRows(pgxmock.NewRows(storageColumns).AddRow(storageRowValues(row)...)).
 			Times(1)
+		m.write.ExpectCommit()
 		expectRefreshList(m)
 
 		got, err := i.CreateLocal(t.Context(), "primary", storer.LocalSettings{
@@ -35,6 +38,40 @@ func Test_Instance_CreateLocal(t *testing.T) {
 		assert.Equal(t, repository.StorageTypeLocal, got.Type())
 	})
 
+	t.Run("the first one goes to the workspaces waiting for a storage", func(t *testing.T) {
+		i, m := getInstance(t)
+
+		row := testDBStorage()
+		row.IsDefault = true
+		m.write.ExpectBegin()
+		m.write.ExpectQuery("-- name: InsertStorage").
+			WithArgs(repository.StorageTypeLocal, "primary", pgxmock.AnyArg()).
+			WillReturnRows(pgxmock.NewRows(storageColumns).AddRow(storageRowValues(row)...))
+		dropped := expectAssignDefault(m)
+		m.write.ExpectCommit()
+		expectRefreshList(m)
+
+		_, err := i.CreateLocal(t.Context(), "primary", storer.LocalSettings{RootPath: t.TempDir()})
+		require.NoError(t, err)
+		assert.True(t, dropped())
+	})
+
+	t.Run("nothing is created when it cannot go to them", func(t *testing.T) {
+		i, m := getInstance(t)
+
+		row := testDBStorage()
+		row.IsDefault = true
+		m.write.ExpectBegin()
+		m.write.ExpectQuery("-- name: InsertStorage").
+			WithArgs(repository.StorageTypeLocal, "primary", pgxmock.AnyArg()).
+			WillReturnRows(pgxmock.NewRows(storageColumns).AddRow(storageRowValues(row)...))
+		m.workspaces.On("AssignDefaultStorage", mock.Anything, mock.Anything).Return(nil, assert.AnError).Once()
+		m.write.ExpectRollback()
+
+		_, err := i.CreateLocal(t.Context(), "primary", storer.LocalSettings{RootPath: t.TempDir()})
+		require.ErrorIs(t, err, assert.AnError)
+	})
+
 	t.Run("trims surrounding whitespace from name", func(t *testing.T) {
 		// The create path must trim before persisting so an admin who pastes
 		// "  primary  " ends up with the same row as "primary".
@@ -42,10 +79,12 @@ func Test_Instance_CreateLocal(t *testing.T) {
 
 		row := testDBStorage()
 		row.Name = "primary"
+		m.write.ExpectBegin()
 		m.write.ExpectQuery("-- name: InsertStorage").
 			WithArgs(repository.StorageTypeLocal, "primary", pgxmock.AnyArg()).
 			WillReturnRows(pgxmock.NewRows(storageColumns).AddRow(storageRowValues(row)...)).
 			Times(1)
+		m.write.ExpectCommit()
 		expectRefreshList(m)
 
 		got, err := i.CreateLocal(t.Context(), "  primary  ", storer.LocalSettings{
@@ -118,9 +157,11 @@ func Test_Instance_CreateLocal(t *testing.T) {
 	t.Run("name conflict bubbles ErrNameAlreadyUsed", func(t *testing.T) {
 		i, m := getInstance(t)
 
+		m.write.ExpectBegin()
 		m.write.ExpectQuery("-- name: InsertStorage").
 			WithArgs(repository.StorageTypeLocal, "taken", pgxmock.AnyArg()).
 			WillReturnError(testhelpers.ViolationErr())
+		m.write.ExpectRollback()
 
 		got, err := i.CreateLocal(t.Context(), "taken", storer.LocalSettings{
 			RootPath: t.TempDir(),
@@ -132,9 +173,11 @@ func Test_Instance_CreateLocal(t *testing.T) {
 	t.Run("database error", func(t *testing.T) {
 		i, m := getInstance(t)
 
+		m.write.ExpectBegin()
 		m.write.ExpectQuery("-- name: InsertStorage").
 			WithArgs(repository.StorageTypeLocal, "boom", pgxmock.AnyArg()).
 			WillReturnError(assert.AnError)
+		m.write.ExpectRollback()
 
 		got, err := i.CreateLocal(t.Context(), "boom", storer.LocalSettings{
 			RootPath: t.TempDir(),

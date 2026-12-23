@@ -24,6 +24,7 @@ var workspaceListColumns = []string{
 	"state",
 	"external_id",
 	"owner",
+	"no_storage",
 	"quota",
 	"full_count",
 }
@@ -48,7 +49,7 @@ func Test_Instance_List(t *testing.T) {
 		mocks.read.ExpectQuery("-- name: SelectWorkspaces").
 			WithArgs(int32(1), int32(0), pgtype.Text{}, pgtype.Text{}, pgtype.Bool{}).
 			WillReturnRows(pgxmock.NewRows(workspaceListColumns).
-				AddRow(ws.ID.String(), ws.Name, ws.Slug, ws.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, types.NullIDV7{}, int64(5)),
+				AddRow(ws.ID.String(), ws.Name, ws.Slug, ws.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false, types.NullIDV7{}, int64(5)),
 			).Times(1)
 
 		res, count, err := i.List(t.Context(), workspaces.ListParams{Limit: 1})
@@ -64,7 +65,7 @@ func Test_Instance_List(t *testing.T) {
 		mocks.read.ExpectQuery("-- name: SelectWorkspaces").
 			WithArgs(int32(1), int32(0), db.FromString("coucou"), pgtype.Text{}, pgtype.Bool{}).
 			WillReturnRows(pgxmock.NewRows(workspaceListColumns).
-				AddRow(ws.ID.String(), ws.Name, ws.Slug, ws.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, types.NullIDV7{}, int64(1)),
+				AddRow(ws.ID.String(), ws.Name, ws.Slug, ws.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false, types.NullIDV7{}, int64(1)),
 			).Times(1)
 
 		res, count, err := i.List(t.Context(), workspaces.ListParams{Limit: 1, Name: new("coucou")})
@@ -79,7 +80,7 @@ func Test_Instance_List(t *testing.T) {
 		mocks.read.ExpectQuery("-- name: SelectWorkspaces").
 			WithArgs(int32(1), int32(0), pgtype.Text{}, db.FromString("test-slug"), pgtype.Bool{}).
 			WillReturnRows(pgxmock.NewRows(workspaceListColumns).
-				AddRow(ws.ID.String(), ws.Name, ws.Slug, ws.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, types.NullIDV7{}, int64(1)),
+				AddRow(ws.ID.String(), ws.Name, ws.Slug, ws.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false, types.NullIDV7{}, int64(1)),
 			).Times(1)
 
 		res, count, err := i.List(t.Context(), workspaces.ListParams{Limit: 1, Slug: new("test-slug")})

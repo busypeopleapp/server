@@ -192,10 +192,20 @@ func Test_Resource_HandlePatchID(t *testing.T) {
 
 		resp, err := r.HandlePatchID(t.Context(), workspaces.PatchIDInput{
 			ID:          ws.ID(),
-			Description: "New description",
+			Description: new("New description"),
 		})
 		require.NoError(t, err)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
+	})
+
+	t.Run("an empty description clears it", func(t *testing.T) {
+		r, m := getInstance(t)
+		ws := testhelpers.GetTestWorkspace(t)
+		m.ws.On("Get", t.Context(), ws.ID(), mock.Anything).Return(ws, nil).Once()
+		m.ws.On("Update", t.Context(), ws.ID(), wsPkg.UpdateParams{Description: new("")}).Return(ws, nil).Once()
+
+		_, err := r.HandlePatchID(t.Context(), workspaces.PatchIDInput{ID: ws.ID(), Description: new("")})
+		require.NoError(t, err)
 	})
 
 	t.Run("happy path set quota", func(t *testing.T) {

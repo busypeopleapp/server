@@ -53,7 +53,8 @@ RETURNING *;
 --
 -- Optional filters (all nullable — NULL means "no filter"):
 --   @email:     partial match on user email (LIKE %...%)
---   @workspace: restrict to users who belong to this workspace
+--   @workspace: restrict to the current members of this workspace (the
+--               membership of who left stays, inactive)
 --   @kind:      restrict to people or to bots
 --
 -- Ordering (via @order, defaults to "creation"):
@@ -74,6 +75,7 @@ FROM users u
     ON uw."user" = u.id
     AND sqlc.narg('workspace')::UUID IS NOT NULL
     AND uw.workspace = sqlc.narg('workspace')
+    AND uw.active IS TRUE
 WHERE
   CASE WHEN sqlc.narg('email')::TEXT IS NOT NULL
     THEN u.email LIKE ('%' || sqlc.narg('email')::TEXT || '%')

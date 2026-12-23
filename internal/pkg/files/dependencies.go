@@ -41,8 +41,6 @@ type Settings interface {
 
 // Storage is the subset of the storage handler used by the files module.
 type Storage interface {
-	// DefaultDriver returns the instance-default storage and its driver.
-	DefaultDriver(ctx context.Context) (types.IDV7, storer.Driver, error)
 	// Driver returns the live driver for the given storage identifier.
 	Driver(id types.IDV7) (storer.Driver, error)
 }

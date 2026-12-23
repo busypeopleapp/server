@@ -10,7 +10,6 @@ import (
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/settings"
-	"busypeople.tech/server/internal/pkg/storage"
 	"busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/pkg/types"
 )
@@ -18,9 +17,8 @@ import (
 var (
 	// ErrNameInvalid is returned when a file name is empty or too long.
 	ErrNameInvalid = errors.New("file name is invalid")
-	// ErrNoStorage is returned when neither the workspace nor the
-	// instance has a usable storage backend. It is an operator problem,
-	// not a client one.
+	// ErrNoStorage is returned when the workspace has no storage, or one
+	// that is unavailable. Only an instance admin can solve it.
 	ErrNoStorage = errors.New("no usable storage")
 	// ErrTooLarge is returned when a file exceeds the instance's maximum
 	// upload size.
@@ -124,12 +122,13 @@ func (i *Instance) maxUploadSize(ctx context.Context) (int64, error) {
 }
 
 // resolveStorage picks the backend a workspace's files land in: its own
-// storage when one is assigned, the instance default otherwise.
+// storage. A workspace without one takes no file ([ErrNoStorage]): its admin
+// chose so, or the instance has no storage yet.
 //
 // A workspace pointing at a storage whose driver failed to come up is an
 // operator problem — falling back to the default would scatter one
 // workspace's files across two backends, so it surfaces as [ErrNoStorage]
-// instead.
+// too.
 // It returns the loaded workspace alongside the storage identifier so
 // the caller can run the quota check without reading the row twice.
 func (i *Instance) resolveStorage(
@@ -141,25 +140,18 @@ func (i *Instance) resolveStorage(
 		return nil, types.IDV7{}, err
 	}
 
-	if assigned := w.Storage(); assigned.Valid {
-		if _, err = i.storage.Driver(assigned.IDV7); err != nil {
-			i.logger.Warn(
-				"workspace storage is unavailable",
-				zap.String("workspace_id", workspace.String()),
-				zap.String("storage_id", assigned.IDV7.String()),
-				zap.Error(err),
-			)
-			return nil, types.IDV7{}, ErrNoStorage
-		}
-		return w, assigned.IDV7, nil
+	assigned := w.Storage()
+	if !assigned.Valid {
+		return nil, types.IDV7{}, ErrNoStorage
 	}
-
-	id, _, err := i.storage.DefaultDriver(ctx)
-	if err != nil {
-		if errors.Is(err, storage.ErrNoDefaultStorage) || errors.Is(err, storage.ErrStorageUnavailable) {
-			return nil, types.IDV7{}, ErrNoStorage
-		}
-		return nil, types.IDV7{}, err
+	if _, err = i.storage.Driver(assigned.IDV7); err != nil {
+		i.logger.Warn(
+			"workspace storage is unavailable",
+			zap.String("workspace_id", workspace.String()),
+			zap.String("storage_id", assigned.IDV7.String()),
+			zap.Error(err),
+		)
+		return nil, types.IDV7{}, ErrNoStorage
 	}
-	return w, id, nil
+	return w, assigned.IDV7, nil
 }

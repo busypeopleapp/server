@@ -28,6 +28,7 @@ var workspaceColumns = []string{
 	"state",
 	"external_id",
 	"owner",
+	"no_storage",
 	"quota",
 }
 
@@ -123,7 +124,7 @@ func ExpectCacheGetWorkspace(
 	readMock.ExpectQuery("-- name: SelectWorkspaceByID").
 		WithArgs(id).
 		WillReturnRows(pgxmock.NewRows(workspaceColumns).
-			AddRow(wsDB.ID, wsDB.Name, wsDB.Slug, wsDB.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, types.NullIDV7{}),
+			AddRow(wsDB.ID, wsDB.Name, wsDB.Slug, wsDB.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false, types.NullIDV7{}),
 		).Times(1)
 
 	exp.Return(nil).Run(func(args mock.Arguments) {
@@ -168,7 +169,7 @@ func ExpectCacheGetWorkspaceBySlug(
 	readMock.ExpectQuery("-- name: SelectWorkspaceBySlug").
 		WithArgs(slug).
 		WillReturnRows(pgxmock.NewRows(workspaceColumns).
-			AddRow(wsDB.ID, wsDB.Name, wsDB.Slug, wsDB.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, types.NullIDV7{}),
+			AddRow(wsDB.ID, wsDB.Name, wsDB.Slug, wsDB.Description, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false, types.NullIDV7{}),
 		).Times(1)
 
 	exp.Return(nil).Run(func(args mock.Arguments) {

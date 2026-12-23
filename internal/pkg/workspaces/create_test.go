@@ -30,10 +30,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "ying-shi", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "ying-shi", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "ying-shi", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "ying-shi", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
@@ -55,10 +55,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "ying-shi", db.FromString("this is a description"), types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "ying-shi", db.FromString("this is a description"), false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "ying-shi", db.FromString("this is a description"), types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "ying-shi", db.FromString("this is a description"), types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
@@ -81,10 +81,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
@@ -107,10 +107,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", db.FromString("blehhh"), types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", db.FromString("blehhh"), false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", db.FromString("blehhh"), types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", db.FromString("blehhh"), types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, &admin)
@@ -135,10 +135,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		mocks.write.ExpectExec("-- name: UpsertWorkspacePlan").
 			WithArgs(wsID, types.NewNullIDV7FromIDV7(&planID)).
@@ -178,10 +178,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "ying-shi-3", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "ying-shi-3", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "ying-shi-3", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "ying-shi-3", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
@@ -240,7 +240,7 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnError(testhelpers.ViolationErr())
 		mocks.write.ExpectRollback()
 
@@ -257,7 +257,7 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnError(assert.AnError)
 		mocks.write.ExpectRollback()
 
@@ -276,10 +276,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		mocks.write.ExpectExec("-- name: UpsertWorkspacePlan").
 			WithArgs(wsID, types.NewNullIDV7FromIDV7(&planID)).
@@ -301,10 +301,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		mocks.broker.On("Publish",
 			t.Context(), broker.ChannelNormal, mock.Anything, mock.Anything,
@@ -326,10 +326,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		mocks.adminLogs.On("Create",
@@ -352,10 +352,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
@@ -377,10 +377,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
@@ -399,6 +399,26 @@ func Test_Instance_Create(t *testing.T) {
 		require.NoError(t, tx.Commit(t.Context()))
 	})
 
+	t.Run("no storage forwards through to InsertWorkspace", func(t *testing.T) {
+		i, mocks := getInstance(t)
+		wsID := types.NewIDV7Random()
+
+		mocks.write.ExpectBegin()
+		mocks.write.ExpectQuery("-- name: InsertWorkspace").
+			WithArgs("影師", "toto", pgtype.Text{}, true, types.NullIDV7{}, pgtype.Text{}).
+			WillReturnRows(
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
+			)
+		expectBrokerWorkspaceCreated(t, mocks, wsID)
+		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
+		mocks.write.ExpectCommit()
+
+		ws, err := i.Create(t.Context(), workspaces.CreateParams{Name: "影師", Slug: "toto", NoStorage: true})
+		require.NoError(t, err)
+		assert.False(t, ws.Storage().Valid)
+	})
+
 	t.Run("explicit storage forwards through to InsertWorkspace", func(t *testing.T) {
 		i, mocks := getInstance(t)
 		wsID := types.NewIDV7Random()
@@ -407,10 +427,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, nullStorage, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, nullStorage, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, nullStorage, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, nullStorage, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
@@ -440,10 +460,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, defaultStorage, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, defaultStorage, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
@@ -464,10 +484,10 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, types.NullIDV7{}, pgtype.Text{}).
 			WillReturnRows(
-				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mocks.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(wsID, "影師", "toto", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceCreated(t, mocks, wsID)
 		expectAdminLogWorkspaceCreated(t, mocks, wsID, nil)
@@ -492,7 +512,7 @@ func Test_Instance_Create(t *testing.T) {
 
 		mocks.write.ExpectBegin()
 		mocks.write.ExpectQuery("-- name: InsertWorkspace").
-			WithArgs("影師", "toto", pgtype.Text{}, bogusStorage, pgtype.Text{}).
+			WithArgs("影師", "toto", pgtype.Text{}, false, bogusStorage, pgtype.Text{}).
 			WillReturnError(testhelpers.FKViolationErr())
 		mocks.write.ExpectRollback()
 

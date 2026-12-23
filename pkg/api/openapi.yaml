@@ -16386,7 +16386,7 @@ paths:
                     type: string
                 - name: workspace
                   in: query
-                  description: search users by workspace
+                  description: Only the current members of this workspace
                   required: false
                   schema:
                     type: string
@@ -17246,7 +17246,11 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/resterrorsError'
                 "422":
-                    $ref: '#/components/responses/error422'
+                    description: Invalid slug, unknown storage, or a storage given with no_storage
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
                 "426":
                     $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
                 "500":
@@ -36901,8 +36905,11 @@ components:
                 storage:
                     type: string
                     format: uuid
-                    description: Storage identifier to assign. When omitted, the instance default storage is used (or none if no default is configured). Immutable after creation.
+                    description: Storage identifier to assign. When omitted or null, the instance default storage is used (or, while there is none, the first one created later). Immutable after creation.
                     nullable: true
+                no_storage:
+                    type: boolean
+                    description: 'Create the workspace without a storage, even when the instance has a default one: it takes no file until one is assigned, once; not with storage'
             required:
                 - name
         workspacesPatchIDInput:
@@ -36918,7 +36925,8 @@ components:
                     description: New workspace slug
                 description:
                     type: string
-                    description: New workspace description
+                    description: New workspace description; an empty string clears it
+                    nullable: true
                 plan:
                     type: string
                     format: uuid

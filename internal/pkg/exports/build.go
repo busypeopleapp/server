@@ -203,7 +203,8 @@ func (i *Instance) tell(ctx context.Context, tx pgx.Tx, e Export, ready bool) er
 }
 
 // driverFor returns the storage an archive of a workspace goes to: the
-// workspace's own, else the default one.
+// workspace's own, else the default one, so that members of a workspace
+// that takes no file can still get their data.
 func (i *Instance) driverFor(ctx context.Context, workspace types.IDV7) (types.IDV7, storer.Driver, error) {
 	w, err := i.workspaces.Get(ctx, workspace)
 	if err != nil {

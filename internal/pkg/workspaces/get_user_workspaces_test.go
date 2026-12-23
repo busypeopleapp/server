@@ -24,6 +24,7 @@ var userWorkspacesColumns = []string{
 	"state",
 	"external_id",
 	"owner",
+	"no_storage",
 	"quota",
 }
 
@@ -37,7 +38,7 @@ func Test_Instance_GetUserWorkspaces(t *testing.T) {
 		m.read.ExpectQuery("-- name: SelectUserWorkspaces").
 			WithArgs(userID).
 			WillReturnRows(pgxmock.NewRows(userWorkspacesColumns).
-				AddRow(ws.ID.String(), ws.Name, ws.Slug, ws.Description, types.NullIDV7{}, nil, "locked", pgtype.Text{}, types.NullIDV7{}, types.NullIDV7{}),
+				AddRow(ws.ID.String(), ws.Name, ws.Slug, ws.Description, types.NullIDV7{}, nil, "locked", pgtype.Text{}, types.NullIDV7{}, false, types.NullIDV7{}),
 			).Times(1)
 
 		res, err := i.GetUserWorkspaces(t.Context(), userID)

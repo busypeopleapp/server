@@ -15,7 +15,7 @@ The `users` package provides the `Handler` interface for retrieving users and th
 | `Create`     | Create a new user, publish `UserCreated` and write an admin log entry; with `Bot`, an [integration's bot](../integrations/README.md#bots) (kind `bot`, no password, never instance admin)                                             |
 | `Get`        | Retrieve a user by ID (cached, 10 min TTL)                                                                                                                                                                                            |
 | `GetByEmail` | Retrieve a user by email (cached, 10 min TTL)                                                                                                                                                                                         |
-| `List`       | Paginated list with optional email, last name, and workspace filters; people only, or bots only with `Bots`                                                                                                                           |
+| `List`       | Paginated list with optional email, last name, and workspace (its current members) filters; people only, or bots only with `Bots`                                                                                                     |
 | `Update`     | Partial update of user fields, publish `UserUpdated` (with the user's time zone and locale after the change) and write an admin log entry; `TimeZone` (a `types.Patch`) sets or clears the time zone, checked against the tz database |
 
 Both methods accept an optional `pgx.Tx` for transactional reads. Results are cached via `cachestore.Once`; cache keys are `user:<id>` and `user-email:<sha256(email)>`.
