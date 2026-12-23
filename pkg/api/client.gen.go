@@ -2991,6 +2991,21 @@ func (e SaasSlugOutputStatus) Valid() bool {
 	}
 }
 
+// Defines values for SessionsPostAppInputCodeChallengeMethod.
+const (
+	S256 SessionsPostAppInputCodeChallengeMethod = "S256"
+)
+
+// Valid indicates whether the value is a known member of the SessionsPostAppInputCodeChallengeMethod enum.
+func (e SessionsPostAppInputCodeChallengeMethod) Valid() bool {
+	switch e {
+	case S256:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SessionsPostAppInputIntent.
 const (
 	SessionsPostAppInputIntentReauth SessionsPostAppInputIntent = "reauth"
@@ -3336,6 +3351,24 @@ func (e UsersPostInputLocale) Valid() bool {
 	case UsersPostInputLocaleEnUS:
 		return true
 	case UsersPostInputLocaleFrFR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UsersPostOutputKind.
+const (
+	UsersPostOutputKindBot    UsersPostOutputKind = "bot"
+	UsersPostOutputKindPerson UsersPostOutputKind = "person"
+)
+
+// Valid indicates whether the value is a known member of the UsersPostOutputKind enum.
+func (e UsersPostOutputKind) Valid() bool {
+	switch e {
+	case UsersPostOutputKindBot:
+		return true
+	case UsersPostOutputKindPerson:
 		return true
 	default:
 		return false
@@ -12451,7 +12484,7 @@ type SessionsPostAppInput struct {
 	CodeChallenge string `json:"code_challenge"`
 
 	// CodeChallengeMethod How the challenge was made: S256 only
-	CodeChallengeMethod string `json:"code_challenge_method"`
+	CodeChallengeMethod SessionsPostAppInputCodeChallengeMethod `json:"code_challenge_method"`
 
 	// Intent What the code is for: signin (the default) opens the app's session at POST /sessions; reauth confirms it is the user in the app, at POST /sessions/reauth, and needs the caller's session to have confirmed it recently (RecentAuthRequired otherwise)
 	Intent *SessionsPostAppInputIntent `json:"intent,omitempty"`
@@ -12462,6 +12495,9 @@ type SessionsPostAppInput struct {
 	// State The app's state, given back with the code
 	State string `json:"state"`
 }
+
+// SessionsPostAppInputCodeChallengeMethod How the challenge was made: S256 only
+type SessionsPostAppInputCodeChallengeMethod string
 
 // SessionsPostAppInputIntent What the code is for: signin (the default) opens the app's session at POST /sessions; reauth confirms it is the user in the app, at POST /sessions/reauth, and needs the caller's session to have confirmed it recently (RecentAuthRequired otherwise)
 type SessionsPostAppInputIntent string
@@ -13221,13 +13257,75 @@ type UsersPatchOnboardingInput struct {
 
 // UsersPostInput defines model for usersPostInput.
 type UsersPostInput struct {
-	// Email Example: john@doe.com
-	Email  openapi_types.Email   `json:"email"`
+	// Email Email address of the person
+	//
+	// Example: john@doe.com
+	Email openapi_types.Email `json:"email"`
+
+	// FirstName First name
+	FirstName string `json:"first_name"`
+
+	// InstanceAdmin Make the user an instance administrator
+	InstanceAdmin *bool `json:"instance_admin,omitempty"`
+
+	// LastName Last name
+	LastName string `json:"last_name"`
+
+	// Locale Language of the account (default: the first workspace's default language)
 	Locale *UsersPostInputLocale `json:"locale,omitempty"`
+
+	// MiddleName Middle name
+	MiddleName *string `json:"middle_name"`
+
+	// Nickname Nickname
+	Nickname *string `json:"nickname"`
+
+	// Title Title (civility)
+	Title *string `json:"title"`
+
+	// Workspaces Workspaces the user joins as a member, with these names; the invitation is for the first
+	Workspaces []openapi_types.UUID `json:"workspaces"`
 }
 
-// UsersPostInputLocale defines model for UsersPostInput.Locale.
+// UsersPostInputLocale Language of the account (default: the first workspace's default language)
 type UsersPostInputLocale string
+
+// UsersPostOutput defines model for usersPostOutput.
+type UsersPostOutput struct {
+	// ActivationLink Only when the instance has mailing disabled: the link to give the user to choose their password
+	ActivationLink *string `json:"activation_link,omitempty"`
+
+	// Active User account is active
+	Active bool `json:"active"`
+
+	// CreatedAt Date of user creation
+	CreatedAt time.Time `json:"created_at"`
+
+	// Email Example: john@doe.com
+	Email openapi_types.Email `json:"email"`
+	Id    openapi_types.UUID  `json:"id"`
+
+	// InstanceAdmin User is instance administrator
+	InstanceAdmin bool `json:"instance_admin"`
+
+	// Kind person, or bot: an integration's bot, managed by its integration
+	Kind UsersPostOutputKind `json:"kind"`
+
+	// Locale Locale of the user
+	Locale string `json:"locale"`
+
+	// Password User account has a password
+	Password bool `json:"password"`
+
+	// TimeZone IANA time zone of the user; null means the device's
+	TimeZone *string `json:"time_zone"`
+
+	// UpdatedAt Date of user last update
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// UsersPostOutputKind person, or bot: an integration's bot, managed by its integration
+type UsersPostOutputKind string
 
 // UsersRecoverPatchInput defines model for usersRecoverPatchInput.
 type UsersRecoverPatchInput struct {
@@ -15161,6 +15259,9 @@ type Error409ProjectArchivedTheProjectIsArchived = ResterrorsError
 // Error409TheCallIsNotOpenYetEventCallNotOpenWithDataOpensAtOrIsFull defines model for error409TheCallIsNotOpenYetEventCallNotOpenWithDataOpensAtOrIsFull.
 type Error409TheCallIsNotOpenYetEventCallNotOpenWithDataOpensAtOrIsFull = ResterrorsError
 
+// Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration defines model for error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration.
+type Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration = ResterrorsError
+
 // Error409TheNameOrShortNameIsAlreadyUsed defines model for error409TheNameOrShortNameIsAlreadyUsed.
 type Error409TheNameOrShortNameIsAlreadyUsed = ResterrorsError
 
@@ -15215,8 +15316,11 @@ type Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSee
 // Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated defines model for error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated.
 type Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated = ResterrorsError
 
-// Error429 defines model for error429.
-type Error429 = ResterrorsError
+// Error429AnInvitationWasSentLessThanAnHourAgo defines model for error429AnInvitationWasSentLessThanAnHourAgo.
+type Error429AnInvitationWasSentLessThanAnHourAgo = ResterrorsError
+
+// Error429ThisDataWasExportedLessThanAnHourAgoRateLimit defines model for error429ThisDataWasExportedLessThanAnHourAgoRateLimit.
+type Error429ThisDataWasExportedLessThanAnHourAgoRateLimit = ResterrorsError
 
 // Error500 defines model for error500.
 type Error500 = ResterrorsError
@@ -23409,7 +23513,7 @@ type ClientInterface interface {
 
 	// UsersPostWithBody Creates a user
 	//
-	// Creates a new user.
+	// Instance admin: create a user, add them to one or more workspaces with the given names, and invite them to the first one, all or nothing. The invitation to choose a password is mailed; when the instance has mailing disabled, the response carries the link to give them instead. The errors about a workspace name it in their details.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -23418,7 +23522,7 @@ type ClientInterface interface {
 
 	// UsersPost Creates a user
 	//
-	// Creates a new user.
+	// Instance admin: create a user, add them to one or more workspaces with the given names, and invite them to the first one, all or nothing. The invitation to choose a password is mailed; when the instance has mailing disabled, the response carries the link to give them instead. The errors about a workspace name it in their details.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -23830,6 +23934,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with DELETE /workspaces/admin/{id}/members/{user_id}/data (the `WorkspacesAdminIdMembersUserIdDataDelete` operationId).
 	WorkspacesAdminIdMembersUserIdDataDelete(ctx context.Context, id WorkspaceIdPath, userId MemberIdPath, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// WorkspacesAdminIdMembersUserIdInvitationPost Resend invitation (instance admin)
+	//
+	// Instance admin: send again the invitation to choose a password to a member of any workspace who never set one, at most once an hour; the link of earlier invitations keeps working while valid. When the instance has mailing disabled, no mail is sent and the response carries the link to give them.
+	//
+	// Corresponds with POST /workspaces/admin/{id}/members/{user_id}/invitation (the `WorkspacesAdminIdMembersUserIdInvitationPost` operationId).
+	WorkspacesAdminIdMembersUserIdInvitationPost(ctx context.Context, id WorkspaceIdPath, userId UserIdPath, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// WorkspacesAdminsUserIdDelete Revoke workspace admin
 	//
@@ -34230,7 +34341,7 @@ func (c *Client) UsersGet(ctx context.Context, params *UsersGetParams, reqEditor
 
 // UsersPostWithBody Creates a user
 //
-// Creates a new user.
+// Instance admin: create a user, add them to one or more workspaces with the given names, and invite them to the first one, all or nothing. The invitation to choose a password is mailed; when the instance has mailing disabled, the response carries the link to give them instead. The errors about a workspace name it in their details.
 //
 // Takes any type of body and a specified content type.
 //
@@ -34249,7 +34360,7 @@ func (c *Client) UsersPostWithBody(ctx context.Context, contentType string, body
 
 // UsersPost Creates a user
 //
-// Creates a new user.
+// Instance admin: create a user, add them to one or more workspaces with the given names, and invite them to the first one, all or nothing. The invitation to choose a password is mailed; when the instance has mailing disabled, the response carries the link to give them instead. The errors about a workspace name it in their details.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -35162,6 +35273,23 @@ func (c *Client) WorkspacesAdminIdMembersUserIdPut(ctx context.Context, id Works
 // Corresponds with DELETE /workspaces/admin/{id}/members/{user_id}/data (the `WorkspacesAdminIdMembersUserIdDataDelete` operationId).
 func (c *Client) WorkspacesAdminIdMembersUserIdDataDelete(ctx context.Context, id WorkspaceIdPath, userId MemberIdPath, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewWorkspacesAdminIdMembersUserIdDataDeleteRequest(c.Server, id, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// WorkspacesAdminIdMembersUserIdInvitationPost Resend invitation (instance admin)
+//
+// Instance admin: send again the invitation to choose a password to a member of any workspace who never set one, at most once an hour; the link of earlier invitations keeps working while valid. When the instance has mailing disabled, no mail is sent and the response carries the link to give them.
+//
+// Corresponds with POST /workspaces/admin/{id}/members/{user_id}/invitation (the `WorkspacesAdminIdMembersUserIdInvitationPost` operationId).
+func (c *Client) WorkspacesAdminIdMembersUserIdInvitationPost(ctx context.Context, id WorkspaceIdPath, userId UserIdPath, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWorkspacesAdminIdMembersUserIdInvitationPostRequest(c.Server, id, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -61433,6 +61561,47 @@ func NewWorkspacesAdminIdMembersUserIdDataDeleteRequest(server string, id Worksp
 	return req, nil
 }
 
+// NewWorkspacesAdminIdMembersUserIdInvitationPostRequest constructs an http.Request for the WorkspacesAdminIdMembersUserIdInvitationPost method
+func NewWorkspacesAdminIdMembersUserIdInvitationPostRequest(server string, id WorkspaceIdPath, userId UserIdPath) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_id", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/workspaces/admin/" + pathParam0 + "/members/" + pathParam1 + "/invitation"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewWorkspacesAdminsUserIdDeleteRequest constructs an http.Request for the WorkspacesAdminsUserIdDelete method
 func NewWorkspacesAdminsUserIdDeleteRequest(server string, userId UserIdPath, params *WorkspacesAdminsUserIdDeleteParams) (*http.Request, error) {
 	var err error
@@ -69154,7 +69323,7 @@ type ClientWithResponsesInterface interface {
 
 	// UsersPostWithBodyWithResponse Creates a user
 	//
-	// Creates a new user.
+	// Instance admin: create a user, add them to one or more workspaces with the given names, and invite them to the first one, all or nothing. The invitation to choose a password is mailed; when the instance has mailing disabled, the response carries the link to give them instead. The errors about a workspace name it in their details.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69163,7 +69332,7 @@ type ClientWithResponsesInterface interface {
 
 	// UsersPostWithResponse Creates a user
 	//
-	// Creates a new user.
+	// Instance admin: create a user, add them to one or more workspaces with the given names, and invite them to the first one, all or nothing. The invitation to choose a password is mailed; when the instance has mailing disabled, the response carries the link to give them instead. The errors about a workspace name it in their details.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69619,6 +69788,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with DELETE /workspaces/admin/{id}/members/{user_id}/data (the `WorkspacesAdminIdMembersUserIdDataDelete` operationId).
 	WorkspacesAdminIdMembersUserIdDataDeleteWithResponse(ctx context.Context, id WorkspaceIdPath, userId MemberIdPath, reqEditors ...RequestEditorFn) (*WorkspacesAdminIdMembersUserIdDataDeleteResponse, error)
+
+	// WorkspacesAdminIdMembersUserIdInvitationPostWithResponse Resend invitation (instance admin)
+	//
+	// Instance admin: send again the invitation to choose a password to a member of any workspace who never set one, at most once an hour; the link of earlier invitations keeps working while valid. When the instance has mailing disabled, no mail is sent and the response carries the link to give them.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /workspaces/admin/{id}/members/{user_id}/invitation (the `WorkspacesAdminIdMembersUserIdInvitationPost` operationId).
+	WorkspacesAdminIdMembersUserIdInvitationPostWithResponse(ctx context.Context, id WorkspaceIdPath, userId UserIdPath, reqEditors ...RequestEditorFn) (*WorkspacesAdminIdMembersUserIdInvitationPostResponse, error)
 
 	// WorkspacesAdminsUserIdDeleteWithResponse Revoke workspace admin
 	//
@@ -90026,7 +90204,7 @@ type ExportsPostResponse struct {
 	// JSON426 the response for an HTTP 426 `application/json` response
 	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *Error429
+	JSON429 *Error429ThisDataWasExportedLessThanAnHourAgoRateLimit
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90069,7 +90247,7 @@ func (r ExportsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlde
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ExportsPostResponse) GetJSON429() *Error429 {
+func (r ExportsPostResponse) GetJSON429() *Error429ThisDataWasExportedLessThanAnHourAgoRateLimit {
 	return r.JSON429
 }
 
@@ -90132,7 +90310,7 @@ type ExportsAdminIdMembersUserIdPostResponse struct {
 	// JSON426 the response for an HTTP 426 `application/json` response
 	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *Error429
+	JSON429 *Error429ThisDataWasExportedLessThanAnHourAgoRateLimit
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -90180,7 +90358,7 @@ func (r ExportsAdminIdMembersUserIdPostResponse) GetJSON426() *Error426AppUpdate
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r ExportsAdminIdMembersUserIdPostResponse) GetJSON429() *Error429 {
+func (r ExportsAdminIdMembersUserIdPostResponse) GetJSON429() *Error429ThisDataWasExportedLessThanAnHourAgoRateLimit {
 	return r.JSON429
 }
 
@@ -109509,17 +109687,17 @@ type UsersPostResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
-	JSON201 *UsersUserOutput
+	JSON201 *UsersPostOutput
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error400
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Error403
+	JSON403 *Error403WorkspaceUserQuotaReached
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *Error422
+	JSON422 *ResterrorsError
 	// JSON426 the response for an HTTP 426 `application/json` response
 	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -109529,7 +109707,7 @@ type UsersPostResponse struct {
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
-func (r UsersPostResponse) GetJSON201() *UsersUserOutput {
+func (r UsersPostResponse) GetJSON201() *UsersPostOutput {
 	return r.JSON201
 }
 
@@ -109539,7 +109717,7 @@ func (r UsersPostResponse) GetJSON400() *Error400 {
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r UsersPostResponse) GetJSON403() *Error403 {
+func (r UsersPostResponse) GetJSON403() *Error403WorkspaceUserQuotaReached {
 	return r.JSON403
 }
 
@@ -109554,7 +109732,7 @@ func (r UsersPostResponse) GetJSON409() *ResterrorsError {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r UsersPostResponse) GetJSON422() *Error422 {
+func (r UsersPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
 }
 
@@ -113046,6 +113224,117 @@ func (r WorkspacesAdminIdMembersUserIdDataDeleteResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r WorkspacesAdminIdMembersUserIdDataDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type WorkspacesAdminIdMembersUserIdInvitationPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspacesInvitationOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ResterrorsError
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *Error429AnInvitationWasSentLessThanAnHourAgo
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON200() *WorkspacesInvitationOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON404() *ResterrorsError {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON409() *Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON429() *Error429AnInvitationWasSentLessThanAnHourAgo {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r WorkspacesAdminIdMembersUserIdInvitationPostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -116580,13 +116869,13 @@ type WorkspacesMembersUserIdInvitationPostResponse struct {
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *ResterrorsError
+	JSON409 *Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
 	// JSON426 the response for an HTTP 426 `application/json` response
 	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *ResterrorsError
+	JSON429 *Error429AnInvitationWasSentLessThanAnHourAgo
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -116619,7 +116908,7 @@ func (r WorkspacesMembersUserIdInvitationPostResponse) GetJSON408() *Error408 {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r WorkspacesMembersUserIdInvitationPostResponse) GetJSON409() *ResterrorsError {
+func (r WorkspacesMembersUserIdInvitationPostResponse) GetJSON409() *Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration {
 	return r.JSON409
 }
 
@@ -116634,7 +116923,7 @@ func (r WorkspacesMembersUserIdInvitationPostResponse) GetJSON426() *Error426App
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r WorkspacesMembersUserIdInvitationPostResponse) GetJSON429() *ResterrorsError {
+func (r WorkspacesMembersUserIdInvitationPostResponse) GetJSON429() *Error429AnInvitationWasSentLessThanAnHourAgo {
 	return r.JSON429
 }
 
@@ -126230,7 +126519,7 @@ func (c *ClientWithResponses) UsersGetWithResponse(ctx context.Context, params *
 
 // UsersPostWithBodyWithResponse Creates a user
 //
-// Creates a new user.
+// Instance admin: create a user, add them to one or more workspaces with the given names, and invite them to the first one, all or nothing. The invitation to choose a password is mailed; when the instance has mailing disabled, the response carries the link to give them instead. The errors about a workspace name it in their details.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -126245,7 +126534,7 @@ func (c *ClientWithResponses) UsersPostWithBodyWithResponse(ctx context.Context,
 
 // UsersPostWithResponse Creates a user
 //
-// Creates a new user.
+// Instance admin: create a user, add them to one or more workspaces with the given names, and invite them to the first one, all or nothing. The invitation to choose a password is mailed; when the instance has mailing disabled, the response carries the link to give them instead. The errors about a workspace name it in their details.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -127006,6 +127295,21 @@ func (c *ClientWithResponses) WorkspacesAdminIdMembersUserIdDataDeleteWithRespon
 		return nil, err
 	}
 	return ParseWorkspacesAdminIdMembersUserIdDataDeleteResponse(rsp)
+}
+
+// WorkspacesAdminIdMembersUserIdInvitationPostWithResponse Resend invitation (instance admin)
+//
+// Instance admin: send again the invitation to choose a password to a member of any workspace who never set one, at most once an hour; the link of earlier invitations keeps working while valid. When the instance has mailing disabled, no mail is sent and the response carries the link to give them.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /workspaces/admin/{id}/members/{user_id}/invitation (the `WorkspacesAdminIdMembersUserIdInvitationPost` operationId).
+func (c *ClientWithResponses) WorkspacesAdminIdMembersUserIdInvitationPostWithResponse(ctx context.Context, id WorkspaceIdPath, userId UserIdPath, reqEditors ...RequestEditorFn) (*WorkspacesAdminIdMembersUserIdInvitationPostResponse, error) {
+	rsp, err := c.WorkspacesAdminIdMembersUserIdInvitationPost(ctx, id, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWorkspacesAdminIdMembersUserIdInvitationPostResponse(rsp)
 }
 
 // WorkspacesAdminsUserIdDeleteWithResponse Revoke workspace admin
@@ -145377,7 +145681,7 @@ func ParseExportsPostResponse(rsp *http.Response) (*ExportsPostResponse, error) 
 		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest Error429
+		var dest Error429ThisDataWasExportedLessThanAnHourAgoRateLimit
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -145473,7 +145777,7 @@ func ParseExportsAdminIdMembersUserIdPostResponse(rsp *http.Response) (*ExportsA
 		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest Error429
+		var dest Error429ThisDataWasExportedLessThanAnHourAgoRateLimit
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -163337,7 +163641,7 @@ func ParseUsersPostResponse(rsp *http.Response) (*UsersPostResponse, error) {
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest UsersUserOutput
+		var dest UsersPostOutput
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -163351,7 +163655,7 @@ func ParseUsersPostResponse(rsp *http.Response) (*UsersPostResponse, error) {
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Error403
+		var dest Error403WorkspaceUserQuotaReached
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -163372,7 +163676,7 @@ func ParseUsersPostResponse(rsp *http.Response) (*UsersPostResponse, error) {
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest Error422
+		var dest ResterrorsError
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -166459,6 +166763,102 @@ func ParseWorkspacesAdminIdMembersUserIdDataDeleteResponse(rsp *http.Response) (
 			return nil, err
 		}
 		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseWorkspacesAdminIdMembersUserIdInvitationPostResponse parses an HTTP response from a WorkspacesAdminIdMembersUserIdInvitationPostWithResponse call
+func ParseWorkspacesAdminIdMembersUserIdInvitationPostResponse(rsp *http.Response) (*WorkspacesAdminIdMembersUserIdInvitationPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WorkspacesAdminIdMembersUserIdInvitationPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspacesInvitationOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Error429AnInvitationWasSentLessThanAnHourAgo
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500
@@ -169740,7 +170140,7 @@ func ParseWorkspacesMembersUserIdInvitationPostResponse(rsp *http.Response) (*Wo
 		response.JSON408 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ResterrorsError
+		var dest Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -169761,7 +170161,7 @@ func ParseWorkspacesMembersUserIdInvitationPostResponse(rsp *http.Response) (*Wo
 		response.JSON426 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest ResterrorsError
+		var dest Error429AnInvitationWasSentLessThanAnHourAgo
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

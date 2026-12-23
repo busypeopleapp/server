@@ -813,16 +813,21 @@ func Test_Server_Openapi3Schema_RawAndBytes(t *testing.T) {
 func Test_Server_Openapi3Schema_Validators(t *testing.T) {
 	s := &rest.Server{}
 	type Inputs struct {
-		Key      []byte            `json:"key"             validate:"required,len=32"`
-		Code     string            `json:"code"            validate:"len=6,number"`
-		Waveform []int             `json:"waveform"        validate:"max=256,dive,min=0,max=255"`
-		Options  []string          `json:"options"         validate:"min=2,max=20,dive,max=800"`
-		Matrix   [][]int           `json:"matrix"          validate:"dive,max=3,dive,min=1"`
-		Tags     map[string]string `json:"tags"            validate:"dive,max=40"`
-		Day      string            `json:"day"             validate:"datetime=2006-01-02"`
-		Stamp    string            `json:"stamp"           validate:"datetime=2006-01-02T15:04:05Z07:00"`
-		Email    string            `json:"email,omitempty" validate:"required_without=Token,omitempty,email"`
-		Token    string            `json:"token,omitempty" validate:"required_without_all=Email Code,max=64"`
+		Key      []byte            `json:"key"                validate:"required,len=32"`
+		Code     string            `json:"code"               validate:"len=6,number"`
+		Waveform []int             `json:"waveform"           validate:"max=256,dive,min=0,max=255"`
+		Options  []string          `json:"options"            validate:"min=2,max=20,dive,max=800"`
+		Matrix   [][]int           `json:"matrix"             validate:"dive,max=3,dive,min=1"`
+		Tags     map[string]string `json:"tags"               validate:"dive,max=40"`
+		Day      string            `json:"day"                validate:"datetime=2006-01-02"`
+		Stamp    string            `json:"stamp"              validate:"datetime=2006-01-02T15:04:05Z07:00"`
+		Email    string            `json:"email,omitempty"    validate:"required_without=Token,omitempty,email"`
+		Token    string            `json:"token,omitempty"    validate:"required_without_all=Email Code,max=64"`
+		Method   string            `json:"method"             validate:"required,eq=S256"`
+		Version  int               `json:"version"            validate:"eq=2"`
+		Pair     []string          `json:"pair"               validate:"eq=2"`
+		Markdown string            `json:"markdown,omitempty" validate:"excluded_with=Email,max=12"`
+		Base     int               `json:"base,omitempty"     validate:"excluded_without=Markdown,min=1"`
 	}
 	schema, _, _, err := s.Openapi3Schema(reflect.ValueOf(Inputs{}), "")
 	require.NoError(t, err)
@@ -879,6 +884,28 @@ func Test_Server_Openapi3Schema_Validators(t *testing.T) {
 		assert.NotContains(t, schema.Required, "token")
 		assert.Equal(t, "email", prop("email").Format)
 		assert.Equal(t, int64(64), *prop("token").MaxLength)
+	})
+
+	t.Run("a field refused depending on others is optional, its other rules kept", func(t *testing.T) {
+		assert.NotContains(t, schema.Required, "markdown")
+		assert.NotContains(t, schema.Required, "base")
+		assert.Equal(t, int64(12), *prop("markdown").MaxLength)
+		assert.InDelta(t, 1, *prop("base").Minimum, 0)
+	})
+
+	t.Run("eq is an enum of one value, or an exact length", func(t *testing.T) {
+		method := prop("method")
+		require.Len(t, method.Enum, 1)
+		assert.Equal(t, "S256", method.Enum[0].Value)
+		assert.Contains(t, schema.Required, "method")
+		version := prop("version")
+		require.Len(t, version.Enum, 1)
+		assert.Equal(t, "2", version.Enum[0].Value)
+		assert.Equal(t, "!!int", version.Enum[0].Tag)
+		pair := prop("pair")
+		assert.Empty(t, pair.Enum)
+		assert.Equal(t, int64(2), *pair.MinItems)
+		assert.Equal(t, int64(2), *pair.MaxItems)
 	})
 
 	t.Run("digits become a pattern", func(t *testing.T) {

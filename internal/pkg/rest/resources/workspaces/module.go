@@ -22,6 +22,7 @@ import (
 	"busypeople.tech/server/internal/pkg/files"
 	groupsPkg "busypeople.tech/server/internal/pkg/groups"
 	"busypeople.tech/server/internal/pkg/integrations"
+	"busypeople.tech/server/internal/pkg/invitations"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/memberpictures"
@@ -74,6 +75,7 @@ var Module = fx.Module("rest/routes/workspaces",
 			new(*connections.Instance),
 			new(*adminlogs.Instance),
 			new(*customemoji.Instance),
+			new(*invitations.Instance),
 		),
 	)),
 	fx.Invoke(registerRoutes),
@@ -92,6 +94,7 @@ type Resources struct {
 	groups       Groups
 	instance     InstanceSettings
 	integrations Integrations
+	invitations  Invitations
 	logger       *zap.Logger
 	mailing      Mailing
 	mfa          MFA
@@ -136,6 +139,7 @@ func New(
 	cn Connections,
 	al AdminLogs,
 	em Emoji,
+	inv Invitations,
 	cfg rest.Config,
 	database db.Handler,
 	logger *zap.Logger,
@@ -151,6 +155,7 @@ func New(
 		groups:       g,
 		instance:     instance,
 		integrations: in,
+		invitations:  inv,
 		publicURL:    strings.TrimSuffix(cfg.PublicURL, "/"),
 		mailing:      m,
 		mfa:          mf,
@@ -220,6 +225,7 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterDeleteAdminRoute(server)
 	r.RegisterPutAdminMemberRoute(server)
 	r.RegisterDeleteAdminMemberRoute(server)
+	r.RegisterPostAdminInvitationRoute(server)
 	r.RegisterPutAdminAdminRoute(server)
 	r.RegisterDeleteAdminAdminRoute(server)
 }

@@ -1765,6 +1765,8 @@ func (s *Server) openapi3SchemaValidations(
 			openapi3SchemaValidationDatetime(schema, args)
 		case "ne":
 			excluded = append(excluded, openapi3YAMLValueNode(kind, args))
+		case "eq":
+			err = s.openapi3SchemaValidationEq(schema, kind, args)
 		default:
 			forRequired, err = s.openapi3SchemaValidation(schema, kind, validator, args)
 		}
@@ -1816,9 +1818,10 @@ func (s *Server) openapi3SchemaValidation(
 	case "omitempty", "omitnil", "omitzero":
 		return false, nil
 	case "required_with", "required_with_all", "required_without", "required_without_all", "required_if",
-		"required_unless":
-		// Required depending on other fields: optional in the schema, its
-		// description tells when it is needed.
+		"required_unless", "excluded_with", "excluded_with_all", "excluded_without", "excluded_without_all",
+		"excluded_if", "excluded_unless":
+		// Required or refused depending on other fields: optional in the
+		// schema, its description tells when it is needed or refused.
 		return false, nil
 	default:
 		s.logger.Info("validator is not handled for specifications generation", zap.String("validator", validator))
@@ -1842,6 +1845,16 @@ func (s *Server) openapi3SchemaDive(schema *base.Schema, typ reflect.Type, specs
 	}
 	_, err := s.openapi3SchemaValidations(inner.Schema(), typ.Elem(), specs)
 	return err
+}
+
+// openapi3SchemaValidationEq sets the only value allowed, as an enum of
+// one; for arrays, maps and bytes, the validator compares their length.
+func (s *Server) openapi3SchemaValidationEq(schema *base.Schema, kind reflect.Kind, value string) error {
+	if kind == reflect.Slice || kind == reflect.Map {
+		return s.openapi3SchemaValidationLen(schema, kind, value)
+	}
+	schema.Enum = []*yaml.Node{openapi3YAMLValueNode(kind, value)}
+	return nil
 }
 
 // openapi3SchemaValidationLen sets an exact length: characters, items,

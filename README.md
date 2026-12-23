@@ -155,6 +155,7 @@ Core packages, not importable outside the module.
 | [`integrationevents`](internal/pkg/integrationevents/README.md)         | Publishes the workspace changes integrations may hear about             |
 | [`integrations`](internal/pkg/integrations/README.md)                   | Third-party integrations and their bots: events, webhooks, sockets      |
 | [`integrations/botviews`](internal/pkg/integrations/botviews/README.md) | Pages and events as a bot sees them                                     |
+| [`invitations`](internal/pkg/invitations/README.md)                     | Invites people without a password: by email, or with a link             |
 | [`labels`](internal/pkg/labels/README.md)                               | Labels of tasks and pages, and the label filter language                |
 | [`log`](internal/pkg/log/README.md)                                     | Structured logging (zap)                                                |
 | [`mailing`](internal/pkg/mailing/README.md)                             | Email sending with outbox and SMTP                                      |

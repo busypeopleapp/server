@@ -25,6 +25,14 @@ type UserOutput struct {
 	TimeZone      *string    `json:"time_zone"                                           description:"IANA time zone of the user; null means the device's"`
 }
 
+// PostOutput is the user created, with the link to give them when the
+// instance cannot send mails.
+type PostOutput struct {
+	UserOutput
+
+	ActivationLink string `json:"activation_link,omitempty" description:"Only when the instance has mailing disabled: the link to give the user to choose their password"`
+}
+
 // UserSessionsOutput is a page of the user's active sessions.
 type UserSessionsOutput struct {
 	List []UserSessionOutput `json:"list" description:"The user's active sessions: the current one first, then the most recently used"`

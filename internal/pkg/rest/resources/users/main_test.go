@@ -13,17 +13,19 @@ import (
 )
 
 type mocks struct {
-	adminLogs  *usersMocks.AdminLogs
-	auth       *usersMocks.Auth
-	cache      *cacheMocks.Storer
-	mailing    *usersMocks.Mailing
-	users      *usersMocks.Users
-	workspaces *usersMocks.Workspaces
-	onboarding *usersMocks.Onboarding
-	mfa        *usersMocks.MFA
-	signin     *usersMocks.Signin
-	read       pgxmock.PgxConnIface
-	write      pgxmock.PgxConnIface
+	adminLogs   *usersMocks.AdminLogs
+	auth        *usersMocks.Auth
+	cache       *cacheMocks.Storer
+	mailing     *usersMocks.Mailing
+	users       *usersMocks.Users
+	workspaces  *usersMocks.Workspaces
+	onboarding  *usersMocks.Onboarding
+	mfa         *usersMocks.MFA
+	signin      *usersMocks.Signin
+	invitations *usersMocks.Invitations
+	wsSettings  *usersMocks.WorkspaceSettings
+	read        pgxmock.PgxConnIface
+	write       pgxmock.PgxConnIface
 }
 
 func getInstance(t testing.TB) (*users.Resources, *mocks) {
@@ -32,17 +34,19 @@ func getInstance(t testing.TB) (*users.Resources, *mocks) {
 	dbDriver, readMock, writeMock := testhelpers.GetTestDB(t)
 
 	m := mocks{
-		adminLogs:  usersMocks.NewAdminLogs(t),
-		auth:       usersMocks.NewAuth(t),
-		cache:      cacheMocks.NewStorer(t),
-		mailing:    usersMocks.NewMailing(t),
-		users:      usersMocks.NewUsers(t),
-		workspaces: usersMocks.NewWorkspaces(t),
-		onboarding: usersMocks.NewOnboarding(t),
-		mfa:        usersMocks.NewMFA(t),
-		signin:     usersMocks.NewSignin(t),
-		read:       readMock,
-		write:      writeMock,
+		adminLogs:   usersMocks.NewAdminLogs(t),
+		auth:        usersMocks.NewAuth(t),
+		cache:       cacheMocks.NewStorer(t),
+		mailing:     usersMocks.NewMailing(t),
+		users:       usersMocks.NewUsers(t),
+		workspaces:  usersMocks.NewWorkspaces(t),
+		onboarding:  usersMocks.NewOnboarding(t),
+		mfa:         usersMocks.NewMFA(t),
+		signin:      usersMocks.NewSignin(t),
+		invitations: usersMocks.NewInvitations(t),
+		wsSettings:  usersMocks.NewWorkspaceSettings(t),
+		read:        readMock,
+		write:       writeMock,
 	}
 
 	t.Cleanup(func() {
@@ -52,7 +56,8 @@ func getInstance(t testing.TB) (*users.Resources, *mocks) {
 		m.workspaces.AssertExpectations(t)
 	})
 
-	instance := users.New(m.auth, m.mailing, m.users, m.workspaces, m.onboarding, m.mfa, m.signin, m.adminLogs, m.cache,
+	instance := users.New(m.auth, m.mailing, m.users, m.workspaces, m.onboarding, m.mfa, m.signin, m.adminLogs,
+		m.invitations, m.wsSettings, m.cache,
 		dbDriver,
 		zap.NewNop())
 

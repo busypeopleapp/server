@@ -12,7 +12,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/groups"
 	"busypeople.tech/server/internal/pkg/i18n"
-	"busypeople.tech/server/internal/pkg/mailing/mails"
+	"busypeople.tech/server/internal/pkg/invitations"
 	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
@@ -77,7 +77,7 @@ func (r *Resources) HandlePostMember(ctx context.Context, in PostMemberInput) (r
 		Actor:    &in.Session.User,
 	}, tx...)
 	if err != nil {
-		return route.Response{}, addMemberError(loc, err)
+		return route.Response{}, AddMemberError(loc, err)
 	}
 	if err = r.join(ctx, in, usr.ID(), joined, tx[0]); err != nil {
 		return route.Response{}, err
@@ -85,15 +85,13 @@ func (r *Resources) HandlePostMember(ctx context.Context, in PostMemberInput) (r
 
 	var link string
 	if invite {
-		if link, err = r.invite(
-			ctx,
-			in.Workspace,
-			usr,
-			in.Session.User,
-			joined.projectNames(),
-			mailing,
-			tx[0],
-		); err != nil {
+		if link, err = r.invitations.Invite(ctx, invitations.Params{
+			Workspace: in.Workspace,
+			User:      usr,
+			Inviter:   in.Session.User,
+			Projects:  joined.projectNames(),
+			Mail:      mailing,
+		}, tx[0]); err != nil {
 			return route.Response{}, err
 		}
 	}
@@ -146,6 +144,23 @@ func (r *Resources) RegisterPostMemberRoute(s *rest.Server) {
 	)
 }
 
+// AddMemberError maps the errors of adding a member to REST errors.
+func AddMemberError(loc i18n.Locale, err error) error {
+	var nameErr *module.MemberNameError
+	switch {
+	case errors.As(err, &nameErr):
+		return memberNameError(loc, nameErr)
+	case errors.Is(err, module.ErrAlreadyMember):
+		return resterrors.NewConflict(loc.Get("this person already is a member of the workspace"))
+	case errors.Is(err, module.ErrQuota):
+		return resterrors.NewPlanQuota()
+	case errors.Is(err, module.ErrEmailDomainNotAllowed):
+		return emailDomainError(loc)
+	default:
+		return fmt.Errorf("failed to add member: %w", err)
+	}
+}
+
 // findOrCreateUser returns the account of the email address, creating it
 // (without a password, with the names as instance names) when there is
 // none.
@@ -192,78 +207,6 @@ func (r *Resources) newUserLocale(ctx context.Context, in PostMemberInput) (repo
 		return "", fmt.Errorf("failed to read the workspace default locale: %w", err)
 	}
 	return repository.Locale(v), nil
-}
-
-// invite mails an invitation to choose a password to a member without
-// one, from `inviter`, listing the projects they joined, or, when
-// mailing is disabled, returns the link to give them.
-func (r *Resources) invite(
-	ctx context.Context,
-	ws module.Workspace,
-	usr usersPkg.User,
-	inviter types.IDV7,
-	projects []string,
-	mailing bool,
-	tx pgx.Tx,
-) (string, error) {
-	if mailing {
-		msg, err := mails.WorkspaceInvitation(ctx, r.auth, usr, ws, mails.Invitation{
-			Inviter: r.inviterName(ctx, ws, inviter, tx), Projects: projects,
-		}, tx)
-		if err != nil {
-			return "", fmt.Errorf("failed to build invitation mail: %w", err)
-		}
-		if _, err = r.mailing.NewMail(ctx, msg, tx); err != nil {
-			return "", fmt.Errorf("failed to send invitation mail: %w", err)
-		}
-		return "", nil
-	}
-
-	tok, _, err := r.auth.GetValidOneTimeToken(ctx, usr.ID(), mails.ActivateOTTUsage, tx)
-	if err != nil {
-		return "", fmt.Errorf("failed to get activation token: %w", err)
-	}
-	base, err := ws.URL(ctx)
-	if err != nil {
-		return "", fmt.Errorf("failed to get workspace URL: %w", err)
-	}
-	return base + mails.ActivationPath(tok, usr.Locale()), nil
-}
-
-// inviterName is how an invitation names who sent it: their name in the
-// workspace (their nickname only when the workspace uses them), else
-// their email; empty when they cannot be read.
-func (r *Resources) inviterName(ctx context.Context, ws module.Workspace, inviter types.IDV7, tx pgx.Tx) string {
-	u, err := r.users.Get(ctx, inviter, tx)
-	if err != nil {
-		return ""
-	}
-	names, err := u.GetNames(ctx, ws.NullID(), tx)
-	if err != nil {
-		return u.Email()
-	}
-	nicknames, err := r.wsSettings.Bool(ctx, ws.ID(), workspacesettings.UseNicknames)
-	if err != nil {
-		nicknames = true
-	}
-	return names.DisplayName(u.Email(), nicknames)
-}
-
-// addMemberError maps the errors of adding a member to REST errors.
-func addMemberError(loc i18n.Locale, err error) error {
-	var nameErr *module.MemberNameError
-	switch {
-	case errors.As(err, &nameErr):
-		return memberNameError(loc, nameErr)
-	case errors.Is(err, module.ErrAlreadyMember):
-		return resterrors.NewConflict(loc.Get("this person already is a member of the workspace"))
-	case errors.Is(err, module.ErrQuota):
-		return resterrors.NewPlanQuota()
-	case errors.Is(err, module.ErrEmailDomainNotAllowed):
-		return emailDomainError(loc)
-	default:
-		return fmt.Errorf("failed to add member: %w", err)
-	}
 }
 
 // emailDomainError is the REST error of adding a person whose email is

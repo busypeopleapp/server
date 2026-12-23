@@ -39,8 +39,15 @@ type GetWorkspacesInput struct {
 type PostInput struct {
 	auth.AuthenticatedInstanceAdmin
 
-	Email  string            `json:"email"            validate:"required,email" transform:"lowercase,trimSpaces"`
-	Locale repository.Locale `json:"locale,omitempty"`
+	Email         string            `json:"email"                   validate:"required,email,max=255" transform:"lowercase,trimSpaces" description:"Email address of the person"`
+	Title         *string           `json:"title,omitzero"          validate:"omitempty,max=8"                                         description:"Title (civility)"`
+	FirstName     string            `json:"first_name"              validate:"required,max=128"       transform:"trimSpaces"           description:"First name"`
+	MiddleName    *string           `json:"middle_name,omitzero"    validate:"omitempty,max=128"                                       description:"Middle name"`
+	LastName      string            `json:"last_name"               validate:"required,max=128"       transform:"trimSpaces"           description:"Last name"`
+	NickName      *string           `json:"nickname,omitzero"       validate:"omitempty,max=64"                                        description:"Nickname"`
+	Locale        repository.Locale `json:"locale,omitempty"                                                                           description:"Language of the account (default: the first workspace's default language)"`
+	InstanceAdmin bool              `json:"instance_admin,omitzero"                                                                    description:"Make the user an instance administrator"`
+	Workspaces    []types.IDV7      `json:"workspaces"              validate:"required,min=1,max=50"                                   description:"Workspaces the user joins as a member, with these names; the invitation is for the first"`
 }
 
 // PatchByIDInput is the input for updating a user by its identifier.

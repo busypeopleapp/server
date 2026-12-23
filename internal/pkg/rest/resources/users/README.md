@@ -23,7 +23,7 @@ The `users` resource exposes endpoints for creating users within a workspace and
 | PATCH  | `/users/{user_id}`                   | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `200`  | Update a user                                                                                                                                                                                                                                                                                                |
 | PATCH  | `/users/{user_id}/names/{workspace}` | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `200`  | Update user names                                                                                                                                                                                                                                                                                            |
 | DELETE | `/users/{user_id}/sessions`          | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `200`  | Sign a user out of every session, in every workspace: `{ended}` ([sessions](#delete-user_idsessions--sign-a-user-out))                                                                                                                                                                                       |
-| POST   | `/users`                             | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `201`  | Create a user                                                                                                                                                                                                                                                                                                |
+| POST   | `/users`                             | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `201`  | Create a user in one or more workspaces, and invite them ([creation](#post---create-user))                                                                                                                                                                                                                   |
 | POST   | `/users/recover`                     | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md)          | `204`  | Request password recovery                                                                                                                                                                                                                                                                                    |
 | PATCH  | `/users/recover`                     | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md)          | `204`  | Reset password with token                                                                                                                                                                                                                                                                                    |
 | PATCH  | `/users/activate`                    | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md)          | `200`  | Choose the password of an invited account, and sign in                                                                                                                                                                                                                                                       |
@@ -117,14 +117,29 @@ Returns `404 Not Found` if the user does not exist or is not a member of the wor
 
 ## POST / — Create user
 
-Instance admins create a user with the given email, without a password. Optionally accepts a locale preference. Workspace admins add people with [`POST /workspaces/members`](../workspaces/README.md) instead, which also invites them.
+Instance admins create a user, add them to one or more workspaces and invite them, in one transaction: if any step fails, nothing is kept and no email is sent. Workspace admins add people to their own workspace with [`POST /workspaces/members`](../workspaces/README.md) instead.
 
-| Field    | Source | Type     | Required | Description                |
-|----------|--------|----------|----------|----------------------------|
-| `email`  | body   | `string` | yes      | User email address         |
-| `locale` | body   | `string` | no       | User locale (e.g. `fr_FR`) |
+| Field            | Source | Type     | Required | Description                                                                                               |
+|------------------|--------|----------|----------|-----------------------------------------------------------------------------------------------------------|
+| `email`          | body   | `string` | yes      | Email address (max 255 chars)                                                                             |
+| `first_name`     | body   | `string` | yes      | First name (max 128 chars)                                                                                |
+| `last_name`      | body   | `string` | yes      | Last name (max 128 chars)                                                                                 |
+| `workspaces`     | body   | `uuid[]` | yes      | Workspaces the user joins as a member, 1 to 50; the invitation is for the first                           |
+| `title`          | body   | `string` | no       | Title (max 8 chars)                                                                                       |
+| `middle_name`    | body   | `string` | no       | Middle name (max 128 chars)                                                                               |
+| `nickname`       | body   | `string` | no       | Nickname (max 64 chars)                                                                                   |
+| `locale`         | body   | `string` | no       | Language of the account (e.g. `fr_FR`); default: the first workspace's `workspace.default_locale` setting |
+| `instance_admin` | body   | `bool`   | no       | Make the user an instance administrator                                                                   |
 
-Returns `409 Conflict` if a user with the same email already exists.
+The names are the user's instance names and their names in each workspace. The user has no password: they get the [invitation](../../../invitations/README.md) email to choose one ([`PATCH /activate`](#patch-activate--choose-the-password-of-an-invited-account)). A new instance administrator also gets the usual email about these rights.
+
+Returns `201` with the user and, when the instance has mailing disabled, `activation_link`: the link to give them. An instance admin sends the invitation again, or gets the link again, with `POST /workspaces/admin/{id}/members/{user_id}/invitation`.
+
+Errors, the ones of joining a workspace naming it in `details`:
+
+- `409 Conflict`: a user with this email address already exists; they are not changed.
+- `403 PlanQuota`: the users quota of a workspace's plan is reached.
+- `422 InvalidRequest`, with a field error: an unknown or deleted workspace, or none (`workspaces`), an email address outside a workspace's [allowed email domains](../../../workspacesettings/README.md#sign-in-settings) (`email`), a title or nickname a workspace does not use, an unknown locale.
 
 ## POST /recover — Request password recovery
 
@@ -227,17 +242,20 @@ An invited person (see [`POST /workspaces/members`](../workspaces/README.md)) co
 
 ## Dependencies
 
-| Dependency                                      | Description                                                    |
-|-------------------------------------------------|----------------------------------------------------------------|
-| [`auth.Handler`](../../../auth/README.md)       | Authentication logic, sessions list and ending sessions        |
-| [`AdminLogs`](../../../adminlogs/README.md)     | Admin log entries of the users signed out by an instance admin |
-| [`Signin`](../../../signin/README.md)           | Names of the sign-in methods of the sessions list              |
-| [`db.Handler`](../../../db/README.md)           | Database access                                                |
-| [`mailing.Handler`](../../../mailing/README.md) | Email sending                                                  |
-| [`users.Handler`](../../../users/README.md)     | User operations                                                |
-| [`MFA`](../../../mfa/README.md)                 | Second factor requirement, trusted browsers, `mfa_enabled`     |
-| `*zap.Logger`                                   | Structured logging                                             |
-| [`rest.Server`](../../README.md)                | HTTP server for route registration                             |
+| Dependency                                                  | Description                                                    |
+|-------------------------------------------------------------|----------------------------------------------------------------|
+| [`auth.Handler`](../../../auth/README.md)                   | Authentication logic, sessions list and ending sessions        |
+| [`AdminLogs`](../../../adminlogs/README.md)                 | Admin log entries of the users signed out by an instance admin |
+| [`Signin`](../../../signin/README.md)                       | Names of the sign-in methods of the sessions list              |
+| [`db.Handler`](../../../db/README.md)                       | Database access                                                |
+| [`mailing.Handler`](../../../mailing/README.md)             | Email sending                                                  |
+| [`users.Handler`](../../../users/README.md)                 | User operations                                                |
+| [`Workspaces`](../../../workspaces/README.md)               | Memberships, and adding the users created                      |
+| [`Invitations`](../../../invitations/README.md)             | Invites the users created                                      |
+| [`WorkspaceSettings`](../../../workspacesettings/README.md) | Default language of the users created                          |
+| [`MFA`](../../../mfa/README.md)                             | Second factor requirement, trusted browsers, `mfa_enabled`     |
+| `*zap.Logger`                                               | Structured logging                                             |
+| [`rest.Server`](../../README.md)                            | HTTP server for route registration                             |
 
 ## fx integration
 

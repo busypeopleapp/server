@@ -7988,7 +7988,7 @@ paths:
                 "426":
                     $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
                 "429":
-                    $ref: '#/components/responses/error429'
+                    $ref: '#/components/responses/error429ThisDataWasExportedLessThanAnHourAgoRateLimit'
                 "500":
                     $ref: '#/components/responses/error500'
                 "503":
@@ -8029,7 +8029,7 @@ paths:
                 "426":
                     $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
                 "429":
-                    $ref: '#/components/responses/error429'
+                    $ref: '#/components/responses/error429ThisDataWasExportedLessThanAnHourAgoRateLimit'
                 "500":
                     $ref: '#/components/responses/error500'
                 "503":
@@ -16455,7 +16455,7 @@ paths:
             tags:
                 - users
             summary: Creates a user
-            description: Creates a new user
+            description: 'Instance admin: create a user, add them to one or more workspaces with the given names, and invite them to the first one, all or nothing. The invitation to choose a password is mailed; when the instance has mailing disabled, the response carries the link to give them instead. The errors about a workspace name it in their details.'
             operationId: users--post
             parameters: []
             requestBody:
@@ -16470,11 +16470,11 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/usersUserOutput'
+                                $ref: '#/components/schemas/usersPostOutput'
                 "400":
                     $ref: '#/components/responses/error400'
                 "403":
-                    $ref: '#/components/responses/error403'
+                    $ref: '#/components/responses/error403WorkspaceUserQuotaReached'
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
@@ -16484,7 +16484,11 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/resterrorsError'
                 "422":
-                    $ref: '#/components/responses/error422'
+                    description: Invalid names, email address or locale, an unknown workspace, or an email address outside the allowed email domains of a workspace
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
                 "426":
                     $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
                 "500":
@@ -19196,21 +19200,13 @@ paths:
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
-                    description: The member already chose a password (Conflict), or is an integration's bot (ManagedByIntegration)
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/resterrorsError'
+                    $ref: '#/components/responses/error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration'
                 "422":
                     $ref: '#/components/responses/error422'
                 "426":
                     $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
                 "429":
-                    description: An invitation was sent less than an hour ago
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/resterrorsError'
+                    $ref: '#/components/responses/error429AnInvitationWasSentLessThanAnHourAgo'
                 "500":
                     $ref: '#/components/responses/error500'
                 "503":
@@ -19347,6 +19343,49 @@ paths:
                     $ref: '#/components/responses/error422'
                 "426":
                     $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
+    /workspaces/admin/{id}/members/{user_id}/invitation:
+        post:
+            tags:
+                - workspaces
+            summary: Resend invitation (instance admin)
+            description: 'Instance admin: send again the invitation to choose a password to a member of any workspace who never set one, at most once an hour; the link of earlier invitations keeps working while valid. When the instance has mailing disabled, no mail is sent and the response carries the link to give them.'
+            operationId: workspaces-admin-id-members-user_id-invitation-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceIdPath'
+                - $ref: '#/components/parameters/UserIdPath'
+            responses:
+                "200":
+                    description: Invitation sent, or link to give when mailing is disabled
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/workspacesInvitationOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    description: No such workspace, or not a member of it
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    $ref: '#/components/responses/error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "429":
+                    $ref: '#/components/responses/error429AnInvitationWasSentLessThanAnHourAgo'
                 "500":
                     $ref: '#/components/responses/error500'
                 "503":
@@ -34046,6 +34085,8 @@ components:
                     description: 'The app''s PKCE challenge: the unpadded base64url of the SHA-256 of its verifier'
                 code_challenge_method:
                     type: string
+                    enum:
+                        - S256
                     description: 'How the challenge was made: S256 only'
                 redirect_uri:
                     type: string
@@ -34613,15 +34654,109 @@ components:
             properties:
                 email:
                     type: string
+                    maxLength: 255
                     format: email
+                    description: Email address of the person
                     example: john@doe.com
+                title:
+                    type: string
+                    maxLength: 8
+                    description: Title (civility)
+                    nullable: true
+                first_name:
+                    type: string
+                    maxLength: 128
+                    description: First name
+                middle_name:
+                    type: string
+                    maxLength: 128
+                    description: Middle name
+                    nullable: true
+                last_name:
+                    type: string
+                    maxLength: 128
+                    description: Last name
+                nickname:
+                    type: string
+                    maxLength: 64
+                    description: Nickname
+                    nullable: true
                 locale:
                     type: string
                     enum:
                         - en_US
                         - fr_FR
+                    description: 'Language of the account (default: the first workspace''s default language)'
+                instance_admin:
+                    type: boolean
+                    description: Make the user an instance administrator
+                workspaces:
+                    type: array
+                    items:
+                        type: string
+                        format: uuid
+                    maxItems: 50
+                    minItems: 1
+                    description: Workspaces the user joins as a member, with these names; the invitation is for the first
             required:
                 - email
+                - first_name
+                - last_name
+                - workspaces
+        usersPostOutput:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                kind:
+                    type: string
+                    enum:
+                        - person
+                        - bot
+                    description: 'person, or bot: an integration''s bot, managed by its integration'
+                email:
+                    type: string
+                    format: email
+                    example: john@doe.com
+                instance_admin:
+                    type: boolean
+                    description: User is instance administrator
+                active:
+                    type: boolean
+                    description: User account is active
+                password:
+                    type: boolean
+                    description: User account has a password
+                created_at:
+                    type: string
+                    format: date-time
+                    description: Date of user creation
+                updated_at:
+                    type: string
+                    format: date-time
+                    description: Date of user last update
+                locale:
+                    type: string
+                    description: Locale of the user
+                time_zone:
+                    type: string
+                    description: IANA time zone of the user; null means the device's
+                    nullable: true
+                activation_link:
+                    type: string
+                    description: 'Only when the instance has mailing disabled: the link to give the user to choose their password'
+            required:
+                - id
+                - kind
+                - email
+                - instance_admin
+                - active
+                - password
+                - created_at
+                - updated_at
+                - locale
+                - time_zone
         usersRecoverPatchInput:
             type: object
             properties:
@@ -37444,6 +37579,12 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/resterrorsError'
+        error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration:
+            description: The member already chose a password (Conflict), or is an integration's bot (ManagedByIntegration)
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
         error409TheNameOrShortNameIsAlreadyUsed:
             description: The name or short name is already used
             content:
@@ -37567,7 +37708,13 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/resterrorsError'
-        error429:
+        error429AnInvitationWasSentLessThanAnHourAgo:
+            description: An invitation was sent less than an hour ago
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
+        error429ThisDataWasExportedLessThanAnHourAgoRateLimit:
             description: This data was exported less than an hour ago (RateLimit)
             content:
                 application/json:

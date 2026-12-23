@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:51+0100\n"
+"POT-Creation-Date: 2026-12-23 17:15+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -179,7 +179,7 @@ msgstr ""
 msgid "%s is not a description profile"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:1923 internal/pkg/rest/openapi3.go:1936
+#: internal/pkg/rest/openapi3.go:1936 internal/pkg/rest/openapi3.go:1949
 #, go-format
 msgid "%s is not a valid %s value"
 msgstr ""
@@ -1589,6 +1589,7 @@ msgid "What you did in projects"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_get_by_id.go:55
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:36
 msgid "Workspace does not exist or is disabled"
 msgstr ""
 
@@ -1941,7 +1942,7 @@ msgid "an integration's bot cannot be in a private (end-to-end encrypted) chat"
 msgstr ""
 
 #. %s is a date and time
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:60
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:141
 msgid "an invitation can be sent once an hour: next one from %s"
 msgstr ""
 
@@ -1978,7 +1979,7 @@ msgstr ""
 msgid "another plan has this name"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_post.go:30
+#: internal/pkg/rest/resources/users/route_post.go:54
 msgid "another user by this email already exists"
 msgstr ""
 
@@ -2016,7 +2017,7 @@ msgid ""
 msgstr ""
 
 #. %d is a number of characters
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:286
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:229
 msgid "at most %d characters"
 msgstr ""
 
@@ -2248,6 +2249,10 @@ msgstr ""
 msgid "chats are turned off in the workspace"
 msgstr ""
 
+#: internal/pkg/rest/resources/users/route_post.go:164
+msgid "choose at least one workspace"
+msgstr ""
+
 #: internal/pkg/rest/resources/chats/module.go:313
 msgid "choose audio or video"
 msgstr ""
@@ -2443,7 +2448,7 @@ msgstr ""
 msgid "email already exists"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:1948
+#: internal/pkg/rest/openapi3.go:1961
 #, go-format
 msgid "email cannot be used on type %s"
 msgstr ""
@@ -2634,7 +2639,7 @@ msgstr ""
 msgid "failed to add member to project: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:265
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:160
 #: internal/pkg/rest/resources/workspaces/route_put_admin_members.go:46
 #, go-format
 msgid "failed to add member: %w"
@@ -2668,12 +2673,12 @@ msgstr ""
 msgid "failed to add the domain: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:360
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:303
 #, go-format
 msgid "failed to add the member to a group: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:355
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:298
 #, go-format
 msgid "failed to add the member to a project: %w"
 msgstr ""
@@ -2753,7 +2758,7 @@ msgstr ""
 msgid "failed to begin transaction: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:214
+#: internal/pkg/invitations/invite.go:36
 #, go-format
 msgid "failed to build invitation mail: %w"
 msgstr ""
@@ -2916,7 +2921,7 @@ msgstr ""
 msgid "failed to check file access: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/module.go:236
+#: internal/pkg/rest/resources/workspaces/module.go:242
 #: internal/pkg/rest/resources/workspaces/route_delete_member_sessions.go:37
 #, go-format
 msgid "failed to check membership: %w"
@@ -3498,8 +3503,8 @@ msgstr ""
 msgid "failed to create transaction: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:170
-#: internal/pkg/rest/resources/users/route_post.go:33
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:185
+#: internal/pkg/rest/resources/users/route_post.go:194
 #, go-format
 msgid "failed to create user: %w"
 msgstr ""
@@ -3946,7 +3951,7 @@ msgstr ""
 msgid "failed to find the owner: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:158
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:173
 #, go-format
 msgid "failed to find user: %w"
 msgstr ""
@@ -4123,12 +4128,12 @@ msgstr ""
 msgid "failed to generate unique slug: %w"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:1772
+#: internal/pkg/rest/openapi3.go:1774
 #, go-format
 msgid "failed to generate validation for validator [%s]: %w"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:2127
+#: internal/pkg/rest/openapi3.go:2140
 #, go-format
 msgid "failed to generate validation schema: %w"
 msgstr ""
@@ -4166,7 +4171,7 @@ msgstr ""
 msgid "failed to get a custom emoji's image: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:224
+#: internal/pkg/invitations/invite.go:46
 #, go-format
 msgid "failed to get activation token: %w"
 msgstr ""
@@ -4234,7 +4239,7 @@ msgstr ""
 msgid "failed to get from name setting: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:327
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:270
 #: internal/pkg/rest/resources/documents/route_start_here_teams.go:369
 #, go-format
 msgid "failed to get group: %w"
@@ -4321,7 +4326,7 @@ msgstr ""
 #: internal/pkg/documents/access.go:422 internal/pkg/documents/access.go:485
 #: internal/pkg/documents/todos.go:268
 #: internal/pkg/mailing/handlers/project_mail.go:50
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:315
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:258
 #: internal/pkg/rest/resources/documents/access.go:150
 #: internal/pkg/rest/resources/documents/route_resolve.go:135
 #: internal/pkg/rest/resources/documents/route_start_here_teams.go:416
@@ -4460,12 +4465,12 @@ msgstr ""
 msgid "failed to get the workspace: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/outputs.go:223
+#: internal/pkg/rest/resources/users/outputs.go:231
 #, go-format
 msgid "failed to get user names: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/outputs.go:220
+#: internal/pkg/rest/resources/users/outputs.go:228
 #: internal/pkg/rest/resources/users/route_get_workspaces.go:30
 #: internal/pkg/rest/resources/users/route_get_workspaces.go:34
 #, go-format
@@ -4479,12 +4484,12 @@ msgstr ""
 #: internal/pkg/mailing/handlers/workspace_removed_member.go:33
 #: internal/pkg/mailing/handlers/workspace_revoke_admin.go:35
 #: internal/pkg/mailing/handlers/workspace_settings_cut.go:42
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:44
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:125
 #, go-format
 msgid "failed to get user: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:228
+#: internal/pkg/invitations/invite.go:50
 #, go-format
 msgid "failed to get workspace URL: %w"
 msgstr ""
@@ -4514,6 +4519,8 @@ msgstr ""
 #: internal/pkg/mailing/handlers/workspace_settings_cut.go:37
 #: internal/pkg/rest/resources/workspaces/route_patch_id.go:28
 #: internal/pkg/rest/resources/workspaces/route_patch_id.go:145
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:39
+#: internal/pkg/rest/resources/users/route_post.go:159
 #, go-format
 msgid "failed to get workspace: %w"
 msgstr ""
@@ -4592,6 +4599,11 @@ msgstr ""
 #: cmd/seed/workspaces.go:46
 #, go-format
 msgid "failed to insert workspace %d: %w"
+msgstr ""
+
+#: internal/pkg/rest/resources/users/route_post.go:85
+#, go-format
+msgid "failed to invite the user: %w"
 msgstr ""
 
 #: internal/pkg/realtime/rooms.go:28
@@ -4886,7 +4898,7 @@ msgid "failed to list the invitations of a workspace: %w"
 msgstr ""
 
 #: internal/pkg/mailing/handlers/workspace_added_member.go:48
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:118
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:173
 #, go-format
 msgid "failed to list the member's projects: %w"
 msgstr ""
@@ -5086,6 +5098,11 @@ msgstr ""
 #: internal/pkg/initialization/unattended.go:177
 #, go-format
 msgid "failed to make the storage the default: %w"
+msgstr ""
+
+#: internal/pkg/rest/resources/users/route_post.go:214
+#, go-format
+msgid "failed to make the user an instance admin: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/saas/route_plans.go:124
@@ -5397,6 +5414,7 @@ msgstr ""
 #: internal/pkg/rest/resources/workspaces/route_patch_settings.gen.go:37
 #: internal/pkg/rest/resources/workspaces/route_post.gen.go:29
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.gen.go:38
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.gen.go:72
 #: internal/pkg/rest/resources/workspaces/route_post_members.gen.go:30
 #: internal/pkg/rest/resources/workspaces/route_post_restore.gen.go:38
 #: internal/pkg/rest/resources/workspaces/route_put_admin_admins.gen.go:45
@@ -6418,7 +6436,7 @@ msgstr ""
 msgid "failed to read the account: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:107
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:105
 #, go-format
 msgid "failed to read the added member: %w"
 msgstr ""
@@ -6663,7 +6681,7 @@ msgstr ""
 #: internal/pkg/rest/resources/workspaces/route_delete_member_sessions.go:109
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:139
 #: internal/pkg/rest/resources/workspaces/route_patch_members.go:102
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:34
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:115
 #, go-format
 msgid "failed to read the member: %w"
 msgstr ""
@@ -6857,7 +6875,8 @@ msgstr ""
 msgid "failed to read the working hours: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:192
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:207
+#: internal/pkg/rest/resources/users/route_post.go:184
 #, go-format
 msgid "failed to read the workspace default locale: %w"
 msgstr ""
@@ -7083,7 +7102,7 @@ msgstr ""
 msgid "failed to record the confirmation: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:65
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:146
 #, go-format
 msgid "failed to record the invitation: %w"
 msgstr ""
@@ -7401,7 +7420,7 @@ msgstr ""
 msgid "failed to select user names: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:217
+#: internal/pkg/invitations/invite.go:39
 #, go-format
 msgid "failed to send invitation mail: %w"
 msgstr ""
@@ -7421,7 +7440,7 @@ msgstr ""
 msgid "failed to set %s: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/module.go:243
+#: internal/pkg/rest/resources/workspaces/module.go:249
 #, go-format
 msgid "failed to set admin: %w"
 msgstr ""
@@ -7496,7 +7515,8 @@ msgstr ""
 msgid "failed to set up WebAuthn: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:179
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:194
+#: internal/pkg/rest/resources/users/route_post.go:203
 #, go-format
 msgid "failed to set user names: %w"
 msgstr ""
@@ -8681,6 +8701,7 @@ msgstr ""
 #: internal/pkg/rest/resources/workspaces/route_member_picture.gen.go:105
 #: internal/pkg/rest/resources/workspaces/route_patch_members.gen.go:52
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.gen.go:26
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.gen.go:60
 #: internal/pkg/rest/resources/workspaces/route_put_admin_admins.gen.go:33
 #: internal/pkg/rest/resources/workspaces/route_put_admin_members.gen.go:33
 #: internal/pkg/rest/resources/workspaces/route_put_admins.gen.go:26
@@ -8792,6 +8813,7 @@ msgstr ""
 #: internal/pkg/rest/resources/workspaces/route_delete_admin_admins.gen.go:26
 #: internal/pkg/rest/resources/workspaces/route_delete_admin_members.gen.go:26
 #: internal/pkg/rest/resources/workspaces/route_delete_member_data.gen.go:54
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.gen.go:53
 #: internal/pkg/rest/resources/workspaces/route_put_admin_admins.gen.go:26
 #: internal/pkg/rest/resources/workspaces/route_put_admin_members.gen.go:26
 #: internal/pkg/rest/resources/exports/route_exports.gen.go:52
@@ -9547,7 +9569,7 @@ msgstr ""
 msgid "invalid max connections number: %d"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:279
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:222
 #: internal/pkg/rest/resources/users/route_patch_names_by_id.go:44
 msgid "invalid member names"
 msgstr ""
@@ -11030,7 +11052,7 @@ msgstr ""
 msgid "not found"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:273
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:216
 #: internal/pkg/rest/resources/saas/route_workspaces.go:193
 msgid "not in a domain the workspace allows"
 msgstr ""
@@ -11056,7 +11078,7 @@ msgstr ""
 msgid "not the current backup key"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:281
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:224
 #: internal/pkg/rest/resources/users/route_patch_names_by_id.go:45
 msgid "not used in this workspace"
 msgstr ""
@@ -11466,7 +11488,8 @@ msgid "reminders of private chats take no note"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_patch.go:30
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:288
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:231
+#: internal/pkg/rest/resources/users/route_post.go:165
 msgid "required"
 msgstr ""
 
@@ -12254,7 +12277,7 @@ msgstr ""
 msgid "this content cannot be drawn"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:272
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:215
 msgid "this email address is not in a domain the workspace allows"
 msgstr ""
 
@@ -12314,7 +12337,7 @@ msgstr ""
 msgid "this media type is not accepted"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:40
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:121
 msgid "this member already chose a password"
 msgstr ""
 
@@ -12338,7 +12361,7 @@ msgstr ""
 msgid "this onboarding step is not reported by the client"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:259
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:154
 msgid "this person already is a member of the workspace"
 msgstr ""
 
@@ -12609,8 +12632,8 @@ msgstr ""
 msgid "unknown feature, see GET /plans/features"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:323
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:324
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:266
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:267
 msgid "unknown group"
 msgstr ""
 
@@ -12648,6 +12671,8 @@ msgstr ""
 #: internal/pkg/rest/resources/workspaces/route_post_members.go:43
 #: internal/pkg/rest/resources/saas/route_workspaces.go:27
 #: internal/pkg/rest/resources/saas/route_workspaces.go:28
+#: internal/pkg/rest/resources/users/route_post.go:37
+#: internal/pkg/rest/resources/users/route_post.go:38
 msgid "unknown locale"
 msgstr ""
 
@@ -12668,8 +12693,8 @@ msgstr ""
 msgid "unknown onboarding step"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:311
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:312
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:254
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:255
 msgid "unknown or archived project"
 msgstr ""
 
@@ -12717,6 +12742,11 @@ msgstr ""
 #: internal/pkg/storage/storer/driver.go:60
 #, go-format
 msgid "unknown storage type %q for storage %q"
+msgstr ""
+
+#: internal/pkg/rest/resources/users/route_post.go:236
+#: internal/pkg/rest/resources/users/route_post.go:237
+msgid "unknown workspace"
 msgstr ""
 
 #: internal/pkg/workspacesettings/get.go:20
@@ -12942,7 +12972,7 @@ msgstr ""
 msgid "unsupported scan type for WorkspaceState: %T"
 msgstr ""
 
-#: internal/pkg/rest/openapi3.go:2118
+#: internal/pkg/rest/openapi3.go:2131
 #, go-format
 msgid "unsupported type %s"
 msgstr ""
@@ -13014,11 +13044,11 @@ msgstr ""
 
 #: internal/pkg/workspaces/get_member.go:20
 #: internal/pkg/rest/resources/chats/module.go:171
-#: internal/pkg/rest/resources/workspaces/module.go:239
+#: internal/pkg/rest/resources/workspaces/module.go:245
 #: internal/pkg/rest/resources/workspaces/route_get_member.go:31
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:164
 #: internal/pkg/rest/resources/workspaces/route_patch_members.go:96
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:31
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:112
 #: internal/pkg/rest/resources/users/route_patch_names_by_id.go:38
 msgid "user is not a member of this workspace"
 msgstr ""
@@ -13131,6 +13161,11 @@ msgstr ""
 #: internal/pkg/exports/build.go:215
 #, go-format
 msgid "workspace storage: %w"
+msgstr ""
+
+#. %s is the workspace name
+#: internal/pkg/rest/resources/users/route_post.go:228
+msgid "workspace: %s"
 msgstr ""
 
 #: internal/pkg/workspacepurge/module.go:22
