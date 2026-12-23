@@ -14777,7 +14777,7 @@ paths:
                 - realtime
             summary: Create a realtime ticket
             description: |-
-                Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+                Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only. Either way, GET /realtime?ticket=...&last_event_id=... catches up from an event
 
                 Integrations: open to every integration token, whatever its scopes.
             operationId: realtime-tickets-post
@@ -14806,6 +14806,52 @@ paths:
             security:
                 - authentifiedUser: []
             x-integration-scope: '*'
+    /realtime/events:
+        get:
+            tags:
+                - realtime
+            summary: List the changes since an event
+            description: 'Returns the live changes the caller missed since an event, as the realtime socket replays them with last_event_id: their own, and those of the workspaces they are a member of now. For an app that wakes up without opening the socket. Chat events are not included: read them with GET /chats/sync. When the event is older than what the server keeps, the answer is 410: reload everything'
+            operationId: realtime-events-get
+            parameters:
+                - name: after
+                  in: query
+                  description: The last_event_id the client kept, from this route or the realtime.ready frame, or the id of the last frame it handled
+                  required: true
+                  schema:
+                    type: string
+                    format: uuid
+                - name: page
+                  in: query
+                  description: next of the previous page, with the same after; without it, the first page
+                  required: false
+                  schema:
+                    type: string
+                    format: uuid
+                    nullable: true
+            responses:
+                "200":
+                    description: Changes since the cursor
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/realtimeEventsOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedUser: []
     /realtime/presence:
         get:
             tags:
@@ -32993,6 +33039,48 @@ components:
             required:
                 - ticket
                 - expires_at
+        realtimeEventOutput:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                    description: Identifier of the change, which its realtime frame carries
+                type:
+                    type: string
+                    description: Type of the frame, such as project.event
+                workspace:
+                    type: string
+                    format: uuid
+                    description: Workspace of the change; none for the caller's own changes (preferences, sessions...)
+                    nullable: true
+                data:
+                    type: object
+                    additionalProperties: true
+                    description: The change, as its realtime frame carries it
+            required:
+                - id
+                - type
+        realtimeEventsOutput:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/realtimeEventOutput'
+                    description: The changes, oldest first; those of the minute before the cursor come again
+                next:
+                    type: string
+                    format: uuid
+                    description: Pass it as page to get the next page; none on the last one
+                    nullable: true
+                last_event_id:
+                    type: string
+                    format: uuid
+                    description: The cursor to keep for next time, on the last page only
+                    nullable: true
+            required:
+                - list
         realtimePutPresenceInput:
             type: object
             properties:

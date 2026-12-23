@@ -11,6 +11,14 @@ type PostTicketInput struct {
 	auth.AuthenticatedUser
 }
 
+// GetEventsInput reads the changes since a cursor.
+type GetEventsInput struct {
+	auth.AuthenticatedUser
+
+	After types.IDV7     `description:"The last_event_id the client kept, from this route or the realtime.ready frame, or the id of the last frame it handled" query:"after" validate:"required"`
+	Page  types.NullIDV7 `description:"next of the previous page, with the same after; without it, the first page"                                             query:"page"`
+}
+
 // PutPresenceInput sets the status the user chose.
 type PutPresenceInput struct {
 	auth.AuthenticatedUser

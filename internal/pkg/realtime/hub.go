@@ -27,8 +27,15 @@ var routedChannels = []broker.Channel{
 // user's workspaces, subscribes this instance to their events, marks the
 // user online and starts the socket's read and write loops. It returns
 // once the socket is running; the socket lives until the client leaves,
-// the session ends or the server stops.
-func (i *Instance) Serve(ctx context.Context, conn *websocket.Conn, user, session types.IDV7) error {
+// the session ends or the server stops. With `lastEventID`, the socket is
+// first sent the changes since, or a FrameGap; a FrameReady always comes
+// before the live frames.
+func (i *Instance) Serve(
+	ctx context.Context,
+	conn *websocket.Conn,
+	user, session types.IDV7,
+	lastEventID *types.IDV7,
+) error {
 	if i.disabled {
 		return ErrDisabled
 	}
@@ -42,6 +49,13 @@ func (i *Instance) Serve(ctx context.Context, conn *websocket.Conn, user, sessio
 	}
 
 	c := newClient(conn, user, session, wss)
+	// The next cursor, taken before anything is read or missed.
+	cursor := types.NewIDV7Random()
+	if lastEventID != nil {
+		c.holding = true
+	} else {
+		i.queue(c, dataFrame(FrameReady, readyData{LastEventID: cursor}))
+	}
 	if err = i.register(ctx, c); err != nil {
 		i.unregister(c)
 		return err
@@ -52,6 +66,9 @@ func (i *Instance) Serve(ctx context.Context, conn *websocket.Conn, user, sessio
 	SocketsOpenedTotal.Inc()
 	go i.writeLoop(c)
 	go i.readLoop(c)
+	if lastEventID != nil {
+		go i.catchUp(c, *lastEventID, cursor)
+	}
 	return nil
 }
 

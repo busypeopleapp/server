@@ -12,7 +12,7 @@ A client asks for a ticket over REST, then opens the socket with it (browsers ca
 4. marks the user online;
 5. starts the socket's read and write loops.
 
-Delivery is at most once: a frame that cannot be delivered is lost, and clients catch up from the REST API. Messages are always sent through REST, never through the socket.
+A frame that cannot be delivered is lost: when the socket opens again, the client [catches up](#catch-up) on the changes it missed. Messages are always sent through REST, never through the socket.
 
 <details>
 <summary>Text version of the flow</summary>
@@ -131,7 +131,7 @@ A `WorkspaceRemovedMember` (normal channel, handled once) is fanned out as `Real
 
 ## Stored changes
 
-The [`changes`](changes) package stores the live changes in `realtime_changes`, so that a client that was away can catch up on them. For now they are only stored: no route or socket replays them yet.
+The [`changes`](changes) package stores the live changes in `realtime_changes`, so that a client that was away can [catch up](#catch-up) on them.
 
 - **What.** Every frame above that tells of a change, `ChangeFromEnvelope` being the one place that reads it from its broker message, for the sockets and the storage alike: project and project group events, project access and favorites, calendar and document events, notifications, members, workspace state, custom emoji, integrations, and the user's own changes (preferences, encryption identity, sessions). Not stored: presence, typing, awareness and document steps, which are read again, and `chat.event`: chats keep [their own log](../chats/README.md).
 - **When.** The broker calls the [recorder](../broker/README.md#recording) as it saves the message to the outbox, in the transaction of the change: a change rolled back stores nothing, and a package that publishes such a message has nothing to do.
@@ -147,6 +147,25 @@ The [`changes`](changes) package stores the live changes in `realtime_changes`, 
 | `realtime.changes.retention_days` | `uint16` | `3`     | Days a change is kept, from 1 to 30; a client away for longer reloads everything |
 
 **Personal data.** Frames carry identifiers, except `workspace.member.updated`, which carries the member's names: erasing a member deletes theirs, in the same transaction.
+
+## Catch-up
+
+A client keeps a cursor, `last_event_id`: the `id` of the last frame it handled, or the one of the last `realtime.ready` frame if later. It opens its next socket with it (`GET /realtime?ticket=...&last_event_id=...`), and `Serve` sends, in this order:
+
+1. `realtime.gap`, `{last_event_id}`, only when changes may be missing: the client reloads what it shows. Nothing is replayed then;
+2. the changes stored since the cursor, as the frames they were sent as, in id order;
+3. `realtime.ready`, `{last_event_id, replayed}`: the new cursor, and how many changes were replayed. It is always sent, first when the client gave no cursor;
+4. the live frames, starting with those that came during the catch-up. They wait for it to end (`MaxHeldFrames`, 2000, past which the socket is closed as too slow), so an older change never comes after a newer one.
+
+A client must not keep the id of a frame it got before `realtime.ready`, and must bear a change coming twice.
+
+- **Which changes.** The user's own, and those of the workspaces they are a member of now: nothing of a workspace they left, their own notifications there included.
+- **Repeats.** The changes of the minute before the cursor are sent again, since a slow transaction may have stored one with an older id. A transaction open for more than a minute after it published may still be missed.
+- **Gap.** The cursor is older than the retention, is from the future (not given by this server), or more than `MaxReplayedChanges` (2000) changes came since. After the retention is raised, cursors older than the previous one miss what was already deleted, without a gap.
+- **Failure.** When the changes can't be read, the socket closes with `1011`, without `realtime.ready`: the client tries again with the same cursor.
+- **Chats.** Their events are not replayed: after `realtime.ready`, the client calls `GET /chats/sync`, then `GET /chats/{id}/events` for the chats that moved.
+
+`realtime` declares the reader (`ChangesReader`), which `changes` sets with `SetChangesReader`. `GET /realtime/events` gives the same changes, a page at a time, to an app that wakes up without a socket: see the [resource](../rest/resources/realtime/README.md#get-realtimeevents).
 
 ## Integration sockets
 
@@ -234,6 +253,7 @@ Declared in [metrics.go](metrics.go) and [changes/metrics.go](changes/metrics.go
 | `sockets_open`                       | gauge     |           | Sockets open on this instance                                                                                                                                                                                                                                   |
 | `sockets_opened_total`               | counter   |           | Sockets opened on this instance                                                                                                                                                                                                                                 |
 | `sockets_closed_total`               | counter   | `reason`  | Sockets closed: `client` (it left), `write_failed` (a frame or ping could not be written), `session_ended`, `removed` (from a workspace), `too_slow` or `server_stop`; for integrations, `integration_revoked`, `integrations_off` or `error` (catch-up failed) |
+| `sockets_catchups_total`             | counter   | `outcome` | Members' sockets opened with a last event id: `replayed` (caught up from it) or `gap` (too old, or too many changes)                                                                                                                                            |
 | `integrations_sockets_open`          | gauge     |           | Integration sockets open on this instance (counted in `sockets_open` too)                                                                                                                                                                                       |
 | `integrations_sockets_refused_total` | counter   |           | Integration sockets refused, past `MaxIntegrationSockets` open for their integration                                                                                                                                                                            |
 | `integrations_catchups_total`        | counter   | `outcome` | Integration sockets opened with a last event id: `replayed` (caught up from it) or `gap` (no longer stored)                                                                                                                                                     |

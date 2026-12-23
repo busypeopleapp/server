@@ -70,6 +70,11 @@ type client struct {
 	// idle is set while the socket's user is idle there (FrameIdle).
 	idle atomic.Bool
 
+	// While holding, during the catch-up, the live frames wait in held.
+	holdMtx sync.Mutex
+	holding bool
+	held    [][]byte
+
 	send      chan []byte
 	done      chan struct{}
 	closeOnce sync.Once
@@ -92,12 +97,22 @@ func (c *client) inWorkspace(ws types.IDV7) bool {
 	return slices.Contains(c.workspaces, ws)
 }
 
-// enqueue queues a frame; false when the client's buffer is full.
+// enqueue queues a frame, after the catch-up when there is one; false
+// when the client's buffer is full.
 func (c *client) enqueue(payload []byte) bool {
 	select {
 	case <-c.done:
 		return true
 	default:
+	}
+	c.holdMtx.Lock()
+	defer c.holdMtx.Unlock()
+	if c.holding {
+		if len(c.held) >= MaxHeldFrames {
+			return false
+		}
+		c.held = append(c.held, payload)
+		return true
 	}
 	select {
 	case c.send <- payload:
@@ -116,6 +131,27 @@ func (c *client) enqueueWait(payload []byte) bool {
 		return false
 	case c.send <- payload:
 		return true
+	}
+}
+
+// release queues the frames held during the catch-up, in order, then lets
+// the next ones through.
+func (c *client) release() {
+	for {
+		c.holdMtx.Lock()
+		held := c.held
+		c.held = nil
+		if len(held) == 0 {
+			c.holding = false
+			c.holdMtx.Unlock()
+			return
+		}
+		c.holdMtx.Unlock()
+		for _, payload := range held {
+			if !c.enqueueWait(payload) {
+				return
+			}
+		}
 	}
 }
 

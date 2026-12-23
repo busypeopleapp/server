@@ -66,6 +66,13 @@ const (
 	// FrameIntegrationReady tells an integration's socket the catch-up is
 	// over: live events follow.
 	FrameIntegrationReady = "integration.ready"
+	// FrameGap tells a member's socket its catch-up is incomplete: changes
+	// since the last event id it gave may be missing. The client reloads
+	// what it shows.
+	FrameGap = "realtime.gap"
+	// FrameReady tells a member's socket the catch-up is over, or that it
+	// asked for none: live frames follow. It carries the client's cursor.
+	FrameReady = "realtime.ready"
 	// FramePresence carries a user's presence change.
 	FramePresence = "presence"
 	// FrameTyping tells that someone is typing in a chat.

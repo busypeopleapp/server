@@ -11917,6 +11917,33 @@ type ProjectsTodoPageOutput struct {
 	Name string `json:"name"`
 }
 
+// RealtimeEventOutput defines model for realtimeEventOutput.
+type RealtimeEventOutput struct {
+	// Data The change, as its realtime frame carries it
+	Data *map[string]any `json:"data,omitempty"`
+
+	// Id Identifier of the change, which its realtime frame carries
+	Id openapi_types.UUID `json:"id"`
+
+	// Type Type of the frame, such as project.event
+	Type string `json:"type"`
+
+	// Workspace Workspace of the change; none for the caller's own changes (preferences, sessions...)
+	Workspace *openapi_types.UUID `json:"workspace"`
+}
+
+// RealtimeEventsOutput defines model for realtimeEventsOutput.
+type RealtimeEventsOutput struct {
+	// LastEventId The cursor to keep for next time, on the last page only
+	LastEventId *openapi_types.UUID `json:"last_event_id"`
+
+	// List The changes, oldest first; those of the minute before the cursor come again
+	List []RealtimeEventOutput `json:"list"`
+
+	// Next Pass it as page to get the next page; none on the last one
+	Next *openapi_types.UUID `json:"next"`
+}
+
 // RealtimePresenceOutput defines model for realtimePresenceOutput.
 type RealtimePresenceOutput struct {
 	// Auto Away because the user is idle on every device, not chosen
@@ -17847,6 +17874,15 @@ type ProjectsIdUnarchivePostParams struct {
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
+// RealtimeEventsGetParams defines parameters for RealtimeEventsGet.
+type RealtimeEventsGetParams struct {
+	// After The last_event_id the client kept, from this route or the realtime.ready frame, or the id of the last frame it handled
+	After openapi_types.UUID `form:"after" json:"after"`
+
+	// Page next of the previous page, with the same after; without it, the first page
+	Page *openapi_types.UUID `form:"page,omitempty" json:"page,omitempty"`
+}
+
 // RealtimePresenceGetParams defines parameters for RealtimePresenceGet.
 type RealtimePresenceGetParams struct {
 	// User Users to read (repeat the param, up to 100); users outside the workspace are left out
@@ -22945,6 +22981,13 @@ type ClientInterface interface {
 	// Corresponds with POST /projects/{id}/unarchive (the `ProjectsIdUnarchivePost` operationId).
 	ProjectsIdUnarchivePost(ctx context.Context, id ProjectIdPath, params *ProjectsIdUnarchivePostParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// RealtimeEventsGet List the changes since an event
+	//
+	// Returns the live changes the caller missed since an event, as the realtime socket replays them with last_event_id: their own, and those of the workspaces they are a member of now. For an app that wakes up without opening the socket. Chat events are not included: read them with GET /chats/sync. When the event is older than what the server keeps, the answer is 410: reload everything
+	//
+	// Corresponds with GET /realtime/events (the `RealtimeEventsGet` operationId).
+	RealtimeEventsGet(ctx context.Context, params *RealtimeEventsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RealtimePresenceGet Get presence
 	//
 	// Returns the presence of members of the session workspace; users that are not members are left out
@@ -22972,7 +23015,7 @@ type ClientInterface interface {
 
 	// RealtimeTicketsPost Create a realtime ticket
 	//
-	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only. Either way, GET /realtime?ticket=...&last_event_id=... catches up from an event
 	//
 	// Integrations: open to every integration token, whatever its scopes.
 	//
@@ -33239,6 +33282,23 @@ func (c *Client) ProjectsIdUnarchivePost(ctx context.Context, id ProjectIdPath, 
 	return c.Client.Do(req)
 }
 
+// RealtimeEventsGet List the changes since an event
+//
+// Returns the live changes the caller missed since an event, as the realtime socket replays them with last_event_id: their own, and those of the workspaces they are a member of now. For an app that wakes up without opening the socket. Chat events are not included: read them with GET /chats/sync. When the event is older than what the server keeps, the answer is 410: reload everything
+//
+// Corresponds with GET /realtime/events (the `RealtimeEventsGet` operationId).
+func (c *Client) RealtimeEventsGet(ctx context.Context, params *RealtimeEventsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRealtimeEventsGetRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RealtimePresenceGet Get presence
 //
 // Returns the presence of members of the session workspace; users that are not members are left out
@@ -33296,7 +33356,7 @@ func (c *Client) RealtimePresencePut(ctx context.Context, body RealtimePresenceP
 
 // RealtimeTicketsPost Create a realtime ticket
 //
-// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only. Either way, GET /realtime?ticket=...&last_event_id=... catches up from an event
 //
 // Integrations: open to every integration token, whatever its scopes.
 //
@@ -58008,6 +58068,68 @@ func NewProjectsIdUnarchivePostRequest(server string, id ProjectIdPath, params *
 	return req, nil
 }
 
+// NewRealtimeEventsGetRequest constructs an http.Request for the RealtimeEventsGet method
+func NewRealtimeEventsGetRequest(server string, params *RealtimeEventsGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/realtime/events"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "after", params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRealtimePresenceGetRequest constructs an http.Request for the RealtimePresenceGet method
 func NewRealtimePresenceGetRequest(server string, params *RealtimePresenceGetParams) (*http.Request, error) {
 	var err error
@@ -68560,6 +68682,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /projects/{id}/unarchive (the `ProjectsIdUnarchivePost` operationId).
 	ProjectsIdUnarchivePostWithResponse(ctx context.Context, id ProjectIdPath, params *ProjectsIdUnarchivePostParams, reqEditors ...RequestEditorFn) (*ProjectsIdUnarchivePostResponse, error)
 
+	// RealtimeEventsGetWithResponse List the changes since an event
+	//
+	// Returns the live changes the caller missed since an event, as the realtime socket replays them with last_event_id: their own, and those of the workspaces they are a member of now. For an app that wakes up without opening the socket. Chat events are not included: read them with GET /chats/sync. When the event is older than what the server keeps, the answer is 410: reload everything
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /realtime/events (the `RealtimeEventsGet` operationId).
+	RealtimeEventsGetWithResponse(ctx context.Context, params *RealtimeEventsGetParams, reqEditors ...RequestEditorFn) (*RealtimeEventsGetResponse, error)
+
 	// RealtimePresenceGetWithResponse Get presence
 	//
 	// Returns the presence of members of the session workspace; users that are not members are left out
@@ -68589,7 +68720,7 @@ type ClientWithResponsesInterface interface {
 
 	// RealtimeTicketsPostWithResponse Create a realtime ticket
 	//
-	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+	// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only. Either way, GET /realtime?ticket=...&last_event_id=... catches up from an event
 	//
 	// Integrations: open to every integration token, whatever its scopes.
 	//
@@ -105764,6 +105895,96 @@ func (r ProjectsIdUnarchivePostResponse) ContentType() string {
 	return ""
 }
 
+type RealtimeEventsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RealtimeEventsOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RealtimeEventsGetResponse) GetJSON200() *RealtimeEventsOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RealtimeEventsGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RealtimeEventsGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r RealtimeEventsGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RealtimeEventsGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r RealtimeEventsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r RealtimeEventsGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r RealtimeEventsGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r RealtimeEventsGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RealtimeEventsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RealtimeEventsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RealtimeEventsGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type RealtimePresenceGetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -125218,6 +125439,21 @@ func (c *ClientWithResponses) ProjectsIdUnarchivePostWithResponse(ctx context.Co
 	return ParseProjectsIdUnarchivePostResponse(rsp)
 }
 
+// RealtimeEventsGetWithResponse List the changes since an event
+//
+// Returns the live changes the caller missed since an event, as the realtime socket replays them with last_event_id: their own, and those of the workspaces they are a member of now. For an app that wakes up without opening the socket. Chat events are not included: read them with GET /chats/sync. When the event is older than what the server keeps, the answer is 410: reload everything
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /realtime/events (the `RealtimeEventsGet` operationId).
+func (c *ClientWithResponses) RealtimeEventsGetWithResponse(ctx context.Context, params *RealtimeEventsGetParams, reqEditors ...RequestEditorFn) (*RealtimeEventsGetResponse, error) {
+	rsp, err := c.RealtimeEventsGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRealtimeEventsGetResponse(rsp)
+}
+
 // RealtimePresenceGetWithResponse Get presence
 //
 // Returns the presence of members of the session workspace; users that are not members are left out
@@ -125265,7 +125501,7 @@ func (c *ClientWithResponses) RealtimePresencePutWithResponse(ctx context.Contex
 
 // RealtimeTicketsPostWithResponse Create a realtime ticket
 //
-// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)
+// Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only. Either way, GET /realtime?ticket=...&last_event_id=... catches up from an event
 //
 // Integrations: open to every integration token, whatever its scopes.
 //
@@ -159757,6 +159993,81 @@ func ParseProjectsIdUnarchivePostResponse(rsp *http.Response) (*ProjectsIdUnarch
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
 		var dest Error403NotAProjectAdminOrAWorkspaceAdmin
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRealtimeEventsGetResponse parses an HTTP response from a RealtimeEventsGetWithResponse call
+func ParseRealtimeEventsGetResponse(rsp *http.Response) (*RealtimeEventsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RealtimeEventsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RealtimeEventsOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

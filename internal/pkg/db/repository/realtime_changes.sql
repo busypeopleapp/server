@@ -41,3 +41,17 @@ DELETE FROM realtime_changes WHERE (audience, id) IN (
     WHERE created_at < sqlc.arg(before)::TIMESTAMPTZ
     LIMIT sqlc.arg(max)::INTEGER
 );
+
+-- name: SelectRealtimeChangesAfter :many
+--
+-- The changes with an id after `after`, in order, for these audiences (a
+-- user and their workspaces): never one of another workspace, such as one
+-- the user was removed from since.
+--
+SELECT id, workspace, frame, data
+FROM realtime_changes
+WHERE audience = ANY(sqlc.arg(audiences)::UUID[])
+  AND (workspace IS NULL OR workspace = ANY(sqlc.arg(workspaces)::UUID[]))
+  AND id > sqlc.arg(after)::UUID
+ORDER BY id
+LIMIT sqlc.arg(max)::INTEGER;

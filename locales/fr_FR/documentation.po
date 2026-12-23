@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:38+0100\n"
+"POT-Creation-Date: 2026-12-23 08:12+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -1142,7 +1142,7 @@ msgstr "Auteur"
 msgid "Author; absent for system messages"
 msgstr "Auteur ; absent pour les messages système"
 
-#: internal/pkg/rest/resources/realtime/outputs.go:21
+#: internal/pkg/rest/resources/realtime/outputs.go:23
 msgid "Away because the user is idle on every device, not chosen"
 msgstr ""
 "Absent parce que l’utilisateur est inactif sur tous ses appareils, sans "
@@ -1489,6 +1489,10 @@ msgstr ""
 "forfait de l’espace de travail. Avec dry_run=true, les changements sont "
 "vérifiés et les paramètres reviennent tels qu’ils seraient, avec "
 "excluded_members, sans rien enregistrer"
+
+#: internal/pkg/rest/resources/realtime/route_get_events.go:59
+msgid "Changes since the cursor"
+msgstr "Changements depuis le curseur"
 
 #: internal/pkg/rest/resources/users/route_onboarding.go:87
 msgid ""
@@ -2290,8 +2294,8 @@ msgid ""
 "the desktop, mobile or command line app (signed in with X-BusyPeople-Client "
 "cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no "
 "allowed Origin; a browser's needs one. With an integration's token, the "
-"socket receives the integration's events only (GET /realtime?"
-"ticket=...&last_event_id=... catches up from an event)"
+"socket receives the integration's events only. Either way, GET /realtime?"
+"ticket=...&last_event_id=... catches up from an event"
 msgstr ""
 "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le WebSocket "
 "temps réel (GET /realtime?ticket=...) de la session de l’appelant. Une "
@@ -2299,8 +2303,8 @@ msgstr ""
 "(connectée avec X-BusyPeople-Client cli, desktop, android, iphone ou ipad) "
 "obtient un ticket dont le socket n’a pas besoin d’une Origin autorisée ; "
 "celui d’un navigateur en a besoin. Avec le jeton d’une intégration, le "
-"socket ne reçoit que les événements de l’intégration (GET /realtime?"
-"ticket=...&last_event_id=... reprend à partir d’un événement)"
+"socket ne reçoit que les événements de l’intégration. Dans les deux cas, "
+"GET /realtime?ticket=...&last_event_id=... reprend à partir d’un événement"
 
 #: internal/pkg/rest/resources/users/route_post.go:62
 msgid "Creates a user"
@@ -4646,6 +4650,10 @@ msgstr "Identifiant de l’appareil de l’appelant, pour distinguer ses apparei
 msgid "Identifier of the category, in the group left"
 msgstr "Identifiant de la catégorie, dans le groupe quitté"
 
+#: internal/pkg/rest/resources/realtime/outputs.go:33
+msgid "Identifier of the change, which its realtime frame carries"
+msgstr "Identifiant du changement, que porte sa trame temps réel"
+
 #: internal/pkg/rest/resources/chats/inputs.go:60
 #: internal/pkg/rest/resources/chats/inputs.go:67
 #: internal/pkg/rest/resources/chats/inputs.go:79
@@ -6228,7 +6236,7 @@ msgstr ""
 "Dernière connexion d'une application avec lui (à l'heure près) ; null si "
 "jamais"
 
-#: internal/pkg/rest/resources/realtime/outputs.go:20
+#: internal/pkg/rest/resources/realtime/outputs.go:22
 msgid "Last time the user was seen connected"
 msgstr "Dernière fois que l’utilisateur a été vu connecté"
 
@@ -6742,6 +6750,10 @@ msgstr ""
 "session, des plus récentes aux plus anciennes, ou seulement celles non lues. "
 "Une notification indique ce qui s'est passé (kind) et ce qu'elle concerne, "
 "sous forme d'identifiants à résoudre via l'API."
+
+#: internal/pkg/rest/resources/realtime/route_get_events.go:61
+msgid "List the changes since an event"
+msgstr "Lister les changements depuis un événement"
 
 #: internal/pkg/rest/resources/documents/route_comments.go:185
 msgid "List the comment threads of a page"
@@ -9695,6 +9707,11 @@ msgstr "Correspondance partielle, insensible à la casse, sur le nom du groupe"
 msgid "Partial, case-insensitive match on the name"
 msgstr "Correspondance partielle, insensible à la casse, sur le nom"
 
+#: internal/pkg/rest/resources/realtime/outputs.go:42
+msgid "Pass it as page to get the next page; none on the last one"
+msgstr ""
+"À passer dans page pour obtenir la page suivante ; absent sur la dernière"
+
 #: internal/pkg/rest/resources/users/route_patch_me_password.go:89
 msgid "Password changed"
 msgstr "Mot de passe changé"
@@ -9971,7 +9988,7 @@ msgstr ""
 "Dépose, depuis un appareil existant, la clé de signature chiffrée pour la "
 "clé publique de la liaison, une seule fois"
 
-#: internal/pkg/rest/resources/realtime/outputs.go:26
+#: internal/pkg/rest/resources/realtime/outputs.go:28
 msgid "Presence of each requested member"
 msgstr "Présence de chaque membre demandé"
 
@@ -11364,6 +11381,23 @@ msgstr ""
 "synchronisation de l’espace de travail, la réponse est 410 : rechargez "
 "plutôt les derniers messages."
 
+#: internal/pkg/rest/resources/realtime/route_get_events.go:63
+msgid ""
+"Returns the live changes the caller missed since an event, as the realtime "
+"socket replays them with last_event_id: their own, and those of the "
+"workspaces they are a member of now. For an app that wakes up without "
+"opening the socket. Chat events are not included: read them with GET /chats/"
+"sync. When the event is older than what the server keeps, the answer is 410: "
+"reload everything"
+msgstr ""
+"Renvoie les changements en direct que l’appelant a manqués depuis un "
+"événement, tels que le socket temps réel les rejoue avec last_event_id : les "
+"siens, et ceux des espaces de travail dont il est membre actuellement. Pour "
+"une application qui se réveille sans ouvrir le socket. Les événements des "
+"discussions n’en font pas partie : lisez-les avec GET /chats/sync. Quand "
+"l’événement est plus ancien que ce que le serveur conserve, la réponse est "
+"410 : rechargez tout"
+
 #: internal/pkg/rest/resources/monitoring/route_liveness_get.go:33
 msgid ""
 "Returns the liveness of the service for orchestration and monitoring systems "
@@ -12370,7 +12404,7 @@ msgstr ""
 "Signature de l’identifiant par la clé de signature de l’utilisateur "
 "(base64) ; les clients refusent les appareils qu’elle ne valide pas"
 
-#: internal/pkg/rest/resources/realtime/outputs.go:12
+#: internal/pkg/rest/resources/realtime/outputs.go:14
 msgid ""
 "Single-use ticket, passed as the ticket query parameter of GET /realtime"
 msgstr "Ticket à usage unique, passé dans le paramètre ticket de GET /realtime"
@@ -12718,7 +12752,7 @@ msgid ""
 msgstr ""
 "Statut : draft, in_progress, in_review, published ou archived ; null si aucun"
 
-#: internal/pkg/rest/resources/realtime/inputs.go:18
+#: internal/pkg/rest/resources/realtime/inputs.go:26
 msgid "Status: online (none chosen), away or dnd (do not disturb)"
 msgstr "Statut : online (aucun choisi), away ou dnd (ne pas déranger)"
 
@@ -14040,6 +14074,10 @@ msgstr ""
 "L'activité du changement ; absente une fois supprimée par la rétention des "
 "activités"
 
+#: internal/pkg/rest/resources/realtime/outputs.go:36
+msgid "The change, as its realtime frame carries it"
+msgstr "Le changement, tel que sa trame temps réel le porte"
+
 #: internal/pkg/rest/resources/chats/outputs.go:236
 msgid "The change, as the realtime chat.event frame carries it"
 msgstr ""
@@ -14048,6 +14086,13 @@ msgstr ""
 #: internal/pkg/rest/resources/calendars/route_events.go:222
 msgid "The changed event"
 msgstr "L’événement modifié"
+
+#: internal/pkg/rest/resources/realtime/outputs.go:41
+msgid ""
+"The changes, oldest first; those of the minute before the cursor come again"
+msgstr ""
+"Les changements, du plus ancien au plus récent ; ceux de la minute précédant "
+"le curseur reviennent"
 
 #: internal/pkg/rest/resources/guests/outputs.go:20
 msgid ""
@@ -14222,6 +14267,11 @@ msgstr "Le statut de tâche créé"
 #: internal/pkg/rest/resources/mfa/route_post_webauthn.go:107
 msgid "The credential is invalid, or the key is already added"
 msgstr "L’identifiant de la clé est invalide, ou la clé est déjà ajoutée"
+
+#: internal/pkg/rest/resources/realtime/outputs.go:43
+msgid "The cursor to keep for next time, on the last page only"
+msgstr ""
+"Le curseur à garder pour la prochaine fois, sur la dernière page uniquement"
 
 #: internal/pkg/rest/resources/workspaces/route_emoji.go:70
 msgid ""
@@ -14697,6 +14747,14 @@ msgstr "Le nom du type, dans la langue de la requête"
 msgid "The kinds of factor users can add: totp, webauthn"
 msgstr ""
 "Les types de facteur que les utilisateurs peuvent ajouter : totp, webauthn"
+
+#: internal/pkg/rest/resources/realtime/inputs.go:18
+msgid ""
+"The last_event_id the client kept, from this route or the realtime.ready "
+"frame, or the id of the last frame it handled"
+msgstr ""
+"Le last_event_id gardé par le client, reçu de cette route ou de la trame "
+"realtime.ready, ou l’id de la dernière trame qu’il a traitée"
 
 #: internal/pkg/rest/resources/guest/route_session.go:77
 msgid "The link is unknown, or was replaced (GuestLinkInvalid)"
@@ -16499,6 +16557,10 @@ msgstr ""
 msgid "Type of the error"
 msgstr "Type de l'erreur"
 
+#: internal/pkg/rest/resources/realtime/outputs.go:34
+msgid "Type of the frame, such as project.event"
+msgstr "Type de la trame, par exemple project.event"
+
 #: internal/pkg/rest/resources/projects/outputs.go:243
 msgid "URL-friendly identifier of the project"
 msgstr "Identifiant du projet adapté aux URL"
@@ -16946,7 +17008,7 @@ msgstr ""
 "La liste d’identifiants d’utilisateurs est vide ou dépasse la limite par "
 "requête"
 
-#: internal/pkg/rest/resources/realtime/outputs.go:18
+#: internal/pkg/rest/resources/realtime/outputs.go:20
 msgid "User identifier"
 msgstr "Identifiant de l’utilisateur"
 
@@ -17022,7 +17084,7 @@ msgstr "Appartenances de l'utilisateur aux espaces de travail"
 msgid "Users to read (repeat the param)"
 msgstr "Utilisateurs à lire (répéter le paramètre)"
 
-#: internal/pkg/rest/resources/realtime/inputs.go:25
+#: internal/pkg/rest/resources/realtime/inputs.go:33
 msgid ""
 "Users to read (repeat the param, up to 100); users outside the workspace are "
 "left out"
@@ -17733,7 +17795,7 @@ msgid "When the task was done: completed, or closed when closed is true"
 msgstr ""
 "Quand la tâche a été faite : terminée, ou clôturée quand closed est vrai"
 
-#: internal/pkg/rest/resources/realtime/outputs.go:13
+#: internal/pkg/rest/resources/realtime/outputs.go:15
 msgid "When the ticket stops being valid"
 msgstr "Date à laquelle le ticket n’est plus valable"
 
@@ -18904,6 +18966,14 @@ msgstr "Surnom dans l’espace de travail"
 msgid "Workspace nickname; empty clears it"
 msgstr "Surnom dans l’espace de travail ; vide l’efface"
 
+#: internal/pkg/rest/resources/realtime/outputs.go:35
+msgid ""
+"Workspace of the change; none for the caller's own changes (preferences, "
+"sessions...)"
+msgstr ""
+"Espace de travail du changement ; absent pour les changements propres à "
+"l’appelant (préférences, sessions...)"
+
 #: internal/pkg/rest/resources/sessions/outputs.go:65
 msgid "Workspace of the session"
 msgstr "Espace de travail de la session"
@@ -19326,6 +19396,13 @@ msgstr ""
 "milestone, sprint, with_milestone et with_sprint par ceux de leur parent, "
 "aux autres filtres par leurs propres valeurs. Refusé avec parent_task."
 
+#: internal/pkg/rest/resources/realtime/inputs.go:19
+msgid ""
+"next of the previous page, with the same after; without it, the first page"
+msgstr ""
+"Le next de la page précédente, avec le même after ; sans lui, la première "
+"page"
+
 #: internal/pkg/rest/resources/documents/outputs.go:568
 msgid ""
 "not_trashed (not in the trash), not_allowed (the caller does not manage it) "
@@ -19349,7 +19426,7 @@ msgstr ""
 "IntegrationScope, ou un autre espace de travail), rate_limited (429), "
 "client_error (autre 4xx) ou server_error (5xx)"
 
-#: internal/pkg/rest/resources/realtime/outputs.go:19
+#: internal/pkg/rest/resources/realtime/outputs.go:21
 msgid "online, away, dnd (do not disturb) or offline"
 msgstr "online, away, dnd (ne pas déranger) ou offline"
 
@@ -19936,18 +20013,6 @@ msgstr "Liste des espaces de travail"
 #~ "incorrects (MfaInvalid)"
 
 #~ msgid ""
-#~ "Creates a single-use ticket, valid for 30 seconds, to open the realtime "
-#~ "WebSocket (GET /realtime?ticket=...) for the caller's session. With an "
-#~ "integration's token, the socket receives the integration's events only "
-#~ "(GET /realtime?ticket=...&last_event_id=... catches up from an event)"
-#~ msgstr ""
-#~ "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le "
-#~ "WebSocket temps réel (GET /realtime?ticket=...) pour la session de "
-#~ "l’appelant. Avec le jeton d’une intégration, le socket ne reçoit que les "
-#~ "événements de l’intégration (GET /realtime?ticket=...&last_event_id=... "
-#~ "rattrape à partir d’un événement)"
-
-#~ msgid ""
 #~ "How to edit a string setting's value: domains (domain names separated by "
 #~ "commas); absent for plain text"
 #~ msgstr ""
@@ -20515,14 +20580,6 @@ msgstr "Liste des espaces de travail"
 #~ "clair (la secret_key S3) au lieu de les masquer"
 
 #~ msgid ""
-#~ "Creates a single-use ticket, valid for 30 seconds, to open the realtime "
-#~ "WebSocket (GET /realtime?ticket=...) for the caller's session"
-#~ msgstr ""
-#~ "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le "
-#~ "WebSocket temps réel (GET /realtime?ticket=...) pour la session de "
-#~ "l’appelant"
-
-#~ msgid ""
 #~ "setup_pending until it exchanged its setup code; stopped while a switch "
 #~ "is off (stopped_by); update_pending while an update waits for approval; "
 #~ "else active"
@@ -20724,14 +20781,6 @@ msgstr "Liste des espaces de travail"
 
 #~ msgid "Streams a generated rendition of a file, such as a thumbnail"
 #~ msgstr "Diffuse un rendu généré d’un fichier, comme une miniature"
-
-#~ msgid ""
-#~ "Creates a single-use ticket, valid for 30 seconds, to open the realtime "
-#~ "WebSocket (GET /realtime?ticket=…) for the caller's session"
-#~ msgstr ""
-#~ "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le "
-#~ "WebSocket temps réel (GET /realtime?ticket=…) pour la session de "
-#~ "l’appelant"
 
 #~ msgid "Day of the week sprints start on (monday … sunday)"
 #~ msgstr "Jour de la semaine où commencent les sprints (monday … sunday)"
@@ -22095,3 +22144,31 @@ msgstr "Liste des espaces de travail"
 #~ msgstr ""
 #~ "Vrai lorsque le document appartient au système (description de tâche, "
 #~ "commentaire, …)"
+
+#~ msgid ""
+#~ "Creates a single-use ticket, valid for 30 seconds, to open the realtime "
+#~ "WebSocket (GET /realtime?ticket=...) for the caller's session. With an "
+#~ "integration's token, the socket receives the integration's events only "
+#~ "(GET /realtime?ticket=...&last_event_id=... catches up from an event)"
+#~ msgstr ""
+#~ "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le "
+#~ "WebSocket temps réel (GET /realtime?ticket=...) pour la session de "
+#~ "l’appelant. Avec le jeton d’une intégration, le socket ne reçoit que les "
+#~ "événements de l’intégration (GET /realtime?ticket=...&last_event_id=... "
+#~ "rattrape à partir d’un événement)"
+
+#~ msgid ""
+#~ "Creates a single-use ticket, valid for 30 seconds, to open the realtime "
+#~ "WebSocket (GET /realtime?ticket=...) for the caller's session"
+#~ msgstr ""
+#~ "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le "
+#~ "WebSocket temps réel (GET /realtime?ticket=...) pour la session de "
+#~ "l’appelant"
+
+#~ msgid ""
+#~ "Creates a single-use ticket, valid for 30 seconds, to open the realtime "
+#~ "WebSocket (GET /realtime?ticket=…) for the caller's session"
+#~ msgstr ""
+#~ "Crée un ticket à usage unique, valable 30 secondes, pour ouvrir le "
+#~ "WebSocket temps réel (GET /realtime?ticket=…) pour la session de "
+#~ "l’appelant"

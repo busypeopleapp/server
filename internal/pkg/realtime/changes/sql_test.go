@@ -81,6 +81,43 @@ func TestInstance_Changes_SQL(t *testing.T) {
 		assert.Equal(t, []types.IDV7{id}, stored(t, tx, user))
 	})
 
+	t.Run("a user reads their changes and their current workspaces', in order", func(t *testing.T) {
+		tx := testhelpers.RealDBTx(t, migration)
+		user, ws, left := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+		notify := func(ws, user types.IDV7) types.IDV7 {
+			return record(t, tx, broker.ChannelNotifications,
+				messages.NewNotificationCreated(ws, []types.IDV7{user}, "task.assigned"))
+		}
+		first := moved(t, tx, ws, "a")
+		private := notify(ws, user)
+		notify(ws, types.NewIDV7Random()) // another member's
+		moved(t, tx, left, "a")           // a workspace the user left
+		notify(left, user)                // told to them when they were in it
+		own := record(t, tx, broker.ChannelNormal,
+			&messages.SessionStarted{UserID: user, SessionID: types.NewIDV7Random()})
+
+		read := func(after types.IDV7, limit int32, workspaces ...types.IDV7) []types.IDV7 {
+			rows, err := repository.New(tx).SelectRealtimeChangesAfter(t.Context(),
+				&repository.SelectRealtimeChangesAfterParams{
+					Audiences: append(
+						[]types.IDV7{user},
+						workspaces...),
+					Workspaces: workspaces,
+					After:      after,
+					Max:        limit,
+				})
+			require.NoError(t, err)
+			ids := make([]types.IDV7, 0, len(rows))
+			for _, r := range rows {
+				ids = append(ids, r.ID)
+			}
+			return ids
+		}
+		assert.Equal(t, []types.IDV7{first, private, own}, read(types.IDV7{}, 10, ws))
+		assert.Equal(t, []types.IDV7{private}, read(first, 1, ws))
+		assert.Equal(t, []types.IDV7{own}, read(types.IDV7{}, 10, []types.IDV7{}...))
+	})
+
 	t.Run("an erasure deletes the member's names only", func(t *testing.T) {
 		tx := testhelpers.RealDBTx(t, migration)
 		ws, user := types.NewIDV7Random(), types.NewIDV7Random()

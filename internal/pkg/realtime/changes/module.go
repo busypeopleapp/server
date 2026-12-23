@@ -17,6 +17,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/log"
+	"busypeople.tech/server/internal/pkg/realtime"
 	"busypeople.tech/server/internal/pkg/settings"
 )
 
@@ -49,7 +50,7 @@ var errStopping = errors.New("live changes are stopping")
 var Module = fx.Module("realtime/changes",
 	fx.Provide(fx.Annotate(
 		New,
-		fx.From(new(*broker.Instance), new(*settings.Instance)),
+		fx.From(new(*broker.Instance), new(*realtime.Instance), new(*settings.Instance)),
 	)),
 	fx.Invoke(registerHooks),
 )
@@ -57,6 +58,7 @@ var Module = fx.Module("realtime/changes",
 // Instance stores the live changes.
 type Instance struct {
 	broker           Broker
+	realtime         Realtime
 	settings         Settings
 	db               db.Handler
 	logger           *zap.Logger
@@ -66,10 +68,11 @@ type Instance struct {
 
 // New creates the store of the live changes. Bridged (fx.From) params come
 // first so the annotation maps them positionally.
-func New(b Broker, s Settings, handler db.Handler, logger *zap.Logger) *Instance {
+func New(b Broker, rt Realtime, s Settings, handler db.Handler, logger *zap.Logger) *Instance {
 	runningCtx, cancel := context.WithCancelCause(context.Background())
 	return &Instance{
 		broker:           b,
+		realtime:         rt,
 		settings:         s,
 		db:               handler,
 		logger:           log.ComponentLogger(logger, "realtime", "changes"),
@@ -78,11 +81,12 @@ func New(b Broker, s Settings, handler db.Handler, logger *zap.Logger) *Instance
 	}
 }
 
-// registerHooks records the changes from the broker's messages, and cleans
-// them while the application runs. The recorder is set before any start
-// hook runs, so no message is missed.
+// registerHooks records the changes from the broker's messages, gives them
+// to the sockets that catch up, and cleans them while the application runs.
+// The recorder is set before any start hook runs, so no message is missed.
 func registerHooks(lc fx.Lifecycle, i *Instance) {
 	i.broker.SetRecorder(i.Record)
+	i.realtime.SetChangesReader(i.Replay)
 	lc.Append(fx.Hook{
 		OnStart: func(context.Context) error {
 			i.start()

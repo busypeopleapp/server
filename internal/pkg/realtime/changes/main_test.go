@@ -24,7 +24,7 @@ func getInstance(t testing.TB) (*changes.Instance, mocks) {
 	t.Helper()
 	dbDriver, _, write := testhelpers.GetTestDB(t)
 	m := mocks{settings: changesMocks.NewSettings(t), write: write}
-	return changes.New(changesMocks.NewBroker(t), m.settings, dbDriver, zap.NewNop()), m
+	return changes.New(changesMocks.NewBroker(t), changesMocks.NewRealtime(t), m.settings, dbDriver, zap.NewNop()), m
 }
 
 func envelope(t testing.TB, channel broker.Channel, msg messages.Message) *messages.Envelope {

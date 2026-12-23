@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:46+0100\n"
+"POT-Creation-Date: 2026-12-23 08:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -104,7 +104,7 @@ msgstr ""
 #: internal/pkg/realtime/metrics.enum.go:52
 #: internal/pkg/realtime/metrics.enum.go:140
 #: internal/pkg/realtime/metrics.enum.go:235
-#: internal/pkg/realtime/metrics.enum.go:288
+#: internal/pkg/realtime/metrics.enum.go:292
 #: internal/pkg/workhours/metrics.enum.go:44
 #: internal/pkg/chats/metrics.enum.go:57
 #: internal/pkg/chats/metrics.enum.go:145
@@ -700,6 +700,11 @@ msgstr ""
 msgid "%w: code_verifier does not match"
 msgstr ""
 
+#: internal/pkg/realtime/changes/replay.go:100
+#, go-format
+msgid "%w: cursor of %s"
+msgstr ""
+
 #: internal/pkg/cachestore/store.go:35
 #: internal/pkg/cachestore/store.go:192
 #, go-format,go-format
@@ -1177,6 +1182,11 @@ msgstr ""
 #: internal/pkg/documents/block.go:109
 #, go-format
 msgid "%w: too many blocks (%d > %d)"
+msgstr ""
+
+#: internal/pkg/realtime/changes/replay.go:55
+#, go-format
+msgid "%w: too many changes"
 msgstr ""
 
 #: internal/pkg/saas/settings.go:82
@@ -5068,8 +5078,9 @@ msgstr ""
 msgid "failed to load the task: %w"
 msgstr ""
 
-#: internal/pkg/realtime/hub.go:37
-#, go-format
+#: internal/pkg/realtime/hub.go:44
+#: internal/pkg/rest/resources/realtime/route_get_events.go:25
+#, go-format,go-format
 msgid "failed to load the user's workspaces: %w"
 msgstr ""
 
@@ -5739,6 +5750,7 @@ msgstr ""
 #: internal/pkg/rest/resources/projectgroups/route_task_statuses.gen.go:65
 #: internal/pkg/rest/resources/projectgroups/route_task_statuses.gen.go:99
 #: internal/pkg/rest/resources/projectgroups/route_task_statuses.gen.go:133
+#: internal/pkg/rest/resources/realtime/route_get_events.gen.go:44
 #: internal/pkg/rest/resources/realtime/route_post_ticket.gen.go:29
 #: internal/pkg/rest/resources/realtime/route_presence.gen.go:30
 #: internal/pkg/rest/resources/realtime/route_presence.gen.go:67
@@ -6523,6 +6535,11 @@ msgstr ""
 msgid "failed to read the change log retention: %w"
 msgstr ""
 
+#: internal/pkg/rest/resources/realtime/route_get_events.go:42
+#, go-format
+msgid "failed to read the changes: %w"
+msgstr ""
+
 #: internal/pkg/rest/resources/documents/route_reminders.go:279
 #, go-format
 msgid "failed to read the chat: %w"
@@ -6687,6 +6704,16 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_versions.go:74
 #, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "failed to read the link base: %w"
+msgstr ""
+
+#: internal/pkg/realtime/changes/replay.go:96
+#, go-format
+msgid "failed to read the live changes retention: %w"
+msgstr ""
+
+#: internal/pkg/realtime/changes/replay.go:122
+#, go-format
+msgid "failed to read the live changes: %w"
 msgstr ""
 
 #: internal/pkg/chats/private.go:148
@@ -7659,12 +7686,12 @@ msgstr ""
 msgid "failed to subscribe to %s on channel %s: %w"
 msgstr ""
 
-#: internal/pkg/realtime/hub.go:174
+#: internal/pkg/realtime/hub.go:191
 #, go-format
 msgid "failed to subscribe to relayed frames: %w"
 msgstr ""
 
-#: internal/pkg/realtime/hub.go:170
+#: internal/pkg/realtime/hub.go:187
 #, go-format
 msgid "failed to subscribe to workspace events: %w"
 msgstr ""
@@ -7926,7 +7953,8 @@ msgstr ""
 #: internal/pkg/rest/resources/chats/route_search.gen.go:44
 #: internal/pkg/rest/resources/chats/route_state.gen.go:169
 #: internal/pkg/rest/resources/e2ee/route_backup.gen.go:146
-#, go-format,go-format,go-format,go-format,go-format,go-format
+#: internal/pkg/rest/resources/realtime/route_get_events.gen.go:25
+#, go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "field After: %w"
 msgstr ""
 
@@ -8555,6 +8583,11 @@ msgstr ""
 #: internal/pkg/rest/resources/users/route_get.gen.go:48
 #, go-format,go-format,go-format,go-format
 msgid "field OrderDesc: %w"
+msgstr ""
+
+#: internal/pkg/rest/resources/realtime/route_get_events.gen.go:32
+#, go-format
+msgid "field Page: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_get_tasks.gen.go:40
@@ -10129,7 +10162,7 @@ msgstr ""
 msgid "list pinned pages, each once"
 msgstr ""
 
-#: internal/pkg/realtime/changes/module.go:46
+#: internal/pkg/realtime/changes/module.go:47
 msgid "live changes are stopping"
 msgstr ""
 
@@ -10978,7 +11011,7 @@ msgstr ""
 msgid "not a valid SessionsMetric"
 msgstr ""
 
-#: internal/pkg/realtime/metrics.enum.go:263
+#: internal/pkg/realtime/metrics.enum.go:266
 msgid "not a valid SocketsMetric"
 msgstr ""
 
@@ -11477,7 +11510,7 @@ msgstr ""
 msgid "realtime is disabled"
 msgstr ""
 
-#: internal/pkg/realtime/module.go:143
+#: internal/pkg/realtime/module.go:146
 msgid "realtime is stopping"
 msgstr ""
 
@@ -11948,6 +11981,14 @@ msgstr ""
 
 #: internal/pkg/mcp/tools.go:201
 msgid "the call took too long and was stopped"
+msgstr ""
+
+#: internal/pkg/realtime/catchup.go:29
+msgid "the changes since this cursor are not all available"
+msgstr ""
+
+#: internal/pkg/rest/resources/realtime/route_get_events.go:38
+msgid "the changes since this event are no longer kept; reload everything"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/module.go:413
@@ -13908,7 +13949,7 @@ msgctxt "setting category description"
 msgid "Settings for project lifecycle and activity tracking"
 msgstr ""
 
-#: internal/pkg/realtime/changes/module.go:102
+#: internal/pkg/realtime/changes/module.go:106
 msgctxt "setting category description"
 msgid "Settings for the live events sent to the apps"
 msgstr ""
@@ -14076,7 +14117,7 @@ msgctxt "setting category title"
 msgid "Projects"
 msgstr ""
 
-#: internal/pkg/realtime/changes/module.go:101
+#: internal/pkg/realtime/changes/module.go:105
 msgctxt "setting category title"
 msgid "Realtime"
 msgstr ""
@@ -14341,7 +14382,7 @@ msgctxt "setting description"
 msgid "How many days a browser members trust skips the second factor; 0 turns trusted browsers off"
 msgstr ""
 
-#: internal/pkg/realtime/changes/module.go:114
+#: internal/pkg/realtime/changes/module.go:118
 msgctxt "setting description"
 msgid "How many days an app that was offline can catch up on what changed, from 1 to 30: past it, it reloads everything"
 msgstr ""
@@ -15347,7 +15388,7 @@ msgctxt "setting title"
 msgid "LinkedIn client secret"
 msgstr ""
 
-#: internal/pkg/realtime/changes/module.go:113
+#: internal/pkg/realtime/changes/module.go:117
 msgctxt "setting title"
 msgid "Live changes retention (days)"
 msgstr ""

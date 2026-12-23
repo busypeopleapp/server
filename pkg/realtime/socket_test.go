@@ -29,6 +29,7 @@ type server struct {
 	status  atomic.Int32
 	conns   atomic.Int32
 	tickets chan string
+	cursors chan string
 	origins chan string
 	headers chan http.Header
 }
@@ -47,8 +48,15 @@ func newTLSServer(t *testing.T, scripts ...func(conn *websocket.Conn)) *server {
 func serve(t *testing.T, start func(http.Handler) *httptest.Server, scripts []func(conn *websocket.Conn)) *server {
 	t.Helper()
 	s := &server{
-		t: t, scripts: scripts,
-		tickets: make(chan string, 16), origins: make(chan string, 16), headers: make(chan http.Header, 16),
+		t:       t,
+		scripts: scripts,
+		tickets: make(
+			chan string,
+			16,
+		),
+		cursors: make(chan string, 16),
+		origins: make(chan string, 16),
+		headers: make(chan http.Header, 16),
 	}
 	upgrader := websocket.Upgrader{CheckOrigin: func(*http.Request) bool { return true }}
 	s.srv = start(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -60,6 +68,10 @@ func serve(t *testing.T, start func(http.Handler) *httptest.Server, scripts []fu
 		// handler, which Close waits for.
 		select {
 		case s.tickets <- r.URL.Query().Get("ticket"):
+		default:
+		}
+		select {
+		case s.cursors <- r.URL.Query().Get("last_event_id"):
 		default:
 		}
 		select {
@@ -187,6 +199,9 @@ func TestNew(t *testing.T) {
 	if _, err := realtime.New("https://api.example.com", nil); err == nil {
 		t.Error("no ticket function: no error")
 	}
+	if _, err := realtime.New("https://api.example.com", ticket, realtime.WithLastEventID("12")); err == nil {
+		t.Error("a malformed last event id: no error")
+	}
 }
 
 func TestSocket_framesInOrderAfterConnect(t *testing.T) {
@@ -234,6 +249,65 @@ func TestSocket_framesInOrderAfterConnect(t *testing.T) {
 	}
 	if fmt.Sprint(events) != fmt.Sprint(want) {
 		t.Errorf("events %q, want %q", events, want)
+	}
+}
+
+func TestSocket_catchUp(t *testing.T) {
+	const (
+		kept    = "0195b6a0-0000-7000-8000-000000000001"
+		early   = "0195b6a0-0000-7000-8000-000000000002"
+		ready   = "0195b6a0-0000-7000-8000-000000000003"
+		live    = "0195b6a0-0000-7000-8000-000000000005"
+		late    = "0195b6a0-0000-7000-8000-000000000004"
+		renewed = "0195b6a0-0000-7000-8000-000000000006"
+	)
+	readyFrame := func(id string, replayed int) realtime.Frame {
+		return realtime.Frame{Type: realtime.FrameReady,
+			Data: json.RawMessage(fmt.Sprintf(`{"last_event_id":%q,"replayed":%d}`, id, replayed))}
+	}
+	s := newServer(t,
+		// Lost during the catch-up: the cursor must not move.
+		func(conn *websocket.Conn) { send(conn, realtime.Frame{ID: early, Type: "project.event"}) },
+		// A change out of order must not move it back.
+		func(conn *websocket.Conn) {
+			send(conn, realtime.Frame{ID: early, Type: "project.event"})
+			send(conn, readyFrame(ready, 1))
+			send(conn, realtime.Frame{ID: live, Type: "project.event"})
+			send(conn, realtime.Frame{ID: late, Type: "project.event"})
+			send(conn, realtime.Frame{Type: "presence"})
+		},
+		func(conn *websocket.Conn) {
+			send(conn, realtime.Frame{Type: realtime.FrameGap})
+			send(conn, readyFrame(renewed, 0))
+			_, _, _ = conn.ReadMessage()
+		},
+	)
+	sock := s.socket(realtime.WithLastEventID(kept))
+	got := make(chan string, 16)
+	sock.OnFrame(func(_ context.Context, f realtime.Frame) { got <- f.Type + f.ID })
+	sock.OnReady(func(_ context.Context, r realtime.Ready) {
+		got <- fmt.Sprintf("ready %s %d %v", r.LastEventID, r.Replayed, r.Gap)
+	})
+	run(t, sock)
+	for _, want := range []string{
+		"project.event" + early,
+		"project.event" + early, "ready " + ready + " 1 false", "project.event" + live, "project.event" + late, "presence",
+		"ready " + renewed + " 0 true",
+	} {
+		if v := wait(t, got); v != want {
+			t.Fatalf("got %q, want %q", v, want)
+		}
+	}
+	for _, want := range []string{kept, kept, live} {
+		if v := wait(t, s.cursors); v != want {
+			t.Errorf("last_event_id %q, want %q", v, want)
+		}
+	}
+	// The cursor moves once the handler returned.
+	for deadline := time.Now().Add(2 * time.Second); sock.LastEventID() != renewed; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("cursor %q, want %q", sock.LastEventID(), renewed)
+		}
 	}
 }
 
