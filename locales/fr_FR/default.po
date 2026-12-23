@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 11:46+0100\n"
+"POT-Creation-Date: 2026-12-23 07:46+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -129,6 +129,7 @@ msgstr "%s vous a invité à %s"
 #: internal/pkg/groups/metrics.enum.go:48
 #: internal/pkg/oauthserver/metrics.enum.go:45
 #: internal/pkg/mcp/metrics.enum.go:46 internal/pkg/mcp/metrics.enum.go:99
+#: internal/pkg/realtime/changes/metrics.enum.go:52
 #: internal/pkg/renders/module.enum.go:59
 #: internal/pkg/renders/module.enum.go:126 internal/pkg/sfu/metrics.enum.go:48
 #: internal/pkg/sfu/metrics.enum.go:129 internal/pkg/turn/metrics.enum.go:52
@@ -490,7 +491,7 @@ msgstr "%w : %s : les valeurs doivent être des chaînes"
 msgid "%w: %w"
 msgstr "%w : %w"
 
-#: internal/pkg/broker/sender.go:100
+#: internal/pkg/broker/sender.go:112
 #, go-format
 msgid "%w: %w on channel %s"
 msgstr "%w : %w sur le canal %s"
@@ -719,22 +720,27 @@ msgstr "%w : jeton de rafraîchissement expiré"
 msgid "%w: expires more than %s ahead"
 msgstr "%w : expire dans plus de %s"
 
-#: internal/pkg/broker/sender.go:95
+#: internal/pkg/broker/sender.go:107
 #, go-format
 msgid "%w: failed to apply publish option: %w"
 msgstr "%w : impossible d'appliquer l'option de publication : %w"
 
-#: internal/pkg/broker/sender.go:116
+#: internal/pkg/broker/sender.go:128
 #, go-format
 msgid "%w: failed to create envelope: %w"
 msgstr "%w : impossible de créer l'enveloppe : %w"
 
-#: internal/pkg/broker/sender.go:127
+#: internal/pkg/broker/sender.go:139
+#, go-format
+msgid "%w: failed to record: %w"
+msgstr "%w : échec de l’enregistrement : %w"
+
+#: internal/pkg/broker/sender.go:142
 #, go-format
 msgid "%w: failed to save to outbox: %w"
 msgstr "%w : impossible de sauvegarder dans la boîte d'envoi : %w"
 
-#: internal/pkg/broker/sender.go:130
+#: internal/pkg/broker/sender.go:145
 #, go-format
 msgid "%w: failed to save to publish message: %w"
 msgstr "%w : impossible de publier le message : %w"
@@ -2170,15 +2176,15 @@ msgstr ""
 "les statuts du tableau contiennent un identifiant qui n’est pas un statut de "
 "ce projet"
 
-#: internal/pkg/broker/module.go:28
+#: internal/pkg/broker/module.go:29
 msgid "broker driver error"
 msgstr "erreur du pilote du courtier de messages"
 
-#: internal/pkg/broker/module.go:38
+#: internal/pkg/broker/module.go:39
 msgid "broker is not started"
 msgstr "le broker n’est pas démarré"
 
-#: internal/pkg/broker/module.go:131
+#: internal/pkg/broker/module.go:134
 msgid "broker is stopping"
 msgstr "le courtier de messages s'arrête"
 
@@ -2261,7 +2267,7 @@ msgstr "impossible d'ajouter la route : [%s %s] est déjà enregistrée"
 msgid "cannot add route: name [%s] is already registered"
 msgstr "impossible d'ajouter la route : le nom [%s] est déjà enregistré"
 
-#: internal/pkg/broker/module.go:35
+#: internal/pkg/broker/module.go:36
 msgid "channel is not routed"
 msgstr "le canal n’est pas routé"
 
@@ -3412,7 +3418,7 @@ msgstr "échec de la création du stockage Azure Blob : %w"
 msgid "failed to create board: %w"
 msgstr "impossible de créer le tableau : %w"
 
-#: internal/pkg/broker/module.go:110
+#: internal/pkg/broker/module.go:113
 #, go-format
 msgid "failed to create broker driver: %w"
 msgstr "impossible de créer le pilote du courtier : %w"
@@ -3490,7 +3496,7 @@ msgstr "impossible de créer le récepteur pour le canal %s : %w"
 msgid "failed to create s3 storage: %w"
 msgstr "échec de la création du stockage S3 : %w"
 
-#: internal/pkg/broker/sender.go:169
+#: internal/pkg/broker/sender.go:193
 #, go-format
 msgid "failed to create sender for channel %s: %w"
 msgstr "impossible de créer l'expéditeur pour le canal %s : %w"
@@ -3607,6 +3613,12 @@ msgstr "impossible de déchiffrer la valeur du réglage : %w"
 #, go-format
 msgid "failed to decrypt the configuration of connection %s: %w"
 msgstr "impossible de déchiffrer la configuration de la connexion %s : %w"
+
+#: internal/pkg/realtime/changes/record.go:73
+#, go-format
+msgid "failed to delete an erased member's live changes: %w"
+msgstr ""
+"échec de la suppression des changements en direct d’un membre effacé : %w"
 
 #: internal/pkg/rest/resources/projects/route_delete_board.go:49
 #, go-format
@@ -3831,7 +3843,7 @@ msgstr "échec de l’encodage de l’événement de discussion : %w"
 msgid "failed to encode document diff: %w"
 msgstr "impossible d'encoder le différentiel du document : %w"
 
-#: internal/pkg/realtime/relay.go:98
+#: internal/pkg/realtime/relay.go:101
 #, go-format
 msgid "failed to encode ended sessions: %w"
 msgstr "impossible d’encoder les sessions terminées : %w"
@@ -3962,12 +3974,12 @@ msgstr "impossible d'exécuter le template HTML : %w"
 msgid "failed to execute text template: %w"
 msgstr "impossible d'exécuter le template texte : %w"
 
-#: internal/pkg/realtime/handlers.go:595
+#: internal/pkg/realtime/handlers.go:348
 #, go-format
 msgid "failed to fan out the member removal: %w"
 msgstr "échec de la diffusion du retrait du membre : %w"
 
-#: internal/pkg/realtime/handlers.go:578
+#: internal/pkg/realtime/handlers.go:331
 #, go-format
 msgid "failed to fan out the workspace deletion: %w"
 msgstr "impossible de diffuser la suppression de l’espace de travail : %w"
@@ -4719,8 +4731,7 @@ msgstr "échec de la sortie d'un salon : %w"
 msgid "failed to link the identity: %w"
 msgstr "impossible de lier l’identité : %w"
 
-#: internal/pkg/realtime/handlers.go:614 internal/pkg/realtime/handlers.go:684
-#: internal/pkg/realtime/relay.go:176
+#: internal/pkg/realtime/relay.go:179
 #, go-format
 msgid "failed to list a user's workspaces: %w"
 msgstr "échec de la lecture des espaces de travail d'un utilisateur : %w"
@@ -5124,13 +5135,13 @@ msgstr "échec du chargement des paramètres de l’espace de travail : %w"
 msgid "failed to log a setting cut by the plan: %w"
 msgstr "échec de la journalisation d'un paramètre réduit par le forfait : %w"
 
-#: internal/pkg/documents/document.go:587
+#: internal/pkg/documents/document.go:588
 #, go-format
 msgid "failed to look up milestone for internal document activity: %w"
 msgstr ""
 "impossible de rechercher le jalon pour l’activité du document interne : %w"
 
-#: internal/pkg/documents/document.go:577
+#: internal/pkg/documents/document.go:578
 #, go-format
 msgid "failed to look up task for internal document activity: %w"
 msgstr ""
@@ -5895,7 +5906,7 @@ msgstr "impossible d'analyser le jeton d'authentification"
 msgid "failed to prepare mail data: %w"
 msgstr "impossible de préparer les données du mail : %w"
 
-#: internal/pkg/documents/document.go:617
+#: internal/pkg/documents/document.go:618
 #, go-format
 msgid "failed to publish %s message: %w"
 msgstr "échec de la publication du message %s : %w"
@@ -5941,7 +5952,7 @@ msgstr "échec de la publication d’un changement d’intégration : %w"
 msgid "failed to publish chat event: %w"
 msgstr "échec de la publication de l’événement de discussion : %w"
 
-#: internal/pkg/documents/version.go:545
+#: internal/pkg/documents/version.go:551
 #, go-format
 msgid "failed to publish document version created message: %w"
 msgstr ""
@@ -5965,11 +5976,11 @@ msgstr ""
 msgid "failed to publish live event: %w"
 msgstr "échec de la publication de l’événement en direct : %w"
 
-#: internal/pkg/broker/module.go:24
+#: internal/pkg/broker/module.go:25
 msgid "failed to publish message"
 msgstr "impossible de publier le message"
 
-#: internal/pkg/broker/module.go:26
+#: internal/pkg/broker/module.go:27
 msgid "failed to publish message, error is permanent"
 msgstr "impossible de publier le message, l'erreur est permanente"
 
@@ -7102,12 +7113,12 @@ msgstr "échec de la lecture des horaires de travail : %w"
 msgid "failed to record a comment activity: %w"
 msgstr "échec de l'enregistrement d'une activité de commentaire : %w"
 
-#: internal/pkg/documents/document.go:557
+#: internal/pkg/documents/document.go:558
 #, go-format
 msgid "failed to record description activity: %w"
 msgstr "impossible d’enregistrer l’activité de description : %w"
 
-#: internal/pkg/documents/document.go:520
+#: internal/pkg/documents/document.go:521
 #, go-format
 msgid "failed to record document activity: %w"
 msgstr "impossible d'enregistrer l'activité du document : %w"
@@ -7189,7 +7200,7 @@ msgstr ""
 "impossible d'enregistrer le collecteur de métriques de la base de données : "
 "%w"
 
-#: internal/pkg/broker/sender.go:172
+#: internal/pkg/broker/sender.go:196
 #, go-format
 msgid "failed to register sender for channel %s: %w"
 msgstr "impossible d'enregistrer l'expéditeur pour le canal %s : %w"
@@ -7232,7 +7243,7 @@ msgstr ""
 "échec de l'enregistrement du gestionnaire des changements de forfait des "
 "espaces de travail : %w"
 
-#: internal/pkg/realtime/relay.go:101
+#: internal/pkg/realtime/relay.go:104
 #, go-format
 msgid "failed to relay ended sessions: %w"
 msgstr "impossible de relayer les sessions terminées : %w"
@@ -7637,6 +7648,11 @@ msgstr "impossible de démarrer la connexion : %w"
 #, go-format
 msgid "failed to stat %s: %w"
 msgstr "impossible de vérifier le fichier %s : %w"
+
+#: internal/pkg/realtime/changes/record.go:57
+#, go-format
+msgid "failed to store a live change: %w"
+msgstr "échec de l’enregistrement d’un changement en direct : %w"
 
 #: internal/pkg/files/profile_picture.go:349
 #, go-format
@@ -10217,6 +10233,10 @@ msgstr "indiquez les éléments à supprimer, ou all"
 msgid "list pinned pages, each once"
 msgstr "listez des pages épinglées, chacune une fois"
 
+#: internal/pkg/realtime/changes/module.go:46
+msgid "live changes are stopping"
+msgstr "arrêt des changements en direct"
+
 #: internal/pkg/mailing/outbox.go:35 internal/pkg/guests/addresses.go:15
 #: internal/pkg/initialization/unattended.go:37
 msgid "mailing is disabled"
@@ -10551,7 +10571,7 @@ msgstr "calendrier introuvable"
 msgid "no such call"
 msgstr "appel introuvable"
 
-#: internal/pkg/broker/module.go:22
+#: internal/pkg/broker/module.go:23
 msgid "no such channel"
 msgstr "canal inexistant"
 
@@ -11032,6 +11052,7 @@ msgstr "MessagesMetric invalide"
 #: internal/pkg/erasures/metrics.enum.go:27
 #: internal/pkg/exports/metrics.enum.go:33
 #: internal/pkg/groups/metrics.enum.go:24
+#: internal/pkg/realtime/changes/metrics.enum.go:27
 msgid "not a valid Metric"
 msgstr "pas un Metric valide"
 
@@ -11676,7 +11697,7 @@ msgstr "route [%s %s] : portée d’intégration %q inconnue"
 msgid "route timeout cannot be less than read timeout"
 msgstr "le délai de la route ne peut pas être inférieur au délai de lecture"
 
-#: internal/pkg/broker/module.go:32
+#: internal/pkg/broker/module.go:33
 msgid "routing key required on routed channels only"
 msgstr "clé de routage requise sur les canaux routés uniquement"
 
@@ -11699,7 +11720,7 @@ msgstr ""
 "envoyez jusqu’à 100 paquets de clés d’au plus 16 Kio, un appareil en gardant "
 "au plus 200"
 
-#: internal/pkg/broker/sender.go:144
+#: internal/pkg/broker/sender.go:159
 #, go-format
 msgid "sender for channel %s already registered"
 msgstr "l'expéditeur pour le canal %s est déjà enregistré"
@@ -12780,7 +12801,7 @@ msgstr "intent d’application inconnu %q"
 msgid "unknown bit size"
 msgstr "taille de bits inconnue"
 
-#: internal/pkg/broker/module.go:107
+#: internal/pkg/broker/module.go:110
 #, go-format
 msgid "unknown broker driver: %s"
 msgstr "pilote de courtier inconnu : %s"
@@ -13269,7 +13290,7 @@ msgstr "valeur hors limites"
 msgid "verification record not found"
 msgstr "enregistrement de vérification introuvable"
 
-#: internal/pkg/documents/version.go:324
+#: internal/pkg/documents/version.go:329
 #, go-format
 msgid "version %d already exists for document %s"
 msgstr "la version %d existe déjà pour le document %s"
@@ -14167,6 +14188,11 @@ msgctxt "setting category description"
 msgid "Settings for project lifecycle and activity tracking"
 msgstr "Réglages du cycle de vie des projets et du suivi d'activité"
 
+#: internal/pkg/realtime/changes/module.go:102
+msgctxt "setting category description"
+msgid "Settings for the live events sent to the apps"
+msgstr "Paramètres des événements en direct envoyés aux applications"
+
 #: internal/pkg/broker/cleaner/module.go:110
 msgctxt "setting category description"
 msgid "Settings for the message broker and its outbox retention"
@@ -14350,6 +14376,11 @@ msgstr "Exports PDF"
 msgctxt "setting category title"
 msgid "Projects"
 msgstr "Projets"
+
+#: internal/pkg/realtime/changes/module.go:101
+msgctxt "setting category title"
+msgid "Realtime"
+msgstr "Temps réel"
 
 #: internal/pkg/saas/settings.go:120
 msgctxt "setting category title"
@@ -14759,6 +14790,15 @@ msgid ""
 msgstr ""
 "Pendant combien de jours un navigateur de confiance des membres évite le "
 "second facteur ; 0 désactive les navigateurs de confiance"
+
+#: internal/pkg/realtime/changes/module.go:114
+msgctxt "setting description"
+msgid ""
+"How many days an app that was offline can catch up on what changed, from 1 "
+"to 30: past it, it reloads everything"
+msgstr ""
+"Nombre de jours pendant lesquels une application restée hors ligne peut "
+"rattraper ce qui a changé, de 1 à 30 : au-delà, elle recharge tout"
 
 #: internal/pkg/guests/settings.go:172
 msgctxt "setting description"
@@ -16112,6 +16152,11 @@ msgstr "Client ID LinkedIn"
 msgctxt "setting title"
 msgid "LinkedIn client secret"
 msgstr "Secret client LinkedIn"
+
+#: internal/pkg/realtime/changes/module.go:113
+msgctxt "setting title"
+msgid "Live changes retention (days)"
+msgstr "Conservation des changements en direct (jours)"
 
 #: internal/pkg/auth/module.go:104
 msgctxt "setting title"

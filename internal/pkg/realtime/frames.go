@@ -99,6 +99,10 @@ const (
 
 // Frame is a JSON message on a realtime socket.
 type Frame struct {
+	// ID is the id of the change a frame tells of, a UUIDv7 kept for the
+	// clients that were away; none on the other frames (chat events,
+	// presence, typing...).
+	ID        *types.IDV7     `json:"id,omitempty"`
 	Type      string          `json:"type"`
 	Workspace *types.IDV7     `json:"workspace,omitempty"`
 	Chat      *types.IDV7     `json:"chat,omitempty"`

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 11:46+0100\n"
+"POT-Creation-Date: 2026-12-23 07:46+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -129,6 +129,7 @@ msgstr ""
 #: internal/pkg/groups/metrics.enum.go:48
 #: internal/pkg/oauthserver/metrics.enum.go:45
 #: internal/pkg/mcp/metrics.enum.go:46 internal/pkg/mcp/metrics.enum.go:99
+#: internal/pkg/realtime/changes/metrics.enum.go:52
 #: internal/pkg/renders/module.enum.go:59
 #: internal/pkg/renders/module.enum.go:126 internal/pkg/sfu/metrics.enum.go:48
 #: internal/pkg/sfu/metrics.enum.go:129 internal/pkg/turn/metrics.enum.go:52
@@ -481,7 +482,7 @@ msgstr ""
 msgid "%w: %w"
 msgstr ""
 
-#: internal/pkg/broker/sender.go:100
+#: internal/pkg/broker/sender.go:112
 #, go-format
 msgid "%w: %w on channel %s"
 msgstr ""
@@ -708,22 +709,27 @@ msgstr ""
 msgid "%w: expires more than %s ahead"
 msgstr ""
 
-#: internal/pkg/broker/sender.go:95
+#: internal/pkg/broker/sender.go:107
 #, go-format
 msgid "%w: failed to apply publish option: %w"
 msgstr ""
 
-#: internal/pkg/broker/sender.go:116
+#: internal/pkg/broker/sender.go:128
 #, go-format
 msgid "%w: failed to create envelope: %w"
 msgstr ""
 
-#: internal/pkg/broker/sender.go:127
+#: internal/pkg/broker/sender.go:139
+#, go-format
+msgid "%w: failed to record: %w"
+msgstr ""
+
+#: internal/pkg/broker/sender.go:142
 #, go-format
 msgid "%w: failed to save to outbox: %w"
 msgstr ""
 
-#: internal/pkg/broker/sender.go:130
+#: internal/pkg/broker/sender.go:145
 #, go-format
 msgid "%w: failed to save to publish message: %w"
 msgstr ""
@@ -2078,15 +2084,15 @@ msgstr ""
 msgid "board statuses contain an id that is not a status of this project"
 msgstr ""
 
-#: internal/pkg/broker/module.go:28
+#: internal/pkg/broker/module.go:29
 msgid "broker driver error"
 msgstr ""
 
-#: internal/pkg/broker/module.go:38
+#: internal/pkg/broker/module.go:39
 msgid "broker is not started"
 msgstr ""
 
-#: internal/pkg/broker/module.go:131
+#: internal/pkg/broker/module.go:134
 msgid "broker is stopping"
 msgstr ""
 
@@ -2167,7 +2173,7 @@ msgstr ""
 msgid "cannot add route: name [%s] is already registered"
 msgstr ""
 
-#: internal/pkg/broker/module.go:35
+#: internal/pkg/broker/module.go:36
 msgid "channel is not routed"
 msgstr ""
 
@@ -3298,7 +3304,7 @@ msgstr ""
 msgid "failed to create board: %w"
 msgstr ""
 
-#: internal/pkg/broker/module.go:110
+#: internal/pkg/broker/module.go:113
 #, go-format
 msgid "failed to create broker driver: %w"
 msgstr ""
@@ -3374,7 +3380,7 @@ msgstr ""
 msgid "failed to create s3 storage: %w"
 msgstr ""
 
-#: internal/pkg/broker/sender.go:169
+#: internal/pkg/broker/sender.go:193
 #, go-format
 msgid "failed to create sender for channel %s: %w"
 msgstr ""
@@ -3490,6 +3496,11 @@ msgstr ""
 #: internal/pkg/connections/connections.go:509
 #, go-format
 msgid "failed to decrypt the configuration of connection %s: %w"
+msgstr ""
+
+#: internal/pkg/realtime/changes/record.go:73
+#, go-format
+msgid "failed to delete an erased member's live changes: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_delete_board.go:49
@@ -3713,7 +3724,7 @@ msgstr ""
 msgid "failed to encode document diff: %w"
 msgstr ""
 
-#: internal/pkg/realtime/relay.go:98
+#: internal/pkg/realtime/relay.go:101
 #, go-format
 msgid "failed to encode ended sessions: %w"
 msgstr ""
@@ -3844,12 +3855,12 @@ msgstr ""
 msgid "failed to execute text template: %w"
 msgstr ""
 
-#: internal/pkg/realtime/handlers.go:595
+#: internal/pkg/realtime/handlers.go:348
 #, go-format
 msgid "failed to fan out the member removal: %w"
 msgstr ""
 
-#: internal/pkg/realtime/handlers.go:578
+#: internal/pkg/realtime/handlers.go:331
 #, go-format
 msgid "failed to fan out the workspace deletion: %w"
 msgstr ""
@@ -4597,8 +4608,7 @@ msgstr ""
 msgid "failed to link the identity: %w"
 msgstr ""
 
-#: internal/pkg/realtime/handlers.go:614 internal/pkg/realtime/handlers.go:684
-#: internal/pkg/realtime/relay.go:176
+#: internal/pkg/realtime/relay.go:179
 #, go-format
 msgid "failed to list a user's workspaces: %w"
 msgstr ""
@@ -5001,12 +5011,12 @@ msgstr ""
 msgid "failed to log a setting cut by the plan: %w"
 msgstr ""
 
-#: internal/pkg/documents/document.go:587
+#: internal/pkg/documents/document.go:588
 #, go-format
 msgid "failed to look up milestone for internal document activity: %w"
 msgstr ""
 
-#: internal/pkg/documents/document.go:577
+#: internal/pkg/documents/document.go:578
 #, go-format
 msgid "failed to look up task for internal document activity: %w"
 msgstr ""
@@ -5769,7 +5779,7 @@ msgstr ""
 msgid "failed to prepare mail data: %w"
 msgstr ""
 
-#: internal/pkg/documents/document.go:617
+#: internal/pkg/documents/document.go:618
 #, go-format
 msgid "failed to publish %s message: %w"
 msgstr ""
@@ -5815,7 +5825,7 @@ msgstr ""
 msgid "failed to publish chat event: %w"
 msgstr ""
 
-#: internal/pkg/documents/version.go:545
+#: internal/pkg/documents/version.go:551
 #, go-format
 msgid "failed to publish document version created message: %w"
 msgstr ""
@@ -5836,11 +5846,11 @@ msgstr ""
 msgid "failed to publish live event: %w"
 msgstr ""
 
-#: internal/pkg/broker/module.go:24
+#: internal/pkg/broker/module.go:25
 msgid "failed to publish message"
 msgstr ""
 
-#: internal/pkg/broker/module.go:26
+#: internal/pkg/broker/module.go:27
 msgid "failed to publish message, error is permanent"
 msgstr ""
 
@@ -6950,12 +6960,12 @@ msgstr ""
 msgid "failed to record a comment activity: %w"
 msgstr ""
 
-#: internal/pkg/documents/document.go:557
+#: internal/pkg/documents/document.go:558
 #, go-format
 msgid "failed to record description activity: %w"
 msgstr ""
 
-#: internal/pkg/documents/document.go:520
+#: internal/pkg/documents/document.go:521
 #, go-format
 msgid "failed to record document activity: %w"
 msgstr ""
@@ -7035,7 +7045,7 @@ msgstr ""
 msgid "failed to register database metrics collector: %w"
 msgstr ""
 
-#: internal/pkg/broker/sender.go:172
+#: internal/pkg/broker/sender.go:196
 #, go-format
 msgid "failed to register sender for channel %s: %w"
 msgstr ""
@@ -7075,7 +7085,7 @@ msgstr ""
 msgid "failed to register the workspace plan changes handler: %w"
 msgstr ""
 
-#: internal/pkg/realtime/relay.go:101
+#: internal/pkg/realtime/relay.go:104
 #, go-format
 msgid "failed to relay ended sessions: %w"
 msgstr ""
@@ -7477,6 +7487,11 @@ msgstr ""
 #: cmd/locales-update/main.go:97
 #, go-format
 msgid "failed to stat %s: %w"
+msgstr ""
+
+#: internal/pkg/realtime/changes/record.go:57
+#, go-format
+msgid "failed to store a live change: %w"
 msgstr ""
 
 #: internal/pkg/files/profile_picture.go:349
@@ -10007,6 +10022,10 @@ msgstr ""
 msgid "list pinned pages, each once"
 msgstr ""
 
+#: internal/pkg/realtime/changes/module.go:46
+msgid "live changes are stopping"
+msgstr ""
+
 #: internal/pkg/mailing/outbox.go:35 internal/pkg/guests/addresses.go:15
 #: internal/pkg/initialization/unattended.go:37
 msgid "mailing is disabled"
@@ -10329,7 +10348,7 @@ msgstr ""
 msgid "no such call"
 msgstr ""
 
-#: internal/pkg/broker/module.go:22
+#: internal/pkg/broker/module.go:23
 msgid "no such channel"
 msgstr ""
 
@@ -10801,6 +10820,7 @@ msgstr ""
 #: internal/pkg/erasures/metrics.enum.go:27
 #: internal/pkg/exports/metrics.enum.go:33
 #: internal/pkg/groups/metrics.enum.go:24
+#: internal/pkg/realtime/changes/metrics.enum.go:27
 msgid "not a valid Metric"
 msgstr ""
 
@@ -11421,7 +11441,7 @@ msgstr ""
 msgid "route timeout cannot be less than read timeout"
 msgstr ""
 
-#: internal/pkg/broker/module.go:32
+#: internal/pkg/broker/module.go:33
 msgid "routing key required on routed channels only"
 msgstr ""
 
@@ -11442,7 +11462,7 @@ msgid ""
 "send up to 100 key packages of up to 16 KiB, a device keeping at most 200"
 msgstr ""
 
-#: internal/pkg/broker/sender.go:144
+#: internal/pkg/broker/sender.go:159
 #, go-format
 msgid "sender for channel %s already registered"
 msgstr ""
@@ -12479,7 +12499,7 @@ msgstr ""
 msgid "unknown bit size"
 msgstr ""
 
-#: internal/pkg/broker/module.go:107
+#: internal/pkg/broker/module.go:110
 #, go-format
 msgid "unknown broker driver: %s"
 msgstr ""
@@ -12964,7 +12984,7 @@ msgstr ""
 msgid "verification record not found"
 msgstr ""
 
-#: internal/pkg/documents/version.go:324
+#: internal/pkg/documents/version.go:329
 #, go-format
 msgid "version %d already exists for document %s"
 msgstr ""
@@ -13805,6 +13825,11 @@ msgctxt "setting category description"
 msgid "Settings for project lifecycle and activity tracking"
 msgstr ""
 
+#: internal/pkg/realtime/changes/module.go:102
+msgctxt "setting category description"
+msgid "Settings for the live events sent to the apps"
+msgstr ""
+
 #: internal/pkg/broker/cleaner/module.go:110
 msgctxt "setting category description"
 msgid "Settings for the message broker and its outbox retention"
@@ -13972,6 +13997,11 @@ msgstr ""
 #: internal/pkg/projects/module.go:141
 msgctxt "setting category title"
 msgid "Projects"
+msgstr ""
+
+#: internal/pkg/realtime/changes/module.go:101
+msgctxt "setting category title"
+msgid "Realtime"
 msgstr ""
 
 #: internal/pkg/saas/settings.go:120
@@ -14296,6 +14326,13 @@ msgctxt "setting description"
 msgid ""
 "How many days a browser members trust skips the second factor; 0 turns "
 "trusted browsers off"
+msgstr ""
+
+#: internal/pkg/realtime/changes/module.go:114
+msgctxt "setting description"
+msgid ""
+"How many days an app that was offline can catch up on what changed, from 1 "
+"to 30: past it, it reloads everything"
 msgstr ""
 
 #: internal/pkg/guests/settings.go:172
@@ -15445,6 +15482,11 @@ msgstr ""
 #: internal/pkg/signin/settings.go:236
 msgctxt "setting title"
 msgid "LinkedIn client secret"
+msgstr ""
+
+#: internal/pkg/realtime/changes/module.go:113
+msgctxt "setting title"
+msgid "Live changes retention (days)"
 msgstr ""
 
 #: internal/pkg/auth/module.go:104

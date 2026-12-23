@@ -77,21 +77,24 @@ func (i *Instance) Relay(ctx context.Context, workspace types.IDV7, users []type
 // EndSessions closes the sockets of ended sessions of a user with
 // closeSessionEnded and the reason, and sends sessions.changed to the
 // user's other sockets, on every instance: relayed through one workspace
-// of the user, which reaches all of their sockets, once.
+// of the user, which reaches all of their sockets, once. `change` is the id
+// of the change the frame tells of.
 func (i *Instance) EndSessions(
 	ctx context.Context,
 	workspace, user types.IDV7,
 	sessions []types.IDV7,
 	reason string,
+	change types.IDV7,
 ) error {
 	if i.disabled {
 		return nil
 	}
+	frame := Frame{ID: &change, Type: FrameSessionsChanged}
 	i.closeSessions(user, sessions, reason)
-	i.SendToUsers(workspace, []types.IDV7{user}, Frame{Type: FrameSessionsChanged})
+	i.SendToUsers(workspace, []types.IDV7{user}, frame)
 	payload, err := json.Marshal(relayed{
 		Origin: i.id, Workspace: workspace, Users: []types.IDV7{user},
-		Frame: Frame{Type: FrameSessionsChanged},
+		Frame: frame,
 		End:   &endedRelay{Sessions: sessions, Reason: reason},
 	})
 	if err != nil {

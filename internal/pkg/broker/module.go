@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"go.uber.org/fx"
@@ -50,6 +51,8 @@ type Instance struct {
 	runningCtxCancel context.CancelCauseFunc
 	senders          map[Channel]Sender
 	sendersMtx       sync.RWMutex
+	// recorder stores the messages published through the outbox, when set.
+	recorder atomic.Pointer[Recorder]
 	// backlog is the outbox's last read backlog, for metrics.
 	backlog outboxBacklog
 }

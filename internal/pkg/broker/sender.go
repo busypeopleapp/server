@@ -73,6 +73,18 @@ func WithRoutingKey(key string) PublishOption {
 	}
 }
 
+// Recorder stores what it needs of a message as it is saved to the outbox,
+// in the same transaction: tx, nil when the message has none. Its error
+// fails the publication.
+type Recorder func(ctx context.Context, tx pgx.Tx, env *messages.Envelope) error
+
+// SetRecorder sets the recorder of the messages saved to the outbox
+// (realtime keeps the live changes its clients catch up on). Messages
+// published with [WithImmediate] are not recorded.
+func (b *Instance) SetRecorder(r Recorder) {
+	b.recorder.Store(&r)
+}
+
 // Publish publishes a message to the specified channel.
 //
 // By default the message is saved to the outbox, in the transaction given
@@ -123,6 +135,9 @@ func (b *Instance) Publish(
 	}
 
 	if !opts.immediate {
+		if err = b.record(ctx, opts.tx, env); err != nil {
+			return types.IDV7{}, fmt.Errorf("%w: failed to record: %w", ErrPublish, err)
+		}
 		if err = b.SaveToOutbox(ctx, env, channel.GetPriority(), txs...); err != nil {
 			return types.IDV7{}, fmt.Errorf("%w: failed to save to outbox: %w", ErrPublish, err)
 		}
@@ -145,6 +160,15 @@ func (b *Instance) RegisterSender(channel Channel, sdr Sender) error {
 	}
 	b.senders[channel] = sdr
 	return nil
+}
+
+// record hands a message to the recorder, if one is set.
+func (b *Instance) record(ctx context.Context, tx pgx.Tx, env *messages.Envelope) error {
+	r := b.recorder.Load()
+	if r == nil {
+		return nil
+	}
+	return (*r)(ctx, tx, env)
 }
 
 func (b *Instance) doPublish(ctx context.Context, env *messages.Envelope, logger *zap.Logger) error {
