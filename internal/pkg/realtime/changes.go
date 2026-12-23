@@ -89,6 +89,10 @@ var changeReaders = []changeReader{
 	reader(func(m *messages.NotificationCreated) (Change, any) {
 		return toUsers(FrameNotification, m.WorkspaceID, m.Recipients...), notificationData{Kind: m.Kind}
 	}),
+	reader(func(m *messages.NotificationsRead) (Change, any) {
+		return toUsers(FrameNotificationsRead, m.WorkspaceID, m.UserID),
+			notificationsReadData{IDs: slicesteroid.Map(m.IDs, types.IDV7.String), All: len(m.IDs) == 0}
+	}),
 
 	// The workspace, its members, emoji and integrations.
 	reader(func(m *messages.WorkspaceMemberUpdated) (Change, any) {

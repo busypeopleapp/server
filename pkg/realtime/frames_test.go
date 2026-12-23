@@ -81,3 +81,16 @@ func TestFrame_documents(t *testing.T) {
 		t.Error("unreadable data: no error")
 	}
 }
+
+func TestFrame_NotificationsRead(t *testing.T) {
+	r, err := realtime.Frame{Type: realtime.FrameNotificationsRead, Workspace: "w",
+		Data: json.RawMessage(`{"ids":["a","b"]}`)}.NotificationsRead()
+	if err != nil || len(r.IDs) != 2 || r.All {
+		t.Errorf("some read %+v, %v", r, err)
+	}
+	r, err = realtime.Frame{Type: realtime.FrameNotificationsRead,
+		Data: json.RawMessage(`{"all":true}`)}.NotificationsRead()
+	if err != nil || len(r.IDs) != 0 || !r.All {
+		t.Errorf("all read %+v, %v", r, err)
+	}
+}

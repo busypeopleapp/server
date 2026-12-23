@@ -124,13 +124,51 @@ func Test_Instance_Inbox(t *testing.T) {
 		assert.Equal(t, int64(2), n)
 	})
 
-	t.Run("marks all read when none are given", func(t *testing.T) {
+	id := types.NewIDV7Random()
+	expectMark := func(m *mocks, ids []types.IDV7, marked int64) {
+		m.write.ExpectBegin()
+		m.write.ExpectExec("-- name: MarkNotificationsRead").WithArgs(user, ws, ids).
+			WillReturnResult(pgxmock.NewResult("UPDATE", marked))
+	}
+	expectPublish := func(m *mocks, ids []types.IDV7, err error) {
+		m.broker.On("Publish", mock.Anything, broker.ChannelNotifications,
+			&messages.NotificationsRead{WorkspaceID: ws, UserID: user, IDs: ids}, mock.Anything, mock.Anything,
+		).Return(types.NewIDV7Random(), err).Once()
+	}
+
+	for name, ids := range map[string][]types.IDV7{"those given": {id}, "all when none are given": {}} {
+		t.Run("marks "+name+" read, and tells it live", func(t *testing.T) {
+			i, m := getInstance(t)
+			expectMark(m, ids, 4)
+			expectPublish(m, ids, nil)
+			m.write.ExpectCommit()
+
+			n, err := i.MarkRead(t.Context(), ws, user, ids)
+			require.NoError(t, err)
+			assert.Equal(t, int64(4), n)
+			require.NoError(t, m.write.ExpectationsWereMet())
+		})
+	}
+
+	t.Run("tells nothing when none were unread", func(t *testing.T) {
 		i, m := getInstance(t)
-		m.write.ExpectExec("-- name: MarkNotificationsRead").WithArgs(user, ws, []types.IDV7{}).
-			WillReturnResult(pgxmock.NewResult("UPDATE", 4))
+		expectMark(m, []types.IDV7{}, 0)
+		m.write.ExpectRollback()
 
 		n, err := i.MarkRead(t.Context(), ws, user, nil)
 		require.NoError(t, err)
-		assert.Equal(t, int64(4), n)
+		assert.Zero(t, n)
+		require.NoError(t, m.write.ExpectationsWereMet())
+	})
+
+	t.Run("marks nothing when it can't be told", func(t *testing.T) {
+		i, m := getInstance(t)
+		expectMark(m, []types.IDV7{id}, 1)
+		expectPublish(m, []types.IDV7{id}, assert.AnError)
+		m.write.ExpectRollback()
+
+		_, err := i.MarkRead(t.Context(), ws, user, []types.IDV7{id})
+		require.ErrorIs(t, err, assert.AnError)
+		require.NoError(t, m.write.ExpectationsWereMet())
 	})
 }

@@ -193,6 +193,10 @@ func TestInstance_Handlers(t *testing.T) {
 			mock.Anything).
 			Return(nil).
 			Once()
+		m.broker.On("RegisterHandler", mock.Anything, broker.ChannelNotifications, messages.TypeNotificationsRead,
+			mock.Anything).
+			Return(nil).
+			Once()
 		m.broker.On("RegisterHandler", mock.Anything, broker.ChannelNormal, messages.TypeUserUpdated, mock.Anything).
 			Return(nil).
 			Once()

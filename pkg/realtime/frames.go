@@ -20,6 +20,7 @@ const (
 	FrameDocumentEditors          = "document.editors"
 	FrameDocumentAwareness        = "document.awareness"
 	FrameNotification             = "notification"
+	FrameNotificationsRead        = "notifications.read"
 	FrameUserUpdated              = "user.updated"
 	FrameE2EEUpdated              = "e2ee.updated"
 	FrameSessionsChanged          = "sessions.changed"
@@ -88,6 +89,16 @@ type ProjectChange struct {
 	User string `json:"user,omitempty"`
 	// Sprint is the sprint's number.
 	Sprint *int32 `json:"sprint,omitempty"`
+}
+
+// NotificationsRead tells the user marked notifications of the frame's
+// workspace read, on any device: the content of a notifications.read
+// frame.
+type NotificationsRead struct {
+	// IDs are the notifications marked read.
+	IDs []string `json:"ids,omitempty"`
+	// All tells all of the workspace's were, IDs being empty then.
+	All bool `json:"all,omitempty"`
 }
 
 // Ready tells the catch-up of a connection is over: the content of a
@@ -189,6 +200,12 @@ func (e ProjectEvent) Change() (ProjectChange, error) {
 func (f Frame) Presence() (Presence, error) {
 	var p Presence
 	return p, f.decode(FramePresence, &p)
+}
+
+// NotificationsRead reads a notifications.read frame.
+func (f Frame) NotificationsRead() (NotificationsRead, error) {
+	var r NotificationsRead
+	return r, f.decode(FrameNotificationsRead, &r)
 }
 
 // DocumentEvent reads a document.event frame.

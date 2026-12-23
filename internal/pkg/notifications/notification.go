@@ -133,17 +133,36 @@ func (i *Instance) UnreadCount(ctx context.Context, workspace, user types.IDV7) 
 }
 
 // MarkRead marks a member's notifications read: some, or all when ids is
-// empty. Returns how many changed.
+// empty, and tells their other devices live when any changed. Returns how
+// many changed.
 func (i *Instance) MarkRead(ctx context.Context, workspace, user types.IDV7, ids []types.IDV7) (int64, error) {
 	if ids == nil {
 		ids = []types.IDV7{}
 	}
-	n, err := i.db.Write().GetRepository().MarkNotificationsRead(ctx, &repository.MarkNotificationsReadParams{
+	ownTx, tx, err := db.EnsureTx(ctx, i.db, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer db.RollbackIfNeeded(ctx, &ownTx, i.logger)
+	n, err := repository.New(tx[0]).MarkNotificationsRead(ctx, &repository.MarkNotificationsReadParams{
 		UserID: user, Workspace: workspace, Ids: ids,
 	})
 	if err != nil {
 		i.logger.Warn("failed to mark notifications read", zap.Error(err))
 		return 0, db.Error(err)
+	}
+	if n == 0 {
+		return 0, nil
+	}
+	if _, err = i.broker.Publish(ctx, broker.ChannelNotifications,
+		&messages.NotificationsRead{WorkspaceID: workspace, UserID: user, IDs: ids},
+		broker.WithTX(tx[0]),
+		broker.WithRoutingKey(workspace.String()),
+	); err != nil {
+		return 0, fmt.Errorf("failed to publish the notifications read: %w", err)
+	}
+	if err = db.CommitIfOwned(ctx, &ownTx); err != nil {
+		return 0, err
 	}
 	return n, nil
 }
