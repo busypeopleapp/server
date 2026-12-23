@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:12+0100\n"
+"POT-Creation-Date: 2026-12-23 11:23+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -181,7 +181,7 @@ msgstr ""
 "dans l’espace de travail"
 
 #: internal/pkg/rest/resources/projects/route_patch_id.go:117
-#: internal/pkg/rest/resources/projects/route_post.go:124
+#: internal/pkg/rest/resources/projects/route_post.go:125
 msgid "A project with this name already exists in the workspace"
 msgstr "Un projet portant ce nom existe déjà dans l’espace de travail"
 
@@ -2001,7 +2001,7 @@ msgstr "Créer un nouveau stockage S3 (ou compatible S3)"
 msgid "Create a new local-filesystem storage"
 msgstr "Créer un nouveau stockage sur le système de fichiers local"
 
-#: internal/pkg/rest/resources/projects/route_post.go:146
+#: internal/pkg/rest/resources/projects/route_post.go:147
 msgid ""
 "Create a new project in the session workspace, or in one of its project "
 "groups (group): the project then has the group's members, admins and label "
@@ -2091,7 +2091,7 @@ msgstr "Créer un groupe"
 msgid "Create page"
 msgstr "Créer une page"
 
-#: internal/pkg/rest/resources/projects/route_post.go:144
+#: internal/pkg/rest/resources/projects/route_post.go:145
 msgid "Create project"
 msgstr "Créer un projet"
 
@@ -2170,7 +2170,7 @@ msgstr "Informations du forfait créé"
 msgid "Created project group"
 msgstr "Groupe de projets créé"
 
-#: internal/pkg/rest/resources/projects/route_post.go:119
+#: internal/pkg/rest/resources/projects/route_post.go:120
 msgid "Created project information"
 msgstr "Informations sur le projet créé"
 
@@ -9031,7 +9031,7 @@ msgstr ""
 msgid "One level of the tree"
 msgstr "Un niveau de l’arborescence"
 
-#: internal/pkg/rest/resources/projects/route_post.go:142
+#: internal/pkg/rest/resources/projects/route_post.go:143
 msgid "One or more admins/members are not members of the workspace"
 msgstr ""
 "Un ou plusieurs administrateurs/membres ne sont pas membres de l’espace de "
@@ -15389,7 +15389,7 @@ msgstr "Le calendrier du projet"
 msgid "The project does not exist"
 msgstr "Le projet n’existe pas"
 
-#: internal/pkg/rest/resources/projects/route_post.go:137
+#: internal/pkg/rest/resources/projects/route_post.go:138
 msgid "The project group does not exist in the workspace"
 msgstr "Le groupe de projets n’existe pas dans l’espace de travail"
 
@@ -18986,7 +18986,7 @@ msgstr ""
 "Espace de travail de la session : celui de l'en-tête d'espace de travail de "
 "la requête ; null hors de tout espace de travail"
 
-#: internal/pkg/rest/resources/projects/route_post.go:129
+#: internal/pkg/rest/resources/projects/route_post.go:130
 msgid ""
 "Workspace project quota reached, or the caller may not create the project: "
 "outside a group, workspace admins only; in a group, its admins and workspace "

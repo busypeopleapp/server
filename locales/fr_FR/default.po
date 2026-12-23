@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:45+0100\n"
+"POT-Creation-Date: 2026-12-23 11:23+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -341,9 +341,9 @@ msgstr "%w : %q n’est pas le base64 d’une clé de 32 octets"
 #: internal/pkg/workspacesettings/get.go:116
 #: internal/pkg/workspacesettings/get.go:137
 #: internal/pkg/workspacesettings/get.go:140 internal/pkg/labels/match.go:104
-#: internal/pkg/labels/match.go:361 internal/pkg/projects/create.go:423
+#: internal/pkg/labels/match.go:361 internal/pkg/projects/create.go:433
 #: internal/pkg/projects/group_member.go:291
-#: internal/pkg/projects/member.go:574 internal/pkg/projects/task.go:1603
+#: internal/pkg/projects/member.go:574 internal/pkg/projects/task.go:1611
 #: internal/pkg/projects/task_position.go:198 internal/pkg/oauth/fetch.go:185
 #: internal/pkg/integrations/webhook.go:158
 #: internal/pkg/rest/labelsrest/inputs.go:98
@@ -887,7 +887,7 @@ msgstr "%w : date de création manquante"
 msgid "%w: missing or too long id"
 msgstr "%w : identifiant absent ou trop long"
 
-#: internal/pkg/projects/create.go:120 internal/pkg/projects/group_write.go:87
+#: internal/pkg/projects/create.go:124 internal/pkg/projects/group_write.go:87
 #: internal/pkg/projects/group_write.go:150
 #, go-format
 msgid "%w: must be between 1 and %d characters"
@@ -1824,7 +1824,7 @@ msgstr ""
 "travail"
 
 #: internal/pkg/rest/resources/projects/route_patch_id.go:70
-#: internal/pkg/rest/resources/projects/route_post.go:79
+#: internal/pkg/rest/resources/projects/route_post.go:80
 msgid "a project with this name already exists in the workspace"
 msgstr "un projet portant ce nom existe déjà dans l'espace de travail"
 
@@ -2722,7 +2722,7 @@ msgstr "échec du retour du bot d’une intégration dans l’espace de travail 
 msgid "failed to add an integration's bot to the workspace: %w"
 msgstr "échec de l’ajout du bot d’une intégration à l’espace de travail : %w"
 
-#: internal/pkg/projects/create.go:459
+#: internal/pkg/projects/create.go:469
 #, go-format
 msgid "failed to add initial project member: %w"
 msgstr "impossible d'ajouter le membre initial du projet : %w"
@@ -3414,7 +3414,7 @@ msgstr "échec de la création d'un dossier de travail : %w"
 #: internal/pkg/settings/manipulate.go:186
 #: internal/pkg/workspaces/create.go:199 internal/pkg/workspaces/delete.go:164
 #: internal/pkg/workspaces/member.go:345 internal/pkg/workspaces/member.go:470
-#: internal/pkg/projects/create.go:504 internal/pkg/projects/delete.go:90
+#: internal/pkg/projects/create.go:514 internal/pkg/projects/delete.go:90
 #: internal/pkg/projects/group_write.go:330 internal/pkg/projects/update.go:163
 #: internal/pkg/erasures/request.go:116 internal/pkg/exports/export.go:269
 #: internal/pkg/groups/group.go:390
@@ -6028,7 +6028,7 @@ msgstr "impossible de publier le message, l'erreur est permanente"
 msgid "failed to publish project admin message: %w"
 msgstr "impossible de publier le message d'administrateur du projet : %w"
 
-#: internal/pkg/projects/create.go:487
+#: internal/pkg/projects/create.go:497
 #, go-format
 msgid "failed to publish project created message: %w"
 msgstr "impossible de publier le message de création du projet : %w"
@@ -6063,27 +6063,27 @@ msgstr "échec de la publication du changement d’accès aux projets : %w"
 msgid "failed to publish settings updated message: %w"
 msgstr "impossible de publier le message de mise à jour des paramètres : %w"
 
-#: internal/pkg/projects/task.go:1485
+#: internal/pkg/projects/task.go:1493
 #, go-format
 msgid "failed to publish task archived message: %w"
 msgstr "impossible de publier le message d'archivage de la tâche : %w"
 
-#: internal/pkg/projects/task.go:1469
+#: internal/pkg/projects/task.go:1477
 #, go-format
 msgid "failed to publish task completed message: %w"
 msgstr "impossible de publier le message d'achèvement de la tâche : %w"
 
-#: internal/pkg/projects/task.go:1367
+#: internal/pkg/projects/task.go:1375
 #, go-format
 msgid "failed to publish task created message: %w"
 msgstr "impossible de publier le message de création de la tâche : %w"
 
-#: internal/pkg/projects/task.go:1448
+#: internal/pkg/projects/task.go:1456
 #, go-format
 msgid "failed to publish task deleted message: %w"
 msgstr "impossible de publier le message de suppression de la tâche : %w"
 
-#: internal/pkg/projects/task.go:1440
+#: internal/pkg/projects/task.go:1448
 #, go-format
 msgid "failed to publish task updated message: %w"
 msgstr "impossible de publier le message de mise à jour de la tâche : %w"
@@ -7204,7 +7204,7 @@ msgstr "échec de l’enregistrement de l’activité de déplacement du projet 
 msgid "failed to record statuses switch activity: %w"
 msgstr "échec de l’enregistrement de l’activité de changement de statuts : %w"
 
-#: internal/pkg/projects/task.go:1197 internal/pkg/projects/task.go:1260
+#: internal/pkg/projects/task.go:1205 internal/pkg/projects/task.go:1268
 #: internal/pkg/projects/task_position.go:305
 #: internal/pkg/projects/task_position.go:312
 #: internal/pkg/projects/task_position.go:330
@@ -7531,7 +7531,7 @@ msgstr "impossible de rechercher les membres de l'espace de travail : %w"
 msgid "failed to search workspaces: %w"
 msgstr "impossible de rechercher les espaces de travail : %w"
 
-#: internal/pkg/projects/create.go:337 internal/pkg/projects/create.go:352
+#: internal/pkg/projects/create.go:347 internal/pkg/projects/create.go:362
 #, go-format
 msgid "failed to seed default task status %q: %w"
 msgstr "impossible de créer le statut de tâche par défaut %q : %w"
@@ -9882,7 +9882,7 @@ msgstr "photo de profil invalide"
 msgid "invalid project group name"
 msgstr "nom de groupe de projets invalide"
 
-#: internal/pkg/projects/create.go:29
+#: internal/pkg/projects/create.go:30
 msgid "invalid project name"
 msgstr "nom de projet invalide"
 
@@ -9890,7 +9890,7 @@ msgstr "nom de projet invalide"
 msgid "invalid project slug"
 msgstr "identifiant de projet invalide"
 
-#: internal/pkg/projects/create.go:37
+#: internal/pkg/projects/create.go:38
 msgid "invalid project user"
 msgstr "utilisateur de projet invalide"
 
@@ -10116,7 +10116,7 @@ msgstr "message vocal invalide"
 msgid "invalid vote"
 msgstr "vote invalide"
 
-#: internal/pkg/projects/create.go:33
+#: internal/pkg/projects/create.go:34
 msgid "invalid workspace"
 msgstr "espace de travail invalide"
 
@@ -11208,7 +11208,7 @@ msgstr "VersionsMetric invalide"
 msgid "not a valid WebhooksMetric"
 msgstr "WebhooksMetric invalide"
 
-#: internal/pkg/projects/create.go:40
+#: internal/pkg/projects/create.go:41
 msgid "not a workspace admin"
 msgstr "pas administrateur de l’espace de travail"
 
@@ -11295,7 +11295,7 @@ msgid "oauth is stopping"
 msgstr "oauth s’arrête"
 
 #: internal/pkg/rest/resources/projects/module.go:532
-#: internal/pkg/rest/resources/projects/route_post.go:84
+#: internal/pkg/rest/resources/projects/route_post.go:85
 msgid "one or more users are not members of this workspace"
 msgstr ""
 "un ou plusieurs utilisateurs ne sont pas membres de cet espace de travail"
@@ -11410,7 +11410,7 @@ msgstr ""
 msgid "only who started the call invites guests to it"
 msgstr "seule la personne qui a lancé l’appel y invite des personnes externes"
 
-#: internal/pkg/rest/resources/projects/route_post.go:91
+#: internal/pkg/rest/resources/projects/route_post.go:92
 msgid "only workspace admins may create a project outside a project group"
 msgstr ""
 "seuls les administrateurs de l’espace de travail peuvent créer un projet "
@@ -11586,11 +11586,11 @@ msgstr "le projet est archivé"
 msgid "project member through the project's group"
 msgstr "membre du projet par le groupe du projet"
 
-#: internal/pkg/projects/create.go:31
+#: internal/pkg/projects/create.go:32
 msgid "project name already used in workspace"
 msgstr "nom de projet déjà utilisé dans l'espace de travail"
 
-#: internal/pkg/rest/resources/projects/route_post.go:76
+#: internal/pkg/rest/resources/projects/route_post.go:77
 msgid "project name is invalid"
 msgstr "le nom du projet est invalide"
 
@@ -13394,7 +13394,7 @@ msgstr "l’espace de travail %s a changé entre-temps"
 msgid "workspace already has a storage"
 msgstr "l’espace de travail dispose déjà d'un espace de stockage"
 
-#: internal/pkg/rest/resources/projects/route_post.go:88
+#: internal/pkg/rest/resources/projects/route_post.go:89
 msgid "workspace does not exist"
 msgstr "l'espace de travail n'existe pas"
 
@@ -16817,6 +16817,16 @@ msgid ""
 msgstr ""
 "Quiconque détient la clé privée de l’une de ces clés peut créer, modifier et "
 "supprimer les espaces de travail et les forfaits du SaaS"
+
+#: internal/pkg/projects/create.go:333
+msgctxt "task status"
+msgid "Done"
+msgstr "Fait"
+
+#: internal/pkg/projects/create.go:332
+msgctxt "task status"
+msgid "In progress"
+msgstr "En cours"
 
 #. Do not remove or change this value
 #: internal/pkg/i18n/fixture.go:44

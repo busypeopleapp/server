@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:45+0100\n"
+"POT-Creation-Date: 2026-12-23 11:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -137,7 +137,7 @@ msgid "A project group with this name or slug already exists in the workspace"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_patch_id.go:117
-#: internal/pkg/rest/resources/projects/route_post.go:124
+#: internal/pkg/rest/resources/projects/route_post.go:125
 msgid "A project with this name already exists in the workspace"
 msgstr ""
 
@@ -1318,7 +1318,7 @@ msgstr ""
 msgid "Create a new local-filesystem storage"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post.go:146
+#: internal/pkg/rest/resources/projects/route_post.go:147
 msgid "Create a new project in the session workspace, or in one of its project groups (group): the project then has the group's members, admins and label categories. Outside a group, only workspace admins may create a project; in a group, the group's admins and workspace admins. The workspace's project quota applies either way."
 msgstr ""
 
@@ -1386,7 +1386,7 @@ msgstr ""
 msgid "Create page"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post.go:144
+#: internal/pkg/rest/resources/projects/route_post.go:145
 msgid "Create project"
 msgstr ""
 
@@ -1438,7 +1438,7 @@ msgstr ""
 msgid "Created project group"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post.go:119
+#: internal/pkg/rest/resources/projects/route_post.go:120
 msgid "Created project information"
 msgstr ""
 
@@ -6536,7 +6536,7 @@ msgstr ""
 msgid "One level of the tree"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post.go:142
+#: internal/pkg/rest/resources/projects/route_post.go:143
 msgid "One or more admins/members are not members of the workspace"
 msgstr ""
 
@@ -10964,7 +10964,7 @@ msgstr ""
 msgid "The project does not exist"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post.go:137
+#: internal/pkg/rest/resources/projects/route_post.go:138
 msgid "The project group does not exist in the workspace"
 msgstr ""
 
@@ -13661,7 +13661,7 @@ msgstr ""
 msgid "Workspace of the session: the one of the request's workspace header; null outside any workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post.go:129
+#: internal/pkg/rest/resources/projects/route_post.go:130
 msgid "Workspace project quota reached, or the caller may not create the project: outside a group, workspace admins only; in a group, its admins and workspace admins"
 msgstr ""
 
