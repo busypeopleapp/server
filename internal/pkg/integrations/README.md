@@ -18,6 +18,8 @@ An integration works only while three switches are on, checked in this order (`A
 
 When one is off, nothing is deleted: the integrations are listed as stopped, and adding one, a setup exchange (`Exchange`) and their tokens (`IssueToken`, `Authenticate`) are refused.
 
+While the instance switch is off, the workspace setting is reported as unavailable (`UnavailableInstance`) and reads as `false`, and turning it on is refused; the workspace's choice is kept, and comes back with the instance switch.
+
 ## Limits
 
 | Workspace setting (`integrations`) | Default | Max    | Plan limit          | Description                             |

@@ -52,7 +52,8 @@ const (
 // Workspace settings, in the `integrations` category.
 const (
 	// WorkspaceEnabled lets the workspace's admins add integrations (off
-	// by default). Off, its integrations stop; they stay installed.
+	// by default). Off, its integrations stop; they stay installed. It
+	// reads as off while [SettingsEnabled] is.
 	WorkspaceEnabled workspacesettings.Key = "integrations.enabled"
 	// WorkspaceMax is the most integrations in the workspace.
 	WorkspaceMax workspacesettings.Key = "integrations.max"
@@ -209,10 +210,12 @@ func registerWorkspaceSettings() {
 	}
 	if err := workspacesettings.Register(
 		workspacesettings.RegisterParams{
-			Key:     WorkspaceEnabled,
-			Default: false,
-			Feature: PlanFeature,
-			Title:   i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Integrations"),
+			Key:         WorkspaceEnabled,
+			Default:     false,
+			Feature:     PlanFeature,
+			CapCategory: SettingsCategory,
+			CapKey:      SettingsEnabled,
+			Title:       i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Integrations"),
 			Description: i18n.DefaultLocale.GetC(
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Lets admins add integrations to this workspace. Off, its integrations stop; they stay installed.",
