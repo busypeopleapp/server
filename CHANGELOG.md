@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - accept only published versions of our other repositories ([#20](https://github.com/busypeopleapp/server/issues/20)) ([8f1333c](https://github.com/busypeopleapp/server/commit/8f1333cc0f6f075941180988318581c0aecf625e))
 - gather the next release on the next branch, main holds released code only ([#18](https://github.com/busypeopleapp/server/issues/18)) ([f704afc](https://github.com/busypeopleapp/server/commit/f704afcad54515136714190d308bea5990f9a1bb))
 
+### Fix
+
+#### documentation
+- answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
+
+#### foundation
+- answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
+
 
 <a name="v1.9.0"></a>
 
