@@ -172,7 +172,7 @@ func TestTaskComments_SQL(t *testing.T) {
 		assert.Equal(t, []types.IDV7{me}, reasons["creator"])
 		assert.ElementsMatch(t, []types.IDV7{me, outsider}, reasons["participant"])
 
-		audience, err := q.SelectTaskCommentAudienceAmong(ctx, &repository.SelectTaskCommentAudienceAmongParams{
+		audience, err := q.SelectTaskAudienceAmong(ctx, &repository.SelectTaskAudienceAmongParams{
 			Project: p, Users: []types.IDV7{me, assignee, outsider},
 		})
 		require.NoError(t, err)

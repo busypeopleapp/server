@@ -614,6 +614,34 @@ ORDER BY
   t.id DESC
 LIMIT $2 OFFSET $3;
 
+-- name: SelectTasksAssigneesForUpdate :many
+--
+-- Who tasks are assigned to, locked until the change that may assign them
+-- to someone else: only those whose assignee changes are announced.
+--
+SELECT id, assignee FROM tasks WHERE id = ANY(sqlc.arg(ids)::UUID[]) ORDER BY id FOR UPDATE;
+
+-- name: SelectTasksStillAssigned :many
+--
+-- Among @ids, the open tasks still assigned to a user, for the email
+-- telling them: those reassigned, done or archived since are left out.
+--
+SELECT number, name FROM tasks
+WHERE id = ANY(sqlc.arg(ids)::UUID[]) AND assignee = sqlc.arg(user_id)::UUID
+  AND completed_at IS NULL AND archived_at IS NULL
+ORDER BY number;
+
+-- name: SelectTaskAudienceAmong :many
+--
+-- Among @users, those a task of @project may notify (a comment on it, its
+-- assignment): the active members of the workspace who are members of the
+-- project or workspace admins.
+--
+SELECT uw."user" FROM users_workspaces uw
+JOIN projects p ON p.workspace = uw.workspace AND p.id = sqlc.arg(project)::UUID
+WHERE uw.active IS TRUE AND uw."user" = ANY(sqlc.arg(users)::UUID[])
+  AND (uw.is_admin OR EXISTS (SELECT 1 FROM projects_members up WHERE up.project = p.id AND up."user" = uw."user"));
+
 -- name: UpdateTask :one
 --
 -- Partial update — every column is COALESCEd against its current value

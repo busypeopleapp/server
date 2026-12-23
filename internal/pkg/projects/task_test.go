@@ -674,6 +674,7 @@ func Test_Instance_BulkUpdateTasks(t *testing.T) {
 		assignee := types.NewIDV7Random()
 
 		m.write.ExpectBegin()
+		expectAssignees(m, assignee, t1, t2)
 		expectBulkUpdate(t, m,
 			types.NewNullIDV7FromIDV7(&assignee),
 			pgtype.Timestamptz{}, pgtype.Bool{}, pgtype.Bool{},
@@ -761,6 +762,7 @@ func Test_Instance_BulkUpdateTasks(t *testing.T) {
 		assignee := types.NewIDV7Random()
 
 		m.write.ExpectBegin()
+		expectAssignees(m, assignee, t1, t2)
 		expectBulkUpdate(t, m,
 			types.NewNullIDV7FromIDV7(&assignee),
 			pgtype.Timestamptz{}, pgtype.Bool{}, pgtype.Bool{},
@@ -830,6 +832,7 @@ func Test_Instance_BulkUpdateTasks(t *testing.T) {
 		due := now.Add(72 * time.Hour)
 
 		m.write.ExpectBegin()
+		expectAssignees(m, assignee, t1, t2)
 		expectBulkUpdate(t, m,
 			types.NewNullIDV7FromIDV7(&assignee),
 			db.FromTime(due),

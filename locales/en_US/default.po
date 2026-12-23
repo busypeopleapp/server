@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:41+0100\n"
+"POT-Creation-Date: 2026-12-23 10:45+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -19,11 +19,19 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-BusyPeople-Domain: default\n"
 
+#: internal/pkg/projects/task_assigned.go:59
+msgid "#%d %s was assigned to you"
+msgstr ""
+
 #: internal/pkg/exports/index.go:72
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
+
+#: internal/pkg/projects/task_assigned.go:70
+msgid "%d tasks were assigned to you in %s"
+msgstr ""
 
 #: internal/pkg/settings/numbers.go:108 internal/pkg/settings/numbers.go:118
 #: internal/pkg/settings/numbers.go:128
@@ -45,6 +53,14 @@ msgstr ""
 
 #: internal/pkg/documents/history.go:251
 msgid "%s asked for changes to %s"
+msgstr ""
+
+#: internal/pkg/projects/task_assigned.go:61
+msgid "%s assigned you #%d %s"
+msgstr ""
+
+#: internal/pkg/projects/task_assigned.go:72
+msgid "%s assigned you %d tasks in %s"
 msgstr ""
 
 #: internal/pkg/memberpictures/pictures.go:145
@@ -93,19 +109,19 @@ msgstr ""
 #: internal/pkg/files/metrics.enum.go:49 internal/pkg/files/metrics.enum.go:116
 #: internal/pkg/files/metrics.enum.go:185
 #: internal/pkg/mailing/metrics.enum.go:69
-#: internal/pkg/projectevents/metrics.enum.go:44
-#: internal/pkg/projects/metrics.enum.go:52
-#: internal/pkg/projects/metrics.enum.go:138
 #: internal/pkg/realtime/metrics.enum.go:52
 #: internal/pkg/realtime/metrics.enum.go:140
 #: internal/pkg/realtime/metrics.enum.go:235
 #: internal/pkg/realtime/metrics.enum.go:292
 #: internal/pkg/workhours/metrics.enum.go:44
+#: internal/pkg/notifications/metrics.enum.go:48
+#: internal/pkg/projectevents/metrics.enum.go:44
+#: internal/pkg/projects/metrics.enum.go:52
+#: internal/pkg/projects/metrics.enum.go:138
 #: internal/pkg/chats/metrics.enum.go:57 internal/pkg/chats/metrics.enum.go:145
 #: internal/pkg/chats/metrics.enum.go:194
 #: internal/pkg/chats/metrics.enum.go:247
 #: internal/pkg/chats/metrics.enum.go:322
-#: internal/pkg/notifications/metrics.enum.go:48
 #: internal/pkg/documents/metrics.enum.go:44
 #: internal/pkg/documents/metrics.enum.go:96
 #: internal/pkg/documents/metrics.enum.go:157
@@ -325,7 +341,7 @@ msgstr ""
 #: internal/pkg/workspacesettings/get.go:140 internal/pkg/labels/match.go:104
 #: internal/pkg/labels/match.go:361 internal/pkg/projects/create.go:423
 #: internal/pkg/projects/group_member.go:291
-#: internal/pkg/projects/member.go:574 internal/pkg/projects/task.go:1555
+#: internal/pkg/projects/member.go:574 internal/pkg/projects/task.go:1603
 #: internal/pkg/projects/task_position.go:198 internal/pkg/oauth/fetch.go:185
 #: internal/pkg/integrations/webhook.go:158
 #: internal/pkg/rest/labelsrest/inputs.go:98
@@ -1438,6 +1454,7 @@ msgstr ""
 msgid "Project tasks"
 msgstr ""
 
+#: internal/pkg/projects/task_assigned.go:52
 #: internal/pkg/documents/task_comments.go:295
 #: internal/pkg/rest/resources/workspaces/route_get_plan.go:137
 msgid "Projects"
@@ -3669,6 +3686,11 @@ msgstr ""
 msgid "failed to encode an approval: %w"
 msgstr ""
 
+#: internal/pkg/projects/task_assigned.go:129
+#, go-format
+msgid "failed to encode an assignment: %w"
+msgstr ""
+
 #: internal/pkg/integrations/events.go:361
 #, go-format
 msgid "failed to encode an event's object: %w"
@@ -4981,7 +5003,7 @@ msgstr ""
 msgid "failed to load the project: %w"
 msgstr ""
 
-#: internal/pkg/chats/emails.go:150 internal/pkg/notifications/digest.go:257
+#: internal/pkg/notifications/digest.go:257 internal/pkg/chats/emails.go:150
 #, go-format
 msgid "failed to load the recipient: %w"
 msgstr ""
@@ -5002,8 +5024,8 @@ msgstr ""
 msgid "failed to load the workspace quota: %w"
 msgstr ""
 
-#: internal/pkg/chats/emails.go:154 internal/pkg/chats/quota.go:190
-#: internal/pkg/notifications/digest.go:204 internal/pkg/guests/calls.go:93
+#: internal/pkg/notifications/digest.go:204 internal/pkg/chats/emails.go:154
+#: internal/pkg/chats/quota.go:190 internal/pkg/guests/calls.go:93
 #: internal/pkg/guests/invitations.go:173 internal/pkg/guests/sessions.go:188
 #: internal/pkg/calendars/attendees.go:730
 #: internal/pkg/calendars/calls_guests.go:165
@@ -5145,6 +5167,11 @@ msgstr ""
 #: internal/pkg/documents/history.go:289
 #, go-format
 msgid "failed to notify an approval: %w"
+msgstr ""
+
+#: internal/pkg/projects/task_assigned.go:134
+#, go-format
+msgid "failed to notify an assignment: %w"
 msgstr ""
 
 #: internal/pkg/customemoji/emoji.go:195
@@ -5906,27 +5933,27 @@ msgstr ""
 msgid "failed to publish settings updated message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1437
+#: internal/pkg/projects/task.go:1485
 #, go-format
 msgid "failed to publish task archived message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1421
+#: internal/pkg/projects/task.go:1469
 #, go-format
 msgid "failed to publish task completed message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1319
+#: internal/pkg/projects/task.go:1367
 #, go-format
 msgid "failed to publish task created message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1400
+#: internal/pkg/projects/task.go:1448
 #, go-format
 msgid "failed to publish task deleted message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1392
+#: internal/pkg/projects/task.go:1440
 #, go-format
 msgid "failed to publish task updated message: %w"
 msgstr ""
@@ -7022,7 +7049,7 @@ msgstr ""
 msgid "failed to record statuses switch activity: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1196 internal/pkg/projects/task.go:1259
+#: internal/pkg/projects/task.go:1197 internal/pkg/projects/task.go:1260
 #: internal/pkg/projects/task_position.go:305
 #: internal/pkg/projects/task_position.go:312
 #: internal/pkg/projects/task_position.go:330
@@ -10220,7 +10247,7 @@ msgstr ""
 msgid "must be an Ed25519 public key"
 msgstr ""
 
-#: internal/pkg/projects/module.go:170
+#: internal/pkg/projects/module.go:176
 msgid "must be at least 1 day"
 msgstr ""
 
@@ -11317,7 +11344,7 @@ msgstr ""
 msgid "project slug already used in workspace"
 msgstr ""
 
-#: internal/pkg/projects/module.go:27
+#: internal/pkg/projects/module.go:28
 msgid "projects is stopping"
 msgstr ""
 
@@ -13866,7 +13893,7 @@ msgid ""
 "through the API"
 msgstr ""
 
-#: internal/pkg/projects/module.go:145
+#: internal/pkg/projects/module.go:151
 msgctxt "setting category description"
 msgid "Settings for project lifecycle and activity tracking"
 msgstr ""
@@ -14040,7 +14067,7 @@ msgctxt "setting category title"
 msgid "PDF exports"
 msgstr ""
 
-#: internal/pkg/projects/module.go:141
+#: internal/pkg/projects/module.go:147
 msgctxt "setting category title"
 msgid "Projects"
 msgstr ""
@@ -14828,7 +14855,7 @@ msgid ""
 "its data is deleted for good: 1 to 3650"
 msgstr ""
 
-#: internal/pkg/projects/module.go:163
+#: internal/pkg/projects/module.go:169
 msgctxt "setting description"
 msgid "Number of days a project activity is kept before automatic deletion"
 msgstr ""
@@ -15175,7 +15202,7 @@ msgctxt "setting title"
 msgid "Access token lifetime"
 msgstr ""
 
-#: internal/pkg/projects/module.go:159
+#: internal/pkg/projects/module.go:165
 msgctxt "setting title"
 msgid "Activities retention (days)"
 msgstr ""

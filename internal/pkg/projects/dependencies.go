@@ -10,6 +10,7 @@ import (
 	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/integrationevents"
 	"busypeople.tech/server/internal/pkg/labels"
+	"busypeople.tech/server/internal/pkg/notifications"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/projectevents"
 	"busypeople.tech/server/internal/pkg/settings"
@@ -107,6 +108,12 @@ type IntegrationEvents interface {
 type Live interface {
 	Publish(ctx context.Context, tx pgx.Tx, e projectevents.Event) error
 	PublishGroup(ctx context.Context, tx pgx.Tx, e projectevents.GroupEvent) error
+}
+
+// Notifications tells members the tasks assigned to them.
+type Notifications interface {
+	Notify(ctx context.Context, tx pgx.Tx, params notifications.NotifyParams) ([]types.IDV7, error)
+	RegisterDescriber(kind string, d notifications.Describer)
 }
 
 // Plans is the subset of the plans handler used by the projects module.

@@ -279,6 +279,7 @@ func Test_Instance_UpdateTask_ActivityDetails(t *testing.T) {
 			types.NullIDV7{},
 			types.NewNullIDV7FromIDV7(&statusID),
 		)
+		expectAssignees(m, assigneeID, tid)
 		m.write.ExpectQuery("-- name: UpdateTask").
 			WithArgs(tid, pgtype.Text{}, types.NullIDV7{},
 				false, types.NewNullIDV7FromIDV7(&statusID),
@@ -342,6 +343,7 @@ func Test_Instance_UpdateTask_ActivityDetails(t *testing.T) {
 			types.NullIDV7{},
 			types.NewNullIDV7FromIDV7(&statusID),
 		)
+		expectAssignees(m, assigneeID, tid)
 		m.write.ExpectQuery("-- name: UpdateTask").
 			WithArgs(tid, pgtype.Text{}, types.NullIDV7{},
 				false, types.NewNullIDV7FromIDV7(&statusID),
