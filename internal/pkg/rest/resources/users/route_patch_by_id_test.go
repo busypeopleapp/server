@@ -77,6 +77,45 @@ func Test_Resource_HandlePatchByID(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 	})
 
+	t.Run("admins cannot lock themselves out", func(t *testing.T) {
+		for name, tc := range map[string]struct {
+			in   users.PatchByIDInput
+			want resterrors.ErrorType
+		}{
+			"disabling their account": {users.PatchByIDInput{Active: new(false)}, resterrors.SelfDeactivation},
+			"revoking their rights": {
+				users.PatchByIDInput{InstanceAdmin: new(false), Locale: new(repository.LocaleEnUS)}, resterrors.SelfAdmin,
+			},
+		} {
+			t.Run(name, func(t *testing.T) {
+				r, _ := getInstance(t) // Nothing is updated.
+				in := tc.in
+				in.ID = types.NewIDV7Random()
+				in.Session.User = in.ID
+
+				_, err := r.HandlePatchByID(t.Context(), in)
+				var restErr *resterrors.Error
+				require.ErrorAs(t, err, &restErr)
+				assert.Equal(t, tc.want, restErr.Type)
+			})
+		}
+	})
+
+	t.Run("admins can change the rest of their account", func(t *testing.T) {
+		r, m := getInstance(t)
+		usr := testhelpers.GetTestUser(t)
+		m.users.On("Update", mock.Anything, m.auth, usr.ID(), usersPkg.UpdateParams{
+			Active: new(true), InstanceAdmin: new(true), Locale: new(repository.LocaleEnUS),
+		}, mock.Anything).Return(usr, nil).Once()
+
+		in := users.PatchByIDInput{
+			ID: usr.ID(), Active: new(true), InstanceAdmin: new(true), Locale: new(repository.LocaleEnUS),
+		}
+		in.Session.User = usr.ID()
+		_, err := r.HandlePatchByID(t.Context(), in)
+		require.NoError(t, err)
+	})
+
 	t.Run("not found", func(t *testing.T) {
 		r, m := getInstance(t)
 

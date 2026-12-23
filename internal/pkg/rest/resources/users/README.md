@@ -21,7 +21,8 @@ The `users` resource exposes endpoints for creating users within a workspace and
 | PATCH  | `/users/me/password`                 | [`AuthenticatedUser`](../../middlewares/auth/README.md)               | `204`  | Change my password, or set a first one (recent sign-in), optionally signing out my other sessions                                                                                                                                                                                                            |
 | PATCH  | `/users/me/onboarding`               | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`  | Skip or bring back a step (`skip`, `unskip`), report `calls` or `palette` done (`done`: calls or palette), dismiss the checklist (`dismiss`: true or false) or start it over (`reset`: true), one change a call; `422` for an unknown step, `done` with another step, `reset`: false or more than one change |
 | PATCH  | `/users/{user_id}`                   | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `200`  | Update a user                                                                                                                                                                                                                                                                                                |
-| PATCH  | `/users/{user_id}/names/{workspace}` | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `200`  | Update user names                                                                                                                                                                                                                                                                                            |
+| PATCH  | `/users/{user_id}/names`             | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `200`  | Update a user's names in the instance                                                                                                                                                                                                                                                                        |
+| PATCH  | `/users/{user_id}/names/{workspace}` | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `200`  | Update a user's names in a workspace                                                                                                                                                                                                                                                                         |
 | DELETE | `/users/{user_id}/sessions`          | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `200`  | Sign a user out of every session, in every workspace: `{ended}` ([sessions](#delete-user_idsessions--sign-a-user-out))                                                                                                                                                                                       |
 | POST   | `/users`                             | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md)      | `201`  | Create a user in one or more workspaces, and invite them ([creation](#post---create-user))                                                                                                                                                                                                                   |
 | POST   | `/users/recover`                     | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md)          | `204`  | Request password recovery                                                                                                                                                                                                                                                                                    |
@@ -44,7 +45,7 @@ Supports pagination via the `Range` header.
 
 ## GET /{id} — Get user by ID
 
-Retrieves a user by its unique identifier. When `details=true`, also returns the user's workspace memberships and names.
+Retrieves a user by its unique identifier. When `details=true`, also returns the user's workspaces (`workspaces`: slugs by workspace id) and names (`names`: by workspace id, the empty key for those in the instance).
 
 | Field     | Source | Type   | Required | Description                  |
 |-----------|--------|--------|----------|------------------------------|
@@ -80,7 +81,7 @@ Partially updates a user's properties. Only provided fields are changed.
 
 Returns `404 Not Found` if the user does not exist, `422 Unprocessable Entity` if the password is invalid, or with a field error on `time_zone` for a time zone the tz database does not know.
 
-Instance admins only: users cannot patch themselves on this route, since it also changes passwords, the admin flag and the active flag. They change their own preferences with `PATCH /users/me`.
+Instance admins only, since it also changes passwords, the admin flag and the active flag: users change their own preferences with `PATCH /users/me`. Admins cannot lock themselves out: on their own account, `active` `false` is `409 SelfDeactivation` and `instance_admin` `false` is `409 SelfAdmin`, and nothing is changed.
 
 Deactivating a user (`active` `false`) ends every session of theirs with the `account_deactivated` reason once the change is committed: their devices get `401 SessionEnded` and their sockets close with `4401`. A failure there is only logged: the [auth middleware](../../middlewares/auth/README.md) refuses an inactive user's session all the same.
 
@@ -97,9 +98,15 @@ Returns the user. Fields left out are kept. An unknown time zone or locale is a 
 
 `GET /users/{user_id}` and the session user (`POST`/`GET /sessions`) return `time_zone`, `null` when unset, and `locale` (the default one, `en_US`, when the user never chose).
 
+## PATCH /{id}/names — Update user names in the instance
+
+Updates the names a user has in the instance, outside any workspace. The body, but for the workspace, and the answer are those of [`PATCH /{id}/names/{workspace}`](#patch-idnamesworkspace--update-user-names).
+
+Returns `404 Not Found` if the user does not exist.
+
 ## PATCH /{id}/names/{workspace} — Update user names
 
-Updates user names for a workspace. An empty `{workspace}` path segment means instance-level names. A `null` JSON field means no change, an empty string `""` removes the value.
+Updates user names for a workspace. An empty `{workspace}` path segment means instance-level names, kept for the clients released before `PATCH /{id}/names`. A `null` JSON field means no change, an empty string `""` removes the value.
 
 When a workspace is specified, the user must be a member of that workspace. A `title` or a `nickname` set while that workspace does not use them (`workspace.civility`, `workspace.nicknames` off) is a `422` on the field; clearing them works.
 

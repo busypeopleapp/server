@@ -2681,6 +2681,7 @@ const (
 	SaaSDisabled                 ResterrorsErrorType = "SaaSDisabled"
 	SaaSManaged                  ResterrorsErrorType = "SaaSManaged"
 	SelfAdmin                    ResterrorsErrorType = "SelfAdmin"
+	SelfDeactivation             ResterrorsErrorType = "SelfDeactivation"
 	SelfExcluded                 ResterrorsErrorType = "SelfExcluded"
 	Server                       ResterrorsErrorType = "Server"
 	ServerTimeout                ResterrorsErrorType = "ServerTimeout"
@@ -2853,6 +2854,8 @@ func (e ResterrorsErrorType) Valid() bool {
 	case SaaSManaged:
 		return true
 	case SelfAdmin:
+		return true
+	case SelfDeactivation:
 		return true
 	case SelfExcluded:
 		return true
@@ -13249,6 +13252,24 @@ type UsersPatchNamesByIDInput struct {
 	Title *string `json:"title"`
 }
 
+// UsersPatchNamesInput defines model for usersPatchNamesInput.
+type UsersPatchNamesInput struct {
+	// FirstName First name
+	FirstName *string `json:"first_name"`
+
+	// LastName Last name
+	LastName *string `json:"last_name"`
+
+	// MiddleName Middle name
+	MiddleName *string `json:"middle_name"`
+
+	// Nickname Nickname
+	Nickname *string `json:"nickname"`
+
+	// Title Title
+	Title *string `json:"title"`
+}
+
 // UsersPatchOnboardingInput defines model for usersPatchOnboardingInput.
 type UsersPatchOnboardingInput struct {
 	// Dismiss true hides the checklist, false brings it back
@@ -13378,7 +13399,7 @@ type UsersUserDetailsOutput struct {
 	// MfaEnabled The user has a second factor
 	MfaEnabled bool `json:"mfa_enabled"`
 
-	// Names A map [workspace slug]: names of user in workspace, empty slug means instance name
+	// Names A map [workspace id]: names of the user in the workspace; the empty key is for their names in the instance
 	Names map[string]UsersUserNamesOutput `json:"names"`
 
 	// Password User account has a password
@@ -13390,7 +13411,7 @@ type UsersUserDetailsOutput struct {
 	// UpdatedAt Date of user last update
 	UpdatedAt time.Time `json:"updated_at"`
 
-	// Workspaces A map [slug]: name of user's workspaces
+	// Workspaces A map [workspace id]: slug of the user's workspaces
 	Workspaces map[string]string `json:"workspaces"`
 }
 
@@ -18980,6 +19001,9 @@ type UsersRecoverPostJSONRequestBody = UsersRecoverPostInput
 // UsersUserIdPatchJSONRequestBody defines body for UsersUserIdPatch for application/json ContentType.
 type UsersUserIdPatchJSONRequestBody = UsersPatchByIDInput
 
+// UsersUserIdNamesPatchJSONRequestBody defines body for UsersUserIdNamesPatch for application/json ContentType.
+type UsersUserIdNamesPatchJSONRequestBody = UsersPatchNamesInput
+
 // UsersUserIdNamesWorkspacePatchJSONRequestBody defines body for UsersUserIdNamesWorkspacePatch for application/json ContentType.
 type UsersUserIdNamesWorkspacePatchJSONRequestBody = UsersPatchNamesByIDInput
 
@@ -23781,7 +23805,7 @@ type ClientInterface interface {
 
 	// UsersUserIdPatchWithBody Update a user
 	//
-	// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.
+	// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -23790,7 +23814,7 @@ type ClientInterface interface {
 
 	// UsersUserIdPatch Update a user
 	//
-	// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.
+	// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -23804,9 +23828,27 @@ type ClientInterface interface {
 	// Corresponds with DELETE /users/{user_id}/mfa (the `UsersUserIdMfaDelete` operationId).
 	UsersUserIdMfaDelete(ctx context.Context, userId UserIdPath, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// UsersUserIdNamesPatchWithBody Update user names in the instance
+	//
+	// Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /users/{user_id}/names (the `UsersUserIdNamesPatch` operationId).
+	UsersUserIdNamesPatchWithBody(ctx context.Context, userId UserIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UsersUserIdNamesPatch Update user names in the instance
+	//
+	// Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /users/{user_id}/names (the `UsersUserIdNamesPatch` operationId).
+	UsersUserIdNamesPatch(ctx context.Context, userId UserIdPath, body UsersUserIdNamesPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// UsersUserIdNamesWorkspacePatchWithBody Update user names
 	//
-	// Update user names for a workspace. An empty workspace means instance-level names. A null field means no change, an empty string removes the value.
+	// Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -23815,7 +23857,7 @@ type ClientInterface interface {
 
 	// UsersUserIdNamesWorkspacePatch Update user names
 	//
-	// Update user names for a workspace. An empty workspace means instance-level names. A null field means no change, an empty string removes the value.
+	// Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -34919,7 +34961,7 @@ func (c *Client) UsersUserIdGet(ctx context.Context, userId UserIdPath, params *
 
 // UsersUserIdPatchWithBody Update a user
 //
-// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.
+// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.
 //
 // Takes any type of body and a specified content type.
 //
@@ -34938,7 +34980,7 @@ func (c *Client) UsersUserIdPatchWithBody(ctx context.Context, userId UserIdPath
 
 // UsersUserIdPatch Update a user
 //
-// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.
+// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -34972,9 +35014,47 @@ func (c *Client) UsersUserIdMfaDelete(ctx context.Context, userId UserIdPath, re
 	return c.Client.Do(req)
 }
 
+// UsersUserIdNamesPatchWithBody Update user names in the instance
+//
+// Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /users/{user_id}/names (the `UsersUserIdNamesPatch` operationId).
+func (c *Client) UsersUserIdNamesPatchWithBody(ctx context.Context, userId UserIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersUserIdNamesPatchRequestWithBody(c.Server, userId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UsersUserIdNamesPatch Update user names in the instance
+//
+// Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /users/{user_id}/names (the `UsersUserIdNamesPatch` operationId).
+func (c *Client) UsersUserIdNamesPatch(ctx context.Context, userId UserIdPath, body UsersUserIdNamesPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersUserIdNamesPatchRequest(c.Server, userId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // UsersUserIdNamesWorkspacePatchWithBody Update user names
 //
-// Update user names for a workspace. An empty workspace means instance-level names. A null field means no change, an empty string removes the value.
+// Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.
 //
 // Takes any type of body and a specified content type.
 //
@@ -34993,7 +35073,7 @@ func (c *Client) UsersUserIdNamesWorkspacePatchWithBody(ctx context.Context, use
 
 // UsersUserIdNamesWorkspacePatch Update user names
 //
-// Update user names for a workspace. An empty workspace means instance-level names. A null field means no change, an empty string removes the value.
+// Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -60932,6 +61012,53 @@ func NewUsersUserIdMfaDeleteRequest(server string, userId UserIdPath) (*http.Req
 	return req, nil
 }
 
+// NewUsersUserIdNamesPatchRequest calls the generic UsersUserIdNamesPatch builder with application/json body
+func NewUsersUserIdNamesPatchRequest(server string, userId UserIdPath, body UsersUserIdNamesPatchJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUsersUserIdNamesPatchRequestWithBody(server, userId, "application/json", bodyReader)
+}
+
+// NewUsersUserIdNamesPatchRequestWithBody constructs an http.Request for the UsersUserIdNamesPatch method, with any body, and a specified content type
+func NewUsersUserIdNamesPatchRequestWithBody(server string, userId UserIdPath, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "user_id", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/users/" + pathParam0 + "/names"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewUsersUserIdNamesWorkspacePatchRequest calls the generic UsersUserIdNamesWorkspacePatch builder with application/json body
 func NewUsersUserIdNamesWorkspacePatchRequest(server string, userId UserIdPath, workspace openapi_types.UUID, body UsersUserIdNamesWorkspacePatchJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -69617,7 +69744,7 @@ type ClientWithResponsesInterface interface {
 
 	// UsersUserIdPatchWithBodyWithResponse Update a user
 	//
-	// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.
+	// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69626,7 +69753,7 @@ type ClientWithResponsesInterface interface {
 
 	// UsersUserIdPatchWithResponse Update a user
 	//
-	// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.
+	// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69642,9 +69769,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /users/{user_id}/mfa (the `UsersUserIdMfaDelete` operationId).
 	UsersUserIdMfaDeleteWithResponse(ctx context.Context, userId UserIdPath, reqEditors ...RequestEditorFn) (*UsersUserIdMfaDeleteResponse, error)
 
+	// UsersUserIdNamesPatchWithBodyWithResponse Update user names in the instance
+	//
+	// Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /users/{user_id}/names (the `UsersUserIdNamesPatch` operationId).
+	UsersUserIdNamesPatchWithBodyWithResponse(ctx context.Context, userId UserIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UsersUserIdNamesPatchResponse, error)
+
+	// UsersUserIdNamesPatchWithResponse Update user names in the instance
+	//
+	// Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /users/{user_id}/names (the `UsersUserIdNamesPatch` operationId).
+	UsersUserIdNamesPatchWithResponse(ctx context.Context, userId UserIdPath, body UsersUserIdNamesPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UsersUserIdNamesPatchResponse, error)
+
 	// UsersUserIdNamesWorkspacePatchWithBodyWithResponse Update user names
 	//
-	// Update user names for a workspace. An empty workspace means instance-level names. A null field means no change, an empty string removes the value.
+	// Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69653,7 +69798,7 @@ type ClientWithResponsesInterface interface {
 
 	// UsersUserIdNamesWorkspacePatchWithResponse Update user names
 	//
-	// Update user names for a workspace. An empty workspace means instance-level names. A null field means no change, an empty string removes the value.
+	// Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -111817,6 +111962,8 @@ type UsersUserIdPatchResponse struct {
 	JSON404 *Error404UserDoesNotExist
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422InvalidPasswordFieldErrorOnPassword
 	// JSON426 the response for an HTTP 426 `application/json` response
@@ -111850,6 +111997,11 @@ func (r UsersUserIdPatchResponse) GetJSON404() *Error404UserDoesNotExist {
 // GetJSON408 returns the response for an HTTP 408 `application/json` response
 func (r UsersUserIdPatchResponse) GetJSON408() *Error408 {
 	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UsersUserIdPatchResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
@@ -111978,6 +112130,103 @@ func (r UsersUserIdMfaDeleteResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UsersUserIdMfaDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UsersUserIdNamesPatchResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UsersUserNamesOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404UserDoesNotExist
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UsersUserIdNamesPatchResponse) GetJSON200() *UsersUserNamesOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UsersUserIdNamesPatchResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UsersUserIdNamesPatchResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UsersUserIdNamesPatchResponse) GetJSON404() *Error404UserDoesNotExist {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r UsersUserIdNamesPatchResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UsersUserIdNamesPatchResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r UsersUserIdNamesPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UsersUserIdNamesPatchResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UsersUserIdNamesPatchResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UsersUserIdNamesPatchResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UsersUserIdNamesPatchResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UsersUserIdNamesPatchResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UsersUserIdNamesPatchResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -126999,7 +127248,7 @@ func (c *ClientWithResponses) UsersUserIdGetWithResponse(ctx context.Context, us
 
 // UsersUserIdPatchWithBodyWithResponse Update a user
 //
-// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.
+// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -127014,7 +127263,7 @@ func (c *ClientWithResponses) UsersUserIdPatchWithBodyWithResponse(ctx context.C
 
 // UsersUserIdPatchWithResponse Update a user
 //
-// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.
+// Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -127042,9 +127291,39 @@ func (c *ClientWithResponses) UsersUserIdMfaDeleteWithResponse(ctx context.Conte
 	return ParseUsersUserIdMfaDeleteResponse(rsp)
 }
 
+// UsersUserIdNamesPatchWithBodyWithResponse Update user names in the instance
+//
+// Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /users/{user_id}/names (the `UsersUserIdNamesPatch` operationId).
+func (c *ClientWithResponses) UsersUserIdNamesPatchWithBodyWithResponse(ctx context.Context, userId UserIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UsersUserIdNamesPatchResponse, error) {
+	rsp, err := c.UsersUserIdNamesPatchWithBody(ctx, userId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUsersUserIdNamesPatchResponse(rsp)
+}
+
+// UsersUserIdNamesPatchWithResponse Update user names in the instance
+//
+// Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /users/{user_id}/names (the `UsersUserIdNamesPatch` operationId).
+func (c *ClientWithResponses) UsersUserIdNamesPatchWithResponse(ctx context.Context, userId UserIdPath, body UsersUserIdNamesPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UsersUserIdNamesPatchResponse, error) {
+	rsp, err := c.UsersUserIdNamesPatch(ctx, userId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUsersUserIdNamesPatchResponse(rsp)
+}
+
 // UsersUserIdNamesWorkspacePatchWithBodyWithResponse Update user names
 //
-// Update user names for a workspace. An empty workspace means instance-level names. A null field means no change, an empty string removes the value.
+// Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -127059,7 +127338,7 @@ func (c *ClientWithResponses) UsersUserIdNamesWorkspacePatchWithBodyWithResponse
 
 // UsersUserIdNamesWorkspacePatchWithResponse Update user names
 //
-// Update user names for a workspace. An empty workspace means instance-level names. A null field means no change, an empty string removes the value.
+// Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -165547,6 +165826,13 @@ func ParseUsersUserIdPatchResponse(rsp *http.Response) (*UsersUserIdPatchRespons
 		}
 		response.JSON408 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest Error422InvalidPasswordFieldErrorOnPassword
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
@@ -165610,6 +165896,88 @@ func ParseUsersUserIdMfaDeleteResponse(rsp *http.Response) (*UsersUserIdMfaDelet
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUsersUserIdNamesPatchResponse parses an HTTP response from a UsersUserIdNamesPatchWithResponse call
+func ParseUsersUserIdNamesPatchResponse(rsp *http.Response) (*UsersUserIdNamesPatchResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UsersUserIdNamesPatchResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UsersUserNamesOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404UserDoesNotExist
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
 		var dest Error408

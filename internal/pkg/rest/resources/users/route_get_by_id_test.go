@@ -103,7 +103,8 @@ func Test_Resource_HandleGetByID(t *testing.T) {
 			Return([]wsPkg.Workspace{ws}, nil).Once()
 		usr.On("GetAllNames", mock.Anything, mock.Anything).
 			Return(map[types.NullIDV7]usersPkg.Names{
-				{}: {FirstName: new("Alice")},
+				{}:          {FirstName: new("Alice")},
+				ws.NullID(): {FirstName: new("Al")},
 			}, nil).Once()
 		m.mfa.On("HasFactor", mock.Anything, usr.ID()).Return(true, nil).Once()
 
@@ -117,8 +118,11 @@ func Test_Resource_HandleGetByID(t *testing.T) {
 		out, ok := resp.Response.(users.UserDetailsOutput)
 		require.True(t, ok)
 		assert.Equal(t, usr.ID(), out.ID)
-		assert.Len(t, out.Workspaces, 1)
-		assert.Len(t, out.Names, 1)
+		assert.Equal(t, map[string]string{ws.ID().String(): ws.Slug()}, out.Workspaces)
+		assert.Equal(t, map[string]users.UserNamesOutput{
+			"":               {FirstName: "Alice"},
+			ws.ID().String(): {FirstName: "Al"},
+		}, out.Names)
 		assert.True(t, out.MFAEnabled)
 	})
 

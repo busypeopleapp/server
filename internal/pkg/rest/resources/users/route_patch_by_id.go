@@ -20,8 +20,19 @@ import (
 
 //go:generate bptool inputs -in $GOFILE
 
-// HandlePatchByID handles the PATCH request to update a user.
+// HandlePatchByID handles the PATCH request to update a user. Admins can
+// neither disable their own account nor revoke their own rights, so they
+// cannot lock themselves out and the instance keeps an admin.
 func (r *Resources) HandlePatchByID(ctx context.Context, in PatchByIDInput) (route.Response, error) {
+	if in.ID == in.Session.User {
+		if in.Active != nil && !*in.Active {
+			return route.Response{}, resterrors.NewSelfDeactivation()
+		}
+		if in.InstanceAdmin != nil && !*in.InstanceAdmin {
+			return route.Response{}, resterrors.NewSelfAdmin()
+		}
+	}
+
 	usr, err := r.users.Update(ctx, r.auth, in.ID, usersPkg.UpdateParams{
 		Password:      in.Password,
 		InstanceAdmin: in.InstanceAdmin,
@@ -76,6 +87,14 @@ func (r *Resources) RegisterPatchByIDRoute(s *rest.Server) {
 			loc.GetD(route.SPECS_DOC_DOMAIN, "User does not exist"),
 		),
 		route.WithResponse(
+			http.StatusConflict,
+			&resterrors.Error{},
+			loc.GetD(
+				route.SPECS_DOC_DOMAIN,
+				"Admins cannot disable their own account (SelfDeactivation) nor revoke their own admin rights (SelfAdmin)",
+			),
+		),
+		route.WithResponse(
 			http.StatusUnprocessableEntity,
 			&resterrors.Error{},
 			loc.GetD(route.SPECS_DOC_DOMAIN, "Invalid password (field error on password)"),
@@ -83,7 +102,7 @@ func (r *Resources) RegisterPatchByIDRoute(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Update a user")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.",
+			"Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.",
 		)),
 	)
 }
