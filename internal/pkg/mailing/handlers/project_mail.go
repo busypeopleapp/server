@@ -7,7 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"busypeople.tech/server/internal/pkg/mailing"
-	"busypeople.tech/server/internal/pkg/projects"
+	"busypeople.tech/server/internal/pkg/mailing/mails"
 	"busypeople.tech/server/internal/pkg/users"
 	"busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/pkg/types"
@@ -18,7 +18,7 @@ import (
 type projectMailBuilder = func(
 	ctx context.Context,
 	user users.User,
-	project projects.Project,
+	project mails.Project,
 	workspace workspaces.Workspace,
 ) (*mailing.Message, error)
 

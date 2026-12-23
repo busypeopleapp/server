@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"busypeople.tech/server/internal/pkg/mailing"
-	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/internal/pkg/users"
 	"busypeople.tech/server/internal/pkg/workspaces"
 )
@@ -19,7 +18,7 @@ import (
 func ProjectAdded(
 	_ context.Context,
 	user users.User,
-	project projects.Project,
+	project Project,
 	workspace workspaces.Workspace,
 ) (*mailing.Message, error) {
 	l := user.Locale()

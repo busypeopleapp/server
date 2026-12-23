@@ -410,7 +410,7 @@ func (i *Instance) notifyTaskComment(
 	for u := range reasons {
 		users = append(users, u)
 	}
-	audience, err := q.SelectTaskCommentAudienceAmong(ctx, &repository.SelectTaskCommentAudienceAmongParams{
+	audience, err := q.SelectTaskAudienceAmong(ctx, &repository.SelectTaskAudienceAmongParams{
 		Project: task.Project, Users: users,
 	})
 	if err != nil {

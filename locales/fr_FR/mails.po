@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople Mails\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 16:27+0100\n"
+"POT-Creation-Date: 2026-12-23 10:41+0100\n"
 "PO-Revision-Date: 2026-03-02 14:10+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -317,7 +317,7 @@ msgstr "Si vous n’attendiez pas cette invitation, ignorez cet email."
 msgid "If you do not know why, contact your administrator."
 msgstr "Si vous ne savez pas pourquoi, contactez votre administrateur."
 
-#: internal/pkg/mailing/mails/project_added.go:42
+#: internal/pkg/mailing/mails/project_added.go:41
 msgid "If you do not recognize this project, please ignore this email."
 msgstr "Si vous ne reconnaissez pas ce projet, veuillez ignorer cet email."
 
@@ -327,8 +327,8 @@ msgstr ""
 "Si vous ne reconnaissez pas cet espace de travail, veuillez ignorer cet "
 "email."
 
-#: internal/pkg/mailing/mails/project_admin_revoked.go:40
-#: internal/pkg/mailing/mails/project_removed.go:35
+#: internal/pkg/mailing/mails/project_admin_revoked.go:39
+#: internal/pkg/mailing/mails/project_removed.go:34
 msgid "If you think this is an error, please contact a project administrator."
 msgstr ""
 "Si vous pensez qu’il s’agit d’une erreur, veuillez contacter un "
@@ -445,9 +445,9 @@ msgstr "Ouvrir les discussions"
 msgid "Open the page"
 msgstr "Ouvrir la page"
 
-#: internal/pkg/mailing/mails/project_added.go:38
-#: internal/pkg/mailing/mails/project_admin_granted.go:35
-#: internal/pkg/mailing/mails/project_admin_revoked.go:36
+#: internal/pkg/mailing/mails/project_added.go:37
+#: internal/pkg/mailing/mails/project_admin_granted.go:34
+#: internal/pkg/mailing/mails/project_admin_revoked.go:35
 msgid "Open the project"
 msgstr "Ouvrir le projet"
 
@@ -611,8 +611,8 @@ msgstr "Vous êtes invité à rejoindre \"%s\""
 #. %s is the project name
 #. %s is the workspace name
 #. %s is the workspace name
-#: internal/pkg/mailing/mails/project_admin_revoked.go:33
-#: internal/pkg/mailing/mails/project_admin_revoked.go:51
+#: internal/pkg/mailing/mails/project_admin_revoked.go:32
+#: internal/pkg/mailing/mails/project_admin_revoked.go:50
 #: internal/pkg/mailing/mails/workspace_admin_revoked.go:30
 #: internal/pkg/mailing/mails/workspace_admin_revoked.go:48
 msgid "You are no longer an administrator of \"%s\""
@@ -627,8 +627,8 @@ msgstr "Vous n’êtes plus administrateur de l’instance"
 #. %s is the project name
 #. %s is the workspace name
 #. %s is the workspace name
-#: internal/pkg/mailing/mails/project_admin_granted.go:32
-#: internal/pkg/mailing/mails/project_admin_granted.go:44
+#: internal/pkg/mailing/mails/project_admin_granted.go:31
+#: internal/pkg/mailing/mails/project_admin_granted.go:43
 #: internal/pkg/mailing/mails/workspace_admin_granted.go:29
 #: internal/pkg/mailing/mails/workspace_admin_granted.go:41
 msgid "You are now an administrator of \"%s\""
@@ -679,7 +679,7 @@ msgstr ""
 "Vous pouvez désormais gérer tous les espaces de travail, tous les "
 "utilisateurs et les paramètres de l’instance."
 
-#: internal/pkg/mailing/mails/project_admin_granted.go:33
+#: internal/pkg/mailing/mails/project_admin_granted.go:32
 msgid "You can now manage members and admins of this project."
 msgstr ""
 "Vous pouvez désormais gérer les membres et les administrateurs de ce projet."
@@ -694,7 +694,7 @@ msgstr ""
 msgid "You can now open its chats, projects and documents."
 msgstr "Vous avez désormais accès à ses discussions, projets et documents."
 
-#: internal/pkg/mailing/mails/project_added.go:36
+#: internal/pkg/mailing/mails/project_added.go:35
 msgid "You can now open its tasks, boards and documents."
 msgstr "Vous avez désormais accès à ses tâches, tableaux et documents."
 
@@ -707,8 +707,8 @@ msgstr "Vous pouvez désormais vous connecter avec %s."
 #. %s is the project name
 #. %s is the workspace name
 #. %s is the workspace name
-#: internal/pkg/mailing/mails/project_added.go:35
-#: internal/pkg/mailing/mails/project_added.go:50
+#: internal/pkg/mailing/mails/project_added.go:34
+#: internal/pkg/mailing/mails/project_added.go:49
 #: internal/pkg/mailing/mails/workspace_added.go:31
 #: internal/pkg/mailing/mails/workspace_added.go:47
 msgid "You have been added to \"%s\""
@@ -724,8 +724,8 @@ msgstr ""
 #. %s is the project name
 #. %s is the workspace name
 #. %s is the workspace name
-#: internal/pkg/mailing/mails/project_removed.go:32
-#: internal/pkg/mailing/mails/project_removed.go:46
+#: internal/pkg/mailing/mails/project_removed.go:31
+#: internal/pkg/mailing/mails/project_removed.go:45
 #: internal/pkg/mailing/mails/workspace_removed.go:29
 #: internal/pkg/mailing/mails/workspace_removed.go:43
 msgid "You have been removed from \"%s\""
@@ -740,12 +740,12 @@ msgstr ""
 "Vous n’avez pas besoin de compte. Ce lien vous est réservé : ne le "
 "transférez pas."
 
-#: internal/pkg/mailing/mails/project_removed.go:33
+#: internal/pkg/mailing/mails/project_removed.go:32
 #: internal/pkg/mailing/mails/workspace_removed.go:30
 msgid "You no longer have access to its content."
 msgstr "Vous n’avez plus accès à son contenu."
 
-#: internal/pkg/mailing/mails/project_admin_revoked.go:34
+#: internal/pkg/mailing/mails/project_admin_revoked.go:33
 msgid "You remain a member of this project and can still access its content."
 msgstr ""
 "Vous restez membre de ce projet et pouvez toujours accéder à son contenu."
@@ -925,7 +925,7 @@ msgctxt "preview_text"
 msgid "You are invited to read a page"
 msgstr "Vous êtes invité à lire une page"
 
-#: internal/pkg/mailing/mails/project_admin_revoked.go:26
+#: internal/pkg/mailing/mails/project_admin_revoked.go:25
 msgctxt "preview_text"
 msgid "You are no longer a project administrator"
 msgstr "Vous n’êtes plus administrateur du projet"
@@ -940,7 +940,7 @@ msgctxt "preview_text"
 msgid "You are no longer an instance administrator"
 msgstr "Vous n’êtes plus administrateur de l’instance"
 
-#: internal/pkg/mailing/mails/project_admin_granted.go:25
+#: internal/pkg/mailing/mails/project_admin_granted.go:24
 msgctxt "preview_text"
 msgid "You are now a project administrator"
 msgstr "Vous êtes désormais administrateur du projet"
@@ -960,7 +960,7 @@ msgctxt "preview_text"
 msgid "You can join the call of an event"
 msgstr "Vous pouvez rejoindre l’appel d’un événement"
 
-#: internal/pkg/mailing/mails/project_added.go:28
+#: internal/pkg/mailing/mails/project_added.go:27
 msgctxt "preview_text"
 msgid "You have been added to a project"
 msgstr "Vous avez été ajouté à un projet"
@@ -975,7 +975,7 @@ msgctxt "preview_text"
 msgid "You have been invited to join a BusyPeople workspace"
 msgstr "Vous avez été invité à rejoindre un espace de travail BusyPeople"
 
-#: internal/pkg/mailing/mails/project_removed.go:25
+#: internal/pkg/mailing/mails/project_removed.go:24
 msgctxt "preview_text"
 msgid "You have been removed from a project"
 msgstr "Vous avez été retiré d’un projet"

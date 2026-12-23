@@ -291,11 +291,7 @@ func (i *Instance) CreateTask(
 		}
 	}
 
-	if err = i.publishTaskCreated(ctx, tx[0], t); err != nil {
-		return Task{}, err
-	}
-	if err = i.recordTaskActivity(ctx, tx[0], t,
-		repository.ProjectActivityActionCreate, params.Actor, nil); err != nil {
+	if err = i.announceTaskCreated(ctx, tx[0], workspace, t, params); err != nil {
 		return Task{}, err
 	}
 
@@ -588,6 +584,10 @@ func (i *Instance) UpdateTask(
 	if err = i.prepareTaskPlanning(ctx, q, id, params, tx...); err != nil {
 		return Task{}, err
 	}
+	assignees, err := i.lockAssignees(ctx, q, params.Assignee, id)
+	if err != nil {
+		return Task{}, err
+	}
 
 	dbParams := &repository.UpdateTaskParams{
 		ID:             id,
@@ -630,15 +630,15 @@ func (i *Instance) UpdateTask(
 		return Task{}, err
 	}
 
-	if err = i.publishTaskUpdated(ctx, tx[0], t); err != nil {
-		return Task{}, err
-	}
-	from := types.NullIDV7{}
-	if statusFrom != nil {
-		from = *statusFrom
-	}
-	if t.Activity, err = i.recordTaskUpdateActivities(ctx, tx[0], t,
-		taskUpdateDetails(params, statusFrom != nil), from, params.Actor); err != nil {
+	if t.Activity, err = i.announceTaskUpdated(
+		ctx,
+		tx[0],
+		row.Workspace,
+		t,
+		params,
+		statusFrom,
+		assignees,
+	); err != nil {
 		return Task{}, err
 	}
 
@@ -726,6 +726,10 @@ func (i *Instance) BulkUpdateTasks(
 	if err != nil {
 		return nil, err
 	}
+	assignees, err := i.lockAssignees(ctx, q, params.Assignee, params.TaskIDs...)
+	if err != nil {
+		return nil, err
+	}
 
 	dbParams := &repository.UpdateTasksBatchParams{
 		Project:        params.Project,
@@ -768,6 +772,11 @@ func (i *Instance) BulkUpdateTasks(
 		return nil, err
 	}
 	if err = i.announceBulkUpdate(ctx, tx[0], params, tasks, cascade); err != nil {
+		return nil, err
+	}
+	// One notification for all the tasks the batch assigns.
+	if err = i.notifyAssigned(ctx, tx[0], rows[0].Workspace, params.Assignee.Value, params.Actor,
+		newlyAssigned(assignees, params.Assignee.Value, tasks...)...); err != nil {
 		return nil, err
 	}
 
@@ -1311,6 +1320,53 @@ func bulkUpdateDetails(params BulkUpdateTasksParams) []string {
 		out = append(out, activityDetailSprint)
 	}
 	return out
+}
+
+// announceTaskCreated publishes the events of a new task, records its
+// activity and notifies its assignee.
+func (i *Instance) announceTaskCreated(
+	ctx context.Context,
+	tx pgx.Tx,
+	workspace types.IDV7,
+	t Task,
+	params CreateTaskParams,
+) error {
+	if err := i.publishTaskCreated(ctx, tx, t); err != nil {
+		return err
+	}
+	if err := i.recordTaskActivity(ctx, tx, t, repository.ProjectActivityActionCreate, params.Actor, nil); err != nil {
+		return err
+	}
+	return i.notifyAssigned(ctx, tx, workspace, params.Assignee, params.Actor, t)
+}
+
+// announceTaskUpdated publishes the events of an updated task, records its
+// activities and notifies a new assignee, from who had it before
+// (`assignees`, see [Instance.lockAssignees]). `statusFrom` is the status
+// it left, nil when it kept its own. Returns the status activity.
+func (i *Instance) announceTaskUpdated(
+	ctx context.Context,
+	tx pgx.Tx,
+	workspace types.IDV7,
+	t Task,
+	params UpdateTaskParams,
+	statusFrom *types.NullIDV7,
+	assignees map[types.IDV7]types.NullIDV7,
+) (types.NullIDV7, error) {
+	if err := i.publishTaskUpdated(ctx, tx, t); err != nil {
+		return types.NullIDV7{}, err
+	}
+	from := types.NullIDV7{}
+	if statusFrom != nil {
+		from = *statusFrom
+	}
+	activity, err := i.recordTaskUpdateActivities(ctx, tx, t,
+		taskUpdateDetails(params, statusFrom != nil), from, params.Actor)
+	if err != nil {
+		return types.NullIDV7{}, err
+	}
+	return activity, i.notifyAssigned(ctx, tx, workspace, params.Assignee.Value, params.Actor,
+		newlyAssigned(assignees, params.Assignee.Value, t)...)
 }
 
 func (i *Instance) publishTaskCreated(ctx context.Context, tx pgx.Tx, t Task) error {

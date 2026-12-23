@@ -158,16 +158,6 @@ SELECT r.u::UUID AS "user", r.reason::TEXT AS reason FROM (
         WHERE c.thread = sqlc.arg(thread)::UUID AND c.deleted_at IS NULL
 ) r WHERE r.u IS NOT NULL;
 
--- name: SelectTaskCommentAudienceAmong :many
---
--- Among @users, those a task comment may notify: the active members of
--- the workspace who are members of the project or workspace admins.
---
-SELECT uw."user" FROM users_workspaces uw
-JOIN projects p ON p.workspace = uw.workspace AND p.id = sqlc.arg(project)::UUID
-WHERE uw.active IS TRUE AND uw."user" = ANY(sqlc.arg(users)::UUID[])
-  AND (uw.is_admin OR EXISTS (SELECT 1 FROM projects_members up WHERE up.project = p.id AND up."user" = uw."user"));
-
 -- ============================================================================
 --                         documents_comments_reactions
 -- ============================================================================

@@ -17,17 +17,18 @@ import (
 )
 
 type mocks struct {
-	adminLogs    *projectsMock.AdminLogs
-	broker       *projectsMock.Broker
-	labels       *projectsMock.Labels
-	integrations *projectsMock.IntegrationEvents
-	live         *projectsMock.Live
-	plans        *projectsMock.Plans
-	settings     *projectsMock.Settings
-	store        *cachestoreMock.Storer
-	workspaces   *projectsMock.Workspaces
-	read         pgxmock.PgxConnIface
-	write        pgxmock.PgxConnIface
+	adminLogs     *projectsMock.AdminLogs
+	broker        *projectsMock.Broker
+	labels        *projectsMock.Labels
+	integrations  *projectsMock.IntegrationEvents
+	live          *projectsMock.Live
+	notifications *projectsMock.Notifications
+	plans         *projectsMock.Plans
+	settings      *projectsMock.Settings
+	store         *cachestoreMock.Storer
+	workspaces    *projectsMock.Workspaces
+	read          pgxmock.PgxConnIface
+	write         pgxmock.PgxConnIface
 }
 
 func getInstance(t testing.TB) (*projects.Instance, mocks) {
@@ -36,17 +37,18 @@ func getInstance(t testing.TB) (*projects.Instance, mocks) {
 	dbDriver, readMock, writeMock := testhelpers.GetTestDB(t)
 
 	m := mocks{
-		adminLogs:    projectsMock.NewAdminLogs(t),
-		broker:       projectsMock.NewBroker(t),
-		labels:       projectsMock.NewLabels(t),
-		integrations: projectsMock.NewIntegrationEvents(t),
-		live:         projectsMock.NewLive(t),
-		plans:        projectsMock.NewPlans(t),
-		settings:     projectsMock.NewSettings(t),
-		store:        cachestoreMock.NewStorer(t),
-		workspaces:   projectsMock.NewWorkspaces(t),
-		read:         readMock,
-		write:        writeMock,
+		adminLogs:     projectsMock.NewAdminLogs(t),
+		broker:        projectsMock.NewBroker(t),
+		labels:        projectsMock.NewLabels(t),
+		integrations:  projectsMock.NewIntegrationEvents(t),
+		live:          projectsMock.NewLive(t),
+		notifications: projectsMock.NewNotifications(t),
+		plans:         projectsMock.NewPlans(t),
+		settings:      projectsMock.NewSettings(t),
+		store:         cachestoreMock.NewStorer(t),
+		workspaces:    projectsMock.NewWorkspaces(t),
+		read:          readMock,
+		write:         writeMock,
 	}
 
 	// Live events are tested where they are published (projectevents).
@@ -67,6 +69,7 @@ func getInstance(t testing.TB) (*projects.Instance, mocks) {
 		m.workspaces,
 		m.labels,
 		m.integrations,
+		m.notifications,
 		m.store,
 		dbDriver,
 		zap.NewNop(),

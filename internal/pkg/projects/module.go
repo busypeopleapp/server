@@ -17,6 +17,7 @@ import (
 	"busypeople.tech/server/internal/pkg/integrationevents"
 	"busypeople.tech/server/internal/pkg/labels"
 	"busypeople.tech/server/internal/pkg/log"
+	"busypeople.tech/server/internal/pkg/notifications"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/projectevents"
 	"busypeople.tech/server/internal/pkg/settings"
@@ -57,6 +58,7 @@ var Module = fx.Module("projects",
 			new(*workspaces.Instance),
 			new(*labels.Instance),
 			new(*integrationevents.Instance),
+			new(*notifications.Instance),
 		),
 	)),
 	fx.Invoke(registerHooks),
@@ -64,17 +66,18 @@ var Module = fx.Module("projects",
 
 // Instance is the projects handler instance.
 type Instance struct {
-	adminLogs    AdminLogs
-	broker       Broker
-	live         Live
-	labels       Labels
-	integrations IntegrationEvents
-	cache        cachestore.Storer
-	db           db.Handler
-	logger       *zap.Logger
-	plans        Plans
-	settings     Settings
-	workspaces   Workspaces
+	adminLogs     AdminLogs
+	broker        Broker
+	live          Live
+	labels        Labels
+	integrations  IntegrationEvents
+	notifications Notifications
+	cache         cachestore.Storer
+	db            db.Handler
+	logger        *zap.Logger
+	plans         Plans
+	settings      Settings
+	workspaces    Workspaces
 
 	// Activities retention cleaner. `runningCtx` is cancelled in
 	// `stopCleaner` to unblock the goroutine; `cleanerTicker` drives
@@ -97,6 +100,7 @@ func New(
 	workspaces Workspaces,
 	labelsH Labels,
 	integrations IntegrationEvents,
+	notificationsH Notifications,
 	cache cachestore.Storer,
 	db db.Handler,
 	logger *zap.Logger,
@@ -108,6 +112,7 @@ func New(
 		live:             live,
 		labels:           labelsH,
 		integrations:     integrations,
+		notifications:    notificationsH,
 		cache:            cache,
 		db:               db,
 		logger:           log.ComponentLogger(logger, "projects"),
@@ -119,11 +124,12 @@ func New(
 	}
 }
 
-// registerHooks wires the activities retention cleaner into the application
-// lifecycle.
+// registerHooks wires the describer of the assignment notifications and the
+// activities retention cleaner into the application lifecycle.
 func registerHooks(lc fx.Lifecycle, i *Instance) {
 	lc.Append(fx.Hook{
 		OnStart: func(_ context.Context) error {
+			i.notifications.RegisterDescriber(NotificationTaskAssigned, i.DescribeTaskAssigned)
 			i.startActivitiesCleaner()
 			return nil
 		},

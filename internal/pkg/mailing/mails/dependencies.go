@@ -18,3 +18,11 @@ type Auth interface {
 	// usage, or creates one.
 	GetValidOneTimeToken(ctx context.Context, user types.IDV7, usage string, tx ...pgx.Tx) (string, time.Time, error)
 }
+
+// Project is what the mails about a project say of it: a
+// projects.Project. The projects package notifies members, and the
+// notifications are mailed from here, so mails cannot import it.
+type Project interface {
+	ID() types.IDV7
+	Name() string
+}

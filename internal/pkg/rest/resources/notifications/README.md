@@ -14,7 +14,7 @@ REST endpoints of the caller's [notifications](../../../notifications/README.md)
 
 The email preferences answer `501 NoMailing` while the instance sends no emails (`mailing_enabled` false in `GET /settings/public`): clients then leave them out.
 
-A notification is `{id, kind, data, actor?, created_at, read_at?}`: `kind` is what happened (`document.mention`, `calendar.invitation`, `calendar.answer`, `calendar.guest_waiting`, `reminder`, `workspace.export_ready`...), `data` what it concerns, as identifiers to resolve through the API. A `notification` realtime frame (`{kind}`) tells the member live; clients then refresh the count and the list.
+A notification is `{id, kind, data, actor?, created_at, read_at?}`: `kind` is what happened (`document.mention`, `calendar.invitation`, `calendar.answer`, `calendar.guest_waiting`, `reminder`, `task.assigned`, `workspace.export_ready`...), `data` what it concerns, as identifiers to resolve through the API. A `notification` realtime frame (`{kind}`) tells the member live; clients then refresh the count and the list.
 
 ## Dependencies
 
