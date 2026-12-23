@@ -49,6 +49,7 @@ func (r *Resources) HandlePostTaskStatus(ctx context.Context, in PostTaskStatusI
 		AfterStatuses: in.AfterStatuses,
 		VisualEditorX: in.VisualEditorX,
 		VisualEditorY: in.VisualEditorY,
+		Completes:     in.Completes,
 	})
 	if err != nil {
 		return route.Response{}, statusError(ctx, err)
@@ -75,6 +76,7 @@ func (r *Resources) HandlePatchTaskStatus(ctx context.Context, in PatchTaskStatu
 		AfterStatuses: in.AfterStatuses,
 		VisualEditorX: in.VisualEditorX,
 		VisualEditorY: in.VisualEditorY,
+		Completes:     in.Completes,
 	})
 	if err != nil {
 		return route.Response{}, statusError(ctx, err)

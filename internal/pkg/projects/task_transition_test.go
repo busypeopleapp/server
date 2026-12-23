@@ -29,12 +29,17 @@ func expectSelectTaskStatusByID(
 	after []types.IDV7,
 ) {
 	t.Helper()
-	now := time.Now().UTC()
 	m.write.ExpectQuery("-- name: SelectTaskStatusOfProject").
 		WithArgs(pid, sid).
-		WillReturnRows(m.write.NewRows(taskStatusColumns).
-			AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "X", after, fromTodo, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
-		)
+		WillReturnRows(statusRow(m, sid, pid, fromTodo, after, false))
+}
+
+// statusRow is a status row of project `pid`.
+func statusRow(m mocks, sid, pid types.IDV7, fromTodo bool, after []types.IDV7, completes bool) *pgxmock.Rows {
+	now := time.Now().UTC()
+	return m.write.NewRows(taskStatusColumns).
+		AddRow(sid, types.NewNullIDV7FromIDV7(&pid), "X", after, fromTodo, pgtype.Text{}, now, now,
+			pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, completes)
 }
 
 // Status transition flow-control (from_todo / after_statuses) is

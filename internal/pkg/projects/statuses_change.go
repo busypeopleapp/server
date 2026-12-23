@@ -158,6 +158,7 @@ func (i *Instance) copyStatuses(
 			AfterStatuses: []types.IDV7{},
 			VisualEditorX: s.VisualEditorX,
 			VisualEditorY: s.VisualEditorY,
+			Completes:     s.Completes,
 		})
 		if insertErr != nil {
 			i.logger.Warn("failed to copy a group status", zap.Error(insertErr))

@@ -60,6 +60,31 @@ func Test_Resource_GroupTaskStatuses(t *testing.T) {
 		requireRESTError(t, err, resterrors.Forbidden)
 	})
 
+	t.Run("a group admin makes one complete its tasks, a member may not", func(t *testing.T) {
+		in := projectgroups.PatchTaskStatusInput{
+			ID: gid, StatusID: sid,
+		}
+		in.WorkspaceID, in.User, in.Completes = ws, testhelpers.GetTestUser(t, uid), new(true)
+
+		r, m := getInstance(t)
+		expectGetGroup(m, uid, group(gid, ws, projectsPkg.GroupRoleAdmin))
+		m.On("GroupTaskStatus", mock.Anything, gid, sid).Return(status, nil).Once()
+		completing := status
+		completing.Completes, completing.OpenTasks = true, new(int64(2))
+		m.On("UpdateTaskStatus", mock.Anything, sid, projectsPkg.UpdateTaskStatusParams{Completes: new(true)}).
+			Return(completing, nil).Once()
+		resp, err := r.HandlePatchTaskStatus(t.Context(), in)
+		require.NoError(t, err)
+		out := resp.Response.(statusesrest.TaskStatusOutput)
+		assert.True(t, out.Completes)
+		assert.Equal(t, new(int64(2)), out.OpenTasks)
+
+		r, m = getInstance(t)
+		expectGetGroup(m, uid, group(gid, ws, projectsPkg.GroupRoleMember))
+		_, err = r.HandlePatchTaskStatus(t.Context(), in)
+		requireRESTError(t, err, resterrors.Forbidden)
+	})
+
 	t.Run("another group's status is missing", func(t *testing.T) {
 		r, m := getInstance(t)
 		expectGetGroup(m, uid, group(gid, ws, projectsPkg.GroupRoleAdmin))

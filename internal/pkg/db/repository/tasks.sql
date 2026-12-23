@@ -36,7 +36,8 @@ INSERT INTO tasks_statuses
     color,             -- nullable
     after_statuses,    -- none: an empty list
     visual_editor_x,   -- nullable
-    visual_editor_y    -- nullable
+    visual_editor_y,   -- nullable
+    completes
 )
 VALUES (
     sqlc.narg(project)::UUID,
@@ -46,7 +47,8 @@ VALUES (
     sqlc.narg(color),
     COALESCE(sqlc.narg(after_statuses)::UUID[], '{}'),
     sqlc.narg(visual_editor_x)::DOUBLE PRECISION,
-    sqlc.narg(visual_editor_y)::DOUBLE PRECISION
+    sqlc.narg(visual_editor_y)::DOUBLE PRECISION,
+    sqlc.arg(completes)::BOOLEAN
 )
 RETURNING *;
 
@@ -101,6 +103,7 @@ UPDATE tasks_statuses SET
     "after_statuses"  = COALESCE(sqlc.narg(after_statuses)::UUID[],            tasks_statuses.after_statuses),
     "visual_editor_x" = COALESCE(sqlc.narg(visual_editor_x)::DOUBLE PRECISION, tasks_statuses.visual_editor_x),
     "visual_editor_y" = COALESCE(sqlc.narg(visual_editor_y)::DOUBLE PRECISION, tasks_statuses.visual_editor_y),
+    "completes"       = COALESCE(sqlc.narg(completes)::BOOLEAN,                tasks_statuses.completes),
     "updated_at"      = NOW()
 WHERE id = $1
 RETURNING *;
@@ -800,6 +803,17 @@ RETURNING *;
 
 -- name: DeleteTask :exec
 DELETE FROM tasks WHERE id = $1;
+
+-- name: CountOpenTasksWithStatus :one
+--
+-- How many tasks in the status are open: neither done nor archived, nor in
+-- an archived project. For a group's status, those of every project
+-- inheriting it.
+--
+SELECT COUNT(1) FROM tasks t
+JOIN projects p ON p.id = t.project
+WHERE t.status = sqlc.arg(status)::UUID
+  AND t.completed_at IS NULL AND t.archived_at IS NULL AND p.archived_at IS NULL;
 
 -- name: CountTasksWithStatus :one
 --

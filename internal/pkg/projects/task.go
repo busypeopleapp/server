@@ -216,6 +216,7 @@ type UpdateTaskParams struct {
 // when created with a status, or the top of its siblings for a
 // sub-task. The group shifts down by one; see [Instance.MoveTask]. With
 // [CreateTaskParams.Last], it goes at the end of its group instead.
+// Created in a status that completes tasks, it is completed at once.
 func (i *Instance) CreateTask(
 	ctx context.Context,
 	params CreateTaskParams,
@@ -233,7 +234,8 @@ func (i *Instance) CreateTask(
 
 	q := repository.QWithOptionalTX(i.db.Write().GetRepository(), tx...)
 
-	if err = i.validateNewTask(ctx, q, params, tx...); err != nil {
+	effect, err := i.validateNewTask(ctx, q, params, tx...)
+	if err != nil {
 		return Task{}, err
 	}
 
@@ -294,11 +296,15 @@ func (i *Instance) CreateTask(
 	if err = i.announceTaskCreated(ctx, tx[0], workspace, t, params); err != nil {
 		return Task{}, err
 	}
+	if t, err = i.applyCompletion(ctx, q, tx[0], t, effect, params.Actor); err != nil {
+		return Task{}, err
+	}
 
 	if err = db.CommitIfOwned(ctx, &ownTx); err != nil {
 		return Task{}, err
 	}
 	TasksCreatedTotal.Inc()
+	countCompletion(effect)
 	// New task is opened by default → opened-tasks count baked into
 	// the cached project row is stale.
 	i.cache.Delete(ctx, getProjectIDCacheKey(t.Project))
@@ -307,19 +313,24 @@ func (i *Instance) CreateTask(
 
 // validateNewTask checks the references of a task about to be created:
 // its parent, its status (validated as a transition from todo) and its
-// milestone.
+// milestone. It returns what the status does to the task's completion.
 func (i *Instance) validateNewTask(
 	ctx context.Context,
 	q repository.TXQuerier,
 	params CreateTaskParams,
 	tx ...pgx.Tx,
-) error {
+) (completionEffect, error) {
+	effect := completionKept
 	if err := i.validateTaskParent(ctx, q, params.ParentTask, params.Project); err != nil {
-		return err
+		return effect, err
 	}
 	if params.Status != nil {
-		if err := i.validateStatusTransition(ctx, q, params.Project, types.IDV7{}, *params.Status); err != nil {
-			return err
+		completes, err := i.validateStatusTransition(ctx, q, params.Project, types.IDV7{}, *params.Status)
+		if err != nil {
+			return effect, err
+		}
+		if completes {
+			effect = completionSet
 		}
 	}
 	if params.Milestone != nil {
@@ -330,13 +341,13 @@ func (i *Instance) validateNewTask(
 			params.ParentTask != nil,
 			*params.Milestone,
 			tx...); err != nil {
-			return err
+			return effect, err
 		}
 	}
 	if params.Sprint != nil {
-		return i.validateTaskSprint(ctx, params.Project, params.ParentTask != nil, *params.Sprint, tx...)
+		return effect, i.validateTaskSprint(ctx, params.Project, params.ParentTask != nil, *params.Sprint, tx...)
 	}
-	return nil
+	return effect, nil
 }
 
 // taskSearch maps the task list's name search to its query arguments: a
@@ -552,7 +563,8 @@ func (i *Instance) ListTasks(
 
 // UpdateTask runs a partial update + emits a TaskUpdated broker
 // message and a `project_activity` row (subject = task | sub_task,
-// action = update). Returns the updated row.
+// action = update). A new status may also complete or reopen the task (see
+// [Instance.statusChangeEffect]). Returns the updated row.
 func (i *Instance) UpdateTask(
 	ctx context.Context,
 	id types.IDV7,
@@ -573,11 +585,9 @@ func (i *Instance) UpdateTask(
 
 	q := repository.QWithOptionalTX(i.db.Write().GetRepository(), tx...)
 
-	var position pgtype.Int4
-	// statusFrom is the status the task leaves, nil when it keeps its own.
-	var statusFrom *types.NullIDV7
+	var change statusChange
 	if params.Status.Set {
-		if position, statusFrom, err = i.prepareStatusChange(ctx, q, id, params.Status); err != nil {
+		if change, err = i.prepareStatusChange(ctx, q, id, params.Status); err != nil {
 			return Task{}, err
 		}
 	}
@@ -591,7 +601,7 @@ func (i *Instance) UpdateTask(
 
 	dbParams := &repository.UpdateTaskParams{
 		ID:             id,
-		Position:       position,
+		Position:       change.position,
 		ClearStatus:    params.Status.Clear(),
 		Status:         types.NewNullIDV7FromIDV7(params.Status.Value),
 		ClearAssignee:  params.Assignee.Clear(),
@@ -636,15 +646,19 @@ func (i *Instance) UpdateTask(
 		row.Workspace,
 		t,
 		params,
-		statusFrom,
+		change.from,
 		assignees,
 	); err != nil {
+		return Task{}, err
+	}
+	if t, err = i.applyCompletion(ctx, q, tx[0], t, change.effect, params.Actor); err != nil {
 		return Task{}, err
 	}
 
 	if err = db.CommitIfOwned(ctx, &ownTx); err != nil {
 		return Task{}, err
 	}
+	i.completionApplied(ctx, change.effect, t.Project)
 	return t, nil
 }
 
@@ -1501,43 +1515,57 @@ func (i *Instance) publishTaskArchived(ctx context.Context, tx pgx.Tx, t Task, a
 	return i.publishParentUpdated(ctx, tx, t)
 }
 
+// statusChange is what an [Instance.UpdateTask] setting or clearing the
+// status does: `position` is the task's new position, invalid when it
+// keeps its place; `from` the status it leaves (zero for todo), nil when
+// it keeps its own; `effect` what the new status does to its completion.
+type statusChange struct {
+	position pgtype.Int4
+	from     *types.NullIDV7
+	effect   completionEffect
+}
+
 // prepareStatusChange runs before an [Instance.UpdateTask] that sets or
 // clears the status. It locks the task's project, validates a new
 // status (clearing back to todo is always allowed), and when a
 // top-level task changes column, closes its gap in the old column and
-// makes room on top of the new one. The returned position is then the
-// task's new position (0), or invalid when it keeps its place: a
-// sub-task's order does not depend on its status. The returned status is
-// the one the task leaves (zero for todo), nil when it keeps its own.
+// makes room on top of the new one: its new position is then 0. A
+// sub-task keeps its place, its order does not depend on its status.
 func (i *Instance) prepareStatusChange(
 	ctx context.Context,
 	q repository.TXQuerier,
 	id types.IDV7,
 	status types.Patch[types.IDV7],
-) (pgtype.Int4, *types.NullIDV7, error) {
+) (statusChange, error) {
 	t, err := i.lockTask(ctx, q, id)
 	if err != nil {
-		return pgtype.Int4{}, nil, err
+		return statusChange{}, err
 	}
+	completes := false
 	if status.Value != nil {
-		if err = i.validateStatusTransition(ctx, q, t.Project, t.Status.IDV7, *status.Value); err != nil {
-			return pgtype.Int4{}, nil, err
+		if completes, err = i.validateStatusTransition(ctx, q, t.Project, t.Status.IDV7, *status.Value); err != nil {
+			return statusChange{}, err
 		}
 	}
 	newStatus := types.NewNullIDV7FromIDV7(status.Value)
 	if sameNullID(t.Status, newStatus) {
-		return pgtype.Int4{}, nil, nil
+		return statusChange{}, nil
+	}
+	change := statusChange{from: &t.Status}
+	if change.effect, err = i.statusChangeEffect(ctx, q, t, newStatus, completes); err != nil {
+		return statusChange{}, err
 	}
 	if t.IsSubTask() {
-		return pgtype.Int4{}, &t.Status, nil
+		return change, nil
 	}
 	if err = i.shiftGroup(ctx, q, t.Project, groupOf(t.ParentTask, t.Status), t.Position+1, -1, &t.ID); err != nil {
-		return pgtype.Int4{}, nil, err
+		return statusChange{}, err
 	}
 	if err = i.shiftGroup(ctx, q, t.Project, groupOf(t.ParentTask, newStatus), 0, 1, &t.ID); err != nil {
-		return pgtype.Int4{}, nil, err
+		return statusChange{}, err
 	}
-	return db.FromInt4(0), &t.Status, nil
+	change.position = db.FromInt4(0)
+	return change, nil
 }
 
 // validateStatusTransition verifies that `target` (when non-zero) is
@@ -1554,33 +1582,36 @@ func (i *Instance) prepareStatusChange(
 //   - target's project must match `project` (cross-project status
 //     references look like "not found" rather than leaking project
 //     boundaries).
+//
+// It returns whether `target` completes the tasks that reach it, false
+// when there is no transition.
 func (i *Instance) validateStatusTransition(
 	ctx context.Context,
 	q repository.TXQuerier,
 	project, current, target types.IDV7,
-) error {
+) (bool, error) {
 	if target.Zero() {
-		return nil
+		return false, nil
 	}
 	if !current.Zero() && current == target {
-		return nil
+		return false, nil
 	}
 
 	// A status of the project's set: its own, or its group's while it
 	// inherits them.
-	_, err := q.SelectTaskStatusOfProject(ctx, &repository.SelectTaskStatusOfProjectParams{
+	row, err := q.SelectTaskStatusOfProject(ctx, &repository.SelectTaskStatusOfProjectParams{
 		Project: project, ID: target,
 	})
 	if db.IsErrNotFound(err) {
 		// Hide cross-project / unknown target as plain "not found" so
 		// callers can't probe other projects' status ids.
-		return ErrNoSuchTaskStatus
+		return false, ErrNoSuchTaskStatus
 	}
 	if err != nil {
 		i.logger.With(zap.Error(err)).Warn("failed to load target task status for project check")
-		return db.Error(err)
+		return false, db.Error(err)
 	}
-	return nil
+	return row.Completes, nil
 }
 
 // validateTaskParent loads the parent task (when set), checks it

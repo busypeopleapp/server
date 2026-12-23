@@ -11227,7 +11227,7 @@ type ProjectsPatchTaskInput struct {
 	// Sprint New sprint number (top-level tasks only; not a closed sprint); null unplans the task
 	Sprint *int32 `json:"sprint"`
 
-	// Status New status; null puts the task back to todo
+	// Status New status; null puts the task back to todo. A status that completes tasks completes it; leaving one for a status that does not reopens it
 	Status *openapi_types.UUID `json:"status"`
 }
 
@@ -11388,7 +11388,7 @@ type ProjectsPostTaskInput struct {
 	// Sprint Optional sprint number to plan the task in (top-level tasks only; not a closed sprint; sprints must be enabled)
 	Sprint *int32 `json:"sprint"`
 
-	// Status Optional status id (must belong to the same project)
+	// Status Optional status id (must belong to the same project); one that completes tasks completes the new task
 	Status *openapi_types.UUID `json:"status"`
 }
 
@@ -11664,10 +11664,10 @@ type ProjectsPutTaskPositionInput struct {
 	// ParentTask Task to move it under, a top-level task of the project; null makes it a task of its own; omit to keep its parent
 	ParentTask *openapi_types.UUID `json:"parent_task"`
 
-	// Reopen Also reopen the task if it is completed (same transaction, same events as PUT .../completed with false)
+	// Reopen Also reopen the task if it is completed (same transaction, same events as PUT .../completed with false); a target status that completes tasks wins: the task ends up completed
 	Reopen *bool `json:"reopen,omitempty"`
 
-	// Status Target status; null moves the task to the todo column; omit to keep its status
+	// Status Target status; null moves the task to the todo column; omit to keep its status. A status that completes tasks completes it; leaving one for a status that does not reopens it
 	Status *openapi_types.UUID `json:"status"`
 }
 
@@ -12900,6 +12900,9 @@ type StatusesrestStatusBody struct {
 	// Color Optional UI color (free-form string, e.g. hex)
 	Color *string `json:"color,omitempty"`
 
+	// Completes True to complete the tasks that reach this status, and reopen those that leave it for one that does not complete
+	Completes *bool `json:"completes,omitempty"`
+
 	// FromTodo True when a task with no status may transition into this status
 	FromTodo *bool `json:"from_todo,omitempty"`
 
@@ -12921,6 +12924,9 @@ type StatusesrestStatusPatchBody struct {
 	// Color New status color (empty string = no color)
 	Color *string `json:"color"`
 
+	// Completes Whether the status completes the tasks that reach it. The tasks already in it stay as they are: turning it on returns how many are open (open_tasks)
+	Completes *bool `json:"completes"`
+
 	// FromTodo New from_todo flag
 	FromTodo *bool `json:"from_todo"`
 
@@ -12939,7 +12945,10 @@ type StatusesrestTaskStatusOutput struct {
 	// AfterStatuses Status ids that may transition INTO this one
 	AfterStatuses []openapi_types.UUID `json:"after_statuses"`
 	Color         *string              `json:"color,omitempty"`
-	CreatedAt     time.Time            `json:"created_at"`
+
+	// Completes True when a task reaching this status is completed, and reopened when it leaves it for one that does not complete
+	Completes bool      `json:"completes"`
+	CreatedAt time.Time `json:"created_at"`
 
 	// FromTodo True when a task with no status (the implicit todo state) may transition into this one
 	FromTodo bool `json:"from_todo"`
@@ -12948,6 +12957,9 @@ type StatusesrestTaskStatusOutput struct {
 	Group *openapi_types.UUID `json:"group"`
 	Id    openapi_types.UUID  `json:"id"`
 	Name  string              `json:"name"`
+
+	// OpenTasks Only in the answer to a PATCH that turned completes on: how many tasks in this status are open, and stay so (in every project using it, for a group's)
+	OpenTasks *int64 `json:"open_tasks"`
 
 	// Project The project of a project's status; absent for a group's
 	Project *openapi_types.UUID `json:"project"`

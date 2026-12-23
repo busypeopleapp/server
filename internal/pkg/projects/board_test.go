@@ -76,6 +76,7 @@ func expectProjectStatuses(m mocks, pid types.IDV7, ids ...types.IDV7) {
 			pgtype.Float8{},
 			pgtype.Float8{},
 			types.NullIDV7{},
+			false,
 		)
 	}
 	m.write.ExpectQuery("-- name: SelectTaskStatuses").WithArgs(pid).WillReturnRows(rows)

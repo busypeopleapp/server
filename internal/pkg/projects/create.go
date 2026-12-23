@@ -352,6 +352,7 @@ func (i *Instance) seedDefaultTaskStatuses(
 		Name:          doneName,
 		FromTodo:      false,
 		AfterStatuses: []types.IDV7{inProgress.ID},
+		Completes:     true,
 	}); err != nil {
 		i.logger.Warn(
 			"failed to seed default task status",

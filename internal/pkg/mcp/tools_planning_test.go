@@ -394,7 +394,7 @@ func Test_ListTaskStatuses_Scopes(t *testing.T) {
 		Return(testProject(t, projectID, false, userID), nil).Once()
 	m.projects.On("ListTaskStatuses", mock.Anything, projectID).Return([]projects.TaskStatus{
 		{ID: ownID, Project: projectID, Name: "Doing"},
-		{ID: groupStatusID, Group: types.NewNullIDV7FromIDV7(&groupID), Name: "Review"},
+		{ID: groupStatusID, Group: types.NewNullIDV7FromIDV7(&groupID), Name: "Review", Completes: true},
 	}, nil).Once()
 	var out mcp.ListTaskStatusesOutput
 	res := call(t, h, "list_task_statuses", map[string]any{"project": projectID.String()}, &out)
@@ -402,7 +402,7 @@ func Test_ListTaskStatuses_Scopes(t *testing.T) {
 	assert.Equal(t, []mcp.TaskStatus{
 		{ID: "todo", Name: "To do"},
 		{ID: ownID.String(), Name: "Doing", Scope: "project"},
-		{ID: groupStatusID.String(), Name: "Review", Scope: "group"},
+		{ID: groupStatusID.String(), Name: "Review", Scope: "group", Completes: true},
 	}, out.Statuses)
 }
 

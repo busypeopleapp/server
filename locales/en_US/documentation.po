@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:15+0100\n"
+"POT-Creation-Date: 2026-12-23 17:45+0100\n"
 "PO-Revision-Date: 2026-02-18 00:27+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -203,11 +203,11 @@ msgstr ""
 msgid "A sprint"
 msgstr ""
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:122
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:124
 msgid "A status with the same name already exists in the group"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_task_status.go:51
+#: internal/pkg/rest/resources/projects/route_post_task_status.go:52
 msgid "A status with the same name already exists in the project"
 msgstr ""
 
@@ -595,7 +595,8 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/inputs.go:475
 msgid ""
 "Also reopen the task if it is completed (same transaction, same events as "
-"PUT .../completed with false)"
+"PUT .../completed with false); a target status that completes tasks wins: "
+"the task ends up completed"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/inputs.go:17
@@ -1662,7 +1663,7 @@ msgstr ""
 msgid "Create a project group label value"
 msgstr ""
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:123
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:125
 msgid "Create a project group task status"
 msgstr ""
 
@@ -1674,7 +1675,7 @@ msgstr ""
 msgid "Create a task"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_task_status.go:54
+#: internal/pkg/rest/resources/projects/route_post_task_status.go:55
 msgid "Create a task status"
 msgstr ""
 
@@ -2033,7 +2034,7 @@ msgstr ""
 msgid "Delete a project group label value"
 msgstr ""
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:135
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:137
 msgid "Delete a project group task status"
 msgstr ""
 
@@ -5689,7 +5690,7 @@ msgstr ""
 msgid "List project group label categories"
 msgstr ""
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:114
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:116
 msgid "List project group task statuses"
 msgstr ""
 
@@ -6924,11 +6925,11 @@ msgstr ""
 msgid "Never a member of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:31
+#: internal/pkg/rest/statusesrest/inputs.go:33
 msgid "New X coordinate of the status node in the visual editor"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:32
+#: internal/pkg/rest/statusesrest/inputs.go:34
 msgid "New Y coordinate of the status node in the visual editor"
 msgstr ""
 
@@ -6936,7 +6937,7 @@ msgstr ""
 msgid "New active status columns, in display order; empty for every status"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:30
+#: internal/pkg/rest/statusesrest/inputs.go:32
 msgid "New after_statuses list"
 msgstr ""
 
@@ -7012,7 +7013,7 @@ msgstr ""
 msgid "New folder name"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:29
+#: internal/pkg/rest/statusesrest/inputs.go:31
 msgid "New from_todo flag"
 msgstr ""
 
@@ -7149,16 +7150,18 @@ msgid ""
 "locked (members only leave with their data)"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:28
+#: internal/pkg/rest/statusesrest/inputs.go:30
 msgid "New status color (empty string = no color)"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:27
+#: internal/pkg/rest/statusesrest/inputs.go:29
 msgid "New status name"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:387
-msgid "New status; null puts the task back to todo"
+msgid ""
+"New status; null puts the task back to todo. A status that completes tasks "
+"completes it; leaving one for a status that does not reopens it"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:385
@@ -7687,6 +7690,12 @@ msgstr ""
 msgid "Only for a bot: the integration behind it"
 msgstr ""
 
+#: internal/pkg/rest/statusesrest/outputs.go:39
+msgid ""
+"Only in the answer to a PATCH that turned completes on: how many tasks in "
+"this status are open, and stay so (in every project using it, for a group's)"
+msgstr ""
+
 #: internal/pkg/rest/resources/chats/inputs.go:301
 msgid "Only in this chat"
 msgstr ""
@@ -7891,15 +7900,15 @@ msgid ""
 "comment mark naming it. Needs the comment level."
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:17
+#: internal/pkg/rest/statusesrest/inputs.go:18
 msgid "Optional UI color (free-form string, e.g. hex)"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:20
+#: internal/pkg/rest/statusesrest/inputs.go:21
 msgid "Optional X coordinate of the status node in the visual editor"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:21
+#: internal/pkg/rest/statusesrest/inputs.go:22
 msgid "Optional Y coordinate of the status node in the visual editor"
 msgstr ""
 
@@ -7977,7 +7986,9 @@ msgid ""
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:302
-msgid "Optional status id (must belong to the same project)"
+msgid ""
+"Optional status id (must belong to the same project); one that completes "
+"tasks completes the new task"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/inputs.go:312
@@ -8525,7 +8536,7 @@ msgstr ""
 #: internal/pkg/rest/resources/projectgroups/route_patch_id.go:51
 #: internal/pkg/rest/resources/projectgroups/route_put_admins.go:39
 #: internal/pkg/rest/resources/projectgroups/route_put_members.go:38
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:113
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:115
 msgid "Project group does not exist in this workspace"
 msgstr ""
 
@@ -10686,12 +10697,12 @@ msgstr ""
 msgid "States, newest first (100 at most)"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:19
+#: internal/pkg/rest/statusesrest/inputs.go:20
 #: internal/pkg/rest/statusesrest/outputs.go:35
 msgid "Status ids that may transition INTO this one"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:16
+#: internal/pkg/rest/statusesrest/inputs.go:17
 msgid "Status name (must be unique within the project, or the group)"
 msgstr ""
 
@@ -10935,7 +10946,8 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/inputs.go:473
 msgid ""
 "Target status; null moves the task to the todo column; omit to keep its "
-"status"
+"status. A status that completes tasks completes it; leaving one for a status "
+"that does not reopens it"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_get_task.go:50
@@ -10971,11 +10983,11 @@ msgstr ""
 msgid "Task number, unique in the workspace; shown to people as #123"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_patch_task_status.go:53
+#: internal/pkg/rest/resources/projects/route_patch_task_status.go:54
 msgid "Task status does not exist"
 msgstr ""
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:130
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:132
 msgid "Task status does not exist in this group"
 msgstr ""
 
@@ -10983,7 +10995,7 @@ msgstr ""
 msgid "Task statuses of the project"
 msgstr ""
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:111
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:113
 msgid "Task statuses of the project group, in their order"
 msgstr ""
 
@@ -10998,11 +11010,11 @@ msgid ""
 "Task to place it behind in the target group; omit or null to put it first"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_patch_task_status.go:55
+#: internal/pkg/rest/resources/projects/route_patch_task_status.go:56
 msgid "TaskStatusManagedByGroup: a status of the project's group"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_task_status.go:53
+#: internal/pkg/rest/resources/projects/route_post_task_status.go:54
 msgid "TaskStatusManagedByGroup: the project uses its group's statuses"
 msgstr ""
 
@@ -11960,7 +11972,7 @@ msgstr ""
 msgid "The created milestone"
 msgstr ""
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:120
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:122
 msgid "The created task status"
 msgstr ""
 
@@ -12672,7 +12684,7 @@ msgstr ""
 msgid "The newly-created task"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_post_task_status.go:49
+#: internal/pkg/rest/resources/projects/route_post_task_status.go:50
 msgid "The newly-created task status"
 msgstr ""
 
@@ -13239,7 +13251,7 @@ msgid ""
 "the status, PUT completed, PUT archived or PUT position returned"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/outputs.go:45
+#: internal/pkg/rest/statusesrest/outputs.go:47
 msgid "The statuses, ordered by position"
 msgstr ""
 
@@ -13347,8 +13359,8 @@ msgstr ""
 msgid "The updated task"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_patch_task_status.go:51
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:128
+#: internal/pkg/rest/resources/projects/route_patch_task_status.go:52
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:130
 msgid "The updated task status"
 msgstr ""
 
@@ -13857,13 +13869,25 @@ msgid ""
 "tasks only; ignored with parent_task."
 msgstr ""
 
+#: internal/pkg/rest/statusesrest/inputs.go:23
+msgid ""
+"True to complete the tasks that reach this status, and reopen those that "
+"leave it for one that does not complete"
+msgstr ""
+
+#: internal/pkg/rest/statusesrest/outputs.go:38
+msgid ""
+"True when a task reaching this status is completed, and reopened when it "
+"leaves it for one that does not complete"
+msgstr ""
+
 #: internal/pkg/rest/statusesrest/outputs.go:34
 msgid ""
 "True when a task with no status (the implicit todo state) may transition "
 "into this one"
 msgstr ""
 
-#: internal/pkg/rest/statusesrest/inputs.go:18
+#: internal/pkg/rest/statusesrest/inputs.go:19
 msgid "True when a task with no status may transition into this status"
 msgstr ""
 
@@ -14123,7 +14147,7 @@ msgstr ""
 msgid "Update a project group label category"
 msgstr ""
 
-#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:131
+#: internal/pkg/rest/resources/projectgroups/route_task_statuses.go:133
 msgid "Update a project group task status"
 msgstr ""
 
@@ -14135,7 +14159,7 @@ msgstr ""
 msgid "Update a task"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_patch_task_status.go:56
+#: internal/pkg/rest/resources/projects/route_patch_task_status.go:57
 msgid "Update a task status"
 msgstr ""
 
@@ -15421,6 +15445,12 @@ msgstr ""
 
 #: internal/pkg/rest/resources/projects/outputs.go:663
 msgid "Whether the sprint was closed"
+msgstr ""
+
+#: internal/pkg/rest/statusesrest/inputs.go:35
+msgid ""
+"Whether the status completes the tasks that reach it. The tasks already in "
+"it stay as they are: turning it on returns how many are open (open_tasks)"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/outputs.go:301

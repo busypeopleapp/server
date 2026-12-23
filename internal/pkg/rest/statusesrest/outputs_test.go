@@ -35,6 +35,13 @@ func Test_TaskStatus(t *testing.T) {
 		assert.False(t, out.Project.Valid)
 	})
 
+	t.Run("whether it completes tasks, and the open ones left when that was turned on", func(t *testing.T) {
+		out := statusesrest.TaskStatus(projects.TaskStatus{Project: pid, Completes: true, OpenTasks: new(int64(3))})
+		assert.True(t, out.Completes)
+		assert.Equal(t, new(int64(3)), out.OpenTasks)
+		assert.Nil(t, statusesrest.TaskStatus(projects.TaskStatus{Project: pid}).OpenTasks)
+	})
+
 	t.Run("a list is never null", func(t *testing.T) {
 		assert.NotNil(t, statusesrest.TaskStatuses(nil).List)
 	})

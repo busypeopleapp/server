@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:15+0100\n"
+"POT-Creation-Date: 2026-12-23 17:45+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -308,12 +308,12 @@ msgstr "%w : %d"
 msgid "%w: %d bytes, over %d"
 msgstr "%w : %d octets, plus de %d"
 
-#: internal/pkg/projects/task_status.go:422
+#: internal/pkg/projects/task_status.go:441
 #, go-format
 msgid "%w: %d status(es)"
 msgstr "%w : %d statut(s)"
 
-#: internal/pkg/projects/task_status.go:408
+#: internal/pkg/projects/task_status.go:427
 #, go-format
 msgid "%w: %d task(s)"
 msgstr "%w : %d tâche(s)"
@@ -341,10 +341,10 @@ msgstr "%w : %q n’est pas le base64 d’une clé de 32 octets"
 #: internal/pkg/workspacesettings/get.go:116
 #: internal/pkg/workspacesettings/get.go:137
 #: internal/pkg/workspacesettings/get.go:140 internal/pkg/labels/match.go:104
-#: internal/pkg/labels/match.go:361 internal/pkg/projects/create.go:433
+#: internal/pkg/labels/match.go:361 internal/pkg/projects/create.go:434
 #: internal/pkg/projects/group_member.go:291
-#: internal/pkg/projects/member.go:574 internal/pkg/projects/task.go:1611
-#: internal/pkg/projects/task_position.go:198 internal/pkg/oauth/fetch.go:185
+#: internal/pkg/projects/member.go:574 internal/pkg/projects/task.go:1642
+#: internal/pkg/projects/task_position.go:201 internal/pkg/oauth/fetch.go:185
 #: internal/pkg/integrations/webhook.go:158
 #: internal/pkg/rest/labelsrest/inputs.go:98
 #: internal/pkg/rest/labelsrest/inputs.go:107
@@ -997,7 +997,7 @@ msgstr "%w : pas une URL https"
 msgid "%w: nothing drawn"
 msgstr "%w : rien n’a été dessiné"
 
-#: internal/pkg/projects/task_status.go:533
+#: internal/pkg/projects/task_status.go:565
 #, go-format
 msgid "%w: one or more ids do not belong to the project"
 msgstr "%w : un ou plusieurs identifiants n'appartiennent pas au projet"
@@ -1075,7 +1075,7 @@ msgstr "%w : portée %q"
 msgid "%w: scope %q needs %q"
 msgstr "%w : la portée %q nécessite %q"
 
-#: internal/pkg/projects/task_status.go:517
+#: internal/pkg/projects/task_status.go:549
 #, go-format
 msgid "%w: self-reference"
 msgstr "%w : auto-référence"
@@ -2733,7 +2733,7 @@ msgstr "échec du retour du bot d’une intégration dans l’espace de travail 
 msgid "failed to add an integration's bot to the workspace: %w"
 msgstr "échec de l’ajout du bot d’une intégration à l’espace de travail : %w"
 
-#: internal/pkg/projects/create.go:469
+#: internal/pkg/projects/create.go:470
 #, go-format
 msgid "failed to add initial project member: %w"
 msgstr "impossible d'ajouter le membre initial du projet : %w"
@@ -2843,11 +2843,11 @@ msgstr "impossible de joindre le fichier de calendrier : %w"
 msgid "failed to b64 decode: %w"
 msgstr "impossible de décoder en base64 : %w"
 
-#: internal/pkg/mcp/tools_labels.go:332 internal/pkg/mcp/tools_planning.go:436
-#: internal/pkg/mcp/tools_planning.go:620
-#: internal/pkg/mcp/tools_planning.go:648
-#: internal/pkg/mcp/tools_projects.go:432
-#: internal/pkg/mcp/tools_projects.go:500
+#: internal/pkg/mcp/tools_labels.go:332 internal/pkg/mcp/tools_planning.go:437
+#: internal/pkg/mcp/tools_planning.go:621
+#: internal/pkg/mcp/tools_planning.go:649
+#: internal/pkg/mcp/tools_projects.go:439
+#: internal/pkg/mcp/tools_projects.go:507
 #, go-format
 msgid "failed to begin a transaction: %w"
 msgstr "échec du démarrage d’une transaction : %w"
@@ -3074,7 +3074,7 @@ msgstr "impossible de vérifier l’état GeoIP : %w"
 msgid "failed to check the admin's second factors: %w"
 msgstr "impossible de vérifier les seconds facteurs de l’administrateur : %w"
 
-#: internal/pkg/mcp/tools_projects.go:943
+#: internal/pkg/mcp/tools_projects.go:950
 #, go-format
 msgid "failed to check the assignee: %w"
 msgstr "échec de la vérification de la personne assignée : %w"
@@ -3274,19 +3274,19 @@ msgstr "échec de la validation de la transaction « set-default » : %w"
 msgid "failed to commit the label category: %w"
 msgstr "échec de la validation de la catégorie d’étiquettes : %w"
 
-#: internal/pkg/mcp/tools_planning.go:450
-#: internal/pkg/mcp/tools_planning.go:673
+#: internal/pkg/mcp/tools_planning.go:451
+#: internal/pkg/mcp/tools_planning.go:674
 #, go-format
 msgid "failed to commit the milestone: %w"
 msgstr "échec de la validation du jalon : %w"
 
-#: internal/pkg/mcp/tools_planning.go:631
+#: internal/pkg/mcp/tools_planning.go:632
 #, go-format
 msgid "failed to commit the move: %w"
 msgstr "échec de la validation du déplacement : %w"
 
-#: internal/pkg/mcp/tools_projects.go:455
-#: internal/pkg/mcp/tools_projects.go:542
+#: internal/pkg/mcp/tools_projects.go:462
+#: internal/pkg/mcp/tools_projects.go:549
 #, go-format
 msgid "failed to commit the task: %w"
 msgstr "échec de l’enregistrement de la tâche : %w"
@@ -3425,7 +3425,7 @@ msgstr "échec de la création d'un dossier de travail : %w"
 #: internal/pkg/settings/manipulate.go:186
 #: internal/pkg/workspaces/create.go:199 internal/pkg/workspaces/delete.go:164
 #: internal/pkg/workspaces/member.go:345 internal/pkg/workspaces/member.go:470
-#: internal/pkg/projects/create.go:514 internal/pkg/projects/delete.go:90
+#: internal/pkg/projects/create.go:515 internal/pkg/projects/delete.go:90
 #: internal/pkg/projects/group_write.go:330 internal/pkg/projects/update.go:163
 #: internal/pkg/erasures/request.go:116 internal/pkg/exports/export.go:269
 #: internal/pkg/groups/group.go:390
@@ -3575,7 +3575,7 @@ msgstr "impossible de créer le client d’administration Service Bus : %w"
 msgid "failed to create the Service Bus client: %w"
 msgstr "impossible de créer le client Service Bus : %w"
 
-#: internal/pkg/mcp/tools_projects.go:967
+#: internal/pkg/mcp/tools_projects.go:974
 #, go-format
 msgid "failed to create the description: %w"
 msgstr "échec de la création de la description : %w"
@@ -4867,7 +4867,7 @@ msgid "failed to list integrations: %w"
 msgstr "échec de la liste des intégrations : %w"
 
 #: internal/pkg/mcp/tools_labels.go:272 internal/pkg/mcp/tools_labels.go:423
-#: internal/pkg/mcp/tools_planning.go:293
+#: internal/pkg/mcp/tools_planning.go:294
 #: internal/pkg/mcp/tools_task_refs.go:211
 #: internal/pkg/rest/resources/documents/route_labels.go:31
 #: internal/pkg/rest/resources/documents/route_labels.go:219
@@ -4923,7 +4923,7 @@ msgstr "échec de la lecture des groupes de projets : %w"
 msgid "failed to list project slugs: %w"
 msgstr "impossible de lister les identifiants de projet : %w"
 
-#: internal/pkg/mcp/tools_projects.go:300
+#: internal/pkg/mcp/tools_projects.go:305
 #: internal/pkg/rest/resources/projects/route_get.go:69
 #, go-format
 msgid "failed to list projects: %w"
@@ -6059,7 +6059,7 @@ msgstr "impossible de publier le message, l'erreur est permanente"
 msgid "failed to publish project admin message: %w"
 msgstr "impossible de publier le message d'administrateur du projet : %w"
 
-#: internal/pkg/projects/create.go:497
+#: internal/pkg/projects/create.go:498
 #, go-format
 msgid "failed to publish project created message: %w"
 msgstr "impossible de publier le message de création du projet : %w"
@@ -6094,27 +6094,27 @@ msgstr "échec de la publication du changement d’accès aux projets : %w"
 msgid "failed to publish settings updated message: %w"
 msgstr "impossible de publier le message de mise à jour des paramètres : %w"
 
-#: internal/pkg/projects/task.go:1493
+#: internal/pkg/projects/task.go:1507
 #, go-format
 msgid "failed to publish task archived message: %w"
 msgstr "impossible de publier le message d'archivage de la tâche : %w"
 
-#: internal/pkg/projects/task.go:1477
+#: internal/pkg/projects/task.go:1491
 #, go-format
 msgid "failed to publish task completed message: %w"
 msgstr "impossible de publier le message d'achèvement de la tâche : %w"
 
-#: internal/pkg/projects/task.go:1375
+#: internal/pkg/projects/task.go:1389
 #, go-format
 msgid "failed to publish task created message: %w"
 msgstr "impossible de publier le message de création de la tâche : %w"
 
-#: internal/pkg/projects/task.go:1456
+#: internal/pkg/projects/task.go:1470
 #, go-format
 msgid "failed to publish task deleted message: %w"
 msgstr "impossible de publier le message de suppression de la tâche : %w"
 
-#: internal/pkg/projects/task.go:1448
+#: internal/pkg/projects/task.go:1462
 #, go-format
 msgid "failed to publish task updated message: %w"
 msgstr "impossible de publier le message de mise à jour de la tâche : %w"
@@ -7237,10 +7237,10 @@ msgstr "échec de l’enregistrement de l’activité de déplacement du projet 
 msgid "failed to record statuses switch activity: %w"
 msgstr "échec de l’enregistrement de l’activité de changement de statuts : %w"
 
-#: internal/pkg/projects/task.go:1205 internal/pkg/projects/task.go:1268
-#: internal/pkg/projects/task_position.go:305
-#: internal/pkg/projects/task_position.go:312
-#: internal/pkg/projects/task_position.go:330
+#: internal/pkg/projects/task.go:1219 internal/pkg/projects/task.go:1282
+#: internal/pkg/projects/task_position.go:310
+#: internal/pkg/projects/task_position.go:317
+#: internal/pkg/projects/task_position.go:335
 #, go-format
 msgid "failed to record task activity: %w"
 msgstr "impossible d'enregistrer l'activité de la tâche : %w"
@@ -7564,7 +7564,7 @@ msgstr "impossible de rechercher les membres de l'espace de travail : %w"
 msgid "failed to search workspaces: %w"
 msgstr "impossible de rechercher les espaces de travail : %w"
 
-#: internal/pkg/projects/create.go:347 internal/pkg/projects/create.go:362
+#: internal/pkg/projects/create.go:347 internal/pkg/projects/create.go:363
 #, go-format
 msgid "failed to seed default task status %q: %w"
 msgstr "impossible de créer le statut de tâche par défaut %q : %w"

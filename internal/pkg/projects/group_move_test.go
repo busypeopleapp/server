@@ -104,7 +104,7 @@ func expectPlanReplace(m mocks, project types.IDV7, names []string, tasks int64,
 	rows := m.write.NewRows(taskStatusColumns)
 	for _, name := range names {
 		rows.AddRow(types.NewIDV7Random(), types.NewNullIDV7FromIDV7(&project), name, []types.IDV7{}, true,
-			pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{})
+			pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false)
 	}
 	m.write.ExpectQuery("-- name: SelectTaskStatuses").WithArgs(project).WillReturnRows(rows)
 	m.write.ExpectQuery("-- name: CountProjectTasksToReset").WithArgs(project).

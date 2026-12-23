@@ -51,7 +51,8 @@ const activityDetailPosition = "position"
 // behind, in the target group; nil puts it first. `Reopen` also clears
 // the task's completion in the same transaction, as
 // [Instance.SetTaskCompleted] with false would, or [Instance.SetTaskClosed]
-// with false for a closed task (no-op when the task is not done).
+// with false for a closed task (no-op when the task is not done). A
+// `Status` that completes tasks wins over it: the task ends up completed.
 type MoveTaskParams struct {
 	Task   types.IDV7
 	Parent types.Patch[types.IDV7]
@@ -80,6 +81,9 @@ type MoveTaskParams struct {
 // also get a live `task.updated`: their sub-task counts changed. A move
 // that changes nothing emits nothing.
 //
+// A new status may also complete or reopen the task, as
+// [Instance.UpdateTask] does.
+//
 // A new parent must be a top-level task of the project ([ErrNoSuchTask]
 // otherwise, [ErrSubTaskNesting] for a sub-task), not archived
 // ([ErrParentArchived]) and not the task itself ([ErrTaskOwnParent]); a
@@ -102,17 +106,16 @@ func (i *Instance) MoveTask(ctx context.Context, params MoveTaskParams, tx ...pg
 	if err != nil {
 		return Task{}, err
 	}
+	effect, err := i.moveEffect(ctx, q, t, pl, params)
+	if err != nil {
+		return Task{}, err
+	}
 	moved, err := i.placeAndAnnounce(ctx, q, tx[0], t, pl, params.Actor)
 	if err != nil {
 		return Task{}, err
 	}
-	reopen := params.Reopen && t.CompletedAt != nil
-	if reopen {
-		activity := moved.Activity
-		if moved, err = i.reopenTask(ctx, q, tx[0], moved.ID, t.Closed, params.Actor); err != nil {
-			return Task{}, err
-		}
-		moved.Activity = activity
+	if moved, err = i.applyCompletion(ctx, q, tx[0], moved, effect, params.Actor); err != nil {
+		return Task{}, err
 	}
 	if moved, err = i.loadTaskLabels(ctx, moved, tx...); err != nil {
 		return Task{}, err
@@ -121,20 +124,19 @@ func (i *Instance) MoveTask(ctx context.Context, params MoveTaskParams, tx ...pg
 	if err = db.CommitIfOwned(ctx, &ownTx); err != nil {
 		return Task{}, err
 	}
-	if reopen {
-		// Reopening shifts the opened-tasks count of the cached project.
-		i.cache.Delete(ctx, getProjectIDCacheKey(moved.Project))
-	}
+	i.completionApplied(ctx, effect, moved.Project)
 	return moved, nil
 }
 
 // placement is where a move puts a task: its new parent, status and
-// position, and the ordering groups it leaves and joins.
+// position, and the ordering groups it leaves and joins. `completes`
+// tells its new status completes tasks, false when it keeps its status.
 type placement struct {
-	from, to taskGroup
-	parent   types.NullIDV7
-	status   types.NullIDV7
-	pos      int32
+	from, to  taskGroup
+	parent    types.NullIDV7
+	status    types.NullIDV7
+	pos       int32
+	completes bool
 }
 
 // movePlacement validates a move of `t` and returns where it puts it.
@@ -148,15 +150,16 @@ func (i *Instance) movePlacement(
 	if err != nil {
 		return placement{}, err
 	}
-	newStatus, err := i.moveTargetStatus(ctx, q, t, params.Status)
+	newStatus, completes, err := i.moveTargetStatus(ctx, q, t, params.Status)
 	if err != nil {
 		return placement{}, err
 	}
 	pl := placement{
-		from:   groupOf(t.ParentTask, t.Status),
-		to:     groupOf(newParent, newStatus),
-		parent: newParent,
-		status: newStatus,
+		from:      groupOf(t.ParentTask, t.Status),
+		to:        groupOf(newParent, newStatus),
+		parent:    newParent,
+		status:    newStatus,
+		completes: completes,
 	}
 	if pl.pos, err = i.anchoredPosition(ctx, q, t, pl.from, pl.to, params.After); err != nil {
 		return placement{}, err
@@ -215,22 +218,24 @@ func (i *Instance) moveTargetParent(
 // moveTargetStatus returns the status `t` ends up with for a move:
 // unchanged when `status` is unset, otherwise the patched value, which
 // is validated when it is a status (clearing back to todo is always
-// allowed).
+// allowed), and whether that new status completes tasks.
 func (i *Instance) moveTargetStatus(
 	ctx context.Context,
 	q repository.TXQuerier,
 	t Task,
 	status types.Patch[types.IDV7],
-) (types.NullIDV7, error) {
+) (types.NullIDV7, bool, error) {
 	if !status.Set {
-		return t.Status, nil
+		return t.Status, false, nil
 	}
-	if status.Value != nil {
-		if err := i.validateStatusTransition(ctx, q, t.Project, t.Status.IDV7, *status.Value); err != nil {
-			return types.NullIDV7{}, err
-		}
+	if status.Value == nil {
+		return types.NullIDV7{}, false, nil
 	}
-	return types.NewNullIDV7FromIDV7(status.Value), nil
+	completes, err := i.validateStatusTransition(ctx, q, t.Project, t.Status.IDV7, *status.Value)
+	if err != nil {
+		return types.NullIDV7{}, false, err
+	}
+	return types.NewNullIDV7FromIDV7(status.Value), completes, nil
 }
 
 // placeAndAnnounce moves `t` to placement `pl`, then emits `TaskUpdated`
@@ -330,44 +335,6 @@ func (i *Instance) recordTaskParentActivity(ctx context.Context, tx pgx.Tx, t Ta
 		return fmt.Errorf("failed to record task activity: %w", err)
 	}
 	return nil
-}
-
-// reopenTask clears a task's completion and emits what
-// [Instance.SetTaskCompleted] with false emits: `TaskCompleted` with
-// `Completed: false` and a `complete` activity, detailed `reopened`. A
-// `closed` task is reopened as [Instance.SetTaskClosed] with false
-// reopens it: `TaskCompleted` with `Closed` and a `close` activity.
-func (i *Instance) reopenTask(
-	ctx context.Context,
-	q repository.TXQuerier,
-	tx pgx.Tx,
-	id types.IDV7,
-	closed bool,
-	actor *types.IDV7,
-) (Task, error) {
-	app, appName := viaapp.Columns(ctx)
-	row, err := q.SetTaskCompleted(ctx, &repository.SetTaskCompletedParams{
-		ID: id, Column2: false, ViaApp: app, ViaAppName: appName,
-	})
-	if err != nil {
-		i.logger.With(zap.Error(err)).Warn("failed to reopen moved task")
-		return Task{}, db.Error(err)
-	}
-	t := taskFromDB(row)
-	action := repository.ProjectActivityActionComplete
-	if closed {
-		action = repository.ProjectActivityActionClose
-		err = i.publishTaskClosed(ctx, tx, t, false, true)
-	} else {
-		err = i.publishTaskCompleted(ctx, tx, t, false, true)
-	}
-	if err != nil {
-		return Task{}, err
-	}
-	if err = i.recordTaskActivity(ctx, tx, t, action, actor, completionDetails(false)); err != nil {
-		return Task{}, err
-	}
-	return t, nil
 }
 
 // placeTask takes `t` out of group `pl.from` (closing its gap), makes

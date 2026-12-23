@@ -26,7 +26,7 @@ import (
 // expectDefaultTaskStatusSeeds stages the two InsertTaskStatus
 // expectations performed by `seedDefaultTaskStatuses` after a
 // successful project insert: "In progress" (from_todo=true) and
-// "Done" (after_statuses=[in_progress.id]). NULL on a task is the
+// "Done" (after_statuses=[in_progress.id], completing tasks). NULL on a task is the
 // implicit "todo" so we do NOT seed a Todo status.
 func expectDefaultTaskStatusSeeds(t testing.TB, m mocks, pid types.IDV7) {
 	t.Helper()
@@ -40,21 +40,21 @@ func expectNamedTaskStatusSeeds(t testing.TB, m mocks, pid types.IDV7, inProgres
 	now := time.Now().UTC()
 	cols := []string{
 		"id", "project", "name", "after_statuses", "from_todo",
-		"color", "created_at", "updated_at", "visual_editor_x", "visual_editor_y", "project_group",
+		"color", "created_at", "updated_at", "visual_editor_x", "visual_editor_y", "project_group", "completes",
 	}
 	inProgressID := types.NewIDV7Random()
 	doneID := types.NewIDV7Random()
 
 	m.write.ExpectQuery("-- name: InsertTaskStatus").
-		WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, inProgress, true, pgtype.Text{}, []types.IDV7{}, pgtype.Float8{}, pgtype.Float8{}).
+		WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, inProgress, true, pgtype.Text{}, []types.IDV7{}, pgtype.Float8{}, pgtype.Float8{}, false).
 		WillReturnRows(m.write.NewRows(cols).
-			AddRow(inProgressID, types.NewNullIDV7FromIDV7(&pid), inProgress, []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+			AddRow(inProgressID, types.NewNullIDV7FromIDV7(&pid), inProgress, []types.IDV7{}, true, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, false),
 		)
 
 	m.write.ExpectQuery("-- name: InsertTaskStatus").
-		WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, done, false, pgtype.Text{}, []types.IDV7{inProgressID}, pgtype.Float8{}, pgtype.Float8{}).
+		WithArgs(types.NewNullIDV7FromIDV7(&pid), types.NullIDV7{}, done, false, pgtype.Text{}, []types.IDV7{inProgressID}, pgtype.Float8{}, pgtype.Float8{}, true).
 		WillReturnRows(m.write.NewRows(cols).
-			AddRow(doneID, types.NewNullIDV7FromIDV7(&pid), done, []types.IDV7{inProgressID}, false, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}),
+			AddRow(doneID, types.NewNullIDV7FromIDV7(&pid), done, []types.IDV7{inProgressID}, false, pgtype.Text{}, now, now, pgtype.Float8{}, pgtype.Float8{}, types.NullIDV7{}, true),
 		)
 }
 
