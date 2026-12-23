@@ -75,7 +75,7 @@ func Test_Resource_SSO(t *testing.T) {
 			sessions.RefreshGetInput{Session: *sess, User: testhelpers.GetTestUser(t)},
 		)
 		require.NoError(t, err)
-		assert.Equal(t, http.StatusCreated, resp.StatusCode)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		out, ok := resp.Response.(sessions.PostOutput)
 		require.True(t, ok)
 		require.NotNil(t, out.Session.MethodName)

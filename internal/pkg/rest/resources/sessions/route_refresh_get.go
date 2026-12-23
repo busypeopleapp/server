@@ -36,7 +36,7 @@ func (r *Resources) HandleRefreshGet(ctx context.Context, in RefreshGetInput) (r
 	}
 
 	return route.Response{
-		StatusCode: http.StatusCreated,
+		StatusCode: http.StatusOK,
 		Response: PostOutput{
 			User:    new(getUserOutput(in.User)),
 			Session: new(getSessionOutput(*sess, token, r.methodName(ctx, sess.Method))),

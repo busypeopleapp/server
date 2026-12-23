@@ -19,7 +19,7 @@ The `sessions` resource handles user session lifecycle: creating sessions via em
 | HEAD   | `/sessions`                | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md) | `204`  | Check if session is valid                                                                                 |
 | PATCH  | `/sessions`                | [`AuthenticatedUser`](../../middlewares/auth/README.md)      | `200`  | Name the current session, to tell it apart in the sessions list                                           |
 | DELETE | `/sessions`                | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md) | `204`  | Delete the current session (logout)                                                                       |
-| GET    | `/sessions/refresh`        | [`AuthenticatedUser`](../../middlewares/auth/README.md)      | `201`  | Refresh session and get a new token                                                                       |
+| GET    | `/sessions/refresh`        | [`AuthenticatedUser`](../../middlewares/auth/README.md)      | `200`  | Refresh session and get a new token                                                                       |
 
 ## POST / — Create session
 
