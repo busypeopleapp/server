@@ -82,6 +82,27 @@ func Test_Resource_HandlePost(t *testing.T) {
 		assert.Equal(t, http.StatusCreated, resp.StatusCode)
 	})
 
+	t.Run("without a storage", func(t *testing.T) {
+		r, m := getInstance(t)
+		m.ws.On("Create", t.Context(), wsPkg.CreateParams{Name: "My Workspace", NoStorage: true}).
+			Return(testhelpers.GetTestWorkspace(t), nil).Once()
+
+		_, err := r.HandlePost(t.Context(), workspaces.PostInput{Name: "My Workspace", NoStorage: true})
+		require.NoError(t, err)
+	})
+
+	t.Run("a storage and none are refused", func(t *testing.T) {
+		r, _ := getInstance(t)
+		storage := types.NewIDV7Random()
+
+		_, err := r.HandlePost(t.Context(), workspaces.PostInput{
+			Name: "My Workspace", Storage: types.NewNullIDV7FromIDV7(&storage), NoStorage: true,
+		})
+		var restErr *resterrors.Error
+		require.ErrorAs(t, err, &restErr)
+		assert.Equal(t, resterrors.InvalidRequest, restErr.Type)
+	})
+
 	t.Run("invalid slug", func(t *testing.T) {
 		r, m := getInstance(t)
 

@@ -254,7 +254,7 @@ func fileError(err error) error {
 	case errors.Is(err, files.ErrContentMismatch):
 		return Invalid("the content does not match its media type")
 	case errors.Is(err, files.ErrNoStorage):
-		return Denied("this instance has no storage for files")
+		return Denied("this workspace has no storage for files")
 	default:
 		return err
 	}

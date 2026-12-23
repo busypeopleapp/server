@@ -48,9 +48,9 @@ func Test_Instance_CreateProfilePicture(t *testing.T) {
 
 	t.Run("accepts sides differing by one pixel", func(t *testing.T) {
 		i, m := getInstance(t)
-		ws := testWorkspace(t, types.NullIDV7{}, types.NullIDV7{})
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NullIDV7{})
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil).Once()
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.write.ExpectQuery("-- name: InsertFile").WithArgs(anyArgs(12)...).WillReturnError(io.ErrUnexpectedEOF)
 
@@ -62,9 +62,9 @@ func Test_Instance_CreateProfilePicture(t *testing.T) {
 
 	t.Run("stores the picture re-encoded with its three avatars and its color", func(t *testing.T) {
 		i, m := getInstance(t)
-		ws := testWorkspace(t, types.NullIDV7{}, types.NullIDV7{})
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NullIDV7{})
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil).Once()
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 
 		row := testDBFile()

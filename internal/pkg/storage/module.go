@@ -17,12 +17,13 @@ import (
 	"busypeople.tech/server/internal/pkg/metrics"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/storage/storer"
+	"busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/pkg/types"
 )
 
 // Module is the fx module for the storage.
 var Module = fx.Module("storage",
-	fx.Provide(New),
+	fx.Provide(fx.Annotate(New, fx.From(new(*workspaces.Instance)))),
 	fx.Invoke(registerHooks),
 	health.Register(newHealthCheck),
 )
@@ -35,6 +36,7 @@ type Instance struct {
 	plans       *plans.Instance
 	storages    map[types.IDV7]storer.Driver
 	storagesMtx sync.RWMutex
+	workspaces  Workspaces
 
 	// The last health of the storages, see CheckHealth.
 	healthMtx  sync.Mutex
@@ -42,19 +44,22 @@ type Instance struct {
 	healthLast *health.Result
 }
 
-// New creates a storage handler instance.
+// New creates a storage handler instance. The bridged (fx.From) param comes
+// first so the annotation maps it positionally.
 func New(
+	workspaces Workspaces,
 	cache cachestore.Storer,
 	db db.Handler,
 	plans *plans.Instance,
 	logger *zap.Logger,
 ) *Instance {
 	return &Instance{
-		cache:    cache,
-		db:       db,
-		logger:   log.ComponentLogger(logger, "storage"),
-		plans:    plans,
-		storages: map[types.IDV7]storer.Driver{},
+		cache:      cache,
+		db:         db,
+		logger:     log.ComponentLogger(logger, "storage"),
+		plans:      plans,
+		storages:   map[types.IDV7]storer.Driver{},
+		workspaces: workspaces,
 	}
 }
 

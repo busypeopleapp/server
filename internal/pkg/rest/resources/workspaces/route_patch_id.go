@@ -32,7 +32,8 @@ func (r *Resources) HandlePatchID(ctx context.Context, in PatchIDInput) (route.R
 	}
 
 	updateParams := workspaces.UpdateParams{
-		Admin: authctx.GetUserID(ctx),
+		Description: in.Description,
+		Admin:       authctx.GetUserID(ctx),
 	}
 
 	if in.Name != "" {
@@ -43,9 +44,6 @@ func (r *Resources) HandlePatchID(ctx context.Context, in PatchIDInput) (route.R
 			return route.Response{}, err
 		}
 		updateParams.Slug = &in.Slug
-	}
-	if in.Description != "" {
-		updateParams.Description = &in.Description
 	}
 	if in.Plan.Valid {
 		updateParams.Plan = in.Plan

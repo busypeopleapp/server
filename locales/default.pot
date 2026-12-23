@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:53+0100\n"
+"POT-Creation-Date: 2026-12-23 18:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -100,6 +100,9 @@ msgstr ""
 #: internal/pkg/users/metrics.enum.go:52
 #: internal/pkg/settings/metrics.enum.go:44
 #: internal/pkg/storage/storer/metrics.enum.go:53
+#: internal/pkg/workspacesettings/metrics.enum.go:44
+#: internal/pkg/workspaces/metrics.enum.go:44
+#: internal/pkg/workspaces/metrics.enum.go:97
 #: internal/pkg/geoip/metrics.enum.go:52
 #: internal/pkg/auth/client.enum.go:79
 #: internal/pkg/auth/client.enum.go:171
@@ -107,9 +110,6 @@ msgstr ""
 #: internal/pkg/auth/metrics.enum.go:105
 #: internal/pkg/auth/metrics.enum.go:190
 #: internal/pkg/integrationevents/metrics.enum.go:48
-#: internal/pkg/workspacesettings/metrics.enum.go:44
-#: internal/pkg/workspaces/metrics.enum.go:44
-#: internal/pkg/workspaces/metrics.enum.go:97
 #: internal/pkg/files/metrics.enum.go:49
 #: internal/pkg/files/metrics.enum.go:116
 #: internal/pkg/files/metrics.enum.go:185
@@ -339,7 +339,7 @@ msgid "%w: %dx%d"
 msgstr ""
 
 #: internal/pkg/storage/storer/local.go:316
-#: internal/pkg/workspaces/create.go:170
+#: internal/pkg/workspaces/create.go:176
 #: internal/pkg/oauth/resources.go:102
 #, go-format,go-format,go-format
 msgid "%w: %q"
@@ -934,7 +934,7 @@ msgstr ""
 msgid "%w: must be between 1 and %d characters"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:163
+#: internal/pkg/workspaces/create.go:169
 #, go-format
 msgid "%w: must be lowercase letters and digits in words joined by single hyphens, up to %d characters"
 msgstr ""
@@ -2403,7 +2403,7 @@ msgstr ""
 msgid "default calendar cannot be deleted"
 msgstr ""
 
-#: internal/pkg/exports/build.go:221
+#: internal/pkg/exports/build.go:222
 #, go-format
 msgid "default storage: %w"
 msgstr ""
@@ -2762,6 +2762,16 @@ msgstr ""
 msgid "failed to assign a plan to workspace %d: %w"
 msgstr ""
 
+#: internal/pkg/storage/set_default.go:54
+#, go-format
+msgid "failed to assign the default storage to workspaces: %w"
+msgstr ""
+
+#: internal/pkg/storage/create.go:92
+#, go-format
+msgid "failed to assign the storage to workspaces: %w"
+msgstr ""
+
 #: internal/pkg/mailing/compose.go:78
 #, go-format
 msgid "failed to attach the calendar file: %w"
@@ -2792,7 +2802,7 @@ msgstr ""
 #: internal/pkg/users/update.go:237
 #: internal/pkg/users/update.go:262
 #: internal/pkg/settings/manipulate.go:151
-#: internal/pkg/storage/set_default.go:23
+#: internal/pkg/storage/set_default.go:24
 #: internal/pkg/rest/resources/users/route_patch_me_password.go:41
 #: internal/pkg/rest/resources/users/route_recover_patch.go:30
 #: internal/pkg/rest/resources/users/route_recover_post.go:30
@@ -3198,7 +3208,7 @@ msgstr ""
 msgid "failed to commit %s: %w"
 msgstr ""
 
-#: internal/pkg/storage/set_default.go:52
+#: internal/pkg/storage/set_default.go:58
 #, go-format
 msgid "failed to commit set-default transaction: %w"
 msgstr ""
@@ -3362,7 +3372,7 @@ msgstr ""
 #: internal/pkg/users/create.go:147
 #: internal/pkg/users/update.go:91
 #: internal/pkg/settings/manipulate.go:186
-#: internal/pkg/workspaces/create.go:199
+#: internal/pkg/workspaces/create.go:205
 #: internal/pkg/workspaces/delete.go:164
 #: internal/pkg/workspaces/member.go:345
 #: internal/pkg/workspaces/member.go:470
@@ -4191,7 +4201,7 @@ msgstr ""
 msgid "failed to generate ticket: %w"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:97
+#: internal/pkg/workspaces/create.go:102
 #, go-format
 msgid "failed to generate unique slug: %w"
 msgstr ""
@@ -4540,7 +4550,7 @@ msgstr ""
 
 #: internal/pkg/saas/workspaces.go:69
 #: internal/pkg/saas/workspaces.go:122
-#: internal/pkg/exports/build.go:210
+#: internal/pkg/exports/build.go:211
 #, go-format,go-format,go-format
 msgid "failed to get the workspace: %w"
 msgstr ""
@@ -4599,7 +4609,7 @@ msgstr ""
 #: internal/pkg/mailing/handlers/workspace_revoke_admin.go:42
 #: internal/pkg/mailing/handlers/workspace_settings_cut.go:37
 #: internal/pkg/rest/resources/workspaces/route_patch_id.go:28
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:145
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:143
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.go:39
 #: internal/pkg/rest/resources/users/route_post.go:159
 #, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
@@ -6129,7 +6139,7 @@ msgstr ""
 msgid "failed to publish workspace admin message: %w"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:182
+#: internal/pkg/workspaces/create.go:188
 #, go-format
 msgid "failed to publish workspace created message: %w"
 msgstr ""
@@ -7888,7 +7898,7 @@ msgstr ""
 
 #: internal/pkg/workspaces/update.go:204
 #: internal/pkg/rest/resources/workspaces/route_patch.go:44
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:83
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:81
 #, go-format,go-format,go-format
 msgid "failed to update workspace: %w"
 msgstr ""
@@ -8965,11 +8975,11 @@ msgstr ""
 msgid "file is not awaiting an upload"
 msgstr ""
 
-#: internal/pkg/files/create.go:27
+#: internal/pkg/files/create.go:25
 msgid "file is too large"
 msgstr ""
 
-#: internal/pkg/files/create.go:20
+#: internal/pkg/files/create.go:19
 #: internal/pkg/rest/resources/files/errors.go:241
 msgid "file name is invalid"
 msgstr ""
@@ -9096,6 +9106,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/calendars/module.go:273
 msgid "give a start within a year of now"
+msgstr ""
+
+#: internal/pkg/rest/resources/workspaces/route_post.go:24
+msgid "give a storage or none, not both"
 msgstr ""
 
 #: internal/pkg/rest/resources/users/route_patch_by_id.go:101
@@ -10794,7 +10808,7 @@ msgstr ""
 msgid "no usable favicon: %w"
 msgstr ""
 
-#: internal/pkg/files/create.go:24
+#: internal/pkg/files/create.go:22
 msgid "no usable storage"
 msgstr ""
 
@@ -10888,8 +10902,8 @@ msgid "not a valid CallsMetric"
 msgstr ""
 
 #: internal/pkg/settings/metrics.enum.go:21
-#: internal/pkg/integrationevents/metrics.enum.go:24
 #: internal/pkg/workspacesettings/metrics.enum.go:21
+#: internal/pkg/integrationevents/metrics.enum.go:24
 msgid "not a valid ChangesMetric"
 msgstr ""
 
@@ -11760,14 +11774,14 @@ msgstr ""
 msgid "slug already used"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:76
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:141
-#: internal/pkg/rest/resources/workspaces/route_post.go:38
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:74
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:139
+#: internal/pkg/rest/resources/workspaces/route_post.go:44
 msgid "slug is already taken"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:72
-#: internal/pkg/rest/resources/workspaces/route_post.go:35
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:70
+#: internal/pkg/rest/resources/workspaces/route_post.go:41
 #: internal/pkg/rest/resources/projects/route_patch_id.go:83
 #: internal/pkg/rest/resources/projectgroups/module.go:178
 msgid "slug is not valid"
@@ -11892,8 +11906,8 @@ msgstr ""
 msgid "storage %q: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:68
-#: internal/pkg/rest/resources/workspaces/route_post.go:41
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:66
+#: internal/pkg/rest/resources/workspaces/route_post.go:47
 #: internal/pkg/rest/resources/storages/route_get_by_id.go:23
 #: internal/pkg/rest/resources/storages/route_patch.go:32
 #: internal/pkg/rest/resources/storages/route_put_default.go:24
@@ -13236,7 +13250,7 @@ msgstr ""
 msgid "workspace %s changed meanwhile"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:80
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:78
 msgid "workspace already has a storage"
 msgstr ""
 
@@ -13248,7 +13262,7 @@ msgstr ""
 msgid "workspace is invalid"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:91
+#: internal/pkg/workspaces/create.go:96
 #, go-format
 msgid "workspace name must be between 1 and %d characters"
 msgstr ""
@@ -13271,7 +13285,7 @@ msgstr ""
 msgid "workspace storage quota is reached"
 msgstr ""
 
-#: internal/pkg/exports/build.go:215
+#: internal/pkg/exports/build.go:216
 #, go-format
 msgid "workspace storage: %w"
 msgstr ""

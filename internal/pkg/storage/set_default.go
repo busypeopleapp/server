@@ -14,7 +14,8 @@ import (
 // previously-default storage (if any) is demoted to a non-default state in
 // the same transaction — the partial unique index on `is_default` rejects
 // any write that would leave two defaults at once, so the demote-then-promote
-// order is required.
+// order is required. Workspaces waiting for a storage, created while there
+// was no default, get it.
 //
 // Returns ErrNoSuchStorage when the requested id does not match a row.
 func (i *Instance) SetDefault(ctx context.Context, id types.IDV7) error {
@@ -48,9 +49,15 @@ func (i *Instance) SetDefault(ctx context.Context, id types.IDV7) error {
 		return ErrNoSuchStorage
 	}
 
+	forget, assignErr := i.workspaces.AssignDefaultStorage(ctx, tx)
+	if assignErr != nil {
+		return fmt.Errorf("failed to assign the default storage to workspaces: %w", assignErr)
+	}
+
 	if commitErr := tx.Commit(ctx); commitErr != nil {
 		return fmt.Errorf("failed to commit set-default transaction: %w", commitErr)
 	}
 	committed = true
+	forget(ctx)
 	return i.refreshList(ctx)
 }

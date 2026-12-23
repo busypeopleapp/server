@@ -18,7 +18,7 @@ import (
 )
 
 var externalColumns = []string{
-	"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "plan",
+	"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage", "plan",
 }
 
 func Test_Instance_GetByExternalID(t *testing.T) {
@@ -29,7 +29,7 @@ func Test_Instance_GetByExternalID(t *testing.T) {
 			WithArgs("acme").
 			WillReturnRows(pgxmock.NewRows(externalColumns).AddRow(
 				id, "Acme", "acme", pgtype.Text{}, types.NullIDV7{}, nil, "locked",
-				db.FromString("acme"), types.NullIDV7{IDV7: owner, Valid: true}, types.NullIDV7{},
+				db.FromString("acme"), types.NullIDV7{IDV7: owner, Valid: true}, false, types.NullIDV7{},
 			))
 
 		ws, err := i.GetByExternalID(t.Context(), "acme")
@@ -133,7 +133,7 @@ func Test_Instance_Create_usedExternalID(t *testing.T) {
 	i, m := getInstance(t)
 	m.write.ExpectBegin()
 	m.write.ExpectQuery("-- name: InsertWorkspace").
-		WithArgs("Acme", "acme", pgtype.Text{}, types.NullIDV7{}, db.FromString("acme")).
+		WithArgs("Acme", "acme", pgtype.Text{}, false, types.NullIDV7{}, db.FromString("acme")).
 		WillReturnError(&pgconn.PgError{Code: pgerrcode.UniqueViolation, ConstraintName: "workspaces_external_id_index"})
 	m.write.ExpectRollback()
 

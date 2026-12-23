@@ -88,6 +88,7 @@ func (i *Instance) workspaceFromRow(r *repository.SelectWorkspaceByIDRow) Worksp
 		State:       r.State,
 		ExternalID:  r.ExternalID,
 		Owner:       r.Owner,
+		NoStorage:   r.NoStorage,
 	}, r.Plan)
 }
 

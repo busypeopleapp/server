@@ -14052,8 +14052,8 @@ type WorkspacesPatchGroupInput struct {
 
 // WorkspacesPatchIDInput defines model for workspacesPatchIDInput.
 type WorkspacesPatchIDInput struct {
-	// Description New workspace description
-	Description *string `json:"description,omitempty"`
+	// Description New workspace description; an empty string clears it
+	Description *string `json:"description"`
 
 	// Name New workspace name
 	Name *string `json:"name,omitempty"`
@@ -14291,13 +14291,16 @@ type WorkspacesPostInput struct {
 	// Name New workspace name
 	Name string `json:"name"`
 
+	// NoStorage Create the workspace without a storage, even when the instance has a default one: it takes no file until one is assigned, once; not with storage
+	NoStorage *bool `json:"no_storage,omitempty"`
+
 	// Plan Plan identifier to assign to the workspace
 	Plan *openapi_types.UUID `json:"plan"`
 
 	// Slug New workspace slug, if not specified, will be generated from name
 	Slug *string `json:"slug,omitempty"`
 
-	// Storage Storage identifier to assign. When omitted, the instance default storage is used (or none if no default is configured). Immutable after creation.
+	// Storage Storage identifier to assign. When omitted or null, the instance default storage is used (or, while there is none, the first one created later). Immutable after creation.
 	Storage *openapi_types.UUID `json:"storage"`
 }
 
@@ -18095,7 +18098,7 @@ type UsersGetParams struct {
 	// Email search users by email
 	Email *string `form:"email,omitempty" json:"email,omitempty"`
 
-	// Workspace search users by workspace
+	// Workspace Only the current members of this workspace
 	Workspace *openapi_types.UUID  `form:"workspace,omitempty" json:"workspace,omitempty"`
 	Order     *UsersGetParamsOrder `form:"order,omitempty" json:"order,omitempty"`
 	OrderDesc *OrderDescQuery      `form:"order_desc,omitempty" json:"order_desc,omitempty"`
@@ -112612,7 +112615,7 @@ type WorkspacesPostResponse struct {
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *Error422
+	JSON422 *ResterrorsError
 	// JSON426 the response for an HTTP 426 `application/json` response
 	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -112647,7 +112650,7 @@ func (r WorkspacesPostResponse) GetJSON409() *ResterrorsError {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r WorkspacesPostResponse) GetJSON422() *Error422 {
+func (r WorkspacesPostResponse) GetJSON422() *ResterrorsError {
 	return r.JSON422
 }
 
@@ -166291,7 +166294,7 @@ func ParseWorkspacesPostResponse(rsp *http.Response) (*WorkspacesPostResponse, e
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest Error422
+		var dest ResterrorsError
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

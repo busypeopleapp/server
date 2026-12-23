@@ -70,6 +70,11 @@ type CreateParams struct {
 	// no storage at all (Storage() returns an invalid NullIDV7).
 	// Storage is sticky — there is no path to change it after creation.
 	Storage types.NullIDV7
+	// NoStorage creates the workspace without a storage on purpose, the
+	// instance default included: it takes no file, and
+	// [Instance.AssignDefaultStorage] leaves it so. It wins over Storage.
+	// One can be assigned later, once (see [UpdateParams]).
+	NoStorage bool
 	// ExternalID is the identifier a SaaS manages the workspace under (nil
 	// for a local workspace); taken by another, ErrUsedExternalID.
 	ExternalID *string
@@ -118,6 +123,7 @@ func (i *Instance) Create(
 		Name:        params.Name,
 		Description: dbDesc,
 		Slug:        params.Slug,
+		NoStorage:   params.NoStorage,
 		Storage:     params.Storage,
 		ExternalID:  db.FromStringPTR(params.ExternalID),
 	})

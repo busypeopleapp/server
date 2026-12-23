@@ -24,19 +24,19 @@ The `azblob` driver stores files in one private container of an Azure Blob Stora
 
 ## Handler Interface
 
-| Method             | Description                                                                                                               |
-|--------------------|---------------------------------------------------------------------------------------------------------------------------|
-| `CreateLocal`      | Creates a new local-filesystem storage; first-ever storage is promoted to default                                         |
-| `CreateS3`         | Creates a new S3 / S3-compatible storage; first-ever storage is promoted to default                                       |
-| `CreateAzureBlob`  | Creates a new Azure Blob Storage storage; first-ever storage is promoted to default                                       |
-| `DefaultDriver`    | Returns the instance-default storage and its live driver                                                                  |
-| `Delete`           | Deletes a storage by ID; `ErrStorageInUse` when workspaces or files are on it                                             |
-| `Driver`           | Returns the live driver for a storage ID                                                                                  |
-| `Get`              | Retrieves a storage by ID                                                                                                 |
-| `List`             | Paginated list with optional name (ILIKE) and type filters; sortable by `name` or `updated`                               |
-| `SetDefault`       | Atomically promotes the given storage to default, demoting any previous default                                           |
-| `Update`           | Partially updates `name` and/or driver `settings`. Storage type is immutable.                                             |
-| `ValidateSettings` | Runs the same validation Create / Update do, but persists nothing. Used by the admin UI's "Validate settings" pre-flight. |
+| Method             | Description                                                                                                                    |
+|--------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| `CreateLocal`      | Creates a new local-filesystem storage; first-ever storage is promoted to default and goes to the workspaces waiting for one   |
+| `CreateS3`         | Creates a new S3 / S3-compatible storage; first-ever storage is promoted to default and goes to the workspaces waiting for one |
+| `CreateAzureBlob`  | Creates a new Azure Blob Storage storage; first-ever storage is promoted to default and goes to the workspaces waiting for one |
+| `DefaultDriver`    | Returns the instance-default storage and its live driver                                                                       |
+| `Delete`           | Deletes a storage by ID; `ErrStorageInUse` when workspaces or files are on it                                                  |
+| `Driver`           | Returns the live driver for a storage ID                                                                                       |
+| `Get`              | Retrieves a storage by ID                                                                                                      |
+| `List`             | Paginated list with optional name (ILIKE) and type filters; sortable by `name` or `updated`                                    |
+| `SetDefault`       | Atomically promotes the given storage to default, demoting any previous default; workspaces waiting for a storage get it       |
+| `Update`           | Partially updates `name` and/or driver `settings`. Storage type is immutable.                                                  |
+| `ValidateSettings` | Runs the same validation Create / Update do, but persists nothing. Used by the admin UI's "Validate settings" pre-flight.      |
 
 ## Storage entity
 
@@ -91,12 +91,13 @@ Declared in [storer/metrics.go](storer/metrics.go) (`bp_storage_ops_...`): the d
 
 ## Dependencies
 
-| Dependency                                     | Description                                                |
-|------------------------------------------------|------------------------------------------------------------|
-| [`cachestore.Storer`](../cachestore/README.md) | Redis cache layer (reserved for future per-storage caches) |
-| [`db.Handler`](../db/README.md)                | Database access                                            |
-| `*zap.Logger`                                  | Structured logging                                         |
-| [`plans.Handler`](../plans/README.md)          | Per-workspace storage / document / message accounting      |
+| Dependency                                     | Description                                                 |
+|------------------------------------------------|-------------------------------------------------------------|
+| [`cachestore.Storer`](../cachestore/README.md) | Redis cache layer (reserved for future per-storage caches)  |
+| [`db.Handler`](../db/README.md)                | Database access                                             |
+| `*zap.Logger`                                  | Structured logging                                          |
+| [`plans.Handler`](../plans/README.md)          | Per-workspace storage / document / message accounting       |
+| [`Workspaces`](../workspaces/README.md)        | Gives the default storage to the workspaces waiting for one |
 
 ## Health check
 

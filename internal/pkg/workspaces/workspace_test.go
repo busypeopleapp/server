@@ -92,8 +92,8 @@ func Test_Workspace_Update(t *testing.T) {
 		mk.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, db.FromString("Updated Name"), pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				mk.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Updated Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				mk.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Updated Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, mk, id)
 		expectAdminLogWorkspaceUpdated(t, mk, id, nil)

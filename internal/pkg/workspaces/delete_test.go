@@ -31,6 +31,7 @@ var workspaceRowColumns = []string{
 	"state",
 	"external_id",
 	"owner",
+	"no_storage",
 }
 
 func Test_Instance_Delete(t *testing.T) {
@@ -43,7 +44,7 @@ func Test_Instance_Delete(t *testing.T) {
 		m.write.ExpectBegin()
 		m.write.ExpectQuery("-- name: SoftDeleteWorkspace").WithArgs(id).
 			WillReturnRows(m.write.NewRows(workspaceRowColumns).
-				AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, db.FromTime(time.Now()), "active", pgtype.Text{}, types.NullIDV7{}),
+				AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, db.FromTime(time.Now()), "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		m.broker.On("Publish", t.Context(), broker.ChannelNormal,
 			mock.MatchedBy(func(msg *messages.WorkspaceDeleted) bool { return msg.WorkspaceID == id }),
@@ -100,7 +101,7 @@ func Test_Instance_Restore(t *testing.T) {
 		m.write.ExpectBegin()
 		m.write.ExpectQuery("-- name: RestoreWorkspace").WithArgs(id, pgxmock.AnyArg()).
 			WillReturnRows(m.write.NewRows(workspaceRowColumns).
-				AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		expectAdminLogWorkspace(t, m, id, repository.AdminLogActionUpdate, &admin)

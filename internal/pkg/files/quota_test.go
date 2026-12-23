@@ -23,9 +23,9 @@ func Test_Instance_StorageQuota(t *testing.T) {
 		expectAllowAll(m)
 		expectMaxSize(m, 1<<20)
 
-		ws := testWorkspace(t, types.NullIDV7{}, types.NullIDV7{})
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NullIDV7{})
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil)
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.write.ExpectQuery("-- name: InsertFile").
 			WithArgs(anyArgs(12)...).
 			WillReturnRows(fileRows(testDBFile())).
@@ -43,9 +43,9 @@ func Test_Instance_StorageQuota(t *testing.T) {
 		expectMaxSize(m, 1<<20)
 
 		planID := types.NewIDV7Random()
-		ws := testWorkspace(t, types.NullIDV7{}, types.NewNullIDV7FromIDV7(&planID))
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NewNullIDV7FromIDV7(&planID))
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil)
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.plans.On("Get", mock.Anything, planID).Return(nil, plans.ErrNoSuchPlan).Once()
 		m.write.ExpectQuery("-- name: InsertFile").
 			WithArgs(anyArgs(12)...).
@@ -64,9 +64,9 @@ func Test_Instance_StorageQuota(t *testing.T) {
 		expectMaxSize(m, 1<<20)
 
 		planID := types.NewIDV7Random()
-		ws := testWorkspace(t, types.NullIDV7{}, types.NewNullIDV7FromIDV7(&planID))
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NewNullIDV7FromIDV7(&planID))
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil)
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.plans.On("Get", mock.Anything, planID).
 			Return(plans.PlanFromDB(&repository.Plan{}), nil).Once()
 		m.write.ExpectQuery("-- name: InsertFile").
@@ -86,9 +86,9 @@ func Test_Instance_StorageQuota(t *testing.T) {
 		expectMaxSize(m, 1<<20)
 
 		planID := types.NewIDV7Random()
-		ws := testWorkspace(t, types.NullIDV7{}, types.NewNullIDV7FromIDV7(&planID))
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NewNullIDV7FromIDV7(&planID))
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil)
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.plans.On("Get", mock.Anything, planID).Return(quotaWithStorage(4096), nil).Once()
 		m.read.ExpectQuery("-- name: SumWorkspaceFileBytes").
 			WithArgs(testWorkspaceID).
@@ -111,9 +111,9 @@ func Test_Instance_StorageQuota(t *testing.T) {
 		expectMaxSize(m, 1<<20)
 
 		planID := types.NewIDV7Random()
-		ws := testWorkspace(t, types.NullIDV7{}, types.NewNullIDV7FromIDV7(&planID))
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NewNullIDV7FromIDV7(&planID))
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil)
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		// 2048 used + 1024 announced == the 3072 limit.
 		m.plans.On("Get", mock.Anything, planID).Return(quotaWithStorage(3072), nil).Once()
 		m.read.ExpectQuery("-- name: SumWorkspaceFileBytes").
@@ -137,9 +137,9 @@ func Test_Instance_StorageQuota(t *testing.T) {
 		expectMaxSize(m, 1<<20)
 
 		planID := types.NewIDV7Random()
-		ws := testWorkspace(t, types.NullIDV7{}, types.NewNullIDV7FromIDV7(&planID))
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NewNullIDV7FromIDV7(&planID))
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil)
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.plans.On("Get", mock.Anything, planID).Return(quotaWithStorage(3071), nil).Once()
 		m.read.ExpectQuery("-- name: SumWorkspaceFileBytes").
 			WithArgs(testWorkspaceID).

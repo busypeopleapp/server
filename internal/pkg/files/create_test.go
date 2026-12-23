@@ -43,16 +43,15 @@ func expectMaxSize(m mocks, size int64) {
 }
 
 func Test_Instance_Create(t *testing.T) {
-	t.Run("happy path uses the instance default storage", func(t *testing.T) {
+	t.Run("happy path", func(t *testing.T) {
 		i, m := getInstance(t)
 
 		expectAllowAll(m)
 		expectMaxSize(m, 1<<20)
 
-		ws := testWorkspace(t, types.NullIDV7{}, types.NullIDV7{})
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NullIDV7{})
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil).Once()
-		m.storage.On("DefaultDriver", mock.Anything).
-			Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 
 		row := testDBFile()
 		m.write.ExpectQuery("-- name: InsertFile").
@@ -73,10 +72,9 @@ func Test_Instance_Create(t *testing.T) {
 		expectAllowAll(m)
 		expectMaxSize(m, 1<<20)
 
-		ws := testWorkspace(t, types.NullIDV7{}, types.NullIDV7{})
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NullIDV7{})
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil).Once()
-		m.storage.On("DefaultDriver", mock.Anything).
-			Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 
 		// The file id is server-generated: capture it from the first
 		// argument, then check the path argument against it.
@@ -147,10 +145,9 @@ func Test_Instance_Create(t *testing.T) {
 		).Return("image/*,application/pdf", nil).Once()
 		expectMaxSize(m, 1<<20)
 
-		ws := testWorkspace(t, types.NullIDV7{}, types.NullIDV7{})
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NullIDV7{})
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil).Once()
-		m.storage.On("DefaultDriver", mock.Anything).
-			Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.write.ExpectQuery("-- name: InsertFile").
 			WithArgs(anyArgs(12)...).
 			WillReturnRows(fileRows(testDBFile())).
@@ -195,10 +192,9 @@ func Test_Instance_Create(t *testing.T) {
 		expectMaxSize(m, 1<<20)
 
 		planID := types.NewIDV7Random()
-		ws := testWorkspace(t, types.NullIDV7{}, types.NewNullIDV7FromIDV7(&planID))
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NewNullIDV7FromIDV7(&planID))
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil)
-		m.storage.On("DefaultDriver", mock.Anything).
-			Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 
 		limit := int64(2048)
 		m.plans.On("Get", mock.Anything, planID).Return(quotaWithStorage(limit), nil).Once()
@@ -213,7 +209,7 @@ func Test_Instance_Create(t *testing.T) {
 		assert.Nil(t, got)
 	})
 
-	t.Run("workspace storage is preferred over the default", func(t *testing.T) {
+	t.Run("the file lands in the workspace's storage", func(t *testing.T) {
 		i, m := getInstance(t)
 
 		expectAllowAll(m)
@@ -249,7 +245,7 @@ func Test_Instance_Create(t *testing.T) {
 		assert.Nil(t, got)
 	})
 
-	t.Run("instance without any storage is reported as such", func(t *testing.T) {
+	t.Run("a workspace without a storage takes no file", func(t *testing.T) {
 		i, m := getInstance(t)
 
 		expectAllowAll(m)
@@ -257,8 +253,6 @@ func Test_Instance_Create(t *testing.T) {
 
 		ws := testWorkspace(t, types.NullIDV7{}, types.NullIDV7{})
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil).Once()
-		m.storage.On("DefaultDriver", mock.Anything).
-			Return(types.IDV7{}, nil, storage.ErrNoDefaultStorage).Once()
 
 		got, err := i.Create(t.Context(), createParams())
 		require.ErrorIs(t, err, files.ErrNoStorage)

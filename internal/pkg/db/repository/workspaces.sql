@@ -7,17 +7,20 @@
 -- (UpdateWorkspace below excludes it on purpose). At create time the
 -- caller may either:
 --
---   * pass an explicit storage id (validated by the FK), or
+--   * pass an explicit storage id (validated by the FK),
+--   * pass @no_storage, for a workspace without one on purpose, or
 --   * pass NULL, in which case the COALESCE falls back to the instance
 --     default storage. If no default is configured either, the row ends
 --     up with storage = NULL — that is intentional and matches the
---     "else it has no storage" requirement.
+--     "else it has no storage" requirement. AssignDefaultStorage gives it
+--     one later.
 --
 INSERT INTO workspaces
 (
     name,         -- $1
     slug,         -- $2
     description,  -- $3
+    no_storage,   -- @no_storage
     storage,      -- @storage
     external_id   -- @external_id
 )
@@ -25,7 +28,9 @@ VALUES (
     $1,
     $2,
     $3,
-    COALESCE(sqlc.narg(storage)::UUID, (SELECT id FROM storages WHERE is_default IS TRUE)),
+    sqlc.arg(no_storage)::BOOLEAN,
+    CASE WHEN NOT sqlc.arg(no_storage)::BOOLEAN
+        THEN COALESCE(sqlc.narg(storage)::UUID, (SELECT id FROM storages WHERE is_default IS TRUE)) END,
     sqlc.narg(external_id)::TEXT
 )
 RETURNING *;
@@ -99,8 +104,21 @@ RETURNING *;
 -- fact what zero rows-affected means (workspace missing vs storage
 -- already set) without holding any lock between a read and a write.
 --
-UPDATE workspaces SET storage = $2
+UPDATE workspaces SET storage = $2, no_storage = FALSE
 WHERE id = $1 AND storage IS NULL;
+
+-- name: AssignDefaultStorage :many
+--
+-- Gives the default storage to the workspaces waiting for one, deleted ones
+-- included (they can be restored): those created while the instance had no
+-- default storage, not those without a storage on purpose (no_storage).
+--
+UPDATE workspaces SET storage = s.id
+FROM storages s
+WHERE s.is_default
+  AND workspaces.storage IS NULL
+  AND NOT workspaces.no_storage
+RETURNING workspaces.id, workspaces.slug;
 
 -- name: SelectWorkspaceIsMember :one
 SELECT EXISTS (

@@ -33,8 +33,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, db.FromString("New Name"), pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		expectAdminLogWorkspaceUpdated(t, m, id, nil)
@@ -61,8 +61,8 @@ func Test_Instance_Update(t *testing.T) {
 				WorkspaceState: repository.WorkspaceStateReadOnly, Valid: true,
 			}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "read_only", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "read_only", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		m.broker.On("Publish", mock.Anything, broker.ChannelChat, mock.MatchedBy(func(msg messages.Message) bool {
@@ -116,8 +116,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, pgtype.Text{}, db.FromString("new-slug"), pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Test Workspace", "new-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Test Workspace", "new-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		expectAdminLogWorkspaceUpdated(t, m, id, &admin)
@@ -142,8 +142,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, pgtype.Text{}, pgtype.Text{}, db.FromString("New description"), repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Test Workspace", "test-slug", db.FromString("New description"), types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Test Workspace", "test-slug", db.FromString("New description"), types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		expectAdminLogWorkspaceUpdated(t, m, id, nil)
@@ -169,8 +169,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, db.FromString("New Name"), pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectPreviousPlan(m, id, nil)
 		m.plans.On("Get", mock.Anything, planID, mock.Anything).Return(testPlan(planID, nil), nil).Once()
@@ -204,8 +204,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		previous := types.NewIDV7Random()
 		expectPreviousPlan(m, id, &previous)
@@ -242,8 +242,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectPreviousPlan(m, id, nil)
 		m.plans.On("Get", mock.Anything, planID, mock.Anything).Return(testPlan(planID, nil), nil).Once()
@@ -283,8 +283,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, db.FromString("New Name"), pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		m.broker.On("Publish",
 			t.Context(), broker.ChannelNormal, mock.Anything, mock.Anything,
@@ -306,8 +306,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, db.FromString("New Name"), pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		m.adminLogs.On("Create",
@@ -330,8 +330,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, db.FromString("New Name"), pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		expectAdminLogWorkspaceUpdated(t, m, id, nil)
@@ -353,8 +353,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, db.FromString("New Name"), pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		expectAdminLogWorkspaceUpdated(t, m, id, nil)
@@ -379,8 +379,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, db.FromString("New Name"), pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		expectAdminLogWorkspaceUpdated(t, m, id, nil)
@@ -416,8 +416,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectExec("-- name: SetWorkspaceStorage").
 			WithArgs(id, newStorage).
@@ -453,8 +453,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, existingStorage, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, existingStorage, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectRollback()
 
@@ -474,8 +474,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectExec("-- name: SetWorkspaceStorage").
 			WithArgs(id, bogusStorage).
@@ -503,8 +503,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "Test Workspace", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		m.write.ExpectExec("-- name: SetWorkspaceStorage").
 			WithArgs(id, newStorage).
@@ -530,8 +530,8 @@ func Test_Instance_Update(t *testing.T) {
 		m.write.ExpectQuery("-- name: UpdateWorkspace").
 			WithArgs(id, db.FromString("New Name"), pgtype.Text{}, pgtype.Text{}, repository.NullWorkspaceState{}).
 			WillReturnRows(
-				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner"}).
-					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}),
+				m.write.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage"}).
+					AddRow(id, "New Name", "test-slug", pgtype.Text{}, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false),
 			)
 		expectBrokerWorkspaceUpdated(t, m, id)
 		expectAdminLogWorkspaceUpdated(t, m, id, nil)

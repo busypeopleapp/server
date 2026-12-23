@@ -5,6 +5,7 @@ import (
 
 	"github.com/pashagolub/pgxmock/v6"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
 	"busypeople.tech/server/internal/pkg/db"
@@ -23,11 +24,26 @@ func Test_Instance_SetDefault(t *testing.T) {
 			WithArgs(testStorageID).
 			WillReturnResult(pgxmock.NewResult("UPDATE", 1)).
 			Times(1)
+		dropped := expectAssignDefault(m)
 		m.write.ExpectCommit()
 		expectRefreshList(m)
 
 		err := i.SetDefault(t.Context(), testStorageID)
 		require.NoError(t, err)
+		assert.True(t, dropped())
+	})
+
+	t.Run("a failed assignment to the workspaces rolls back", func(t *testing.T) {
+		i, m := getInstance(t)
+
+		m.write.ExpectBegin()
+		m.write.ExpectExec("-- name: ClearDefaultStorage").WillReturnResult(pgxmock.NewResult("UPDATE", 0))
+		m.write.ExpectExec("-- name: SetDefaultStorage").WithArgs(testStorageID).
+			WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+		m.workspaces.On("AssignDefaultStorage", mock.Anything, mock.Anything).Return(nil, assert.AnError).Once()
+		m.write.ExpectRollback()
+
+		require.ErrorIs(t, i.SetDefault(t.Context(), testStorageID), assert.AnError)
 	})
 
 	t.Run("not found rolls the transaction back", func(t *testing.T) {

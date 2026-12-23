@@ -47,6 +47,7 @@ The `workspaces` package provides the `Handler` interface for workspace operatio
 | `SetAdmin`                    | Set or remove the admin flag for a workspace member                                                                                                                                                                                                                                                                                                                                                                                        |
 | `Update`                      | Update a workspace, publish `WorkspaceUpdated` (and `WorkspacePlanChanged` when another plan, or none, is assigned, `WorkspaceStateChanged` when the state is set), write an admin log entry, invalidate cache                                                                                                                                                                                                                             |
 | `DeletePlan`                  | Delete a plan, taking it off the workspaces that have it (deleted ones not purged yet included) as `Update` with `RemovePlan` does, in one transaction                                                                                                                                                                                                                                                                                     |
+| `AssignDefaultStorage`        | Give the default storage to the workspaces waiting for one, in the caller's transaction, publishing `WorkspaceUpdated` and writing an admin log entry for each; returns what drops their caches once committed (see [Storage assignment](#storage-assignment))                                                                                                                                                                             |
 | `MembersCount`                | Active members of a workspace, as the users quota of its plan counts them                                                                                                                                                                                                                                                                                                                                                                  |
 | `ExcludedMembersCount`        | Active members of a workspace (bots left out) whose email is outside a list of allowed email domains; none excludes nobody                                                                                                                                                                                                                                                                                                                 |
 
@@ -82,11 +83,14 @@ A workspace stores user-uploaded content on a configured storage backend (see [`
 
 - `CreateParams.Storage` set explicitly → that storage is used (FK-validated; an unknown id returns `ErrInvalidStorage`).
 - `CreateParams.Storage` empty → the SQL layer falls back to whichever storage has `is_default = TRUE`.
-- Empty + no default configured → the workspace is created with no storage (`Storage()` returns an invalid `NullIDV7`).
+- `CreateParams.NoStorage` → no storage on purpose (`workspaces.no_storage`), even with a default one; it wins over `Storage`.
+- Empty + no default configured → the workspace is created with no storage (`Storage()` returns an invalid `NullIDV7`) and waits for one: `AssignDefaultStorage`, called by [`storage`](../storage/README.md) when the first storage is created or a default is set, gives it that storage, but leaves those of `NoStorage` as they are.
+
+A workspace without a storage takes no file ([`files`](../files/README.md) answers `ErrNoStorage`). Only the [exports](../exports/README.md) of its members' data go to the default storage.
 
 ### Update — late assignment, never reassignment
 
-`UpdateParams.Storage` allows exactly one transition: `NULL` → an id, on a workspace that currently has no storage. This covers the case where a workspace was created before any storage was configured.
+`UpdateParams.Storage` allows exactly one transition: `NULL` → an id, on a workspace that currently has no storage. This covers the workspaces created with `NoStorage`, and those still waiting for a storage.
 
 - Workspace currently has no storage + valid storage id → assignment succeeds.
 - Workspace currently has a storage → `ErrStorageAlreadySet` (the API rejects any attempt to change it).

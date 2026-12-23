@@ -147,15 +147,16 @@ Returns `404 Not Found` if the workspace does not exist or is disabled.
 
 Creates a new workspace. Optionally accepts a slug; if not provided, one is generated from the name.
 
-| Field         | Source | Type       | Required | Description                                                                                                                     |
-|---------------|--------|------------|----------|---------------------------------------------------------------------------------------------------------------------------------|
-| `name`        | body   | `string`   | yes      | Workspace name (max 64 chars)                                                                                                   |
-| `slug`        | body   | `string`   | no       | Workspace slug, generated from name if omitted (max 128 chars, see [`slugs`](../../../../../pkg/slugs/README.md))               |
-| `description` | body   | `string`   | no       | Workspace description                                                                                                           |
-| `plan`        | body   | `NullIDV7` | no       | Plan identifier to assign to the workspace                                                                                      |
-| `storage`     | body   | `NullIDV7` | no       | Storage identifier to assign. Omitted → instance default storage; no default configured → no storage. Immutable after creation. |
+| Field         | Source | Type       | Required | Description                                                                                                                                             |
+|---------------|--------|------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `name`        | body   | `string`   | yes      | Workspace name (max 64 chars)                                                                                                                           |
+| `slug`        | body   | `string`   | no       | Workspace slug, generated from name if omitted (max 128 chars, see [`slugs`](../../../../../pkg/slugs/README.md))                                       |
+| `description` | body   | `string`   | no       | Workspace description                                                                                                                                   |
+| `plan`        | body   | `NullIDV7` | no       | Plan identifier to assign to the workspace                                                                                                              |
+| `storage`     | body   | `NullIDV7` | no       | Storage identifier to assign. Omitted or `null` → instance default storage; while there is none, the first one created later. Immutable after creation. |
+| `no_storage`  | body   | `bool`     | no       | Create it without a storage, even when the instance has a default one: it takes no file until one is assigned, once; not with `storage`                 |
 
-Returns `400 Bad Request` if the slug is invalid, `422 Unprocessable Entity` if the storage id does not exist, `409 Conflict` if the slug is already taken.
+Returns `400 Bad Request` if the slug is invalid, `422 Unprocessable Entity` if the storage id does not exist or comes with `no_storage`, `409 Conflict` if the slug is already taken.
 
 ## PATCH / — Update the session workspace
 
@@ -177,7 +178,7 @@ Updates an existing workspace's properties. Only provided fields are updated.
 | `id`          | path   | `IDV7`     | yes      | Identifier of the workspace to update                                                                    |
 | `name`        | body   | `string`   | no       | New workspace name (max 64 chars)                                                                        |
 | `slug`        | body   | `string`   | no       | New workspace slug (max 128 chars)                                                                       |
-| `description` | body   | `string`   | no       | New workspace description                                                                                |
+| `description` | body   | `string`   | no       | New workspace description; an empty string clears it                                                     |
 | `plan`        | body   | `NullIDV7` | no       | Plan identifier to assign                                                                                |
 | `remove_plan` | body   | `bool`     | no       | Remove the assigned plan                                                                                 |
 | `storage`     | body   | `NullIDV7` | no       | Storage identifier to assign. Only allowed when the workspace currently has no storage; sticky once set. |

@@ -39,11 +39,12 @@ type GetBySlugInput struct {
 type PostInput struct {
 	auth.AuthenticatedInstanceAdmin
 
-	Name        string         `json:"name"                  description:"New workspace name"                                                                                                                                validate:"required,max=64"`
-	Slug        string         `json:"slug,omitempty"        description:"New workspace slug, if not specified, will be generated from name"                                                                                 validate:"max=128"`
+	Name        string         `json:"name"                  description:"New workspace name"                                                                                                                                                         validate:"required,max=64"`
+	Slug        string         `json:"slug,omitempty"        description:"New workspace slug, if not specified, will be generated from name"                                                                                                          validate:"max=128"`
 	Description string         `json:"description,omitempty" description:"New workspace description"`
 	Plan        types.NullIDV7 `json:"plan,omitzero"         description:"Plan identifier to assign to the workspace"`
-	Storage     types.NullIDV7 `json:"storage,omitzero"      description:"Storage identifier to assign. When omitted, the instance default storage is used (or none if no default is configured). Immutable after creation."`
+	Storage     types.NullIDV7 `json:"storage,omitzero"      description:"Storage identifier to assign. When omitted or null, the instance default storage is used (or, while there is none, the first one created later). Immutable after creation."`
+	NoStorage   bool           `json:"no_storage,omitempty"  description:"Create the workspace without a storage, even when the instance has a default one: it takes no file until one is assigned, once; not with storage"`
 }
 
 // GetDomainsInput lists the domains of the workspace.
@@ -337,7 +338,7 @@ type PatchIDInput struct {
 	ID          types.IDV7     `path:"id" description:"Identifier of the workspace to update"`
 	Name        string         `          description:"New workspace name"                                                                                                   json:"name,omitempty"        validate:"max=64"`
 	Slug        string         `          description:"New workspace slug"                                                                                                   json:"slug,omitempty"        validate:"max=128"`
-	Description string         `          description:"New workspace description"                                                                                            json:"description,omitempty"`
+	Description *string        `          description:"New workspace description; an empty string clears it"                                                                 json:"description,omitempty"`
 	Plan        types.NullIDV7 `          description:"Plan identifier to assign"                                                                                            json:"plan,omitzero"`
 	RemovePlan  bool           `          description:"Remove the assigned plan"                                                                                             json:"remove_plan,omitzero"`
 	Storage     types.NullIDV7 `          description:"Storage identifier to assign. Allowed only when the workspace currently has no storage; sticky once set."             json:"storage,omitzero"`

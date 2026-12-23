@@ -640,8 +640,8 @@ func expectCacheGetWorkspaceWithPlan(
 
 	m.write.ExpectQuery("-- name: SelectWorkspaceByID").
 		WithArgs(wsID).
-		WillReturnRows(pgxmock.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "quota"}).
-			AddRow(wsID, "Test", "test", nil, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, types.NullIDV7{Valid: true, IDV7: planID}),
+		WillReturnRows(pgxmock.NewRows([]string{"id", "name", "slug", "description", "storage", "deleted_at", "state", "external_id", "owner", "no_storage", "quota"}).
+			AddRow(wsID, "Test", "test", nil, types.NullIDV7{}, nil, "active", pgtype.Text{}, types.NullIDV7{}, false, types.NullIDV7{Valid: true, IDV7: planID}),
 		).
 		Times(1)
 

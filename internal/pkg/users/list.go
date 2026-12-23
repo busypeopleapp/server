@@ -25,7 +25,7 @@ const (
 // ListParams represents the parameters to list users.
 type ListParams struct {
 	Email     *string        // Partial match on user email.
-	Workspace types.NullIDV7 // Restrict to users who belong to this workspace
+	Workspace types.NullIDV7 // Restrict to the current members of this workspace.
 	// Bots lists the bots of integrations instead of people.
 	Bots      bool
 	Order     ListParamsOrder

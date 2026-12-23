@@ -19,12 +19,18 @@ import (
 // HandlePost handles creating a new workspace.
 func (r *Resources) HandlePost(ctx context.Context, in PostInput) (route.Response, error) {
 	loc := locale.Get(ctx)
+	if in.NoStorage && in.Storage.Valid {
+		restErr := resterrors.NewInvalidRequest()
+		restErr.FieldError("no_storage", loc.Get("give a storage or none, not both"))
+		return route.Response{}, restErr
+	}
 	ws, err := r.ws.Create(ctx, workspaces.CreateParams{
 		Name:        in.Name,
 		Description: in.Description,
 		Slug:        in.Slug,
 		Plan:        in.Plan,
 		Storage:     in.Storage,
+		NoStorage:   in.NoStorage,
 		Admin:       authctx.GetUserID(ctx),
 	})
 
@@ -74,6 +80,11 @@ func (r *Resources) RegisterPostRoute(s *rest.Server) {
 			http.StatusConflict,
 			resterrors.NewConflict(),
 			loc.GetD(route.SPECS_DOC_DOMAIN, "Slug is already used"),
+		),
+		route.WithResponse(
+			http.StatusUnprocessableEntity,
+			resterrors.NewInvalidRequest(),
+			loc.GetD(route.SPECS_DOC_DOMAIN, "Invalid slug, unknown storage, or a storage given with no_storage"),
 		),
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Create workspace")),
 		route.WithDescription(

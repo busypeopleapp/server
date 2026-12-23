@@ -43,9 +43,9 @@ func Test_Instance_CreateEmoji(t *testing.T) {
 
 	t.Run("stores a transparent image as a 128 pixels PNG, marked emoji, without renditions", func(t *testing.T) {
 		i, m := getInstance(t)
-		ws := testWorkspace(t, types.NullIDV7{}, types.NullIDV7{})
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NullIDV7{})
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil).Once()
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 
 		row := testDBFile()
@@ -101,9 +101,9 @@ func Test_Instance_CreateEmoji(t *testing.T) {
 
 	t.Run("keeps a small image at its size", func(t *testing.T) {
 		i, m := getInstance(t)
-		ws := testWorkspace(t, types.NullIDV7{}, types.NullIDV7{})
+		ws := testWorkspace(t, types.NewNullIDV7FromIDV7(&testStorageID), types.NullIDV7{})
 		m.workspaces.On("Get", mock.Anything, testWorkspaceID).Return(ws, nil).Once()
-		m.storage.On("DefaultDriver", mock.Anything).Return(testStorageID, m.driver, nil).Once()
+		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.storage.On("Driver", testStorageID).Return(m.driver, nil).Once()
 		m.write.ExpectQuery("-- name: InsertFile").WithArgs(anyArgs(12)...).WillReturnRows(fileRows(testDBFile()))
 		var stored []byte

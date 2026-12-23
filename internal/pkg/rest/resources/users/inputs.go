@@ -14,7 +14,7 @@ type GetInput struct {
 	route.PaginationInput
 
 	Email     string         `query:"email"      transform:"lowercase,trimSpaces" description:"search users by email"`
-	Workspace types.NullIDV7 `query:"workspace"                                   description:"search users by workspace"`
+	Workspace types.NullIDV7 `query:"workspace"                                   description:"Only the current members of this workspace"`
 	Order     string         `query:"order"                                                                                                          default:"creation" validate:"omitempty,oneof=creation email role active"`
 	OrderDesc bool           `query:"order_desc"`
 	Bots      bool           `query:"bots"                                        description:"Lists the bots of the integrations instead of people"`
