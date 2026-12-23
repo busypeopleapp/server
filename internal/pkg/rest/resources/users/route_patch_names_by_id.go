@@ -90,8 +90,7 @@ func (r *Resources) RegisterPatchNamesByIDRoute(s *rest.Server) {
 		route.WithDescription(
 			loc.GetD(
 				route.SPECS_DOC_DOMAIN,
-				"Update user names for a workspace. An empty workspace means instance-level names. "+
-					"A null field means no change, an empty string removes the value.",
+				"Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.",
 			),
 		),
 	)

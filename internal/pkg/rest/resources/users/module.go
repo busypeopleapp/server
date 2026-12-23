@@ -114,6 +114,7 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterGetByIDRoute(server)
 	r.RegisterGetWorkspacesRoute(server)
 	r.RegisterPatchByIDRoute(server)
+	r.RegisterPatchNamesRoute(server)
 	r.RegisterPatchNamesByIDRoute(server)
 	r.RegisterDeleteSessionsByIDRoute(server)
 }

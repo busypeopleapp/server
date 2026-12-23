@@ -97,8 +97,8 @@ type UserNamesOutput struct {
 type UserDetailsOutput struct {
 	UserOutput
 
-	Workspaces map[string]string          `json:"workspaces"  description:"A map [slug]: name of user's workspaces"`
-	Names      map[string]UserNamesOutput `json:"names"       description:"A map [workspace slug]: names of user in workspace, empty slug means instance name"`
+	Workspaces map[string]string          `json:"workspaces"  description:"A map [workspace id]: slug of the user's workspaces"`
+	Names      map[string]UserNamesOutput `json:"names"       description:"A map [workspace id]: names of the user in the workspace; the empty key is for their names in the instance"`
 	MFAEnabled bool                       `json:"mfa_enabled" description:"The user has a second factor"`
 }
 

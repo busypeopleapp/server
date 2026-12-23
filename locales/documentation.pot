@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:38+0100\n"
+"POT-Creation-Date: 2026-12-23 18:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -58,12 +58,12 @@ msgstr ""
 msgid "A key package per active device; devices without any are left out"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/outputs.go:100
-msgid "A map [slug]: name of user's workspaces"
+#: internal/pkg/rest/resources/users/outputs.go:101
+msgid "A map [workspace id]: names of the user in the workspace; the empty key is for their names in the instance"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/outputs.go:101
-msgid "A map [workspace slug]: names of user in workspace, empty slug means instance name"
+#: internal/pkg/rest/resources/users/outputs.go:100
+msgid "A map [workspace id]: slug of the user's workspaces"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:497
@@ -169,7 +169,7 @@ msgstr ""
 msgid "A sibling folder has the name, the folder is a projects folder, in the trash, or too deep"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:166
+#: internal/pkg/rest/resources/users/inputs.go:179
 msgid "A skipped step to bring back"
 msgstr ""
 
@@ -185,11 +185,11 @@ msgstr ""
 msgid "A status with the same name already exists in the project"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:167
+#: internal/pkg/rest/resources/users/inputs.go:180
 msgid "A step the client reports done, which the server cannot read: calls or palette"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:165
+#: internal/pkg/rest/resources/users/inputs.go:178
 msgid "A step to skip: profile, time_zone, encryption, calls, palette, projects, calendar_app or hello; a step done stays done"
 msgstr ""
 
@@ -462,6 +462,10 @@ msgstr ""
 msgid "Admin revoked"
 msgstr ""
 
+#: internal/pkg/rest/resources/users/route_patch_by_id.go:92
+msgid "Admins cannot disable their own account (SelfDeactivation) nor revoke their own admin rights (SelfAdmin)"
+msgstr ""
+
 #: internal/pkg/rest/resources/workspaces/route_delete_admins.go:49
 msgid "Admins cannot revoke their own admin rights (SelfAdmin), or the user is an integration's bot (ManagedByIntegration)"
 msgstr ""
@@ -534,11 +538,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:137
+#: internal/pkg/rest/resterrors/errors.go:138
 msgid "An optional list of details for the error"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:138
+#: internal/pkg/rest/resterrors/errors.go:139
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 
@@ -626,11 +630,11 @@ msgstr ""
 msgid "AppUpdateRequired: the app is older than the instance's minimum version of it (see app_min_versions of GET /settings/public): update it"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:161
+#: internal/pkg/rest/resterrors/errors.go:162
 msgid "AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad or cli"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:162
+#: internal/pkg/rest/resterrors/errors.go:163
 msgid "AppUpdateRequired: the oldest version of that app the instance takes (major.minor.patch)"
 msgstr ""
 
@@ -2199,7 +2203,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:153
+#: internal/pkg/rest/resterrors/errors.go:154
 msgid "EventCallNotOpen: when the call opens"
 msgstr ""
 
@@ -2427,7 +2431,8 @@ msgid "First local day of the period, YYYY-MM-DD: the 1st for a month, 1 January
 msgstr ""
 
 #: internal/pkg/rest/resources/users/inputs.go:44
-#: internal/pkg/rest/resources/users/inputs.go:81
+#: internal/pkg/rest/resources/users/inputs.go:80
+#: internal/pkg/rest/resources/users/inputs.go:94
 msgid "First name"
 msgstr ""
 
@@ -3588,7 +3593,7 @@ msgstr ""
 msgid "Identifier of the project"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:182
+#: internal/pkg/rest/resterrors/errors.go:183
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -3630,7 +3635,7 @@ msgid "Identifier of the row holding it"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/outputs.go:62
-#: internal/pkg/rest/resources/users/inputs.go:130
+#: internal/pkg/rest/resources/users/inputs.go:143
 #: internal/pkg/rest/resources/users/outputs.go:44
 #: internal/pkg/rest/resources/users/outputs.go:114
 msgid "Identifier of the session"
@@ -3715,7 +3720,8 @@ msgstr ""
 #: internal/pkg/rest/resources/users/inputs.go:35
 #: internal/pkg/rest/resources/users/inputs.go:57
 #: internal/pkg/rest/resources/users/inputs.go:78
-#: internal/pkg/rest/resources/users/inputs.go:144
+#: internal/pkg/rest/resources/users/inputs.go:91
+#: internal/pkg/rest/resources/users/inputs.go:157
 msgid "Identifier of the user"
 msgstr ""
 
@@ -4035,7 +4041,7 @@ msgstr ""
 msgid "Invalid names, email address, locale, projects or groups, or an email address outside the workspace's allowed email domains"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_patch_by_id.go:81
+#: internal/pkg/rest/resources/users/route_patch_by_id.go:100
 #: internal/pkg/rest/resources/users/route_recover_patch.go:158
 msgid "Invalid password (field error on password)"
 msgstr ""
@@ -4494,7 +4500,8 @@ msgid "Last day, YYYY-MM-DD"
 msgstr ""
 
 #: internal/pkg/rest/resources/users/inputs.go:46
-#: internal/pkg/rest/resources/users/inputs.go:83
+#: internal/pkg/rest/resources/users/inputs.go:82
+#: internal/pkg/rest/resources/users/inputs.go:96
 msgid "Last name"
 msgstr ""
 
@@ -5632,12 +5639,13 @@ msgstr ""
 msgid "Messages, oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:148
+#: internal/pkg/rest/resterrors/errors.go:149
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr ""
 
 #: internal/pkg/rest/resources/users/inputs.go:45
-#: internal/pkg/rest/resources/users/inputs.go:82
+#: internal/pkg/rest/resources/users/inputs.go:81
+#: internal/pkg/rest/resources/users/inputs.go:95
 msgid "Middle name"
 msgstr ""
 
@@ -5850,7 +5858,7 @@ msgstr ""
 msgid "Name of the parent task; absent once it is deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:183
+#: internal/pkg/rest/resterrors/errors.go:184
 msgid "Name of the project group"
 msgstr ""
 
@@ -6166,7 +6174,8 @@ msgid "New workspace slug, if not specified, will be generated from name"
 msgstr ""
 
 #: internal/pkg/rest/resources/users/inputs.go:47
-#: internal/pkg/rest/resources/users/inputs.go:84
+#: internal/pkg/rest/resources/users/inputs.go:83
+#: internal/pkg/rest/resources/users/inputs.go:97
 msgid "Nickname"
 msgstr ""
 
@@ -6765,7 +6774,7 @@ msgstr ""
 msgid "Open a guest session with a code"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:95
+#: internal/pkg/rest/resources/users/inputs.go:108
 msgid "Open a long session (remember me), like long when signing in"
 msgstr ""
 
@@ -7090,7 +7099,7 @@ msgstr ""
 msgid "Password set, account activated, user signed in"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:93
+#: internal/pkg/rest/resources/users/inputs.go:106
 msgid "Password to set"
 msgstr ""
 
@@ -7384,11 +7393,11 @@ msgstr ""
 msgid "ProjectArchived: the project is archived; Conflict: the comment already has 50 distinct emoji"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:170
+#: internal/pkg/rest/resterrors/errors.go:171
 msgid "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, TaskStatusManagedByGroup: the project group the member, the admin right, the label category or the task statuses come from"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:169
+#: internal/pkg/rest/resterrors/errors.go:170
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 
@@ -7498,7 +7507,7 @@ msgstr ""
 msgid "Rate-limited responses carry X-Ratelimit-Limit (requests allowed per minute), X-Ratelimit-Remaining and X-Ratelimit-Reset (Unix time the window resets); limits per route are in the x-ratelimit-anonymous / x-ratelimit-authenticated extensions, defaults at the spec root."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:151
+#: internal/pkg/rest/resterrors/errors.go:152
 msgid "RateLimit, when asking for a guest's code: seconds to wait before asking again"
 msgstr ""
 
@@ -8617,7 +8626,7 @@ msgstr ""
 msgid "Session exists and is valid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:158
+#: internal/pkg/rest/resterrors/errors.go:159
 msgid "SessionEnded: why the session ended: signed_out (it signed itself out), ended_elsewhere (ended from another session), password_changed or password_reset (the other sessions were signed out with a password change or reset), ended_by_admin (an instance admin, or an admin of its workspace, signed it out), account_deactivated (an instance admin deactivated the account)"
 msgstr ""
 
@@ -8862,15 +8871,15 @@ msgstr ""
 msgid "Sign a user out"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:117
+#: internal/pkg/rest/resources/users/inputs.go:130
 msgid "Sign out every other session of the user (reason password_changed); the current one stays. False when left out"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:108
+#: internal/pkg/rest/resources/users/inputs.go:121
 msgid "Sign out every session of the user (reason password_reset); false when left out"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:156
+#: internal/pkg/rest/resterrors/errors.go:157
 msgid "SignInMethodRevoked: the session's sign-in method, which the workspace no longer allows"
 msgstr ""
 
@@ -9264,7 +9273,7 @@ msgstr ""
 msgid "Streams the raw bytes of a registered file to the upload link an app was given for it (MCP tool create_upload). The link's token is the only credential: it names the file and the size it declared, works once and expires (setting files.upload_url_duration). The body is sent verbatim, not as JSON, and may not pass the declared size."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:140
+#: internal/pkg/rest/resterrors/errors.go:141
 msgid "Structured values of some errors"
 msgstr ""
 
@@ -9746,7 +9755,7 @@ msgid "The browser's user agent: kept on the guest's session"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/inputs.go:45
-#: internal/pkg/rest/resources/users/inputs.go:96
+#: internal/pkg/rest/resources/users/inputs.go:109
 msgid "The browser's user agent: names the session in the user's sessions list"
 msgstr ""
 
@@ -10030,7 +10039,7 @@ msgstr ""
 msgid "The calls (such as MCP tool calls) made with one of the caller's grants, newest first."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:177
+#: internal/pkg/rest/resterrors/errors.go:178
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr ""
@@ -10750,7 +10759,7 @@ msgstr ""
 msgid "The name of that status when the change was made, kept when it is later renamed or deleted; null for todo"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:98
+#: internal/pkg/rest/resources/users/inputs.go:111
 msgid "The name of the device the app runs on (see POST /sessions)"
 msgstr ""
 
@@ -10798,7 +10807,7 @@ msgstr ""
 msgid "The new current sprint"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:116
+#: internal/pkg/rest/resources/users/inputs.go:129
 msgid "The new password, checked against the instance's password rules (auth.password.* settings)"
 msgstr ""
 
@@ -11469,7 +11478,7 @@ msgstr ""
 msgid "The user's active sessions: the current one first, then the most recently used"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:115
+#: internal/pkg/rest/resources/users/inputs.go:128
 msgid "The user's current password; left out to set a first password on an account without one"
 msgstr ""
 
@@ -11694,7 +11703,8 @@ msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:108
 #: internal/pkg/rest/resources/calendars/inputs.go:144
-#: internal/pkg/rest/resources/users/inputs.go:80
+#: internal/pkg/rest/resources/users/inputs.go:79
+#: internal/pkg/rest/resources/users/inputs.go:93
 msgid "Title"
 msgstr ""
 
@@ -11739,7 +11749,7 @@ msgstr ""
 msgid "Toggle the private flag"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:94
+#: internal/pkg/rest/resources/users/inputs.go:107
 msgid "Token of the invitation link"
 msgstr ""
 
@@ -11794,7 +11804,7 @@ msgstr ""
 msgid "Translated label of the value; absent when the value speaks for itself"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:136
+#: internal/pkg/rest/resterrors/errors.go:137
 msgid "Translated message describing the error"
 msgstr ""
 
@@ -11915,7 +11925,7 @@ msgstr ""
 msgid "Turns its call on or off, for the whole series (not with scope one); an all-day event has none: send false with all_day"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:135
+#: internal/pkg/rest/resterrors/errors.go:136
 msgid "Type of the error"
 msgstr ""
 
@@ -12123,7 +12133,7 @@ msgstr ""
 msgid "Update a task status"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_patch_by_id.go:83
+#: internal/pkg/rest/resources/users/route_patch_by_id.go:102
 msgid "Update a user"
 msgstr ""
 
@@ -12179,6 +12189,10 @@ msgstr ""
 msgid "Update storage properties by providing its identifier"
 msgstr ""
 
+#: internal/pkg/rest/resources/users/route_patch_names.go:50
+msgid "Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value."
+msgstr ""
+
 #: internal/pkg/rest/resources/workspaces/route_patch.go:60
 msgid "Update the session workspace"
 msgstr ""
@@ -12187,8 +12201,16 @@ msgstr ""
 msgid "Update user names"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_patch_by_id.go:84
-msgid "Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me."
+#: internal/pkg/rest/resources/users/route_patch_names_by_id.go:91
+msgid "Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value."
+msgstr ""
+
+#: internal/pkg/rest/resources/users/route_patch_names.go:49
+msgid "Update user names in the instance"
+msgstr ""
+
+#: internal/pkg/rest/resources/users/route_patch_by_id.go:103
+msgid "Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me."
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_patch_id.go:124
@@ -12229,11 +12251,12 @@ msgstr ""
 msgid "Updated storage information"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/route_patch_by_id.go:71
+#: internal/pkg/rest/resources/users/route_patch_by_id.go:82
 #: internal/pkg/rest/resources/users/route_patch_me.go:41
 msgid "Updated user information"
 msgstr ""
 
+#: internal/pkg/rest/resources/users/route_patch_names.go:42
 #: internal/pkg/rest/resources/users/route_patch_names_by_id.go:82
 msgid "Updated user names"
 msgstr ""
@@ -12292,7 +12315,8 @@ msgstr ""
 
 #: internal/pkg/rest/resources/users/route_delete_sessions_by_id.go:85
 #: internal/pkg/rest/resources/users/route_get_by_id.go:73
-#: internal/pkg/rest/resources/users/route_patch_by_id.go:76
+#: internal/pkg/rest/resources/users/route_patch_by_id.go:87
+#: internal/pkg/rest/resources/users/route_patch_names.go:47
 #: internal/pkg/rest/resources/users/route_patch_names_by_id.go:87
 msgid "User does not exist"
 msgstr ""
@@ -12592,7 +12616,7 @@ msgid "What the caller sees of its events: full, or busy (only when it is busy)"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/inputs.go:60
-#: internal/pkg/rest/resources/users/inputs.go:97
+#: internal/pkg/rest/resources/users/inputs.go:110
 msgid "What the client is, as <kind>/<version> (see POST /sessions)"
 msgstr ""
 
@@ -13669,7 +13693,7 @@ msgstr ""
 msgid "Workspace identifier to use"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:79
+#: internal/pkg/rest/resources/users/inputs.go:92
 msgid "Workspace identifier, empty for instance names"
 msgstr ""
 
@@ -13884,7 +13908,7 @@ msgstr ""
 msgid "audio or video (default), when it starts"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:176
+#: internal/pkg/rest/resterrors/errors.go:177
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr ""
 
@@ -14208,11 +14232,11 @@ msgstr ""
 msgid "totp or webauthn"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:168
+#: internal/pkg/rest/resources/users/inputs.go:181
 msgid "true hides the checklist, false brings it back"
 msgstr ""
 
-#: internal/pkg/rest/resources/users/inputs.go:169
+#: internal/pkg/rest/resources/users/inputs.go:182
 msgid "true starts the checklist over: skipped steps, dismissal and completion are forgotten, its steps read live again"
 msgstr ""
 

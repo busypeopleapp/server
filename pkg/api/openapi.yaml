@@ -16956,7 +16956,7 @@ paths:
             tags:
                 - users
             summary: Update a user
-            description: Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Users change their own time zone with PATCH /users/me.
+            description: Update user properties by providing its identifier, by an instance admin. Deactivating a user ends their sessions (account_deactivated). Admins can neither disable their own account nor revoke their own rights. Users change their own time zone with PATCH /users/me.
             operationId: users-user_id-patch
             parameters:
                 - $ref: '#/components/parameters/UserIdPath'
@@ -16981,6 +16981,12 @@ paths:
                     $ref: '#/components/responses/error404UserDoesNotExist'
                 "408":
                     $ref: '#/components/responses/error408'
+                "409":
+                    description: Admins cannot disable their own account (SelfDeactivation) nor revoke their own admin rights (SelfAdmin)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
                 "422":
                     $ref: '#/components/responses/error422InvalidPasswordFieldErrorOnPassword'
                 "426":
@@ -17027,12 +17033,52 @@ paths:
                     $ref: '#/components/responses/error503'
             security:
                 - authentifiedUser: []
+    /users/{user_id}/names:
+        patch:
+            tags:
+                - users
+            summary: Update user names in the instance
+            description: Update the names a user has in the instance, outside any workspace. A null field means no change, an empty string removes the value.
+            operationId: users-user_id-names-patch
+            parameters:
+                - $ref: '#/components/parameters/UserIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/usersPatchNamesInput'
+                required: true
+            responses:
+                "200":
+                    description: Updated user names
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/usersUserNamesOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    $ref: '#/components/responses/error404UserDoesNotExist'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
     /users/{user_id}/names/{workspace}:
         patch:
             tags:
                 - users
             summary: Update user names
-            description: Update user names for a workspace. An empty workspace means instance-level names. A null field means no change, an empty string removes the value.
+            description: 'Update user names for a workspace. An empty workspace means instance-level names: prefer PATCH /users/{user_id}/names for them. A null field means no change, an empty string removes the value.'
             operationId: users-user_id-names-workspace-patch
             parameters:
                 - $ref: '#/components/parameters/UserIdPath'
@@ -19521,6 +19567,7 @@ components:
                         - Conflict
                         - MemberIsAdmin
                         - SelfAdmin
+                        - SelfDeactivation
                         - LastAdmin
                         - ProjectArchived
                         - ProjectMemberInherited
@@ -35221,12 +35268,12 @@ components:
                     type: object
                     additionalProperties:
                         type: string
-                    description: 'A map [slug]: name of user''s workspaces'
+                    description: 'A map [workspace id]: slug of the user''s workspaces'
                 names:
                     type: object
                     additionalProperties:
                         $ref: '#/components/schemas/usersUserNamesOutput'
-                    description: 'A map [workspace slug]: names of user in workspace, empty slug means instance name'
+                    description: 'A map [workspace id]: names of the user in the workspace; the empty key is for their names in the instance'
                 mfa_enabled:
                     type: boolean
                     description: The user has a second factor
@@ -35313,6 +35360,34 @@ components:
                 time_zone:
                     type: string
                     description: 'IANA time zone (e.g. Europe/Paris); null clears it: the device''s is used'
+                    nullable: true
+        usersPatchNamesInput:
+            type: object
+            properties:
+                title:
+                    type: string
+                    maxLength: 8
+                    description: Title
+                    nullable: true
+                first_name:
+                    type: string
+                    maxLength: 128
+                    description: First name
+                    nullable: true
+                middle_name:
+                    type: string
+                    maxLength: 128
+                    description: Middle name
+                    nullable: true
+                last_name:
+                    type: string
+                    maxLength: 128
+                    description: Last name
+                    nullable: true
+                nickname:
+                    type: string
+                    maxLength: 64
+                    description: Nickname
                     nullable: true
         usersPatchNamesByIDInput:
             type: object

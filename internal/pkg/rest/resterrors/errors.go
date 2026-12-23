@@ -73,6 +73,7 @@ ClientClosedRequest		// 499: Client closed the request
 Conflict       			// 409: Created resource would be in conflict with other resource
 MemberIsAdmin			// 409: Remove the member's admin rights first
 SelfAdmin				// 409: You cannot revoke your own admin rights
+SelfDeactivation		// 409: You cannot disable your own account
 LastAdmin				// 409: Name another admin of the workspace first
 ProjectArchived			// 409: The project is archived: it is read-only until unarchived
 ProjectMemberInherited	// 409: This member belongs to the project through its group: remove them from the group

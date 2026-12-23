@@ -71,7 +71,20 @@ type PatchMeInput struct {
 	Locale   *repository.Locale  `description:"Language of what the server writes for the user (emails, calendar feeds): a supported locale, e.g. fr_FR" json:"locale,omitzero"`
 }
 
-// PatchNamesByIDInput is the input for updating user names.
+// PatchNamesInput is the input for updating a user's names in the instance.
+type PatchNamesInput struct {
+	auth.AuthenticatedInstanceAdmin
+
+	ID         types.IDV7 `path:"user_id" description:"Identifier of the user"`
+	Title      *string    `               description:"Title"                  json:"title,omitzero"       validate:"omitempty,max=8"`
+	FirstName  *string    `               description:"First name"             json:"first_name,omitzero"  validate:"omitempty,max=128"`
+	MiddleName *string    `               description:"Middle name"            json:"middle_name,omitzero" validate:"omitempty,max=128"`
+	LastName   *string    `               description:"Last name"              json:"last_name,omitzero"   validate:"omitempty,max=128"`
+	NickName   *string    `               description:"Nickname"               json:"nickname,omitzero"    validate:"omitempty,max=64"`
+}
+
+// PatchNamesByIDInput is the input for updating a user's names in a
+// workspace, or in the instance without one.
 type PatchNamesByIDInput struct {
 	auth.AuthenticatedInstanceAdmin
 
