@@ -24,11 +24,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 
 #### database
+- let statuses complete their tasks ([#35](https://github.com/busypeopleapp/server/issues/35)) ([8b40894](https://github.com/busypeopleapp/server/commit/8b408943ccd59e0a82a972214350678c058e5ad9))
 - notify a member when a task is assigned to them ([#27](https://github.com/busypeopleapp/server/issues/27)) ([a4b017c](https://github.com/busypeopleapp/server/commit/a4b017c4e02bb7d9e231af2937d792c60c9f3cd8))
 - replay the live changes missed since a cursor ([#25](https://github.com/busypeopleapp/server/issues/25)) ([6f19a17](https://github.com/busypeopleapp/server/commit/6f19a17f3bfdcc2f84a6220fb8e99ebb3fb8eb54))
 - store the live changes clients will catch up on ([#24](https://github.com/busypeopleapp/server/issues/24)) ([7dbabb1](https://github.com/busypeopleapp/server/commit/7dbabb17dbbed01165ebb842918045c95cf92aee))
 
 #### documentation
+- let statuses complete their tasks ([#35](https://github.com/busypeopleapp/server/issues/35)) ([8b40894](https://github.com/busypeopleapp/server/commit/8b408943ccd59e0a82a972214350678c058e5ad9))
 - notify a member when a task is assigned to them ([#27](https://github.com/busypeopleapp/server/issues/27)) ([a4b017c](https://github.com/busypeopleapp/server/commit/a4b017c4e02bb7d9e231af2937d792c60c9f3cd8))
 - replay the live changes missed since a cursor ([#25](https://github.com/busypeopleapp/server/issues/25)) ([6f19a17](https://github.com/busypeopleapp/server/commit/6f19a17f3bfdcc2f84a6220fb8e99ebb3fb8eb54))
 - store the live changes clients will catch up on ([#24](https://github.com/busypeopleapp/server/issues/24)) ([7dbabb1](https://github.com/busypeopleapp/server/commit/7dbabb17dbbed01165ebb842918045c95cf92aee))
@@ -37,6 +39,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - tell a member's devices which notifications they read ([#26](https://github.com/busypeopleapp/server/issues/26)) ([e825c11](https://github.com/busypeopleapp/server/commit/e825c1181f45e6c0542e4e0de1185aada198a4ed))
 
 #### foundation
+- let statuses complete their tasks ([#35](https://github.com/busypeopleapp/server/issues/35)) ([8b40894](https://github.com/busypeopleapp/server/commit/8b408943ccd59e0a82a972214350678c058e5ad9))
 - notify a member when a task is assigned to them ([#27](https://github.com/busypeopleapp/server/issues/27)) ([a4b017c](https://github.com/busypeopleapp/server/commit/a4b017c4e02bb7d9e231af2937d792c60c9f3cd8))
 - replay the live changes missed since a cursor ([#25](https://github.com/busypeopleapp/server/issues/25)) ([6f19a17](https://github.com/busypeopleapp/server/commit/6f19a17f3bfdcc2f84a6220fb8e99ebb3fb8eb54))
 - store the live changes clients will catch up on ([#24](https://github.com/busypeopleapp/server/issues/24)) ([7dbabb1](https://github.com/busypeopleapp/server/commit/7dbabb17dbbed01165ebb842918045c95cf92aee))
@@ -45,6 +48,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - tell a member's devices which notifications they read ([#26](https://github.com/busypeopleapp/server/issues/26)) ([e825c11](https://github.com/busypeopleapp/server/commit/e825c1181f45e6c0542e4e0de1185aada198a4ed))
 
 #### translations
+- let statuses complete their tasks ([#35](https://github.com/busypeopleapp/server/issues/35)) ([8b40894](https://github.com/busypeopleapp/server/commit/8b408943ccd59e0a82a972214350678c058e5ad9))
 - notify a member when a task is assigned to them ([#27](https://github.com/busypeopleapp/server/issues/27)) ([a4b017c](https://github.com/busypeopleapp/server/commit/a4b017c4e02bb7d9e231af2937d792c60c9f3cd8))
 - replay the live changes missed since a cursor ([#25](https://github.com/busypeopleapp/server/issues/25)) ([6f19a17](https://github.com/busypeopleapp/server/commit/6f19a17f3bfdcc2f84a6220fb8e99ebb3fb8eb54))
 - store the live changes clients will catch up on ([#24](https://github.com/busypeopleapp/server/issues/24)) ([7dbabb1](https://github.com/busypeopleapp/server/commit/7dbabb17dbbed01165ebb842918045c95cf92aee))
