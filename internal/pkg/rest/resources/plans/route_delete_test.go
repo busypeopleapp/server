@@ -7,9 +7,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"busypeople.tech/server/internal/pkg/authctx"
 	plansPkg "busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/rest/resources/plans"
 	"busypeople.tech/server/pkg/types"
+	"busypeople.tech/server/testhelpers"
 )
 
 func Test_Resource_HandleDelete(t *testing.T) {
@@ -19,10 +21,12 @@ func Test_Resource_HandleDelete(t *testing.T) {
 		id := types.NewIDV7Random()
 		expectLocal(m, id)
 
-		m.plans.On("Delete", mock.Anything, id, mock.Anything).
+		user := testhelpers.GetTestUser(t)
+		admin := user.ID()
+		m.workspaces.On("DeletePlan", mock.Anything, id, &admin).
 			Return(nil).Once()
 
-		_, err := r.HandleDelete(t.Context(), plans.DeleteInput{
+		_, err := r.HandleDelete(authctx.WithUser(t.Context(), user), plans.DeleteInput{
 			ID: id,
 		})
 		require.NoError(t, err)
@@ -34,7 +38,7 @@ func Test_Resource_HandleDelete(t *testing.T) {
 		id := types.NewIDV7Random()
 		expectLocal(m, id)
 
-		m.plans.On("Delete", mock.Anything, id, mock.Anything).
+		m.workspaces.On("DeletePlan", mock.Anything, id, mock.Anything).
 			Return(assert.AnError).Once()
 
 		_, err := r.HandleDelete(t.Context(), plans.DeleteInput{

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:13+0100\n"
+"POT-Creation-Date: 2026-12-23 16:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -1657,12 +1657,12 @@ msgstr ""
 msgid "Delete a page label value"
 msgstr ""
 
-#: internal/pkg/rest/resources/plans/route_delete.go:52
+#: internal/pkg/rest/resources/plans/route_delete.go:54
 msgid "Delete a plan"
 msgstr ""
 
-#: internal/pkg/rest/resources/plans/route_delete.go:54
-msgid "Delete a plan by providing its identifier. A plan the SaaS manages cannot be deleted here."
+#: internal/pkg/rest/resources/plans/route_delete.go:56
+msgid "Delete a plan by providing its identifier. The workspaces that have it are left without a plan: every feature, and no limit. A plan the SaaS manages cannot be deleted here."
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_delete_id.go:57
@@ -7150,7 +7150,7 @@ msgstr ""
 msgid "Plan created"
 msgstr ""
 
-#: internal/pkg/rest/resources/plans/route_delete.go:45
+#: internal/pkg/rest/resources/plans/route_delete.go:47
 #: internal/pkg/rest/resources/saas/route_plans.go:92
 msgid "Plan deleted, or there was none"
 msgstr ""
@@ -9524,7 +9524,7 @@ msgstr ""
 msgid "The SaaS API is disabled on this instance (SaaSDisabled)"
 msgstr ""
 
-#: internal/pkg/rest/resources/plans/route_delete.go:50
+#: internal/pkg/rest/resources/plans/route_delete.go:52
 #: internal/pkg/rest/resources/plans/route_patch.go:94
 msgid "The SaaS manages the plan"
 msgstr ""

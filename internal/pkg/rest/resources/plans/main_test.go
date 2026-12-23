@@ -14,21 +14,23 @@ import (
 )
 
 type mocks struct {
-	plans *plansMocks.Plans
+	plans      *plansMocks.Plans
+	workspaces *plansMocks.Workspaces
 }
 
 func getInstance(t testing.TB) (*plans.Resources, *mocks) {
 	t.Helper()
 
 	m := mocks{
-		plans: plansMocks.NewPlans(t),
+		plans:      plansMocks.NewPlans(t),
+		workspaces: plansMocks.NewWorkspaces(t),
 	}
 
 	t.Cleanup(func() {
 		m.plans.AssertExpectations(t)
 	})
 
-	instance := plans.New(m.plans, zap.NewNop())
+	instance := plans.New(m.plans, m.workspaces, zap.NewNop())
 
 	return instance, &m
 }

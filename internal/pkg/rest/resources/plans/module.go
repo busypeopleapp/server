@@ -8,6 +8,7 @@ import (
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/rest"
+	workspacesPkg "busypeople.tech/server/internal/pkg/workspaces"
 )
 
 const (
@@ -19,26 +20,29 @@ const (
 var Module = fx.Module("rest/routes/plans",
 	fx.Provide(fx.Annotate(
 		New,
-		fx.From(new(*plans.Instance)),
+		fx.From(new(*plans.Instance), new(*workspacesPkg.Instance)),
 	)),
 	fx.Invoke(registerRoutes),
 )
 
 // Resources holds the dependencies for the plans REST resource handlers.
 type Resources struct {
-	logger *zap.Logger
-	plans  Plans
+	logger     *zap.Logger
+	plans      Plans
+	workspaces Workspaces
 }
 
 // New creates a new Resources instance. Bridged (fx.From) params come first so
 // the annotation maps them positionally.
 func New(
 	plans Plans,
+	ws Workspaces,
 	logger *zap.Logger,
 ) *Resources {
 	return &Resources{
-		logger: log.ComponentLogger(logger, "rest", "routes", "plans"),
-		plans:  plans,
+		logger:     log.ComponentLogger(logger, "rest", "routes", "plans"),
+		plans:      plans,
+		workspaces: ws,
 	}
 }
 
