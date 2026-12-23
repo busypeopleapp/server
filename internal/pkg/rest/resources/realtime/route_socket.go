@@ -21,8 +21,8 @@ import (
 // WebSocket hijacking); a native app's (the ticket says so, from the
 // session's client kind) may send any Origin, or none, as the ticket is
 // its credential. An integration's socket (its ticket was created
-// with an integration's token) may come from anywhere, and may catch up
-// from the `last_event_id` query parameter.
+// with an integration's token) may come from anywhere. Either catches up
+// from the `last_event_id` query parameter, when given.
 func (r *Resources) HandleSocket(w http.ResponseWriter, req *http.Request) {
 	ctx := req.Context()
 	loc := locale.Get(ctx)
@@ -69,7 +69,7 @@ func (r *Resources) HandleSocket(w http.ResponseWriter, req *http.Request) {
 		r.logger.Debug("failed to upgrade realtime socket", zap.Error(err))
 		return
 	}
-	if err = r.realtime.Serve(ctx, conn, ticket.User, ticket.Session); err != nil {
+	if err = r.realtime.Serve(ctx, conn, ticket.User, ticket.Session, lastEventID); err != nil {
 		r.logger.Warn("failed to serve realtime socket", zap.Error(err))
 		_ = conn.Close()
 	}

@@ -217,7 +217,7 @@ func (i *Instance) checkIntegrationSockets(integration types.IDV7) {
 func (i *Instance) pumpIntegration(c *client) {
 	ic := c.integration
 	ctx := i.runningCtx
-	if !i.catchUp(ctx, c) {
+	if !i.catchUpIntegration(ctx, c) {
 		return
 	}
 	for {
@@ -236,11 +236,11 @@ func (i *Instance) pumpIntegration(c *client) {
 	}
 }
 
-// catchUp sets where the socket starts: after `lastEventID` when it is
+// catchUpIntegration sets where the socket starts: after `lastEventID` when it is
 // still stored (sending the events since), else after the last event
 // stored (with an integration.gap frame when `lastEventID` was given).
 // It ends with an integration.ready frame. False when the socket closed.
-func (i *Instance) catchUp(ctx context.Context, c *client) bool {
+func (i *Instance) catchUpIntegration(ctx context.Context, c *client) bool {
 	ic := c.integration
 	replayed, fromLast := 0, true
 	if ic.lastEventID != nil {

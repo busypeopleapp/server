@@ -12,7 +12,7 @@ The socket, its frames and close codes are the server's [realtime](../../interna
 |-------------------------------------------|----------------------------------------------------------------------------|
 | [Socket](#socket)                         | `realtime.New`, its handlers, and `Run`, which keeps it open               |
 | [Tickets](#tickets)                       | The `TicketFunc` that gets each connection's ticket                        |
-| [Catch-up](#catch-up)                     | Frames are delivered at most once: `OnConnect` tells when to read back     |
+| [Catch-up](#catch-up)                     | The changes missed are sent again; `OnReady` tells when some are missing   |
 | [Frames](#frames)                         | The frame types, and typed readers of the project and document frames      |
 | [Tasks and projects](#tasks-and-projects) | `project.event` frames: what changed, read back through the API            |
 | [Co-editing](#co-editing)                 | `JoinDocument`, `SetAwareness`, `LeaveDocument`: kept across reconnections |
@@ -34,6 +34,11 @@ if err != nil {
 }
 sock.OnConnect(func(ctx context.Context, reconnected bool) {
 	if reconnected {
+		refreshChats(ctx) // GET /chats/sync: chat events are not sent again
+	}
+})
+sock.OnReady(func(ctx context.Context, r realtime.Ready) {
+	if r.Gap {
 		refresh(ctx) // read back through the API what the app shows
 	}
 })
@@ -51,7 +56,7 @@ sock.OnDisconnect(func(err error, retryIn time.Duration) {
 return sock.Run(ctx)
 ```
 
-`New` takes the API's address (`http(s)`; the socket is `ws(s)://<address>/realtime`) and the [ticket function](#tickets). `Run` connects, reads, and reconnects until its context ends or the socket [stops](#stopping). A `Frame` is `{type, workspace, chat, seq, data}`, `data` left raw: its type tells how to read it (see the server's [frames](../../internal/pkg/realtime/README.md#sockets)).
+`New` takes the API's address (`http(s)`; the socket is `ws(s)://<address>/realtime`) and the [ticket function](#tickets). `Run` connects, reads, and reconnects until its context ends or the socket [stops](#stopping). A `Frame` is `{id, type, workspace, chat, seq, data}`, `data` left raw: its type tells how to read it (see the server's [frames](../../internal/pkg/realtime/README.md#sockets)).
 
 `OnFrame` handles the frames one at a time, in the order they came, on one goroutine. A slow handler holds the next frames: past 256 waiting (`WithQueueSize`), the socket stops reading and the server closes it as too slow (`1008`), after which it reconnects.
 
@@ -83,7 +88,18 @@ Sign the session in with its client kind (`X-BusyPeople-Client: cli/1.2.3`, `des
 
 ## Catch-up
 
-The server delivers frames at most once: a frame sent while the socket was down is lost, and nothing is replayed. `OnConnect` runs on each connection, before its frames: `reconnected` is false on the first, true on the next ones, when the app reads back through the API what it shows (a chat's events since the last `seq` it has, the notifications, the lists on screen). A `4403` close (removed from a workspace, or a workspace deleted) reconnects at once, with the workspaces left.
+The socket keeps a cursor: the id of the last change its `OnFrame` handler was given. Each new connection sends it, and the server replays the changes since (see [its rules](../../internal/pkg/realtime/README.md#catch-up)):
+
+1. `OnConnect` runs: `reconnected` is false on the first connection, true on the next ones;
+2. `OnFrame` gets the changes missed, in order. Those of the minute before the cursor come again: handling a change twice must be harmless;
+3. `OnReady` runs with `{LastEventID, Replayed, Gap}`. With `Gap`, changes are missing (away for longer than the server keeps them, 3 days by default, or more than 2000 changes): the app reads back through the API what it shows;
+4. `OnFrame` gets the live frames, those sent during the catch-up first.
+
+Only the frames with an `ID` are replayed. Presence, typing and co-editing are not, nor are chat events: on a reconnection, `GET /chats/sync` tells which chats moved, then `GET /chats/{id}/events` gives a chat's events since the last `seq` the app has.
+
+To catch up after a restart as well, store `LastEventID()` for the user signed in, and give it back with `WithLastEventID`. The first connection without a cursor replays nothing: load what the app shows once `OnReady` ran. A server from before the catch-up never sends the ready frame, so `OnReady` never runs: an app that must support one reads everything back in `OnConnect`.
+
+A `4403` close (removed from a workspace, or a workspace deleted) reconnects at once, with the workspaces left.
 
 ## Frames
 
@@ -176,6 +192,7 @@ The server sends a `presence` frame each time a member of the workspace changes 
 | `WithWriteTimeout(d)`       | How long writing a frame may take (10 s)                                                                                                                                                                          |
 | `WithHandshakeTimeout(d)`   | How long opening a connection may take (30 s)                                                                                                                                                                     |
 | `WithMaxFrameSize(n)`       | The largest frame read, in bytes (8 MiB); a larger one drops the connection                                                                                                                                       |
+| `WithLastEventID(id)`       | The cursor the first connection catches up from, kept from `LastEventID()` of an earlier run; `New` fails when it is not an event id                                                                              |
 | `WithQueueSize(n)`          | How many frames wait for the `OnFrame` handler before the socket stops reading (256)                                                                                                                              |
 
 The socket goes through the proxy of the environment (`HTTPS_PROXY`...).

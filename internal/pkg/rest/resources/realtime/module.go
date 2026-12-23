@@ -9,6 +9,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/log"
 	module "busypeople.tech/server/internal/pkg/realtime"
+	"busypeople.tech/server/internal/pkg/realtime/changes"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/cors"
 	"busypeople.tech/server/internal/pkg/workspaces"
@@ -21,13 +22,14 @@ const ResourceID = "realtime"
 var Module = fx.Module("rest/routes/realtime",
 	fx.Provide(fx.Annotate(
 		New,
-		fx.From(new(*module.Instance), new(*workspaces.Instance), new(*cors.Middleware)),
+		fx.From(new(*module.Instance), new(*changes.Instance), new(*workspaces.Instance), new(*cors.Middleware)),
 	)),
 	fx.Invoke(registerRoutes),
 )
 
 // Resources holds the dependencies of the realtime handlers.
 type Resources struct {
+	changes    Changes
 	logger     *zap.Logger
 	origins    OriginChecker
 	realtime   Realtime
@@ -37,8 +39,9 @@ type Resources struct {
 
 // New creates the realtime resource. Bridged (fx.From) params come first so
 // the annotation maps them positionally.
-func New(rt Realtime, ws Workspaces, origins OriginChecker, logger *zap.Logger) *Resources {
+func New(rt Realtime, ch Changes, ws Workspaces, origins OriginChecker, logger *zap.Logger) *Resources {
 	r := &Resources{
+		changes:    ch,
 		logger:     log.ComponentLogger(logger, "rest", "routes", "realtime"),
 		origins:    origins,
 		realtime:   rt,
@@ -55,6 +58,7 @@ func New(rt Realtime, ws Workspaces, origins OriginChecker, logger *zap.Logger) 
 // registerRoutes registers the realtime routes. Literal paths first.
 func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterPostTicketRoute(server)
+	r.RegisterGetEventsRoute(server)
 	r.RegisterPutPresenceRoute(server)
 	r.RegisterGetPresenceRoute(server)
 	r.RegisterSocketRoute(server)

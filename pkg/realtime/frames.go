@@ -29,6 +29,8 @@ const (
 	FrameWorkspaceEmoji           = "workspace.emoji"
 	FrameIntegrationUpdated       = "workspace.integration.updated"
 	FrameIntegrationDeleted       = "workspace.integration.deleted"
+	FrameGap                      = "realtime.gap"
+	FrameReady                    = "realtime.ready"
 	FramePresence                 = "presence"
 	FrameTyping                   = "typing"
 	FrameError                    = "error"
@@ -86,6 +88,18 @@ type ProjectChange struct {
 	User string `json:"user,omitempty"`
 	// Sprint is the sprint's number.
 	Sprint *int32 `json:"sprint,omitempty"`
+}
+
+// Ready tells the catch-up of a connection is over: the content of a
+// realtime.ready frame, which [Socket.OnReady] gets.
+type Ready struct {
+	// LastEventID is the cursor the server gave ([Socket.LastEventID]).
+	LastEventID string `json:"last_event_id"`
+	// Replayed is how many changes the server sent again.
+	Replayed int `json:"replayed"`
+	// Gap tells changes are missing, as the cursor was too old or too many
+	// changes came since: reload what the app shows.
+	Gap bool `json:"-"`
 }
 
 // Presence is a member's presence: the content of a presence frame, sent

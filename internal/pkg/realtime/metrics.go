@@ -10,6 +10,7 @@ ENUM(
 open          // gauge: Sockets open on this instance
 opened_total  // counter: Sockets opened on this instance
 closed_total  // counter[reason]: Sockets closed, by reason: client (it left), write_failed (a frame or ping could not be written), session_ended, removed (from a workspace), too_slow or server_stop
+catchups_total // counter[outcome]: Members' sockets opened with a last event id: replayed (caught up from it) or gap (too old, or too many changes)
 ).
 */
 type SocketsMetric string

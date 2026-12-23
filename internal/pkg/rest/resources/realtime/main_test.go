@@ -10,6 +10,7 @@ import (
 )
 
 type mocks struct {
+	changes    *rtMocks.Changes
 	origins    *rtMocks.OriginChecker
 	realtime   *rtMocks.Realtime
 	workspaces *rtMocks.Workspaces
@@ -18,9 +19,10 @@ type mocks struct {
 func getInstance(t testing.TB) (*realtime.Resources, *mocks) {
 	t.Helper()
 	m := &mocks{
+		changes:    rtMocks.NewChanges(t),
 		origins:    rtMocks.NewOriginChecker(t),
 		realtime:   rtMocks.NewRealtime(t),
 		workspaces: rtMocks.NewWorkspaces(t),
 	}
-	return realtime.New(m.realtime, m.workspaces, m.origins, zap.NewNop()), m
+	return realtime.New(m.realtime, m.changes, m.workspaces, m.origins, zap.NewNop()), m
 }

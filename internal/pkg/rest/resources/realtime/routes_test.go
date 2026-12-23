@@ -18,10 +18,13 @@ import (
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/integrations"
 	module "busypeople.tech/server/internal/pkg/realtime"
+	"busypeople.tech/server/internal/pkg/realtime/changes"
 	"busypeople.tech/server/internal/pkg/rest/resources/realtime"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
+	"busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
+	wsMocks "busypeople.tech/server/testhelpers/mocks/internals/workspaces"
 )
 
 func Test_Resource_HandlePostTicket(t *testing.T) {
@@ -65,6 +68,62 @@ func Test_Resource_HandleGetPresence(t *testing.T) {
 	require.True(t, ok)
 	require.Len(t, out.List, 1)
 	assert.Equal(t, "dnd", out.List[0].Status)
+}
+
+func Test_Resource_HandleGetEvents(t *testing.T) {
+	user, ws, after := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+	setup := func(t *testing.T) (*realtime.Resources, *mocks, realtime.GetEventsInput) {
+		t.Helper()
+		r, m := getInstance(t)
+		w := wsMocks.NewWorkspace(t)
+		w.EXPECT().ID().Return(ws)
+		m.workspaces.EXPECT().GetUserWorkspaces(mock.Anything, user).Return([]workspaces.Workspace{w}, nil).Once()
+		var in realtime.GetEventsInput
+		in.User = testhelpers.GetTestUser(t, user)
+		in.After = after
+		return r, m, in
+	}
+
+	t.Run("the first page", func(t *testing.T) {
+		r, m, in := setup(t)
+		id := types.NewIDV7Random()
+		m.changes.EXPECT().List(mock.Anything, user, []types.IDV7{ws}, after, (*types.IDV7)(nil)).
+			Return(changes.Page{
+				Changes: []module.Frame{
+					{ID: &id, Type: module.FrameProjectEvent, Workspace: &ws, Data: []byte(`{"a":1}`)},
+				},
+				Next: &id,
+			}, nil).Once()
+		resp, err := r.HandleGetEvents(t.Context(), in)
+		require.NoError(t, err)
+		assert.Equal(t, realtime.EventsOutput{
+			List: []realtime.EventOutput{
+				{ID: id, Type: module.FrameProjectEvent, Workspace: &ws, Data: []byte(`{"a":1}`)},
+			},
+			Next: &id,
+		}, resp.Response)
+	})
+
+	t.Run("a next page, the last", func(t *testing.T) {
+		r, m, in := setup(t)
+		page, cursor := types.NewIDV7Random(), types.NewIDV7Random()
+		in.Page = types.NewNullIDV7FromIDV7(&page)
+		m.changes.EXPECT().List(mock.Anything, user, []types.IDV7{ws}, after, &page).
+			Return(changes.Page{LastEventID: &cursor}, nil).Once()
+		resp, err := r.HandleGetEvents(t.Context(), in)
+		require.NoError(t, err)
+		assert.Equal(t, realtime.EventsOutput{List: []realtime.EventOutput{}, LastEventID: &cursor}, resp.Response)
+	})
+
+	t.Run("changes no longer kept are a 410", func(t *testing.T) {
+		r, m, in := setup(t)
+		m.changes.EXPECT().List(mock.Anything, user, []types.IDV7{ws}, after, (*types.IDV7)(nil)).
+			Return(changes.Page{}, module.ErrChangesGap).Once()
+		_, err := r.HandleGetEvents(t.Context(), in)
+		restErr, ok := errors.AsType[*resterrors.Error](err)
+		require.True(t, ok)
+		assert.Equal(t, resterrors.Gone, restErr.Type)
+	})
 }
 
 func Test_Resource_HandlePutPresence(t *testing.T) {
@@ -112,11 +171,11 @@ func Test_Resource_HandleSocket(t *testing.T) {
 	for name, origin := range map[string]string{"a foreign origin": "https://elsewhere.example", "no origin": ""} {
 		t.Run("a native app's ticket with "+name+" opens a socket that gets frames", func(t *testing.T) {
 			r, m := getInstance(t)
-			user, session := types.NewIDV7Random(), types.NewIDV7Random()
+			user, session, last := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
 			m.realtime.EXPECT().ConsumeTicket(mock.Anything, "app").
 				Return(module.Ticket{User: user, Session: session, Native: true}, nil).Once()
-			m.realtime.EXPECT().Serve(mock.Anything, mock.Anything, user, session).
-				RunAndReturn(func(_ context.Context, conn *websocket.Conn, _, _ types.IDV7) error {
+			m.realtime.EXPECT().Serve(mock.Anything, mock.Anything, user, session, &last).
+				RunAndReturn(func(_ context.Context, conn *websocket.Conn, _, _ types.IDV7, _ *types.IDV7) error {
 					return conn.WriteMessage(websocket.TextMessage, []byte(`{"type":"hello"}`))
 				}).
 				Once()
@@ -128,7 +187,7 @@ func Test_Resource_HandleSocket(t *testing.T) {
 				header.Set("Origin", origin)
 			}
 			conn, resp, err := websocket.DefaultDialer.Dial(
-				"ws"+strings.TrimPrefix(srv.URL, "http")+"?ticket=app",
+				"ws"+strings.TrimPrefix(srv.URL, "http")+"?ticket=app&last_event_id="+last.String(),
 				header,
 			)
 			require.NoError(t, err)

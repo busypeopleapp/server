@@ -75,7 +75,7 @@ func (r *Resources) RegisterPostTicketRoute(s *rest.Server) {
 		route.WithDescription(
 			loc.GetD(
 				route.SPECS_DOC_DOMAIN,
-				"Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only (GET /realtime?ticket=...&last_event_id=... catches up from an event)",
+				"Creates a single-use ticket, valid for 30 seconds, to open the realtime WebSocket (GET /realtime?ticket=...) for the caller's session. A session of the desktop, mobile or command line app (signed in with X-BusyPeople-Client cli, desktop, android, iphone or ipad) gets a ticket whose socket needs no allowed Origin; a browser's needs one. With an integration's token, the socket receives the integration's events only. Either way, GET /realtime?ticket=...&last_event_id=... catches up from an event",
 			),
 		),
 		route.WithAnyIntegration(),

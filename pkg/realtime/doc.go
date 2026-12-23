@@ -10,11 +10,12 @@
 // when the session ends ([SessionEndedError]) or the server runs without
 // realtime ([ErrNoRealtime]).
 //
-// The server delivers frames at most once: a frame sent while the socket
-// was down is lost. [Socket.OnConnect] runs on each connection, before its
-// frames, telling whether it is a reconnection: the app then reads back
-// through the REST API what it shows (catch-up). The chats followed with
-// [Socket.Watch] are followed again on each connection.
+// The socket keeps a cursor, the last change handled: on a reconnection, the
+// server sends the changes since again (catch-up), then
+// [Socket.OnReady] runs, telling whether some are missing and the app must
+// read back through the REST API what it shows. Chat events, presence and
+// typing are not caught up on. The chats followed with [Socket.Watch] are
+// followed again on each connection.
 //
 // Native apps' sessions (their client kind declared with X-BusyPeople-Client
 // at sign-in: cli, desktop, android, iphone or ipad) need no Origin header;

@@ -76,6 +76,9 @@ type Instance struct {
 	integrationCheckMtx sync.RWMutex
 	integrationCheck    IntegrationChecker
 
+	changesReaderMtx sync.RWMutex
+	changesReader    ChangesReader
+
 	// subs counts the local sockets of each workspace; unsubTimers holds
 	// the pending unsubscriptions of workspaces that dropped to zero.
 	subsMtx     sync.Mutex

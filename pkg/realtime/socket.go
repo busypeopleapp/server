@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -33,6 +34,9 @@ const MaxWatches = 5
 
 // Frame is a frame of the socket, either way.
 type Frame struct {
+	// ID is the id of the change the frame tells of; empty on the frames
+	// that are not caught up on (chat events, presence, typing...).
+	ID string `json:"id,omitempty"`
 	// Type is the frame's type, such as chat.event or presence.
 	Type string `json:"type"`
 	// Workspace is the workspace the frame is about, when it is about one.
@@ -44,6 +48,10 @@ type Frame struct {
 	// Data is the frame's content, which its type tells how to read.
 	Data json.RawMessage `json:"data,omitempty"`
 }
+
+// eventID matches an event id, a UUIDv7 in lower case: ids in that form
+// sort by time.
+var eventID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
 
 // TicketFunc gets a new single-use ticket for the session, from
 // POST /realtime/tickets with its token. It returns an error wrapping
@@ -65,8 +73,10 @@ type Socket struct {
 	documents    []editing
 	idle         bool
 	running      bool
+	lastEventID  string
 	onFrame      func(context.Context, Frame)
 	onConnect    func(ctx context.Context, reconnected bool)
+	onReady      func(ctx context.Context, r Ready)
 	onDisconnect func(err error, retryIn time.Duration)
 
 	// writeMtx serializes the writes of frames: one writer at a time.
@@ -100,7 +110,10 @@ func New(apiURL string, ticket TicketFunc, opts ...Option) (*Socket, error) {
 	for _, opt := range opts {
 		opt(&o)
 	}
-	return &Socket{url: u, ticket: ticket, opts: o}, nil
+	if o.lastEventID != "" && !eventID.MatchString(o.lastEventID) {
+		return nil, fmt.Errorf("the last event id %q is not an event id", o.lastEventID)
+	}
+	return &Socket{url: u, ticket: ticket, opts: o, lastEventID: o.lastEventID}, nil
 }
 
 // OnFrame sets what handles the server's frames, one at a time, in the
@@ -114,12 +127,32 @@ func (s *Socket) OnFrame(fn func(ctx context.Context, f Frame)) {
 }
 
 // OnConnect sets what runs on each connection, before its frames:
-// reconnected is false on the first, true on the next ones, when frames
-// may have been missed: read back through the API what the app shows.
+// reconnected is false on the first, true on the next ones. The changes
+// missed are sent again ([Socket.OnReady]), except the chats' events: read
+// those back through the API.
 func (s *Socket) OnConnect(fn func(ctx context.Context, reconnected bool)) {
 	s.mtx.Lock()
 	defer s.mtx.Unlock()
 	s.onConnect = fn
+}
+
+// OnReady sets what runs on each connection once the changes missed were
+// handled ([Socket.OnFrame]), before the live ones. With [Ready.Gap], some
+// are missing: read back through the API what the app shows.
+func (s *Socket) OnReady(fn func(ctx context.Context, r Ready)) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	s.onReady = fn
+}
+
+// LastEventID is the cursor the next connection catches up from: the last
+// change handled. Empty before the first realtime.ready frame. An app
+// stores it, for the user signed in, to catch up when it starts again
+// ([WithLastEventID]).
+func (s *Socket) LastEventID() string {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	return s.lastEventID
 }
 
 // OnDisconnect sets what runs when a connection drops or fails, with why
@@ -363,7 +396,11 @@ func (s *Socket) connect(ctx context.Context, reconnected bool) (closeInfo, erro
 		return closeInfo{}, fmt.Errorf("failed to get a realtime ticket: %w", err)
 	}
 	u := *s.url
-	u.RawQuery = url.Values{"ticket": {ticket}}.Encode()
+	query := url.Values{"ticket": {ticket}}
+	if last := s.LastEventID(); last != "" {
+		query.Set("last_event_id", last)
+	}
+	u.RawQuery = query.Encode()
 	// The handshake does not end with ctx once the connection is open:
 	// closing it does.
 	var stopClosing func() bool
@@ -508,16 +545,60 @@ func (s *Socket) resend(ctx context.Context, conn *websocket.Conn) {
 
 // handle runs the handlers on the items of a connection, in order.
 func (s *Socket) handle(ctx context.Context, items <-chan item, reconnected bool) {
+	gap, ready := false, false
 	for it := range items {
 		s.mtx.Lock()
 		onConnect, onFrame := s.onConnect, s.onFrame
 		s.mtx.Unlock()
 		switch {
-		case it.connected && onConnect != nil:
-			onConnect(ctx, reconnected)
-		case !it.connected && onFrame != nil:
-			onFrame(ctx, it.frame)
+		case it.connected:
+			if onConnect != nil {
+				onConnect(ctx, reconnected)
+			}
+		case it.frame.Type == FrameGap:
+			gap = true
+		case it.frame.Type == FrameReady:
+			ready = s.handleReady(ctx, it.frame, gap) || ready
+		default:
+			if onFrame != nil {
+				onFrame(ctx, it.frame)
+			}
+			// Before the ready frame, a connection lost starts the
+			// catch-up over.
+			if ready {
+				s.advance(it.frame.ID)
+			}
 		}
+	}
+}
+
+// handleReady runs the ready handler, then keeps the server's cursor. False
+// when the frame can't be read.
+func (s *Socket) handleReady(ctx context.Context, f Frame, gap bool) bool {
+	r := Ready{}
+	if f.decode(FrameReady, &r) != nil || !eventID.MatchString(r.LastEventID) {
+		return false
+	}
+	r.Gap = gap
+	s.mtx.Lock()
+	onReady := s.onReady
+	s.mtx.Unlock()
+	if onReady != nil {
+		onReady(ctx, r)
+	}
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	s.lastEventID = r.LastEventID
+	return true
+}
+
+// advance moves the cursor to a change handled, never back: ids sort by
+// time, but may come slightly out of order.
+func (s *Socket) advance(id string) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	if id > s.lastEventID && eventID.MatchString(id) {
+		s.lastEventID = id
 	}
 }
 

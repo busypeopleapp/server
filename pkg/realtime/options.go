@@ -135,6 +135,13 @@ func WithKeepalive(d time.Duration) Option {
 	}
 }
 
+// WithLastEventID sets the cursor the first connection catches up from: the
+// [Socket.LastEventID] kept by an earlier run, for the same user. Empty, it
+// catches up on nothing.
+func WithLastEventID(id string) Option {
+	return func(o *options) { o.lastEventID = id }
+}
+
 // options are a socket's settings.
 type options struct {
 	http             *http.Client
@@ -147,6 +154,7 @@ type options struct {
 	handshakeTimeout time.Duration
 	maxFrame         int64
 	queueSize        int
+	lastEventID      string
 }
 
 func defaultOptions() options {

@@ -40,6 +40,14 @@ func connectSession(
 	subscribed bool,
 ) *websocket.Conn {
 	t.Helper()
+	expectSocket(t, m, user, ws, subscribed)
+	return serveSocket(t, i, user, session)
+}
+
+// expectSocket expects what serving a socket of `user`, member of `ws`,
+// calls.
+func expectSocket(t *testing.T, m *mocks, user, ws types.IDV7, subscribed bool) {
+	t.Helper()
 	m.workspaces.On("GetUserWorkspaces", mock.Anything, user).
 		Return([]workspaces.Workspace{workspaceMock(t, ws)}, nil).Once()
 	if !subscribed {
@@ -48,7 +56,6 @@ func connectSession(
 	// Already online: no presence change to publish.
 	m.redis.On("ZAdd", mock.Anything, onlineKey, mock.Anything).Return(redis.NewIntResult(0, nil)).Maybe()
 	m.redis.On("ZAdd", mock.Anything, activeKey, mock.Anything).Return(redis.NewIntResult(0, nil)).Maybe()
-	return serveSocket(t, i, user, session)
 }
 
 // expectSubscribe expects the subscriptions of an instance to a
@@ -65,13 +72,26 @@ func expectSubscribe(m *mocks, ws types.IDV7) {
 // client side once the server registered it.
 func serveSocket(t *testing.T, i *realtime.Instance, user, session types.IDV7) *websocket.Conn {
 	t.Helper()
+	conn := dialSocket(t, i, user, session, nil)
+	require.Equal(t, realtime.FrameReady, readFrame(t, conn).Type)
+
+	// The read loop starts after registration: a pong proves it.
+	require.NoError(t, conn.WriteJSON(realtime.Frame{Type: realtime.FramePing}))
+	assert.Equal(t, realtime.FramePong, readFrame(t, conn).Type)
+	return conn
+}
+
+// dialSocket serves one socket of a user's session, catching up from
+// `last` when given, and returns the client side.
+func dialSocket(t *testing.T, i *realtime.Instance, user, session types.IDV7, last *types.IDV7) *websocket.Conn {
+	t.Helper()
 	upgrader := websocket.Upgrader{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		conn, err := upgrader.Upgrade(w, r, nil)
 		if !assert.NoError(t, err) {
 			return
 		}
-		assert.NoError(t, i.Serve(context.Background(), conn, user, session))
+		assert.NoError(t, i.Serve(context.Background(), conn, user, session, last))
 	}))
 	t.Cleanup(srv.Close)
 
@@ -79,10 +99,6 @@ func serveSocket(t *testing.T, i *realtime.Instance, user, session types.IDV7) *
 	require.NoError(t, err)
 	_ = resp.Body.Close()
 	t.Cleanup(func() { _ = conn.Close() })
-
-	// The read loop starts after registration: a pong proves it.
-	require.NoError(t, conn.WriteJSON(realtime.Frame{Type: realtime.FramePing}))
-	assert.Equal(t, realtime.FramePong, readFrame(t, conn).Type)
 	return conn
 }
 

@@ -7,13 +7,22 @@ Serves the [realtime](../../../realtime/README.md) WebSocket, its tickets and pr
 | Method | Path                 | Auth                                                                           | Status | Description                             |
 |--------|----------------------|--------------------------------------------------------------------------------|--------|-----------------------------------------|
 | POST   | `/realtime/tickets`  | [`AuthenticatedUser`](../../middlewares/auth/README.md), any integration token | `201`  | Create a ticket to open the socket      |
-| GET    | `/realtime`          | `ticket` query parameter (`last_event_id` for an integration)                  | `101`  | Open the WebSocket                      |
+| GET    | `/realtime`          | `ticket` query parameter                                                       | `101`  | Open the WebSocket                      |
+| GET    | `/realtime/events`   | [`AuthenticatedUser`](../../middlewares/auth/README.md)                        | `200`  | List the changes since an event         |
 | PUT    | `/realtime/presence` | [`AuthenticatedUser`](../../middlewares/auth/README.md)                        | `204`  | Set my status (`online`, `away`, `dnd`) |
 | GET    | `/realtime/presence` | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md)          | `200`  | Presence of workspace members           |
 
 ## GET /realtime
 
 Registered with `rest.Server.AddRawRoute`, outside the typed pipeline: it is not in the OpenAPI specs. The `ticket` query parameter, from `POST /realtime/tickets`, authenticates it (single use, 30 s); an invalid ticket is a `401` and, for a browser's ticket, an Origin that is not an allowed CORS origin a `403`, both before the upgrade (see [Native apps](#native-apps)). Frames, close codes and timings are described in the [realtime package](../../../realtime/README.md).
+
+It takes an optional `last_event_id` query parameter, to [catch up](../../../realtime/README.md#catch-up) on the changes missed; a value that is not an event id (UUIDv7) is a `400` before the ticket is used.
+
+## GET /realtime/events
+
+The changes a member's socket would replay from the cursor `after`, for an app that wakes up without opening one: `{list, next, last_event_id}`, up to 500 changes a page, oldest first. While there is a `next`, pass it as `page` with the same `after`; the last page has the `last_event_id` to keep instead. The changes of the minute before `after` come again, on the first page only.
+
+A cursor older than the retention, or from the future, is a `410` (`Gone`): reload everything. There is no limit on the number of changes, unlike the socket's. Chat events are not included: read them with `GET /chats/sync`. It works without the cache store too.
 
 ## Native apps
 
@@ -32,7 +41,7 @@ A ticket of a server from before the flag (`<user>:<session>`) reads as a browse
 `GET /realtime` with an integration's ticket:
 
 - skips the Origin check: the ticket comes from the integration's token, which a browser never holds on its own, and integrations run as services that send no Origin;
-- takes an optional `last_event_id` query parameter, the id of the last event the integration got (from a webhook or the socket), to catch up from; a value that is not an event id (UUIDv7) is a `400` before the ticket is used. A member's socket ignores it.
+- takes an optional `last_event_id` query parameter, the id of the last event the integration got (from a webhook or the socket), to catch up from; a value that is not an event id (UUIDv7) is a `400` before the ticket is used.
 
 The socket receives the integration's events only; see [Integration sockets](../../../realtime/README.md#integration-sockets).
 
@@ -51,5 +60,6 @@ With realtime disabled (no cache store), `POST /realtime/tickets`, `GET /realtim
 | Dependency                                          | Description                   |
 |-----------------------------------------------------|-------------------------------|
 | [`Realtime`](../../../realtime/README.md)           | Tickets, sockets, presence    |
-| [`Workspaces`](../../../workspaces/README.md)       | Membership check for presence |
+| [`Changes`](../../../realtime/README.md#catch-up)   | The changes since a cursor    |
+| [`Workspaces`](../../../workspaces/README.md)       | Membership, user's workspaces |
 | [`OriginChecker`](../../middlewares/cors/README.md) | Allowed origins of the socket |
