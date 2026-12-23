@@ -358,7 +358,7 @@ A `customEmoji` inline node (`shortcode`, without colons; every profile) is a [c
 
 ## Search
 
-`Search` finds the pages of a workspace, not trashed, the viewer sees (the same filter as `List`), whose name or latest version's text (the blocks' Markdown) holds words starting with each word looked for (10 at most), with PostgreSQL full-text search and the language-neutral `simple` configuration (GIN indexes on names and blocks). Results come best first (a name match counts twice), each with an excerpt of its best matching block, matches between U+0002 and U+0003.
+`Search` finds the pages of a workspace, not trashed, the viewer sees (the same filter as `List`), whose name or latest version's text (the blocks' Markdown) holds words starting with each word looked for (10 at most), with PostgreSQL full-text search and the `search_unaccent` configuration: language-neutral, and blind to case and accents, so `dejeuner` finds `Déjeuner` and the reverse. No index serves it: it reads the text of every page of the workspace. Results come best first (a name match counts twice), each with an excerpt of its best matching block, matches between U+0002 and U+0003.
 
 ## Favorites, recent pages and trash
 

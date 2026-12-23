@@ -89,23 +89,23 @@ LIMIT $1;
 -- name: SearchDocuments :many
 --
 -- Pages of a workspace, not trashed, the viewer can see, whose name or
--- latest version's text matches a full-text query (`simple`
--- configuration), best first, with an excerpt of the best matching block
--- (matches between U+0002 and U+0003). @labels keeps the pages matching
+-- latest version's text matches a full-text query (`search_unaccent`
+-- configuration: case and accents ignored), best first, with an excerpt of
+-- the best matching block, as written (matches between U+0002 and U+0003). @labels keeps the pages matching
 -- a label filter (see labels_match).
 --
 SELECT d.*, m.score::REAL AS score, COALESCE(m.excerpt, '')::TEXT AS excerpt, COUNT(1) OVER() AS full_count
 FROM documents d
 CROSS JOIN LATERAL (
     SELECT
-        ts_rank(to_tsvector('simple', d.name), to_tsquery('simple', sqlc.arg(query)::TEXT)) * 2
-            + COALESCE(MAX(ts_rank(to_tsvector('simple', COALESCE(b.text_content, '')), to_tsquery('simple', sqlc.arg(query)::TEXT))), 0) AS score,
+        ts_rank(to_tsvector('search_unaccent', d.name), to_tsquery('search_unaccent', sqlc.arg(query)::TEXT)) * 2
+            + COALESCE(MAX(ts_rank(to_tsvector('search_unaccent', COALESCE(b.text_content, '')), to_tsquery('search_unaccent', sqlc.arg(query)::TEXT))), 0) AS score,
         (ARRAY_AGG(
-            ts_headline('simple', b.text_content, to_tsquery('simple', sqlc.arg(query)::TEXT),
+            ts_headline('search_unaccent', b.text_content, to_tsquery('search_unaccent', sqlc.arg(query)::TEXT),
                 'StartSel=' || CHR(2) || ', StopSel=' || CHR(3) || ', MaxWords=30, MinWords=10, MaxFragments=1')
-            ORDER BY ts_rank(to_tsvector('simple', COALESCE(b.text_content, '')), to_tsquery('simple', sqlc.arg(query)::TEXT)) DESC
-        ) FILTER (WHERE to_tsvector('simple', COALESCE(b.text_content, '')) @@ to_tsquery('simple', sqlc.arg(query)::TEXT)))[1] AS excerpt,
-        BOOL_OR(to_tsvector('simple', COALESCE(b.text_content, '')) @@ to_tsquery('simple', sqlc.arg(query)::TEXT)) AS in_text
+            ORDER BY ts_rank(to_tsvector('search_unaccent', COALESCE(b.text_content, '')), to_tsquery('search_unaccent', sqlc.arg(query)::TEXT)) DESC
+        ) FILTER (WHERE to_tsvector('search_unaccent', COALESCE(b.text_content, '')) @@ to_tsquery('search_unaccent', sqlc.arg(query)::TEXT)))[1] AS excerpt,
+        BOOL_OR(to_tsvector('search_unaccent', COALESCE(b.text_content, '')) @@ to_tsquery('search_unaccent', sqlc.arg(query)::TEXT)) AS in_text
     FROM documents_versions v
     JOIN documents_versions_blocks vb ON vb.document_version = v.id
     JOIN documents_blocks b ON b.id = vb.block_id
@@ -115,7 +115,7 @@ CROSS JOIN LATERAL (
 WHERE d.workspace = $1
   AND d.profile = 'page'
   AND d.trashed_at IS NULL
-  AND (to_tsvector('simple', d.name) @@ to_tsquery('simple', sqlc.arg(query)::TEXT) OR COALESCE(m.in_text, FALSE))
+  AND (to_tsvector('search_unaccent', d.name) @@ to_tsquery('search_unaccent', sqlc.arg(query)::TEXT) OR COALESCE(m.in_text, FALSE))
   AND (sqlc.narg('label_values')::UUID[] IS NULL
        OR d.id IN (
            SELECT dl.document FROM documents_labels dl
