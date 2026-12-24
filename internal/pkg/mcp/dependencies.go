@@ -278,8 +278,8 @@ type Labels interface {
 	Filter(ctx context.Context, scope labels.Scope, filter string, tx ...pgx.Tx) (*labels.Filter, error)
 }
 
-// Documents is the subset of the documents handler the document tools,
-// and task descriptions, use.
+// Documents is the subset of the documents handler the document and
+// reminder tools, and task descriptions, use.
 type Documents interface {
 	RequireEnabled(ctx context.Context, workspace types.IDV7) error
 	Allowed(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) error
@@ -366,6 +366,10 @@ type Documents interface {
 		actor *types.IDV7,
 	) error
 	DeleteComment(ctx context.Context, workspace types.IDV7, c documents.Comment) error
+	ListReminders(ctx context.Context, params documents.ListRemindersParams) ([]documents.Reminder, int64, error)
+	CreateReminder(ctx context.Context, params documents.CreateReminderParams) (documents.Reminder, error)
+	SetReminderDone(ctx context.Context, workspace, user, id types.IDV7, done bool) (documents.Reminder, error)
+	SetReminderDisabled(ctx context.Context, workspace, user, id types.IDV7, disabled bool) (documents.Reminder, error)
 }
 
 // Calendars is the subset of the calendars handler the calendar tools
@@ -400,6 +404,13 @@ type Calendars interface {
 		params calendars.UpdateEventParams,
 		actor calendars.Actor,
 	) (calendars.Event, error)
+	DeleteEvent(
+		ctx context.Context,
+		workspace, id types.IDV7,
+		scope calendars.Scope,
+		occurrence *time.Time,
+		actor calendars.Actor,
+	) error
 	Answer(
 		ctx context.Context,
 		workspace, id types.IDV7,
@@ -410,7 +421,8 @@ type Calendars interface {
 	) (calendars.Event, error)
 }
 
-// Chats is the subset of the chats handler the channel tools use.
+// Chats is the subset of the chats handler the channel and reminder tools
+// use.
 type Chats interface {
 	RequireEnabled(ctx context.Context, workspace types.IDV7) error
 	ListMine(ctx context.Context, workspace, user types.IDV7, p chats.ListParams) ([]chats.ChatWithMember, error)
@@ -419,6 +431,7 @@ type Chats interface {
 		workspace, chat types.IDV7,
 		actor chats.Actor,
 	) (chats.ChatWithMember, error)
+	Quote(ctx context.Context, workspace, id types.IDV7, actor chats.Actor) (chats.Message, chats.ChatWithMember, error)
 	Messages(
 		ctx context.Context,
 		workspace, chat types.IDV7,

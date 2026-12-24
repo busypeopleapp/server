@@ -1,0 +1,272 @@
+package mcp_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
+
+	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/documents"
+	"busypeople.tech/server/internal/pkg/mcp"
+	"busypeople.tech/server/internal/pkg/oauth"
+	"busypeople.tech/server/pkg/types"
+	"busypeople.tech/server/testhelpers"
+)
+
+// monday is the day of the test reminders.
+var monday = time.Date(2027, 1, 4, 0, 0, 0, 0, time.UTC)
+
+// chatIn is a chat with a visibility.
+func chatIn(id types.IDV7, visibility repository.ChatVisibility) chats.ChatWithMember {
+	return chats.ChatWithMember{ID: id, Name: "Launch", Visibility: visibility}
+}
+
+// writer returns a handler for one call of a caller who writes.
+func writer(t *testing.T) (*mcp.Handler, *mocks) {
+	t.Helper()
+	h, m := getHandler(t)
+	m.expectCaller(t, false, mcp.ScopeRead, mcp.ScopeWrite)
+	m.expectToolCall()
+	m.expectNicknames(false)
+	return h, m
+}
+
+func Test_CreateReminder(t *testing.T) {
+	ws := testhelpers.GetTestWorkspace(t).ID()
+	id, chat, message := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+
+	t.Run("alone, for the user only", func(t *testing.T) {
+		h, m := writer(t)
+		due := time.Date(2027, 1, 4, 8, 30, 0, 0, time.UTC)
+		m.documents.On("CreateReminder", mock.Anything, documents.CreateReminderParams{
+			Workspace: ws, User: userID, CreatedBy: userID, Note: "Call Bob", Date: monday, Time: "09:30",
+		}).Return(documents.Reminder{
+			ID: id, User: userID, CreatedBy: types.NewNullIDV7FromIDV7(&userID), Note: "Call Bob", Date: monday,
+			Time: "09:30", Source: documents.ReminderNote, DueAt: due,
+		}, nil).Once()
+		var out mcp.Reminder
+		res := call(t, h, "create_reminder", map[string]any{
+			"note": " Call Bob ", "date": "2027-01-04", "time": "09:30",
+		}, &out)
+		require.False(t, res.IsError, toolText(res))
+		assert.Equal(t, mcp.Reminder{
+			ID: id.String(), Note: "Call Bob", Source: "note", Date: "2027-01-04", Time: "09:30", DueAt: due,
+		}, out)
+		assert.Equal(t, &oauth.Target{Type: "reminder", ID: id.String()}, m.calls[0].Target,
+			"the history has no note")
+	})
+
+	t.Run("nobody else can be reminded", func(t *testing.T) {
+		h, m := getHandler(t)
+		m.expectCaller(t, false, mcp.ScopeRead, mcp.ScopeWrite)
+		w := post(h, "tools/call", map[string]any{"name": "create_reminder", "arguments": map[string]any{
+			"note": "Call Bob", "date": "2027-01-04", "for": types.NewIDV7Random().String(),
+		}})
+		assert.Contains(t, w.Body.String(), "for")
+		m.documents.AssertNotCalled(t, "CreateReminder", mock.Anything, mock.Anything)
+	})
+
+	for _, tt := range []struct {
+		visibility repository.ChatVisibility
+		private    bool
+		name       string
+	}{
+		{repository.ChatVisibilityPublic, false, "Launch"},
+		{repository.ChatVisibilityPrivate, true, ""},
+	} {
+		t.Run(fmt.Sprintf("about a message of a %s conversation", tt.visibility), func(t *testing.T) {
+			h, m := writer(t)
+			c := chatIn(chat, tt.visibility)
+			m.chats.On("Quote", mock.Anything, ws, message, chats.Actor{User: userID}).
+				Return(chats.Message{ID: message}, c, nil).Once()
+			m.chats.On("RequireReader", mock.Anything, ws, chat, chats.Actor{User: userID}).Return(c, nil).Once()
+			m.documents.On("CreateReminder", mock.Anything, mock.MatchedBy(func(p documents.CreateReminderParams) bool {
+				return p.Private == tt.private && p.Chat.IDV7 == chat && p.Message.IDV7 == message
+			})).Return(documents.Reminder{
+				ID: id, Date: monday, Source: documents.ReminderChat, Chat: types.NewNullIDV7FromIDV7(&chat),
+				ChatName: "Launch", Message: types.NewNullIDV7FromIDV7(&message),
+			}, nil).Once()
+			var out mcp.Reminder
+			res := call(t, h, "create_reminder", map[string]any{
+				"date": "2027-01-04", "channel": chat.String(), "message": message.String(),
+			}, &out)
+			require.False(t, res.IsError, toolText(res))
+			assert.Equal(t, chat.String(), out.Channel)
+			assert.Equal(t, message.String(), out.Message)
+			assert.Equal(t, tt.name, out.ChannelName)
+		})
+	}
+
+	t.Run("not from a conversation the user does not read", func(t *testing.T) {
+		h, m := writer(t)
+		m.chats.On("RequireReader", mock.Anything, ws, chat, mock.Anything).
+			Return(chats.ChatWithMember{}, chats.ErrNoSuchChat).Once()
+		res := call(t, h, "create_reminder", map[string]any{"date": "2027-01-04", "channel": chat.String()}, nil)
+		assert.True(t, res.IsError)
+		assert.Contains(t, toolText(res), "no such conversation")
+	})
+
+	t.Run("not about a message of another conversation", func(t *testing.T) {
+		h, m := writer(t)
+		m.chats.On("Quote", mock.Anything, ws, message, mock.Anything).
+			Return(chats.Message{}, chatIn(types.NewIDV7Random(), repository.ChatVisibilityPublic), nil).Once()
+		res := call(t, h, "create_reminder", map[string]any{
+			"date": "2027-01-04", "channel": chat.String(), "message": message.String(),
+		}, nil)
+		assert.True(t, res.IsError)
+		assert.Contains(t, toolText(res), "no such message")
+	})
+
+	for name, tt := range map[string]struct {
+		args map[string]any
+		text string
+	}{
+		"a date with a time": {map[string]any{"note": "a", "date": "2027-01-04T09:30:00Z"}, "date is not a day"},
+		"a message alone":    {map[string]any{"date": "2027-01-04", "message": message.String()}, "needs its channel"},
+	} {
+		t.Run("refuses "+name, func(t *testing.T) {
+			h, _ := writer(t)
+			res := call(t, h, "create_reminder", tt.args, nil)
+			assert.True(t, res.IsError)
+			assert.Contains(t, toolText(res), tt.text)
+		})
+	}
+
+	for err, want := range map[error][2]string{
+		documents.ErrNoteRequired:     {oauth.OutcomeError, "give a note"},
+		documents.ErrPrivateNote:      {oauth.OutcomeError, "take no note"},
+		documents.ErrInvalidReminder:  {oauth.OutcomeError, "HH:MM"},
+		documents.ErrTooManyReminders: {oauth.OutcomeDenied, "100 reminders"},
+	} {
+		t.Run(err.Error(), func(t *testing.T) {
+			h, m := writer(t)
+			m.documents.On("CreateReminder", mock.Anything, mock.Anything).Return(documents.Reminder{}, err).Once()
+			res := call(t, h, "create_reminder", map[string]any{"date": "2027-01-04"}, nil)
+			assert.True(t, res.IsError)
+			assert.Contains(t, toolText(res), want[1])
+			assert.Equal(t, want[0], m.calls[0].Outcome)
+		})
+	}
+}
+
+func Test_ListReminders(t *testing.T) {
+	ws := testhelpers.GetTestWorkspace(t).ID()
+
+	t.Run("in a state, private conversations unnamed", func(t *testing.T) {
+		h, m := getHandler(t)
+		m.expectCaller(t, false, mcp.ScopeRead)
+		m.expectToolCall()
+		m.expectNicknames(false)
+		open, private, page, bob := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+		m.users.On("Get", mock.Anything, bob).Return(testUser(t), nil).Once()
+		of := func(chat types.IDV7) documents.Reminder {
+			return documents.Reminder{
+				ID: types.NewIDV7Random(), Date: monday, Source: documents.ReminderChat,
+				Chat: types.NewNullIDV7FromIDV7(&chat), ChatName: "Launch", CreatedBy: types.NewNullIDV7FromIDV7(&bob),
+			}
+		}
+		m.documents.On("ListReminders", mock.Anything, documents.ListRemindersParams{
+			Workspace: ws,
+			Viewer:    documents.Viewer{User: userID},
+			State:     documents.ReminderOverdue,
+			Limit:     5,
+			Offset:    10,
+		}).Return([]documents.Reminder{of(open), of(open), of(private), {
+			ID: types.NewIDV7Random(), Date: monday, Source: documents.ReminderTodo,
+			Document: types.NewNullIDV7FromIDV7(&page), DocumentName: "Plan",
+		}}, int64(14), nil).Once()
+		// Each conversation is looked up once.
+		m.chats.On("RequireReader", mock.Anything, ws, open, mock.Anything).
+			Return(chatIn(open, repository.ChatVisibilityPublic), nil).Once()
+		m.chats.On("RequireReader", mock.Anything, ws, private, mock.Anything).
+			Return(chatIn(private, repository.ChatVisibilityPrivate), nil).Once()
+		var out mcp.ListRemindersOutput
+		res := call(t, h, "list_reminders", map[string]any{"state": "overdue", "limit": 5, "offset": 10}, &out)
+		require.False(t, res.IsError, toolText(res))
+		assert.Equal(t, int64(14), out.Total)
+		require.Len(t, out.Reminders, 4)
+		assert.Equal(t, "Launch", out.Reminders[1].ChannelName)
+		require.NotNil(t, out.Reminders[1].SetBy)
+		assert.Equal(t, bob.String(), out.Reminders[1].SetBy.ID)
+		assert.Empty(t, out.Reminders[2].ChannelName)
+		assert.Equal(t, "Plan", out.Reminders[3].DocumentName)
+		assert.Nil(t, out.Reminders[3].SetBy)
+	})
+
+	t.Run("refuses an unknown state", func(t *testing.T) {
+		h, m := getHandler(t)
+		m.expectCaller(t, false, mcp.ScopeRead)
+		m.expectToolCall()
+		res := call(t, h, "list_reminders", map[string]any{"state": "late"}, nil)
+		assert.True(t, res.IsError)
+		assert.Contains(t, toolText(res), "state is")
+	})
+}
+
+func Test_UpdateReminder(t *testing.T) {
+	ws, id := testhelpers.GetTestWorkspace(t).ID(), types.NewIDV7Random()
+
+	for field, method := range map[string]string{"done": "SetReminderDone", "disabled": "SetReminderDisabled"} {
+		for _, value := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s %t", field, value), func(t *testing.T) {
+				h, m := writer(t)
+				m.documents.On(method, mock.Anything, ws, userID, id, value).
+					Return(documents.Reminder{ID: id, Date: monday, Done: value}, nil).Once()
+				var out mcp.Reminder
+				res := call(t, h, "update_reminder", map[string]any{"reminder": id.String(), field: value}, &out)
+				require.False(t, res.IsError, toolText(res))
+				assert.Equal(t, value, out.Done)
+			})
+		}
+	}
+
+	for name, args := range map[string]map[string]any{
+		"nothing": {"reminder": id.String()},
+		"both":    {"reminder": id.String(), "done": true, "disabled": true},
+	} {
+		t.Run("refuses "+name, func(t *testing.T) {
+			h, _ := writer(t)
+			res := call(t, h, "update_reminder", args, nil)
+			assert.True(t, res.IsError)
+			assert.Contains(t, toolText(res), "one at a time")
+		})
+	}
+
+	for err, text := range map[error]string{
+		documents.ErrNoSuchReminder: "no such reminder",
+		documents.ErrTodoReminder:   "to-do",
+		documents.ErrReminderSent:   "already sent",
+	} {
+		t.Run(err.Error(), func(t *testing.T) {
+			h, m := writer(t)
+			m.documents.On("SetReminderDone", mock.Anything, ws, userID, id, true).
+				Return(documents.Reminder{}, err).Once()
+			res := call(t, h, "update_reminder", map[string]any{"reminder": id.String(), "done": true}, nil)
+			assert.True(t, res.IsError)
+			assert.Contains(t, toolText(res), text)
+		})
+	}
+}
+
+func Test_ServerInstructions_Planning(t *testing.T) {
+	h, m := getHandler(t)
+	m.expectCaller(t, false, mcp.ScopeRead)
+	w := post(h, "initialize", map[string]any{
+		"protocolVersion": "2025-06-18", "capabilities": map[string]any{},
+		"clientInfo": map[string]any{"name": "test", "version": "1"},
+	})
+	var resp rpc
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp), w.Body.String())
+	var out struct {
+		Instructions string `json:"instructions"`
+	}
+	require.NoError(t, json.Unmarshal(resp.Result, &out))
+	assert.Contains(t, out.Instructions, mcp.PlanningGuide)
+	assert.Contains(t, out.Instructions, mcp.MarkdownGuide)
+}

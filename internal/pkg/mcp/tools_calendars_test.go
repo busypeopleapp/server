@@ -231,3 +231,69 @@ func Test_Event_CallGuests(t *testing.T) {
 		assert.False(t, res.IsError, toolText(res))
 	})
 }
+
+func Test_DeleteEvent(t *testing.T) {
+	id := types.NewIDV7Random()
+	occurrence := time.Date(2027, 1, 4, 9, 0, 0, 0, time.UTC)
+	at := occurrence.Format(time.RFC3339)
+	single := calendars.Event{ID: id, Title: "Review"}
+	series := calendars.Event{ID: id, Title: "Review", Recurrence: "FREQ=WEEKLY"}
+	changed := calendars.Event{ID: id, Title: "Review", Parent: new(types.NewIDV7Random())}
+
+	for _, tt := range []struct {
+		name   string
+		event  calendars.Event
+		args   map[string]any
+		scope  calendars.Scope
+		refuse string
+	}{
+		{name: "an event", event: single, scope: calendars.ScopeAll},
+		{name: "a series, told so", event: series, args: map[string]any{"scope": "all"}, scope: calendars.ScopeAll},
+		{name: "a series, not told", event: series, refuse: "this event repeats"},
+		{name: "one, of no occurrence", event: series, args: map[string]any{"scope": "one"}, refuse: "this event repeats"},
+		{name: "an occurrence", event: series, args: map[string]any{"occurrence": at}, scope: calendars.ScopeOne},
+		{
+			name: "an occurrence and the next", event: series,
+			args: map[string]any{"occurrence": at, "scope": "following"}, scope: calendars.ScopeFollowing,
+		},
+		{name: "an occurrence changed on its own", event: changed, scope: calendars.ScopeOne},
+		{name: "an unknown scope", event: single, args: map[string]any{"scope": "some"}, refuse: "scope is"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			h, m := getHandler(t)
+			m.expectCaller(t, false, mcp.ScopeRead, mcp.ScopeWrite)
+			m.expectToolCall()
+			m.calendars.On("Event", mock.Anything, mock.Anything, id, mock.Anything).Return(tt.event, nil).Once()
+			args := map[string]any{"event": id.String()}
+			maps.Copy(args, tt.args)
+			if tt.refuse != "" {
+				res := call(t, h, "delete_event", args, nil)
+				assert.True(t, res.IsError)
+				assert.Contains(t, toolText(res), tt.refuse)
+				return
+			}
+			m.calendars.On("DeleteEvent", mock.Anything, mock.Anything, id, tt.scope,
+				mock.MatchedBy(func(o *time.Time) bool {
+					return (o != nil) == (args["occurrence"] != nil) && (o == nil || o.Equal(occurrence))
+				}), calendars.Actor{User: userID}).Return(nil).Once()
+			var out mcp.DeleteEventOutput
+			res := call(t, h, "delete_event", args, &out)
+			require.False(t, res.IsError, toolText(res))
+			assert.Equal(t, mcp.DeleteEventOutput{
+				Deleted: true, Event: id.String(), Title: "Review", Scope: string(tt.scope),
+			}, out)
+		})
+	}
+
+	t.Run("not one of a calendar the user may not change", func(t *testing.T) {
+		h, m := getHandler(t)
+		m.expectCaller(t, false, mcp.ScopeRead, mcp.ScopeWrite)
+		m.expectToolCall()
+		m.calendars.On("Event", mock.Anything, mock.Anything, id, mock.Anything).Return(single, nil).Once()
+		m.calendars.On("DeleteEvent", mock.Anything, mock.Anything, id, mock.Anything, mock.Anything, mock.Anything).
+			Return(calendars.ErrForbidden).Once()
+		res := call(t, h, "delete_event", map[string]any{"event": id.String()}, nil)
+		assert.True(t, res.IsError)
+		assert.Equal(t, oauth.OutcomeDenied, m.calls[0].Outcome)
+	})
+}

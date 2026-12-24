@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -54,7 +55,7 @@ type ListEventsOutput struct {
 
 // Occurrence is an event, or one occurrence of a repeating event.
 type Occurrence struct {
-	Event             string             `json:"event"                        jsonschema:"the event id, for get_event and update_event"`
+	Event             string             `json:"event"                        jsonschema:"the event id, for get_event, update_event and delete_event"`
 	Calendar          string             `json:"calendar"`
 	Occurrence        *string            `json:"occurrence,omitempty"         jsonschema:"for a repeating event: this occurrence's original start, to change or answer it alone"`
 	Start             time.Time          `json:"start"`
@@ -165,6 +166,21 @@ type UpdateEventInput struct {
 	Attendees   *[]string `json:"attendees,omitempty"   jsonschema:"everyone invited, as user ids of members or email addresses: replaces the whole list, external_attendees included; who is left out gets a cancellation"`
 }
 
+// DeleteEventInput designates an event, or occurrences of a repeating one.
+type DeleteEventInput struct {
+	Event      string `json:"event"                jsonschema:"the event id"`
+	Occurrence string `json:"occurrence,omitempty" jsonschema:"for a repeating event: the occurrence to delete, as list_events gives it"`
+	Scope      string `json:"scope,omitempty"      jsonschema:"for a repeating event: one (this occurrence, the default with occurrence), following (this one and the next) or all (the whole series, only when told)"`
+}
+
+// DeleteEventOutput tells what was deleted.
+type DeleteEventOutput struct {
+	Deleted bool   `json:"deleted"`
+	Event   string `json:"event"           jsonschema:"the event id"`
+	Title   string `json:"title,omitempty"`
+	Scope   string `json:"scope"           jsonschema:"what was deleted: all (the event, or the whole series), one (an occurrence) or following (an occurrence and the next)"`
+}
+
 // AnswerInvitationInput answers an invitation.
 type AnswerInvitationInput struct {
 	Event      string `json:"event"                jsonschema:"the event id"`
@@ -215,6 +231,16 @@ func (h *Handler) registerCalendarTools(full, read *sdk.Server) {
 		openWorld:   true,
 		destructive: true,
 	}, h.updateEvent)
+	addTool(h, full, read, toolSpec{
+		name:  "delete_event",
+		title: "Delete an event",
+		description: "Deletes an event of a calendar the user can edit for good, or occurrences of a repeating one " +
+			"(give the occurrence, or the scope all for the whole series). Who is invited is mailed a cancellation. " +
+			"To keep it in the calendar as cancelled, use update_event with the status cancelled.",
+		write:       true,
+		openWorld:   true,
+		destructive: true,
+	}, h.deleteEvent)
 	addTool(h, full, read, toolSpec{
 		name:        "answer_invitation",
 		title:       "Answer an invitation",
@@ -403,6 +429,34 @@ func (h *Handler) updateEvent(ctx context.Context, c *Caller, in UpdateEventInpu
 		return Event{}, nil, calendarError(err)
 	}
 	return h.eventOutput(ctx, c, e), eventTarget(e), nil
+}
+
+func (h *Handler) deleteEvent(
+	ctx context.Context,
+	c *Caller,
+	in DeleteEventInput,
+) (DeleteEventOutput, *oauth.Target, error) {
+	id, err := parseID("event", in.Event)
+	if err != nil {
+		return DeleteEventOutput{}, nil, err
+	}
+	occurrence, err := parseOptionalTime("occurrence", in.Occurrence)
+	if err != nil {
+		return DeleteEventOutput{}, nil, err
+	}
+	e, err := h.calendars.Event(ctx, c.Workspace.ID(), id, calendarActor(c))
+	if err != nil {
+		return DeleteEventOutput{}, nil, calendarError(err)
+	}
+	scope, err := deleteScope(e, calendars.Scope(in.Scope), occurrence != nil)
+	if err != nil {
+		return DeleteEventOutput{}, nil, err
+	}
+	if err = h.calendars.DeleteEvent(ctx, c.Workspace.ID(), id, scope, occurrence, calendarActor(c)); err != nil {
+		return DeleteEventOutput{}, nil, calendarError(err)
+	}
+	target := eventTarget(e)
+	return DeleteEventOutput{Deleted: true, Event: target.ID, Title: target.Label, Scope: string(scope)}, target, nil
 }
 
 // updateInvited reads who a change of an event invites, and who joins its
@@ -663,6 +717,28 @@ func externalOut(list []calendars.ExternalAttendee) []ExternalAttendee {
 		out = append(out, ExternalAttendee{Email: a.Email, Answer: string(a.Answer), Comment: a.Comment})
 	}
 	return out
+}
+
+// deleteScope is what delete_event deletes of an event. A repeating one is
+// never deleted whole unless told: a scope left out would lose the series.
+func deleteScope(e calendars.Event, scope calendars.Scope, occurrence bool) (calendars.Scope, error) {
+	switch scope {
+	case "", calendars.ScopeAll, calendars.ScopeOne, calendars.ScopeFollowing:
+	default:
+		return "", Invalid("scope is all, one or following")
+	}
+	switch {
+	case e.Parent != nil: // An occurrence changed on its own, which its id designates.
+		return cmp.Or(scope, calendars.ScopeOne), nil
+	case e.Recurrence == "":
+		return calendars.ScopeAll, nil
+	case scope == calendars.ScopeAll:
+		return scope, nil
+	case !occurrence:
+		return "", Invalid("this event repeats: give the occurrence to delete, as list_events gives it, " +
+			"or the scope all to delete the whole series")
+	}
+	return cmp.Or(scope, calendars.ScopeOne), nil
 }
 
 // eventTarget is an event, for the call history.
