@@ -12,6 +12,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/mailing/mails"
@@ -32,6 +33,9 @@ var (
 	// ErrInvalidStorage is returned when INIT_STORAGE is not the JSON
 	// object `POST /storages/s3` takes.
 	ErrInvalidStorage = errors.New("invalid INIT_STORAGE")
+	// ErrInvalidCallsNodes is returned when INIT_CALLS_NODES is not a JSON
+	// array of valid nodes.
+	ErrInvalidCallsNodes = errors.New("invalid INIT_CALLS_NODES")
 	// ErrMailingDisabled is returned when INIT_ADMIN_EMAIL is set but no
 	// mail can be sent to the admin.
 	ErrMailingDisabled = errors.New("mailing is disabled")
@@ -52,6 +56,10 @@ func (i *I) Run(ctx context.Context) error {
 	if unattended {
 		return i.RunUnattended(ctx)
 	}
+	// Without INIT_CALLS_NODES here: no node comes from it anymore.
+	if err = i.SeedCallsNodes(ctx); err != nil {
+		return err
+	}
 	for _, step := range []func(context.Context) (bool, error){
 		i.CheckAdministrator,
 		i.CheckWorkspace,
@@ -69,10 +77,11 @@ func (i *I) Run(ctx context.Context) error {
 }
 
 // Unattended tells whether the initialization runs without prompts: when
-// INIT_SETTINGS, INIT_STORAGE or INIT_ADMIN_EMAIL is set, or a SaaS manages
-// the instance (its public keys are set), as no one answers prompts there.
+// INIT_SETTINGS, INIT_STORAGE, INIT_CALLS_NODES or INIT_ADMIN_EMAIL is set,
+// or a SaaS manages the instance (its public keys are set), as no one
+// answers prompts there.
 func (i *I) Unattended(ctx context.Context) (bool, error) {
-	if i.Config.Settings != "" || i.Config.Storage != "" || i.Config.AdminEmail != "" {
+	if i.Config.Settings != "" || i.Config.Storage != "" || i.Config.CallsNodes != "" || i.Config.AdminEmail != "" {
 		return true, nil
 	}
 	keys, err := i.Settings.GetString(ctx, saas.SettingsCategory, saas.SettingsPublicKeys)
@@ -84,8 +93,8 @@ func (i *I) Unattended(ctx context.Context) (bool, error) {
 
 // RunUnattended writes the settings of INIT_SETTINGS that are still unset,
 // checks that the app domain is set, creates the default storage of
-// INIT_STORAGE when there is none, then the admin of INIT_ADMIN_EMAIL when
-// there is none. It creates no workspace: a SaaS
+// INIT_STORAGE when there is none, the nodes of INIT_CALLS_NODES that are
+// missing, then the admin of INIT_ADMIN_EMAIL when there is none. It creates no workspace: a SaaS
 // puts them, or an instance admin creates them.
 func (i *I) RunUnattended(ctx context.Context) error {
 	if err := i.SeedSettings(ctx); err != nil {
@@ -100,6 +109,9 @@ func (i *I) RunUnattended(ctx context.Context) error {
 			settings.FullKey(settings.CommonCategory, settings.CommonAppDomain))
 	}
 	if err = i.EnsureStorage(ctx); err != nil {
+		return err
+	}
+	if err = i.SeedCallsNodes(ctx); err != nil {
 		return err
 	}
 	return i.CreateNotifiedAdmin(ctx)
@@ -177,6 +189,37 @@ func (i *I) EnsureStorage(ctx context.Context) error {
 		return fmt.Errorf("failed to make the storage the default: %w", err)
 	}
 	i.Logger.Info("default storage created", zap.String("name", s.Name()))
+	return nil
+}
+
+// SeedCallsNodes registers the SFU and TURN servers of INIT_CALLS_NODES that
+// are missing, and keeps those that exist (same name or same key) as they
+// are. Without the variable, it only records that no node comes from it. An
+// invalid list registers none.
+func (i *I) SeedCallsNodes(ctx context.Context) error {
+	var in []struct {
+		Kind     repository.CallNodeKind `json:"kind"`
+		Name     string                  `json:"name"`
+		URL      string                  `json:"url"`
+		TURNURLs []string                `json:"turn_urls"`
+		Region   string                  `json:"region"`
+		Capacity int32                   `json:"capacity"`
+		Key      string                  `json:"key"`
+	}
+	if err := decodeStrict([]byte(i.Config.CallsNodes), &in); err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidCallsNodes, err)
+	}
+	nodes := make([]callnodes.InitNode, len(in))
+	for j, n := range in {
+		nodes[j] = callnodes.InitNode(n)
+	}
+	created, err := i.CallNodes.Seed(ctx, nodes)
+	if err != nil {
+		return fmt.Errorf("failed to register the nodes of INIT_CALLS_NODES: %w", err)
+	}
+	if created > 0 {
+		i.Logger.Info("call nodes registered", zap.Int("count", created))
+	}
 	return nil
 }
 

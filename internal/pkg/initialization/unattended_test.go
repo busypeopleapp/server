@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/initialization"
 	"busypeople.tech/server/internal/pkg/mailing"
@@ -52,6 +53,7 @@ func TestRun_unattendedWhenTheSaaSKeysAreSet(t *testing.T) {
 	m.settings.On("GetString", mock.Anything, saas.SettingsCategory, saas.SettingsPublicKeys).
 		Return("MCowBQYDK2VwAyEA", nil).Once()
 	expectSetting(m, appDomainKey, true)
+	m.callNodes.On("Seed", mock.Anything, []callnodes.InitNode{}).Return(0, nil).Once()
 
 	require.NoError(t, inst.Run(t.Context()))
 }
@@ -60,6 +62,8 @@ func TestRun_wizardWithoutSaaSKeysNorVariables(t *testing.T) {
 	inst, m := getInstance(t, "")
 	m.settings.On("GetString", mock.Anything, saas.SettingsCategory, saas.SettingsPublicKeys).
 		Return("", nil).Once()
+	// No node comes from INIT_CALLS_NODES anymore.
+	m.callNodes.On("Seed", mock.Anything, []callnodes.InitNode{}).Return(0, nil).Once()
 	// The wizard's first step.
 	m.read.ExpectQuery("-- name: SelectUsersInstanceAdmins").WillReturnError(errors.New("down"))
 
@@ -71,6 +75,7 @@ func TestUnattended_byVariables(t *testing.T) {
 		"settings":    {Settings: "{}"},
 		"admin email": {AdminEmail: "ops@example.test"},
 		"storage":     {Storage: "{}"},
+		"calls nodes": {CallsNodes: "[]"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			inst, _ := getInstance(t, "")
@@ -351,5 +356,49 @@ func TestEnsureStorage(t *testing.T) {
 			Return(nil, assert.AnError).Once()
 
 		require.ErrorIs(t, inst.EnsureStorage(t.Context()), assert.AnError)
+	})
+}
+
+func TestSeedCallsNodes(t *testing.T) {
+	t.Run("gives the nodes listed", func(t *testing.T) {
+		inst, m := getInstance(t, "")
+		inst.Config.CallsNodes = `[
+			{"kind": "sfu", "name": "calls-1", "url": "wss://sfu.example.test/", "capacity": 100, "key": "bpn_a"},
+			{"kind": "turn", "name": "turn-1", "turn_urls": ["turn:turn.example.test"], "capacity": 200, "region": "eu",
+				"key": "bpn_b"}
+		]`
+		m.callNodes.On("Seed", mock.Anything, []callnodes.InitNode{
+			{
+				Kind: repository.CallNodeKindSfu, Name: "calls-1", URL: "wss://sfu.example.test/", Capacity: 100,
+				Key: "bpn_a",
+			},
+			{
+				Kind: repository.CallNodeKindTurn, Name: "turn-1", TURNURLs: []string{"turn:turn.example.test"},
+				Region: "eu", Capacity: 200, Key: "bpn_b",
+			},
+		}).Return(2, nil).Once()
+
+		require.NoError(t, inst.SeedCallsNodes(t.Context()))
+	})
+
+	for name, value := range map[string]string{
+		"not an array":     `{}`,
+		"an unknown field": `[{"kind": "sfu", "address": "wss://sfu.example.test/"}]`,
+		"not JSON":         `calls-1`,
+	} {
+		t.Run("refuses "+name, func(t *testing.T) {
+			inst, _ := getInstance(t, "")
+			inst.Config.CallsNodes = value
+			require.ErrorIs(t, inst.SeedCallsNodes(t.Context()), initialization.ErrInvalidCallsNodes)
+		})
+	}
+
+	t.Run("stops on an invalid node", func(t *testing.T) {
+		inst, m := getInstance(t, "")
+		inst.Config.CallsNodes = `[{"kind": "sfu"}]`
+		m.callNodes.On("Seed", mock.Anything, mock.Anything).Return(0, callnodes.ErrInvalidName).Once()
+		err := inst.SeedCallsNodes(t.Context())
+		require.ErrorIs(t, err, callnodes.ErrInvalidName)
+		assert.ErrorContains(t, err, "INIT_CALLS_NODES")
 	})
 }

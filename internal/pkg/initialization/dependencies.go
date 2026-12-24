@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/internal/pkg/storage"
@@ -19,6 +20,11 @@ import (
 type Auth interface {
 	GetOneTimeToken(ctx context.Context, user types.IDV7, usage string, tx ...pgx.Tx) (string, time.Time, error)
 	GetValidOneTimeToken(ctx context.Context, user types.IDV7, usage string, tx ...pgx.Tx) (string, time.Time, error)
+}
+
+// CallNodes registers the SFU and TURN servers of the calls.
+type CallNodes interface {
+	Seed(ctx context.Context, nodes []callnodes.InitNode) (int, error)
 }
 
 // Mailing queues the recovery mail of an admin.

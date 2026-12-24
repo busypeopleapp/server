@@ -135,6 +135,7 @@ Core packages, not importable outside the module.
 | [`cachestore`](internal/pkg/cachestore/README.md)                       | Redis cache layer                                                       |
 | [`caldav`](internal/pkg/caldav/README.md)                               | Read-only CalDAV access to members' calendars                           |
 | [`calendars`](internal/pkg/calendars/README.md)                         | Calendars, events and repeating events                                  |
+| [`callnodes`](internal/pkg/callnodes/README.md)                         | Registry of the SFU and TURN servers of calls, and keys of their tokens |
 | [`chats`](internal/pkg/chats/README.md)                                 | Direct chats, groups, channels, topics and messages                     |
 | [`db`](internal/pkg/db/README.md)                                       | PostgreSQL connection (read/write split) and pgtype helpers             |
 | [`db/repository`](internal/pkg/db/repository/README.md)                 | sqlc-generated queries and models                                       |
@@ -182,6 +183,7 @@ Core packages, not importable outside the module.
 | [`rest/callsrest`](internal/pkg/rest/callsrest/README.md)               | Call outputs shared by resources, for members and guests                |
 | [`rest/statusesrest`](internal/pkg/rest/statusesrest/README.md)         | Task status outputs, bodies and errors shared by resources              |
 | [`rest/viaapprest`](internal/pkg/rest/viaapprest/README.md)             | AI app attribution shared by resources                                  |
+| [`roomtoken`](internal/pkg/roomtoken/README.md)                         | Room tokens and TURN credentials of calls                               |
 | [`saas`](internal/pkg/saas/README.md)                                   | Lets a SaaS, such as your own, sell and manage workspaces               |
 | [`settings`](internal/pkg/settings/README.md)                           | Typed, encrypted, cached instance settings                              |
 | [`sfu`](internal/pkg/sfu/README.md)                                     | SFU of calls (standalone or embedded)                                   |
@@ -215,6 +217,7 @@ Core packages, not importable outside the module.
 | Package                                                                          | Description                                  |
 |----------------------------------------------------------------------------------|----------------------------------------------|
 | [`resources/calendars`](internal/pkg/rest/resources/calendars/README.md)         | Calendars and events                         |
+| [`resources/callnodes`](internal/pkg/rest/resources/callnodes/README.md)         | SFU and TURN servers of calls, and keys      |
 | [`resources/chats`](internal/pkg/rest/resources/chats/README.md)                 | Chats, members and messages                  |
 | [`resources/documents`](internal/pkg/rest/resources/documents/README.md)         | Documents base: folders, pages, versions     |
 | [`resources/e2ee`](internal/pkg/rest/resources/e2ee/README.md)                   | End-to-end encryption identities             |

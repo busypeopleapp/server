@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 13:42+0100\n"
+"POT-Creation-Date: 2026-12-24 18:14+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -59,6 +59,11 @@ msgstr "Un jalon ou une tâche terminés, un sprint clos"
 msgid "A description's project"
 msgstr "Le projet d'une description"
 
+#: internal/pkg/rest/resources/callnodes/route_patch.go:64
+#: internal/pkg/rest/resources/callnodes/route_post.go:61
+msgid "A field is invalid, or does not apply to this kind of node"
+msgstr "Un champ est invalide, ou ne s’applique pas à ce type de nœud"
+
 #: internal/pkg/rest/resources/users/route_patch_me_password.go:93
 msgid ""
 "A first password needs a recent sign-in: POST /sessions/reauth first "
@@ -94,6 +99,12 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/inputs.go:497
 msgid "A message of the chat it is about (with chat only)"
 msgstr "Un message de la discussion qu'il concerne (avec chat uniquement)"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:38
+msgid "A new key was created and not used yet: the previous one still works"
+msgstr ""
+"Une nouvelle clé a été créée et n’a pas encore servi : la précédente "
+"fonctionne encore"
 
 #: internal/pkg/rest/resources/integrations/route_admin.go:260
 msgid ""
@@ -439,6 +450,10 @@ msgstr ""
 "groupe plein est conservé. Ajouter de nouveau un favori ne fait rien. "
 "Archiver un projet le retire des favoris de tout le monde."
 
+#: internal/pkg/rest/resources/callnodes/route_post.go:63
+msgid "Add a server for the calls"
+msgstr "Ajouter un serveur pour les appels"
+
 #: internal/pkg/rest/resources/projectgroups/route_put_members.go:42
 msgid "Add a user as a member of the project group."
 msgstr "Ajoute un utilisateur comme membre du groupe de projets."
@@ -516,6 +531,10 @@ msgstr ""
 msgid "Added: send the admin's browser to setup_redirect"
 msgstr ""
 "Ajoutée : envoyez le navigateur de l’administrateur vers setup_redirect"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:52
+msgid "Address of the API for the node (SFU_CONTROL_URL or TURN_CONTROL_URL)"
+msgstr "Adresse de l’API pour le nœud (SFU_CONTROL_URL ou TURN_CONTROL_URL)"
 
 #: internal/pkg/rest/callsrest/callsrest.go:49
 msgid "Address of the SFU media server"
@@ -845,11 +864,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr "Une invitation a été envoyée il y a moins d’une heure"
 
-#: internal/pkg/rest/resterrors/errors.go:138
+#: internal/pkg/rest/resterrors/errors.go:143
 msgid "An optional list of details for the error"
 msgstr "Liste optionnelle de détails relatifs à l’erreur"
 
-#: internal/pkg/rest/resterrors/errors.go:139
+#: internal/pkg/rest/resterrors/errors.go:144
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 "Liste optionnelle d’erreurs par champ lors de la soumission d’un formulaire"
@@ -979,7 +998,7 @@ msgstr ""
 "que l'instance en accepte (voir app_min_versions de GET /settings/public) : "
 "mettez-la à jour"
 
-#: internal/pkg/rest/resterrors/errors.go:163
+#: internal/pkg/rest/resterrors/errors.go:168
 msgid ""
 "AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad "
 "or cli"
@@ -987,7 +1006,7 @@ msgstr ""
 "AppUpdateRequired : le type d'application refusée : desktop, android, "
 "iphone, ipad ou cli"
 
-#: internal/pkg/rest/resterrors/errors.go:164
+#: internal/pkg/rest/resterrors/errors.go:169
 msgid ""
 "AppUpdateRequired: the oldest version of that app the instance takes "
 "(major.minor.patch)"
@@ -1217,6 +1236,10 @@ msgstr ""
 "Texte de la page qui correspond le mieux, correspondances entre U+0002 et "
 "U+0003 ; vide quand seul le nom correspond"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:32
+msgid "Bits per second, at load_at"
+msgstr "Bits par seconde, à load_at"
+
 #: internal/pkg/rest/resources/workspaces/route_patch.go:59
 msgid "Blank or too long name"
 msgstr "Nom vide ou trop long"
@@ -1294,6 +1317,50 @@ msgstr ""
 #: internal/pkg/rest/resources/chats/route_backgrounds.go:64
 msgid "Call backgrounds"
 msgstr "Fonds d’appel"
+
+#: internal/pkg/rest/resources/callnodes/route_post_rotate.go:39
+msgid ""
+"CallKeyRotating: nodes still wait for the current key; CallTurnSecretSet: "
+"the calls.turn_secret setting is set"
+msgstr ""
+"CallKeyRotating : des nœuds attendent encore la clé actuelle ; "
+"CallTurnSecretSet : le réglage calls.turn_secret est défini"
+
+#: internal/pkg/rest/resources/callnodes/route_post_key.go:50
+msgid "CallNodeEmbedded: the node is the embedded SFU"
+msgstr "CallNodeEmbedded : le nœud est le SFU intégré"
+
+#: internal/pkg/rest/resterrors/errors.go:174
+msgid "CallNodeInUse, for a TURN server: its open relays"
+msgstr "CallNodeInUse, pour un serveur TURN : ses relais ouverts"
+
+#: internal/pkg/rest/resterrors/errors.go:172
+msgid "CallNodeInUse, for an SFU: its ongoing calls"
+msgstr "CallNodeInUse, pour un SFU : ses appels en cours"
+
+#: internal/pkg/rest/resterrors/errors.go:173
+msgid "CallNodeInUse, for an SFU: the devices in its calls"
+msgstr "CallNodeInUse, pour un SFU : les appareils dans ses appels"
+
+#: internal/pkg/rest/resources/callnodes/route_delete.go:41
+msgid ""
+"CallNodeInUse: the node carries calls; CallNodeEmbedded: the node is the "
+"embedded SFU"
+msgstr ""
+"CallNodeInUse : le nœud porte des appels ; CallNodeEmbedded : le nœud est le "
+"SFU intégré"
+
+#: internal/pkg/rest/resources/callnodes/route_post.go:56
+msgid "CallNodeNameUsed: another node has this name"
+msgstr "CallNodeNameUsed : un autre nœud porte ce nom"
+
+#: internal/pkg/rest/resources/callnodes/route_patch.go:56
+msgid ""
+"CallNodeNameUsed: another node has this name; CallNodeEmbedded: the node is "
+"the embedded SFU"
+msgstr ""
+"CallNodeNameUsed : un autre nœud porte ce nom ; CallNodeEmbedded : le nœud "
+"est le SFU intégré"
 
 #: internal/pkg/rest/resources/projectgroups/route_delete_admins.go:37
 #: internal/pkg/rest/resources/projectgroups/route_delete_id.go:38
@@ -1379,6 +1446,10 @@ msgstr "Modifier un calendrier"
 #: internal/pkg/rest/resources/chats/route_members.go:111
 msgid "Change a channel member's role"
 msgstr "Modifier le rôle d’un membre du canal"
+
+#: internal/pkg/rest/resources/callnodes/route_patch.go:66
+msgid "Change a server of the calls"
+msgstr "Modifier un serveur des appels"
 
 #: internal/pkg/rest/resources/calendars/route_events.go:223
 msgid "Change an event"
@@ -1561,6 +1632,16 @@ msgstr ""
 "sign_out_other_sessions, toutes les autres sessions de l’utilisateur se "
 "terminent (raison password_changed) ; la session courante reste. Le web la "
 "coche par défaut."
+
+#: internal/pkg/rest/resources/callnodes/route_patch.go:68
+msgid ""
+"Changes the name, addresses, region, capacity or state of an SFU or TURN "
+"server. To remove one without cutting calls, set it to draining, then wait "
+"until in_use is false."
+msgstr ""
+"Modifie le nom, les adresses, la région, la capacité ou l’état d’un SFU ou "
+"d’un serveur TURN. Pour en retirer un sans couper d’appels, passez-le à "
+"draining, puis attendez que in_use soit faux."
 
 #: internal/pkg/rest/resources/workspaces/route_connections.go:174
 msgid ""
@@ -2241,6 +2322,17 @@ msgstr ""
 msgid "Creates a new plan with the given limits"
 msgstr "Crée un forfait avec les limites données"
 
+#: internal/pkg/rest/resources/callnodes/route_post_rotate.go:46
+msgid ""
+"Creates a new room or TURN key. The previous one works for an hour more once "
+"every node in service has the new one. For a key that leaked, drop_old "
+"removes the previous ones at once: devices in a call reconnect."
+msgstr ""
+"Crée une nouvelle clé de salle ou TURN. La précédente fonctionne encore une "
+"heure une fois que chaque nœud en service a la nouvelle. Pour une clé qui a "
+"fuité, drop_old retire aussitôt les précédentes : les appareils en appel se "
+"reconnectent."
+
 #: internal/pkg/rest/resources/sessions/route_post.go:124
 msgid ""
 "Creates a new session and returns the JWT token to use it, from email and "
@@ -2595,6 +2687,10 @@ msgstr "Supprimer un projet"
 msgid "Delete project group"
 msgstr "Supprimer un groupe de projets"
 
+#: internal/pkg/rest/resources/callnodes/inputs.go:66
+msgid "Delete the node even in use, which ends its calls"
+msgstr "Supprimer le nœud même utilisé, ce qui met fin à ses appels"
+
 #: internal/pkg/rest/resources/saas/route_plans.go:97
 msgid ""
 "Delete the plan the SaaS manages under this identifier, once no workspace "
@@ -2698,6 +2794,12 @@ msgstr ""
 "éléments hors de la corbeille, non gérés par l'appelant, ou déjà supprimés "
 "sont ignorés et listés avec la raison ; les autres sont supprimés un par un, "
 "avec des événements en direct document.deleted et folder.deleted."
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:27
+msgid "Deleting it would answer 409. A drained node can be stopped once false"
+msgstr ""
+"Le supprimer répondrait 409. Un nœud à draining peut être arrêté une fois à "
+"faux"
 
 #: internal/pkg/rest/resources/integrations/outputs.go:118
 msgid "Deliveries dropped past its backlog, over the last 7 days"
@@ -3257,7 +3359,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr "Événement supprimé"
 
-#: internal/pkg/rest/resterrors/errors.go:155
+#: internal/pkg/rest/resterrors/errors.go:160
 msgid "EventCallNotOpen: when the call opens"
 msgstr "EventCallNotOpen : quand l’appel ouvre"
 
@@ -3346,6 +3448,14 @@ msgid ""
 msgstr ""
 "Faux pour un groupe privé dont l’appelant n’est ni membre ni administrateur "
 "de l’espace de travail : seul son nom est donné"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:58
+msgid ""
+"False for turn when the calls.turn_secret setting is set: the other fields "
+"are then null"
+msgstr ""
+"Faux pour turn quand le réglage calls.turn_secret est défini : les autres "
+"champs sont alors nuls"
 
 #: internal/pkg/rest/resources/documents/route_navigation.go:181
 msgid "Favorite pages, newest first"
@@ -3675,6 +3785,14 @@ msgid "For a co-editing snapshot: the step version the content holds"
 msgstr ""
 "Pour un instantané de coédition : la version d'étapes que contient le contenu"
 
+#: internal/pkg/rest/resources/callnodes/inputs.go:79
+msgid ""
+"For a key that leaked: remove every previous key at once, even during a "
+"rotation, which cuts what was opened with them"
+msgstr ""
+"Pour une clé qui a fuité : retirer aussitôt toutes les clés précédentes, "
+"même pendant une rotation, ce qui coupe ce qui a été ouvert avec elles"
+
 #: internal/pkg/rest/resources/projects/outputs.go:142
 msgid ""
 "For a move (details parent): the task the subject was moved under; absent "
@@ -3859,6 +3977,10 @@ msgstr ""
 "Obtenir un projet de l’espace de travail de la session en fournissant son "
 "identifiant"
 
+#: internal/pkg/rest/resources/callnodes/route_get_by_id.go:39
+msgid "Get a server of the calls"
+msgstr "Lire un serveur des appels"
+
 #: internal/pkg/rest/resources/projects/route_get_sprint.go:64
 msgid "Get a sprint"
 msgstr "Obtenir un sprint"
@@ -3988,6 +4110,10 @@ msgstr "Obtenir l'état de coédition d'un document"
 #: internal/pkg/rest/resources/e2ee/route_backup.go:137
 msgid "Get the master password policy"
 msgstr "Obtenir la politique du mot de passe maître"
+
+#: internal/pkg/rest/resources/callnodes/route_get_keys.go:38
+msgid "Get the state of the keys of the calls"
+msgstr "Lire l’état des clés des appels"
 
 #: internal/pkg/rest/resources/workspaces/route_get_plan.go:77
 msgid "Get the workspace's plan"
@@ -4182,6 +4308,15 @@ msgstr ""
 "Donné par GET /projects/{id} et /projects/by_slug/{slug} seulement : si "
 "l’appelant peut sortir le projet de son groupe (un administrateur du groupe "
 "ou de l’espace de travail) ; faux quand le projet n’est dans aucun groupe"
+
+#: internal/pkg/rest/resources/callnodes/route_post_key.go:54
+msgid ""
+"Gives a new key, which cannot be read again. The previous one works until "
+"the new one is first used; with drop_old, it is revoked at once."
+msgstr ""
+"Donne une nouvelle clé, qui ne pourra plus être lue. La précédente "
+"fonctionne jusqu’à la première utilisation de la nouvelle ; avec drop_old, "
+"elle est révoquée aussitôt."
 
 #: internal/pkg/rest/resources/sessions/route_post_app.go:109
 msgid ""
@@ -4756,6 +4891,10 @@ msgstr ""
 msgid "Identifier of the comment"
 msgstr "Identifiant du commentaire"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:59
+msgid "Identifier of the current key"
+msgstr "Identifiant de la clé actuelle"
+
 #: internal/pkg/rest/resources/e2ee/inputs.go:47
 #: internal/pkg/rest/resources/e2ee/inputs.go:54
 msgid "Identifier of the device"
@@ -4946,6 +5085,13 @@ msgstr ""
 msgid "Identifier of the milestone"
 msgstr "Identifiant du jalon"
 
+#: internal/pkg/rest/resources/callnodes/inputs.go:24
+#: internal/pkg/rest/resources/callnodes/inputs.go:44
+#: internal/pkg/rest/resources/callnodes/inputs.go:57
+#: internal/pkg/rest/resources/callnodes/inputs.go:65
+msgid "Identifier of the node"
+msgstr "Identifiant du nœud"
+
 #: internal/pkg/rest/resources/integrations/outputs.go:205
 msgid "Identifier of the object"
 msgstr "Identifiant de l’objet"
@@ -5065,7 +5211,7 @@ msgstr "Identifiant du message de sondage"
 msgid "Identifier of the project"
 msgstr "Identifiant du projet"
 
-#: internal/pkg/rest/resterrors/errors.go:184
+#: internal/pkg/rest/resterrors/errors.go:194
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -6136,6 +6282,11 @@ msgstr ""
 msgid "Key of the feature or limit"
 msgstr "Clé de la fonctionnalité ou de la limite"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:51
+msgid "Key of the node (SFU_CONTROL_KEY or TURN_CONTROL_KEY), shown only once"
+msgstr ""
+"Clé du nœud (SFU_CONTROL_KEY ou TURN_CONTROL_KEY), montrée une seule fois"
+
 #: internal/pkg/rest/resources/saas/outputs.go:70
 msgid "Key of the quota, feature or limit, as in the plan"
 msgstr "Clé du quota, de la fonctionnalité ou de la limite, comme dans l’offre"
@@ -6728,6 +6879,10 @@ msgstr "Liste des catégories"
 msgid "List of files"
 msgstr "Liste des fichiers"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:45
+msgid "List of nodes"
+msgstr "Liste des nœuds"
+
 #: internal/pkg/rest/resources/plans/outputs.go:36
 msgid "List of plans"
 msgstr "Liste des forfaits"
@@ -6947,6 +7102,10 @@ msgstr "Lister les rappels que j'ai créés pour d'autres"
 msgid "List the scopes"
 msgstr "Lister les portées"
 
+#: internal/pkg/rest/resources/callnodes/route_get.go:55
+msgid "List the servers of the calls"
+msgstr "Lister les serveurs des appels"
+
 #: internal/pkg/rest/resources/documents/route_navigation.go:210
 msgid "List the trash"
 msgstr "Lister la corbeille"
@@ -6985,6 +7144,14 @@ msgstr "Lister qui a un document ouvert"
 #: internal/pkg/rest/resources/workspaces/route_get_settings.go:59
 msgid "List workspace settings"
 msgstr "Lister les paramètres de l’espace de travail"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:40
+msgid ""
+"Listed in INIT_CALLS_NODES at the last server init, which would create it "
+"again"
+msgstr ""
+"Présent dans INIT_CALLS_NODES au dernier server init, qui le créerait à "
+"nouveau"
 
 #: internal/pkg/rest/resources/calendars/route_calendars.go:263
 msgid ""
@@ -7977,7 +8144,7 @@ msgstr "Messages trouvés, les plus récents ou les plus pertinents d’abord"
 msgid "Messages, oldest first"
 msgstr "Messages, du plus ancien au plus récent"
 
-#: internal/pkg/rest/resterrors/errors.go:149
+#: internal/pkg/rest/resterrors/errors.go:154
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr "MfaInvalid, GuestCodeInvalid : combien de codes sont encore acceptés"
 
@@ -8039,6 +8206,20 @@ msgstr ""
 "Mot de passe actuel manquant ou erroné (erreur de champ sur "
 "current_password), ou nouveau mot de passe refusé (erreur de champ sur "
 "password)"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:46
+#: internal/pkg/rest/resources/callnodes/outputs.go:19
+msgid "Most devices of an SFU, or relays of a TURN server"
+msgstr "Nombre maximal d’appareils d’un SFU, ou de relais d’un serveur TURN"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:33
+msgid ""
+"Most devices of an SFU, or relays of a TURN server, that its host takes: the "
+"lowest of what its bandwidth and its ports allow"
+msgstr ""
+"Nombre maximal d’appareils d’un SFU, ou de relais d’un serveur TURN, que sa "
+"machine supporte : le plus bas de ce que permettent sa bande passante et ses "
+"ports"
 
 #: internal/pkg/rest/resources/plans/inputs.go:55
 msgid ""
@@ -8268,6 +8449,11 @@ msgstr ""
 "Nom du jalon lors de l'enregistrement de l'activité, conservé s'il est "
 "renommé ou supprimé"
 
+#: internal/pkg/rest/resources/callnodes/inputs.go:32
+#: internal/pkg/rest/resources/callnodes/inputs.go:45
+msgid "Name of the node, unique"
+msgstr "Nom du nœud, unique"
+
 #: internal/pkg/rest/resources/guest/outputs.go:21
 msgid "Name of the organizer"
 msgstr "Nom de l’organisateur"
@@ -8284,7 +8470,7 @@ msgstr "Nom de la page ; vide si elle n’en a pas"
 msgid "Name of the parent task; absent once it is deleted"
 msgstr "Nom de la tâche parente ; absent une fois qu’elle est supprimée"
 
-#: internal/pkg/rest/resterrors/errors.go:185
+#: internal/pkg/rest/resterrors/errors.go:195
 msgid "Name of the project group"
 msgstr "Nom du groupe de projets"
 
@@ -8837,6 +9023,14 @@ msgstr ""
 "(GuestCallWaiting), il est complet (GuestCallFull), ou l’événement n’a pas "
 "encore commencé (EventCallNotOpen, avec data.opens_at)"
 
+#: internal/pkg/rest/resources/callnodes/route_delete.go:32
+msgid "Node deleted"
+msgstr "Nœud supprimé"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:62
+msgid "Nodes in service do not have the current key yet"
+msgstr "Des nœuds en service n’ont pas encore la clé actuelle"
+
 #: internal/pkg/rest/resources/projects/route_favorite.go:42
 #: internal/pkg/rest/resources/projects/route_favorite.go:57
 msgid "Not a member of the project"
@@ -9138,6 +9332,10 @@ msgstr ""
 "travail : combien de membres actifs (hors bots) ont un e-mail hors des "
 "domaines, et ne peuvent plus se connecter"
 
+#: internal/pkg/rest/resources/callnodes/route_get_by_id.go:41
+msgid "One SFU or TURN server, with its state, health and load."
+msgstr "Un SFU ou un serveur TURN, avec son état, sa santé et sa charge."
+
 #: internal/pkg/rest/resources/chats/outputs.go:223
 #: internal/pkg/rest/resources/documents/outputs.go:429
 msgid "One Unicode emoji, or :shortcode: of a custom emoji"
@@ -9379,6 +9577,10 @@ msgid ""
 msgstr ""
 "Uniquement les invitations dans cet état : pending, accepted, expired ou "
 "revoked"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:15
+msgid "Only the nodes of this kind: sfu or turn"
+msgstr "Seulement les nœuds de ce type : sfu ou turn"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:255
 msgid ""
@@ -9926,6 +10128,10 @@ msgstr "Personnes qui rejoignent le projet, administrateurs ou non"
 msgid "People who leave the project, admin or not"
 msgstr "Personnes qui quittent le projet, administrateurs ou non"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:33
+msgid "Percent of the whole machine, from 0 to 100, at load_at"
+msgstr "Pourcentage de toute la machine, de 0 à 100, à load_at"
+
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:86
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:114
 msgid "Picture removed"
@@ -10283,7 +10489,7 @@ msgstr ""
 "ProjectArchived : le projet est archivé ; Conflict : le commentaire a déjà "
 "50 emoji différents"
 
-#: internal/pkg/rest/resterrors/errors.go:172
+#: internal/pkg/rest/resterrors/errors.go:182
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
@@ -10293,7 +10499,7 @@ msgstr ""
 "TaskStatusManagedByGroup : le groupe de projets d’où viennent le membre, le "
 "droit d’administrateur, la catégorie d’étiquettes ou les statuts de tâche"
 
-#: internal/pkg/rest/resterrors/errors.go:171
+#: internal/pkg/rest/resterrors/errors.go:181
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 "ProjectMoveConflicts : chaque conflit d’étiquettes qui empêche le déplacement"
@@ -10470,7 +10676,7 @@ msgstr ""
 "dans les extensions x-ratelimit-anonymous / x-ratelimit-authenticated, les "
 "valeurs par défaut à la racine de la spécification."
 
-#: internal/pkg/rest/resterrors/errors.go:153
+#: internal/pkg/rest/resterrors/errors.go:158
 msgid ""
 "RateLimit, when asking for a guest's code or sending a member's invitation "
 "again: seconds to wait before trying again"
@@ -10787,6 +10993,35 @@ msgstr ""
 "Enregistre un fichier et réserve sa taille annoncée ; envoyez ensuite le "
 "contenu avec PUT /files/{id}/content"
 
+#: internal/pkg/rest/resources/callnodes/route_post.go:65
+msgid ""
+"Registers an SFU or a TURN server, and gives its key, which cannot be read "
+"again. It starts no server: start it then with this key and control_url."
+msgstr ""
+"Enregistre un SFU ou un serveur TURN, et donne sa clé, qui ne pourra plus "
+"être lue. Aucun serveur n’est démarré : démarrez-le ensuite avec cette clé "
+"et control_url."
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:21
+msgid "Relay addresses of a TURN server"
+msgstr "Adresses de relais d’un serveur TURN"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:48
+msgid ""
+"Relay addresses of a TURN server, 1 to 8, turn: or turns:, replacing the "
+"current ones"
+msgstr ""
+"Adresses de relais d’un serveur TURN, de 1 à 8, turn: ou turns:, qui "
+"remplacent les actuelles"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:35
+msgid ""
+"Relay addresses, 1 to 8, turn: or turns:. Required for a TURN server, "
+"refused for an SFU"
+msgstr ""
+"Adresses de relais, de 1 à 8, turn: ou turns:. Obligatoires pour un serveur "
+"TURN, refusées pour un SFU"
+
 #: internal/pkg/rest/resources/documents/outputs.go:515
 msgid "Relevance, higher first"
 msgstr "Pertinence, la plus haute d'abord"
@@ -10860,6 +11095,10 @@ msgstr "Retirer une réaction à un commentaire"
 #: internal/pkg/rest/resources/projects/route_task_comments.go:272
 msgid "Remove a reaction to a comment of a task"
 msgstr "Retirer une réaction à un commentaire d'une tâche"
+
+#: internal/pkg/rest/resources/callnodes/route_delete.go:46
+msgid "Remove a server of the calls"
+msgstr "Retirer un serveur des appels"
 
 #: internal/pkg/rest/resources/projects/route_delete_members.go:55
 msgid "Remove a user from the project."
@@ -11066,6 +11305,10 @@ msgstr ""
 "si elle est restreinte (elle cesse alors d'hériter de l'accès de son dossier "
 "d'origine). Les entrées issues d'un lien de projet restent. Nécessite le "
 "niveau gestion."
+
+#: internal/pkg/rest/resources/callnodes/route_post_key.go:52
+msgid "Replace the key of a server of the calls"
+msgstr "Remplacer la clé d’un serveur des appels"
 
 #: internal/pkg/rest/resources/chats/route_pins_polls.go:169
 msgid "Replaces the caller's votes on an open poll by the chosen options"
@@ -11766,6 +12009,10 @@ msgstr ""
 "Inverser le sens naturel du tri (created/done_at : ASC au lieu de DESC ; "
 "name/assignee/due_date : DESC)"
 
+#: internal/pkg/rest/resources/callnodes/inputs.go:17
+msgid "Reverse the sort order"
+msgstr "Inverser l’ordre de tri"
+
 #: internal/pkg/rest/resources/documents/outputs.go:373
 msgid ""
 "Review date (YYYY-MM-DD): the page is verified until then; null for none"
@@ -11830,6 +12077,13 @@ msgstr ""
 "Retire le droit d’administrateur d’un membre du groupe de projets, qui reste "
 "membre."
 
+#: internal/pkg/rest/resources/callnodes/inputs.go:58
+msgid ""
+"Revoke the current key at once, instead of when the new one is first used"
+msgstr ""
+"Révoquer la clé actuelle aussitôt, au lieu d’attendre la première "
+"utilisation de la nouvelle"
+
 #: internal/pkg/rest/resources/workspaces/route_delete_admins.go:54
 msgid "Revoke workspace admin"
 msgstr "Révoquer les privilèges d'administrateur d'espace de travail"
@@ -11853,6 +12107,17 @@ msgid ""
 msgstr ""
 "Révoque un appareil de l’appelant : il ne reçoit plus de clés et quitte les "
 "groupes des discussions privées"
+
+#: internal/pkg/rest/resources/callnodes/route_delete.go:48
+msgid ""
+"Revokes an SFU or TURN server: it can no longer connect. One in use is "
+"refused, unless force is true, which ends its calls. It does not stop the "
+"server itself. After a TURN server, the TURN key rotates."
+msgstr ""
+"Révoque un SFU ou un serveur TURN : il ne peut plus se connecter. S’il est "
+"utilisé, c’est refusé, sauf si force est vrai, ce qui met fin à ses appels. "
+"Le serveur lui-même n’est pas arrêté. Après un serveur TURN, la clé TURN "
+"change."
 
 #: internal/pkg/rest/resources/calendars/route_app_passwords.go:109
 msgid ""
@@ -11927,6 +12192,10 @@ msgstr ""
 "Message racine du fil suivi dont la réponse non lue est la plus récente ; "
 "null quand threads vaut 0"
 
+#: internal/pkg/rest/resources/callnodes/route_post_rotate.go:44
+msgid "Rotate a key of the calls"
+msgstr "Changer une clé des appels"
+
 #: internal/pkg/rest/resources/integrations/route_admin.go:277
 msgid "Rotate an integration's secret"
 msgstr "Renouveler le secret d’une intégration"
@@ -11934,6 +12203,18 @@ msgstr "Renouveler le secret d’une intégration"
 #: internal/pkg/rest/resources/storages/inputs.go:44
 msgid "S3-driver settings"
 msgstr "Paramètres du pilote S3"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:26
+msgid "SFU: it can get new calls"
+msgstr "SFU : il peut recevoir de nouveaux appels"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:28
+msgid "SFU: its ongoing calls"
+msgstr "SFU : ses appels en cours"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:29
+msgid "SFU: the devices in its calls"
+msgstr "SFU : les appareils dans ses appels"
 
 #: internal/pkg/rest/callsrest/callsrest.go:58
 msgid "STUN and TURN servers; absent until configured"
@@ -11997,6 +12278,10 @@ msgstr "Rechercher des fichiers par nom"
 #: internal/pkg/rest/resources/chats/route_search.go:50
 msgid "Search messages"
 msgstr "Rechercher des messages"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:14
+msgid "Search nodes by name"
+msgstr "Chercher des nœuds par nom"
 
 #: internal/pkg/rest/resources/documents/route_search.go:71
 msgid "Search pages"
@@ -12205,7 +12490,7 @@ msgstr "Session terminée"
 msgid "Session exists and is valid"
 msgstr "La session existe et est valide"
 
-#: internal/pkg/rest/resterrors/errors.go:160
+#: internal/pkg/rest/resterrors/errors.go:165
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -12556,13 +12841,33 @@ msgstr ""
 "Déconnecter toutes les sessions de l’utilisateur (raison password_reset) ; "
 "false si absent"
 
-#: internal/pkg/rest/resterrors/errors.go:158
+#: internal/pkg/rest/resterrors/errors.go:163
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
 msgstr ""
 "SignInMethodRevoked : la méthode de connexion de la session, que l’espace de "
 "travail n’autorise plus"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:20
+msgid "Signaling address of an SFU"
+msgstr "Adresse de signalisation d’un SFU"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:47
+msgid ""
+"Signaling address of an SFU, ws:// or wss://. During calls, the previous one "
+"must lead to the same SFU until they end"
+msgstr ""
+"Adresse de signalisation d’un SFU, ws:// ou wss://. Pendant des appels, la "
+"précédente doit mener au même SFU jusqu’à leur fin"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:34
+msgid ""
+"Signaling address, ws:// or wss://: required for an SFU, refused for a TURN "
+"server"
+msgstr ""
+"Adresse de signalisation, ws:// ou wss:// : obligatoire pour un SFU, refusée "
+"pour un serveur TURN"
 
 #: internal/pkg/rest/resources/e2ee/outputs.go:17
 msgid ""
@@ -12661,6 +12966,10 @@ msgid ""
 msgstr ""
 "Ordre de tri : created (par défaut), name, assignee, due_date, done_at, "
 "position (ordre manuel ; filtrer sur un seul statut ou un seul parent)"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:16
+msgid "Sort order: created (default, oldest first) or name"
+msgstr "Ordre de tri : created (par défaut, les plus anciens d’abord) ou name"
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:276
 msgid ""
@@ -13114,7 +13423,7 @@ msgstr ""
 "qu’une fois et expire (réglage files.upload_url_duration). Le corps est "
 "envoyé tel quel, pas en JSON, et ne peut pas dépasser la taille déclarée."
 
-#: internal/pkg/rest/resterrors/errors.go:141
+#: internal/pkg/rest/resterrors/errors.go:146
 msgid "Structured values of some errors"
 msgstr "Valeurs structurées de certaines erreurs"
 
@@ -13170,6 +13479,10 @@ msgid ""
 msgstr ""
 "Messages système : événement, utilisateurs, auteur et nom. Messages vocaux : "
 "voice.duration_ms et voice.waveform"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:30
+msgid "TURN server: its open relays, at load_at"
+msgstr "Serveur TURN : ses relais ouverts, à load_at"
 
 #: internal/pkg/rest/resources/e2ee/route_links.go:130
 msgid "Take a device link's payload"
@@ -13590,6 +13903,18 @@ msgstr "La configuration SAML, remplacée entièrement"
 #: internal/pkg/rest/resources/workspaces/inputs.go:83
 msgid "The SAML configuration, required for saml"
 msgstr "La configuration SAML, requise pour saml"
+
+#: internal/pkg/rest/resources/callnodes/route_get.go:57
+msgid ""
+"The SFU and TURN servers registered on the instance, the embedded SFU "
+"included, with their state, health and load."
+msgstr ""
+"Les SFU et serveurs TURN enregistrés sur l’instance, SFU intégré compris, "
+"avec leur état, leur santé et leur charge."
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:22
+msgid "The SFU inside the API server: it cannot be changed"
+msgstr "Le SFU dans le serveur de l’API : il ne peut pas être modifié"
 
 #: internal/pkg/rest/resources/saas/route_workspaces.go:71
 msgid ""
@@ -14233,7 +14558,7 @@ msgstr ""
 "Les appels (comme les appels d’outils MCP) faits avec l’une des "
 "autorisations de l’appelant, les plus récents en premier."
 
-#: internal/pkg/rest/resterrors/errors.go:179
+#: internal/pkg/rest/resterrors/errors.go:189
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr "Les catégories concernées, ou category::value pour value_missing"
@@ -14901,6 +15226,14 @@ msgstr "La discussion rejointe"
 msgid "The key backup"
 msgstr "La sauvegarde de clés"
 
+#: internal/pkg/rest/resources/callnodes/route_get_keys.go:40
+msgid ""
+"The keys that sign the room tokens and the TURN credentials: their age, and "
+"the nodes that wait for the current one. Never their secrets."
+msgstr ""
+"Les clés qui signent les jetons de salle et les identifiants TURN : leur "
+"âge, et les nœuds qui attendent l’actuelle. Jamais leurs secrets."
+
 #: internal/pkg/rest/resources/workspaces/inputs.go:79
 msgid ""
 "The kind of identity provider: oidc (OpenID Connect), saml (SAML 2.0) or "
@@ -15264,6 +15597,30 @@ msgstr "La tâche nouvellement créée"
 #: internal/pkg/rest/resources/projects/route_post_task_status.go:50
 msgid "The newly-created task status"
 msgstr "Le statut de tâche nouvellement créé"
+
+#: internal/pkg/rest/resources/callnodes/route_get_by_id.go:33
+#: internal/pkg/rest/resources/callnodes/route_patch.go:47
+msgid "The node"
+msgstr "Le nœud"
+
+#: internal/pkg/rest/resources/callnodes/route_delete.go:36
+#: internal/pkg/rest/resources/callnodes/route_get_by_id.go:37
+#: internal/pkg/rest/resources/callnodes/route_patch.go:51
+#: internal/pkg/rest/resources/callnodes/route_post_key.go:45
+msgid "The node does not exist"
+msgstr "Le nœud n’existe pas"
+
+#: internal/pkg/rest/resources/callnodes/route_post.go:51
+msgid "The node, with its key"
+msgstr "Le nœud, avec sa clé"
+
+#: internal/pkg/rest/resources/callnodes/route_post_key.go:40
+msgid "The node, with its new key"
+msgstr "Le nœud, avec sa nouvelle clé"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:63
+msgid "The nodes in service that do not have the current key yet"
+msgstr "Les nœuds en service qui n’ont pas encore la clé actuelle"
 
 #: internal/pkg/rest/resources/notifications/inputs.go:26
 msgid "The notifications to mark read, up to 200; none for all of them"
@@ -15755,6 +16112,10 @@ msgstr ""
 msgid "The request was already answered"
 msgstr "La demande a déjà été traitée"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:75
+msgid "The room key, then the TURN one"
+msgstr "La clé de salle, puis celle de TURN"
+
 #: internal/pkg/rest/resources/integrations/outputs.go:212
 msgid ""
 "The route's template (/projects/{id}/tasks), not the path called; unmatched "
@@ -15921,6 +16282,14 @@ msgstr "Le sprint"
 #: internal/pkg/rest/resources/calendars/outputs.go:157
 msgid "The start for a due date; midnight after the last day of a sprint"
 msgstr "Le début pour une échéance ; minuit après le dernier jour d’un sprint"
+
+#: internal/pkg/rest/resources/callnodes/route_get_keys.go:37
+msgid "The state of the keys"
+msgstr "L’état des clés"
+
+#: internal/pkg/rest/resources/callnodes/route_post_rotate.go:35
+msgid "The state of the new key"
+msgstr "L’état de la nouvelle clé"
 
 #: internal/pkg/rest/resources/projects/outputs_comments.go:17
 msgid "The status change it was opened on; absent without one"
@@ -16390,6 +16759,10 @@ msgstr "Cette instance ne dessine pas ce type (NoRenderer)"
 msgid "This is the session making the request"
 msgstr "C’est la session qui fait la requête"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:37
+msgid "Those the node reported"
+msgstr "Celles que le nœud a signalées"
+
 #: internal/pkg/rest/resources/chats/route_messages.go:208
 msgid "Thread"
 msgstr "Fil"
@@ -16537,7 +16910,7 @@ msgid "Translated label of the value; absent when the value speaks for itself"
 msgstr ""
 "Libellé traduit de la valeur ; absent quand la valeur parle d’elle-même"
 
-#: internal/pkg/rest/resterrors/errors.go:137
+#: internal/pkg/rest/resterrors/errors.go:142
 msgid "Translated message describing the error"
 msgstr "Message traduit décrivant l'erreur"
 
@@ -16749,7 +17122,7 @@ msgstr ""
 "Active ou désactive son appel, pour toute la série (pas avec scope one) ; un "
 "événement d’une journée entière n’en a pas : envoyez false avec all_day"
 
-#: internal/pkg/rest/resterrors/errors.go:136
+#: internal/pkg/rest/resterrors/errors.go:141
 msgid "Type of the error"
 msgstr "Type de l'erreur"
 
@@ -17564,6 +17937,18 @@ msgstr ""
 "Ce qui est dépassé dans l’offre : un quota, une fonctionnalité qu’elle "
 "n’inclut pas ou une limite"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:25
+msgid ""
+"What the API observes: registered (it never connected), up, down (silent), "
+"or lost (down for 5 minutes: its calls ended)"
+msgstr ""
+"Ce que l’API observe : registered (il ne s’est jamais connecté), up, down "
+"(silencieux) ou lost (down depuis 5 minutes : ses appels ont pris fin)"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:23
+msgid "What the admin chose: active or draining"
+msgstr "Ce que l’administrateur a choisi : active ou draining"
+
 #: internal/pkg/rest/resources/oauth/outputs.go:33
 msgid "What the app asks to reach: mcp, the MCP server"
 msgstr "Ce que l’application demande à atteindre : mcp, le serveur MCP"
@@ -17935,6 +18320,10 @@ msgstr ""
 "Date d’expiration du lien d’invitation ; un PUT après cette date en donne un "
 "nouveau"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:61
+msgid "When the key rotates by itself"
+msgstr "Quand la clé change d’elle-même"
+
 #: internal/pkg/rest/resources/chats/outputs.go:45
 msgid "When the last message was posted"
 msgstr "Date du dernier message"
@@ -17959,6 +18348,10 @@ msgstr "Date de la dernière modification du message"
 msgid "When the milestone was completed; omitted while open"
 msgstr "Date d’achèvement du jalon ; omise tant qu’il est ouvert"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:31
+msgid "When the node last sent its load"
+msgstr "Quand le nœud a envoyé sa charge pour la dernière fois"
+
 #: internal/pkg/rest/resources/chats/inputs.go:317
 #: internal/pkg/rest/resources/chats/outputs.go:203
 msgid "When the poll closes"
@@ -17967,6 +18360,14 @@ msgstr "Date de clôture du sondage"
 #: internal/pkg/rest/resources/chats/outputs.go:204
 msgid "When the poll was closed early"
 msgstr "Date de clôture anticipée du sondage"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:64
+msgid ""
+"When the previous key stops working; null while rotating, or when there is "
+"none"
+msgstr ""
+"Quand la clé précédente cesse de fonctionner ; nul pendant une rotation, ou "
+"quand il n’y en a pas"
 
 #: internal/pkg/rest/resources/projects/outputs.go:48
 msgid ""
@@ -18074,6 +18475,12 @@ msgstr "Date de la dernière invitation de cette personne"
 msgid "When this version was saved"
 msgstr "Date d’enregistrement de cette version"
 
+#: internal/pkg/rest/resources/callnodes/outputs.go:39
+msgid "When two processes last used its key at once; null 10 minutes later"
+msgstr ""
+"Quand deux processus ont utilisé sa clé en même temps pour la dernière "
+"fois ; nul 10 minutes plus tard"
+
 #: internal/pkg/rest/labelsrest/outputs.go:22
 msgid ""
 "Where a task category lives: project (the project's own) or group (its "
@@ -18146,6 +18553,18 @@ msgid ""
 msgstr ""
 "D’où vient l’appartenance : retirer le membre est refusé tant que seul le "
 "groupe la donne"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:18
+msgid "Where the node is"
+msgstr "Où se trouve le nœud"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:36
+msgid "Where the node is, for information"
+msgstr "Où se trouve le nœud, pour information"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:49
+msgid "Where the node is; empty clears it"
+msgstr "Où se trouve le nœud ; vide l’efface"
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:124
 msgid "Where the users are searched"
@@ -19375,6 +19794,13 @@ msgstr ""
 msgid "accepted, tentative or declined"
 msgstr "accepted, tentative ou declined"
 
+#: internal/pkg/rest/resources/callnodes/inputs.go:37
+msgid ""
+"active (default), or draining to check its connection before it gets calls"
+msgstr ""
+"active (par défaut), ou draining pour vérifier sa connexion avant qu’il "
+"reçoive des appels"
+
 #: internal/pkg/rest/resources/guest/outputs.go:18
 msgid ""
 "active, changed (the time changed since they answered: answer again), "
@@ -19421,7 +19847,7 @@ msgstr "audio ou vidéo"
 msgid "audio or video (default), when it starts"
 msgstr "audio ou video (par défaut), au lancement"
 
-#: internal/pkg/rest/resterrors/errors.go:178
+#: internal/pkg/rest/resterrors/errors.go:188
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr "category_name_used, short_name_used, value_missing ou single_value"
 
@@ -19519,6 +19945,14 @@ msgid ""
 msgstr ""
 "done (lu d'après ce que l'appelant a fait ; calls et palette signalées par "
 "le client), skipped ou todo"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:50
+msgid ""
+"draining: no new call is placed on the node, its calls go on; active: back "
+"in service"
+msgstr ""
+"draining : aucun nouvel appel n’est placé sur le nœud, les siens "
+"continuent ; active : de nouveau en service"
 
 #: internal/pkg/rest/resources/calendars/outputs.go:78
 msgid ""
@@ -19862,6 +20296,11 @@ msgstr ""
 "statut, ni faites ni archivées : celles faites et archivées gardent leur "
 "état)"
 
+#: internal/pkg/rest/resources/callnodes/inputs.go:78
+#: internal/pkg/rest/resources/callnodes/outputs.go:57
+msgid "room (tokens of the calls) or turn (credentials of the relays)"
+msgstr "room (jetons des appels) ou turn (identifiants des relais)"
+
 #: internal/pkg/rest/resources/projects/inputs.go:21
 msgid "search projects by name"
 msgstr "rechercher des projets par nom"
@@ -19888,6 +20327,14 @@ msgstr ""
 "qu’un interrupteur est désactivé (stopped_by) ; webhooks_paused tant que son "
 "webhook est en pause ; update_pending tant qu’une mise à jour attend "
 "l’approbation ; sinon active"
+
+#: internal/pkg/rest/resources/callnodes/outputs.go:16
+msgid "sfu (media) or turn (relays)"
+msgstr "sfu (média) ou turn (relais)"
+
+#: internal/pkg/rest/resources/callnodes/inputs.go:31
+msgid "sfu (media) or turn (relays); it cannot change later"
+msgstr "sfu (média) ou turn (relais) ; il ne pourra plus changer"
 
 #: internal/pkg/rest/resources/projects/outputs_comments.go:25
 msgid "status, complete, close, reopen, archive or unarchive"
@@ -20033,6 +20480,11 @@ msgstr "Membres de la discussion"
 msgctxt "response"
 msgid "Files list"
 msgstr "Liste des fichiers"
+
+#: internal/pkg/rest/resources/callnodes/route_get.go:54
+msgctxt "response"
+msgid "Nodes list"
+msgstr "Liste des nœuds"
 
 #: internal/pkg/rest/resources/plans/route_get.go:58
 msgctxt "response"
