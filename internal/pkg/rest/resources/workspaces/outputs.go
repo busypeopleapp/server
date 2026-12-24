@@ -27,8 +27,9 @@ type WorkspaceOutput struct {
 	Plan        types.NullIDV7 `json:"plan,omitzero"        description:"Assigned plan identifier"`
 	Storage     types.NullIDV7 `json:"storage,omitzero"     description:"Assigned storage identifier (set at creation or via the late-assignment PATCH; sticky once set)"`
 	DeletedAt   *time.Time     `json:"deleted_at,omitempty" description:"When the workspace was deleted: only instance admins' listing shows deleted workspaces, until their purge"`
-	State       string         `json:"state"                description:"What members may do: active (everything), read_only (only read) or locked (only leave with their data)"                validate:"required"`
+	State       string         `json:"state"                description:"What members may do: active (everything), read_only (only read) or locked (only leave with their data)"                                                                             validate:"required"`
 	Managed     bool           `json:"managed"              description:"Whether the SaaS that sells this instance manages the workspace: instance admins cannot change, delete nor restore it"`
+	Locale      string         `json:"locale,omitempty"     description:"Default language of the workspace, that of the accounts created when inviting people to it; only in the answers instance admins get when listing, creating and updating workspaces"                     example:"fr_FR"`
 }
 
 // WorkspaceBySlugOutput is a workspace found by its slug, with how to sign
@@ -352,6 +353,20 @@ func (r *Resources) getWorkspaceOutput(ctx context.Context, ws workspaces.Worksp
 		State:       string(ws.State()),
 		Managed:     ws.ExternalID() != nil,
 	}
+}
+
+// getAdminWorkspaceOutput is a workspace as instance admins get it, with
+// its default language. That one is left out when it cannot be read: a
+// workspace created or changed is not reported as a failure.
+func (r *Resources) getAdminWorkspaceOutput(ctx context.Context, ws workspaces.Workspace) WorkspaceOutput {
+	out := r.getWorkspaceOutput(ctx, ws)
+	code, err := r.wsSettings.String(ctx, ws.ID(), workspacesettings.DefaultLocale)
+	if err != nil {
+		r.logger.Warn("failed to read the workspace's default language", zap.Error(err))
+		return out
+	}
+	out.Locale = code
+	return out
 }
 
 // WorkspaceSettingOutput is one setting of a workspace.

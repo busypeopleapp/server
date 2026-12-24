@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:39+0100\n"
+"POT-Creation-Date: 2026-12-24 13:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -339,7 +339,7 @@ msgid "%w: %dx%d"
 msgstr ""
 
 #: internal/pkg/storage/storer/local.go:316
-#: internal/pkg/workspaces/create.go:176
+#: internal/pkg/workspaces/create.go:221
 #: internal/pkg/oauth/resources.go:102
 #, go-format,go-format,go-format
 msgid "%w: %q"
@@ -934,7 +934,7 @@ msgstr ""
 msgid "%w: must be between 1 and %d characters"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:169
+#: internal/pkg/workspaces/create.go:214
 #, go-format
 msgid "%w: must be lowercase letters and digits in words joined by single hyphens, up to %d characters"
 msgstr ""
@@ -1074,7 +1074,7 @@ msgstr ""
 msgid "%w: refresh token of another resource"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:43
+#: internal/pkg/workspaces/create.go:44
 #, go-format
 msgid "%w: reserved"
 msgstr ""
@@ -3372,7 +3372,7 @@ msgstr ""
 #: internal/pkg/users/create.go:147
 #: internal/pkg/users/update.go:91
 #: internal/pkg/settings/manipulate.go:186
-#: internal/pkg/workspaces/create.go:205
+#: internal/pkg/workspaces/create.go:250
 #: internal/pkg/workspaces/delete.go:164
 #: internal/pkg/workspaces/member.go:345
 #: internal/pkg/workspaces/member.go:470
@@ -4201,7 +4201,7 @@ msgstr ""
 msgid "failed to generate ticket: %w"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:102
+#: internal/pkg/workspaces/create.go:110
 #, go-format
 msgid "failed to generate unique slug: %w"
 msgstr ""
@@ -4585,7 +4585,7 @@ msgstr ""
 msgid "failed to get workspace URL: %w"
 msgstr ""
 
-#: internal/pkg/workspaces/update.go:117
+#: internal/pkg/workspaces/update.go:121
 #, go-format
 msgid "failed to get workspace after update: %w"
 msgstr ""
@@ -4610,7 +4610,7 @@ msgstr ""
 #: internal/pkg/mailing/handlers/workspace_revoke_admin.go:42
 #: internal/pkg/mailing/handlers/workspace_settings_cut.go:37
 #: internal/pkg/rest/resources/workspaces/route_patch_id.go:28
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:143
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:151
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.go:41
 #: internal/pkg/rest/resources/users/route_post.go:159
 #, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
@@ -6141,7 +6141,7 @@ msgstr ""
 msgid "failed to publish workspace admin message: %w"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:188
+#: internal/pkg/workspaces/create.go:233
 #, go-format
 msgid "failed to publish workspace created message: %w"
 msgstr ""
@@ -6161,12 +6161,12 @@ msgstr ""
 msgid "failed to publish workspace member message: %w"
 msgstr ""
 
-#: internal/pkg/workspaces/update.go:163
+#: internal/pkg/workspaces/update.go:180
 #, go-format
 msgid "failed to publish workspace state changed message: %w"
 msgstr ""
 
-#: internal/pkg/workspaces/update.go:175
+#: internal/pkg/workspaces/update.go:192
 #, go-format
 msgid "failed to publish workspace updated message: %w"
 msgstr ""
@@ -6572,7 +6572,7 @@ msgstr ""
 msgid "failed to read the app domain: %w"
 msgstr ""
 
-#: internal/pkg/mcp/tools.go:110
+#: internal/pkg/mcp/tools.go:136
 #, go-format
 msgid "failed to read the app's client: %w"
 msgstr ""
@@ -6592,7 +6592,7 @@ msgstr ""
 msgid "failed to read the caller's membership: %w"
 msgstr ""
 
-#: internal/pkg/mcp/tools.go:127
+#: internal/pkg/mcp/tools.go:153
 #, go-format
 msgid "failed to read the calls per minute: %w"
 msgstr ""
@@ -7015,6 +7015,11 @@ msgstr ""
 msgid "failed to read the workspace's %s switch: %w"
 msgstr ""
 
+#: internal/pkg/chats/default_channel.go:80
+#, go-format
+msgid "failed to read the workspace's default language: %w"
+msgstr ""
+
 #: internal/pkg/connections/methods.go:116
 #, go-format
 msgid "failed to read the workspace's password switch: %w"
@@ -7022,15 +7027,13 @@ msgstr ""
 
 #: internal/pkg/workspacesettings/get.go:158
 #: internal/pkg/workspacesettings/get.go:244
-#: internal/pkg/workspacesettings/set.go:58
-#: internal/pkg/workspacesettings/set.go:125
 #: internal/pkg/guests/availability.go:55
 #: internal/pkg/calendars/module.go:217
 #: internal/pkg/oauth/resources.go:173
 #: internal/pkg/integrations/integration.go:141
 #: internal/pkg/connections/methods.go:181
 #: internal/pkg/rest/resources/workspaces/route_get_plan.go:26
-#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
+#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "failed to read the workspace's plan: %w"
 msgstr ""
 
@@ -7238,7 +7241,7 @@ msgstr ""
 msgid "failed to record the invitation: %w"
 msgstr ""
 
-#: internal/pkg/workspacesettings/set.go:105
+#: internal/pkg/workspacesettings/set.go:153
 #, go-format
 msgid "failed to record the setting change: %w"
 msgstr ""
@@ -7637,6 +7640,11 @@ msgstr ""
 msgid "failed to set the workspace state: %w"
 msgstr ""
 
+#: internal/pkg/workspaces/create.go:207
+#, go-format
+msgid "failed to set the workspace's default language: %w"
+msgstr ""
+
 #: internal/pkg/mailing/compose.go:44
 #, go-format
 msgid "failed to set to address: %w"
@@ -7902,9 +7910,9 @@ msgstr ""
 msgid "failed to update user: %w"
 msgstr ""
 
-#: internal/pkg/workspaces/update.go:204
+#: internal/pkg/workspaces/update.go:221
 #: internal/pkg/rest/resources/workspaces/route_patch.go:44
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:81
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:86
 #, go-format,go-format,go-format
 msgid "failed to update workspace: %w"
 msgstr ""
@@ -9253,7 +9261,7 @@ msgstr ""
 msgid "integrations is stopping"
 msgstr ""
 
-#: internal/pkg/mcp/tools.go:202
+#: internal/pkg/mcp/tools.go:228
 msgid "internal error: the call failed on the server"
 msgstr ""
 
@@ -9930,7 +9938,7 @@ msgstr ""
 msgid "invalid signing key"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:40
+#: internal/pkg/workspaces/create.go:41
 #: internal/pkg/rest/resources/saas/route_workspaces.go:168
 #: internal/pkg/rest/resources/saas/route_workspaces.go:169
 msgid "invalid slug"
@@ -9967,7 +9975,7 @@ msgstr ""
 msgid "invalid steps"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:49
+#: internal/pkg/workspaces/create.go:50
 msgid "invalid storage"
 msgstr ""
 
@@ -10071,6 +10079,10 @@ msgstr ""
 msgid "invalid workspace identifier"
 msgstr ""
 
+#: internal/pkg/workspaces/create.go:61
+msgid "invalid workspace locale"
+msgstr ""
+
 #: internal/pkg/workspaces/member_names.go:40
 msgid "invalid workspace member name"
 msgstr ""
@@ -10079,11 +10091,11 @@ msgstr ""
 msgid "invalid workspace setting registration"
 msgstr ""
 
-#: internal/pkg/workspacesettings/set.go:20
+#: internal/pkg/workspacesettings/set.go:21
 msgid "invalid workspace setting value"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:57
+#: internal/pkg/workspaces/create.go:58
 msgid "invalid workspace state"
 msgstr ""
 
@@ -10469,7 +10481,7 @@ msgstr ""
 msgid "no active members; seed users first (-t users)"
 msgstr ""
 
-#: internal/pkg/mcp/tools.go:200
+#: internal/pkg/mcp/tools.go:226
 msgid "no authenticated caller"
 msgstr ""
 
@@ -11781,14 +11793,14 @@ msgstr ""
 msgid "slug already used"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:74
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:139
-#: internal/pkg/rest/resources/workspaces/route_post.go:44
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:79
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:147
+#: internal/pkg/rest/resources/workspaces/route_post.go:45
 msgid "slug is already taken"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:70
-#: internal/pkg/rest/resources/workspaces/route_post.go:41
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:75
+#: internal/pkg/rest/resources/workspaces/route_post.go:42
 #: internal/pkg/rest/resources/projects/route_patch_id.go:83
 #: internal/pkg/rest/resources/projectgroups/module.go:178
 msgid "slug is not valid"
@@ -11913,8 +11925,8 @@ msgstr ""
 msgid "storage %q: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:66
-#: internal/pkg/rest/resources/workspaces/route_post.go:47
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:67
+#: internal/pkg/rest/resources/workspaces/route_post.go:48
 #: internal/pkg/rest/resources/storages/route_get_by_id.go:23
 #: internal/pkg/rest/resources/storages/route_patch.go:32
 #: internal/pkg/rest/resources/storages/route_put_default.go:24
@@ -12071,7 +12083,7 @@ msgstr ""
 msgid "the call is the whole series'"
 msgstr ""
 
-#: internal/pkg/mcp/tools.go:201
+#: internal/pkg/mcp/tools.go:227
 msgid "the call took too long and was stopped"
 msgstr ""
 
@@ -12802,6 +12814,10 @@ msgstr ""
 msgid "unknown limit or negative value, see GET /plans/limits"
 msgstr ""
 
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:70
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:71
+#: internal/pkg/rest/resources/workspaces/route_post.go:50
+#: internal/pkg/rest/resources/workspaces/route_post.go:51
 #: internal/pkg/rest/resources/workspaces/route_post_members.go:42
 #: internal/pkg/rest/resources/workspaces/route_post_members.go:43
 #: internal/pkg/rest/resources/saas/route_workspaces.go:27
@@ -13132,7 +13148,7 @@ msgstr ""
 msgid "usage must be a string with 1-255 characters"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:45
+#: internal/pkg/workspaces/create.go:46
 msgid "used slug"
 msgstr ""
 
@@ -13257,7 +13273,7 @@ msgstr ""
 msgid "workspace %s changed meanwhile"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:78
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:83
 msgid "workspace already has a storage"
 msgstr ""
 
@@ -13269,7 +13285,7 @@ msgstr ""
 msgid "workspace is invalid"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:96
+#: internal/pkg/workspaces/create.go:184
 #, go-format
 msgid "workspace name must be between 1 and %d characters"
 msgstr ""
@@ -13282,7 +13298,7 @@ msgstr ""
 msgid "workspace setting has another kind"
 msgstr ""
 
-#: internal/pkg/workspaces/create.go:54
+#: internal/pkg/workspaces/create.go:55
 msgid "workspace storage is already set"
 msgstr ""
 
@@ -13397,6 +13413,11 @@ msgstr ""
 #: internal/pkg/rest/resources/users/route_sessions.go:186
 msgctxt "client kind"
 msgid "iPhone app"
+msgstr ""
+
+#: internal/pkg/chats/default_channel.go:86
+msgctxt "default channel name"
+msgid "General"
 msgstr ""
 
 #: internal/pkg/i18n/locale.go:272

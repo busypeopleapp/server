@@ -18,7 +18,6 @@ import (
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
 	usersPkg "busypeople.tech/server/internal/pkg/users"
 	wsPkg "busypeople.tech/server/internal/pkg/workspaces"
-	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
 	projectsMocks "busypeople.tech/server/testhelpers/mocks/internals/projects"
 	usersMocks "busypeople.tech/server/testhelpers/mocks/internals/users"
@@ -92,8 +91,7 @@ func Test_Resource_HandlePostMember(t *testing.T) {
 
 		m.write.ExpectBegin()
 		m.users.On("GetByEmail", mock.Anything, email, mock.Anything).Return(nil, usersPkg.ErrNoSuchUser).Once()
-		m.wsSettings.On("String", mock.Anything, in.WorkspaceID, workspacesettings.DefaultLocale).
-			Return("fr_FR", nil).Once()
+		m.locale = "fr_FR"
 		m.users.On("Create", mock.Anything, mock.MatchedBy(func(p usersPkg.CreateParams) bool {
 			return p.Email == email && p.Locale == repository.LocaleFrFR && !p.Active && p.Password == ""
 		}), mock.Anything).Return(usr, nil).Once()

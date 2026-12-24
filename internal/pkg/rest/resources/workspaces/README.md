@@ -155,8 +155,13 @@ Creates a new workspace. Optionally accepts a slug; if not provided, one is gene
 | `plan`        | body   | `NullIDV7` | no       | Plan identifier to assign to the workspace                                                                                                              |
 | `storage`     | body   | `NullIDV7` | no       | Storage identifier to assign. Omitted or `null` → instance default storage; while there is none, the first one created later. Immutable after creation. |
 | `no_storage`  | body   | `bool`     | no       | Create it without a storage, even when the instance has a default one: it takes no file until one is assigned, once; not with `storage`                 |
+| `locale`      | body   | `string`   | no       | Default language of the workspace (its `workspace.default_locale` setting), a supported locale such as `fr_FR`; default: `en_US`                        |
 
-Returns `400 Bad Request` if the slug is invalid, `422 Unprocessable Entity` if the storage id does not exist or comes with `no_storage`, `409 Conflict` if the slug is already taken.
+Returns `400 Bad Request` if the slug is invalid, `422 Unprocessable Entity` if the storage id does not exist or comes with `no_storage`, or if the locale is unknown (a field error on `locale`: nothing is created), `409 Conflict` if the slug is already taken.
+
+`locale` is set in the transaction that creates the workspace, and recorded like the same change made by its admins in the [settings](#get-settings-patch-settings--workspace-settings): an instance admin who is not a member can create a workspace whose invitations are in French from the first one. Its default channel is named in that language too.
+
+The answer carries `locale`, the workspace's default language, as do those of `PATCH /{id}` and `GET /` (instance admins). The other routes returning a workspace, some of them public, leave it out.
 
 ## PATCH / — Update the session workspace
 
@@ -183,11 +188,12 @@ Updates an existing workspace's properties. Only provided fields are updated.
 | `remove_plan` | body   | `bool`     | no       | Remove the assigned plan                                                                                 |
 | `storage`     | body   | `NullIDV7` | no       | Storage identifier to assign. Only allowed when the workspace currently has no storage; sticky once set. |
 | `state`       | body   | `string`   | no       | `active`, `read_only` or `locked`: what members may still do (see below)                                 |
+| `locale`      | body   | `string`   | no       | New default language (the `workspace.default_locale` setting), such as `fr_FR`                           |
 
 Returns:
 - `404 Not Found` if the workspace does not exist.
 - `409 Conflict` if the slug is already taken **or** the workspace already has a storage assigned.
-- `422 Unprocessable Entity` if the storage id does not exist, or the slug is not a valid slug.
+- `422 Unprocessable Entity` if the storage id does not exist, the slug is not a valid slug, or the locale is unknown (a field error on `locale`: nothing is changed).
 
 A deleted workspace is a `404`.
 

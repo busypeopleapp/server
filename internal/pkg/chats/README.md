@@ -23,7 +23,7 @@ A task topic carries its task (`SubjectType` `task`, `SubjectID`) and the task's
 
 ## Default channel
 
-Every workspace has one default channel (`IsDefault`, at most one a workspace): a public channel named "General" (renamable), with every member of the workspace in it.
+Every workspace has one default channel (`IsDefault`, at most one a workspace): a public channel named "General" in the workspace's [default language](../workspacesettings/README.md) when it is created ("Général" in French; renamable), with every member of the workspace in it.
 
 - **Created** with the workspace (`EnsureDefaultChannel`, on `WorkspaceCreated`), its active members added, who get `chat.created`; the migration `add_chats_default_channel` gave one to existing workspaces (a public or closed channel already named "general" became it; beside a private one, it is "General (default)").
 - **Members:** joining the workspace puts a member in it (`OnWorkspaceMemberChanged`, `member.joined`), read up to now; leaving the workspace leaves their membership dormant, as in every chat.
@@ -473,7 +473,7 @@ Declared in [metrics.go](metrics.go) (`bp_chats_<category>_...`). Messages are c
 | Dependency                                            | Description                                                                                 |
 |-------------------------------------------------------|---------------------------------------------------------------------------------------------|
 | [`Settings`](../settings/README.md)                   | Instance caps                                                                               |
-| [`WorkspaceSettings`](../workspacesettings/README.md) | Workspace limits                                                                            |
+| [`WorkspaceSettings`](../workspacesettings/README.md) | Workspace limits, and the language of the default channel                                   |
 | [`Workspaces`](../workspaces/README.md)               | Workspace membership checks, plan assignment                                                |
 | [`Broker`](../broker/README.md)                       | Chat events, delivery handler                                                               |
 | [`IntegrationEvents`](../integrationevents/README.md) | Messages (never encrypted ones), members and mentions, told to the workspace's integrations |

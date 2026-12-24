@@ -15,6 +15,7 @@ import (
 	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/slugs"
 	"busypeople.tech/server/pkg/types"
 )
@@ -55,6 +56,9 @@ var (
 	// ErrInvalidState is returned when a workspace state is not one of
 	// active, read_only and locked.
 	ErrInvalidState = errors.New("invalid workspace state")
+	// ErrInvalidLocale is returned when a workspace's default language is
+	// not a supported locale.
+	ErrInvalidLocale = errors.New("invalid workspace locale")
 )
 
 // CreateParams represents the parameters to create a workspace.
@@ -75,6 +79,10 @@ type CreateParams struct {
 	// [Instance.AssignDefaultStorage] leaves it so. It wins over Storage.
 	// One can be assigned later, once (see [UpdateParams]).
 	NoStorage bool
+	// Locale is the workspace's default language, stored as its
+	// `workspace.default_locale` setting; empty leaves the setting's
+	// default. An unsupported one is ErrInvalidLocale.
+	Locale repository.Locale
 	// ExternalID is the identifier a SaaS manages the workspace under (nil
 	// for a local workspace); taken by another, ErrUsedExternalID.
 	ExternalID *string
@@ -92,8 +100,8 @@ func (i *Instance) Create(
 	params CreateParams,
 	tx ...pgx.Tx,
 ) (Workspace, error) {
-	if params.Name == "" || len(params.Name) > MaxNameLength {
-		return nil, fmt.Errorf("workspace name must be between 1 and %d characters", MaxNameLength)
+	if err := validateCreate(params); err != nil {
+		return nil, err
 	}
 	if params.Slug == "" {
 		var err error
@@ -157,11 +165,48 @@ func (i *Instance) Create(
 		return nil, err
 	}
 
+	// Nothing to forget: a workspace being created has no cached settings.
+	if err = i.setLocale(ctx, tx[0], res.ID, params.Locale, params.Admin); err != nil {
+		return nil, err
+	}
+
 	if err = db.CommitIfOwned(ctx, &ownTx); err != nil {
 		return nil, err
 	}
 
 	return i.WorkspaceFromDB(*res, params.Plan), nil
+}
+
+// validateCreate checks a new workspace's name and locale (empty means the
+// default one). Its slug is checked once generated.
+func validateCreate(params CreateParams) error {
+	if params.Name == "" || len(params.Name) > MaxNameLength {
+		return fmt.Errorf("workspace name must be between 1 and %d characters", MaxNameLength)
+	}
+	if params.Locale != "" && !params.Locale.Valid() {
+		return ErrInvalidLocale
+	}
+	return nil
+}
+
+// setLocale sets the default language of a workspace, as its admins do in
+// its settings; nothing when `locale` is empty.
+func (i *Instance) setLocale(
+	ctx context.Context,
+	tx pgx.Tx,
+	id types.IDV7,
+	locale repository.Locale,
+	admin *types.IDV7,
+) error {
+	if locale == "" {
+		return nil
+	}
+	if err := i.wsSettings.SetTx(ctx, tx, id, []workspacesettings.Change{
+		{Key: workspacesettings.DefaultLocale, Value: new(string(locale))},
+	}, admin); err != nil {
+		return fmt.Errorf("failed to set the workspace's default language: %w", err)
+	}
+	return nil
 }
 
 func (i *Instance) validateSlug(s string) error {

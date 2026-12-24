@@ -103,9 +103,12 @@ func Test_DefaultChannel_SQL(t *testing.T) {
 	t.Run("a new workspace gets it once; a member joins it, read up to now", func(t *testing.T) {
 		ws := workspace()
 		dave := member(ws, true)
-		created, err := q.InsertDefaultChannel(ctx, ws)
+		created, err := q.InsertDefaultChannel(
+			ctx,
+			&repository.InsertDefaultChannelParams{Workspace: ws, Name: "Général"},
+		)
 		require.NoError(t, err)
-		_, err = q.InsertDefaultChannel(ctx, ws)
+		_, err = q.InsertDefaultChannel(ctx, &repository.InsertDefaultChannelParams{Workspace: ws, Name: "Général"})
 		require.ErrorIs(t, err, db.ErrNoRows, "only once")
 		added, err := q.InsertDefaultChannelMembers(ctx, &repository.InsertDefaultChannelMembersParams{Workspace: ws})
 		require.NoError(t, err)
@@ -116,6 +119,7 @@ func Test_DefaultChannel_SQL(t *testing.T) {
 		require.NoError(t, err)
 		assert.Empty(t, again, "already in it")
 		assert.Equal(t, created.ID, defaultOf(ws).ID)
+		assert.Equal(t, "Général", created.Name.String)
 	})
 
 	t.Run("a second default channel, or a private one, is refused", func(t *testing.T) {
@@ -127,4 +131,24 @@ func Test_DefaultChannel_SQL(t *testing.T) {
 		_, err = tx.Exec(ctx, `ROLLBACK TO SAVEPOINT s`)
 		require.NoError(t, err)
 	})
+}
+
+func Test_InsertDefaultChannel_SQL(t *testing.T) {
+	tx := testhelpers.RealDBTx(t)
+	ctx := t.Context()
+	q := repository.New(tx)
+	ws := types.NewIDV7Random()
+	_, err := tx.Exec(ctx, `INSERT INTO workspaces (id, name, slug) VALUES ($1, 'Default', $2)`, ws, ws.String())
+	require.NoError(t, err)
+
+	created, err := q.InsertDefaultChannel(ctx, &repository.InsertDefaultChannelParams{Workspace: ws, Name: "Général"})
+	require.NoError(t, err)
+	assert.Equal(t, "Général", db.ToString(created.Name), "the name given")
+
+	_, err = q.InsertDefaultChannel(ctx, &repository.InsertDefaultChannelParams{Workspace: ws, Name: "General"})
+	require.ErrorIs(t, err, db.ErrNoRows, "only once")
+	kept, err := q.SelectDefaultChannel(ctx, ws)
+	require.NoError(t, err)
+	assert.Equal(t, created.ID, kept.ID)
+	assert.Equal(t, "Général", db.ToString(kept.Name), "keeps its name")
 }

@@ -350,11 +350,11 @@ SELECT * FROM chats WHERE workspace = sqlc.arg(workspace)::UUID AND is_default;
 
 -- name: InsertDefaultChannel :one
 --
--- Creates a workspace's default channel, "General", unless it has one.
+-- Creates a workspace's default channel, named @name, unless it has one.
 -- No row when it has one.
 --
 INSERT INTO chats (workspace, kind, visibility, name, is_default)
-VALUES (sqlc.arg(workspace)::UUID, 'channel', 'public', 'General', TRUE)
+VALUES (sqlc.arg(workspace)::UUID, 'channel', 'public', sqlc.arg(name)::TEXT, TRUE)
 ON CONFLICT (workspace) WHERE is_default DO NOTHING
 RETURNING *;
 

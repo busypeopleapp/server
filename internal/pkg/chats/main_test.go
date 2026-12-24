@@ -1,6 +1,7 @@
 package chats_test
 
 import (
+	"cmp"
 	"context"
 	"strings"
 	"testing"
@@ -40,9 +41,11 @@ type mocks struct {
 	realtime          *chatsMocks.Realtime
 	settings          *chatsMocks.Settings
 	workspaceSettings *chatsMocks.WorkspaceSettings
-	workspaces        *chatsMocks.Workspaces
-	workHours         *chatsMocks.WorkHours
-	write             pgxmock.PgxConnIface
+	// locale is the workspaces' default language, en_US when empty.
+	locale     string
+	workspaces *chatsMocks.Workspaces
+	workHours  *chatsMocks.WorkHours
+	write      pgxmock.PgxConnIface
 	// chatsOff turns the workspace setting chats.enabled off.
 	chatsOff bool
 }
@@ -85,6 +88,10 @@ func getInstanceWithDB(t testing.TB, dbDriver db.Handler) (*chats.Instance, *moc
 	m.workspaceSettings.EXPECT().Bool(mock.Anything, mock.Anything, chats.WorkspaceEnabled).
 		RunAndReturn(func(context.Context, types.IDV7, workspacesettings.Key) (bool, error) {
 			return !m.chatsOff, nil
+		}).Maybe()
+	m.workspaceSettings.EXPECT().String(mock.Anything, mock.Anything, workspacesettings.DefaultLocale).
+		RunAndReturn(func(context.Context, types.IDV7, workspacesettings.Key) (string, error) {
+			return cmp.Or(m.locale, "en_US"), nil
 		}).Maybe()
 	i := chats.New(
 		m.settings,

@@ -9,6 +9,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/chats"
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -22,7 +23,7 @@ func general(ws types.IDV7) testChat {
 // channel, which exists: added when not in it yet.
 func expectJoinDefault(m *mocks, ws, user types.IDV7, added bool) {
 	c := general(ws)
-	m.write.ExpectQuery("-- name: InsertDefaultChannel").WithArgs(ws).WillReturnError(errNoRows)
+	m.write.ExpectQuery("-- name: InsertDefaultChannel").WithArgs(ws, "General").WillReturnError(errNoRows)
 	m.write.ExpectQuery("-- name: SelectDefaultChannel").WithArgs(ws).WillReturnRows(c.rows(m.write))
 	rows := m.write.NewRows([]string{"user"})
 	if added {
@@ -42,7 +43,7 @@ func TestInstance_DefaultChannel(t *testing.T) {
 		i, m := getInstance(t)
 		c := general(ws)
 		m.write.ExpectBegin()
-		m.write.ExpectQuery("-- name: InsertDefaultChannel").WithArgs(ws).WillReturnRows(c.rows(m.write))
+		m.write.ExpectQuery("-- name: InsertDefaultChannel").WithArgs(ws, "General").WillReturnRows(c.rows(m.write))
 		m.write.ExpectQuery("-- name: InsertDefaultChannelMembers").WithArgs(ws, types.NullIDV7{}).
 			WillReturnRows(m.write.NewRows([]string{"user"}).AddRow(me).AddRow(other))
 		expectEvent(m, c, 1, chats.EventChatCreated)
@@ -54,11 +55,31 @@ func TestInstance_DefaultChannel(t *testing.T) {
 		require.Equal(t, "General", got.Name)
 	})
 
+	t.Run("it is named in the workspace's default language", func(t *testing.T) {
+		loc, err := i18n.Get(repository.LocaleFrFR)
+		require.NoError(t, err)
+		require.NoError(t, loc.Load(t.Context(), nil))
+		i, m := getInstance(t)
+		m.locale = "fr_FR"
+		c := general(ws)
+		c.name = "Général"
+		m.write.ExpectBegin()
+		m.write.ExpectQuery("-- name: InsertDefaultChannel").WithArgs(ws, "Général").WillReturnRows(c.rows(m.write))
+		m.write.ExpectQuery("-- name: InsertDefaultChannelMembers").WithArgs(ws, types.NullIDV7{}).
+			WillReturnRows(m.write.NewRows([]string{"user"}).AddRow(me))
+		expectEvent(m, c, 1, chats.EventChatCreated)
+		m.write.ExpectCommit()
+		expectFlush(m, 1)
+		got, err := i.EnsureDefaultChannel(t.Context(), ws)
+		require.NoError(t, err)
+		require.Equal(t, "Général", got.Name)
+	})
+
 	t.Run("a workspace that has it keeps it", func(t *testing.T) {
 		i, m := getInstance(t)
 		c := general(ws)
 		m.write.ExpectBegin()
-		m.write.ExpectQuery("-- name: InsertDefaultChannel").WithArgs(ws).WillReturnError(errNoRows)
+		m.write.ExpectQuery("-- name: InsertDefaultChannel").WithArgs(ws, "General").WillReturnError(errNoRows)
 		m.write.ExpectQuery("-- name: SelectDefaultChannel").WithArgs(ws).WillReturnRows(c.rows(m.write))
 		m.write.ExpectCommit()
 		got, err := i.EnsureDefaultChannel(t.Context(), ws)

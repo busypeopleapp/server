@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/jackc/pgx/v5"
 	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/adminlogs"
@@ -53,17 +54,9 @@ func (i *Instance) Set(
 	changes []Change,
 	actor *types.IDV7,
 ) ([]Setting, error) {
-	ent, err := i.plans.Entitlements(ctx, workspace)
+	normalized, err := i.normalizeAll(ctx, workspace, changes)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read the workspace's plan: %w", err)
-	}
-	normalized := make([]Change, 0, len(changes))
-	for _, c := range changes {
-		n, errNorm := i.normalize(ctx, c, ent)
-		if errNorm != nil {
-			return nil, errNorm
-		}
-		normalized = append(normalized, n)
+		return nil, err
 	}
 
 	ownTx, tx, err := db.EnsureTx(ctx, i.db, nil)
@@ -71,39 +64,8 @@ func (i *Instance) Set(
 		return nil, err
 	}
 	defer db.RollbackIfNeeded(ctx, &ownTx, i.logger)
-	q := i.db.Write().GetRepository().WithTx(tx[0])
-
-	for _, c := range normalized {
-		if c.Value == nil {
-			err = q.DeleteWorkspaceSetting(ctx, &repository.DeleteWorkspaceSettingParams{
-				Workspace: workspace,
-				Key:       string(c.Key),
-			})
-		} else {
-			err = q.UpsertWorkspaceSetting(ctx, &repository.UpsertWorkspaceSettingParams{
-				Workspace: workspace,
-				Key:       string(c.Key),
-				Value:     *c.Value,
-				UpdatedBy: types.NewNullIDV7FromIDV7(actor),
-			})
-		}
-		if err != nil {
-			i.logger.Warn("failed to write workspace setting", zap.Error(err))
-			return nil, db.Error(err)
-		}
-		value := ""
-		if c.Value != nil {
-			value = *c.Value
-		}
-		if _, err = i.adminLogs.Create(ctx, adminlogs.CreateParams{
-			Admin:       actor,
-			Action:      repository.AdminLogActionUpdate,
-			SubjectType: repository.AdminLogSubjectTypeWorkspace,
-			SubjectID:   workspace.String(),
-			Metadata:    map[string]string{"setting": string(c.Key), "value": value},
-		}, tx[0]); err != nil {
-			return nil, fmt.Errorf("failed to record the setting change: %w", err)
-		}
+	if err = i.write(ctx, tx[0], workspace, normalized, actor); err != nil {
+		return nil, err
 	}
 
 	if err = db.CommitIfOwned(ctx, &ownTx); err != nil {
@@ -112,23 +74,96 @@ func (i *Instance) Set(
 	for _, c := range normalized {
 		ChangesTotal.Inc(string(c.Key))
 	}
-	i.store.Delete(ctx, cacheKey(workspace.String()))
+	i.Forget(ctx, workspace)
 	return i.List(ctx, workspace)
+}
+
+// SetTx is [Instance.Set] in the caller's transaction, for a change made
+// with others: the workspace may have been created in it. Once it is
+// committed, the caller drops the cached settings with [Instance.Forget].
+func (i *Instance) SetTx(
+	ctx context.Context,
+	tx pgx.Tx,
+	workspace types.IDV7,
+	changes []Change,
+	actor *types.IDV7,
+) error {
+	normalized, err := i.normalizeAll(ctx, workspace, changes)
+	if err != nil {
+		return err
+	}
+	if err = i.write(ctx, tx, workspace, normalized, actor); err != nil {
+		return err
+	}
+	for _, c := range normalized {
+		ChangesTotal.Inc(string(c.Key))
+	}
+	return nil
+}
+
+// Forget drops the cached settings of a workspace.
+func (i *Instance) Forget(ctx context.Context, workspace types.IDV7) {
+	i.store.Delete(ctx, cacheKey(workspace.String()))
 }
 
 // Preview checks changes as [Instance.Set] does and returns them in their
 // stored form, without saving anything: a value equal to its default
 // comes back as a reset (nil).
 func (i *Instance) Preview(ctx context.Context, workspace types.IDV7, changes []Change) ([]Change, error) {
-	ent, err := i.plans.Entitlements(ctx, workspace)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read the workspace's plan: %w", err)
+	return i.normalizeAll(ctx, workspace, changes)
+}
+
+// write stores normalized changes in `tx`, each with its admin log entry.
+func (i *Instance) write(
+	ctx context.Context,
+	tx pgx.Tx,
+	workspace types.IDV7,
+	changes []Change,
+	actor *types.IDV7,
+) error {
+	q := i.db.Write().GetRepository().WithTx(tx)
+	for _, c := range changes {
+		var err error
+		value := ""
+		if c.Value == nil {
+			err = q.DeleteWorkspaceSetting(ctx, &repository.DeleteWorkspaceSettingParams{
+				Workspace: workspace,
+				Key:       string(c.Key),
+			})
+		} else {
+			value = *c.Value
+			err = q.UpsertWorkspaceSetting(ctx, &repository.UpsertWorkspaceSettingParams{
+				Workspace: workspace,
+				Key:       string(c.Key),
+				Value:     value,
+				UpdatedBy: types.NewNullIDV7FromIDV7(actor),
+			})
+		}
+		if err != nil {
+			i.logger.Warn("failed to write workspace setting", zap.Error(err))
+			return db.Error(err)
+		}
+		if _, err = i.adminLogs.Create(ctx, adminlogs.CreateParams{
+			Admin:       actor,
+			Action:      repository.AdminLogActionUpdate,
+			SubjectType: repository.AdminLogSubjectTypeWorkspace,
+			SubjectID:   workspace.String(),
+			Metadata:    map[string]string{"setting": string(c.Key), "value": value},
+		}, tx); err != nil {
+			return fmt.Errorf("failed to record the setting change: %w", err)
+		}
 	}
+	return nil
+}
+
+// normalizeAll normalizes every change, or returns the error of the first
+// one refused.
+func (i *Instance) normalizeAll(ctx context.Context, workspace types.IDV7, changes []Change) ([]Change, error) {
 	normalized := make([]Change, 0, len(changes))
 	for _, c := range changes {
-		n, errNorm := i.normalize(ctx, c, ent)
-		if errNorm != nil {
-			return nil, errNorm
+		n, err := i.normalize(ctx, workspace, c)
+		if err != nil {
+			return nil, err
 		}
 		normalized = append(normalized, n)
 	}
@@ -137,13 +172,19 @@ func (i *Instance) Preview(ctx context.Context, workspace types.IDV7, changes []
 
 // normalize validates a change against the instance caps and the
 // workspace's plan, and turns a value equal to the default into a reset.
-func (i *Instance) normalize(ctx context.Context, c Change, ent plans.Entitlements) (Change, error) {
+// The plan is only read for a setting that depends on it: one of a
+// workspace whose creation is not committed yet would be cached as none.
+func (i *Instance) normalize(ctx context.Context, workspace types.IDV7, c Change) (Change, error) {
 	s, ok := getSpec(c.Key)
 	if !ok {
 		return Change{}, &SettingError{Key: c.Key, Err: ErrUnknownSetting}
 	}
 	if c.Value == nil {
 		return c, nil
+	}
+	ent, errPlan := i.entitlements(ctx, workspace, s)
+	if errPlan != nil {
+		return Change{}, errPlan
 	}
 	var value string
 	switch s.kind {

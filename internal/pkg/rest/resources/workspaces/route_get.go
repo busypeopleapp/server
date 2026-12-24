@@ -34,7 +34,7 @@ func (r *Resources) HandleGet(ctx context.Context, in GetInput) (route.Response,
 	}
 
 	list := slicesteroid.Map(wss, func(ws wsPkg.Workspace) WorkspaceOutput {
-		return r.getWorkspaceOutput(ctx, ws)
+		return r.getAdminWorkspaceOutput(ctx, ws)
 	})
 
 	resp, restErr := route.MakePaginatedResponse(

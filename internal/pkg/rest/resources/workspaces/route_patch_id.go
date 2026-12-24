@@ -33,6 +33,7 @@ func (r *Resources) HandlePatchID(ctx context.Context, in PatchIDInput) (route.R
 
 	updateParams := workspaces.UpdateParams{
 		Description: in.Description,
+		Locale:      in.Locale,
 		Admin:       authctx.GetUserID(ctx),
 	}
 
@@ -65,6 +66,10 @@ func (r *Resources) HandlePatchID(ctx context.Context, in PatchIDInput) (route.R
 			restErr := resterrors.NewInvalidRequest()
 			restErr.FieldError("storage", loc.Get("storage does not exist"))
 			return route.Response{}, restErr
+		case errors.Is(err, workspaces.ErrInvalidLocale):
+			restErr := resterrors.NewInvalidRequest(loc.Get("unknown locale"))
+			restErr.FieldError("locale", loc.Get("unknown locale"))
+			return route.Response{}, restErr
 		case errors.Is(err, workspaces.ErrInvalidSlug):
 			restErr := resterrors.NewInvalidRequest()
 			restErr.FieldError("slug", loc.Get("slug is not valid"))
@@ -81,7 +86,10 @@ func (r *Resources) HandlePatchID(ctx context.Context, in PatchIDInput) (route.R
 		return route.Response{}, fmt.Errorf("failed to update workspace: %w", err)
 	}
 
-	return r.getWSResponse(ctx, ws, nil)
+	return route.Response{
+		StatusCode: http.StatusOK,
+		Response:   r.getAdminWorkspaceOutput(ctx, ws),
+	}, nil
 }
 
 //go:generate bptool inputs -in $GOFILE
@@ -119,7 +127,7 @@ func (r *Resources) RegisterPatchIDRoute(s *rest.Server) {
 		route.WithResponse(
 			http.StatusUnprocessableEntity,
 			resterrors.NewInvalidRequest(),
-			loc.GetD(route.SPECS_DOC_DOMAIN, "Storage does not exist"),
+			loc.GetD(route.SPECS_DOC_DOMAIN, "Invalid slug, or unknown storage or locale"),
 		),
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Update workspace")),
 		route.WithDescription(
