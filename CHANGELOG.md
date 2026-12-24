@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### tooling
 - run the release bot's workflows in their own environment ([#42](https://github.com/busypeopleapp/server/issues/42)) ([1979027](https://github.com/busypeopleapp/server/commit/19790279afd70a772e2c2e379d1b8542d2232aa9))
 
+### Docs
+
+#### documentation
+- changelog of v1.11.0 ([acf0698](https://github.com/busypeopleapp/server/commit/acf0698f386be8f499688f918d4417e964e46ea9))
+
 ### Feat
 
 #### database
