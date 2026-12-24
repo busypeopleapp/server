@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -25,10 +26,12 @@ func ActivationPath(token string, l i18n.Locale) string {
 }
 
 // Invitation is what an invitation says besides the workspace: who sent
-// it (empty when unknown) and the projects the person joins.
+// it (empty when unknown), the projects the person joins and the time zone
+// to tell until when it is valid in.
 type Invitation struct {
 	Inviter  string
 	Projects []string
+	Zone     *time.Location
 }
 
 // WorkspaceInvitation returns the mail inviting a person who has no
@@ -70,7 +73,12 @@ func WorkspaceInvitation(
 		facts = append(facts, mailing.MessageFact{Label: l.GetD(EMAILS_DOMAIN, "From"), Value: inviter})
 	}
 	facts = append(facts, mailing.MessageFact{
-		Label: l.GetD(EMAILS_DOMAIN, "Valid until"), Value: l.FormatDate(expires, l.ShortDateTime()), Mono: true,
+		Label: l.GetD(
+			EMAILS_DOMAIN,
+			"Valid until",
+		),
+		Value: i18n.FormatDateIn(l, expires, l.ShortDateTime(), invitation.Zone),
+		Mono:  true,
 	})
 
 	data := completeMailVars(l, mailing.MessageData{

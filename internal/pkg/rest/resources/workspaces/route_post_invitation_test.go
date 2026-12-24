@@ -44,6 +44,7 @@ func Test_Resource_HandlePostInvitation(t *testing.T) {
 		usr := usersMocks.NewUser(t)
 		usr.On("ID").Return(in.UserID).Maybe()
 		usr.On("Locale").Return(i18n.DefaultLocale).Maybe()
+		usr.On("TimeZone").Return((*string)(nil)).Maybe()
 		usr.On("GetNames", mock.Anything, mock.Anything).Return(usersPkg.Names{}, nil).Maybe()
 		m.users.On("Get", mock.Anything, in.UserID).Return(usr, nil).Once()
 	}
@@ -79,14 +80,21 @@ func Test_Resource_HandlePostInvitation(t *testing.T) {
 		pending(m, in)
 		m.write.ExpectBegin()
 		m.mailing.On("Enabled", mock.Anything).Return(true).Once()
-		m.ws.On("MarkInvited", mock.Anything, in.WorkspaceID, in.UserID, mock.Anything).
-			Return(&wsPkg.InvitationTooSoonError{Next: time.Now().Add(30 * time.Minute)}).Once()
+		next := time.Now().Add(30 * time.Minute)
+		m.tooSoon(t, in.WorkspaceID, in.UserID, in.Session.User, next, new("Europe/Paris"), "Europe/Paris")
 		m.write.ExpectRollback()
 
 		_, err := r.HandlePostInvitation(t.Context(), in)
 		var restErr *resterrors.Error
 		require.ErrorAs(t, err, &restErr)
 		assert.Equal(t, resterrors.RateLimit, restErr.Type)
+		paris, err := time.LoadLocation("Europe/Paris")
+		require.NoError(t, err)
+		require.Len(t, restErr.Details, 1)
+		assert.Contains(t, restErr.Details[0], next.In(paris).Format("03:04:05pm")+" (Europe/Paris)")
+		require.NotNil(t, restErr.Data)
+		require.NotNil(t, restErr.Data.RetryIn)
+		assert.InDelta(t, 30*60, *restErr.Data.RetryIn, 5)
 	})
 
 	t.Run("without mailing, returns the link", func(t *testing.T) {
@@ -154,6 +162,7 @@ func Test_Resource_HandlePostAdminInvitation(t *testing.T) {
 		usr := usersMocks.NewUser(t)
 		usr.On("ID").Return(in.UserID).Maybe()
 		usr.On("Locale").Return(i18n.DefaultLocale).Maybe()
+		usr.On("TimeZone").Return((*string)(nil)).Maybe()
 		m.users.On("Get", mock.Anything, in.UserID).Return(usr, nil).Once()
 	}
 
@@ -180,14 +189,20 @@ func Test_Resource_HandlePostAdminInvitation(t *testing.T) {
 		expectPending(t, m, in)
 		m.write.ExpectBegin()
 		m.mailing.On("Enabled", mock.Anything).Return(true).Once()
-		m.ws.On("MarkInvited", mock.Anything, in.WorkspaceID, in.UserID, mock.Anything).
-			Return(&wsPkg.InvitationTooSoonError{Next: time.Now().Add(30 * time.Minute)}).Once()
+		// Neither the admin nor the workspace has a time zone.
+		next := time.Now().Add(30 * time.Minute)
+		m.tooSoon(t, in.WorkspaceID, in.UserID, in.Session.User, next, nil, "UTC")
 		m.write.ExpectRollback()
 
 		_, err := r.HandlePostAdminInvitation(t.Context(), in)
 		var restErr *resterrors.Error
 		require.ErrorAs(t, err, &restErr)
 		assert.Equal(t, resterrors.RateLimit, restErr.Type)
+		require.Len(t, restErr.Details, 1)
+		assert.Contains(t, restErr.Details[0], next.UTC().Format("03:04:05pm")+" (UTC)")
+		require.NotNil(t, restErr.Data)
+		require.NotNil(t, restErr.Data.RetryIn)
+		assert.InDelta(t, 30*60, *restErr.Data.RetryIn, 5)
 	})
 
 	t.Run("an unknown workspace is a 404", func(t *testing.T) {

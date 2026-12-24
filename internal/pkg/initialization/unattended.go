@@ -220,7 +220,7 @@ func (i *I) CreateNotifiedAdmin(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("failed to get the administrator: %w", err)
 	}
-	msg, err := mails.AccountRecover(ctx, i.Auth, usr, types.NullIDV7{}, tx...)
+	msg, err := mails.AccountRecover(ctx, i.Auth, usr, types.NullIDV7{}, nil, tx...)
 	if err != nil {
 		return fmt.Errorf("failed to generate the recovery mail: %w", err)
 	}

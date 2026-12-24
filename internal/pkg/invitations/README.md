@@ -20,7 +20,8 @@ The email names who invites: their name in the workspace, with their nickname wh
 | [`Mailing`](../mailing/README.md)                     | Sends the invitation                 |
 | [`Users`](../users/README.md)                         | Reads who invites                    |
 | [`WorkspaceSettings`](../workspacesettings/README.md) | Whether the workspace uses nicknames |
+| [`WorkHours`](../workhours/README.md)                 | Time zone "Valid until" is told in   |
 
 ## fx integration
 
-`Module` provides `*Instance` from `*auth.I`, `*mailing.Instance`, `*users.Instance` and `*workspacesettings.Instance`.
+`Module` provides `*Instance` from `*auth.I`, `*mailing.Instance`, `*users.Instance`, `*workspacesettings.Instance` and `*workhours.Instance`.

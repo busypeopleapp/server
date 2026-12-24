@@ -2,6 +2,7 @@ package users_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/mailing/mails"
 	"busypeople.tech/server/internal/pkg/rest/resources/users"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
@@ -169,9 +171,14 @@ func Test_Resource_HandleRecoverPost(t *testing.T) {
 			Return(usr, nil).Once()
 		ws.On("IsMember", mock.Anything, usr.ID(), mock.Anything).
 			Return(true, nil).Once()
+		paris, err := time.LoadLocation("Europe/Paris")
+		require.NoError(t, err)
+		m.workHours.On("Location", mock.Anything, ws.ID(), usr.TimeZone()).Return(paris, nil).Once()
 		m.auth.On("GetOneTimeToken", mock.Anything, usr.ID(), mails.RecoverOTTUsage, mock.Anything).
-			Return("test-token", time.Now().Add(time.Hour), nil).Once()
-		m.mailing.On("NewMail", mock.Anything, mock.Anything, mock.Anything).
+			Return("test-token", time.Date(2026, time.July, 1, 19, 19, 21, 0, time.UTC), nil).Once()
+		m.mailing.On("NewMail", mock.Anything, mock.MatchedBy(func(msg *mailing.Message) bool {
+			return strings.HasSuffix(msg.Data.Facts[1].Value, " 21:19:21 (Europe/Paris)")
+		}), mock.Anything).
 			Return(types.NewIDV7Random(), nil).Once()
 		m.write.ExpectCommit()
 
@@ -180,7 +187,7 @@ func Test_Resource_HandleRecoverPost(t *testing.T) {
 
 			Workspace: ws}
 
-		_, err := r.HandleRecoverPost(t.Context(), in)
+		_, err = r.HandleRecoverPost(t.Context(), in)
 		require.NoError(t, err)
 	})
 

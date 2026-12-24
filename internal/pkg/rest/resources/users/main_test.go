@@ -24,6 +24,7 @@ type mocks struct {
 	signin      *usersMocks.Signin
 	invitations *usersMocks.Invitations
 	wsSettings  *usersMocks.WorkspaceSettings
+	workHours   *usersMocks.WorkHours
 	read        pgxmock.PgxConnIface
 	write       pgxmock.PgxConnIface
 }
@@ -45,6 +46,7 @@ func getInstance(t testing.TB) (*users.Resources, *mocks) {
 		signin:      usersMocks.NewSignin(t),
 		invitations: usersMocks.NewInvitations(t),
 		wsSettings:  usersMocks.NewWorkspaceSettings(t),
+		workHours:   usersMocks.NewWorkHours(t),
 		read:        readMock,
 		write:       writeMock,
 	}
@@ -57,7 +59,7 @@ func getInstance(t testing.TB) (*users.Resources, *mocks) {
 	})
 
 	instance := users.New(m.auth, m.mailing, m.users, m.workspaces, m.onboarding, m.mfa, m.signin, m.adminLogs,
-		m.invitations, m.wsSettings, m.cache,
+		m.invitations, m.wsSettings, m.workHours, m.cache,
 		dbDriver,
 		zap.NewNop())
 

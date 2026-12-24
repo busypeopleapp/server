@@ -147,9 +147,10 @@ type ErrorData struct {
 	// accepts (MfaInvalid), or how many times a guest's code may still be
 	// tried (GuestCodeInvalid).
 	AttemptsLeft *int `json:"attempts_left,omitempty" description:"MfaInvalid, GuestCodeInvalid: how many codes are still accepted"`
-	// RetryIn is the number of seconds to wait before asking for another
-	// code (RateLimit, when a guest asks for one).
-	RetryIn *int `json:"retry_in,omitempty" description:"RateLimit, when asking for a guest's code: seconds to wait before asking again"`
+	// RetryIn is the number of seconds to wait before trying again
+	// (RateLimit, when a guest asks for a code or a member's invitation is
+	// sent again).
+	RetryIn *int `json:"retry_in,omitempty" description:"RateLimit, when asking for a guest's code or sending a member's invitation again: seconds to wait before trying again"`
 	// OpensAt is when a call takes people (EventCallNotOpen).
 	OpensAt *time.Time `json:"opens_at,omitempty" description:"EventCallNotOpen: when the call opens"`
 	// Method is the sign-in method a workspace no longer allows
@@ -234,8 +235,8 @@ func (e *Error) FieldError(field, errorMessage string) {
 	e.Fields[field] = append(e.Fields[field], errorMessage)
 }
 
-// WithRetryIn tells how many seconds to wait before asking for another
-// code, returning the error.
+// WithRetryIn tells how many seconds to wait before trying again,
+// returning the error.
 func (e *Error) WithRetryIn(seconds int) *Error {
 	if e.Data == nil {
 		e.Data = &ErrorData{}

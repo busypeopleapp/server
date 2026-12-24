@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:45+0100\n"
+"POT-Creation-Date: 2026-12-24 07:12+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -1632,7 +1632,7 @@ msgid "What you did in projects"
 msgstr "Ce que vous avez fait dans les projets"
 
 #: internal/pkg/rest/resources/workspaces/route_get_by_id.go:55
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:36
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:38
 msgid "Workspace does not exist or is disabled"
 msgstr "L'espace de travail n'existe pas ou est désactivé"
 
@@ -2018,8 +2018,8 @@ msgstr ""
 "le bot d’une intégration ne peut pas être dans une discussion privée "
 "(chiffrée de bout en bout)"
 
-#. %s is a date and time
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:141
+#. %s is a date and time, with its time zone
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:181
 msgid "an invitation can be sent once an hour: next one from %s"
 msgstr ""
 "une invitation peut être envoyée une fois par heure : prochaine à partir du "
@@ -2874,12 +2874,12 @@ msgstr "échec du démarrage de la transaction pour %s : %w"
 #: internal/pkg/storage/set_default.go:24
 #: internal/pkg/rest/resources/users/route_patch_me_password.go:41
 #: internal/pkg/rest/resources/users/route_recover_patch.go:30
-#: internal/pkg/rest/resources/users/route_recover_post.go:30
+#: internal/pkg/rest/resources/users/route_recover_post.go:34
 #, go-format
 msgid "failed to begin transaction: %w"
 msgstr "impossible de démarrer la transaction : %w"
 
-#: internal/pkg/invitations/invite.go:36
+#: internal/pkg/invitations/invite.go:40
 #, go-format
 msgid "failed to build invitation mail: %w"
 msgstr "échec de la création du mail d’invitation : %w"
@@ -3173,7 +3173,7 @@ msgstr "impossible de vérifier les seconds facteurs de l’utilisateur : %w"
 msgid "failed to check the verified domains: %w"
 msgstr "impossible de vérifier les domaines vérifiés : %w"
 
-#: internal/pkg/rest/resources/users/route_recover_post.go:61
+#: internal/pkg/rest/resources/users/route_recover_post.go:65
 #, go-format
 msgid "failed to check user ws membership: %w"
 msgstr ""
@@ -3190,18 +3190,18 @@ msgstr "échec de la vérification de la disponibilité de %s : %w"
 msgid "failed to check whether the SaaS manages the workspace: %w"
 msgstr "impossible de vérifier si le SaaS gère l’espace de travail : %w"
 
-#: internal/pkg/guests/invitations.go:532
+#: internal/pkg/guests/invitations.go:536
 #, go-format
 msgid "failed to check who invited is a member: %w"
 msgstr "impossible de vérifier si l’auteur de l’invitation est membre : %w"
 
-#: internal/pkg/guests/invitations.go:539
+#: internal/pkg/guests/invitations.go:543
 #, go-format
 msgid "failed to check who invited is an admin: %w"
 msgstr ""
 "impossible de vérifier si l’auteur de l’invitation est administrateur : %w"
 
-#: internal/pkg/guests/invitations.go:557
+#: internal/pkg/guests/invitations.go:561
 #, go-format
 msgid "failed to check who invited manages the page: %w"
 msgstr "impossible de vérifier si l’auteur de l’invitation gère la page : %w"
@@ -3211,7 +3211,7 @@ msgstr "impossible de vérifier si l’auteur de l’invitation gère la page : 
 msgid "failed to check who may switch statuses: %w"
 msgstr "échec de la vérification de qui peut changer de statuts : %w"
 
-#: internal/pkg/guests/invitations.go:294
+#: internal/pkg/guests/invitations.go:298
 #, go-format
 msgid "failed to check who to invite: %w"
 msgstr "impossible de vérifier qui inviter : %w"
@@ -4170,7 +4170,7 @@ msgstr "impossible de générer les en-têtes : %w"
 #: internal/pkg/rest/resources/users/route_delete_sessions_by_id.go:103
 #: internal/pkg/rest/resources/users/route_patch_me_password.go:158
 #: internal/pkg/rest/resources/users/route_recover_patch.go:138
-#: internal/pkg/rest/resources/users/route_recover_post.go:75
+#: internal/pkg/rest/resources/users/route_recover_post.go:144
 #, go-format
 msgid "failed to generate mail: %w"
 msgstr "impossible de générer l'email : %w"
@@ -4303,7 +4303,7 @@ msgstr "impossible de récupérer le fichier PO pour le domaine %s : %w"
 msgid "failed to get a custom emoji's image: %w"
 msgstr "impossible de lire l’image d’un emoji personnalisé : %w"
 
-#: internal/pkg/invitations/invite.go:46
+#: internal/pkg/invitations/invite.go:50
 #, go-format
 msgid "failed to get activation token: %w"
 msgstr "échec de l’obtention du jeton d’activation : %w"
@@ -4437,9 +4437,9 @@ msgstr "impossible de trouver le chemin de msginit : %w"
 msgid "failed to get msgmerge path: %w"
 msgstr "impossible de trouver le chemin de msgmerge : %w"
 
-#: internal/pkg/mailing/mails/account_recover.go:30
+#: internal/pkg/mailing/mails/account_recover.go:37
 #: internal/pkg/mailing/mails/new_user_confirm.go:27
-#: internal/pkg/mailing/mails/workspace_invitation.go:52
+#: internal/pkg/mailing/mails/workspace_invitation.go:55
 #, go-format
 msgid "failed to get one time token: %w"
 msgstr "impossible de récupérer le jeton unique : %w"
@@ -4620,12 +4620,13 @@ msgstr "impossible de récupérer les espaces de travail de l'utilisateur : %w"
 #: internal/pkg/mailing/handlers/workspace_removed_member.go:33
 #: internal/pkg/mailing/handlers/workspace_revoke_admin.go:35
 #: internal/pkg/mailing/handlers/workspace_settings_cut.go:42
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:125
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:127
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:174
 #, go-format
 msgid "failed to get user: %w"
 msgstr "impossible de récupérer l'utilisateur : %w"
 
-#: internal/pkg/invitations/invite.go:50
+#: internal/pkg/invitations/invite.go:54
 #, go-format
 msgid "failed to get workspace URL: %w"
 msgstr "échec de l’obtention de l’URL de l’espace de travail : %w"
@@ -4655,7 +4656,7 @@ msgstr "impossible de récupérer le lot de membres de l'espace de travail : %w"
 #: internal/pkg/mailing/handlers/workspace_settings_cut.go:37
 #: internal/pkg/rest/resources/workspaces/route_patch_id.go:28
 #: internal/pkg/rest/resources/workspaces/route_patch_id.go:143
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:39
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:41
 #: internal/pkg/rest/resources/users/route_post.go:159
 #, go-format
 msgid "failed to get workspace: %w"
@@ -5035,7 +5036,7 @@ msgid "failed to list the invitations of a workspace: %w"
 msgstr "échec du listage des invitations d’un espace de travail : %w"
 
 #: internal/pkg/mailing/handlers/workspace_added_member.go:48
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:173
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:192
 #, go-format
 msgid "failed to list the member's projects: %w"
 msgstr "impossible de lister les projets du membre : %w"
@@ -6241,7 +6242,7 @@ msgstr "échec de la mise en file d’un e-mail de calendrier : %w"
 msgid "failed to queue a code: %w"
 msgstr "échec de la mise en file d’un code : %w"
 
-#: internal/pkg/guests/invitations.go:342
+#: internal/pkg/guests/invitations.go:346
 #, go-format
 msgid "failed to queue an invitation: %w"
 msgstr "échec de la mise en file d’une invitation : %w"
@@ -6842,7 +6843,7 @@ msgstr "échec de la lecture de la robustesse du mot de passe maître : %w"
 #: internal/pkg/rest/resources/workspaces/route_delete_member_sessions.go:109
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:139
 #: internal/pkg/rest/resources/workspaces/route_patch_members.go:102
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:115
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:117
 #, go-format
 msgid "failed to read the member: %w"
 msgstr "échec de la lecture du membre : %w"
@@ -6971,7 +6972,10 @@ msgid "failed to read the team: %w"
 msgstr "impossible de lire l'équipe : %w"
 
 #: internal/pkg/workhours/location.go:21 internal/pkg/workhours/module.go:107
-#: internal/pkg/workhours/module.go:255
+#: internal/pkg/workhours/module.go:255 internal/pkg/guests/invitations.go:177
+#: internal/pkg/invitations/invite.go:34
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:178
+#: internal/pkg/rest/resources/users/route_recover_post.go:138
 #, go-format
 msgid "failed to read the time zone: %w"
 msgstr "échec de la lecture du fuseau horaire : %w"
@@ -7273,7 +7277,7 @@ msgstr "échec de l’enregistrement de la modification : %w"
 msgid "failed to record the confirmation: %w"
 msgstr "impossible d’enregistrer la confirmation : %w"
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:146
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:144
 #, go-format
 msgid "failed to record the invitation: %w"
 msgstr "échec de l’enregistrement de l’invitation : %w"
@@ -7555,7 +7559,7 @@ msgstr "impossible de rechercher les membres du projet : %w"
 msgid "failed to search projects: %w"
 msgstr "échec de la recherche des projets : %w"
 
-#: internal/pkg/rest/resources/users/route_recover_post.go:50
+#: internal/pkg/rest/resources/users/route_recover_post.go:54
 #, go-format
 msgid "failed to search user: %w"
 msgstr "impossible de rechercher l'utilisateur : %w"
@@ -7596,7 +7600,7 @@ msgstr "impossible de sélectionner tous les noms de l'utilisateur : %w"
 msgid "failed to select user names: %w"
 msgstr "impossible de sélectionner les noms de l'utilisateur : %w"
 
-#: internal/pkg/invitations/invite.go:39
+#: internal/pkg/invitations/invite.go:43
 #, go-format
 msgid "failed to send invitation mail: %w"
 msgstr "échec de l’envoi du mail d’invitation : %w"
@@ -7827,7 +7831,7 @@ msgid "failed to sum file bytes in workspace: %w"
 msgstr ""
 "impossible de calculer la taille des fichiers de l'espace de travail : %w"
 
-#: internal/pkg/guests/invitations.go:459
+#: internal/pkg/guests/invitations.go:463
 #, go-format
 msgid "failed to take a guest out of a call: %w"
 msgstr "échec du retrait d’un invité d’un appel : %w"
@@ -7979,7 +7983,7 @@ msgstr ""
 msgid "failed to validate environment value"
 msgstr "impossible de valider la valeur d'environnement"
 
-#: internal/pkg/rest/resterrors/errors.go:200
+#: internal/pkg/rest/resterrors/errors.go:201
 msgid "failed to validate values"
 msgstr "impossible de valider les valeurs"
 
@@ -9292,7 +9296,7 @@ msgstr "nom de groupe déjà utilisé"
 msgid "guest access is off"
 msgstr "l’accès invité est désactivé"
 
-#: internal/pkg/guests/module.go:29
+#: internal/pkg/guests/module.go:30
 msgid "guests are stopping"
 msgstr "les invités s’arrêtent"
 
@@ -12660,7 +12664,7 @@ msgstr "ce type de second facteur est désactivé"
 msgid "this media type is not accepted"
 msgstr "ce type de média n'est pas accepté"
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:121
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:123
 msgid "this member already chose a password"
 msgstr "ce membre a déjà choisi un mot de passe"
 
@@ -13376,7 +13380,7 @@ msgstr "l'utilisateur n'est pas membre de ce projet"
 #: internal/pkg/rest/resources/workspaces/route_get_member.go:31
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:164
 #: internal/pkg/rest/resources/workspaces/route_patch_members.go:96
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:112
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:114
 #: internal/pkg/rest/resources/users/route_patch_names_by_id.go:38
 msgid "user is not a member of this workspace"
 msgstr "l'utilisateur n'est pas membre de cet espace de travail"
@@ -16945,39 +16949,39 @@ msgctxt "test context"
 msgid "single message static"
 msgstr "depuis statique 4"
 
-#: internal/pkg/rest/resterrors/errors.go:207
+#: internal/pkg/rest/resterrors/errors.go:208
 msgctxt "validation error"
 msgid "Invalid email address"
 msgstr "Adresse email invalide"
 
-#: internal/pkg/rest/resterrors/errors.go:205
+#: internal/pkg/rest/resterrors/errors.go:206
 msgctxt "validation error"
 msgid "This field is required"
 msgstr "Ce champ est requis"
 
-#: internal/pkg/rest/resterrors/errors.go:347
+#: internal/pkg/rest/resterrors/errors.go:348
 msgctxt "validation error"
 msgid "value must be at least %d"
 msgstr "la valeur doit être au minimum %d"
 
-#: internal/pkg/rest/resterrors/errors.go:392
+#: internal/pkg/rest/resterrors/errors.go:393
 msgctxt "validation error"
 msgid "value must be at most %d"
 msgstr "la valeur doit être au maximum %d"
 
-#: internal/pkg/rest/resterrors/errors.go:215
+#: internal/pkg/rest/resterrors/errors.go:216
 msgctxt "validation error"
 msgid "value must be one of: %s"
 msgstr "la valeur doit être parmi %s"
 
-#: internal/pkg/rest/resterrors/errors.go:337
+#: internal/pkg/rest/resterrors/errors.go:338
 msgctxt "validation error"
 msgid "value must have at least %d character"
 msgid_plural "value must have at least %d characters"
 msgstr[0] "la valeur doit avoir au moins %d caractère"
 msgstr[1] "la valeur doit avoir au moins %d caractères"
 
-#: internal/pkg/rest/resterrors/errors.go:382
+#: internal/pkg/rest/resterrors/errors.go:383
 msgctxt "validation error"
 msgid "value must have at most %d character"
 msgid_plural "value must have at most %d characters"

@@ -41,6 +41,7 @@ func Test_Resource_HandlePostMember(t *testing.T) {
 		usr := usersMocks.NewUser(t)
 		usr.On("ID").Return(userID).Maybe()
 		usr.On("Locale").Return(i18n.DefaultLocale).Maybe()
+		usr.On("TimeZone").Return((*string)(nil)).Maybe()
 		usr.On("GetNames", mock.Anything, mock.Anything).Return(usersPkg.Names{}, nil).Maybe()
 
 		in := workspaces.PostMemberInput{Email: email, FirstName: "Alice", LastName: "Anderson"}

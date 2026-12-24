@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"net"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -96,6 +97,11 @@ type Settings interface {
 // Users reads who invites.
 type Users interface {
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (users.User, error)
+}
+
+// WorkHours gives the time zone of a workspace.
+type WorkHours interface {
+	Location(ctx context.Context, workspace types.IDV7, zone *string) (*time.Location, error)
 }
 
 // Workspaces reads the workspaces and their members.

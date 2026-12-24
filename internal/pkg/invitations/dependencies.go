@@ -2,6 +2,7 @@ package invitations
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -25,6 +26,11 @@ type Mailing interface {
 // Users reads who invites.
 type Users interface {
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (users.User, error)
+}
+
+// WorkHours gives the time zone of a member, else of the workspace.
+type WorkHours interface {
+	Location(ctx context.Context, workspace types.IDV7, zone *string) (*time.Location, error)
 }
 
 // WorkspaceSettings tells whether a workspace uses nicknames.

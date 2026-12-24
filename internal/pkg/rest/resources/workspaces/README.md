@@ -372,7 +372,7 @@ The member's route takes `{"confirm": "<the workspace's slug>"}`, so a mistaken 
 
 ## POST /members/{user_id}/invitation — Resend invitation
 
-Sends again the invitation to choose a password to an active member who never set one. The still valid token is reused, so earlier links keep working. At most once an hour per member (`429 RateLimit`, the message tells from when). `409 Conflict` if the member already has a password, `404` if they are not an active member. With mailing disabled, no mail is sent and the response carries `activation_link`; otherwise the response is `{}`.
+Sends again the invitation to choose a password to an active member who never set one. The still valid token is reused, so earlier links keep working. At most once an hour per member (`429 RateLimit`: the message tells from when, in the time zone of who asks, else the workspace's, else UTC, and names it; `data.retry_in` is the seconds to wait). `409 Conflict` if the member already has a password, `404` if they are not an active member. With mailing disabled, no mail is sent and the response carries `activation_link`; otherwise the response is `{}`.
 
 ## PUT /admins/{user_id} — Grant workspace admin
 

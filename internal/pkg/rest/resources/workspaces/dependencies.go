@@ -152,9 +152,11 @@ type Emoji interface {
 	Delete(ctx context.Context, workspace, actor types.IDV7, shortcode string) error
 }
 
-// WorkHours reads and changes the working hours of a workspace.
+// WorkHours reads and changes the working hours of a workspace, and gives
+// the time zone of a member, else of the workspace.
 type WorkHours interface {
 	Get(ctx context.Context, workspace types.IDV7) (workhours.WorkHours, error)
+	Location(ctx context.Context, workspace types.IDV7, zone *string) (*time.Location, error)
 	Set(
 		ctx context.Context,
 		workspace types.IDV7,

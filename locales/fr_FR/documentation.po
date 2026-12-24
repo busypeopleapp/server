@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:48+0100\n"
+"POT-Creation-Date: 2026-12-24 07:12+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -81,11 +81,15 @@ msgstr ""
 msgid ""
 "A map [workspace id]: names of the user in the workspace; the empty key is "
 "for their names in the instance"
-msgstr "Une table [identifiant d’espace de travail] : noms de l’utilisateur dans l’espace de travail ; la clé vide correspond à ses noms dans l’instance"
+msgstr ""
+"Une table [identifiant d’espace de travail] : noms de l’utilisateur dans "
+"l’espace de travail ; la clé vide correspond à ses noms dans l’instance"
 
 #: internal/pkg/rest/resources/users/outputs.go:100
 msgid "A map [workspace id]: slug of the user's workspaces"
-msgstr "Une table [identifiant d’espace de travail] : slug des espaces de travail de l’utilisateur"
+msgstr ""
+"Une table [identifiant d’espace de travail] : slug des espaces de travail de "
+"l’utilisateur"
 
 #: internal/pkg/rest/resources/documents/inputs.go:497
 msgid "A message of the chat it is about (with chat only)"
@@ -712,7 +716,10 @@ msgstr "Privilèges d'administrateur révoqués"
 msgid ""
 "Admins cannot disable their own account (SelfDeactivation) nor revoke their "
 "own admin rights (SelfAdmin)"
-msgstr "Les administrateurs ne peuvent ni désactiver leur propre compte (SelfDeactivation) ni retirer leurs propres droits d’administration (SelfAdmin)"
+msgstr ""
+"Les administrateurs ne peuvent ni désactiver leur propre compte "
+"(SelfDeactivation) ni retirer leurs propres droits d’administration "
+"(SelfAdmin)"
 
 #: internal/pkg/rest/resources/workspaces/route_delete_admins.go:49
 msgid ""
@@ -833,8 +840,8 @@ msgstr ""
 "ses portées et ses événements. Les secrets ne sont donnés qu’une fois : un "
 "nouvel échange les remplace. L’intégration est alors active."
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:63
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:92
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:65
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:94
 msgid "An invitation was sent less than an hour ago"
 msgstr "Une invitation a été envoyée il y a moins d’une heure"
 
@@ -972,7 +979,7 @@ msgstr ""
 "que l'instance en accepte (voir app_min_versions de GET /settings/public) : "
 "mettez-la à jour"
 
-#: internal/pkg/rest/resterrors/errors.go:162
+#: internal/pkg/rest/resterrors/errors.go:163
 msgid ""
 "AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad "
 "or cli"
@@ -980,7 +987,7 @@ msgstr ""
 "AppUpdateRequired : le type d'application refusée : desktop, android, "
 "iphone, ipad ou cli"
 
-#: internal/pkg/rest/resterrors/errors.go:163
+#: internal/pkg/rest/resterrors/errors.go:164
 msgid ""
 "AppUpdateRequired: the oldest version of that app the instance takes "
 "(major.minor.patch)"
@@ -3230,7 +3237,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr "Événement supprimé"
 
-#: internal/pkg/rest/resterrors/errors.go:154
+#: internal/pkg/rest/resterrors/errors.go:155
 msgid "EventCallNotOpen: when the call opens"
 msgstr "EventCallNotOpen : quand l’appel ouvre"
 
@@ -5038,7 +5045,7 @@ msgstr "Identifiant du message de sondage"
 msgid "Identifier of the project"
 msgstr "Identifiant du projet"
 
-#: internal/pkg/rest/resterrors/errors.go:183
+#: internal/pkg/rest/resterrors/errors.go:184
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -5524,7 +5531,7 @@ msgstr ""
 "Administrateur d'instance : retire les privilèges d'administrateur à un "
 "membre d'un espace de travail."
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:94
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:96
 msgid ""
 "Instance admin: send again the invitation to choose a password to a member "
 "of any workspace who never set one, at most once an hour; the link of "
@@ -5736,8 +5743,8 @@ msgstr ""
 msgid "Invitation removed"
 msgstr "Invitation retirée"
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:51
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:80
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:53
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:82
 msgid "Invitation sent, or link to give when mailing is disabled"
 msgstr ""
 "Invitation envoyée, ou lien à transmettre quand l’envoi de mails est "
@@ -8250,7 +8257,7 @@ msgstr "Nom de la page ; vide si elle n’en a pas"
 msgid "Name of the parent task; absent once it is deleted"
 msgstr "Nom de la tâche parente ; absent une fois qu’elle est supprimée"
 
-#: internal/pkg/rest/resterrors/errors.go:184
+#: internal/pkg/rest/resterrors/errors.go:185
 msgid "Name of the project group"
 msgstr "Nom du groupe de projets"
 
@@ -8764,7 +8771,7 @@ msgstr "Espace de travail inexistant ou supprimé"
 msgid "No such workspace, or it was purged"
 msgstr "Espace de travail inexistant, ou déjà purgé"
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:82
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:84
 msgid "No such workspace, or not a member of it"
 msgstr "Espace de travail inexistant, ou utilisateur qui n’en est pas membre"
 
@@ -8804,7 +8811,7 @@ msgstr "N’est pas membre du projet"
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:103
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:116
 #: internal/pkg/rest/resources/workspaces/route_patch_members.go:71
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:53
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:55
 msgid "Not a member of the workspace"
 msgstr "Pas membre de l’espace de travail"
 
@@ -10241,7 +10248,7 @@ msgstr ""
 "ProjectArchived : le projet est archivé ; Conflict : le commentaire a déjà "
 "50 emoji différents"
 
-#: internal/pkg/rest/resterrors/errors.go:171
+#: internal/pkg/rest/resterrors/errors.go:172
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
@@ -10251,7 +10258,7 @@ msgstr ""
 "TaskStatusManagedByGroup : le groupe de projets d’où viennent le membre, le "
 "droit d’administrateur, la catégorie d’étiquettes ou les statuts de tâche"
 
-#: internal/pkg/rest/resterrors/errors.go:170
+#: internal/pkg/rest/resterrors/errors.go:171
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 "ProjectMoveConflicts : chaque conflit d’étiquettes qui empêche le déplacement"
@@ -10428,13 +10435,13 @@ msgstr ""
 "dans les extensions x-ratelimit-anonymous / x-ratelimit-authenticated, les "
 "valeurs par défaut à la racine de la spécification."
 
-#: internal/pkg/rest/resterrors/errors.go:152
+#: internal/pkg/rest/resterrors/errors.go:153
 msgid ""
-"RateLimit, when asking for a guest's code: seconds to wait before asking "
-"again"
+"RateLimit, when asking for a guest's code or sending a member's invitation "
+"again: seconds to wait before trying again"
 msgstr ""
-"RateLimit, lors de la demande du code d’un invité : secondes à attendre "
-"avant d’en redemander un"
+"RateLimit, lors de la demande du code d’un invité ou du renvoi de "
+"l’invitation d’un membre : secondes à attendre avant de réessayer"
 
 #: internal/pkg/rest/resources/documents/route_comments.go:234
 msgid "React to a comment"
@@ -11138,11 +11145,11 @@ msgstr ""
 "(auth.mfa_required_for_instance_admins) alors que l’administrateur qui fait "
 "le changement n’en a pas"
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:64
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:66
 msgid "Resend invitation"
 msgstr "Renvoyer l’invitation"
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:93
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:95
 msgid "Resend invitation (instance admin)"
 msgstr "Renvoyer l’invitation (administrateur de l’instance)"
 
@@ -12082,7 +12089,7 @@ msgstr ""
 msgid "Send a guest their code"
 msgstr "Envoyer son code à un invité"
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:65
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:67
 msgid ""
 "Send again the invitation to choose a password to a member who never set "
 "one, at most once an hour; the link of earlier invitations keeps working "
@@ -12163,7 +12170,7 @@ msgstr "Session terminée"
 msgid "Session exists and is valid"
 msgstr "La session existe et est valide"
 
-#: internal/pkg/rest/resterrors/errors.go:159
+#: internal/pkg/rest/resterrors/errors.go:160
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -12514,7 +12521,7 @@ msgstr ""
 "Déconnecter toutes les sessions de l’utilisateur (raison password_reset) ; "
 "false si absent"
 
-#: internal/pkg/rest/resterrors/errors.go:157
+#: internal/pkg/rest/resterrors/errors.go:158
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -14192,7 +14199,7 @@ msgstr ""
 "Les appels (comme les appels d’outils MCP) faits avec l’une des "
 "autorisations de l’appelant, les plus récents en premier."
 
-#: internal/pkg/rest/resterrors/errors.go:178
+#: internal/pkg/rest/resterrors/errors.go:179
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr "Les catégories concernées, ou category::value pour value_missing"
@@ -14961,8 +14968,8 @@ msgstr "La politique du mot de passe maître"
 msgid "The media server and its token; absent until one is configured"
 msgstr "Le serveur média et son jeton ; absents tant qu’il n’est pas configuré"
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:57
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:86
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:59
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:88
 msgid ""
 "The member already chose a password (Conflict), or is an integration's bot "
 "(ManagedByIntegration)"
@@ -17008,7 +17015,9 @@ msgstr "Mettre à jour les propriétés de stockage en indiquant son identifiant
 msgid ""
 "Update the names a user has in the instance, outside any workspace. A null "
 "field means no change, an empty string removes the value."
-msgstr "Met à jour les noms d’un utilisateur dans l’instance, hors de tout espace de travail. Un champ null ne change rien, une chaîne vide supprime la valeur."
+msgstr ""
+"Met à jour les noms d’un utilisateur dans l’instance, hors de tout espace de "
+"travail. Un champ null ne change rien, une chaîne vide supprime la valeur."
 
 #: internal/pkg/rest/resources/workspaces/route_patch.go:60
 msgid "Update the session workspace"
@@ -17023,7 +17032,11 @@ msgid ""
 "Update user names for a workspace. An empty workspace means instance-level "
 "names: prefer PATCH /users/{user_id}/names for them. A null field means no "
 "change, an empty string removes the value."
-msgstr "Met à jour les noms d’un utilisateur dans un espace de travail. Un espace de travail vide désigne ses noms dans l’instance : préférez PATCH /users/{user_id}/names pour ceux-ci. Un champ null ne change rien, une chaîne vide supprime la valeur."
+msgstr ""
+"Met à jour les noms d’un utilisateur dans un espace de travail. Un espace de "
+"travail vide désigne ses noms dans l’instance : préférez PATCH /users/"
+"{user_id}/names pour ceux-ci. Un champ null ne change rien, une chaîne vide "
+"supprime la valeur."
 
 #: internal/pkg/rest/resources/users/route_patch_names.go:49
 msgid "Update user names in the instance"
@@ -17035,7 +17048,12 @@ msgid ""
 "Deactivating a user ends their sessions (account_deactivated). Admins can "
 "neither disable their own account nor revoke their own rights. Users change "
 "their own time zone with PATCH /users/me."
-msgstr "Met à jour les propriétés d’un utilisateur à partir de son identifiant, par un administrateur de l’instance. Désactiver un utilisateur termine ses sessions (account_deactivated). Les administrateurs ne peuvent ni désactiver leur propre compte ni retirer leurs propres droits. Les utilisateurs changent leur propre fuseau horaire avec PATCH /users/me."
+msgstr ""
+"Met à jour les propriétés d’un utilisateur à partir de son identifiant, par "
+"un administrateur de l’instance. Désactiver un utilisateur termine ses "
+"sessions (account_deactivated). Les administrateurs ne peuvent ni désactiver "
+"leur propre compte ni retirer leurs propres droits. Les utilisateurs "
+"changent leur propre fuseau horaire avec PATCH /users/me."
 
 #: internal/pkg/rest/resources/workspaces/route_patch_id.go:124
 msgid "Update workspace"
@@ -19362,7 +19380,7 @@ msgstr "audio ou vidéo"
 msgid "audio or video (default), when it starts"
 msgstr "audio ou video (par défaut), au lancement"
 
-#: internal/pkg/rest/resterrors/errors.go:177
+#: internal/pkg/rest/resterrors/errors.go:178
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr "category_name_used, short_name_used, value_missing ou single_value"
 
@@ -20082,6 +20100,13 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid ""
+#~ "RateLimit, when asking for a guest's code: seconds to wait before asking "
+#~ "again"
+#~ msgstr ""
+#~ "RateLimit, lors de la demande du code d’un invité : secondes à attendre "
+#~ "avant d’en redemander un"
 
 #~ msgid "A map [slug]: name of user's workspaces"
 #~ msgstr "Une table [slug] : nom des espaces de travail de l'utilisateur"

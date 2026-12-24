@@ -86,6 +86,11 @@ type WorkspaceSettings interface {
 	String(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (string, error)
 }
 
+// WorkHours gives the time zone of a member, else of the workspace.
+type WorkHours interface {
+	Location(ctx context.Context, workspace types.IDV7, zone *string) (*time.Location, error)
+}
+
 // Workspaces is the subset of the workspaces handler used by the users resource.
 type Workspaces interface {
 	AddMember(ctx context.Context, params wsPkg.AddMemberParams, tx ...pgx.Tx) error

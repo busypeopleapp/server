@@ -25,12 +25,14 @@ func Test_Instance_Invite(t *testing.T) {
 		mailing  *invMocks.Mailing
 		users    *invMocks.Users
 		settings *invMocks.WorkspaceSettings
+		hours    *invMocks.WorkHours
 	}
 	setup := func(t *testing.T, mail bool) (*invitations.Instance, mocks, invitations.Params) {
 		t.Helper()
 		m := mocks{
 			auth: invMocks.NewAuth(t), mailing: invMocks.NewMailing(t),
 			users: invMocks.NewUsers(t), settings: invMocks.NewWorkspaceSettings(t),
+			hours: invMocks.NewWorkHours(t),
 		}
 		wsID, userID := types.NewIDV7Random(), types.NewIDV7Random()
 		ws := wsMocks.NewWorkspace(t)
@@ -41,14 +43,20 @@ func Test_Instance_Invite(t *testing.T) {
 		usr := usersMocks.NewUser(t)
 		usr.On("ID").Return(userID).Maybe()
 		usr.On("Locale").Return(i18n.DefaultLocale).Maybe()
+		usr.On("TimeZone").Return((*string)(nil)).Maybe()
+		if mail {
+			paris, err := time.LoadLocation("Europe/Paris")
+			require.NoError(t, err)
+			m.hours.On("Location", mock.Anything, wsID, (*string)(nil)).Return(paris, nil).Once()
+		}
 		usr.On("GetNames", mock.Anything, mock.Anything).Return(users.Names{}, nil).Maybe()
-		return invitations.New(m.auth, m.mailing, m.users, m.settings), m, invitations.Params{
+		return invitations.New(m.auth, m.mailing, m.users, m.settings, m.hours), m, invitations.Params{
 			Workspace: ws, User: usr, Inviter: types.NewIDV7Random(), Mail: mail,
 		}
 	}
 	expectToken := func(m mocks, p invitations.Params, err error) {
 		m.auth.On("GetValidOneTimeToken", mock.Anything, p.User.ID(), "activate", mock.Anything).
-			Return("tok", time.Now().Add(time.Hour), err).Once()
+			Return("tok", time.Date(2026, time.December, 23, 20, 19, 0, 0, time.UTC), err).Once()
 	}
 	expectInviter := func(t *testing.T, m mocks, p invitations.Params, nicknames bool, err error) {
 		t.Helper()
@@ -69,7 +77,8 @@ func Test_Instance_Invite(t *testing.T) {
 		expectToken(m, p, nil)
 		expectInviter(t, m, p, false, nil)
 		m.mailing.On("NewMail", mock.Anything, mock.MatchedBy(func(msg *mailing.Message) bool {
-			return msg.Data.Layout == mailing.LayoutPass && msg.Data.Facts[0].Value == "Léa Martin"
+			return msg.Data.Layout == mailing.LayoutPass && msg.Data.Facts[0].Value == "Léa Martin" &&
+				msg.Data.Facts[1].Value == "12/23/2026 9:19pm (Europe/Paris)"
 		}), mock.Anything).Return(types.NewIDV7Random(), nil).Once()
 
 		link, err := i.Invite(t.Context(), p, nil)

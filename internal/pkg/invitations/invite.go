@@ -29,8 +29,12 @@ type Params struct {
 // is reused, so earlier invitations keep working.
 func (i *Instance) Invite(ctx context.Context, p Params, tx pgx.Tx) (string, error) {
 	if p.Mail {
+		zone, err := i.workHours.Location(ctx, p.Workspace.ID(), p.User.TimeZone())
+		if err != nil {
+			return "", fmt.Errorf("failed to read the time zone: %w", err)
+		}
 		msg, err := mails.WorkspaceInvitation(ctx, i.auth, p.User, p.Workspace, mails.Invitation{
-			Inviter: i.inviterName(ctx, p.Workspace, p.Inviter, tx), Projects: p.Projects,
+			Inviter: i.inviterName(ctx, p.Workspace, p.Inviter, tx), Projects: p.Projects, Zone: zone,
 		}, tx)
 		if err != nil {
 			return "", fmt.Errorf("failed to build invitation mail: %w", err)

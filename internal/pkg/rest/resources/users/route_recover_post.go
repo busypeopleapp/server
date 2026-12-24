@@ -5,15 +5,19 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
+	"github.com/jackc/pgx/v5"
 	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/i18n"
+	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/mailing/mails"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
 	"busypeople.tech/server/internal/pkg/rest/route"
 	"busypeople.tech/server/internal/pkg/users"
+	"busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -66,13 +70,9 @@ func (r *Resources) HandleRecoverPost(ctx context.Context, in RecoverPostInput) 
 		}
 	}
 
-	var wsID types.NullIDV7
-	if in.Workspace != nil {
-		wsID = in.Workspace.NullID()
-	}
-	msg, err := mails.AccountRecover(ctx, r.auth, usr, wsID, tx)
+	msg, err := r.recoverMail(ctx, usr, in.Workspace, tx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to generate mail: %w", err)
+		return nil, err
 	}
 
 	_, err = r.mailing.NewMail(ctx, msg, tx)
@@ -119,4 +119,29 @@ func (r *Resources) RegisterRecoverPostRoute(s *rest.Server) {
 		route.WithRatelimitAnonymous(5),
 		route.WithRatelimitAuthenticated(5),
 	)
+}
+
+// recoverMail builds the mail to recover an account from `ws`, nil for the
+// instance's administration. It tells until when the link works in the time
+// zone of the user, else of the workspace.
+func (r *Resources) recoverMail(
+	ctx context.Context,
+	usr users.User,
+	ws workspaces.Workspace,
+	tx pgx.Tx,
+) (*mailing.Message, error) {
+	var id types.NullIDV7
+	var zone *time.Location
+	if ws != nil {
+		var err error
+		if zone, err = r.workHours.Location(ctx, ws.ID(), usr.TimeZone()); err != nil {
+			return nil, fmt.Errorf("failed to read the time zone: %w", err)
+		}
+		id = ws.NullID()
+	}
+	msg, err := mails.AccountRecover(ctx, r.auth, usr, id, zone, tx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate mail: %w", err)
+	}
+	return msg, nil
 }
