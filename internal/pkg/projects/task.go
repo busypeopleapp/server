@@ -441,9 +441,10 @@ const (
 // `Assigned` / `WithStatus` are tri-state. `nil` ⇒ no filter on the
 // column. A pointer to `true` ⇒ rows where the column IS NOT NULL
 // (any assignee / any status). A pointer to `false` ⇒ rows where
-// the column IS NULL (unassigned / no status). They compose via AND
-// with the matching `Assignee` / `Status` slice filter, so the two
-// narrow independently — passing both is unusual but well-defined.
+// the column IS NULL (unassigned / no status); with values in the
+// matching `Assignee` / `Status` slice, rows where the column is NULL or
+// one of them. `WithMilestone` and `WithSprint` are the same for
+// `Milestone` and `Sprint`.
 //
 // `Archived` and `Completed` are independent inclusion toggles. Both
 // default false, which is the typical kanban-view default: hide
@@ -464,15 +465,15 @@ type ListTasksParams struct {
 	TopLevelOnly bool
 	Name         *string
 	// Assignee — match tasks whose assignee is in this list.
-	// Empty / nil ⇒ no filter. Combine with `Assigned` to also
-	// require/exclude unassigned tasks.
+	// Empty / nil ⇒ no filter. With `Assigned` *false, also
+	// the unassigned tasks.
 	Assignee []types.IDV7
 	// Assigned tri-state: nil ⇒ no filter; *true ⇒ only tasks with an
 	// assignee; *false ⇒ only unassigned tasks.
 	Assigned *bool
 	// Status — match tasks whose status is in this list.
-	// Empty / nil ⇒ no filter. Combine with `WithStatus` to also
-	// require/exclude tasks without a status.
+	// Empty / nil ⇒ no filter. With `WithStatus` *false, also
+	// the tasks without a status.
 	Status []types.IDV7
 	// WithStatus tri-state: nil ⇒ no filter; *true ⇒ only tasks with
 	// a status; *false ⇒ only tasks without a status.
@@ -487,13 +488,14 @@ type ListTasksParams struct {
 	DueAfter  *time.Time
 	DueBefore *time.Time
 	// Milestone — match tasks linked to one of these milestones.
-	// Empty / nil ⇒ no filter. Combine with `WithMilestone`.
+	// Empty / nil ⇒ no filter. With `WithMilestone` *false,
+	// also the tasks without a milestone.
 	Milestone []types.IDV7
 	// WithMilestone tri-state: nil ⇒ no filter; *true ⇒ only tasks with
 	// a milestone; *false ⇒ only tasks without one.
 	WithMilestone *bool
 	// Sprint — match tasks planned in one of these sprints. Empty / nil
-	// ⇒ no filter. Combine with `WithSprint`.
+	// ⇒ no filter. With `WithSprint` *false, also the unplanned tasks.
 	Sprint []int32
 	// WithSprint tri-state: nil ⇒ no filter; *true ⇒ only planned tasks;
 	// *false ⇒ only unplanned ones.

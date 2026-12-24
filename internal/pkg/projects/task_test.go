@@ -895,9 +895,9 @@ func Test_Instance_ListTasks(t *testing.T) {
 		argCompletedOnly = 23
 		argExcludeClosed = 24
 		argMilestone     = 25
-		argSprint        = 26
-		argWithSprint    = 27
-		argWithMilestone = 28
+		argWithMilestone = 26
+		argSprint        = 27
+		argWithSprint    = 28
 		argLabelValues   = 29
 		argLabelCats     = 30
 		argLabels        = 31
@@ -935,9 +935,9 @@ func Test_Instance_ListTasks(t *testing.T) {
 			pgtype.Bool{},        // completed_only
 			pgtype.Bool{},        // exclude_closed
 			[]types.IDV7(nil),    // milestone
+			pgtype.Bool{},        // with_milestone
 			[]int32(nil),         // sprint
 			pgtype.Bool{},        // with_sprint
-			pgtype.Bool{},        // with_milestone
 			[]types.IDV7(nil),    // label_values
 			[]types.IDV7(nil),    // label_categories
 			[]byte(nil),          // labels

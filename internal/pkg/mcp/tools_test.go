@@ -201,6 +201,31 @@ func Test_ListTasks_Todo(t *testing.T) {
 	assert.Equal(t, "todo", out.Tasks[0].Status.ID)
 }
 
+func Test_ListTasks_TodoAndNoneWithOthers(t *testing.T) {
+	h, m := getHandler(t)
+	m.expectCaller(t, false, mcp.ScopeRead)
+	m.expectToolCall()
+	m.expectNicknames(false)
+	p := newPlanning(t, m, true)
+	p.visible(m)
+	ada := types.NewIDV7Random()
+	m.projects.On("ListTasks", mock.Anything, mock.MatchedBy(func(l projects.ListTasksParams) bool {
+		return assert.ObjectsAreEqual([]types.IDV7{p.doing}, l.Status) &&
+			assert.ObjectsAreEqual(new(false), l.WithStatus) &&
+			assert.ObjectsAreEqual([]types.IDV7{p.v1}, l.Milestone) &&
+			assert.ObjectsAreEqual(new(false), l.WithMilestone) &&
+			assert.ObjectsAreEqual([]int32{2}, l.Sprint) &&
+			assert.ObjectsAreEqual(new(false), l.WithSprint) &&
+			assert.ObjectsAreEqual([]types.IDV7{ada}, l.Assignee) &&
+			assert.ObjectsAreEqual(new(false), l.Assigned)
+	})).Return([]projects.Task{}, int64(0), nil).Once()
+	res := call(t, h, "list_tasks", map[string]any{
+		"project": p.projectID.String(), "statuses": []string{"todo", "Doing"}, "milestones": []string{"V1", "none"},
+		"sprints": []string{"none", "2"}, "assignees": []string{ada.String()}, "unassigned": true,
+	}, nil)
+	require.False(t, res.IsError, toolText(res))
+}
+
 func Test_ListTasks_ParentManualOrder(t *testing.T) {
 	for _, tc := range []struct {
 		name, order string

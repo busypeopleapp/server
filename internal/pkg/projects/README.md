@@ -542,6 +542,8 @@ Every task (sub-tasks included) has a `Number`, unique within its workspace and 
 | `Labels`              | `*labels.Filter` | Tasks matching a label filter of the project's categories, evaluated by the `labels_match` SQL function. nil ⇒ no filter.  |
 | `Order` / `OrderDesc` | enum / `bool`    | Sort column (`created` default / `name` / `assignee` / `due_date` / `done_at` / `position`) and direction flip.            |
 
+A list with its tri-state at `*false` keeps the tasks matching either one: `Status` with `WithStatus: *false` gives the tasks with one of these statuses and those without any. The same goes for `Assignee` / `Assigned`, `Milestone` / `WithMilestone` and `Sprint` / `WithSprint`, over REST (`status=<id>&with_status=false`) and for MCP (`todo` or `none` among the values, `unassigned` with `assignees`).
+
 The due-date filters are exposed over REST on `GET /projects/{id}/tasks` as the `with_due` (bool), `due_after`, and `due_before` (RFC3339 timestamp) query params. `with_due` mirrors `with_status`; `due_after` / `due_before` accept any RFC3339 datetime and bound the column inclusively. Because a NULL `due_date` fails both range comparisons, a task with no due date never matches a bounded query — `with_due=false` is the way to ask for the no-due-date bucket explicitly.
 
 #### Nested listing

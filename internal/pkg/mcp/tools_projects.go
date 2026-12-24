@@ -58,12 +58,12 @@ type Project struct {
 type ListTasksInput struct {
 	Project       string   `json:"project"                  jsonschema:"the project's id"`
 	Query         string   `json:"query,omitempty"          jsonschema:"words of the task's name, or its number like #123"`
-	Statuses      []string `json:"statuses,omitempty"       jsonschema:"status names or ids (from list_task_statuses), todo for tasks without status"`
+	Statuses      []string `json:"statuses,omitempty"       jsonschema:"status names or ids (from list_task_statuses), todo for tasks without status; several match any of them, todo included"`
 	Assignees     []string `json:"assignees,omitempty"      jsonschema:"user ids of the assignees"`
-	Unassigned    bool     `json:"unassigned,omitempty"     jsonschema:"only tasks nobody is assigned to"`
+	Unassigned    bool     `json:"unassigned,omitempty"     jsonschema:"only tasks nobody is assigned to; with assignees, those and the tasks of these users"`
 	Labels        string   `json:"labels,omitempty"         jsonschema:"a label filter: category::value, and, or, not, parentheses, category::[a, b] for any of them, category::* for any value, category::!* for none (see list_labels)"`
-	Milestones    []string `json:"milestones,omitempty"     jsonschema:"milestone names or ids (from list_milestones), or none for tasks without milestone"`
-	Sprints       []string `json:"sprints,omitempty"        jsonschema:"sprint numbers, current, next, or none for tasks planned in no sprint"`
+	Milestones    []string `json:"milestones,omitempty"     jsonschema:"milestone names or ids (from list_milestones), or none for tasks without milestone; several match any of them, none included"`
+	Sprints       []string `json:"sprints,omitempty"        jsonschema:"sprint numbers, current, next, or none for tasks planned in no sprint; several match any of them, none included"`
 	Parent        string   `json:"parent,omitempty"         jsonschema:"only the sub-tasks of this task (id or number like #123)"`
 	TopLevelOnly  bool     `json:"top_level_only,omitempty" jsonschema:"leave sub-tasks out"`
 	SubTasks      string   `json:"sub_tasks,omitempty"      jsonschema:"nested to list top-level tasks only, each with its sub-tasks matching the filters in matching_sub_tasks; a task is listed when it or one of its sub-tasks matches (matches false then); sub-tasks match milestones and sprints by their parent's; not with parent"`

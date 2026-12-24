@@ -81,6 +81,16 @@ func TestSelectTasksNested_SQL(t *testing.T) {
 		params.Sprint = []int32{4}
 		got, _ = list(params)
 		assert.Equal(t, []row{{topAlpha, true}}, got)
+
+		// Planned in no sprint too: a sub-task whose parent is planned is not.
+		params.WithSprint = db.FromBool(false)
+		got, _ = list(params)
+		assert.Equal(t, []row{{topAlpha, true}}, got)
+
+		// The parent of "alpha under archived" is archived, in no sprint.
+		params.Archived = db.FromBool(true)
+		got, _ = list(params)
+		assert.Equal(t, []row{{topAlpha, true}, {archivedParent, false}}, got)
 	})
 	t.Run("with_sub_tasks filters the rows: with nested, the top-level ones", func(t *testing.T) {
 		params := nested
