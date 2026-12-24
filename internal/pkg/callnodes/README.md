@@ -6,7 +6,7 @@ The registry of the servers that carry the calls (nodes: SFUs and TURN servers),
 
 Instance admins register the nodes, with the [routes](../rest/resources/callnodes/README.md) or with `INIT_CALLS_NODES` (see [initialization](../initialization/README.md)). Each gets a key of its own, to connect to the API.
 
-> Nodes cannot connect yet: every one shows as `registered`, and the calls still use `calls.sfu_url` or the embedded SFU (see [chats](../chats/README.md)). The columns a connection fills (`last_seen_at`, `status`, `acked_key`...) stay empty until then.
+> The servers of the calls do not connect yet: every node shows as `registered`, and the calls still use `calls.sfu_url` or the embedded SFU (see [chats](../chats/README.md)). This package's end of the control channel is ready for them.
 
 ## Nodes
 
@@ -60,11 +60,56 @@ The newest key of a kind is the current one. A rotation adds a key, then:
 
 `JobsModule` runs `MaintainKeysOnce` every 30 seconds, on one API server at a time: it creates the missing keys, rotates those older than 90 days, and carries out the steps above.
 
+Every change of a node or a key is announced to all the API instances (`CallNodesChanged`, on the broker's settings channel): each sends its new configuration to the nodes connected to it, and disconnects those whose key was revoked.
+
+## Control channel
+
+`Control` (`ControlModule`, on the API server only) is the API's end of the [control protocol](../callcontrol/README.md), served at `/sfu/control`. A node connects with its key as bearer token. An IP address may try 30 times a minute.
+
+When a node says hello, `Control`:
+
+1. Checks its key again, and writes the connection on its row (`session`): it replaces any other. A new key becomes the node's at its first use. A process that comes back after another replaced it shares its key: `key_conflict_at`.
+2. Subscribes to the events of the workspaces of its rooms, which wait until step 4.
+3. Compares its rooms with the calls (below).
+4. Answers `welcome`: the configuration, and what changed while it was away.
+
+Then the calls' events go to the node that has their room, and the node's events to the [chats](../chats/README.md) package, through the outbox. They are acknowledged once saved there: when that fails, the connection closes with 1011 and the node sends them again.
+
+A connection closes with 4401 when its key was revoked, and with 4409 when another replaced it, seen at the next load at the latest (10 seconds). The configuration is also checked every minute, in case an announcement was lost.
+
+### Comparing the rooms
+
+| The SFU has       | The database has               | Result                                                     |
+|-------------------|--------------------------------|------------------------------------------------------------|
+| A room            | An ended call, or none         | `call_ended`                                               |
+| A guest's device  | That device not in the call    | `device_removed`                                           |
+| A member's device | That device not in the call    | Nothing                                                    |
+| No such device    | A device in a call of the node | It leaves the call when the SFU lacks it twice, 30 s apart |
+
+A device that joined less than a minute ago does not leave: it may not have reached the SFU yet. It is looked for again every 30 seconds until it is there, or gone.
+
+### What a node may do
+
+- An SFU acts only on the calls placed on it (`chats_calls.node`): anything else is acknowledged and ignored. The chat of a call is read in the database, not taken from the node.
+- A TURN server may only send `hello`, `load` and `ack`.
+- An unknown message, or one out of order, closes the connection with 4400.
+
+### Metrics
+
+| Metric                                   | Type      | Labels              | Description                                                       |
+|------------------------------------------|-----------|---------------------|-------------------------------------------------------------------|
+| `bp_callnodes_control_nodes`             | gauge     | `kind`              | Nodes connected to this API instance                              |
+| `bp_callnodes_control_messages_total`    | counter   | `direction`, `type` | Messages, `in` from the nodes and `out` to them                   |
+| `bp_callnodes_control_ack_seconds`       | histogram | `type`              | Time until a node acknowledged a message                          |
+| `bp_callnodes_control_resyncs_total`     | counter   |                     | Connections of SFUs whose rooms were compared with the calls      |
+| `bp_callnodes_control_differences_total` | counter   | `kind`              | Differences fixed: `call_ended`, `guest_removed` or `device_left` |
+
 ## Dependencies
 
-| Dependency                              | Description                                         |
-|-----------------------------------------|-----------------------------------------------------|
-| [`AdminLogs`](../adminlogs/README.md)   | Records the changes                                 |
-| [`Settings`](../settings/README.md)     | Tells whether an instance admin set the TURN secret |
-| [`db.Handler`](../db/README.md)         | The nodes and keys (`calls_nodes`, `calls_keys`)    |
-| [`SensitiveKey`](../settings/README.md) | Encrypts the secrets of the keys                    |
+| Dependency                              | Description                                                         |
+|-----------------------------------------|---------------------------------------------------------------------|
+| [`AdminLogs`](../adminlogs/README.md)   | Records the changes                                                 |
+| [`Broker`](../broker/README.md)         | Announces the changes, and carries the events of the calls          |
+| [`Settings`](../settings/README.md)     | The TURN secret an instance admin set, and the nodes' configuration |
+| [`db.Handler`](../db/README.md)         | The nodes and keys (`calls_nodes`, `calls_keys`)                    |
+| [`SensitiveKey`](../settings/README.md) | Encrypts the secrets of the keys                                    |

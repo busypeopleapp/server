@@ -173,3 +173,78 @@ WHERE kind = sqlc.arg(kind)::call_key_kind AND id <> sqlc.arg(current)::TEXT
       sqlc.narg(ended_before)::TIMESTAMPTZ IS NULL
       OR valid_until < sqlc.narg(ended_before)::TIMESTAMPTZ
   );
+
+-- name: SelectCallNode :one
+SELECT * FROM calls_nodes WHERE id = $1;
+
+-- name: SelectCallNodeByKey :one
+--
+-- The node of a key, in use or waiting to be.
+--
+SELECT * FROM calls_nodes
+WHERE key_hash = sqlc.arg(key_hash)::BYTEA OR next_key_hash = sqlc.arg(key_hash)::BYTEA;
+
+-- name: ConnectCallNode :exec
+--
+-- Writes the connection of a node: the key it used, its session (which
+-- replaces any other), its process and what it told.
+--
+UPDATE calls_nodes SET
+    key_hash         = sqlc.narg(key_hash)::BYTEA,
+    next_key_hash    = sqlc.narg(next_key_hash)::BYTEA,
+    "session"        = sqlc.arg('session')::UUID,
+    boot_id          = sqlc.arg(boot_id)::UUID,
+    previous_boot_id = sqlc.narg(previous_boot_id)::UUID,
+    key_conflict_at  = COALESCE(sqlc.narg(key_conflict_at)::TIMESTAMPTZ, key_conflict_at),
+    status           = sqlc.arg(status)::JSONB,
+    last_seen_at     = NOW(),
+    down_since       = NULL
+WHERE id = sqlc.arg(id)::UUID;
+
+-- name: SaveCallNodeLoad :execrows
+--
+-- Saves the load of a node, a sign of life. No row when another connection
+-- replaced this session, or the node is gone.
+--
+UPDATE calls_nodes SET
+    status       = JSONB_SET(status, '{load}', sqlc.arg(load)::JSONB),
+    last_seen_at = NOW(),
+    down_since   = NULL
+WHERE id = sqlc.arg(id)::UUID AND "session" = sqlc.arg('session')::UUID;
+
+-- name: SetCallNodeAckedKey :exec
+--
+-- Saves the newest key a node holds.
+--
+UPDATE calls_nodes SET acked_key = sqlc.narg(acked_key)::TEXT
+WHERE id = sqlc.arg(id)::UUID AND "session" = sqlc.arg('session')::UUID;
+
+-- name: SelectCallOfNode :one
+--
+-- A call placed on a node, ongoing or not.
+--
+SELECT workspace, id, chat, ended_at, end_reason FROM chats_calls
+WHERE workspace = sqlc.arg(workspace)::UUID AND id = sqlc.arg(id)::UUID AND node = sqlc.arg(node)::UUID;
+
+-- name: SelectCallsOfNode :many
+--
+-- Those of a list of calls that are placed on a node, ended or not.
+--
+SELECT workspace, id, chat, ended_at, end_reason FROM chats_calls
+WHERE node = sqlc.arg(node)::UUID
+  AND workspace = ANY(sqlc.arg(workspaces)::UUID[]) AND id = ANY(sqlc.arg(calls)::UUID[]);
+
+-- name: SelectCallDevicesOfNode :many
+--
+-- The devices in the calls going on on a node: the members', and the guests'
+-- (`external`, whose `user` is the guest).
+--
+SELECT c.workspace, c.id AS "call", c.chat, p."user", p.device, p.joined_at, FALSE::BOOLEAN AS external
+FROM chats_calls c
+JOIN chats_calls_participants p ON p.workspace = c.workspace AND p."call" = c.id AND p.left_at IS NULL
+WHERE c.node = sqlc.arg(node)::UUID AND c.ended_at IS NULL
+UNION ALL
+SELECT c.workspace, c.id, c.chat, g.guest, g.device, g.joined_at, TRUE
+FROM chats_calls c
+JOIN chats_calls_guests g ON g.workspace = c.workspace AND g."call" = c.id AND g.left_at IS NULL
+WHERE c.node = sqlc.arg(node)::UUID AND c.ended_at IS NULL;

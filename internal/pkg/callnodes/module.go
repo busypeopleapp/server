@@ -6,12 +6,16 @@ package callnodes
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/adminlogs"
+	"busypeople.tech/server/internal/pkg/broker"
+	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/settings"
@@ -21,8 +25,13 @@ import (
 var Module = fx.Module("callnodes",
 	fx.Provide(fx.Annotate(
 		New,
-		fx.From(new(*adminlogs.Instance), new(*settings.Instance)),
+		fx.From(new(*adminlogs.Instance), new(*settings.Instance), new(*broker.Instance)),
 	)),
+)
+
+// ControlModule connects the nodes, on the API server only.
+var ControlModule = fx.Module("callnodes.control",
+	fx.Provide(newControlWithHooks),
 )
 
 // JobsModule runs the maintenance of the keys, on the API server only.
@@ -43,6 +52,7 @@ var errStopping = errors.New("call nodes are stopping")
 type Instance struct {
 	adminLogs AdminLogs
 	settings  Settings
+	broker    Broker
 	db        db.Handler
 	key       settings.SensitiveKey
 	logger    *zap.Logger
@@ -50,10 +60,18 @@ type Instance struct {
 
 // New creates the call nodes handler. Bridged (fx.From) params come first
 // so the annotation maps them positionally.
-func New(a AdminLogs, s Settings, handler db.Handler, key settings.SensitiveKey, logger *zap.Logger) *Instance {
+func New(
+	a AdminLogs,
+	s Settings,
+	b Broker,
+	handler db.Handler,
+	key settings.SensitiveKey,
+	logger *zap.Logger,
+) *Instance {
 	return &Instance{
 		adminLogs: a,
 		settings:  s,
+		broker:    b,
 		db:        handler,
 		key:       key,
 		logger:    log.ComponentLogger(logger, "callnodes"),
@@ -74,6 +92,16 @@ func registerHooks(lc fx.Lifecycle, i *Instance) {
 			return nil
 		},
 	})
+}
+
+// publishChange tells every API instance, once the transaction commits, that
+// nodes or keys changed.
+func (i *Instance) publishChange(ctx context.Context, tx pgx.Tx) error {
+	if _, err := i.broker.Publish(ctx, broker.ChannelSettings, messages.NewCallNodesChanged(),
+		broker.WithTX(tx)); err != nil {
+		return fmt.Errorf("failed to tell that the call nodes changed: %w", err)
+	}
+	return nil
 }
 
 // maintain runs [Instance.MaintainKeysOnce] until ctx ends, logging its
