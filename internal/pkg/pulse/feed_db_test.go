@@ -187,6 +187,15 @@ func Test_Instance_Feed_SQL(t *testing.T) {
 		assert.Equal(t, []pulse.EventType{pulse.MilestoneCompleted, pulse.SprintStarted}, types(events))
 		assert.Equal(t, int64(11), total)
 	})
+
+	t.Run("what a member erased from the workspace did stays, without its author", func(t *testing.T) {
+		w.exec(`UPDATE projects_activities SET "user" = NULL WHERE project = $1 AND "user" = $2`, mine, ada)
+		events, total := feed(t, nil, 100, 0)
+		assert.Equal(t, int64(11), total)
+		assert.Equal(t, pulse.TaskCreated, events[8].Type)
+		assert.Nil(t, events[8].Actor)
+		assert.Equal(t, "Specs", events[8].Target.Name)
+	})
 }
 
 // passThrough is a cache that always loads, through JSON as the store does.
