@@ -78,6 +78,29 @@ func Test_GetTask_ByNumber(t *testing.T) {
 	assert.Equal(t, &oauth.Target{Type: "task", ID: taskID.String(), Label: "#42 Land on the moon"}, m.calls[0].Target)
 }
 
+func Test_GetTask_StatusCompletes(t *testing.T) {
+	for _, completes := range []bool{true, false} {
+		h, m := getHandler(t)
+		m.expectCaller(t, false, mcp.ScopeRead)
+		m.expectToolCall()
+		m.expectNicknames(false)
+		projectID, taskID, statusID := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+		task := projects.Task{
+			ID: taskID, Number: 42, Project: projectID, Name: "Land on the moon",
+			Status: types.NewNullIDV7FromIDV7(&statusID),
+		}
+		m.projects.On("GetTaskByNumber", mock.Anything, mock.Anything, int64(42)).Return(task, nil).Once()
+		m.projects.On("VisibleTask", mock.Anything, mock.Anything, mock.Anything, taskID).
+			Return(testProject(t, projectID, false), task, nil).Once()
+		m.projects.On("ListTaskStatuses", mock.Anything, projectID).
+			Return([]projects.TaskStatus{{ID: statusID, Name: "Done", Completes: completes}}, nil).Once()
+		var out mcp.Task
+		res := call(t, h, "get_task", map[string]any{"task": "#42"}, &out)
+		require.False(t, res.IsError, toolText(res))
+		assert.Equal(t, mcp.TaskStatus{ID: statusID.String(), Name: "Done", Completes: completes}, out.Status)
+	}
+}
+
 func Test_GetTask_Hidden(t *testing.T) {
 	h, m := getHandler(t)
 	m.expectCaller(t, false, mcp.ScopeRead)

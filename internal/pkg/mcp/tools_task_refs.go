@@ -69,7 +69,7 @@ func (r *taskRefs) statusOut(ctx context.Context, id types.NullIDV7) TaskStatus 
 	if r.loadStatuses(ctx) == nil {
 		for _, s := range r.statuses {
 			if s.ID == id.IDV7 {
-				out.Name = s.Name
+				out.Name, out.Completes = s.Name, s.Completes
 			}
 		}
 	}

@@ -121,6 +121,22 @@ Label writes follow the label routes of [`projects`](../projects/README.md): onl
 
 Private conversations are end-to-end encrypted: the server cannot read them, so the conversation tools leave them out and refuse them. `update_task` and `move_task` take a `comment` (Markdown): it opens a comment thread on the task in the transaction of the change, on the status change, completion, closing, reopening, archiving or unarchiving the call made last (see [documents](../documents/README.md#task-comments)), or a plain thread when the call changed none of these. A refused comment cancels the change. `list_task_comments`, `comment_task`, `reply_task_comment`, `edit_task_comment` and `delete_task_comment` follow the rules of the task comment routes: anyone who sees the task reads its threads; project members and workspace admins write, in a project not archived; only the author edits a comment. What they write carries the app's mark (`via_app`, or `edited_via_app` for an edit). Reactions are not exposed.
 
+### Schemas
+
+Each tool's input and output schemas are inferred from its Go types. Clients keep the tool list, sometimes for long, and check the answers against the output schemas they kept. The server can't tell them that the list changed: it has no session to notify, so it doesn't advertise `listChanged`.
+
+- **Input schemas** refuse unknown fields: a misspelled argument is an error, not ignored.
+- **Output schemas** accept them, at every depth (`addTool` opens the inferred schema), so a client with an older list takes the answers of a newer server.
+
+| Change to an output          | Clients with the older list                 |
+|------------------------------|---------------------------------------------|
+| Add a field                  | Safe                                        |
+| Remove, rename or retype one | Breaks them, until they read the list again |
+
+A new field without `omitempty` is `required`. During a rollout or after a rollback, a client that already has the new schema can therefore refuse the answer of an older replica, which lacks the field. With `omitempty`, it can't.
+
+Clients that kept a tool list from before output schemas accepted unknown fields must read it again once: reconnect the connector, or start a new session.
+
 ## Settings
 
 | Workspace setting (`mcp` category) | Default | Description                                                                                                                   |

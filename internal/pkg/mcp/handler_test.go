@@ -3,8 +3,10 @@ package mcp_test
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -273,4 +275,105 @@ func Test_SearchMembers_ShortQuery(t *testing.T) {
 	res := call(t, h, "search_members", map[string]any{"query": "ab"}, nil)
 	assert.True(t, res.IsError)
 	assert.Contains(t, toolText(res), "3 characters")
+}
+
+// Test_ToolsList_Schemas checks that output schemas accept unknown fields,
+// at every depth: clients that keep an older tool list would refuse the
+// answers of a server that gained an output field. Input schemas refuse
+// them.
+func Test_ToolsList_Schemas(t *testing.T) {
+	tests := []struct {
+		name   string
+		scopes []oauth.Scope
+	}{
+		{name: "read only", scopes: []oauth.Scope{mcp.ScopeRead}},
+		{name: "read and write", scopes: []oauth.Scope{mcp.ScopeRead, mcp.ScopeWrite}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h, m := getHandler(t)
+			m.expectCaller(t, false, tt.scopes...)
+			w := post(h, "tools/list", map[string]any{})
+			require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+			var resp rpc
+			require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+			var list struct {
+				Tools []struct {
+					Name         string         `json:"name"`
+					InputSchema  map[string]any `json:"inputSchema"`
+					OutputSchema map[string]any `json:"outputSchema"`
+				} `json:"tools"`
+			}
+			require.NoError(t, json.Unmarshal(resp.Result, &list))
+			require.NotEmpty(t, list.Tools)
+			for _, tool := range list.Tools {
+				require.NotEmpty(t, tool.InputSchema, tool.Name)
+				require.NotEmpty(t, tool.OutputSchema, tool.Name)
+				for path, additional := range objectSchemas("input", tool.InputSchema) {
+					assert.NotNil(t, additional, "%s: %s accepts unknown fields", tool.Name, path)
+				}
+				for path, additional := range objectSchemas("output", tool.OutputSchema) {
+					assert.False(t, refusesAll(additional), "%s: %s refuses unknown fields", tool.Name, path)
+				}
+			}
+		})
+	}
+}
+
+// objectSchemas are the additionalProperties of a JSON schema and of those
+// it holds, by path, for the schemas of objects: nil when absent.
+func objectSchemas(path string, schema map[string]any) map[string]any {
+	out := map[string]any{}
+	types, _ := schema["type"].([]any)
+	if schema["type"] == "object" || slices.Contains(types, any("object")) {
+		out[path] = schema["additionalProperties"]
+	}
+	add := func(path string, v any) {
+		if sub, ok := v.(map[string]any); ok {
+			maps.Copy(out, objectSchemas(path, sub))
+		}
+	}
+	add(path+"[]", schema["items"])
+	add(path+"{}", schema["additionalProperties"])
+	properties, _ := schema["properties"].(map[string]any)
+	for name, p := range properties {
+		add(path+"."+name, p)
+	}
+	return out
+}
+
+// refusesAll tells whether a schema is the one no value matches: false, or
+// {"not": {}}.
+func refusesAll(schema any) bool {
+	switch s := schema.(type) {
+	case bool:
+		return !s
+	case map[string]any:
+		not, ok := s["not"].(map[string]any)
+		return ok && len(not) == 0
+	default:
+		return false
+	}
+}
+
+func Test_Initialize_Capabilities(t *testing.T) {
+	for _, scopes := range [][]oauth.Scope{{mcp.ScopeRead}, {mcp.ScopeRead, mcp.ScopeWrite}} {
+		h, m := getHandler(t)
+		m.expectCaller(t, false, scopes...)
+		w := post(h, "initialize", map[string]any{
+			"protocolVersion": "2025-06-18",
+			"capabilities":    map[string]any{},
+			"clientInfo":      map[string]any{"name": "test", "version": "1.0.0"},
+		})
+		require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+		var resp rpc
+		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+		require.Nil(t, resp.Error, w.Body.String())
+		var res struct {
+			Capabilities json.RawMessage `json:"capabilities"`
+		}
+		require.NoError(t, json.Unmarshal(resp.Result, &res))
+		// No listChanged: the server has no session to notify.
+		assert.JSONEq(t, `{"logging":{},"tools":{}}`, string(res.Capabilities))
+	}
 }

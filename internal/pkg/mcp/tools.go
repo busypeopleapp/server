@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/google/jsonschema-go/jsonschema"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"go.uber.org/zap"
 
@@ -64,7 +65,8 @@ type toolFunc[In, Out any] func(ctx context.Context, c *Caller, in In) (Out, *oa
 
 // addTool adds a tool to the full server and, unless it writes, to the
 // read-only one, wrapped to check the scope and the rate limit, and to
-// record the call.
+// record the call. Its output schema accepts unknown fields
+// ([openOutputSchema]), its input schema refuses them.
 func addTool[In, Out any](h *Handler, full, read *sdk.Server, spec toolSpec, run toolFunc[In, Out]) {
 	t := &sdk.Tool{
 		Name:        spec.name,
@@ -77,6 +79,11 @@ func addTool[In, Out any](h *Handler, full, read *sdk.Server, spec toolSpec, run
 			IdempotentHint:  !spec.write,
 			OpenWorldHint:   new(spec.openWorld),
 		},
+	}
+	// On an error, the SDK infers the schema again below, and reports it.
+	if schema, err := jsonschema.For[Out](nil); err == nil {
+		openOutputSchema(schema)
+		t.OutputSchema = schema
 	}
 	handler := func(ctx context.Context, _ *sdk.CallToolRequest, in In) (*sdk.CallToolResult, Out, error) {
 		var out Out
@@ -99,6 +106,25 @@ func addTool[In, Out any](h *Handler, full, read *sdk.Server, spec toolSpec, run
 	sdk.AddTool(full, t, handler)
 	if !spec.write {
 		sdk.AddTool(read, t, handler)
+	}
+}
+
+// openOutputSchema makes a schema inferred from a Go type accept unknown
+// fields, at every depth: clients keep the tool list for long, and would
+// refuse the answers of a server that gained an output field since. The
+// schema of a map's values, in additionalProperties too, is kept.
+func openOutputSchema(s *jsonschema.Schema) {
+	if s == nil {
+		return
+	}
+	// The false schema, which refuses any value, is written {not: {}}.
+	if s.AdditionalProperties != nil && s.AdditionalProperties.Not != nil {
+		s.AdditionalProperties = nil
+	}
+	openOutputSchema(s.AdditionalProperties)
+	openOutputSchema(s.Items)
+	for _, p := range s.Properties {
+		openOutputSchema(p)
 	}
 }
 

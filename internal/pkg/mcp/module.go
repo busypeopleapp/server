@@ -167,6 +167,14 @@ func newServer() *sdk.Server {
 		Instructions: "Tools on a BusyPeople workspace: its projects and tasks, documents, calendars, " +
 			"public channels and the user's notifications, acting as the user who connected this app.\n\n" +
 			MarkdownGuide,
+		// No listChanged: without sessions, a change of the tool list can't
+		// be notified. Logging is what the SDK advertises by default, which
+		// setting Capabilities replaces.
+		Capabilities: &sdk.ServerCapabilities{
+			//nolint:staticcheck // Deprecated (SEP-2577), but still advertised, as by the SDK.
+			Logging: &sdk.LoggingCapabilities{},
+			Tools:   &sdk.ToolCapabilities{},
+		},
 	})
 }
 
