@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.11.0"></a>
+
+## [v1.11.0] - 2026-12-24
+
 ### Ci
 
 #### tooling
@@ -28,7 +32,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### translations
 - let instance admins set a workspace's default language ([#43](https://github.com/busypeopleapp/server/issues/43)) ([05dc692](https://github.com/busypeopleapp/server/commit/05dc6929f2348e9bd12bae442f39fe9a0ec8886a))
-
 
 <a name="v1.10.1"></a>
 
@@ -381,7 +384,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.10.1...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.11.0...HEAD
+[v1.11.0]: https://github.com/busypeopleapp/server/compare/v1.10.1...v1.11.0
 [v1.10.1]: https://github.com/busypeopleapp/server/compare/v1.10.0...v1.10.1
 [v1.10.0]: https://github.com/busypeopleapp/server/compare/v1.9.0...v1.10.0
 [v1.9.0]: https://github.com/busypeopleapp/server/compare/v1.8.0...v1.9.0
