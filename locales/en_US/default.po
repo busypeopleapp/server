@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 07:12+0100\n"
+"POT-Creation-Date: 2026-12-24 08:33+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -341,7 +341,7 @@ msgstr ""
 #: internal/pkg/workspacesettings/get.go:140 internal/pkg/labels/match.go:104
 #: internal/pkg/labels/match.go:361 internal/pkg/projects/create.go:434
 #: internal/pkg/projects/group_member.go:291
-#: internal/pkg/projects/member.go:574 internal/pkg/projects/task.go:1642
+#: internal/pkg/projects/member.go:574 internal/pkg/projects/task.go:1644
 #: internal/pkg/projects/task_position.go:201 internal/pkg/oauth/fetch.go:185
 #: internal/pkg/integrations/webhook.go:158
 #: internal/pkg/rest/labelsrest/inputs.go:98
@@ -5972,27 +5972,27 @@ msgstr ""
 msgid "failed to publish settings updated message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1507
+#: internal/pkg/projects/task.go:1509
 #, go-format
 msgid "failed to publish task archived message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1491
+#: internal/pkg/projects/task.go:1493
 #, go-format
 msgid "failed to publish task completed message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1389
+#: internal/pkg/projects/task.go:1391
 #, go-format
 msgid "failed to publish task created message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1470
+#: internal/pkg/projects/task.go:1472
 #, go-format
 msgid "failed to publish task deleted message: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1462
+#: internal/pkg/projects/task.go:1464
 #, go-format
 msgid "failed to publish task updated message: %w"
 msgstr ""
@@ -7093,7 +7093,7 @@ msgstr ""
 msgid "failed to record statuses switch activity: %w"
 msgstr ""
 
-#: internal/pkg/projects/task.go:1219 internal/pkg/projects/task.go:1282
+#: internal/pkg/projects/task.go:1221 internal/pkg/projects/task.go:1284
 #: internal/pkg/projects/task_position.go:310
 #: internal/pkg/projects/task_position.go:317
 #: internal/pkg/projects/task_position.go:335

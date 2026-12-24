@@ -360,16 +360,16 @@ SELECT * FROM tasks WHERE description_document = $1;
 --   @number:   set alongside @name when the search looks like a task
 --             number ("123" / "#123"): that task matches too.
 --   @assignee: array of user ids — match tasks assigned to any one of
---             them. Empty / NULL ⇒ no filter. Combines with @assigned
---             via AND, so the two narrow independently.
+--             them. Empty / NULL ⇒ no filter.
 --   @assigned: tri-state. NULL ⇒ no filter; TRUE ⇒ `assignee IS NOT
 --             NULL` (any assigned task); FALSE ⇒ `assignee IS NULL`
---             (unassigned only).
+--             (unassigned only), or, with @assignee, unassigned or
+--             assigned to one of them.
 --   @status:   array of status ids — match tasks with any one of the
---             statuses. Empty / NULL ⇒ no filter. Combines with
---             @with_status the same way @assignee does with @assigned.
+--             statuses. Empty / NULL ⇒ no filter.
 --   @with_status: tri-state. NULL ⇒ no filter; TRUE ⇒ `status IS NOT
---             NULL`; FALSE ⇒ `status IS NULL`.
+--             NULL`; FALSE ⇒ `status IS NULL`, or, with @status, one of
+--             them.
 --   @with_due: tri-state. NULL ⇒ no filter; TRUE ⇒ `due_date IS NOT
 --             NULL` (only tasks with a due date); FALSE ⇒ `due_date IS
 --             NULL` (only tasks without a due date).
@@ -390,9 +390,11 @@ SELECT * FROM tasks WHERE description_document = $1;
 --   @sprint:   array of sprint numbers — match tasks planned in any one
 --             of them. Empty / NULL ⇒ no filter.
 --   @with_sprint: tri-state. NULL ⇒ no filter; TRUE ⇒ `sprint IS NOT
---             NULL`; FALSE ⇒ `sprint IS NULL`.
+--             NULL`; FALSE ⇒ `sprint IS NULL`, or, with @sprint, one of
+--             them.
 --   @with_milestone: tri-state. NULL ⇒ no filter; TRUE ⇒ `milestone IS
---             NOT NULL`; FALSE ⇒ `milestone IS NULL`.
+--             NOT NULL`; FALSE ⇒ `milestone IS NULL`, or, with
+--             @milestone, one of them.
 --   @labels:  a label filter as the labels package encodes it (see
 --             labels_match). NULL ⇒ no filter.
 --   @completed / @completed_only: a closed task is done, so it counts
@@ -448,23 +450,29 @@ WITH m AS (
         THEN t.name ILIKE ('%' || sqlc.narg('name')::TEXT || '%')
           OR t.number IS NOT DISTINCT FROM sqlc.narg('number')::BIGINT
         ELSE TRUE END
+      -- @assigned FALSE with @assignee: either one, checked with @assigned.
       AND (
         COALESCE(cardinality(sqlc.narg('assignee')::UUID[]), 0) = 0
+        OR sqlc.narg('assigned')::BOOL = FALSE
         OR t.assignee = ANY(sqlc.narg('assignee')::UUID[])
       )
       AND (
         sqlc.narg('assigned')::BOOL IS NULL
-        OR (sqlc.narg('assigned')::BOOL = TRUE  AND t.assignee IS NOT NULL)
-        OR (sqlc.narg('assigned')::BOOL = FALSE AND t.assignee IS NULL)
+        OR (sqlc.narg('assigned')::BOOL = TRUE AND t.assignee IS NOT NULL)
+        OR (sqlc.narg('assigned')::BOOL = FALSE
+            AND (t.assignee IS NULL OR t.assignee = ANY(sqlc.narg('assignee')::UUID[])))
       )
+      -- @with_status FALSE with @status: either one, checked with @with_status.
       AND (
         COALESCE(cardinality(sqlc.narg('status')::UUID[]), 0) = 0
+        OR sqlc.narg('with_status')::BOOL = FALSE
         OR t.status = ANY(sqlc.narg('status')::UUID[])
       )
       AND (
         sqlc.narg('with_status')::BOOL IS NULL
-        OR (sqlc.narg('with_status')::BOOL = TRUE  AND t.status IS NOT NULL)
-        OR (sqlc.narg('with_status')::BOOL = FALSE AND t.status IS NULL)
+        OR (sqlc.narg('with_status')::BOOL = TRUE AND t.status IS NOT NULL)
+        OR (sqlc.narg('with_status')::BOOL = FALSE
+            AND (t.status IS NULL OR t.status = ANY(sqlc.narg('status')::UUID[])))
       )
       AND (
         sqlc.narg('with_due')::BOOL IS NULL
@@ -497,25 +505,29 @@ WITH m AS (
         COALESCE(sqlc.narg('exclude_closed')::BOOL, FALSE) = FALSE
         OR NOT t.closed
       )
+      -- @with_milestone FALSE with @milestone: either one, checked with @with_milestone.
       AND (
-        sqlc.narg('milestone')::UUID[] IS NULL
-        OR cardinality(sqlc.narg('milestone')::UUID[]) = 0
+        COALESCE(cardinality(sqlc.narg('milestone')::UUID[]), 0) = 0
+        OR sqlc.narg('with_milestone')::BOOL = FALSE
         OR COALESCE(t.milestone, pt.milestone) = ANY(sqlc.narg('milestone')::UUID[])
       )
       AND (
-        sqlc.narg('sprint')::INTEGER[] IS NULL
-        OR cardinality(sqlc.narg('sprint')::INTEGER[]) = 0
+        sqlc.narg('with_milestone')::BOOL IS NULL
+        OR (sqlc.narg('with_milestone')::BOOL = TRUE AND COALESCE(t.milestone, pt.milestone) IS NOT NULL)
+        OR (sqlc.narg('with_milestone')::BOOL = FALSE
+            AND (COALESCE(t.milestone, pt.milestone) IS NULL OR COALESCE(t.milestone, pt.milestone) = ANY(sqlc.narg('milestone')::UUID[])))
+      )
+      -- @with_sprint FALSE with @sprint: either one, checked with @with_sprint.
+      AND (
+        COALESCE(cardinality(sqlc.narg('sprint')::INTEGER[]), 0) = 0
+        OR sqlc.narg('with_sprint')::BOOL = FALSE
         OR COALESCE(t.sprint, pt.sprint) = ANY(sqlc.narg('sprint')::INTEGER[])
       )
       AND (
         sqlc.narg('with_sprint')::BOOL IS NULL
         OR (sqlc.narg('with_sprint')::BOOL = TRUE AND COALESCE(t.sprint, pt.sprint) IS NOT NULL)
-        OR (sqlc.narg('with_sprint')::BOOL = FALSE AND COALESCE(t.sprint, pt.sprint) IS NULL)
-      )
-      AND (
-        sqlc.narg('with_milestone')::BOOL IS NULL
-        OR (sqlc.narg('with_milestone')::BOOL = TRUE AND COALESCE(t.milestone, pt.milestone) IS NOT NULL)
-        OR (sqlc.narg('with_milestone')::BOOL = FALSE AND COALESCE(t.milestone, pt.milestone) IS NULL)
+        OR (sqlc.narg('with_sprint')::BOOL = FALSE
+            AND (COALESCE(t.sprint, pt.sprint) IS NULL OR COALESCE(t.sprint, pt.sprint) = ANY(sqlc.narg('sprint')::INTEGER[])))
       )
       -- @label_values / @label_categories: the filter's prefilter (see the
       -- labels package), checked on the label indexes first; NULL when the

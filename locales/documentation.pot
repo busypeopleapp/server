@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 07:12+0100\n"
+"POT-Creation-Date: 2026-12-24 08:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -11845,11 +11845,11 @@ msgid "Tri-state: omitted = no change; true = mark every task completed; false =
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:329
-msgid "Tri-state: omitted = no filter; true = only assigned tasks; false = only unassigned tasks. Composes via AND with assignee."
+msgid "Tri-state: omitted = no filter; true = only assigned tasks; false = only unassigned tasks, or, with assignee, unassigned ones and those of these users."
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:335
-msgid "Tri-state: omitted = no filter; true = only planned tasks; false = only unplanned ones. Ignored while sprints are disabled."
+msgid "Tri-state: omitted = no filter; true = only planned tasks; false = only unplanned ones, or, with sprint, unplanned ones and those of these sprints. Ignored while sprints are disabled."
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:339
@@ -11857,11 +11857,11 @@ msgid "Tri-state: omitted = no filter; true = only tasks with a due date; false 
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:333
-msgid "Tri-state: omitted = no filter; true = only tasks with a milestone; false = only tasks without one. Ignored while milestones are disabled."
+msgid "Tri-state: omitted = no filter; true = only tasks with a milestone; false = only tasks without one, or, with milestone, those without one and those with one of these. Ignored while milestones are disabled."
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:331
-msgid "Tri-state: omitted = no filter; true = only tasks with a status; false = only tasks without a status. Composes via AND with status."
+msgid "Tri-state: omitted = no filter; true = only tasks with a status; false = only tasks without a status, or, with status, those without one and those with one of these."
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/inputs.go:344

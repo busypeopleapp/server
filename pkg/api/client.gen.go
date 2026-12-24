@@ -17827,25 +17827,25 @@ type ProjectsIdTasksGetParams struct {
 	// Assignee Restrict to tasks assigned to one of these users (repeat the param)
 	Assignee *[]openapi_types.UUID `form:"assignee,omitempty" json:"assignee,omitempty"`
 
-	// Assigned Tri-state: omitted = no filter; true = only assigned tasks; false = only unassigned tasks. Composes via AND with assignee.
+	// Assigned Tri-state: omitted = no filter; true = only assigned tasks; false = only unassigned tasks, or, with assignee, unassigned ones and those of these users.
 	Assigned *bool `form:"assigned,omitempty" json:"assigned,omitempty"`
 
 	// Status Restrict to tasks with one of these statuses (repeat the param)
 	Status *[]openapi_types.UUID `form:"status,omitempty" json:"status,omitempty"`
 
-	// WithStatus Tri-state: omitted = no filter; true = only tasks with a status; false = only tasks without a status. Composes via AND with status.
+	// WithStatus Tri-state: omitted = no filter; true = only tasks with a status; false = only tasks without a status, or, with status, those without one and those with one of these.
 	WithStatus *bool `form:"with_status,omitempty" json:"with_status,omitempty"`
 
 	// Milestone Restrict to tasks of one of these milestones (repeat the param). Ignored while milestones are disabled.
 	Milestone *[]openapi_types.UUID `form:"milestone,omitempty" json:"milestone,omitempty"`
 
-	// WithMilestone Tri-state: omitted = no filter; true = only tasks with a milestone; false = only tasks without one. Ignored while milestones are disabled.
+	// WithMilestone Tri-state: omitted = no filter; true = only tasks with a milestone; false = only tasks without one, or, with milestone, those without one and those with one of these. Ignored while milestones are disabled.
 	WithMilestone *bool `form:"with_milestone,omitempty" json:"with_milestone,omitempty"`
 
 	// Sprint Restrict to tasks of these sprints: numbers or current (repeat the param). Ignored while sprints are disabled.
 	Sprint *[]string `form:"sprint,omitempty" json:"sprint,omitempty"`
 
-	// WithSprint Tri-state: omitted = no filter; true = only planned tasks; false = only unplanned ones. Ignored while sprints are disabled.
+	// WithSprint Tri-state: omitted = no filter; true = only planned tasks; false = only unplanned ones, or, with sprint, unplanned ones and those of these sprints. Ignored while sprints are disabled.
 	WithSprint *bool `form:"with_sprint,omitempty" json:"with_sprint,omitempty"`
 
 	// Labels Label filter, e.g. priority::high and not area::[api, web] (see the labels package)
