@@ -68,11 +68,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### database
 - show the workspace activity again after a member is erased ([#39](https://github.com/busypeopleapp/server/issues/39)) ([a49f78a](https://github.com/busypeopleapp/server/commit/a49f78a1e655b379a4c41336e37298e0b1a2d1b4))
 - ignore accents in page search ([#29](https://github.com/busypeopleapp/server/issues/29)) ([c18578a](https://github.com/busypeopleapp/server/commit/c18578a0ffd75b358b485c14f698e888a09772cb))
+- list the tasks without a status along with those of other statuses ([#40](https://github.com/busypeopleapp/server/issues/40)) ([55689df](https://github.com/busypeopleapp/server/commit/55689df8b6588ff5235c2897269fb1c46fc6fa1f))
 - delete a plan that workspaces use ([#32](https://github.com/busypeopleapp/server/issues/32)) ([c73984f](https://github.com/busypeopleapp/server/commit/c73984f7ff53533017e7014fedcf5c030438b441))
 
 #### documentation
 - show the workspace activity again after a member is erased ([#39](https://github.com/busypeopleapp/server/issues/39)) ([a49f78a](https://github.com/busypeopleapp/server/commit/a49f78a1e655b379a4c41336e37298e0b1a2d1b4))
 - ignore accents in page search ([#29](https://github.com/busypeopleapp/server/issues/29)) ([c18578a](https://github.com/busypeopleapp/server/commit/c18578a0ffd75b358b485c14f698e888a09772cb))
+- list the tasks without a status along with those of other statuses ([#40](https://github.com/busypeopleapp/server/issues/40)) ([55689df](https://github.com/busypeopleapp/server/commit/55689df8b6588ff5235c2897269fb1c46fc6fa1f))
 - delete a plan that workspaces use ([#32](https://github.com/busypeopleapp/server/issues/32)) ([c73984f](https://github.com/busypeopleapp/server/commit/c73984f7ff53533017e7014fedcf5c030438b441))
 - report integrations as unavailable while the instance has them off ([#30](https://github.com/busypeopleapp/server/issues/30)) ([d3c1418](https://github.com/busypeopleapp/server/commit/d3c14187ed9170b95b0436433ff858e7bf56d29b))
 - answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
@@ -83,6 +85,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### foundation
 - show the workspace activity again after a member is erased ([#39](https://github.com/busypeopleapp/server/issues/39)) ([a49f78a](https://github.com/busypeopleapp/server/commit/a49f78a1e655b379a4c41336e37298e0b1a2d1b4))
 - ignore accents in page search ([#29](https://github.com/busypeopleapp/server/issues/29)) ([c18578a](https://github.com/busypeopleapp/server/commit/c18578a0ffd75b358b485c14f698e888a09772cb))
+- list the tasks without a status along with those of other statuses ([#40](https://github.com/busypeopleapp/server/issues/40)) ([55689df](https://github.com/busypeopleapp/server/commit/55689df8b6588ff5235c2897269fb1c46fc6fa1f))
 - delete a plan that workspaces use ([#32](https://github.com/busypeopleapp/server/issues/32)) ([c73984f](https://github.com/busypeopleapp/server/commit/c73984f7ff53533017e7014fedcf5c030438b441))
 - report integrations as unavailable while the instance has them off ([#30](https://github.com/busypeopleapp/server/issues/30)) ([d3c1418](https://github.com/busypeopleapp/server/commit/d3c14187ed9170b95b0436433ff858e7bf56d29b))
 - answer 200 to GET /sessions/refresh, as its spec says ([#23](https://github.com/busypeopleapp/server/issues/23)) ([9b0ad20](https://github.com/busypeopleapp/server/commit/9b0ad20f443a96a90435ccf1f25bb3b6dd0e50c0))
@@ -91,6 +94,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - make the legal text of emails an instance setting ([#31](https://github.com/busypeopleapp/server/issues/31)) ([33eee5d](https://github.com/busypeopleapp/server/commit/33eee5d3dfbd748ee4c02968e7200d61487d1d2a))
 
 #### translations
+- list the tasks without a status along with those of other statuses ([#40](https://github.com/busypeopleapp/server/issues/40)) ([55689df](https://github.com/busypeopleapp/server/commit/55689df8b6588ff5235c2897269fb1c46fc6fa1f))
 - delete a plan that workspaces use ([#32](https://github.com/busypeopleapp/server/issues/32)) ([c73984f](https://github.com/busypeopleapp/server/commit/c73984f7ff53533017e7014fedcf5c030438b441))
 - tell when an invitation can be sent again, and until when links work, with the time zone ([#38](https://github.com/busypeopleapp/server/issues/38)) ([47af6e8](https://github.com/busypeopleapp/server/commit/47af6e86386b8dc1567457e07fcdebcf205dbed6))
 - tell why a storage cannot be deleted, and answer 201 to a created workspace ([#33](https://github.com/busypeopleapp/server/issues/33)) ([df46970](https://github.com/busypeopleapp/server/commit/df46970f078cd84c9ee60b534ae2b7473e849d10))
