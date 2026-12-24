@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:48+0100\n"
+"POT-Creation-Date: 2026-12-24 07:12+0100\n"
 "PO-Revision-Date: 2026-02-18 00:27+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -668,8 +668,8 @@ msgid ""
 "exchange replaces them. The integration is then active."
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:63
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:92
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:65
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:94
 msgid "An invitation was sent less than an hour ago"
 msgstr ""
 
@@ -782,13 +782,13 @@ msgid ""
 "it (see app_min_versions of GET /settings/public): update it"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:162
+#: internal/pkg/rest/resterrors/errors.go:163
 msgid ""
 "AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad "
 "or cli"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:163
+#: internal/pkg/rest/resterrors/errors.go:164
 msgid ""
 "AppUpdateRequired: the oldest version of that app the instance takes "
 "(major.minor.patch)"
@@ -2653,7 +2653,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:154
+#: internal/pkg/rest/resterrors/errors.go:155
 msgid "EventCallNotOpen: when the call opens"
 msgstr ""
 
@@ -4217,7 +4217,7 @@ msgstr ""
 msgid "Identifier of the project"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:183
+#: internal/pkg/rest/resterrors/errors.go:184
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -4636,7 +4636,7 @@ msgstr ""
 msgid "Instance admin: remove admin privileges from a workspace member."
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:94
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:96
 msgid ""
 "Instance admin: send again the invitation to choose a password to a member "
 "of any workspace who never set one, at most once an hour; the link of "
@@ -4794,8 +4794,8 @@ msgstr ""
 msgid "Invitation removed"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:51
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:80
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:53
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:82
 msgid "Invitation sent, or link to give when mailing is disabled"
 msgstr ""
 
@@ -6880,7 +6880,7 @@ msgstr ""
 msgid "Name of the parent task; absent once it is deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:184
+#: internal/pkg/rest/resterrors/errors.go:185
 msgid "Name of the project group"
 msgstr ""
 
@@ -7337,7 +7337,7 @@ msgstr ""
 msgid "No such workspace, or it was purged"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:82
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:84
 msgid "No such workspace, or not a member of it"
 msgstr ""
 
@@ -7372,7 +7372,7 @@ msgstr ""
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:103
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:116
 #: internal/pkg/rest/resources/workspaces/route_patch_members.go:71
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:53
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:55
 msgid "Not a member of the workspace"
 msgstr ""
 
@@ -8600,14 +8600,14 @@ msgid ""
 "50 distinct emoji"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:171
+#: internal/pkg/rest/resterrors/errors.go:172
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
 "label category or the task statuses come from"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:170
+#: internal/pkg/rest/resterrors/errors.go:171
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 
@@ -8744,10 +8744,10 @@ msgid ""
 "authenticated extensions, defaults at the spec root."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:152
+#: internal/pkg/rest/resterrors/errors.go:153
 msgid ""
-"RateLimit, when asking for a guest's code: seconds to wait before asking "
-"again"
+"RateLimit, when asking for a guest's code or sending a member's invitation "
+"again: seconds to wait before trying again"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_comments.go:234
@@ -9355,11 +9355,11 @@ msgid ""
 "has none"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:64
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:66
 msgid "Resend invitation"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:93
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:95
 msgid "Resend invitation (instance admin)"
 msgstr ""
 
@@ -10074,7 +10074,7 @@ msgstr ""
 msgid "Send a guest their code"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:65
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:67
 msgid ""
 "Send again the invitation to choose a password to a member who never set "
 "one, at most once an hour; the link of earlier invitations keeps working "
@@ -10140,7 +10140,7 @@ msgstr ""
 msgid "Session exists and is valid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:159
+#: internal/pkg/rest/resterrors/errors.go:160
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -10433,7 +10433,7 @@ msgid ""
 "out"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:157
+#: internal/pkg/rest/resterrors/errors.go:158
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -11825,7 +11825,7 @@ msgid ""
 "newest first."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:178
+#: internal/pkg/rest/resterrors/errors.go:179
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr ""
@@ -12500,8 +12500,8 @@ msgstr ""
 msgid "The media server and its token; absent until one is configured"
 msgstr ""
 
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:57
-#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:86
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:59
+#: internal/pkg/rest/resources/workspaces/route_post_invitation.go:88
 msgid ""
 "The member already chose a password (Conflict), or is an integration's bot "
 "(ManagedByIntegration)"
@@ -16250,7 +16250,7 @@ msgstr ""
 msgid "audio or video (default), when it starts"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:177
+#: internal/pkg/rest/resterrors/errors.go:178
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr ""
 

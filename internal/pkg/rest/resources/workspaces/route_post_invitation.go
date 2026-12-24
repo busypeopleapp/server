@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
+	"time"
 
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/i18n"
@@ -137,11 +139,7 @@ func (r *Resources) resendInvitation(
 		err = r.ws.MarkInvited(ctx, ws.ID(), user, tx...)
 		switch {
 		case errors.As(err, &tooSoon):
-			// @gettext:%s is a date and time
-			return route.Response{}, resterrors.NewRateLimit(loc.Get(
-				"an invitation can be sent once an hour: next one from %s",
-				loc.FormatDate(tooSoon.Next, loc.LongDateTime()),
-			))
+			return route.Response{}, r.invitationTooSoon(ctx, ws.ID(), inviter, tooSoon.Next)
 		case err != nil:
 			return route.Response{}, fmt.Errorf("failed to record the invitation: %w", err)
 		}
@@ -163,6 +161,27 @@ func (r *Resources) resendInvitation(
 		return route.Response{}, err
 	}
 	return route.Response{StatusCode: http.StatusOK, Response: InvitationOutput{ActivationLink: link}}, nil
+}
+
+// invitationTooSoon tells `inviter` when the next invitation can be sent,
+// in their time zone (else the workspace's), named: a profile often has
+// none, and the workspace's is UTC until set. `retry_in` lets apps show it
+// on the clock of the device.
+func (r *Resources) invitationTooSoon(ctx context.Context, workspace, inviter types.IDV7, next time.Time) error {
+	loc := locale.Get(ctx)
+	usr, err := r.users.Get(ctx, inviter)
+	if err != nil {
+		return fmt.Errorf("failed to get user: %w", err)
+	}
+	zone, err := r.workHours.Location(ctx, workspace, usr.TimeZone())
+	if err != nil {
+		return fmt.Errorf("failed to read the time zone: %w", err)
+	}
+	// @gettext:%s is a date and time, with its time zone
+	return resterrors.NewRateLimit(loc.Get(
+		"an invitation can be sent once an hour: next one from %s",
+		i18n.FormatDateIn(loc, next, loc.LongDateTime(), zone),
+	)).WithRetryIn(max(0, int(math.Ceil(time.Until(next).Seconds()))))
 }
 
 // memberProjects are the names of a member's projects in the workspace

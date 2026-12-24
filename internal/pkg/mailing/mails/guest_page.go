@@ -19,6 +19,9 @@ type GuestPage struct {
 	// CanApprove tells they may approve the page.
 	CanApprove bool
 	ExpiresAt  time.Time
+	// Zone is the time zone ExpiresAt is told in: the workspace's, theirs is
+	// not known.
+	Zone *time.Location
 }
 
 // GuestPageInvitation returns the mail inviting someone without an account
@@ -45,8 +48,12 @@ func GuestPageInvitation(l i18n.Locale, workspace workspaces.Workspace, p GuestP
 		Facts: []mailing.MessageFact{
 			{Label: l.GetD(EMAILS_DOMAIN, "From"), Value: p.Inviter},
 			{
-				Label: l.GetD(EMAILS_DOMAIN, "Valid until"), Value: l.FormatDate(p.ExpiresAt, l.ShortDateTime()),
-				Mono: true,
+				Label: l.GetD(
+					EMAILS_DOMAIN,
+					"Valid until",
+				),
+				Value: i18n.FormatDateIn(l, p.ExpiresAt, l.ShortDateTime(), p.Zone),
+				Mono:  true,
 			},
 		},
 		Action: &mailing.MessageDataLink{

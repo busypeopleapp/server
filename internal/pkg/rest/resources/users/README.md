@@ -260,6 +260,7 @@ An invited person (see [`POST /workspaces/members`](../workspaces/README.md)) co
 | [`Workspaces`](../../../workspaces/README.md)               | Memberships, and adding the users created                      |
 | [`Invitations`](../../../invitations/README.md)             | Invites the users created                                      |
 | [`WorkspaceSettings`](../../../workspacesettings/README.md) | Default language of the users created                          |
+| [`WorkHours`](../../../workhours/README.md)                 | Time zone of the password reset mail                           |
 | [`MFA`](../../../mfa/README.md)                             | Second factor requirement, trusted browsers, `mfa_enabled`     |
 | `*zap.Logger`                                               | Structured logging                                             |
 | [`rest.Server`](../../README.md)                            | HTTP server for route registration                             |

@@ -9,6 +9,7 @@ import (
 	"busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/users"
+	"busypeople.tech/server/internal/pkg/workhours"
 	"busypeople.tech/server/internal/pkg/workspacesettings"
 )
 
@@ -21,6 +22,7 @@ var Module = fx.Module("invitations",
 			new(*mailing.Instance),
 			new(*users.Instance),
 			new(*workspacesettings.Instance),
+			new(*workhours.Instance),
 		),
 	)),
 )
@@ -31,9 +33,10 @@ type Instance struct {
 	mailing    Mailing
 	users      Users
 	wsSettings WorkspaceSettings
+	workHours  WorkHours
 }
 
 // New creates the invitations handler.
-func New(a Auth, m Mailing, u Users, wsSettings WorkspaceSettings) *Instance {
-	return &Instance{auth: a, mailing: m, users: u, wsSettings: wsSettings}
+func New(a Auth, m Mailing, u Users, wsSettings WorkspaceSettings, workHours WorkHours) *Instance {
+	return &Instance{auth: a, mailing: m, users: u, wsSettings: wsSettings, workHours: workHours}
 }

@@ -308,6 +308,7 @@ func Test_Resource_HandlePost_SQL(t *testing.T) {
 		restMocks.NewAdminLogs(t),
 		invite,
 		restMocks.NewWorkspaceSettings(t),
+		restMocks.NewWorkHours(t),
 		store,
 		database,
 		zap.NewNop(),

@@ -20,6 +20,7 @@ import (
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/internal/pkg/users"
+	"busypeople.tech/server/internal/pkg/workhours"
 	"busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/internal/pkg/workspacesettings"
 )
@@ -48,6 +49,7 @@ var Module = fx.Module("guests",
 			new(*users.Instance),
 			new(*workspaces.Instance),
 			new(*workspacesettings.Instance),
+			new(*workhours.Instance),
 		),
 	)),
 	fx.Invoke(registerHooks),
@@ -65,6 +67,7 @@ type Instance struct {
 	users             Users
 	workspaces        Workspaces
 	workspaceSettings WorkspaceSettings
+	workHours         WorkHours
 	eventCalls        EventCalls
 	db                db.Handler
 	logger            *zap.Logger
@@ -86,6 +89,7 @@ func New(
 	u Users,
 	w Workspaces,
 	ws WorkspaceSettings,
+	wh WorkHours,
 	handler db.Handler,
 	logger *zap.Logger,
 ) *Instance {
@@ -101,6 +105,7 @@ func New(
 		users:             u,
 		workspaces:        w,
 		workspaceSettings: ws,
+		workHours:         wh,
 		db:                handler,
 		logger:            log.ComponentLogger(logger, "guests"),
 		runningCtx:        runningCtx,

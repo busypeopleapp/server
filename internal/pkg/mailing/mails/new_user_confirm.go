@@ -40,7 +40,10 @@ func NewUserConfirm(
 		),
 		Facts: []mailing.MessageFact{
 			{Label: l.GetD(EMAILS_DOMAIN, "Account"), Value: user.Email(), Mono: true},
-			{Label: l.GetD(EMAILS_DOMAIN, "Valid until"), Value: l.FormatDate(expires, l.LongDateTime())},
+			{
+				Label: l.GetD(EMAILS_DOMAIN, "Valid until"),
+				Value: i18n.FormatDateIn(l, expires, l.LongDateTime(), userLocation(user)),
+			},
 		},
 		Action: &mailing.MessageDataLink{
 			Text: l.GetD(EMAILS_DOMAIN, "Create my account"),

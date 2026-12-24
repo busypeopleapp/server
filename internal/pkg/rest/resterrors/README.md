@@ -57,7 +57,7 @@ restErr.Send(ctx, w)
 }
 ```
 
-Some errors carry `data`, typed in `ErrorData`: `MfaInvalid` and `GuestCodeInvalid` give `attempts_left` (`WithAttemptsLeft`), `RateLimit` gives `retry_in` in seconds to a guest asking for a code too soon (`WithRetryIn`), `EventCallNotOpen` when the call opens (`opens_at`), `SignInMethodRevoked` the session's `method` (`WithMethod`), `SessionEnded` why the session ended, `end_reason` (`signed_out`, `ended_elsewhere`, `password_changed`, `password_reset`, `ended_by_admin` or `account_deactivated`, `WithEndReason`), `AppUpdateRequired` (426) the kind of app refused and the oldest version of it the instance takes, `app_kind` and `min_version` (`WithAppUpdate`, see the [appversion middleware](../middlewares/appversion/README.md)).
+Some errors carry `data`, typed in `ErrorData`: `MfaInvalid` and `GuestCodeInvalid` give `attempts_left` (`WithAttemptsLeft`), `RateLimit` gives `retry_in` in seconds to a guest asking for a code too soon, and to an admin sending a member's invitation again too soon (`WithRetryIn`), `EventCallNotOpen` when the call opens (`opens_at`), `SignInMethodRevoked` the session's `method` (`WithMethod`), `SessionEnded` why the session ended, `end_reason` (`signed_out`, `ended_elsewhere`, `password_changed`, `password_reset`, `ended_by_admin` or `account_deactivated`, `WithEndReason`), `AppUpdateRequired` (426) the kind of app refused and the oldest version of it the instance takes, `app_kind` and `min_version` (`WithAppUpdate`, see the [appversion middleware](../middlewares/appversion/README.md)).
 
 ## Adding a new error type
 

@@ -17,6 +17,7 @@ import (
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/signin"
 	usersPkg "busypeople.tech/server/internal/pkg/users"
+	"busypeople.tech/server/internal/pkg/workhours"
 	wsPkg "busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/internal/pkg/workspacesettings"
 )
@@ -41,6 +42,7 @@ var Module = fx.Module("rest/routes/users",
 			new(*adminlogs.Instance),
 			new(*invitations.Instance),
 			new(*workspacesettings.Instance),
+			new(*workhours.Instance),
 		),
 	)),
 	fx.Invoke(registerRoutes),
@@ -61,6 +63,7 @@ type Resources struct {
 	users       Users
 	workspaces  Workspaces
 	wsSettings  WorkspaceSettings
+	workHours   WorkHours
 }
 
 // New creates a new Resources instance. Bridged (fx.From) params come first so
@@ -76,6 +79,7 @@ func New(
 	adminLogs AdminLogs,
 	inv Invitations,
 	wsSettings WorkspaceSettings,
+	workHours WorkHours,
 	cache cachestore.Storer,
 	db db.Handler,
 	logger *zap.Logger,
@@ -94,6 +98,7 @@ func New(
 		users:       users,
 		workspaces:  workspaces,
 		wsSettings:  wsSettings,
+		workHours:   workHours,
 	}
 }
 

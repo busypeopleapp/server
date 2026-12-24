@@ -12056,7 +12056,7 @@ type ResterrorsError struct {
 		// OpensAt EventCallNotOpen: when the call opens
 		OpensAt *time.Time `json:"opens_at"`
 
-		// RetryIn RateLimit, when asking for a guest's code: seconds to wait before asking again
+		// RetryIn RateLimit, when asking for a guest's code or sending a member's invitation again: seconds to wait before trying again
 		RetryIn *int64 `json:"retry_in"`
 	} `json:"data"`
 

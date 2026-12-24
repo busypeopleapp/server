@@ -172,6 +172,10 @@ func (i *Instance) InviteToPage(
 	if err != nil {
 		return nil, fmt.Errorf("failed to load the workspace: %w", err)
 	}
+	zone, err := i.workHours.Location(ctx, workspace, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read the time zone: %w", err)
+	}
 	inviter, l := i.inviter(ctx, w, viewer.User)
 	return i.send(ctx, workspace, viewer.User, addresses, nil, func(
 		q *repository.Queries, email, token string, hash []byte,
@@ -185,7 +189,7 @@ func (i *Instance) InviteToPage(
 		}
 		return row, mails.GuestPageInvitation(l, w, mails.GuestPage{
 			Email: email, Token: token, Inviter: inviter, Page: page.Name, CanApprove: canApprove,
-			ExpiresAt: row.ExpiresAt,
+			ExpiresAt: row.ExpiresAt, Zone: zone,
 		}), nil
 	})
 }

@@ -2,19 +2,23 @@ package workspaces_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/pashagolub/pgxmock/v6"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/invitations"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/resources/workspaces"
+	wsPkg "busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
 	invMocks "busypeople.tech/server/testhelpers/mocks/internals/invitations"
 	wsMocks "busypeople.tech/server/testhelpers/mocks/internals/rest/resources/workspaces"
+	usersMocks "busypeople.tech/server/testhelpers/mocks/internals/users"
 )
 
 type mocks struct {
@@ -87,6 +91,8 @@ func getInstance(t testing.TB) (*workspaces.Resources, *mocks) {
 	// Nicknames are used unless a test says otherwise.
 	nicknames := invMocks.NewWorkspaceSettings(t)
 	nicknames.On("Bool", mock.Anything, mock.Anything, workspacesettings.UseNicknames).Return(true, nil).Maybe()
+	hours := invMocks.NewWorkHours(t)
+	hours.On("Location", mock.Anything, mock.Anything, mock.Anything).Return(time.UTC, nil).Maybe()
 	instance := workspaces.New(
 		m.ws,
 		m.wsSettings,
@@ -111,7 +117,7 @@ func getInstance(t testing.TB) (*workspaces.Resources, *mocks) {
 		m.connections,
 		m.adminLogs,
 		m.emoji,
-		invitations.New(m.tokens, m.invMailing, m.users, nicknames),
+		invitations.New(m.tokens, m.invMailing, m.users, nicknames, hours),
 		rest.Config{PublicURL: "https://api.example.com"},
 		dbDriver,
 		zap.NewNop(),
@@ -125,4 +131,25 @@ func getInstance(t testing.TB) (*workspaces.Resources, *mocks) {
 func expectPerson(t testing.TB, m *mocks, user types.IDV7) {
 	t.Helper()
 	m.users.On("Get", mock.Anything, user).Return(testhelpers.GetTestUser(t, user), nil).Once()
+}
+
+// tooSoon sets that an invitation to a member of `ws` was sent too
+// recently, asked for by `inviter`, whose time zone is `zone`: the message
+// is told in `location`.
+func (m *mocks) tooSoon(
+	t testing.TB,
+	ws, member, inviter types.IDV7,
+	next time.Time,
+	zone *string,
+	location string,
+) {
+	t.Helper()
+	loc, err := time.LoadLocation(location)
+	require.NoError(t, err)
+	m.ws.On("MarkInvited", mock.Anything, ws, member, mock.Anything).
+		Return(&wsPkg.InvitationTooSoonError{Next: next}).Once()
+	usr := usersMocks.NewUser(t)
+	usr.On("TimeZone").Return(zone).Once()
+	m.users.On("Get", mock.Anything, inviter).Return(usr, nil).Once()
+	m.workHours.On("Location", mock.Anything, ws, zone).Return(loc, nil).Once()
 }

@@ -19652,7 +19652,7 @@ components:
                             maximum: 9223372036854776000
                             minimum: -9223372036854776000
                             format: int64
-                            description: 'RateLimit, when asking for a guest''s code: seconds to wait before asking again'
+                            description: 'RateLimit, when asking for a guest''s code or sending a member''s invitation again: seconds to wait before trying again'
                             nullable: true
                         opens_at:
                             type: string
