@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - accept only published versions of our other repositories ([#20](https://github.com/busypeopleapp/server/issues/20)) ([8f1333c](https://github.com/busypeopleapp/server/commit/8f1333cc0f6f075941180988318581c0aecf625e))
 - gather the next release on the next branch, main holds released code only ([#18](https://github.com/busypeopleapp/server/issues/18)) ([f704afc](https://github.com/busypeopleapp/server/commit/f704afcad54515136714190d308bea5990f9a1bb))
 
+### Docs
+
+#### documentation
+- changelog of v1.10.0 ([70fcb6f](https://github.com/busypeopleapp/server/commit/70fcb6f34c0840f8657793ad8cba233ceaa4085c))
+
 ### Feat
 
 #### database
