@@ -37,8 +37,8 @@ const (
 	keysLock = "callnodes.keys"
 )
 
-// The setting of the TURN secret. The chats package owns it; it will depend
-// on this one, so the names are repeated here (a test compares them).
+// The setting of the TURN secret. The chats package owns it; it depends on
+// this one, so the names are repeated here (a test compares them).
 const (
 	// TURNSecretCategory is the category of the setting.
 	TURNSecretCategory settings.Key = "chats"

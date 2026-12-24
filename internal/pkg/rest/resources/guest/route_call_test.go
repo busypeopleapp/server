@@ -47,6 +47,7 @@ func Test_Resource_Call(t *testing.T) {
 		chats.ErrCallEnded:                        resterrors.GuestCallEnded,
 		chats.ErrNobodyInCall:                     resterrors.GuestCallWaiting,
 		chats.ErrCallFull:                         resterrors.GuestCallFull,
+		chats.ErrNoMediaServer:                    resterrors.NoMediaServer,
 		chats.ErrInvalidDevice:                    resterrors.InvalidRequest,
 		guests.ErrCannotJoinCall:                  resterrors.GuestLinkUnavailable,
 		&guests.CallNotOpenError{OpensAt: &opens}: resterrors.EventCallNotOpen,

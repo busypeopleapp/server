@@ -2,7 +2,6 @@ package sfu
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/pion/interceptor"
 	"github.com/pion/interceptor/pkg/nack"
@@ -126,20 +125,6 @@ func (i *Instance) newPeerConnection(ice []webrtc.ICEServer) (*webrtc.PeerConnec
 		return nil, fmt.Errorf("failed to create a peer connection: %w", err)
 	}
 	return pc, nil
-}
-
-// stunServers keeps the STUN addresses of a comma-separated list.
-func stunServers(raw string) []webrtc.ICEServer {
-	var urls []string
-	for u := range strings.SplitSeq(raw, ",") {
-		if u = strings.TrimSpace(u); strings.HasPrefix(u, "stun:") || strings.HasPrefix(u, "stuns:") {
-			urls = append(urls, u)
-		}
-	}
-	if len(urls) == 0 {
-		return nil
-	}
-	return []webrtc.ICEServer{{URLs: urls}}
 }
 
 // sourcesOf maps the active media sections of a publish offer to their

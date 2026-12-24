@@ -226,6 +226,8 @@ func callError(ctx context.Context, err error) *resterrors.Error {
 		return resterrors.NewForbidden(loc.Get("chats are disabled in this workspace"))
 	case errors.Is(err, chats.ErrCallQuota):
 		return resterrors.NewPlanQuota(loc.Get("the workspace used up its call hours for this month"))
+	case errors.Is(err, chats.ErrNoMediaServer):
+		return resterrors.NewNoMediaServer()
 	case errors.Is(err, chats.ErrCallFull):
 		return resterrors.NewConflict(loc.Get("this call already has as many people as the workspace allows"))
 	}

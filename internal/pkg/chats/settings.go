@@ -33,12 +33,6 @@ const (
 	// SettingsCallMaxParticipantsCap caps the call size workspaces can set.
 	// Setting type: int64.
 	SettingsCallMaxParticipantsCap settings.Key = "calls.max_participants_cap"
-	// SettingsCallSFUURL is the address of the SFU media server clients join
-	// calls on; empty until one is deployed. Setting type: string.
-	SettingsCallSFUURL settings.Key = "calls.sfu_url"
-	// SettingsCallSFUSecret signs the room tokens the SFU checks.
-	// Setting type: string (sensitive).
-	SettingsCallSFUSecret settings.Key = "calls.sfu_secret"
 	// SettingsCallICEURLs lists the STUN and TURN servers of calls,
 	// comma-separated (`stun:...`, `turn:...`, `turns:...`). Setting type: string.
 	SettingsCallICEURLs settings.Key = "calls.ice_urls"
@@ -175,27 +169,6 @@ func registerCallSettings() {
 				"Highest number of people in a call a workspace can allow",
 			),
 			Min: int64(1),
-		},
-		settings.RegisterParams{
-			Key:      SettingsCallSFUURL,
-			Category: SettingsCategory,
-			Default:  "",
-			Title:    i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Calls media server"),
-			Description: i18n.DefaultLocale.GetC(
-				settings.SETTING_DESCRIPTION_CONTEXT,
-				"Address of the SFU media server of calls; empty, the SFU embedded in the server, if any",
-			),
-		},
-		settings.RegisterParams{
-			Key:       SettingsCallSFUSecret,
-			Category:  SettingsCategory,
-			Default:   "",
-			Sensitive: true,
-			Title:     i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Calls media server secret"),
-			Description: i18n.DefaultLocale.GetC(
-				settings.SETTING_DESCRIPTION_CONTEXT,
-				"Secret shared with the SFU media server, signing the tokens that let people into a call; generated when the server starts if empty",
-			),
 		},
 		settings.RegisterParams{
 			Key:      SettingsCallICEURLs,

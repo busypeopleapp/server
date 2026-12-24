@@ -98,6 +98,10 @@ func (r *Resources) RegisterEventCallRoutes(s *rest.Server) {
 		route.SPECS_DOC_DOMAIN,
 		"The call takes nobody any more (EventCallOver)",
 	))
+	unavailable := route.WithResponse(http.StatusServiceUnavailable, &resterrors.Error{}, loc.GetD(
+		route.SPECS_DOC_DOMAIN,
+		"No media server can carry the call for now (NoMediaServer)",
+	))
 	access := route.WithResponse(http.StatusOK, &callsrest.CallAccessOutput{}, loc.GetD(
 		route.SPECS_DOC_DOMAIN,
 		"The call and how to reach its media server",
@@ -112,7 +116,7 @@ func (r *Resources) RegisterEventCallRoutes(s *rest.Server) {
 		)),
 	)
 	rest.AddRoute(s, ResourceID, http.MethodPost, "/events/{id}/call", r.HandlePostEventCall,
-		route.WithDecodeBody(), access, notInvited, closed, over,
+		route.WithDecodeBody(), access, notInvited, closed, over, unavailable,
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Start an event's call")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
@@ -120,7 +124,7 @@ func (r *Resources) RegisterEventCallRoutes(s *rest.Server) {
 		)),
 	)
 	rest.AddRoute(s, ResourceID, http.MethodPost, "/events/{id}/call/join", r.HandlePostJoinEventCall,
-		route.WithDecodeBody(), access, notInvited, closed, over,
+		route.WithDecodeBody(), access, notInvited, closed, over, unavailable,
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Join an event's call")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,

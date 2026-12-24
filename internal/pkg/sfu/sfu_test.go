@@ -11,9 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"busypeople.tech/server/internal/pkg/broker"
-	"busypeople.tech/server/internal/pkg/broker/messages"
-	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/callcontrol"
+	"busypeople.tech/server/internal/pkg/roomtoken"
 	"busypeople.tech/server/internal/pkg/sfu"
 	"busypeople.tech/server/pkg/types"
 )
@@ -49,11 +48,11 @@ func TestSFU_Join(t *testing.T) {
 	c.send(map[string]any{"type": sfu.FramePing, "id": 7})
 	pong := c.expect(sfu.FramePong)
 	assert.Equal(t, int64(7), *pong.Re)
-	assert.Equal(t, 1, ts.instance.Rooms())
+	assert.Len(t, ts.instance.Rooms(), 1)
 
 	c.send(map[string]any{"type": sfu.FrameLeave})
 	assert.Equal(t, sfu.CloseNormal, c.closeCode())
-	assert.Eventually(t, func() bool { return ts.instance.Rooms() == 0 }, waitFor, 10*time.Millisecond)
+	assert.Eventually(t, func() bool { return len(ts.instance.Rooms()) == 0 }, waitFor, 10*time.Millisecond)
 }
 
 func TestSFU_JoinTokens(t *testing.T) {
@@ -169,7 +168,7 @@ func TestSFU_CallEnded(t *testing.T) {
 	assert.Equal(t, sfu.CloseCallEnded, a.closeCode())
 	assert.Equal(t, "admin", a.reason)
 	assert.Equal(t, sfu.CloseCallEnded, b.closeCode())
-	assert.Eventually(t, func() bool { return ts.instance.Rooms() == 0 }, waitFor, 10*time.Millisecond)
+	assert.Eventually(t, func() bool { return len(ts.instance.Rooms()) == 0 }, waitFor, 10*time.Millisecond)
 
 	// Its tokens no longer get in.
 	c := ts.dial(t)
@@ -177,23 +176,11 @@ func TestSFU_CallEnded(t *testing.T) {
 	assert.Equal(t, sfu.CloseCallEnded, c.closeCode())
 }
 
-func TestSFU_EventCallEnded(t *testing.T) {
-	t.Parallel()
-	ts := getInstance(t)
-	a, _ := ts.join(t, ts.token(t, types.NewIDV7Random(), "dev", "video", time.Now().Add(time.Hour)))
-	env, err := messages.NewEnvelope(string(broker.ChannelChat),
-		messages.NewCallEnded(ts.workspace, ts.call, "initiator"), types.NullIDV7{})
-	require.NoError(t, err)
-	require.NoError(t, ts.callEnded(t.Context(), nil, env))
-	assert.Equal(t, sfu.CloseCallEnded, a.closeCode())
-	assert.Equal(t, "initiator", a.reason)
-}
-
 func TestSFU_CallHours(t *testing.T) {
 	t.Parallel()
 	ts := getInstance(t)
-	claims := func(user types.IDV7, endsAt time.Time) chats.RoomClaims {
-		return chats.RoomClaims{User: user, Device: "dev", Kind: "video",
+	claims := func(user types.IDV7, endsAt time.Time) roomtoken.Claims {
+		return roomtoken.Claims{User: user, Device: "dev", Kind: "video",
 			ExpiresAt: time.Now().Add(time.Hour).Unix(), EndsAt: endsAt.Unix()}
 	}
 	a, _ := ts.join(t, ts.sign(t, claims(types.NewIDV7Random(), time.Now().Add(time.Hour))))
@@ -203,18 +190,8 @@ func TestSFU_CallHours(t *testing.T) {
 	assert.Equal(t, sfu.CloseCallEnded, a.closeCode())
 	assert.Equal(t, sfu.EndQuota, a.reason)
 	assert.Equal(t, sfu.CloseCallEnded, b.closeCode())
-	select {
-	case msg := <-ts.published:
-		reached, ok := msg.(*messages.CallQuotaReached)
-		require.True(t, ok)
-		assert.Equal(
-			t,
-			messages.CallQuotaReached{WorkspaceID: ts.workspace, ChatID: ts.chat, CallID: ts.call},
-			*reached,
-		)
-	case <-time.After(waitFor):
-		require.FailNow(t, "the end of the call hours was not published")
-	}
+	assert.Equal(t, callcontrol.QuotaReached{Workspace: ts.workspace, Chat: ts.chat, Call: ts.call},
+		received(t, ts.api.quota))
 }
 
 func TestSFU_ForwardsAudio(t *testing.T) {
@@ -319,17 +296,10 @@ func TestSFU_GracePeriod(t *testing.T) {
 	assert.Equal(t, "laptop", left.Device)
 
 	// The API hears Bob's device is gone, and only his.
-	select {
-	case msg := <-ts.published:
-		gone, ok := msg.(*messages.CallDeviceLeft)
-		require.True(t, ok)
-		assert.Equal(t, messages.CallDeviceLeft{
-			WorkspaceID: ts.workspace, ChatID: ts.chat, CallID: ts.call, UserID: bob, Device: "laptop",
-		}, *gone)
-	case <-time.After(waitFor):
-		require.FailNow(t, "the lost device was not published")
-	}
-	assert.Empty(t, ts.published)
+	assert.Equal(t, callcontrol.DeviceLeft{
+		Workspace: ts.workspace, Chat: ts.chat, Call: ts.call, User: bob, Device: "laptop",
+	}, received(t, ts.api.lost))
+	assert.Empty(t, ts.api.lost)
 }
 
 func TestSFU_LeaveIsNotPublished(t *testing.T) {
@@ -340,14 +310,14 @@ func TestSFU_LeaveIsNotPublished(t *testing.T) {
 	b.send(map[string]any{"type": sfu.FrameLeave})
 	a.expect(sfu.FrameParticipantLeft)
 	time.Sleep(200 * time.Millisecond)
-	assert.Empty(t, ts.published)
+	assert.Empty(t, ts.api.lost)
 }
 
 func TestSFU_CallFull(t *testing.T) {
 	t.Parallel()
 	ts := getInstance(t)
-	claims := func(user types.IDV7, device string) chats.RoomClaims {
-		return chats.RoomClaims{User: user, Device: device, Kind: "video", MaxPeople: 2,
+	claims := func(user types.IDV7, device string) roomtoken.Claims {
+		return roomtoken.Claims{User: user, Device: device, Kind: "video", MaxPeople: 2,
 			ExpiresAt: time.Now().Add(time.Hour).Unix()}
 	}
 	alice, bob := types.NewIDV7Random(), types.NewIDV7Random()
@@ -469,7 +439,7 @@ func TestSFU_GuestRemoved(t *testing.T) {
 	ts := getInstance(t)
 	guest := types.NewIDV7Random()
 	token := func(issued time.Time) string {
-		return ts.sign(t, chats.RoomClaims{
+		return ts.sign(t, roomtoken.Claims{
 			User: guest, Device: "web", Kind: "video", Guest: true, IssuedAt: issued.UnixMilli(),
 			ExpiresAt: time.Now().Add(time.Hour).Unix(),
 		})
@@ -478,10 +448,9 @@ func TestSFU_GuestRemoved(t *testing.T) {
 	given := token(time.Now())
 	c, _ := ts.join(t, given)
 
-	env, err := messages.NewEnvelope(string(broker.ChannelChat),
-		messages.NewCallGuestRemoved(ts.workspace, ts.call, guest), types.NullIDV7{})
-	require.NoError(t, err)
-	require.NoError(t, ts.guestRemoved(t.Context(), nil, env))
+	ts.api.tell(t, callcontrol.TypeGuestRemoved, callcontrol.GuestRemoved{
+		Call: ts.call, Guest: guest, IssuedBefore: time.Now().UnixMilli(),
+	})
 	assert.Equal(t, sfu.CloseRemoved, c.closeCode())
 	assert.Equal(t, guest, member.expect(sfu.FrameParticipantLeft).User)
 
@@ -499,17 +468,16 @@ func TestSFU_GuestLeft(t *testing.T) {
 	ts := getInstance(t)
 	guest := types.NewIDV7Random()
 	token := func(issued time.Time) string {
-		return ts.sign(t, chats.RoomClaims{
+		return ts.sign(t, roomtoken.Claims{
 			User: guest, Device: "web", Kind: "video", Guest: true, IssuedAt: issued.UnixMilli(),
 			ExpiresAt: time.Now().Add(time.Hour).Unix(),
 		})
 	}
 	left := func(at time.Time) {
 		t.Helper()
-		env, err := messages.NewEnvelope(string(broker.ChannelChat),
-			messages.NewCallGuestLeft(ts.workspace, ts.call, guest, "web", at), types.NullIDV7{})
-		require.NoError(t, err)
-		require.NoError(t, ts.guestRemoved(t.Context(), nil, env))
+		ts.api.tell(t, callcontrol.TypeDeviceRemoved, callcontrol.DeviceRemoved{
+			Call: ts.call, Guest: guest, Device: "web", IssuedBefore: at.UnixMilli(),
+		})
 	}
 	now := time.Now()
 	member, _ := ts.join(t, ts.token(t, types.NewIDV7Random(), "phone", "video", now.Add(time.Hour)))

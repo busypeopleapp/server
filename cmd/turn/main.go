@@ -18,6 +18,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/metrics/exporter"
+	"busypeople.tech/server/internal/pkg/metrics/exportersettings"
 	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/internal/pkg/turn"
 	"busypeople.tech/server/pkg/config"
@@ -48,7 +49,7 @@ func main() {
 		log.Server(log.ServerTURN),
 		settings.Module,
 		turn.Module,
-		exporter.Module(exporter.RoleTURN),
+		exportersettings.Module(exporter.RoleTURN),
 	)
 	if err := app.Start(context.Background()); err != nil {
 		fmt.Fprintf(os.Stderr, "Error starting the TURN server: %s\n", err.Error())

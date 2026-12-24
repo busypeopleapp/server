@@ -9,7 +9,7 @@ import (
 	"busypeople.tech/server/internal/pkg/callcontrol"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
-	"busypeople.tech/server/internal/pkg/metrics/exporter"
+	"busypeople.tech/server/internal/pkg/metrics/exportersettings"
 	"busypeople.tech/server/internal/pkg/settings"
 )
 
@@ -91,31 +91,15 @@ func (i *Instance) stunURLs(ctx context.Context) ([]string, error) {
 }
 
 func (i *Instance) metricsConfig(ctx context.Context, kind repository.CallNodeKind) (callcontrol.Metrics, error) {
-	var (
-		m   callcontrol.Metrics
-		err error
-	)
-	if m.Enabled, err = i.settings.GetBool(ctx, exporter.SettingsCategory, exporter.SettingEnabled, true); err != nil {
-		return m, fmt.Errorf("failed to read the metrics settings: %w", err)
-	}
-	listen := exporter.SettingSFUListen
+	listen := exportersettings.SettingSFUListen
 	if kind == repository.CallNodeKindTurn {
-		listen = exporter.SettingTURNListen
+		listen = exportersettings.SettingTURNListen
 	}
-	for _, setting := range []struct {
-		key   settings.Key
-		value *string
-	}{
-		{listen, &m.Listen},
-		{exporter.SettingAllowedIPs, &m.AllowedIPs},
-		{exporter.SettingToken, &m.Token},
-		{exporter.SettingPrefix, &m.Prefix},
-	} {
-		if *setting.value, err = i.settings.GetString(ctx, exporter.SettingsCategory, setting.key, true); err != nil {
-			return m, fmt.Errorf("failed to read the metrics settings: %w", err)
-		}
+	cfg, err := exportersettings.Read(ctx, i.settings, listen)
+	if err != nil {
+		return callcontrol.Metrics{}, err
 	}
-	return m, nil
+	return callcontrol.Metrics(cfg), nil
 }
 
 // currentKey is the newest key of a configuration; none for the secret an

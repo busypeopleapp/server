@@ -21,7 +21,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/iplimiter"
-	"busypeople.tech/server/internal/pkg/metrics/exporter"
+	"busypeople.tech/server/internal/pkg/metrics/exportersettings"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/remoteaddr"
 	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/pkg/types"
@@ -245,7 +245,8 @@ func (c *Control) handleSettingUpdated(_ context.Context, _ pgx.Tx, env *message
 	if err != nil {
 		return err
 	}
-	if settings.InCategory(msg.Key, TURNSecretCategory) || settings.InCategory(msg.Key, exporter.SettingsCategory) {
+	if settings.InCategory(msg.Key, TURNSecretCategory) ||
+		settings.InCategory(msg.Key, exportersettings.SettingsCategory) {
 		c.each((*connection).refresh)
 	}
 	return nil

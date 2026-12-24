@@ -6,18 +6,18 @@ The registry of the servers that carry the calls (nodes: SFUs and TURN servers),
 
 Instance admins register the nodes, with the [routes](../rest/resources/callnodes/README.md) or with `INIT_CALLS_NODES` (see [initialization](../initialization/README.md)). Each gets a key of its own, to connect to the API.
 
-> The servers of the calls do not connect yet: every node shows as `registered`, and the calls still use `calls.sfu_url` or the embedded SFU (see [chats](../chats/README.md)). This package's end of the control channel is ready for them.
+> The TURN servers do not connect yet: their nodes show as `registered`, and `cmd/turn` still reads the instance settings.
 
 ## Nodes
 
 - `Create` registers a node and returns its key, once: `bpn_` and 32 random bytes in base64url. The database holds only its SHA-256.
 - `Update` changes the name, the addresses, the region, the capacity and the state. The kind never changes. A change that changes nothing is not logged.
 - `ReplaceKey` gives a new key. The node's current one works until the new one is first used (`KeyPending`), or is revoked at once with `dropOld`.
-- `Delete` revokes a node. One in use is refused (`InUseError`), unless `force` is true. The TURN key rotates after a TURN server, which knew it.
+- `Delete` revokes a node. One in use is refused (`InUseError`), unless `force` is true: the calls going on on an SFU then end (`CallNodeLost`, handled by [chats](../chats/README.md)). The TURN key rotates after a TURN server, which knew it.
 - `Seed` creates the nodes of `INIT_CALLS_NODES` that are missing: none has their name **or** their key. It marks the listed ones (`FromInit`), and unmarks the others.
 - `List` and `Get` read the primary database: a late replica could show a node without the calls just placed on it.
 
-The embedded SFU (`Embedded`) is a node without key, which nobody can change (`ErrEmbedded`).
+The embedded SFU (`Embedded`) is a node without key, which nobody can change (`ErrEmbedded`). `Control.Embedded` registers it as it connects, within the process.
 
 Each change is in the [admin log](../adminlogs/README.md): subject `call_node`, with the fields set at the creation, or the new and previous (`previous_<field>`) values of those changed. Never a key.
 
@@ -39,7 +39,19 @@ A node is `InUse`:
 - for an SFU, while it has ongoing calls in the database, whatever its health
 - for a TURN server, while it is up and has open relays, or was set to draining less than a minute ago: devices that just received its addresses are still opening their relay
 
-`Update` and `Delete` lock the node's row, as placing a call on it must: once a node is draining, no call can be placed on it.
+### Placing a call
+
+`Place` chooses the SFU of a call, in the transaction that saves it. In order:
+
+1. the embedded SFU, while it is up
+2. the first registered SFU that is active and up
+3. the active one seen last, when none is up
+
+An SFU that is draining, lost or never connected gets no call: `ErrNoMediaServer` when only such ones are left. With no SFU registered at all, calls have no media server.
+
+`Place` locks the node's row until the end of the transaction, and so do `Update` and `Delete`: once a node is draining, no call can be placed on it. A node drained or deleted while a call is being placed is skipped for the next one.
+
+`Access` then gives a device the address of the SFU and a room token, signed with the newest key that this SFU acknowledged.
 
 ## Keys
 

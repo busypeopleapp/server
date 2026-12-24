@@ -131,6 +131,7 @@ NoPDF					// 501: Instance has no PDF converter
 NoRenderer				// 501: This instance cannot draw this kind of content
 ServerTimeout			// 503: Server timed out while generating the response
 NoStorage				// 503: No storage backend is available to hold the content
+NoMediaServer			// 503: No call server is available: try again in a few minutes
 DirectoryUnavailable	// 503: The workspace's directory cannot be reached: try again later
 ).
 */

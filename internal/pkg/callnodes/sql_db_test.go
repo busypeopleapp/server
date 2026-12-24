@@ -12,6 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"busypeople.tech/server/internal/pkg/adminlogs"
+	"busypeople.tech/server/internal/pkg/broker"
+	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/pkg/types"
@@ -33,7 +35,8 @@ func clearNodes(t *testing.T, tx pgx.Tx) {
 
 // anyLog accepts every admin log entry.
 func anyLog(m *mocks) {
-	m.adminLogs.On("Create", mock.Anything, mock.Anything, mock.Anything).Return(&adminlogs.AdminLog{}, nil)
+	m.adminLogs.On("Create", mock.Anything, mock.Anything, mock.Anything).Return(&adminlogs.AdminLog{}, nil).
+		Maybe()
 }
 
 func Test_Nodes_SQL(t *testing.T) {
@@ -136,7 +139,10 @@ func Test_Nodes_SQL(t *testing.T) {
 		assert.Equal(t, new(int64(2)), inUse.Calls)
 	})
 
-	t.Run("a deleted node leaves its calls without node", func(t *testing.T) {
+	t.Run("a deleted node leaves its calls without node, and ends those going on", func(t *testing.T) {
+		m.broker.On("Publish", mock.Anything, broker.ChannelNormal, mock.IsType(&messages.CallNodeLost{}), mock.Anything).
+			Return(types.NewIDV7Random(), nil).
+			Twice()
 		require.NoError(t, i.Delete(ctx, sfu.ID, true, nil))
 		var left int
 		require.NoError(t, tx.QueryRow(ctx, `SELECT COUNT(1) FROM chats_calls WHERE node = $1`, sfu.ID).Scan(&left))

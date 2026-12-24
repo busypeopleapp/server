@@ -64,7 +64,7 @@ func TestSFU_Metrics(t *testing.T) {
 	}, waitFor, 10*time.Millisecond)
 
 	ts.endCall(t, "admin")
-	assert.Eventually(t, func() bool { return ts.instance.Rooms() == 0 }, waitFor, 10*time.Millisecond)
+	assert.Eventually(t, func() bool { return len(ts.instance.Rooms()) == 0 }, waitFor, 10*time.Millisecond)
 	left(1)
 	callEnded(1)
 	rooms(0)

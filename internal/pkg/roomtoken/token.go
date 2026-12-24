@@ -20,6 +20,14 @@ import (
 // signed, expired, signed with an unknown key or meant for another SFU.
 var ErrInvalid = errors.New("invalid room token")
 
+const (
+	// TTL is how long the tokens and the TURN credentials of a member last:
+	// enough to join, not to keep using them for days.
+	TTL = time.Hour
+	// GuestTTL is the same for a guest from outside the workspace.
+	GuestTTL = 10 * time.Minute
+)
+
 // Claims are what a room token grants: a device of a user joins a call on
 // an SFU.
 type Claims struct {

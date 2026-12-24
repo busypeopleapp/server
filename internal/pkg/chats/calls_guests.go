@@ -122,6 +122,9 @@ func (i *Instance) JoinCallAsGuest(
 	// Read while the call is locked, as when they leave it: what came first
 	// tells whether their token still works.
 	now := time.Now()
+	if err = i.placeCall(ctx, o, row); err != nil {
+		return CallAccess{}, err
+	}
 	joined, err := o.q.JoinChatCallAsGuest(ctx, &repository.JoinChatCallAsGuestParams{
 		Workspace: workspace, ID: id, Guest: guest.ID, Name: guest.Name, Device: device,
 	})
@@ -141,7 +144,7 @@ func (i *Instance) JoinCallAsGuest(
 	if err = o.commit(ctx); err != nil {
 		return CallAccess{}, err
 	}
-	return i.callAccess(ctx, calls[0], guest.ID, device, now)
+	return i.callAccess(ctx, calls[0], row.Node, guest.ID, device, now)
 }
 
 // LeaveCallAsGuest makes a device of a guest leave a call, which goes on.

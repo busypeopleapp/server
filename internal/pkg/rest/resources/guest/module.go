@@ -143,6 +143,8 @@ func callError(ctx context.Context, err error) error {
 		return resterrors.NewGuestCallEnded()
 	case errors.Is(err, chats.ErrNobodyInCall):
 		return resterrors.NewGuestCallWaiting()
+	case errors.Is(err, chats.ErrNoMediaServer):
+		return resterrors.NewNoMediaServer()
 	case errors.Is(err, chats.ErrCallFull):
 		return resterrors.NewGuestCallFull()
 	case errors.Is(err, guests.ErrCannotJoinCall), errors.Is(err, chats.ErrCallQuota):

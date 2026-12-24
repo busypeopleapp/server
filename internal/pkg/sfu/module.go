@@ -1,38 +1,35 @@
 // Package sfu is the selective forwarding unit of calls: one room per call,
 // where each device publishes its tracks and receives the others'. It
-// stores nothing and trusts only room tokens (chats.VerifyRoomToken). The
-// protocol browsers speak is in cmd/sfu/README.md.
+// stores nothing, trusts only room tokens (package roomtoken), and gets its
+// configuration from the API, with the control protocol (package
+// callcontrol). The protocol browsers speak is in cmd/sfu/README.md.
 package sfu
 
 import (
-	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
-	"net/url"
 	"slices"
-	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/jackc/pgx/v5"
 	"github.com/pion/webrtc/v4"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 
-	"busypeople.tech/server/internal/pkg/broker"
-	"busypeople.tech/server/internal/pkg/broker/messages"
-	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/callcontrol"
 	"busypeople.tech/server/internal/pkg/iplimiter"
 	"busypeople.tech/server/internal/pkg/log"
-	"busypeople.tech/server/internal/pkg/rest"
+	"busypeople.tech/server/internal/pkg/metrics/exporter"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/remoteaddr"
-	"busypeople.tech/server/internal/pkg/settings"
+	"busypeople.tech/server/internal/pkg/roomtoken"
 	"busypeople.tech/server/pkg/types"
+	"busypeople.tech/server/pkg/version"
 )
 
 // Limits of the signaling sockets.
@@ -49,45 +46,33 @@ const (
 // ErrCallEnded is returned when joining a call this SFU saw end.
 var ErrCallEnded = errors.New("call ended")
 
-// Module is the fx module of the SFU.
+// Module is the fx module of the SFU server (cmd/sfu).
 var Module = fx.Module("sfu",
-	fx.Provide(newConfig),
-	fx.Provide(fx.Annotate(
-		newWithHooks,
-		fx.From(new(*settings.Instance), new(*broker.Instance)),
-	)),
+	fx.Provide(newStandaloneConfig),
+	fx.Provide(fx.Annotate(newWithHooks, fx.From(new(*exporter.Instance)))),
 	fx.Invoke(func(*Instance) {}),
 )
 
-// EmbeddedModule runs the SFU inside the API server: its sockets are served
-// by the sfu REST resource, and calls use it where the instance settings
-// name no SFU (see [chats.Instance.UseEmbeddedSFU]).
-var EmbeddedModule = fx.Module("sfu",
-	fx.Provide(newConfig),
-	fx.Provide(fx.Annotate(
-		newEmbedded,
-		fx.From(new(*settings.Instance), new(*broker.Instance)),
-	)),
-	fx.Invoke(useEmbedded),
-)
-
-// EmbeddedPath is where the API server serves the embedded SFU.
-const EmbeddedPath = "/sfu"
-
 // Instance is the SFU: its rooms, by call.
 type Instance struct {
-	cfg Config
-	// embedded is set when the SFU runs in the API server: the router
-	// already matched its path.
-	embedded bool
-	settings Settings
-	broker   Broker
+	cfg      Config
+	metrics  Metrics
 	logger   *zap.Logger
 	api      *webrtc.API
 	upgrades *iplimiter.Limiter
 	// remoteAddr resolves the client address of sockets; embedded, the
 	// API server resolved it already.
 	remoteAddr *remoteaddr.Resolver
+	control    *callcontrol.Client
+	meter      *callcontrol.Meter
+	// sent counts the media bytes forwarded.
+	sent atomic.Uint64
+	// setup is what the API configured; nil until it did.
+	setup atomic.Pointer[setup]
+
+	// running is the control channel's, ended by cancel.
+	running sync.WaitGroup
+	cancel  context.CancelFunc
 
 	mu    sync.Mutex
 	rooms map[types.IDV7]*room
@@ -95,12 +80,7 @@ type Instance struct {
 	ended map[types.IDV7]time.Time
 	// removed remembers when guests lost access to a call, to refuse the
 	// tokens signed before.
-	removed map[callGuest]time.Time
-
-	// watched counts the rooms of each workspace, whose chat events this
-	// instance receives while it has some.
-	watchMu sync.Mutex
-	watched map[types.IDV7]int
+	removed map[callGuest]removal
 }
 
 // callGuest is a guest in a call, on a device, or on all without one.
@@ -109,67 +89,54 @@ type callGuest struct {
 	device      string
 }
 
-// New creates the SFU. Bridged (fx.From) params come first.
-func New(sts Settings, brk Broker, cfg Config, logger *zap.Logger) (*Instance, error) {
+// removal is when a guest lost access: the tokens signed until issuedBefore
+// (Unix milliseconds, the API's clock) are refused.
+type removal struct {
+	issuedBefore int64
+	// at is when the SFU heard of it, on its own clock.
+	at time.Time
+}
+
+// New creates the SFU, which connects to the API with dial. The metrics
+// server takes its configuration from the API; nil when it is not the SFU's
+// own (embedded).
+func New(dial callcontrol.Dialer, m Metrics, cfg Config, logger *zap.Logger) (*Instance, error) {
 	api, err := newAPI(cfg)
 	if err != nil {
 		return nil, err
 	}
-	return &Instance{
+	i := &Instance{
 		cfg:        cfg,
-		settings:   sts,
-		broker:     brk,
+		metrics:    m,
 		logger:     log.ComponentLogger(logger, "sfu"),
 		api:        api,
 		upgrades:   iplimiter.New(UpgradesPerMinute, time.Minute),
 		remoteAddr: remoteaddr.New(cfg.TrustedProxies, "SFU_TRUSTED_PROXIES", logger),
+		cancel:     func() {},
 		rooms:      map[types.IDV7]*room{},
 		ended:      map[types.IDV7]time.Time{},
-		removed:    map[callGuest]time.Time{},
-		watched:    map[types.IDV7]int{},
-	}, nil
+		removed:    map[callGuest]removal{},
+	}
+	i.meter = callcontrol.NewMeter(i.sent.Load)
+	i.control = callcontrol.NewClient(dial, i,
+		callcontrol.Identity{Version: version.Semver(), PublicIPs: cfg.PublicIPs}, cfg.Timings.Control, logger)
+	return i, nil
 }
 
-// Start subscribes to the end of calls, and to the removal of guests.
-func (i *Instance) Start() error {
-	if err := i.broker.RegisterHandler(
-		handlerGuestRemoved, broker.ChannelChat, messages.TypeCallGuestRemoved, i.handleGuestRemoved); err != nil {
-		return err
-	}
-	if err := i.broker.RegisterHandler(
-		handlerCallEnded, broker.ChannelChat, messages.TypeCallEnded, i.handleCallEnded); err != nil {
-		return err
-	}
-	return i.broker.RegisterHandler(handlerName, broker.ChannelChat, messages.TypeChatEvent, i.handleChatEvent)
+// Start connects to the API, and stays connected until [Instance.Stop].
+func (i *Instance) Start() {
+	ctx, cancel := context.WithCancel(context.Background())
+	i.cancel = cancel
+	i.running.Go(func() { i.control.Run(ctx) })
 }
 
-// Stop closes every room.
+// Stop closes every room, and the control channel.
 func (i *Instance) Stop() {
-	i.broker.UnregisterHandler(handlerName, broker.ChannelChat, messages.TypeChatEvent)
-	i.broker.UnregisterHandler(handlerGuestRemoved, broker.ChannelChat, messages.TypeCallGuestRemoved)
-	i.broker.UnregisterHandler(handlerCallEnded, broker.ChannelChat, messages.TypeCallEnded)
-	i.mu.Lock()
-	rooms := make([]*room, 0, len(i.rooms))
-	for _, r := range i.rooms {
-		rooms = append(rooms, r)
-	}
-	i.mu.Unlock()
-	for _, r := range rooms {
+	i.cancel()
+	i.running.Wait()
+	for _, r := range i.openRooms() {
 		r.do(func() { r.end(websocket.CloseGoingAway, "SFU is stopping") })
 	}
-}
-
-// EmbeddedURL is the address of the embedded SFU, from the API's public
-// address: ws(s)://<api>/sfu.
-func EmbeddedURL(publicURL string) string {
-	u := strings.TrimSuffix(publicURL, "/")
-	switch {
-	case strings.HasPrefix(u, "https://"):
-		u = "wss://" + strings.TrimPrefix(u, "https://")
-	case strings.HasPrefix(u, "http://"):
-		u = "ws://" + strings.TrimPrefix(u, "http://")
-	}
-	return u + EmbeddedPath
 }
 
 // Handler serves the signaling sockets.
@@ -177,36 +144,25 @@ func (i *Instance) Handler() http.Handler {
 	return i.remoteAddr.Middleware(http.HandlerFunc(i.serveHTTP))
 }
 
-// Rooms is the number of rooms open.
-func (i *Instance) Rooms() int {
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	return len(i.rooms)
-}
-
-const (
-	handlerName         = "sfu_call_ended"
-	handlerGuestRemoved = "sfu_call_guest_removed"
-	handlerCallEnded    = "sfu_call_ended"
-)
-
 // newWithHooks bridges its first params (fx.From), then serves the
 // signaling sockets while the app runs.
-func newWithHooks(sts Settings, brk Broker, lc fx.Lifecycle, cfg Config, logger *zap.Logger) (*Instance, error) {
-	i, err := New(sts, brk, cfg, logger)
+func newWithHooks(m Metrics, lc fx.Lifecycle, cfg Config, logger *zap.Logger) (*Instance, error) {
+	dial, err := callcontrol.Dial(cfg.ControlURL, cfg.ControlKey)
+	if err != nil {
+		return nil, err
+	}
+	i, err := New(dial, m, cfg, logger)
 	if err != nil {
 		return nil, err
 	}
 	server := &http.Server{Handler: i.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	lc.Append(fx.Hook{
 		OnStart: func(ctx context.Context) error {
-			if startErr := i.Start(); startErr != nil {
-				return startErr
-			}
 			listener, listenErr := (&net.ListenConfig{}).Listen(ctx, "tcp", cfg.Listen)
 			if listenErr != nil {
 				return fmt.Errorf("failed to listen on %s: %w", cfg.Listen, listenErr)
 			}
+			i.Start()
 			i.logger.Info("SFU listening", zap.String("address", cfg.Listen),
 				zap.Uint16("udp_port_min", cfg.UDPPortMin), zap.Uint16("udp_port_max", cfg.UDPPortMax))
 			go func() {
@@ -224,46 +180,16 @@ func newWithHooks(sts Settings, brk Broker, lc fx.Lifecycle, cfg Config, logger 
 	return i, nil
 }
 
-// newEmbedded runs the SFU inside the API server: no listener of its own.
-func newEmbedded(
-	sts Settings, brk Broker, lc fx.Lifecycle, cfg Config, logger *zap.Logger,
-) (*Instance, error) {
-	i, err := New(sts, brk, cfg, logger)
-	if err != nil {
-		return nil, err
-	}
-	i.embedded = true
-	lc.Append(fx.Hook{
-		OnStart: func(context.Context) error {
-			i.logger.Info("SFU embedded in the API server", zap.String("path", EmbeddedPath),
-				zap.Uint16("udp_port_min", cfg.UDPPortMin), zap.Uint16("udp_port_max", cfg.UDPPortMax))
-			return i.Start()
-		},
-		OnStop: func(context.Context) error {
-			i.Stop()
-			return nil
-		},
-	})
-	return i, nil
-}
-
-// useEmbedded makes calls use the embedded SFU where the settings name none.
-func useEmbedded(c *chats.Instance, restCfg rest.Config) {
-	c.UseEmbeddedSFU(EmbeddedURL(restCfg.PublicURL))
-}
-
 func (i *Instance) serveHTTP(w http.ResponseWriter, r *http.Request) {
-	if !i.embedded {
-		path, err := i.path(r.Context())
-		if err != nil {
-			i.logger.Error("failed to read the SFU address", zap.Error(err))
-			http.Error(w, "SFU failure", http.StatusInternalServerError)
-			return
-		}
-		if r.URL.Path != path {
-			http.NotFound(w, r)
-			return
-		}
+	current := i.setup.Load()
+	if current == nil {
+		http.Error(w, "the SFU waits for its configuration from the API", http.StatusServiceUnavailable)
+		return
+	}
+	// Embedded, the API server's router matched the path already.
+	if !i.cfg.Embedded && r.URL.Path != current.path {
+		http.NotFound(w, r)
+		return
 	}
 	if !websocket.IsWebSocketUpgrade(r) || !slices.Contains(websocket.Subprotocols(r), Subprotocol) {
 		http.Error(w, "a WebSocket with the "+Subprotocol+" subprotocol is required", http.StatusBadRequest)
@@ -288,131 +214,42 @@ func (i *Instance) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	newSession(i, conn).run()
 }
 
-// path is the path of calls.sfu_url, where sockets connect.
-func (i *Instance) path(ctx context.Context) (string, error) {
-	raw, err := i.settings.GetString(ctx, chats.SettingsCategory, chats.SettingsCallSFUURL)
-	if err != nil {
-		return "", err
+// refused tells whether a room token is no longer good: signed with a key
+// dropped since, or, for a guest, before they lost access to the call or
+// their device left it. Gives the code to close its socket with, 0 when it
+// is good. After a device left, the API gives another token.
+func (i *Instance) refused(c roomtoken.Claims) (int, string) {
+	if !i.setup.Load().holds(c.KeyID) {
+		return CloseUnauthorized, invalidTokenReason
 	}
-	u, err := url.Parse(raw)
-	if err != nil || u.Path == "" {
-		return "/", nil //nolint:nilerr // a malformed address serves the root
-	}
-	return u.Path, nil
-}
-
-// handleChatEvent closes the room of a call that ended.
-func (i *Instance) handleChatEvent(_ context.Context, _ pgx.Tx, env *messages.Envelope) error {
-	msg, err := messages.FromEnvelope[*messages.ChatEvent](env)
-	if err != nil {
-		return err
-	}
-	if msg.EventType != chats.EventCallEnded {
-		return nil
-	}
-	var call struct {
-		ID        types.IDV7 `json:"id"`
-		EndReason string     `json:"end_reason"`
-	}
-	if err = json.Unmarshal(msg.Data, &call); err != nil {
-		i.logger.Warn("malformed call.ended event", zap.Error(err))
-		return nil
-	}
-	i.endCall(call.ID, cmp.Or(call.EndReason, EndEnded))
-	return nil
-}
-
-// handleCallEnded ends the room of an event's call.
-func (i *Instance) handleCallEnded(_ context.Context, _ pgx.Tx, env *messages.Envelope) error {
-	msg, err := messages.FromEnvelope[*messages.CallEnded](env)
-	if err != nil {
-		return err
-	}
-	i.endCall(msg.CallID, cmp.Or(msg.Reason, EndEnded))
-	return nil
-}
-
-// handleGuestRemoved closes the sessions of a guest who lost access to a
-// call, or that of a device of theirs that left it, unless it is back
-// since.
-func (i *Instance) handleGuestRemoved(_ context.Context, _ pgx.Tx, env *messages.Envelope) error {
-	msg, err := messages.FromEnvelope[*messages.CallGuestRemoved](env)
-	if err != nil {
-		return err
-	}
-	now := time.Now()
-	i.mu.Lock()
-	for g, at := range i.removed {
-		if now.Sub(at) > chats.GuestCallAccessTTL {
-			delete(i.removed, g)
-		}
-	}
-	at := now
-	if msg.Device != "" {
-		at = time.UnixMilli(msg.LeftAt)
-	}
-	i.removed[callGuest{msg.CallID, msg.GuestID, msg.Device}] = at
-	r := i.rooms[msg.CallID]
-	i.mu.Unlock()
-	if r != nil {
-		r.do(func() { r.removeGuest(msg.GuestID, msg.Device, at.UnixMilli()) })
-	}
-	return nil
-}
-
-// refused tells whether a room token of a guest was signed before they lost
-// access to the call, or before its device left it: the code to close its
-// socket with, 0 when it is good. After a device left, the API gives
-// another token.
-func (i *Instance) refused(c chats.RoomClaims) (int, string) {
 	if !c.Guest {
 		return 0, ""
 	}
 	i.mu.Lock()
 	defer i.mu.Unlock()
-	if at, ok := i.removed[callGuest{c.Call, c.User, ""}]; ok && c.IssuedAt <= at.UnixMilli() {
+	if r, ok := i.removed[callGuest{c.Call, c.User, ""}]; ok && c.IssuedAt <= r.issuedBefore {
 		return CloseRemoved, removedReason
 	}
-	if at, ok := i.removed[callGuest{c.Call, c.User, c.Device}]; ok && c.IssuedAt <= at.UnixMilli() {
-		return CloseUnauthorized, "invalid room token"
+	if r, ok := i.removed[callGuest{c.Call, c.User, c.Device}]; ok && c.IssuedAt <= r.issuedBefore {
+		return CloseUnauthorized, invalidTokenReason
 	}
 	return 0, ""
 }
 
-// endCall closes a call's room, telling why, and refuses its tokens from
-// now on.
-func (i *Instance) endCall(call types.IDV7, reason string) {
-	now := time.Now()
-	i.mu.Lock()
-	for id, at := range i.ended {
-		if now.Sub(at) > chats.CallAccessTTL {
-			delete(i.ended, id)
-		}
-	}
-	i.ended[call] = now
-	r := i.rooms[call]
-	i.mu.Unlock()
-	if r != nil {
-		r.do(func() { r.end(CloseCallEnded, reason) })
-	}
-}
-
 // room returns the room of a call, opening it.
-func (i *Instance) room(c chats.RoomClaims) (*room, error) {
+func (i *Instance) room(c roomtoken.Claims) (*room, error) {
 	i.mu.Lock()
+	defer i.mu.Unlock()
 	if _, ok := i.ended[c.Call]; ok {
-		i.mu.Unlock()
 		return nil, ErrCallEnded
 	}
 	r := i.rooms[c.Call]
-	opened := r == nil
-	if opened {
+	if r == nil {
 		r = newRoom(i, c)
 		i.rooms[c.Call] = r
-	}
-	i.mu.Unlock()
-	if opened {
-		i.watch(c.Workspace)
+		// Told under the lock, for the API to hear of the rooms of a call in
+		// their order.
+		i.control.RoomOpened(callcontrol.RoomRef{Workspace: r.workspace, Call: r.callID})
 	}
 	return r, nil
 }
@@ -420,79 +257,16 @@ func (i *Instance) room(c chats.RoomClaims) (*room, error) {
 // dropRoom forgets a closed room.
 func (i *Instance) dropRoom(r *room) {
 	i.mu.Lock()
+	defer i.mu.Unlock()
 	if i.rooms[r.callID] == r {
 		delete(i.rooms, r.callID)
-	}
-	i.mu.Unlock()
-	i.unwatch(r.workspace)
-}
-
-func (i *Instance) watch(workspace types.IDV7) {
-	i.watchMu.Lock()
-	defer i.watchMu.Unlock()
-	i.watched[workspace]++
-	if i.watched[workspace] > 1 {
-		return
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if err := i.broker.Subscribe(ctx, broker.ChannelChat, workspace.String()); err != nil {
-		i.logger.Error("failed to receive the chat events of a workspace", zap.Error(err),
-			zap.Stringer("workspace", workspace))
+		i.control.RoomClosed(callcontrol.RoomRef{Workspace: r.workspace, Call: r.callID})
 	}
 }
 
-func (i *Instance) unwatch(workspace types.IDV7) {
-	i.watchMu.Lock()
-	defer i.watchMu.Unlock()
-	i.watched[workspace]--
-	if i.watched[workspace] > 0 {
-		return
-	}
-	delete(i.watched, workspace)
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if err := i.broker.Unsubscribe(ctx, broker.ChannelChat, workspace.String()); err != nil {
-		i.logger.Warn("failed to stop receiving the chat events of a workspace", zap.Error(err),
-			zap.Stringer("workspace", workspace))
-	}
-}
-
-// deviceGone tells the API a device left a room for good, without
-// leaving: its socket dropped and it did not come back in time.
-func (i *Instance) deviceGone(r *room, p *participant) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if _, err := i.broker.Publish(ctx, broker.ChannelNormal,
-		messages.NewCallDeviceLeft(r.workspace, r.chat, r.callID, p.user, p.device, p.guest)); err != nil {
-		i.logger.Error("failed to tell a lost call device", zap.Error(err),
-			zap.Stringer("call", r.callID), zap.Stringer("user", p.user))
-	}
-}
-
-// quotaReached tells the API a room ended as the workspace ran out of its
-// monthly call hours, so it ends the call.
-func (i *Instance) quotaReached(r *room) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if _, err := i.broker.Publish(ctx, broker.ChannelNormal,
-		messages.NewCallQuotaReached(r.workspace, r.chat, r.callID)); err != nil {
-		i.logger.Error("failed to tell a call ran out of call hours", zap.Error(err), zap.Stringer("call", r.callID))
-	}
-}
-
-// roomSecret reads the secret of room tokens.
-func (i *Instance) roomSecret(ctx context.Context) (string, error) {
-	return i.settings.GetString(ctx, chats.SettingsCategory, chats.SettingsCallSFUSecret)
-}
-
-// iceServers are the STUN servers of calls.ice_urls: the SFU needs no TURN
-// relay, it has a public address.
-func (i *Instance) iceServers(ctx context.Context) []webrtc.ICEServer {
-	raw, err := i.settings.GetString(ctx, chats.SettingsCategory, chats.SettingsCallICEURLs)
-	if err != nil {
-		i.logger.Warn("failed to read the STUN servers", zap.Error(err))
-		return nil
-	}
-	return stunServers(raw)
+// openRooms are the rooms open now.
+func (i *Instance) openRooms() []*room {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	return slices.Collect(maps.Values(i.rooms))
 }

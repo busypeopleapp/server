@@ -177,7 +177,7 @@ func (i *Instance) StartCall(
 	if started {
 		CallsStartedTotal.Inc()
 	}
-	return i.callAccess(ctx, call, actor.User, device, time.Time{})
+	return i.callAccess(ctx, call, row.Node, actor.User, device, time.Time{})
 }
 
 // JoinCall joins an ongoing call of a chat with a device of the actor.
@@ -213,7 +213,7 @@ func (i *Instance) JoinCall(
 	if err = o.commit(ctx); err != nil {
 		return CallAccess{}, err
 	}
-	return i.callAccess(ctx, call, actor.User, device, time.Time{})
+	return i.callAccess(ctx, call, row.Node, actor.User, device, time.Time{})
 }
 
 // LeaveCall makes a device of the actor leave a call; the call ends when
@@ -482,6 +482,9 @@ func (i *Instance) joinCall(
 	existing bool,
 ) (Call, error) {
 	if err := i.checkCallSize(ctx, o, row, user); err != nil {
+		return Call{}, err
+	}
+	if err := i.placeCall(ctx, o, row); err != nil {
 		return Call{}, err
 	}
 	joined, err := o.q.JoinChatCall(ctx, &repository.JoinChatCallParams{

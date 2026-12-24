@@ -157,9 +157,9 @@ The lifecycle, records and access tokens of calls run here; media flows through 
 | `EndCall`              | who started it, chat admins, workspace admins (admin log) | ends it for everyone (`initiator`, or `admin`); `EndedBy` tells who                                      |
 | `OngoingCall`, `Calls` | readers                                                   | the ongoing call; the history, most recent first                                                         |
 
-The call size counts people, not devices: the workspace setting `chats.call.max_participants` (within the instance cap `calls.max_participants_cap`), lowered to the `call_participants` of the workspace's [plan](../plans/README.md) when it has one. The plan also caps `chats.group.max_members` (`group_members`), `chats.message.max_length` (`message_length`), the most files per message (`message_files`) and the sync window in months (`sync_months`), and its `chats` feature is registered for the chat settings it gates. Room tokens carry it (`RoomClaims.MaxPeople`) so the SFU enforces it too.
+The call size counts people, not devices: the workspace setting `chats.call.max_participants` (within the instance cap `calls.max_participants_cap`), lowered to the `call_participants` of the workspace's [plan](../plans/README.md) when it has one. The plan also caps `chats.group.max_members` (`group_members`), `chats.message.max_length` (`message_length`), the most files per message (`message_files`) and the sync window in months (`sync_months`), and its `chats` feature is registered for the chat settings it gates. Room tokens carry it (`roomtoken.Claims.MaxPeople`) so the SFU enforces it too.
 
-A workspace whose quota has `call_hours` has that many hours of calls per calendar month (UTC, from [`MonthStart`](quota.go)): the duration of its calls, whoever and however many are in them, a call across months counting in each. Once they are used up, no call starts or is joined (`ErrCallQuota`). Room tokens carry when the room must end (`RoomClaims.EndsAt`): the hours left, shared evenly by the workspace's calls going on, so the SFU ends the room then and publishes `CallQuotaReached`. The sweep also ends the calls of workspaces past their hours, should a call outlast its share.
+A workspace whose quota has `call_hours` has that many hours of calls per calendar month (UTC, from [`MonthStart`](quota.go)): the duration of its calls, whoever and however many are in them, a call across months counting in each. Once they are used up, no call starts or is joined (`ErrCallQuota`). Room tokens carry when the room must end (`roomtoken.Claims.EndsAt`): the hours left, shared evenly by the workspace's calls going on, so the SFU ends the room then and publishes `CallQuotaReached`. The sweep also ends the calls of workspaces past their hours, should a call outlast its share.
 
 Ending a call records why (`end_reason`), and who when someone did (`ended_by`):
 
@@ -175,7 +175,9 @@ Ending a call records why (`end_reason`), and who when someone did (`ended_by`):
 
 It settles the `call` message's payload (`state`: the reason; `duration_s`; `people`; `guests`, how many, without naming them) and posts `message.updated` and `call.ended`. `SweepCalls`, every 30 s under `db.RunExclusive("chats.calls")`, ends the calls missed, expired or out of call hours.
 
-Starting or joining returns a [`CallAccess`](calls_access.go): the SFU address and a room token (`SignRoomToken`, checked by the SFU with `VerifyRoomToken`), and the STUN/TURN servers with TURN REST credentials (`TURNCredentials`), from the instance settings `calls.sfu_url`, `calls.sfu_secret`, `calls.ice_urls` and `calls.turn_secret` (with the SFU embedded in the server, `UseEmbeddedSFU` fills an empty SFU address; `EnsureSFUSecret`, as the server starts, gives an empty `calls.sfu_secret` a random value, once across instances); each is absent until configured, and lasts [`CallAccessTTL`](calls_access.go) (1 h).
+Starting or joining returns a [`CallAccess`](calls_access.go): the SFU address and a [room token](../roomtoken/README.md), and the STUN/TURN servers with TURN REST credentials (`TURNCredentials`), from the instance settings `calls.ice_urls` and `calls.turn_secret`. Each is absent until configured, and lasts [`CallAccessTTL`](calls_access.go) (1 h).
+
+[`callnodes`](../callnodes/README.md#placing-a-call) chooses the SFU at the first join, saved with the call (`chats_calls.node`) until it ends. When SFUs are registered but none can take the call, it is not started or joined: `ErrNoMediaServer`. When an SFU with calls is deleted (`CallNodeLost`), they end as `empty`.
 
 ### Guests in calls
 
@@ -184,7 +186,7 @@ People from outside the workspace join the calls of public channels open to mess
 - `HostedCall` gives a call its starter may invite to: `ErrNotCallStarter` for anyone else, `ErrNotPublicChannel` for another chat.
 - `JoinCallAsGuest` needs a member in the call (`ErrNobodyInCall`). Guests count in its size. A call ends when its last member leaves, guests in it or not.
 - Participants who are guests have `External` and their `Name`. They are in `chats_calls_guests`, deleted with the guest.
-- Their room token says so (`RoomClaims.Guest`) and lasts [`GuestCallAccessTTL`](calls_access.go) (10 min).
+- Their room token says so (`roomtoken.Claims.Guest`) and lasts [`GuestCallAccessTTL`](calls_access.go) (10 min).
 - A guest has `MaxGuestDevices` (3) devices in a call at most. When one leaves (`LeaveCallAsGuest`), the SFU closes its connection with `4401` and refuses the tokens given to it before: a guest who is not shown in the call does not follow it.
 - `RemoveCallGuest` takes one out, and publishes `CallGuestRemoved`: the SFU closes their connections with `4403` and refuses the tokens given before.
 - A call somebody was invited to by email is not `missed` while its starter waits alone.

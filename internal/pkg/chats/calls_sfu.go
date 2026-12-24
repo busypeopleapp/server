@@ -60,7 +60,29 @@ func (i *Instance) HandleCallQuotaReached(ctx context.Context, tx pgx.Tx, env *m
 	return nil
 }
 
+// HandleCallNodeLost ends a call whose SFU is gone (`empty`), as if everyone
+// had left it. Only database errors retry.
+func (i *Instance) HandleCallNodeLost(ctx context.Context, tx pgx.Tx, env *messages.Envelope) error {
+	msg, err := messages.FromEnvelope[*messages.CallNodeLost](env)
+	if err != nil {
+		return err
+	}
+	var txs []pgx.Tx
+	if tx != nil {
+		txs = []pgx.Tx{tx}
+	}
+	err = i.endCallBySystem(ctx, txs, msg.WorkspaceID, msg.CallID, repository.ChatCallEndEmpty)
+	if errors.Is(err, db.ErrDB) {
+		return err
+	}
+	if err != nil {
+		i.logger.Info("a call without media server could not end", zap.Error(err), zap.Stringer("call", msg.CallID))
+	}
+	return nil
+}
+
 const (
 	handlerCallDeviceLeft   = "chats_call_device_left"
 	handlerCallQuotaReached = "chats_call_quota_reached"
+	handlerCallNodeLost     = "chats_call_node_lost"
 )

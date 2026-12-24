@@ -572,9 +572,12 @@ func (s *source) flushBytes() {
 	}
 }
 
-// flushBytes adds the bytes forwarded since the last flush to the metrics.
-func (d *downTrack) flushBytes() {
-	if n := d.bytesOut.Swap(0); n > 0 {
+// flushBytes adds the bytes forwarded since the last flush to the metrics,
+// and gives them.
+func (d *downTrack) flushBytes() uint64 {
+	n := d.bytesOut.Swap(0)
+	if n > 0 {
 		MediaBytesTotal.Add(float64(n), "out", d.src.name)
 	}
+	return n
 }

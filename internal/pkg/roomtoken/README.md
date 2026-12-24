@@ -6,7 +6,7 @@ What lets a device into a call: the room tokens that the API signs and an SFU ch
 
 The package reads no setting and no database: the SFU and TURN servers use it with the keys they are given. The keys themselves are managed by [callnodes](../callnodes/README.md).
 
-> The calls do not use it yet: they still sign with `calls.sfu_secret` (see [chats](../chats/README.md)), until the SFU gets its configuration from the API.
+Tokens and TURN credentials last `TTL` (1 h) for members and `GuestTTL` (10 min) for guests.
 
 ## Room tokens
 

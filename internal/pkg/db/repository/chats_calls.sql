@@ -21,6 +21,13 @@ RETURNING *;
 UPDATE chats_calls SET message = sqlc.arg(message)::UUID
 WHERE workspace = sqlc.arg(workspace)::UUID AND id = sqlc.arg(id)::UUID;
 
+-- name: SetChatCallNode :exec
+--
+-- Places a call on an SFU.
+--
+UPDATE chats_calls SET node = sqlc.arg(node)::UUID
+WHERE workspace = sqlc.arg(workspace)::UUID AND id = sqlc.arg(id)::UUID;
+
 -- name: SelectChatCallForUpdate :one
 SELECT * FROM chats_calls WHERE workspace = sqlc.arg(workspace)::UUID AND id = sqlc.arg(id)::UUID FOR UPDATE;
 

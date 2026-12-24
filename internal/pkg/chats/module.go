@@ -14,6 +14,7 @@ import (
 	"busypeople.tech/server/internal/pkg/adminlogs"
 	"busypeople.tech/server/internal/pkg/broker"
 	"busypeople.tech/server/internal/pkg/broker/messages"
+	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/files"
 	"busypeople.tech/server/internal/pkg/integrationevents"
@@ -49,6 +50,7 @@ var Module = fx.Module("chats",
 			new(*users.Instance),
 			new(*workhours.Instance),
 			new(*integrationevents.Instance),
+			new(*callnodes.Instance),
 		),
 	)),
 	fx.Invoke(func(*Instance) {}),
@@ -56,10 +58,8 @@ var Module = fx.Module("chats",
 
 // Instance is the chats handler.
 type Instance struct {
-	workHours WorkHours
-	// embeddedSFUURL is the address of the SFU running in this server, if
-	// any.
-	embeddedSFUURL    string
+	workHours         WorkHours
+	callNodes         CallNodes
 	adminLogs         AdminLogs
 	integrations      IntegrationEvents
 	broker            Broker
@@ -102,6 +102,7 @@ func New(
 	us Users,
 	wh WorkHours,
 	ie IntegrationEvents,
+	cn CallNodes,
 	handler db.Handler,
 	logger *zap.Logger,
 ) *Instance {
@@ -110,6 +111,7 @@ func New(
 		mailing:           ml,
 		users:             us,
 		workHours:         wh,
+		callNodes:         cn,
 		files:             f,
 		projects:          pr,
 		plans:             q,
@@ -153,6 +155,10 @@ func (i *Instance) Start() error {
 		i.HandleCallQuotaReached); err != nil {
 		return err
 	}
+	if err := i.broker.RegisterHandler(handlerCallNodeLost, broker.ChannelNormal, messages.TypeCallNodeLost,
+		i.HandleCallNodeLost); err != nil {
+		return err
+	}
 	i.realtime.HandleClientFrames(realtime.FrameTyping, i.handleTyping)
 	i.realtime.SetWatchChecker(i.CheckWatch)
 	go i.runPartitionsJob()
@@ -172,6 +178,7 @@ func (i *Instance) Stop() {
 	i.unregisterWorkspaceHandlers()
 	i.broker.UnregisterHandler(handlerCallDeviceLeft, broker.ChannelNormal, messages.TypeCallDeviceLeft)
 	i.broker.UnregisterHandler(handlerCallQuotaReached, broker.ChannelNormal, messages.TypeCallQuotaReached)
+	i.broker.UnregisterHandler(handlerCallNodeLost, broker.ChannelNormal, messages.TypeCallNodeLost)
 }
 
 // newWithHooks builds the instance and registers its hooks. Bridged
@@ -190,16 +197,14 @@ func newWithHooks(
 	us Users,
 	wh WorkHours,
 	ie IntegrationEvents,
+	cn CallNodes,
 	lc fx.Lifecycle,
 	handler db.Handler,
 	logger *zap.Logger,
 ) *Instance {
-	i := New(s, ws, w, b, rt, al, q, f, pr, ml, us, wh, ie, handler, logger)
+	i := New(s, ws, w, b, rt, al, q, f, pr, ml, us, wh, ie, cn, handler, logger)
 	lc.Append(fx.Hook{
 		OnStart: func(ctx context.Context) error {
-			if err := i.EnsureSFUSecret(ctx); err != nil {
-				i.logger.Error("failed to generate the SFU secret", zap.Error(err))
-			}
 			if n, err := i.RestartStuckGroups(ctx); err != nil {
 				i.logger.Error("failed to restart stuck MLS groups", zap.Error(err))
 			} else if n > 0 {

@@ -91,6 +91,7 @@ func Test_Resource_EventCalls(t *testing.T) {
 			{chats.ErrDisabled, resterrors.Forbidden},
 			{chats.ErrCallQuota, resterrors.PlanQuota},
 			{chats.ErrCallFull, resterrors.Conflict},
+			{chats.ErrNoMediaServer, resterrors.NoMediaServer},
 		} {
 			r, m := getInstance(t)
 			m.EXPECT().JoinCall(mock.Anything, ws, id, (*time.Time)(nil), "web", actor).

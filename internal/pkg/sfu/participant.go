@@ -9,7 +9,7 @@ import (
 	"github.com/pion/webrtc/v4"
 	"go.uber.org/zap"
 
-	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/roomtoken"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -24,7 +24,9 @@ type participant struct {
 	guest bool
 	// issuedAt is when the room token of a guest was signed.
 	issuedAt int64
-	kind     string
+	// keyID is the key that signed the room token.
+	keyID string
+	kind  string
 
 	sess  *session
 	gen   int
@@ -49,7 +51,7 @@ type participant struct {
 	subTimer    *time.Timer
 }
 
-func newParticipant(r *room, c chats.RoomClaims) *participant {
+func newParticipant(r *room, c roomtoken.Claims) *participant {
 	return &participant{
 		room:    r,
 		key:     deviceKey(c.User.String(), c.Device),

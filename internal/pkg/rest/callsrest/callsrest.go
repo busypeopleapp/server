@@ -53,8 +53,8 @@ type SFUOutput struct {
 
 // CallAccessOutput is what a device needs to take part in a call.
 type CallAccessOutput struct {
-	Call       CallOutput        `json:"call"                  description:"The call"                                                       validate:"required"`
-	SFU        *SFUOutput        `json:"sfu,omitempty"         description:"The media server and its token; absent until one is configured"`
+	Call       CallOutput        `json:"call"                  description:"The call"                                                                   validate:"required"`
+	SFU        *SFUOutput        `json:"sfu,omitempty"         description:"The media server and its token; absent while no media server is registered"`
 	ICEServers []ICEServerOutput `json:"ice_servers,omitempty" description:"STUN and TURN servers; absent until configured"`
 }
 

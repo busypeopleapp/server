@@ -31,6 +31,7 @@ type eventCalls struct {
 	calendar types.IDV7
 	event    types.IDV7
 	ada, bob types.IDV7
+	node     types.IDV7
 	events   []messages.Message
 }
 
@@ -50,11 +51,12 @@ func newEventCalls(t *testing.T) *eventCalls {
 	f.exec(t, `INSERT INTO calendars (workspace, id, kind, owner, name, visibility)
 		VALUES ($1, $2, 'personal', $3, 'Work', 'public')`, f.ws, f.calendar, f.ada)
 	f.event = f.newEvent(t)
+	f.node = placeCalls(t, m, tx)
 	m.workspaces.On("Get", mock.Anything, f.ws).Return(testhelpers.GetTestWorkspace(t), nil).Maybe()
 	m.workspaceSettings.On("Int", mock.Anything, f.ws, chats.WorkspaceCallMaxParticipants).
 		Return(int64(1), nil).Maybe()
 	for _, key := range []settings.Key{
-		chats.SettingsCallSFUURL, chats.SettingsCallSFUSecret, chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret,
+		chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret,
 	} {
 		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("secret", nil).Maybe()
 	}
@@ -132,8 +134,7 @@ func Test_EventCalls_SQL(t *testing.T) {
 		require.NotNil(t, a.Call.Event)
 		assert.Equal(t, f.event, *a.Call.Event)
 		assert.Zero(t, a.Call.Chat)
-		claims, err := chats.VerifyRoomToken("secret", a.SFU.Token, time.Now())
-		require.NoError(t, err)
+		claims := claimsOf(t, a)
 		assert.Equal(t, a.Call.ID, claims.Call)
 		assert.Equal(t, []string{chats.EventEventCallStarted}, f.live(t))
 

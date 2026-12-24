@@ -41,10 +41,11 @@ func Test_GuestsInCalls_SQL(t *testing.T) {
 	exec(`INSERT INTO guests (workspace, id, email) VALUES ($1, $2, 'cleo@example.com')`, ws, guest)
 
 	i, m := getInstanceWithDB(t, db.NewDB(tx, tx))
+	placeCalls(t, m, tx)
 	m.workspaces.On("Get", mock.Anything, ws).Return(testhelpers.GetTestWorkspace(t), nil).Maybe()
 	m.workspaceSettings.On("Int", mock.Anything, ws, chats.WorkspaceCallMaxParticipants).Return(int64(2), nil).Maybe()
 	for _, key := range []settings.Key{
-		chats.SettingsCallSFUURL, chats.SettingsCallSFUSecret, chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret,
+		chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret,
 	} {
 		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("secret", nil).Maybe()
 	}
@@ -73,8 +74,7 @@ func Test_GuestsInCalls_SQL(t *testing.T) {
 	access, err := join()
 	require.NoError(t, err)
 	require.NotNil(t, access.SFU)
-	claims, err := chats.VerifyRoomToken("secret", access.SFU.Token, time.Now())
-	require.NoError(t, err)
+	claims := claimsOf(t, access)
 	assert.True(t, claims.Guest)
 	assert.Equal(t, guest, claims.User)
 	assert.NotZero(t, claims.IssuedAt)

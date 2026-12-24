@@ -4,7 +4,7 @@ The control protocol between the API and the servers that carry the calls (nodes
 
 This package uses no database, broker or setting, so that a node needs only the API's address and its own key.
 
-> No server uses it yet: `cmd/sfu` and `cmd/turn` still read the database and the broker.
+> Only the SFU uses it yet: `cmd/turn` still reads the instance settings.
 
 ## Connection
 
@@ -66,6 +66,8 @@ client := callcontrol.NewClient(dial, handler, callcontrol.Identity{Version: ver
 go client.Run(ctx) // until ctx ends
 client.RoomOpened(callcontrol.RoomRef{Workspace: workspace, Call: call})
 ```
+
+`Meter` measures the load a node reports: the bandwidth it sends, and its host's CPU (on Linux only; 0 elsewhere).
 
 The node logs a warning when its clock is more than 5 seconds from the API's: room tokens expire by it.
 

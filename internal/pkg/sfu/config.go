@@ -1,21 +1,29 @@
 package sfu
 
 import (
+	"fmt"
 	"time"
 
+	"busypeople.tech/server/internal/pkg/callcontrol"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/remoteaddr"
 	"busypeople.tech/server/pkg/config"
 )
 
 // Config is the configuration of the SFU process. Everything else comes
-// from the instance settings of chats: the room token secret
-// (calls.sfu_secret), the path of calls.sfu_url, and the STUN servers of
-// calls.ice_urls.
+// from the API, once connected: the keys of the room tokens, the path of the
+// node's address, the STUN servers and the metrics settings.
 type Config struct {
 	// Embedded runs the SFU inside the API server (cmd/server), at /sfu,
 	// instead of as cmd/sfu: for development and a single small instance
 	// (see "Running the SFU" in cmd/sfu/README.md).
 	Embedded bool `env:"EMBEDDED"`
+	// ControlURL is the API's public address, and ControlKey the key the API
+	// gave for this node. Required unless embedded.
+	ControlURL string `env:"CONTROL_URL" validate:"omitempty,url"`
+	ControlKey string `env:"CONTROL_KEY"`
+	// MetricsListen replaces, for this node, the address of the metrics
+	// server given by the instance setting metrics.sfu_listen.
+	MetricsListen string `env:"METRICS_LISTEN"`
 	// Listen is the address of the signaling HTTP server; TLS (wss) ends
 	// at the reverse proxy in front of it.
 	Listen string `env:"LISTEN" envDefault:":8090"`
@@ -51,6 +59,8 @@ type Timings struct {
 	// Speaking is the shortest delay between two speaking frames of a
 	// device.
 	Speaking time.Duration
+	// Control are the delays of the control channel.
+	Control callcontrol.Timings
 }
 
 // DefaultTimings are the delays of the protocol.
@@ -62,14 +72,33 @@ func DefaultTimings() Timings {
 		ICERestart: 5 * time.Second,
 		MaxCall:    12 * time.Hour,
 		Speaking:   300 * time.Millisecond,
+		Control:    callcontrol.DefaultTimings(),
 	}
 }
 
-func newConfig() (Config, error) {
+// NewConfig reads the configuration of the SFU (SFU_*).
+func NewConfig() (Config, error) {
 	cfg, err := config.Parse[Config]("SFU")
 	if err != nil {
 		return Config{}, err
 	}
 	cfg.Timings = DefaultTimings()
+	return cfg, nil
+}
+
+// newStandaloneConfig is [NewConfig] for the SFU server, which needs an
+// address and a key to reach the API.
+func newStandaloneConfig() (Config, error) {
+	cfg, err := NewConfig()
+	if err != nil {
+		return Config{}, err
+	}
+	if cfg.ControlURL == "" || cfg.ControlKey == "" {
+		return Config{}, fmt.Errorf(
+			"%w: SFU_CONTROL_URL (the API's public address) and SFU_CONTROL_KEY (the key of this call node) are required",
+			config.ErrValidation,
+		)
+	}
+	cfg.Embedded = false
 	return cfg, nil
 }

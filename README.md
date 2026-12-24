@@ -168,6 +168,7 @@ Core packages, not importable outside the module.
 | [`mermaid`](internal/pkg/mermaid/README.md)                             | Draws Mermaid diagrams with mermaid-cli (optional)                      |
 | [`metrics`](internal/pkg/metrics/README.md)                             | Prometheus metrics                                                      |
 | [`metrics/exporter`](internal/pkg/metrics/exporter/README.md)           | Serves the metrics to Prometheus                                        |
+| [`metrics/exportersettings`](internal/pkg/metrics/exportersettings)     | Configures the metrics server from the instance settings                |
 | [`notifications`](internal/pkg/notifications/README.md)                 | Members' notifications                                                  |
 | [`oauth`](internal/pkg/oauth/README.md)                                 | OAuth 2.1 authorization server of the workspaces                        |
 | [`oauthserver`](internal/pkg/oauthserver/README.md)                     | OAuth 2.1 endpoints                                                     |

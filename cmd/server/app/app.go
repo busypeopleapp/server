@@ -45,6 +45,7 @@ import (
 	"busypeople.tech/server/internal/pkg/memberpictures"
 	"busypeople.tech/server/internal/pkg/mermaid"
 	"busypeople.tech/server/internal/pkg/metrics/exporter"
+	"busypeople.tech/server/internal/pkg/metrics/exportersettings"
 	"busypeople.tech/server/internal/pkg/mfa"
 	"busypeople.tech/server/internal/pkg/notifications"
 	"busypeople.tech/server/internal/pkg/oauth"
@@ -97,7 +98,7 @@ import (
 	"busypeople.tech/server/internal/pkg/rest/viaapprest"
 	"busypeople.tech/server/internal/pkg/saas"
 	"busypeople.tech/server/internal/pkg/settings"
-	"busypeople.tech/server/internal/pkg/sfu"
+	"busypeople.tech/server/internal/pkg/sfu/embedded"
 	"busypeople.tech/server/internal/pkg/signin"
 	"busypeople.tech/server/internal/pkg/storage"
 	"busypeople.tech/server/internal/pkg/users"
@@ -120,7 +121,7 @@ func Server(embeddedSFU bool) []fx.Option {
 	if embeddedSFU {
 		modules = append(modules, fx.Module("server.sfu",
 			log.Server(log.ServerSFU),
-			sfu.EmbeddedModule,
+			embedded.Module,
 			sfuResource.Module,
 		))
 	}
@@ -161,7 +162,7 @@ func coreModules() []fx.Option {
 		callnodes.Module,
 		db.Module,
 		documents.Module,
-		exporter.Module(exporter.RoleServer),
+		exportersettings.Module(exporter.RoleServer),
 		files.Module,
 		geoip.Module,
 		gotenberg.Module,
