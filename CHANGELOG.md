@@ -20,9 +20,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### documentation
 - let instance admins set a workspace's default language ([#43](https://github.com/busypeopleapp/server/issues/43)) ([05dc692](https://github.com/busypeopleapp/server/commit/05dc6929f2348e9bd12bae442f39fe9a0ec8886a))
+- MCP tools to set, list and change reminders, and to delete an event ([#44](https://github.com/busypeopleapp/server/issues/44)) ([974d422](https://github.com/busypeopleapp/server/commit/974d42228bc27ee0473c37fe99de57a17b97d1b9))
 
 #### foundation
 - let instance admins set a workspace's default language ([#43](https://github.com/busypeopleapp/server/issues/43)) ([05dc692](https://github.com/busypeopleapp/server/commit/05dc6929f2348e9bd12bae442f39fe9a0ec8886a))
+- MCP tools to set, list and change reminders, and to delete an event ([#44](https://github.com/busypeopleapp/server/issues/44)) ([974d422](https://github.com/busypeopleapp/server/commit/974d42228bc27ee0473c37fe99de57a17b97d1b9))
 
 #### translations
 - let instance admins set a workspace's default language ([#43](https://github.com/busypeopleapp/server/issues/43)) ([05dc692](https://github.com/busypeopleapp/server/commit/05dc6929f2348e9bd12bae442f39fe9a0ec8886a))
