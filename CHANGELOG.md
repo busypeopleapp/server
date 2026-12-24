@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.10.0"></a>
+
+## [v1.10.0] - 2026-12-24
+
 ### Ci
 - make a release's images from those already tried ([#21](https://github.com/busypeopleapp/server/issues/21)) ([61673fe](https://github.com/busypeopleapp/server/commit/61673fe910882e493706d5cf6624d085df85c294))
 - build the images of a commit of next on demand ([#19](https://github.com/busypeopleapp/server/issues/19)) ([14631a8](https://github.com/busypeopleapp/server/commit/14631a86f77d832d703a0fc6bf191e9a5bcff104))
@@ -99,7 +103,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - tell when an invitation can be sent again, and until when links work, with the time zone ([#38](https://github.com/busypeopleapp/server/issues/38)) ([47af6e8](https://github.com/busypeopleapp/server/commit/47af6e86386b8dc1567457e07fcdebcf205dbed6))
 - tell why a storage cannot be deleted, and answer 201 to a created workspace ([#33](https://github.com/busypeopleapp/server/issues/33)) ([df46970](https://github.com/busypeopleapp/server/commit/df46970f078cd84c9ee60b534ae2b7473e849d10))
 - make the legal text of emails an instance setting ([#31](https://github.com/busypeopleapp/server/issues/31)) ([33eee5d](https://github.com/busypeopleapp/server/commit/33eee5d3dfbd748ee4c02968e7200d61487d1d2a))
-
 
 <a name="v1.9.0"></a>
 
@@ -334,7 +337,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.10.0...HEAD
+[v1.10.0]: https://github.com/busypeopleapp/server/compare/v1.9.0...v1.10.0
 [v1.9.0]: https://github.com/busypeopleapp/server/compare/v1.8.0...v1.9.0
 [v1.8.0]: https://github.com/busypeopleapp/server/compare/v1.7.0...v1.8.0
 [v1.7.0]: https://github.com/busypeopleapp/server/compare/v1.6.0...v1.7.0
