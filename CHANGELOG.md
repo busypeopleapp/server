@@ -13,6 +13,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### tooling
 - run the release bot's workflows in their own environment ([#42](https://github.com/busypeopleapp/server/issues/42)) ([1979027](https://github.com/busypeopleapp/server/commit/19790279afd70a772e2c2e379d1b8542d2232aa9))
 
+### Feat
+
+#### database
+- let instance admins set a workspace's default language ([#43](https://github.com/busypeopleapp/server/issues/43)) ([05dc692](https://github.com/busypeopleapp/server/commit/05dc6929f2348e9bd12bae442f39fe9a0ec8886a))
+
+#### documentation
+- let instance admins set a workspace's default language ([#43](https://github.com/busypeopleapp/server/issues/43)) ([05dc692](https://github.com/busypeopleapp/server/commit/05dc6929f2348e9bd12bae442f39fe9a0ec8886a))
+
+#### foundation
+- let instance admins set a workspace's default language ([#43](https://github.com/busypeopleapp/server/issues/43)) ([05dc692](https://github.com/busypeopleapp/server/commit/05dc6929f2348e9bd12bae442f39fe9a0ec8886a))
+
+#### translations
+- let instance admins set a workspace's default language ([#43](https://github.com/busypeopleapp/server/issues/43)) ([05dc692](https://github.com/busypeopleapp/server/commit/05dc6929f2348e9bd12bae442f39fe9a0ec8886a))
+
 
 <a name="v1.10.1"></a>
 
