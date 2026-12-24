@@ -106,15 +106,16 @@ func Test_Instance_ListReminders(t *testing.T) {
 
 func Test_Instance_SetReminderDisabled(t *testing.T) {
 	ws, user, doc, id := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
-	day := time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC)
-	due := time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC)
+	// Far ahead: marking a reminder done tells whether it is due by now.
+	day := time.Date(2099, 12, 24, 0, 0, 0, 0, time.UTC)
+	due := time.Date(2099, 12, 24, 10, 0, 0, 0, time.UTC)
 	rowDone := func(sent, disabled pgtype.Timestamptz, done bool, doneAt pgtype.Timestamptz) []any {
 		return []any{
 			id,
 			ws,
 			types.NewNullIDV7FromIDV7(&doc),
 			user,
-			"2026-12-24|10:00|",
+			"2099-12-24|10:00|",
 			db.FromDate(day),
 			pgtype.Time{Microseconds: int64(10 * time.Hour / time.Microsecond), Valid: true},
 			pgtype.Text{},
@@ -168,7 +169,7 @@ func Test_Instance_SetReminderDisabled(t *testing.T) {
 		sent := db.FromTime(time.Now())
 		m.write.ExpectBegin()
 		expectRead(m, row(sent, pgtype.Timestamptz{}))
-		// Not due yet (24 December): nothing to settle.
+		// Not due yet: nothing to settle.
 		m.write.ExpectExec("-- name: SetReminderDone").WithArgs(id, ws, user, true, false).
 			WillReturnResult(pgxmock.NewResult("UPDATE", 1))
 		expectRead(m, rowDone(sent, pgtype.Timestamptz{}, true, db.FromTime(time.Now())))
