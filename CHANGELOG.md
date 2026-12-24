@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fix
+
+#### documentation
+- let the MCP tools' answers gain fields without breaking connected clients ([#41](https://github.com/busypeopleapp/server/issues/41)) ([64dc966](https://github.com/busypeopleapp/server/commit/64dc966b10005b42680c72b2879c6850191c94c1))
+
+#### foundation
+- let the MCP tools' answers gain fields without breaking connected clients ([#41](https://github.com/busypeopleapp/server/issues/41)) ([64dc966](https://github.com/busypeopleapp/server/commit/64dc966b10005b42680c72b2879c6850191c94c1))
+
+
 <a name="v1.10.0"></a>
 
 ## [v1.10.0] - 2026-12-24
