@@ -31,7 +31,7 @@ type GrantInfo struct {
 type Target struct {
 	// Type is the kind of object, as the resource names them (for MCP:
 	// task, project, project_group, document, event, calendar, channel,
-	// message or notification).
+	// message, reminder or notification).
 	Type  string
 	ID    string
 	Label string

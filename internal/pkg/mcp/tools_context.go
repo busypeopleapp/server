@@ -60,6 +60,7 @@ func (h *Handler) registerTools(full, read *sdk.Server) {
 	h.registerProjectTools(full, read)
 	h.registerDocumentTools(full, read)
 	h.registerCalendarTools(full, read)
+	h.registerReminderTools(full, read)
 	h.registerChannelTools(full, read)
 	h.registerNotificationTools(full, read)
 	h.registerEmojiTools(full, read)

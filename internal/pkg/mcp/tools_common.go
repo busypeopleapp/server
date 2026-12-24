@@ -22,6 +22,12 @@ const (
 	MaxLimit = 100
 )
 
+// PlanningGuide tells apps a reminder from an event and a task, in the
+// server instructions.
+const PlanningGuide = "Pick the right tool for something to do later: create_reminder to be notified of it " +
+	"(\"remind me on Monday to...\"), for the user alone; create_event for a meeting, or time to block in a " +
+	"calendar; create_task for work to assign and follow in a project."
+
 // MarkdownGuide tells apps the Markdown that task descriptions and pages
 // take, in the server instructions, so they write rich content.
 const MarkdownGuide = "Task descriptions and pages (documents) are rich Markdown, read and written by " +
