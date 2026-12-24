@@ -17,7 +17,7 @@
 -- for IDV7) made from what identifies it, the same at each read.
 -- Columns that may be missing are empty ('' or 0): project_id outside
 -- projects, actor without one (a page from an import, an approval by a
--- guest), target_id for a sprint, target_number but for tasks and sprints,
+-- guest, a member erased from the workspace), target_id for a sprint, target_number but for tasks and sprints,
 -- guest_id and guest_name but for a guest's approval.
 --
 WITH items AS (
@@ -31,7 +31,7 @@ WITH items AS (
                 WHEN a.subject = 'sprint' THEN 'sprint.closed'
                 ELSE 'milestone.completed'
             END)::TEXT AS type,
-           a."user"::TEXT AS actor,
+           COALESCE(a."user"::TEXT, '')::TEXT AS actor,
            a.created_at AS at,
            p.id::TEXT AS project_id, p.name::TEXT AS project_name, p.slug::TEXT AS project_slug,
            (CASE a.subject WHEN 'task' THEN 'task' WHEN 'sprint' THEN 'sprint' ELSE 'milestone' END)::TEXT

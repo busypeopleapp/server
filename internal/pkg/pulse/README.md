@@ -19,7 +19,7 @@ What changed in a workspace, for its Pulse page. Served over REST by the [worksp
 | `page.published`      | `documents_approvals`, `documents_guests_approvals` (`approved`)  | idem                                   |
 | `member.joined`       | `users_workspaces.added_on` (active members)                      | everyone                               |
 
-Top-level tasks only, still there. Each event names its actor, its project (none outside projects) and its target: a task (with its number), a sprint (its number), a milestone, a page or a member (their display name: nickname, when the workspace uses them (`workspace.nicknames`), else first and last names, else email). An approval by someone from outside the workspace has no actor, but `Guest`, their name: never their address. An approval and a member joining have no id of their own: theirs is a version 7 UUID made from what identifies them, the same at each read.
+Top-level tasks only, still there. Each event names its actor, its project (none outside projects) and its target: a task (with its number), a sprint (its number), a milestone, a page or a member (their display name: nickname, when the workspace uses them (`workspace.nicknames`), else first and last names, else email). What a member did in projects before their data was [erased](../erasures/README.md) has no actor any more. An approval by someone from outside the workspace has none either, but `Guest`, their name: never their address. An approval and a member joining have no id of their own: theirs is a version 7 UUID made from what identifies them, the same at each read.
 
 Each page of each viewer's feed is cached 30 seconds (`FeedCacheTTL`): Pulse is read often, and may lag that much.
 
