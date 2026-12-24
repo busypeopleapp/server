@@ -21,6 +21,9 @@ concurrency:
 jobs:
   changelog:
     runs-on: ubuntu-24.04
+    # The bot's key is a secret of this environment, which only next and main
+    # can use: a workflow changed on another branch can't read it.
+    environment: release-bot
     steps:
       - id: bot
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
