@@ -31,6 +31,7 @@ func (r *Resources) HandlePost(ctx context.Context, in PostInput) (route.Respons
 		Plan:        in.Plan,
 		Storage:     in.Storage,
 		NoStorage:   in.NoStorage,
+		Locale:      in.Locale,
 		Admin:       authctx.GetUserID(ctx),
 	})
 
@@ -45,6 +46,9 @@ func (r *Resources) HandlePost(ctx context.Context, in PostInput) (route.Respons
 	case errors.Is(err, workspaces.ErrInvalidStorage):
 		restErr = resterrors.NewInvalidRequest()
 		restErr.FieldError("storage", loc.Get("storage does not exist"))
+	case errors.Is(err, workspaces.ErrInvalidLocale):
+		restErr = resterrors.NewInvalidRequest(loc.Get("unknown locale"))
+		restErr.FieldError("locale", loc.Get("unknown locale"))
 	case err != nil:
 		r.logger.Warn("failed to create workspace", zap.Error(err))
 		restErr = resterrors.NewServer()
@@ -55,7 +59,7 @@ func (r *Resources) HandlePost(ctx context.Context, in PostInput) (route.Respons
 
 	return route.Response{
 		StatusCode: http.StatusCreated,
-		Response:   r.getWorkspaceOutput(ctx, ws),
+		Response:   r.getAdminWorkspaceOutput(ctx, ws),
 	}, nil
 }
 
@@ -84,7 +88,10 @@ func (r *Resources) RegisterPostRoute(s *rest.Server) {
 		route.WithResponse(
 			http.StatusUnprocessableEntity,
 			resterrors.NewInvalidRequest(),
-			loc.GetD(route.SPECS_DOC_DOMAIN, "Invalid slug, unknown storage, or a storage given with no_storage"),
+			loc.GetD(
+				route.SPECS_DOC_DOMAIN,
+				"Invalid slug, unknown storage or locale, or a storage given with no_storage",
+			),
 		),
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Create workspace")),
 		route.WithDescription(

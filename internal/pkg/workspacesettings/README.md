@@ -112,9 +112,11 @@ The sign-in methods a workspace allows (`auth.methods.*`) are registered by [sig
 | `String`  | Effective value of a string setting                                                                                             |
 | `List`    | Every registered setting with its effective value, default, bounds and last change, in registration order                       |
 | `Set`     | Applies changes in one transaction after validating all of them; a value equal to the default, or `nil`, resets the setting     |
+| `SetTx`   | `Set` in the caller's transaction, returning no settings; call `Forget` once it is committed                                    |
 | `Preview` | Validates changes as `Set` does and returns them in their stored form (a value equal to the default as a reset), saving nothing |
+| `Forget`  | Drops the cached settings of a workspace                                                                                        |
 
-Each change made by `Set` is written to the admin log (`update` on subject `workspace`, metadata `setting` and `value`, empty for a reset). The stored values of a workspace are cached for one minute; `Set` drops the cache entry.
+Each change made by `Set` or `SetTx` is written to the admin log (`update` on subject `workspace`, metadata `setting` and `value`, empty for a reset). The stored values of a workspace are cached for one minute; `Set` drops the cache entry. `SetTx` reads the plan only for a setting that depends on it, so it can set the others on a workspace created in the same transaction.
 
 ## Errors
 

@@ -36,6 +36,10 @@ type UpdateParams struct {
 	// State changes what the workspace's members may still do; nil leaves
 	// it unchanged. Only instance admins set it.
 	State *repository.WorkspaceState
+	// Locale is the workspace's new default language, stored as its
+	// `workspace.default_locale` setting; empty leaves it unchanged. An
+	// unsupported one is ErrInvalidLocale.
+	Locale repository.Locale
 	// Admin is the acting admin recorded on the audit log entry.
 	// nil records a system-initiated event. The REST layer typically sets this
 	// from the authenticated context (`authctx.GetUserID(ctx)`).
@@ -98,15 +102,15 @@ func (i *Instance) Update(ctx context.Context, id types.IDV7, params UpdateParam
 		return nil, err
 	}
 
+	if err = i.setLocale(ctx, tx[0], id, params.Locale, params.Admin); err != nil {
+		return nil, err
+	}
+
 	if err = db.CommitIfOwned(ctx, &ownTx); err != nil {
 		return nil, err
 	}
 
-	i.cache.Delete(ctx, getWorkspaceIDCacheKey(updated.ID))
-	i.cache.Delete(ctx, getWorkspaceSlugCacheKey(updated.Slug))
-	if quotaChanged {
-		i.plans.ForgetWorkspace(ctx, id)
-	}
+	i.forgetUpdated(ctx, updated, quotaChanged, params.Locale != "")
 
 	getTx := tx
 	if ownsTx {
@@ -118,6 +122,19 @@ func (i *Instance) Update(ctx context.Context, id types.IDV7, params UpdateParam
 	}
 
 	return ws, nil
+}
+
+// forgetUpdated drops what is cached of an updated workspace: itself, its
+// plan and its settings when they changed.
+func (i *Instance) forgetUpdated(ctx context.Context, updated *repository.Workspace, plan, settings bool) {
+	i.cache.Delete(ctx, getWorkspaceIDCacheKey(updated.ID))
+	i.cache.Delete(ctx, getWorkspaceSlugCacheKey(updated.Slug))
+	if plan {
+		i.plans.ForgetWorkspace(ctx, updated.ID)
+	}
+	if settings {
+		i.wsSettings.Forget(ctx, updated.ID)
+	}
 }
 
 // assignWorkspaceStorage runs the guarded SetWorkspaceStorage SQL. The
@@ -214,10 +231,14 @@ func nullState(state *repository.WorkspaceState) repository.NullWorkspaceState {
 	return repository.NullWorkspaceState{WorkspaceState: *state, Valid: true}
 }
 
-// validateUpdate checks a new slug and state (nil means no change).
+// validateUpdate checks a new slug and state (nil means no change), and a
+// new locale (empty means no change).
 func (i *Instance) validateUpdate(params UpdateParams) error {
 	if params.State != nil && !params.State.Valid() {
 		return ErrInvalidState
+	}
+	if params.Locale != "" && !params.Locale.Valid() {
+		return ErrInvalidLocale
 	}
 	if params.Slug == nil {
 		return nil

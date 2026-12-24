@@ -1,6 +1,8 @@
 package workspaces_test
 
 import (
+	"cmp"
+	"context"
 	"testing"
 	"time"
 
@@ -48,6 +50,11 @@ type mocks struct {
 	adminLogs    *wsMocks.AdminLogs
 	emoji        *wsMocks.Emoji
 	write        pgxmock.PgxConnIface
+
+	// locale is the workspaces' default language, en_US when empty, and
+	// localeErr the error reading it.
+	locale    string
+	localeErr error
 }
 
 func getInstance(t testing.TB) (*workspaces.Resources, *mocks) {
@@ -93,6 +100,11 @@ func getInstance(t testing.TB) (*workspaces.Resources, *mocks) {
 	nicknames.On("Bool", mock.Anything, mock.Anything, workspacesettings.UseNicknames).Return(true, nil).Maybe()
 	hours := invMocks.NewWorkHours(t)
 	hours.On("Location", mock.Anything, mock.Anything, mock.Anything).Return(time.UTC, nil).Maybe()
+	// Workspaces are in English unless a test sets locale or localeErr.
+	m.wsSettings.EXPECT().String(mock.Anything, mock.Anything, workspacesettings.DefaultLocale).
+		RunAndReturn(func(context.Context, types.IDV7, workspacesettings.Key) (string, error) {
+			return cmp.Or(m.locale, "en_US"), m.localeErr
+		}).Maybe()
 	instance := workspaces.New(
 		m.ws,
 		m.wsSettings,

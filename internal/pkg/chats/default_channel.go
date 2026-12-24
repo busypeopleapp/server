@@ -2,11 +2,14 @@ package chats
 
 import (
 	"context"
+	"fmt"
 
 	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/i18n"
+	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -16,8 +19,9 @@ import (
 const MaxOpenDefaultMentions = 1000
 
 // EnsureDefaultChannel makes sure a workspace has its default channel,
-// "General", with every active member in it: created (and its members
-// added) the first time, then left as it is. Returns it.
+// "General" in its default language, with every active member in it:
+// created (and its members added) the first time, then left as it is.
+// Returns it.
 func (i *Instance) EnsureDefaultChannel(ctx context.Context, workspace types.IDV7) (Chat, error) {
 	o, err := i.begin(ctx, nil)
 	if err != nil {
@@ -34,7 +38,13 @@ func (i *Instance) EnsureDefaultChannel(ctx context.Context, workspace types.IDV
 // ensureDefault returns a workspace's default channel, creating it with
 // its active members when it has none, which then get `chat.created`.
 func (i *Instance) ensureDefault(ctx context.Context, o *op, workspace types.IDV7) (Chat, error) {
-	row, err := o.q.InsertDefaultChannel(ctx, workspace)
+	name, err := i.defaultChannelName(ctx, workspace)
+	if err != nil {
+		return Chat{}, err
+	}
+	row, err := o.q.InsertDefaultChannel(ctx, &repository.InsertDefaultChannelParams{
+		Workspace: workspace, Name: name,
+	})
 	if db.IsErrNotFound(err) {
 		existing, errGet := o.q.SelectDefaultChannel(ctx, workspace)
 		if errGet != nil {
@@ -60,6 +70,20 @@ func (i *Instance) ensureDefault(ctx context.Context, o *op, workspace types.IDV
 		return Chat{}, err
 	}
 	return c, nil
+}
+
+// defaultChannelName is the name a workspace's default channel is created
+// with, in the workspace's default language.
+func (i *Instance) defaultChannelName(ctx context.Context, workspace types.IDV7) (string, error) {
+	code, err := i.workspaceSettings.String(ctx, workspace, workspacesettings.DefaultLocale)
+	if err != nil {
+		return "", fmt.Errorf("failed to read the workspace's default language: %w", err)
+	}
+	loc, err := i18n.Get(repository.Locale(code))
+	if err != nil {
+		loc = i18n.DefaultLocale
+	}
+	return loc.GetC("default channel name", "General"), nil
 }
 
 // joinDefault puts a member in the workspace's default channel, made if

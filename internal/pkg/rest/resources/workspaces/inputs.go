@@ -39,12 +39,13 @@ type GetBySlugInput struct {
 type PostInput struct {
 	auth.AuthenticatedInstanceAdmin
 
-	Name        string         `json:"name"                  description:"New workspace name"                                                                                                                                                         validate:"required,max=64"`
-	Slug        string         `json:"slug,omitempty"        description:"New workspace slug, if not specified, will be generated from name"                                                                                                          validate:"max=128"`
-	Description string         `json:"description,omitempty" description:"New workspace description"`
-	Plan        types.NullIDV7 `json:"plan,omitzero"         description:"Plan identifier to assign to the workspace"`
-	Storage     types.NullIDV7 `json:"storage,omitzero"      description:"Storage identifier to assign. When omitted or null, the instance default storage is used (or, while there is none, the first one created later). Immutable after creation."`
-	NoStorage   bool           `json:"no_storage,omitempty"  description:"Create the workspace without a storage, even when the instance has a default one: it takes no file until one is assigned, once; not with storage"`
+	Name        string            `json:"name"                  description:"New workspace name"                                                                                                                                                         validate:"required,max=64"`
+	Slug        string            `json:"slug,omitempty"        description:"New workspace slug, if not specified, will be generated from name"                                                                                                          validate:"max=128"`
+	Description string            `json:"description,omitempty" description:"New workspace description"`
+	Plan        types.NullIDV7    `json:"plan,omitzero"         description:"Plan identifier to assign to the workspace"`
+	Storage     types.NullIDV7    `json:"storage,omitzero"      description:"Storage identifier to assign. When omitted or null, the instance default storage is used (or, while there is none, the first one created later). Immutable after creation."`
+	NoStorage   bool              `json:"no_storage,omitempty"  description:"Create the workspace without a storage, even when the instance has a default one: it takes no file until one is assigned, once; not with storage"`
+	Locale      repository.Locale `json:"locale,omitempty"      description:"Default language of the workspace, that of the accounts created when inviting people to it: a supported locale, e.g. fr_FR (default: en_US)"`
 }
 
 // GetDomainsInput lists the domains of the workspace.
@@ -335,14 +336,15 @@ type PatchInput struct {
 type PatchIDInput struct {
 	auth.AuthenticatedInstanceAdmin
 
-	ID          types.IDV7     `path:"id" description:"Identifier of the workspace to update"`
-	Name        string         `          description:"New workspace name"                                                                                                   json:"name,omitempty"        validate:"max=64"`
-	Slug        string         `          description:"New workspace slug"                                                                                                   json:"slug,omitempty"        validate:"max=128"`
-	Description *string        `          description:"New workspace description; an empty string clears it"                                                                 json:"description,omitempty"`
-	Plan        types.NullIDV7 `          description:"Plan identifier to assign"                                                                                            json:"plan,omitzero"`
-	RemovePlan  bool           `          description:"Remove the assigned plan"                                                                                             json:"remove_plan,omitzero"`
-	Storage     types.NullIDV7 `          description:"Storage identifier to assign. Allowed only when the workspace currently has no storage; sticky once set."             json:"storage,omitzero"`
-	State       string         `          description:"New state: active (everything allowed), read_only (members only read) or locked (members only leave with their data)" json:"state,omitempty"       validate:"omitempty,oneof=active read_only locked"`
+	ID          types.IDV7        `path:"id" description:"Identifier of the workspace to update"`
+	Name        string            `          description:"New workspace name"                                                                                                             json:"name,omitempty"        validate:"max=64"`
+	Slug        string            `          description:"New workspace slug"                                                                                                             json:"slug,omitempty"        validate:"max=128"`
+	Description *string           `          description:"New workspace description; an empty string clears it"                                                                           json:"description,omitempty"`
+	Plan        types.NullIDV7    `          description:"Plan identifier to assign"                                                                                                      json:"plan,omitzero"`
+	RemovePlan  bool              `          description:"Remove the assigned plan"                                                                                                       json:"remove_plan,omitzero"`
+	Storage     types.NullIDV7    `          description:"Storage identifier to assign. Allowed only when the workspace currently has no storage; sticky once set."                       json:"storage,omitzero"`
+	State       string            `          description:"New state: active (everything allowed), read_only (members only read) or locked (members only leave with their data)"           json:"state,omitempty"       validate:"omitempty,oneof=active read_only locked"`
+	Locale      repository.Locale `          description:"New default language of the workspace, that of the accounts created when inviting people to it: a supported locale, e.g. fr_FR" json:"locale,omitempty"`
 }
 
 // AdminWorkspaceInput names a workspace an instance admin deletes or

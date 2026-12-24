@@ -38,6 +38,7 @@ type Settings interface {
 type WorkspaceSettings interface {
 	Int(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (int64, error)
 	Bool(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (bool, error)
+	String(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (string, error)
 }
 
 // Workspaces is the subset of the workspaces handler used by chats.

@@ -353,3 +353,58 @@ func TestInstance_Plan(t *testing.T) {
 		require.ErrorIs(t, err, assert.AnError)
 	})
 }
+
+func TestInstance_SetTx(t *testing.T) {
+	ws, admin := types.NewIDV7Random(), types.NewIDV7Random()
+	french := []workspacesettings.Change{{Key: workspacesettings.DefaultLocale, Value: new("fr_FR")}}
+
+	t.Run("writes in the caller's transaction, reading neither the plan nor the settings", func(t *testing.T) {
+		// No call to the plans nor the store is expected: either would cache
+		// what a workspace not committed yet has.
+		i, m := getInstance(t)
+		m.write.ExpectBegin()
+		m.write.ExpectExec("-- name: UpsertWorkspaceSetting").
+			WithArgs(ws, string(workspacesettings.DefaultLocale), "fr_FR", types.NewNullIDV7FromIDV7(&admin)).
+			WillReturnResult(pgxmock.NewResult("INSERT", 1))
+		m.write.ExpectRollback()
+		m.adminLogs.On("Create", mock.Anything, mock.MatchedBy(func(p adminlogs.CreateParams) bool {
+			return p.SubjectID == ws.String() && *p.Admin == admin &&
+				p.Metadata["setting"] == string(workspacesettings.DefaultLocale) && p.Metadata["value"] == "fr_FR"
+		}), mock.Anything).Return(&adminlogs.AdminLog{}, nil).Once()
+
+		tx, err := m.write.Begin(t.Context())
+		require.NoError(t, err)
+		require.NoError(t, i.SetTx(t.Context(), tx, ws, french, &admin))
+		require.NoError(t, tx.Rollback(t.Context()), "still the caller's to end")
+		require.NoError(t, m.write.ExpectationsWereMet())
+	})
+
+	t.Run("refuses an invalid value without writing", func(t *testing.T) {
+		i, m := getInstance(t)
+		m.write.ExpectBegin()
+		tx, err := m.write.Begin(t.Context())
+		require.NoError(t, err)
+		err = i.SetTx(t.Context(), tx, ws, []workspacesettings.Change{
+			{Key: workspacesettings.DefaultLocale, Value: new("xx_XX")},
+		}, &admin)
+		require.ErrorIs(t, err, workspacesettings.ErrInvalidValue)
+	})
+
+	t.Run("a failed write is reported", func(t *testing.T) {
+		i, m := getInstance(t)
+		m.write.ExpectBegin()
+		m.write.ExpectExec("-- name: UpsertWorkspaceSetting").
+			WithArgs(pgxmock.AnyArg(), pgxmock.AnyArg(), pgxmock.AnyArg(), pgxmock.AnyArg()).
+			WillReturnError(assert.AnError)
+		tx, err := m.write.Begin(t.Context())
+		require.NoError(t, err)
+		require.Error(t, i.SetTx(t.Context(), tx, ws, french, &admin))
+	})
+}
+
+func TestInstance_Forget(t *testing.T) {
+	i, m := getInstance(t)
+	ws := types.NewIDV7Random()
+	m.store.On("Delete", mock.Anything, "workspace_settings:"+ws.String()).Once()
+	i.Forget(t.Context(), ws)
+}

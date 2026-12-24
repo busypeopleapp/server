@@ -196,6 +196,7 @@ A workspace the [saas](../saas/README.md) package creates carries the identifier
 | `ErrInvalidStorage`        | `CreateParams.Storage` / `UpdateParams.Storage` references a storage that does not exist (FK violation)                                 |
 | `ErrStorageAlreadySet`     | `UpdateParams.Storage` was set on a workspace that already has a storage assignment                                                     |
 | `ErrInvalidState`          | `UpdateParams.State` is not `active`, `read_only` nor `locked`                                                                          |
+| `ErrInvalidLocale`         | `CreateParams.Locale` / `UpdateParams.Locale` is not a supported locale                                                                 |
 | `ErrInvalidMemberName`     | A member name is missing, blank, or too long (a `*MemberNameError` naming the field)                                                    |
 | `ErrAlreadyMember`         | `AddMember` on an active member                                                                                                         |
 | `ErrEmailDomainNotAllowed` | `AddMember` of a person whose email is outside the workspace's [allowed email domains](../workspacesettings/README.md#sign-in-settings) |
@@ -212,6 +213,11 @@ is begun and committed by the method. A failure at any step rolls everything
 back. `CreateParams.Admin` and `UpdateParams.Admin` set the acting admin on
 the audit log; `nil` records a system-initiated event.
 
+`CreateParams.Locale` and `UpdateParams.Locale` set the workspace's default
+language, its `workspace.default_locale`
+[setting](../workspacesettings/README.md), in the same transaction, with the
+audit log entry its admins' own change has. Empty, the setting is left as it is.
+
 ## Metrics
 
 Declared in [metrics.go](metrics.go) (`bp_workspaces_<category>_...`). The gauges are read from the database once a second at most, and are the same on every instance: read them with `max()`.
@@ -225,12 +231,12 @@ Declared in [metrics.go](metrics.go) (`bp_workspaces_<category>_...`). The gauge
 
 ## Dependencies
 
-| Dependency                                            | Description                                                                                                                                       |
-|-------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`adminlogs.Handler`](../adminlogs/README.md)         | Audit log on `Create` / `Update` / `Delete` / `Restore`                                                                                           |
-| [`broker.Handler`](../broker/README.md)               | `WorkspaceCreated` / `WorkspaceUpdated` / `WorkspaceDeleted` / `WorkspacePlanChanged` outbox                                                      |
-| [`cachestore.Storer`](../cachestore/README.md)        | Redis cache layer                                                                                                                                 |
-| [`db.Handler`](../db/README.md)                       | Database access (read/write split)                                                                                                                |
-| [`settings.Handler`](../settings/README.md)           | Application settings, the purge delay included                                                                                                    |
-| [`WorkspaceSettings`](../workspacesettings/README.md) | Which member names (`DisabledNameField`) and pictures (`MemberPicturesUsed`) a workspace uses, and which email domains it allows (`EmailDomains`) |
-| `*zap.Logger`                                         | Structured logger                                                                                                                                 |
+| Dependency                                            | Description                                                                                                                                                                                      |
+|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`adminlogs.Handler`](../adminlogs/README.md)         | Audit log on `Create` / `Update` / `Delete` / `Restore`                                                                                                                                          |
+| [`broker.Handler`](../broker/README.md)               | `WorkspaceCreated` / `WorkspaceUpdated` / `WorkspaceDeleted` / `WorkspacePlanChanged` outbox                                                                                                     |
+| [`cachestore.Storer`](../cachestore/README.md)        | Redis cache layer                                                                                                                                                                                |
+| [`db.Handler`](../db/README.md)                       | Database access (read/write split)                                                                                                                                                               |
+| [`settings.Handler`](../settings/README.md)           | Application settings, the purge delay included                                                                                                                                                   |
+| [`WorkspaceSettings`](../workspacesettings/README.md) | Which member names (`DisabledNameField`) and pictures (`MemberPicturesUsed`) a workspace uses, and which email domains it allows (`EmailDomains`); sets its default language (`SetTx`, `Forget`) |
+| `*zap.Logger`                                         | Structured logger                                                                                                                                                                                |

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:33+0100\n"
+"POT-Creation-Date: 2026-12-24 13:51+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -324,7 +324,7 @@ msgid "%w: %dx%d"
 msgstr "%w : %dx%d"
 
 #: internal/pkg/storage/storer/local.go:316
-#: internal/pkg/workspaces/create.go:176 internal/pkg/oauth/resources.go:102
+#: internal/pkg/workspaces/create.go:221 internal/pkg/oauth/resources.go:102
 #, go-format
 msgid "%w: %q"
 msgstr "%w: %q"
@@ -893,7 +893,7 @@ msgstr "%w : identifiant absent ou trop long"
 msgid "%w: must be between 1 and %d characters"
 msgstr "%w : doit contenir entre 1 et %d caractères"
 
-#: internal/pkg/workspaces/create.go:169
+#: internal/pkg/workspaces/create.go:214
 #, go-format
 msgid ""
 "%w: must be lowercase letters and digits in words joined by single hyphens, "
@@ -1035,7 +1035,7 @@ msgstr "%w : jeton de rafraîchissement d’un autre client ou espace de travail
 msgid "%w: refresh token of another resource"
 msgstr "%w : jeton de rafraîchissement d’une autre ressource"
 
-#: internal/pkg/workspaces/create.go:43
+#: internal/pkg/workspaces/create.go:44
 #, go-format
 msgid "%w: reserved"
 msgstr "%w : réservé"
@@ -3434,7 +3434,7 @@ msgstr "échec de la création d'un dossier de travail : %w"
 
 #: internal/pkg/users/create.go:147 internal/pkg/users/update.go:91
 #: internal/pkg/settings/manipulate.go:186
-#: internal/pkg/workspaces/create.go:205 internal/pkg/workspaces/delete.go:164
+#: internal/pkg/workspaces/create.go:250 internal/pkg/workspaces/delete.go:164
 #: internal/pkg/workspaces/member.go:345 internal/pkg/workspaces/member.go:470
 #: internal/pkg/projects/create.go:515 internal/pkg/projects/delete.go:90
 #: internal/pkg/projects/group_write.go:330 internal/pkg/projects/update.go:163
@@ -4255,7 +4255,7 @@ msgstr "impossible de générer le secret des liens d’envoi : %w"
 msgid "failed to generate ticket: %w"
 msgstr "échec de la génération du ticket : %w"
 
-#: internal/pkg/workspaces/create.go:102
+#: internal/pkg/workspaces/create.go:110
 #, go-format
 msgid "failed to generate unique slug: %w"
 msgstr "impossible de générer un slug unique : %w"
@@ -4631,7 +4631,7 @@ msgstr "impossible de récupérer l'utilisateur : %w"
 msgid "failed to get workspace URL: %w"
 msgstr "échec de l’obtention de l’URL de l’espace de travail : %w"
 
-#: internal/pkg/workspaces/update.go:117
+#: internal/pkg/workspaces/update.go:121
 #, go-format
 msgid "failed to get workspace after update: %w"
 msgstr "impossible de récupérer l'espace de travail après mise à jour : %w"
@@ -4655,7 +4655,7 @@ msgstr "impossible de récupérer le lot de membres de l'espace de travail : %w"
 #: internal/pkg/mailing/handlers/workspace_revoke_admin.go:42
 #: internal/pkg/mailing/handlers/workspace_settings_cut.go:37
 #: internal/pkg/rest/resources/workspaces/route_patch_id.go:28
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:143
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:151
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.go:41
 #: internal/pkg/rest/resources/users/route_post.go:159
 #, go-format
@@ -6185,7 +6185,7 @@ msgid "failed to publish workspace admin message: %w"
 msgstr ""
 "impossible de publier le message d'administrateur d'espace de travail : %w"
 
-#: internal/pkg/workspaces/create.go:188
+#: internal/pkg/workspaces/create.go:233
 #, go-format
 msgid "failed to publish workspace created message: %w"
 msgstr "impossible de publier le message de création d'espace de travail : %w"
@@ -6208,14 +6208,14 @@ msgstr ""
 msgid "failed to publish workspace member message: %w"
 msgstr "impossible de publier le message de membre d'espace de travail : %w"
 
-#: internal/pkg/workspaces/update.go:163
+#: internal/pkg/workspaces/update.go:180
 #, go-format
 msgid "failed to publish workspace state changed message: %w"
 msgstr ""
 "échec de la publication du message de changement d’état de l’espace de "
 "travail : %w"
 
-#: internal/pkg/workspaces/update.go:175
+#: internal/pkg/workspaces/update.go:192
 #, go-format
 msgid "failed to publish workspace updated message: %w"
 msgstr ""
@@ -6611,7 +6611,7 @@ msgstr "impossible de lire le réglage du domaine de l’application : %w"
 msgid "failed to read the app domain: %w"
 msgstr "impossible de lire le domaine de l’application : %w"
 
-#: internal/pkg/mcp/tools.go:110
+#: internal/pkg/mcp/tools.go:136
 #, go-format
 msgid "failed to read the app's client: %w"
 msgstr "impossible de lire le client de l’application : %w"
@@ -6631,7 +6631,7 @@ msgstr "échec de la lecture de la taille maximale des appels : %w"
 msgid "failed to read the caller's membership: %w"
 msgstr "impossible de lire l'appartenance de l'appelant : %w"
 
-#: internal/pkg/mcp/tools.go:127
+#: internal/pkg/mcp/tools.go:153
 #, go-format
 msgid "failed to read the calls per minute: %w"
 msgstr "échec de la lecture des appels par minute : %w"
@@ -7060,6 +7060,12 @@ msgstr "échec de la lecture du fuseau horaire de l'espace de travail : %w"
 msgid "failed to read the workspace's %s switch: %w"
 msgstr "impossible de lire l’interrupteur %s de l’espace de travail : %w"
 
+#: internal/pkg/chats/default_channel.go:80
+#, go-format
+msgid "failed to read the workspace's default language: %w"
+msgstr ""
+"échec de la lecture de la langue par défaut de l’espace de travail : %w"
+
 #: internal/pkg/connections/methods.go:116
 #, go-format
 msgid "failed to read the workspace's password switch: %w"
@@ -7068,8 +7074,6 @@ msgstr ""
 
 #: internal/pkg/workspacesettings/get.go:158
 #: internal/pkg/workspacesettings/get.go:244
-#: internal/pkg/workspacesettings/set.go:58
-#: internal/pkg/workspacesettings/set.go:125
 #: internal/pkg/guests/availability.go:55 internal/pkg/calendars/module.go:217
 #: internal/pkg/oauth/resources.go:173
 #: internal/pkg/integrations/integration.go:141
@@ -7282,7 +7286,7 @@ msgstr "impossible d’enregistrer la confirmation : %w"
 msgid "failed to record the invitation: %w"
 msgstr "échec de l’enregistrement de l’invitation : %w"
 
-#: internal/pkg/workspacesettings/set.go:105
+#: internal/pkg/workspacesettings/set.go:153
 #, go-format
 msgid "failed to record the setting change: %w"
 msgstr "échec de l’enregistrement de la modification du paramètre : %w"
@@ -7687,6 +7691,12 @@ msgstr "impossible d’enregistrer le propriétaire : %w"
 msgid "failed to set the workspace state: %w"
 msgstr "impossible de changer l’état de l’espace de travail : %w"
 
+#: internal/pkg/workspaces/create.go:207
+#, go-format
+msgid "failed to set the workspace's default language: %w"
+msgstr ""
+"échec de la définition de la langue par défaut de l’espace de travail : %w"
+
 #: internal/pkg/mailing/compose.go:44
 #, go-format
 msgid "failed to set to address: %w"
@@ -7953,9 +7963,9 @@ msgstr "impossible de mettre à jour le mot de passe de l'utilisateur : %w"
 msgid "failed to update user: %w"
 msgstr "impossible de mettre à jour l'utilisateur : %w"
 
-#: internal/pkg/workspaces/update.go:204
+#: internal/pkg/workspaces/update.go:221
 #: internal/pkg/rest/resources/workspaces/route_patch.go:44
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:81
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:86
 #, go-format
 msgid "failed to update workspace: %w"
 msgstr "impossible de mettre à jour l'espace de travail : %w"
@@ -9356,7 +9366,7 @@ msgstr "les intégrations sont désactivées"
 msgid "integrations is stopping"
 msgstr "arrêt des intégrations"
 
-#: internal/pkg/mcp/tools.go:202
+#: internal/pkg/mcp/tools.go:228
 msgid "internal error: the call failed on the server"
 msgstr "erreur interne : l’appel a échoué sur le serveur"
 
@@ -10043,7 +10053,7 @@ msgstr "code de connexion invalide"
 msgid "invalid signing key"
 msgstr "clé de signature invalide"
 
-#: internal/pkg/workspaces/create.go:40
+#: internal/pkg/workspaces/create.go:41
 #: internal/pkg/rest/resources/saas/route_workspaces.go:168
 #: internal/pkg/rest/resources/saas/route_workspaces.go:169
 msgid "invalid slug"
@@ -10080,7 +10090,7 @@ msgstr "nom de statut invalide"
 msgid "invalid steps"
 msgstr "étapes invalides"
 
-#: internal/pkg/workspaces/create.go:49
+#: internal/pkg/workspaces/create.go:50
 msgid "invalid storage"
 msgstr "stockage invalide"
 
@@ -10181,6 +10191,10 @@ msgstr "espace de travail invalide"
 msgid "invalid workspace identifier"
 msgstr "identifiant d'espace de travail invalide"
 
+#: internal/pkg/workspaces/create.go:61
+msgid "invalid workspace locale"
+msgstr "langue d’espace de travail invalide"
+
 #: internal/pkg/workspaces/member_names.go:40
 msgid "invalid workspace member name"
 msgstr "nom de membre de l'espace de travail invalide"
@@ -10189,11 +10203,11 @@ msgstr "nom de membre de l'espace de travail invalide"
 msgid "invalid workspace setting registration"
 msgstr "enregistrement de paramètre d’espace de travail invalide"
 
-#: internal/pkg/workspacesettings/set.go:20
+#: internal/pkg/workspacesettings/set.go:21
 msgid "invalid workspace setting value"
 msgstr "valeur de paramètre d’espace de travail invalide"
 
-#: internal/pkg/workspaces/create.go:57
+#: internal/pkg/workspaces/create.go:58
 msgid "invalid workspace state"
 msgstr "état d’espace de travail invalide"
 
@@ -10587,7 +10601,7 @@ msgstr "aucun SaaS ne gère cette instance"
 msgid "no active members; seed users first (-t users)"
 msgstr "aucun membre actif ; créez d'abord des utilisateurs (-t users)"
 
-#: internal/pkg/mcp/tools.go:200
+#: internal/pkg/mcp/tools.go:226
 msgid "no authenticated caller"
 msgstr "aucun appelant authentifié"
 
@@ -11931,14 +11945,14 @@ msgstr ""
 msgid "slug already used"
 msgstr "ce slug est déjà utilisé"
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:74
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:139
-#: internal/pkg/rest/resources/workspaces/route_post.go:44
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:79
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:147
+#: internal/pkg/rest/resources/workspaces/route_post.go:45
 msgid "slug is already taken"
 msgstr "ce slug est déjà utilisé"
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:70
-#: internal/pkg/rest/resources/workspaces/route_post.go:41
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:75
+#: internal/pkg/rest/resources/workspaces/route_post.go:42
 #: internal/pkg/rest/resources/projects/route_patch_id.go:83
 #: internal/pkg/rest/resources/projectgroups/module.go:178
 msgid "slug is not valid"
@@ -12080,8 +12094,8 @@ msgstr "les étapes ne partent pas de la dernière version"
 msgid "storage %q: %w"
 msgstr "espace de stockage %q : %w"
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:66
-#: internal/pkg/rest/resources/workspaces/route_post.go:47
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:67
+#: internal/pkg/rest/resources/workspaces/route_post.go:48
 #: internal/pkg/rest/resources/storages/route_get_by_id.go:23
 #: internal/pkg/rest/resources/storages/route_patch.go:32
 #: internal/pkg/rest/resources/storages/route_put_default.go:24
@@ -12249,7 +12263,7 @@ msgstr "l’appel est terminé"
 msgid "the call is the whole series'"
 msgstr "l’appel est celui de toute la série"
 
-#: internal/pkg/mcp/tools.go:201
+#: internal/pkg/mcp/tools.go:227
 msgid "the call took too long and was stopped"
 msgstr "l’appel a pris trop de temps et a été arrêté"
 
@@ -12997,6 +13011,10 @@ msgstr "limite inconnue"
 msgid "unknown limit or negative value, see GET /plans/limits"
 msgstr "limite inconnue ou valeur négative, voir GET /plans/limits"
 
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:70
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:71
+#: internal/pkg/rest/resources/workspaces/route_post.go:50
+#: internal/pkg/rest/resources/workspaces/route_post.go:51
 #: internal/pkg/rest/resources/workspaces/route_post_members.go:42
 #: internal/pkg/rest/resources/workspaces/route_post_members.go:43
 #: internal/pkg/rest/resources/saas/route_workspaces.go:27
@@ -13330,7 +13348,7 @@ msgstr "le contenu envoyé ne correspond pas au type de média déclaré"
 msgid "usage must be a string with 1-255 characters"
 msgstr "l'usage doit être une chaîne de 1 à 255 caractères"
 
-#: internal/pkg/workspaces/create.go:45
+#: internal/pkg/workspaces/create.go:46
 msgid "used slug"
 msgstr "slug déjà utilisé"
 
@@ -13459,7 +13477,7 @@ msgstr ""
 msgid "workspace %s changed meanwhile"
 msgstr "l’espace de travail %s a changé entre-temps"
 
-#: internal/pkg/rest/resources/workspaces/route_patch_id.go:78
+#: internal/pkg/rest/resources/workspaces/route_patch_id.go:83
 msgid "workspace already has a storage"
 msgstr "l’espace de travail dispose déjà d'un espace de stockage"
 
@@ -13471,7 +13489,7 @@ msgstr "l'espace de travail n'existe pas"
 msgid "workspace is invalid"
 msgstr "l'espace de travail est invalide"
 
-#: internal/pkg/workspaces/create.go:96
+#: internal/pkg/workspaces/create.go:184
 #, go-format
 msgid "workspace name must be between 1 and %d characters"
 msgstr "le nom de l'espace de travail doit contenir entre 1 et %d caractères"
@@ -13484,7 +13502,7 @@ msgstr "le quota de l'espace de travail a été atteint"
 msgid "workspace setting has another kind"
 msgstr "le paramètre d’espace de travail est d’un autre type"
 
-#: internal/pkg/workspaces/create.go:54
+#: internal/pkg/workspaces/create.go:55
 msgid "workspace storage is already set"
 msgstr "l’espace de stockage de l'espace de travail est déjà configuré"
 
@@ -13615,6 +13633,11 @@ msgstr "Application iPad"
 msgctxt "client kind"
 msgid "iPhone app"
 msgstr "Application iPhone"
+
+#: internal/pkg/chats/default_channel.go:86
+msgctxt "default channel name"
+msgid "General"
+msgstr "Général"
 
 #: internal/pkg/i18n/locale.go:272
 msgctxt "month"

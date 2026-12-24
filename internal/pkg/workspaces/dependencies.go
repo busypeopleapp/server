@@ -10,6 +10,7 @@ import (
 	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/settings"
+	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -43,7 +44,7 @@ type Plans interface {
 }
 
 // WorkspaceSettings tells which member names and pictures a workspace uses,
-// and which email domains it allows.
+// and which email domains it allows, and sets its default language.
 type WorkspaceSettings interface {
 	// DisabledNameField names a member name being set that the workspace
 	// does not use ("title", "nickname"), "" when it uses them all.
@@ -54,6 +55,16 @@ type WorkspaceSettings interface {
 	// EmailDomains returns the email domains the workspace allows, nil
 	// allowing all.
 	EmailDomains(ctx context.Context, workspace types.IDV7) ([]string, error)
+	// SetTx changes settings of the workspace in a transaction.
+	SetTx(
+		ctx context.Context,
+		tx pgx.Tx,
+		workspace types.IDV7,
+		changes []workspacesettings.Change,
+		actor *types.IDV7,
+	) error
+	// Forget drops the cached settings of the workspace.
+	Forget(ctx context.Context, workspace types.IDV7)
 }
 
 // Settings is the subset of the settings handler used by the workspaces module.

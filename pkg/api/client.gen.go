@@ -3513,6 +3513,24 @@ func (e WorkspacesGroupMemberOutputKind) Valid() bool {
 	}
 }
 
+// Defines values for WorkspacesPatchIDInputLocale.
+const (
+	WorkspacesPatchIDInputLocaleEnUS WorkspacesPatchIDInputLocale = "en_US"
+	WorkspacesPatchIDInputLocaleFrFR WorkspacesPatchIDInputLocale = "fr_FR"
+)
+
+// Valid indicates whether the value is a known member of the WorkspacesPatchIDInputLocale enum.
+func (e WorkspacesPatchIDInputLocale) Valid() bool {
+	switch e {
+	case WorkspacesPatchIDInputLocaleEnUS:
+		return true
+	case WorkspacesPatchIDInputLocaleFrFR:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkspacesPatchIDInputState.
 const (
 	WorkspacesPatchIDInputStateActive   WorkspacesPatchIDInputState = "active"
@@ -3570,6 +3588,24 @@ func (e WorkspacesPostConnectionInputKind) Valid() bool {
 	case Oidc:
 		return true
 	case Saml:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkspacesPostInputLocale.
+const (
+	WorkspacesPostInputLocaleEnUS WorkspacesPostInputLocale = "en_US"
+	WorkspacesPostInputLocaleFrFR WorkspacesPostInputLocale = "fr_FR"
+)
+
+// Valid indicates whether the value is a known member of the WorkspacesPostInputLocale enum.
+func (e WorkspacesPostInputLocale) Valid() bool {
+	switch e {
+	case WorkspacesPostInputLocaleEnUS:
+		return true
+	case WorkspacesPostInputLocaleFrFR:
 		return true
 	default:
 		return false
@@ -14076,6 +14112,9 @@ type WorkspacesPatchIDInput struct {
 	// Description New workspace description; an empty string clears it
 	Description *string `json:"description"`
 
+	// Locale New default language of the workspace, that of the accounts created when inviting people to it: a supported locale, e.g. fr_FR
+	Locale *WorkspacesPatchIDInputLocale `json:"locale,omitempty"`
+
 	// Name New workspace name
 	Name *string `json:"name,omitempty"`
 
@@ -14094,6 +14133,9 @@ type WorkspacesPatchIDInput struct {
 	// Storage Storage identifier to assign. Allowed only when the workspace currently has no storage; sticky once set.
 	Storage *openapi_types.UUID `json:"storage"`
 }
+
+// WorkspacesPatchIDInputLocale New default language of the workspace, that of the accounts created when inviting people to it: a supported locale, e.g. fr_FR
+type WorkspacesPatchIDInputLocale string
 
 // WorkspacesPatchIDInputState New state: active (everything allowed), read_only (members only read) or locked (members only leave with their data)
 type WorkspacesPatchIDInputState string
@@ -14309,6 +14351,9 @@ type WorkspacesPostInput struct {
 	// Description New workspace description
 	Description *string `json:"description,omitempty"`
 
+	// Locale Default language of the workspace, that of the accounts created when inviting people to it: a supported locale, e.g. fr_FR (default: en_US)
+	Locale *WorkspacesPostInputLocale `json:"locale,omitempty"`
+
 	// Name New workspace name
 	Name string `json:"name"`
 
@@ -14324,6 +14369,9 @@ type WorkspacesPostInput struct {
 	// Storage Storage identifier to assign. When omitted or null, the instance default storage is used (or, while there is none, the first one created later). Immutable after creation.
 	Storage *openapi_types.UUID `json:"storage"`
 }
+
+// WorkspacesPostInputLocale Default language of the workspace, that of the accounts created when inviting people to it: a supported locale, e.g. fr_FR (default: en_US)
+type WorkspacesPostInputLocale string
 
 // WorkspacesPostMemberInput defines model for workspacesPostMemberInput.
 type WorkspacesPostMemberInput struct {
@@ -14631,6 +14679,11 @@ type WorkspacesWorkspaceBySlugOutput struct {
 	Description string             `json:"description"`
 	Id          openapi_types.UUID `json:"id"`
 
+	// Locale Default language of the workspace, that of the accounts created when inviting people to it; only in the answers instance admins get when listing, creating and updating workspaces
+	//
+	// Example: fr_FR
+	Locale *string `json:"locale,omitempty"`
+
 	// Managed Whether the SaaS that sells this instance manages the workspace: instance admins cannot change, delete nor restore it
 	Managed bool   `json:"managed"`
 	Name    string `json:"name"`
@@ -14777,6 +14830,11 @@ type WorkspacesWorkspaceOutput struct {
 	DeletedAt   *time.Time         `json:"deleted_at"`
 	Description string             `json:"description"`
 	Id          openapi_types.UUID `json:"id"`
+
+	// Locale Default language of the workspace, that of the accounts created when inviting people to it; only in the answers instance admins get when listing, creating and updating workspaces
+	//
+	// Example: fr_FR
+	Locale *string `json:"locale,omitempty"`
 
 	// Managed Whether the SaaS that sells this instance manages the workspace: instance admins cannot change, delete nor restore it
 	Managed bool   `json:"managed"`
