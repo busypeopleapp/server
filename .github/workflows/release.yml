@@ -42,6 +42,9 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-24.04
+    # The bot's key is a secret of this environment, which only next and main
+    # can use: a workflow changed on another branch can't read it.
+    environment: release-bot
     steps:
       - name: Check the version
         env:
