@@ -4,8 +4,6 @@ The control protocol between the API and the servers that carry the calls (nodes
 
 This package uses no database, broker or setting, so that a node needs only the API's address and its own key.
 
-> Only the SFU uses it yet: `cmd/turn` still reads the instance settings.
-
 ## Connection
 
 | Item           | Value                                                                                    |

@@ -1,31 +1,29 @@
 // Package turn is the STUN/TURN server of calls, on pion/turn: it lets
 // call devices find their public address, and relays their media when
 // they cannot reach the SFU directly. It accepts the short-lived TURN REST
-// credentials the API hands out (chats.TURNCredentials). See README.md.
+// credentials the API hands out (package roomtoken), with the keys it gets
+// from the API (package callcontrol). See README.md.
 package turn
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/sha1" //nolint:gosec // TURN REST credentials are HMAC-SHA1
 	"crypto/tls"
-	"encoding/base64"
-	"errors"
 	"fmt"
 	"net"
 	"net/netip"
 	"strconv"
 	"strings"
 	"sync"
-	"time"
+	"sync/atomic"
 
 	"github.com/pion/turn/v5"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 
-	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/callcontrol"
 	"busypeople.tech/server/internal/pkg/log"
-	"busypeople.tech/server/internal/pkg/settings"
+	"busypeople.tech/server/internal/pkg/metrics/exporter"
+	"busypeople.tech/server/pkg/version"
 )
 
 // Reasons a request is refused, in the refused_total metric.
@@ -35,26 +33,29 @@ const (
 	RefusedPeer  = "peer"
 )
 
-// ErrNoSecret is returned when calls.turn_secret is empty: no credential
-// can be checked.
-var ErrNoSecret = errors.New("calls.turn_secret is empty")
-
 // Module is the fx module of the STUN/TURN server.
 var Module = fx.Module("turn",
 	fx.Provide(newConfig),
-	fx.Provide(fx.Annotate(
-		newWithHooks,
-		fx.From(new(*settings.Instance)),
-	)),
+	fx.Provide(fx.Annotate(newWithHooks, fx.From(new(*exporter.Instance)))),
 	fx.Invoke(func(*Instance) {}),
 )
 
 // Instance is the STUN/TURN server.
 type Instance struct {
-	cfg      Config
-	settings Settings
-	logger   *zap.Logger
-	allowed  []netip.Prefix
+	cfg     Config
+	metrics Metrics
+	logger  *zap.Logger
+	allowed []netip.Prefix
+	control *callcontrol.Client
+	meter   *callcontrol.Meter
+	// sent counts the bytes sent, to the clients and to their peers.
+	sent atomic.Uint64
+	// keys are the API's, by identifier; nil until it gave them.
+	keys atomic.Pointer[map[string]callcontrol.TURNKey]
+
+	// running is the control channel's, ended by cancel.
+	running sync.WaitGroup
+	cancel  context.CancelFunc
 
 	mu     sync.Mutex
 	server *turn.Server
@@ -67,8 +68,9 @@ type Instance struct {
 	held map[string]int
 }
 
-// New creates the STUN/TURN server. Bridged (fx.From) params come first.
-func New(sts Settings, cfg Config, logger *zap.Logger) (*Instance, error) {
+// New creates the STUN/TURN server, which connects to the API with dial. The
+// metrics server takes its configuration from the API.
+func New(dial callcontrol.Dialer, m Metrics, cfg Config, logger *zap.Logger) (*Instance, error) {
 	allowed := make([]netip.Prefix, 0, len(cfg.AllowedPeers))
 	for _, raw := range cfg.AllowedPeers {
 		prefix, err := netip.ParsePrefix(strings.TrimSpace(raw))
@@ -77,23 +79,33 @@ func New(sts Settings, cfg Config, logger *zap.Logger) (*Instance, error) {
 		}
 		allowed = append(allowed, prefix.Masked())
 	}
-	return &Instance{
-		cfg:      cfg,
-		settings: sts,
-		logger:   log.ComponentLogger(logger, "turn"),
-		allowed:  allowed,
-		held:     map[string]int{},
-	}, nil
+	i := &Instance{
+		cfg:     cfg,
+		metrics: m,
+		logger:  log.ComponentLogger(logger, "turn"),
+		allowed: allowed,
+		cancel:  func() {},
+		held:    map[string]int{},
+	}
+	i.meter = callcontrol.NewMeter(i.sent.Load)
+	i.control = callcontrol.NewClient(dial, i,
+		callcontrol.Identity{Version: version.Semver(), PublicIPs: []string{cfg.PublicIP}}, cfg.Control, logger)
+	return i, nil
 }
 
 // Start listens on UDP and TCP (the same port), and on TLS when a
-// certificate is set, then serves.
+// certificate is set, then serves. It connects to the API, and stays
+// connected until [Instance.Stop]: relays are refused until the API gave the
+// keys.
 func (i *Instance) Start(ctx context.Context) error {
-	relay := &turn.RelayAddressGeneratorPortRange{
-		RelayAddress: net.ParseIP(i.cfg.PublicIP),
-		Address:      i.cfg.RelayAddress,
-		MinPort:      i.cfg.RelayPortMin,
-		MaxPort:      i.cfg.RelayPortMax,
+	relay := &countedRelays{
+		RelayAddressGeneratorPortRange: &turn.RelayAddressGeneratorPortRange{
+			RelayAddress: net.ParseIP(i.cfg.PublicIP),
+			Address:      i.cfg.RelayAddress,
+			MinPort:      i.cfg.RelayPortMin,
+			MaxPort:      i.cfg.RelayPortMax,
+		},
+		sent: &i.sent,
 	}
 	lc := &net.ListenConfig{}
 	udp, tcp, err := listenBoth(ctx, lc, i.cfg.Listen)
@@ -101,7 +113,11 @@ func (i *Instance) Start(ctx context.Context) error {
 		return err
 	}
 	listeners := []turn.ListenerConfig{
-		{Listener: tcp, RelayAddressGenerator: relay, PermissionHandler: i.permit},
+		{
+			Listener:              &countedListener{Listener: tcp, sent: &i.sent},
+			RelayAddressGenerator: relay,
+			PermissionHandler:     i.permit,
+		},
 	}
 	tlsPort, tlsAddr := 0, ""
 	if i.cfg.TLSCertFile != "" {
@@ -120,7 +136,7 @@ func (i *Instance) Start(ctx context.Context) error {
 		tlsPort = portOf(raw.Addr())
 		tlsAddr = raw.Addr().String()
 		listeners = append(listeners, turn.ListenerConfig{
-			Listener: tls.NewListener(raw, &tls.Config{
+			Listener: tls.NewListener(&countedListener{Listener: raw, sent: &i.sent}, &tls.Config{
 				MinVersion:     tls.VersionTLS12,
 				GetCertificate: certs.get,
 			}),
@@ -137,7 +153,10 @@ func (i *Instance) Start(ctx context.Context) error {
 		QuotaHandler:  i.quota,
 		LoggerFactory: loggerFactory{logger: i.logger},
 		PacketConnConfigs: []turn.PacketConnConfig{
-			{PacketConn: udp, RelayAddressGenerator: relay, PermissionHandler: i.permit},
+			{
+				PacketConn:            &countedPackets{PacketConn: udp, sent: &i.sent},
+				RelayAddressGenerator: relay, PermissionHandler: i.permit,
+			},
 		},
 		ListenerConfigs: listeners,
 		EventHandler: turn.EventHandler{
@@ -165,11 +184,17 @@ func (i *Instance) Start(ctx context.Context) error {
 		fields = append(fields, zap.String("tls_address", tlsAddr))
 	}
 	i.logger.Info("TURN server listening", fields...)
+	// Not the start's context, which ends with it.
+	running, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	i.cancel = cancel
+	i.running.Go(func() { i.control.Run(running) })
 	return nil
 }
 
-// Stop closes the listeners and every relay.
+// Stop closes the control channel, the listeners and every relay.
 func (i *Instance) Stop() error {
+	i.cancel()
+	i.running.Wait()
 	i.mu.Lock()
 	server := i.server
 	i.server = nil
@@ -209,8 +234,12 @@ func (i *Instance) Allocations() int {
 
 // newWithHooks bridges its first params (fx.From), then serves while the
 // app runs.
-func newWithHooks(sts Settings, lc fx.Lifecycle, cfg Config, logger *zap.Logger) (*Instance, error) {
-	i, err := New(sts, cfg, logger)
+func newWithHooks(m Metrics, lc fx.Lifecycle, cfg Config, logger *zap.Logger) (*Instance, error) {
+	dial, err := callcontrol.Dial(cfg.ControlURL, cfg.ControlKey)
+	if err != nil {
+		return nil, err
+	}
+	i, err := New(dial, m, cfg, logger)
 	if err != nil {
 		return nil, err
 	}
@@ -250,44 +279,6 @@ func portOf(addr net.Addr) int {
 	_, raw, _ := net.SplitHostPort(addr.String())
 	port, _ := strconv.Atoi(raw)
 	return port
-}
-
-// authenticate checks TURN REST credentials: the username is
-// `<expiry unix time>:<user id>`, the password the base64 HMAC-SHA1 of
-// the username with calls.turn_secret. It returns the user id, for the
-// quota, and the key pion checks the request's integrity with.
-func (i *Instance) authenticate(ra *turn.RequestAttributes) (string, []byte, bool) {
-	expiry, user, ok := strings.Cut(ra.Username, ":")
-	if !ok || user == "" {
-		return "", nil, false
-	}
-	unix, err := strconv.ParseInt(expiry, 10, 64)
-	if err != nil || time.Unix(unix, 0).Before(time.Now()) {
-		return "", nil, false
-	}
-	secret, err := i.secret()
-	if err != nil {
-		i.logger.Error("failed to read the TURN secret", zap.Error(err))
-		return "", nil, false
-	}
-	mac := hmac.New(sha1.New, []byte(secret))
-	mac.Write([]byte(ra.Username))
-	password := base64.StdEncoding.EncodeToString(mac.Sum(nil))
-	return user, turn.GenerateAuthKey(ra.Username, ra.Realm, password), true
-}
-
-// secret reads calls.turn_secret.
-func (i *Instance) secret() (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	secret, err := i.settings.GetString(ctx, chats.SettingsCategory, chats.SettingsCallTURNSecret)
-	if err != nil {
-		return "", err
-	}
-	if secret == "" {
-		return "", ErrNoSecret
-	}
-	return secret, nil
 }
 
 // quota refuses a relay to a user who holds UserAllocations already.

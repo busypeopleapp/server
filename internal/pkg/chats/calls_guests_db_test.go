@@ -45,7 +45,7 @@ func Test_GuestsInCalls_SQL(t *testing.T) {
 	m.workspaces.On("Get", mock.Anything, ws).Return(testhelpers.GetTestWorkspace(t), nil).Maybe()
 	m.workspaceSettings.On("Int", mock.Anything, ws, chats.WorkspaceCallMaxParticipants).Return(int64(2), nil).Maybe()
 	for _, key := range []settings.Key{
-		chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret,
+		chats.SettingsCallICEURLs,
 	} {
 		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("secret", nil).Maybe()
 	}

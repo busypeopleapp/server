@@ -33,6 +33,7 @@ func placeCalls(t *testing.T, m *mocks, tx pgx.Tx) types.IDV7 {
 			token, tokenErr := json.Marshal(c)
 			return callnodes.RoomAccess{URL: "wss://sfu.test", Token: string(token)}, tokenErr
 		}).Maybe()
+	m.callNodes.EXPECT().TURNCredentials(mock.Anything, mock.Anything, mock.Anything).Return("", "", nil).Maybe()
 	return node
 }
 

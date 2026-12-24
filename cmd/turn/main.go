@@ -1,7 +1,8 @@
 // Command turn is the STUN/TURN server of calls: it lets call devices find
 // their public address, and relays their media through NATs and firewalls,
-// accepting the short-lived credentials the API derives
-// (chats.TURNCredentials, the TURN REST scheme). See README.md.
+// accepting the short-lived credentials the API derives (the TURN REST
+// scheme). It needs only the API's address and the key of its call node: the
+// API sends it its configuration. See README.md.
 package main
 
 import (
@@ -12,14 +13,8 @@ import (
 
 	"go.uber.org/fx"
 
-	"busypeople.tech/server/internal/pkg/adminlogs"
-	"busypeople.tech/server/internal/pkg/broker"
-	"busypeople.tech/server/internal/pkg/cachestore"
-	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/metrics/exporter"
-	"busypeople.tech/server/internal/pkg/metrics/exportersettings"
-	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/internal/pkg/turn"
 	"busypeople.tech/server/pkg/config"
 )
@@ -38,18 +33,10 @@ func main() {
 
 	app := fx.New(
 		fx.NopLogger,
-		adminlogs.Module,
-		broker.Module,
-		// The settings events tell when calls.turn_secret or the metrics
-		// settings change.
-		broker.ReceiveOnly(broker.ChannelSettings),
-		cachestore.Module,
-		db.Module,
 		log.Module,
 		log.Server(log.ServerTURN),
-		settings.Module,
 		turn.Module,
-		exportersettings.Module(exporter.RoleTURN),
+		exporter.Module(exporter.RoleTURN),
 	)
 	if err := app.Start(context.Background()); err != nil {
 		fmt.Fprintf(os.Stderr, "Error starting the TURN server: %s\n", err.Error())

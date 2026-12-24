@@ -4,7 +4,7 @@ Serves the [metrics](../README.md) to Prometheus (pull mode), from a server of i
 
 ## Settings
 
-[`exportersettings`](../exportersettings) reads them and gives them to this package, which reads nothing itself: the SFU gets them from the API, over the [control channel](../../callcontrol/README.md). `SFU_METRICS_LISTEN` replaces `sfu_listen` on one SFU.
+[`exportersettings`](../exportersettings) reads them and gives them to this package, which reads nothing itself: the SFU and TURN servers get them from the API, over the [control channel](../../callcontrol/README.md). `SFU_METRICS_LISTEN` and `TURN_METRICS_LISTEN` replace the listen address on one server.
 
 Instance settings, category `metrics`. A change applies right away: the server starts, moves or stops, and takes the new access rules and prefix, on every instance (they follow the settings channel).
 
@@ -47,7 +47,7 @@ None for this package. Those of `exportersettings`:
 
 ```go
 fx.New(
-    exportersettings.Module(exporter.RoleServer), // follows the instance settings
+    exportersettings.Module(), // follows the instance settings
     // or exporter.Module(exporter.RoleSFU), configured with Apply
     // ...
 )

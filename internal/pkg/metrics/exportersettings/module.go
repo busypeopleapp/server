@@ -20,9 +20,9 @@ import (
 
 // Module is the fx module of the metrics server of a binary, configured by
 // the instance settings.
-func Module(role exporter.Role) fx.Option {
+func Module() fx.Option {
 	return fx.Options(
-		exporter.Module(role),
+		exporter.Module(exporter.RoleServer),
 		fx.Module("metrics.settings",
 			fx.Provide(fx.Annotate(New, fx.From(
 				new(*settings.Instance), new(*broker.Instance), new(*exporter.Instance),
@@ -37,23 +37,18 @@ type Instance struct {
 	settings Settings
 	broker   Broker
 	exporter Exporter
-	role     exporter.Role
 	logger   *zap.Logger
 }
 
 // New creates what configures a binary's metrics server. Bridged (fx.From)
 // params come first so the annotation maps them positionally.
-func New(s Settings, b Broker, e Exporter, role exporter.Role, logger *zap.Logger) *Instance {
-	return &Instance{settings: s, broker: b, exporter: e, role: role, logger: log.ComponentLogger(logger, "metrics")}
+func New(s Settings, b Broker, e Exporter, logger *zap.Logger) *Instance {
+	return &Instance{settings: s, broker: b, exporter: e, logger: log.ComponentLogger(logger, "metrics")}
 }
 
 // Reload reads the settings, fresh, and applies them.
 func (i *Instance) Reload(ctx context.Context) error {
-	listen, ok := listenSetting[i.role]
-	if !ok {
-		return fmt.Errorf("unknown metrics role %q", i.role)
-	}
-	cfg, err := Read(ctx, i.settings, listen)
+	cfg, err := Read(ctx, i.settings, SettingServerListen)
 	if err != nil {
 		return err
 	}
@@ -85,15 +80,6 @@ func Read(ctx context.Context, s Settings, listen settings.Key) (exporter.Config
 		}
 	}
 	return cfg, nil
-}
-
-// listenSetting is the listen address setting of each role that reads the
-// instance settings.
-//
-//nolint:exhaustive // the SFU gets its metrics settings from the API
-var listenSetting = map[exporter.Role]settings.Key{
-	exporter.RoleServer: SettingServerListen,
-	exporter.RoleTURN:   SettingTURNListen,
 }
 
 // settingsHandler is the name of the handler following the settings.

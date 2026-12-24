@@ -44,7 +44,6 @@ import (
 	"busypeople.tech/server/internal/pkg/mcp"
 	"busypeople.tech/server/internal/pkg/memberpictures"
 	"busypeople.tech/server/internal/pkg/mermaid"
-	"busypeople.tech/server/internal/pkg/metrics/exporter"
 	"busypeople.tech/server/internal/pkg/metrics/exportersettings"
 	"busypeople.tech/server/internal/pkg/mfa"
 	"busypeople.tech/server/internal/pkg/notifications"
@@ -162,7 +161,7 @@ func coreModules() []fx.Option {
 		callnodes.Module,
 		db.Module,
 		documents.Module,
-		exportersettings.Module(exporter.RoleServer),
+		exportersettings.Module(),
 		files.Module,
 		geoip.Module,
 		gotenberg.Module,

@@ -76,15 +76,6 @@ func expectAccess(m *mocks, node types.IDV7) *roomtoken.Claims {
 	return claims
 }
 
-func TestTURNCredentials(t *testing.T) {
-	user, err := types.NewIDV7("01900000-0000-7000-8000-0000000000a1")
-	require.NoError(t, err)
-	username, credential := chats.TURNCredentials("turn-secret", user, time.Unix(1767225600, 0))
-	assert.Equal(t, "1767225600:01900000-0000-7000-8000-0000000000a1", username)
-	// Computed independently: base64(HMAC-SHA1(secret, username)).
-	assert.Equal(t, "SQMUBXiJ8UaPHnXvozDQwxTHH4U=", credential)
-}
-
 func TestInstance_StartCall(t *testing.T) {
 	ws, me, other := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
 	direct := testChat{ws: ws, id: types.NewIDV7Random(), kind: repository.ChatKindDirect,
@@ -151,7 +142,7 @@ func TestInstance_StartCall(t *testing.T) {
 		expectFlush(m, 2)
 		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallICEURLs).
 			Return("stun:stun.test:3478, turn:turn.test:3478?transport=udp,bogus", nil)
-		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallTURNSecret).Return("t", nil)
+		m.callNodes.EXPECT().TURNCredentials(mock.Anything, me, mock.Anything).Return("name", "credential", nil).Once()
 
 		started := testhelpers.WatchMetric(t, "bp_chats_calls_started_total")
 		access, err := i.StartCall(
@@ -201,7 +192,7 @@ func TestInstance_StartCall(t *testing.T) {
 		expectMessageEvent(m, direct, 4, chats.EventCallUpdated, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 1)
-		for _, key := range []settings.Key{chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret} {
+		for _, key := range []settings.Key{chats.SettingsCallICEURLs} {
 			m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("", nil)
 		}
 

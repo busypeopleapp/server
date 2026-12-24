@@ -3,10 +3,10 @@ package turn
 import (
 	"context"
 
-	"busypeople.tech/server/internal/pkg/settings"
+	"busypeople.tech/server/internal/pkg/metrics/exporter"
 )
 
-// Settings reads the secret of TURN credentials (calls.turn_secret).
-type Settings interface {
-	GetString(ctx context.Context, category, key settings.Key, forceRefresh ...bool) (string, error)
+// Metrics is the metrics server of the TURN server.
+type Metrics interface {
+	Apply(ctx context.Context, cfg exporter.Config)
 }

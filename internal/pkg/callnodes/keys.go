@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -282,6 +283,25 @@ func (i *Instance) rotateAfterTURNNode(ctx context.Context, q repository.Querier
 		return err
 	}
 	return i.settle(ctx, q, r, time.Now())
+}
+
+// signing is the key of a ring that signs what every node must accept: the
+// newest that all those in service hold. A node that holds none of the ring
+// does not count: it gets them all as it connects.
+func (r *ring) signing(now time.Time) *repository.CallsKey {
+	newest := 0
+	for _, n := range r.nodes {
+		if health := healthOf(n, now); health != HealthUp && health != HealthDown {
+			continue
+		}
+		newest = max(newest, slices.IndexFunc(r.keys, func(k *repository.CallsKey) bool {
+			return k.ID == db.ToString(n.AckedKey)
+		}))
+	}
+	if until := r.keys[newest].ValidUntil; until.Valid && !until.Time.After(now) {
+		newest = 0
+	}
+	return r.keys[newest]
 }
 
 // static tells whether an instance admin set the secret of a kind of key.

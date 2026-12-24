@@ -76,10 +76,12 @@ type Plans interface {
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (*plans.Plan, error)
 }
 
-// CallNodes places the calls on the SFUs, and lets devices into their rooms.
+// CallNodes places the calls on the SFUs, and lets devices into their rooms
+// and on the TURN servers.
 type CallNodes interface {
 	Place(ctx context.Context, tx pgx.Tx) (*types.IDV7, error)
 	Access(ctx context.Context, node types.IDV7, claims roomtoken.Claims) (callnodes.RoomAccess, error)
+	TURNCredentials(ctx context.Context, user types.IDV7, expires time.Time) (string, string, error)
 }
 
 // Broker is the subset of the broker used by chats.

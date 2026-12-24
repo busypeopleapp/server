@@ -260,6 +260,75 @@ func Test_Access_SQL(t *testing.T) {
 	require.ErrorIs(t, err, callnodes.ErrNoMediaServer, "the SFU was deleted")
 }
 
+func Test_TURNCredentials_SQL(t *testing.T) {
+	user, expires := types.NewIDV7Random(), time.Now().Add(time.Hour)
+
+	t.Run("the secret of an admin signs, as coturn takes it", func(t *testing.T) {
+		i, m, tx := getSQLInstance(t)
+		clearNodes(t, tx)
+		m.expectTURNSecret("set")
+		username, credential, err := i.TURNCredentials(t.Context(), user, expires)
+		require.NoError(t, err)
+		wantUsername, wantCredential := roomtoken.TURNCredentials("set", "", user, expires)
+		assert.Equal(t, wantUsername, username)
+		assert.Equal(t, wantCredential, credential)
+	})
+
+	i, m, tx := getSQLInstance(t)
+	clearNodes(t, tx)
+	anyLog(m)
+	m.expectTURNSecret("")
+	ctx := t.Context()
+	require.NoError(t, i.MaintainKeysOnce(ctx))
+	_, credential, err := i.TURNCredentials(ctx, user, expires)
+	require.NoError(t, err)
+	assert.Empty(t, credential, "no TURN server knows the key")
+
+	node := func(name string) types.IDV7 {
+		n, _, errCreate := i.Create(ctx, callnodes.CreateParams{
+			Kind: repository.CallNodeKindTurn, Name: name, TURNURLs: []string{"turn:" + name + ".test"}, Capacity: 10,
+		})
+		require.NoError(t, errCreate)
+		return n.ID
+	}
+	first, second := node("a"), node("b")
+	// signedBy is the key that signs, whose secret must be the right one.
+	signedBy := func() string {
+		username, got, errSign := i.TURNCredentials(ctx, user, expires)
+		require.NoError(t, errSign)
+		parsed, errSign := roomtoken.ParseTURNUsername(username)
+		require.NoError(t, errSign)
+		keys, errSign := i.Keys(ctx, repository.CallKeyKindTurn)
+		require.NoError(t, errSign)
+		for _, k := range keys {
+			if k.ID == parsed.KeyID {
+				assert.Equal(t, roomtoken.TURNCredential(k.Secret, username), got)
+			}
+		}
+		return parsed.KeyID
+	}
+	ack := func(id types.IDV7, key string) {
+		exec(t, tx, `UPDATE calls_nodes SET last_seen_at = CLOCK_TIMESTAMP(), acked_key = $1 WHERE id = $2`, key, id)
+	}
+	old := signedBy()
+	ack(first, old)
+	ack(second, old)
+
+	state, err := i.RotateKey(ctx, repository.CallKeyKindTurn, false, nil)
+	require.NoError(t, err)
+	assert.Equal(t, old, signedBy(), "no TURN server holds the new key")
+	ack(first, *state.ID)
+	assert.Equal(t, old, signedBy(), "one of them does not")
+
+	// Deleted meanwhile: a third key, that the other does not hold either.
+	require.NoError(t, i.Delete(ctx, second, true, nil))
+	assert.Equal(t, *state.ID, signedBy(), "the newest that all of them hold")
+
+	state, err = i.RotateKey(ctx, repository.CallKeyKindTurn, true, nil)
+	require.NoError(t, err)
+	assert.Equal(t, *state.ID, signedBy(), "a key dropped signs nothing more")
+}
+
 func Test_Embedded_SQL(t *testing.T) {
 	c := newControl(t, "")
 	dial := c.Embedded("wss://api.example.test/v1/sfu", 50)

@@ -3,6 +3,7 @@ package callnodes
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/roomtoken"
+	"busypeople.tech/server/internal/pkg/sealed"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -81,6 +83,36 @@ func (i *Instance) Access(ctx context.Context, node types.IDV7, claims roomtoken
 		return RoomAccess{}, err
 	}
 	return RoomAccess{URL: db.ToString(row.Url), Token: token}, nil
+}
+
+// TURNCredentials lets a user open relays on the TURN servers: a username and
+// a credential, empty when nothing can sign them (no secret set by an
+// instance admin, and no TURN server registered).
+func (i *Instance) TURNCredentials(
+	ctx context.Context, user types.IDV7, expires time.Time,
+) (string, string, error) {
+	secret, err := i.settings.GetString(ctx, TURNSecretCategory, TURNSecretKey, true)
+	if err != nil {
+		return "", "", fmt.Errorf("failed to read the TURN secret: %w", err)
+	}
+	if secret != "" {
+		username, credential := roomtoken.TURNCredentials(secret, "", user, expires)
+		return username, credential, nil
+	}
+	r, err := i.ring(ctx, i.db.Write().GetRepository(), repository.CallKeyKindTurn)
+	if err != nil {
+		return "", "", err
+	}
+	if len(r.keys) == 0 || len(r.nodes) == 0 {
+		return "", "", nil
+	}
+	key := r.signing(time.Now())
+	opened, err := sealed.Open(i.key, key.Secret)
+	if err != nil {
+		return "", "", fmt.Errorf("failed to decrypt the key %s of the calls: %w", key.ID, err)
+	}
+	username, credential := roomtoken.TURNCredentials(string(opened), key.ID, user, expires)
+	return username, credential, nil
 }
 
 // signingKey is the key an SFU holds, or the current one when that key no

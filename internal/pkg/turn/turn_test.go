@@ -19,7 +19,7 @@ import (
 )
 
 func Test_Instance_STUN(t *testing.T) {
-	i := getInstance(t, testConfig(), secret)
+	i, _ := getInstance(t, testConfig(), secretKey(secret))
 	c := newClient(t, i.Addr(), "", "")
 
 	mapped, err := c.SendBindingRequest()
@@ -29,7 +29,7 @@ func Test_Instance_STUN(t *testing.T) {
 
 func Test_Instance_Relay(t *testing.T) {
 	t.Run("relays both ways with the API's credentials", func(t *testing.T) {
-		i := getInstance(t, testConfig(), secret)
+		i, _ := getInstance(t, testConfig(), secretKey(secret))
 		username, password := credentials(secret, types.NewIDV7Random(), time.Hour)
 		c := newClient(t, i.Addr(), username, password)
 
@@ -60,7 +60,7 @@ func Test_Instance_Relay(t *testing.T) {
 	})
 
 	t.Run("refuses bad credentials", func(t *testing.T) {
-		i := getInstance(t, testConfig(), secret)
+		i, _ := getInstance(t, testConfig(), secretKey(secret))
 		user := types.NewIDV7Random()
 		expired, expiredPassword := credentials(secret, user, -time.Minute)
 		forged, forgedPassword := credentials("another-secret", user, time.Hour)
@@ -81,7 +81,7 @@ func Test_Instance_Relay(t *testing.T) {
 	})
 
 	t.Run("refuses everyone without a secret", func(t *testing.T) {
-		i := getInstance(t, testConfig(), "")
+		i, _ := getInstance(t, testConfig(), secretKey(""))
 		username, password := credentials("", types.NewIDV7Random(), time.Hour)
 		c := newClient(t, i.Addr(), username, password)
 		_, err := c.Allocate()
@@ -92,7 +92,7 @@ func Test_Instance_Relay(t *testing.T) {
 func Test_Instance_Quota(t *testing.T) {
 	cfg := testConfig()
 	cfg.UserAllocations = 1
-	i := getInstance(t, cfg, secret)
+	i, _ := getInstance(t, cfg, secretKey(secret))
 	user := types.NewIDV7Random()
 	username, password := credentials(secret, user, time.Hour)
 
@@ -122,7 +122,7 @@ func Test_Instance_Peers(t *testing.T) {
 	t.Run("refuses a loopback peer by default", func(t *testing.T) {
 		cfg := testConfig()
 		cfg.AllowedPeers = nil
-		i := getInstance(t, cfg, secret)
+		i, _ := getInstance(t, cfg, secretKey(secret))
 		username, password := credentials(secret, types.NewIDV7Random(), time.Hour)
 		c := newClient(t, i.Addr(), username, password)
 		_, err := c.Allocate()
@@ -137,7 +137,7 @@ func Test_Instance_Peers(t *testing.T) {
 	t.Run("refuses an invalid allowed range", func(t *testing.T) {
 		cfg := testConfig()
 		cfg.AllowedPeers = []string{"10.0.0.0/33"}
-		_, err := turn.New(mocks.NewSettings(t), cfg, zap.NewNop())
+		_, err := turn.New(nil, mocks.NewMetrics(t), cfg, zap.NewNop())
 		require.Error(t, err)
 	})
 }
@@ -188,7 +188,7 @@ func Test_Instance_TLS(t *testing.T) {
 	certFile, keyFile := writeCert(t, dir, "first.example.com")
 	cfg := testConfig()
 	cfg.TLSCertFile, cfg.TLSKeyFile = certFile, keyFile
-	i := getInstance(t, cfg, secret)
+	i, _ := getInstance(t, cfg, secretKey(secret))
 	require.NotEmpty(t, i.TLSAddr())
 
 	served := func() string {
@@ -229,20 +229,20 @@ func Test_Instance_Start(t *testing.T) {
 	t.Run("fails on a certificate it cannot read", func(t *testing.T) {
 		cfg := testConfig()
 		cfg.TLSCertFile, cfg.TLSKeyFile = "/nonexistent/cert.pem", "/nonexistent/key.pem"
-		i, err := turn.New(mocks.NewSettings(t), cfg, zap.NewNop())
+		i, err := turn.New(nil, mocks.NewMetrics(t), cfg, zap.NewNop())
 		require.NoError(t, err)
 		require.Error(t, i.Start(t.Context()))
 	})
 
 	t.Run("serves UDP and TCP on one port", func(t *testing.T) {
-		i := getInstance(t, testConfig(), secret)
+		i, _ := getInstance(t, testConfig(), secretKey(secret))
 		conn, err := net.Dial("tcp", i.Addr())
 		require.NoError(t, err)
 		_ = conn.Close()
 	})
 
 	t.Run("stops twice", func(t *testing.T) {
-		i := getInstance(t, testConfig(), secret)
+		i, _ := getInstance(t, testConfig(), secretKey(secret))
 		require.NoError(t, i.Stop())
 		require.NoError(t, i.Stop())
 		assert.Zero(t, i.Allocations())

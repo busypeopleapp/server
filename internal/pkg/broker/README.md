@@ -145,7 +145,7 @@ broker.RegisterHandler("my_handler", broker.ChannelNormal, messages.TypeUserLogi
 )
 ```
 
-A process consumes every channel unless its fx app adds `broker.ReceiveOnly(channels...)`: a process that handles only some messages (the SFU) must not consume the shared queues of the others, or it would requeue every message of them.
+A process consumes every channel unless its fx app adds `broker.ReceiveOnly(channels...)`: a process that handles only some messages must not consume the shared queues of the others, or it would requeue every message of them.
 
 All handlers for a message run within a single database transaction. If any handler returns an error, the transaction is rolled back and the message is requeued (Nack). On routed channels, a message that has no handler or whose handler failed is acknowledged and dropped instead: the queue belongs to the instance, so a requeue would loop on it, and routed delivery is at most once (clients catch up from the database).
 

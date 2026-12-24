@@ -56,7 +56,7 @@ func newEventCalls(t *testing.T) *eventCalls {
 	m.workspaceSettings.On("Int", mock.Anything, f.ws, chats.WorkspaceCallMaxParticipants).
 		Return(int64(1), nil).Maybe()
 	for _, key := range []settings.Key{
-		chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret,
+		chats.SettingsCallICEURLs,
 	} {
 		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("secret", nil).Maybe()
 	}
