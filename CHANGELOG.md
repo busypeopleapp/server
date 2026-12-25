@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### database
+- registry of the SFU and TURN servers, and keys of the calls ([#45](https://github.com/busypeopleapp/server/issues/45)) ([a6f94a9](https://github.com/busypeopleapp/server/commit/a6f94a95dc28f5c54f73268f2f88ae7cf9c0eb00))
+
+#### documentation
+- registry of the SFU and TURN servers, and keys of the calls ([#45](https://github.com/busypeopleapp/server/issues/45)) ([a6f94a9](https://github.com/busypeopleapp/server/commit/a6f94a95dc28f5c54f73268f2f88ae7cf9c0eb00))
+
+#### foundation
+- registry of the SFU and TURN servers, and keys of the calls ([#45](https://github.com/busypeopleapp/server/issues/45)) ([a6f94a9](https://github.com/busypeopleapp/server/commit/a6f94a95dc28f5c54f73268f2f88ae7cf9c0eb00))
+
+#### translations
+- registry of the SFU and TURN servers, and keys of the calls ([#45](https://github.com/busypeopleapp/server/issues/45)) ([a6f94a9](https://github.com/busypeopleapp/server/commit/a6f94a95dc28f5c54f73268f2f88ae7cf9c0eb00))
+
+
 <a name="v1.11.0"></a>
 
 ## [v1.11.0] - 2026-12-24
