@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### translations
 - link every mail to its documentation page ([#52](https://github.com/busypeopleapp/server/issues/52)) ([dfb10ec](https://github.com/busypeopleapp/server/commit/dfb10ec3a1d474d32cf8b169af3d5743512765a9))
 
+### Fix
+
+#### documentation
+- start and stop the servers cleanly ([#53](https://github.com/busypeopleapp/server/issues/53)) ([665f19a](https://github.com/busypeopleapp/server/commit/665f19a606b5041e14f0bb5ec94027fc1a56296c))
+
+#### foundation
+- start and stop the servers cleanly ([#53](https://github.com/busypeopleapp/server/issues/53)) ([665f19a](https://github.com/busypeopleapp/server/commit/665f19a606b5041e14f0bb5ec94027fc1a56296c))
+
 
 <a name="v1.12.0"></a>
 
