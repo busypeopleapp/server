@@ -2,12 +2,8 @@ package chats
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/sha1" //nolint:gosec // the TURN REST scheme mandates HMAC-SHA1
-	"encoding/base64"
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 	"time"
 
@@ -56,16 +52,6 @@ type CallAccess struct {
 	ICEServers []ICEServer `json:"ice_servers,omitempty"`
 }
 
-// TURNCredentials derives short-lived TURN credentials (the TURN REST
-// scheme coturn and pion/turn support): the username is the expiry Unix
-// time and the user, the credential the base64 HMAC-SHA1 of the username.
-func TURNCredentials(secret string, user types.IDV7, expires time.Time) (string, string) {
-	username := strconv.FormatInt(expires.Unix(), 10) + ":" + user.String()
-	mac := hmac.New(sha1.New, []byte(secret))
-	mac.Write([]byte(username))
-	return username, base64.StdEncoding.EncodeToString(mac.Sum(nil))
-}
-
 // callAccess builds what a device needs to join a call: the SFU the call is
 // placed on, if any, and the STUN and TURN servers of the settings.
 // `guestSince` is when a guest was let in, zero for a member.
@@ -104,11 +90,20 @@ func (i *Instance) callAccess(
 	if err != nil {
 		return CallAccess{}, fmt.Errorf("failed to read the STUN/TURN servers: %w", err)
 	}
-	turnSecret, err := i.settings.GetString(ctx, SettingsCategory, SettingsCallTURNSecret)
-	if err != nil {
-		return CallAccess{}, fmt.Errorf("failed to read the TURN secret: %w", err)
+	stun, turn := iceServers(iceURLs)
+	if len(stun) > 0 {
+		out.ICEServers = append(out.ICEServers, ICEServer{URLs: stun})
 	}
-	out.ICEServers = iceServers(iceURLs, turnSecret, user, expires)
+	if len(turn) == 0 {
+		return out, nil
+	}
+	username, credential, err := i.callNodes.TURNCredentials(ctx, user, expires)
+	if err != nil {
+		return CallAccess{}, fmt.Errorf("failed to let a device use the TURN servers: %w", err)
+	}
+	if credential != "" {
+		out.ICEServers = append(out.ICEServers, ICEServer{URLs: turn, Username: username, Credential: credential})
+	}
 	return out, nil
 }
 
@@ -157,9 +152,9 @@ func (i *Instance) placeCall(ctx context.Context, o *op, row *repository.ChatsCa
 	return nil
 }
 
-// iceServers splits the configured STUN/TURN addresses: STUN servers need
-// no credentials, TURN ones get short-lived ones when a secret is set.
-func iceServers(urls, turnSecret string, user types.IDV7, expires time.Time) []ICEServer {
+// iceServers splits the configured addresses: those of the STUN servers,
+// which need no credentials, and those of the TURN ones.
+func iceServers(urls string) ([]string, []string) {
 	var stun, turn []string
 	for u := range strings.SplitSeq(urls, ",") {
 		switch u = strings.TrimSpace(u); {
@@ -169,13 +164,5 @@ func iceServers(urls, turnSecret string, user types.IDV7, expires time.Time) []I
 			turn = append(turn, u)
 		}
 	}
-	var out []ICEServer
-	if len(stun) > 0 {
-		out = append(out, ICEServer{URLs: stun})
-	}
-	if len(turn) > 0 && turnSecret != "" {
-		username, credential := TURNCredentials(turnSecret, user, expires)
-		out = append(out, ICEServer{URLs: turn, Username: username, Credential: credential})
-	}
-	return out
+	return stun, turn
 }

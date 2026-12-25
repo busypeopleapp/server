@@ -93,7 +93,7 @@ func TestInstance_CallHours(t *testing.T) {
 		expectFlush(m, 1)
 		// 4 h used, by 2 calls going on: this one gets half of the 6 h left.
 		expectCallUsage(m, ws, 4*time.Hour, 2)
-		for _, key := range []settings.Key{chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret} {
+		for _, key := range []settings.Key{chats.SettingsCallICEURLs} {
 			m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("", nil)
 		}
 

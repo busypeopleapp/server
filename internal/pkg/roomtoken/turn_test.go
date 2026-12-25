@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"busypeople.tech/server/internal/pkg/chats"
 	"busypeople.tech/server/internal/pkg/roomtoken"
 	"busypeople.tech/server/pkg/types"
 )
@@ -18,13 +17,21 @@ func TestTURNCredentials(t *testing.T) {
 
 	t.Run("without a key, as coturn takes them", func(t *testing.T) {
 		username, credential := roomtoken.TURNCredentials("secret", "", user, expires)
-		wantUsername, wantCredential := chats.TURNCredentials("secret", user, expires)
-		assert.Equal(t, wantUsername, username)
-		assert.Equal(t, wantCredential, credential)
+		assert.Equal(t, strconv.FormatInt(expires.Unix(), 10)+":"+user.String(), username)
+		assert.Equal(t, roomtoken.TURNCredential("secret", username), credential)
 
 		got, err := roomtoken.ParseTURNUsername(username)
 		require.NoError(t, err)
 		assert.Equal(t, roomtoken.TURNUser{ExpiresAt: expires, User: user}, got)
+	})
+
+	t.Run("as another implementation computes them", func(t *testing.T) {
+		known, err := types.NewIDV7("01900000-0000-7000-8000-0000000000a1")
+		require.NoError(t, err)
+		username, credential := roomtoken.TURNCredentials("turn-secret", "", known, time.Unix(1767225600, 0))
+		assert.Equal(t, "1767225600:01900000-0000-7000-8000-0000000000a1", username)
+		// Computed independently: base64(HMAC-SHA1(secret, username)).
+		assert.Equal(t, "SQMUBXiJ8UaPHnXvozDQwxTHH4U=", credential)
 	})
 
 	t.Run("with a key, which the username names", func(t *testing.T) {

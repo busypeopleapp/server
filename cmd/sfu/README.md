@@ -127,7 +127,7 @@ Only for **one API instance**. Every device of a call must reach the same room, 
 3. Run `cmd/sfu` with `SFU_CONTROL_URL`, the public address of the API, `SFU_CONTROL_KEY`, that key, and the `SFU_*` variables below. Each release ships it as the image `$CI_REGISTRY_IMAGE/sfu:<tag>` (signaling on `8090`; publish the UDP range too, or use host networking), and as `sfu-<os>-<arch>` binaries next to the server's (see [the images](../../deployments/compose/README.md#the-images)).
 4. Put it behind a TLS reverse proxy forwarding WebSocket upgrades to `SFU_LISTEN` (for example `wss://sfu.example.com/` to `:8090`), and set `SFU_TRUSTED_PROXIES` to that proxy's address, so the per-address connection limit sees the clients, not the proxy. The SFU only accepts sockets on the path of its registered address.
 5. Open the UDP port range on the SFU host to the internet, and set `SFU_PUBLIC_IPS` when it sits behind a 1:1 NAT.
-6. For people behind strict firewalls, run the TURN server ([`cmd/turn`](../turn/README.md)) and set `calls.ice_urls` and `calls.turn_secret`: browsers then relay through it to the SFU.
+6. For people behind strict firewalls, run the TURN server ([`cmd/turn`](../turn/README.md)) and set `calls.ice_urls`: browsers then relay through it to the SFU.
 
 The API servers then scale independently of calls: deploy them freely, add instances, calls keep running on the SFU. One key is for one process: two SFUs sharing it keep disconnecting each other, and the API reports it (`key_conflict_at`).
 

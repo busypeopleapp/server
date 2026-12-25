@@ -36,8 +36,9 @@ const (
 	// SettingsCallICEURLs lists the STUN and TURN servers of calls,
 	// comma-separated (`stun:...`, `turn:...`, `turns:...`). Setting type: string.
 	SettingsCallICEURLs settings.Key = "calls.ice_urls"
-	// SettingsCallTURNSecret is the secret shared with the TURN server,
-	// deriving short-lived credentials (TURN REST scheme).
+	// SettingsCallTURNSecret is the secret shared with TURN servers such as
+	// coturn, deriving short-lived credentials (TURN REST scheme). Empty, the
+	// callnodes package manages the keys of the registered ones.
 	// Setting type: string (sensitive).
 	SettingsCallTURNSecret settings.Key = "calls.turn_secret" //nolint:gosec // a setting key, not a secret
 )
@@ -188,7 +189,7 @@ func registerCallSettings() {
 			Title:     i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Calls TURN secret"),
 			Description: i18n.DefaultLocale.GetC(
 				settings.SETTING_DESCRIPTION_CONTEXT,
-				"Secret shared with the TURN server, from which short-lived call credentials are derived",
+				"Secret shared with TURN servers such as coturn. Empty, the server creates and rotates the keys of its own TURN servers",
 			),
 		},
 	); err != nil {

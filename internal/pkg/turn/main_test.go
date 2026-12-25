@@ -1,6 +1,7 @@
 package turn_test
 
 import (
+	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
@@ -11,6 +12,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -19,7 +21,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 
-	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/callcontrol"
+	"busypeople.tech/server/internal/pkg/roomtoken"
 	"busypeople.tech/server/internal/pkg/turn"
 	"busypeople.tech/server/pkg/types"
 	mocks "busypeople.tech/server/testhelpers/mocks/internals/turn"
@@ -45,25 +48,113 @@ func testConfig() turn.Config {
 		Realm:           realm,
 		AllowedPeers:    []string{"127.0.0.0/8"},
 		UserAllocations: 10,
+		Control:         callcontrol.DefaultTimings(),
 	}
 }
 
-// getInstance starts a TURN server whose calls.turn_secret is `sec`.
-func getInstance(t *testing.T, cfg turn.Config, sec string) *turn.Instance {
+// secretKey is the secret an instance admin set, without identifier.
+func secretKey(sec string) callcontrol.TURNKey { return callcontrol.TURNKey{Secret: sec} }
+
+// configWith is a configuration of the API.
+func configWith(keys ...callcontrol.TURNKey) callcontrol.Config {
+	return callcontrol.Config{Node: types.NewIDV7Random(), State: "active", TURNKeys: keys}
+}
+
+// api is the API of the tests, at the other end of the control channel.
+type api struct {
+	hellos chan callcontrol.Hello
+	loads  chan callcontrol.Load
+
+	mu    sync.Mutex
+	conn  callcontrol.Conn
+	cfg   callcontrol.Config
+	acked map[types.IDV7]bool
+}
+
+func (a *api) dial(context.Context) (callcontrol.Conn, error) {
+	node, mine := callcontrol.Pipe()
+	a.mu.Lock()
+	a.conn = mine
+	a.mu.Unlock()
+	go a.serve(mine)
+	return node, nil
+}
+
+func (a *api) serve(conn callcontrol.Conn) {
+	for {
+		m, err := conn.Read()
+		if err != nil {
+			return
+		}
+		if m.Type == callcontrol.TypeAck {
+			a.mu.Lock()
+			a.acked[m.ID] = true
+			a.mu.Unlock()
+			continue
+		}
+		if m.Type == callcontrol.TypeHello {
+			hello, _ := callcontrol.Decode[callcontrol.Hello](m)
+			_ = a.send(callcontrol.TypeWelcome, callcontrol.Welcome{Config: a.cfg, Clock: time.Now()})
+			a.hellos <- hello
+		}
+		if m.Type == callcontrol.TypeLoad {
+			load, _ := callcontrol.Decode[callcontrol.Load](m)
+			select {
+			case a.loads <- load:
+			default:
+			}
+		}
+		_ = conn.Write(callcontrol.Ack(m.ID))
+	}
+}
+
+func (a *api) send(kind callcontrol.Type, data any) types.IDV7 {
+	m, _ := callcontrol.NewMessage(kind, data)
+	a.mu.Lock()
+	conn := a.conn
+	a.mu.Unlock()
+	_ = conn.Write(m)
+	return m.ID
+}
+
+// configure gives the TURN server other keys, and waits until it has them.
+func (a *api) configure(t *testing.T, keys ...callcontrol.TURNKey) {
 	t.Helper()
-	sts := mocks.NewSettings(t)
-	sts.EXPECT().GetString(mock.Anything, chats.SettingsCategory, chats.SettingsCallTURNSecret).
-		Return(sec, nil).Maybe()
-	i, err := turn.New(sts, cfg, zap.NewNop())
+	id := a.send(callcontrol.TypeConfig, configWith(keys...))
+	require.Eventually(t, func() bool {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		return a.acked[id]
+	}, waitFor, time.Millisecond)
+}
+
+// anyMetrics accepts every configuration of the metrics server.
+func anyMetrics(t *testing.T) *mocks.Metrics {
+	t.Helper()
+	m := mocks.NewMetrics(t)
+	m.EXPECT().Apply(mock.Anything, mock.Anything).Maybe()
+	return m
+}
+
+// getInstance starts a TURN server that the API gave keys.
+func getInstance(t *testing.T, cfg turn.Config, keys ...callcontrol.TURNKey) (*turn.Instance, *api) {
+	t.Helper()
+	a := &api{
+		hellos: make(chan callcontrol.Hello, 4), loads: make(chan callcontrol.Load, 1),
+		cfg: configWith(keys...), acked: map[types.IDV7]bool{},
+	}
+	i, err := turn.New(a.dial, anyMetrics(t), cfg, zap.NewNop())
 	require.NoError(t, err)
 	require.NoError(t, i.Start(t.Context()))
 	t.Cleanup(func() { _ = i.Stop() })
-	return i
+	<-a.hellos
+	a.configure(t, keys...)
+	return i, a
 }
 
 // credentials are the API's TURN credentials of a user, lasting `ttl`.
 func credentials(sec string, user types.IDV7, ttl time.Duration) (string, string) {
-	return chats.TURNCredentials(sec, user, time.Now().Add(ttl))
+	return roomtoken.TURNCredentials(sec, "", user, time.Now().Add(ttl))
 }
 
 // newClient is a TURN client of the server over UDP.

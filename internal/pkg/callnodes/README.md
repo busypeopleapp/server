@@ -6,8 +6,6 @@ The registry of the servers that carry the calls (nodes: SFUs and TURN servers),
 
 Instance admins register the nodes, with the [routes](../rest/resources/callnodes/README.md) or with `INIT_CALLS_NODES` (see [initialization](../initialization/README.md)). Each gets a key of its own, to connect to the API.
 
-> The TURN servers do not connect yet: their nodes show as `registered`, and `cmd/turn` still reads the instance settings.
-
 ## Nodes
 
 - `Create` registers a node and returns its key, once: `bpn_` and 32 random bytes in base64url. The database holds only its SHA-256.
@@ -52,6 +50,8 @@ An SFU that is draining, lost or never connected gets no call: `ErrNoMediaServer
 `Place` locks the node's row until the end of the transaction, and so do `Update` and `Delete`: once a node is draining, no call can be placed on it. A node drained or deleted while a call is being placed is skipped for the next one.
 
 `Access` then gives a device the address of the SFU and a room token, signed with the newest key that this SFU acknowledged.
+
+`TURNCredentials` lets a user open relays on the TURN servers. A device may use any of them, so it signs with the newest key that all those in service (`up` or `down`) acknowledged. It gives none when no TURN server is registered, unless an instance admin set `calls.turn_secret`.
 
 ## Keys
 

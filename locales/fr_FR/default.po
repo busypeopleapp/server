@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 20:00+0100\n"
+"POT-Creation-Date: 2026-12-24 20:19+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -564,6 +564,13 @@ msgstr ""
 #, go-format
 msgid "%w: StartTLS: %w"
 msgstr "%w : StartTLS : %w"
+
+#: internal/pkg/turn/config.go:58
+#, go-format
+msgid ""
+"%w: TURN_CONTROL_URL (the API's public address) and TURN_CONTROL_KEY (the "
+"key of this call node) are required"
+msgstr "%w : TURN_CONTROL_URL (l’adresse publique de l’API) et TURN_CONTROL_KEY (la clé de ce nœud d’appels) sont obligatoires"
 
 #: cmd/githooks/commitmsg/main.go:139
 #, go-format
@@ -2354,10 +2361,6 @@ msgstr ""
 "les appels nécessitent les discussions, qui sont désactivées dans cet espace "
 "de travail"
 
-#: internal/pkg/turn/module.go:40
-msgid "calls.turn_secret is empty"
-msgstr "calls.turn_secret est vide"
-
 #: internal/pkg/rest/router.go:286
 msgid "cannot add route: OPTIONS is reserved for CORS"
 msgstr "impossible d'ajouter la route : OPTIONS est réservé au CORS"
@@ -3515,7 +3518,7 @@ msgstr "échec de la création d'un dossier de travail : %w"
 #: internal/pkg/settings/manipulate.go:186
 #: internal/pkg/workspaces/create.go:250 internal/pkg/workspaces/delete.go:164
 #: internal/pkg/workspaces/member.go:345 internal/pkg/workspaces/member.go:470
-#: internal/pkg/callnodes/keys.go:208 internal/pkg/callnodes/nodes.go:408
+#: internal/pkg/callnodes/keys.go:209 internal/pkg/callnodes/nodes.go:408
 #: internal/pkg/projects/create.go:515 internal/pkg/projects/delete.go:90
 #: internal/pkg/projects/group_write.go:330 internal/pkg/projects/update.go:163
 #: internal/pkg/erasures/request.go:116 internal/pkg/exports/export.go:269
@@ -3748,7 +3751,7 @@ msgstr "impossible de déchiffrer la valeur du réglage : %w"
 msgid "failed to decrypt the configuration of connection %s: %w"
 msgstr "impossible de déchiffrer la configuration de la connexion %s : %w"
 
-#: internal/pkg/callnodes/keys.go:119
+#: internal/pkg/callnodes/keys.go:120 internal/pkg/callnodes/placement.go:112
 #, go-format
 msgid "failed to decrypt the key %s of the calls: %w"
 msgstr "échec du déchiffrement de la clé %s des appels : %w"
@@ -4089,7 +4092,7 @@ msgstr "impossible d’encoder les options d’enregistrement : %w"
 msgid "failed to encode the status of a node: %w"
 msgstr "échec de l’encodage de l’état d’un nœud : %w"
 
-#: internal/pkg/callnodes/keys.go:343
+#: internal/pkg/callnodes/keys.go:363
 #, go-format
 msgid "failed to encrypt a key of the calls: %w"
 msgstr "échec du chiffrement d’une clé des appels : %w"
@@ -4914,10 +4917,15 @@ msgstr "impossible de conserver le ticket : %w"
 msgid "failed to leave a room: %w"
 msgstr "échec de la sortie d'un salon : %w"
 
-#: internal/pkg/chats/calls_access.go:99
+#: internal/pkg/chats/calls_access.go:85
 #, go-format
 msgid "failed to let a device into a room: %w"
 msgstr "échec de l’entrée d’un appareil dans une salle : %w"
+
+#: internal/pkg/chats/calls_access.go:102
+#, go-format
+msgid "failed to let a device use the TURN servers: %w"
+msgstr "échec de l’accès d’un appareil aux serveurs TURN : %w"
 
 #: internal/pkg/signin/identities.go:137
 #, go-format
@@ -5240,17 +5248,17 @@ msgstr "échec de la récupération des paramètres de l’espace de travail : %
 msgid "failed to listen on %s: %w"
 msgstr "échec de l’écoute sur %s : %w"
 
-#: internal/pkg/turn/module.go:245
+#: internal/pkg/turn/module.go:270
 #, go-format
 msgid "failed to listen on tcp %s: %w"
 msgstr "échec de l’écoute TCP sur %s : %w"
 
-#: internal/pkg/turn/module.go:118
+#: internal/pkg/turn/module.go:130
 #, go-format
 msgid "failed to listen on tls %s: %w"
 msgstr "échec de l’écoute TLS sur %s : %w"
 
-#: internal/pkg/turn/module.go:236
+#: internal/pkg/turn/module.go:261
 #, go-format
 msgid "failed to listen on udp %s: %w"
 msgstr "échec de l’écoute UDP sur %s : %w"
@@ -6123,7 +6131,7 @@ msgstr "impossible d’analyser le filtre de libellés : %w"
 msgid "failed to parse token"
 msgstr "impossible d'analyser le jeton d'authentification"
 
-#: internal/pkg/chats/calls_access.go:145
+#: internal/pkg/chats/calls_access.go:140
 #, go-format
 msgid "failed to place a call: %w"
 msgstr "échec du placement d’un appel : %w"
@@ -6703,7 +6711,7 @@ msgstr "impossible de lire la clé de licence MaxMind : %w"
 msgid "failed to read the STUN servers: %w"
 msgstr "échec de la lecture des serveurs STUN : %w"
 
-#: internal/pkg/chats/calls_access.go:105
+#: internal/pkg/chats/calls_access.go:91
 #, go-format
 msgid "failed to read the STUN/TURN servers: %w"
 msgstr "échec de la lecture des serveurs STUN/TURN : %w"
@@ -6719,8 +6727,8 @@ msgstr "impossible de lire les clés publiques du SaaS : %w"
 msgid "failed to read the TURN TLS certificate: %w"
 msgstr "échec de la lecture du certificat TLS du TURN : %w"
 
-#: internal/pkg/callnodes/config.go:61 internal/pkg/callnodes/keys.go:294
-#: internal/pkg/chats/calls_access.go:109
+#: internal/pkg/callnodes/config.go:61 internal/pkg/callnodes/keys.go:314
+#: internal/pkg/callnodes/placement.go:96
 #, go-format
 msgid "failed to read the TURN secret: %w"
 msgstr "échec de la lecture du secret TURN : %w"
@@ -7017,7 +7025,7 @@ msgstr "échec de la lecture de la longueur maximale des messages : %w"
 msgid "failed to read the metrics listen address: %w"
 msgstr "échec de la lecture de l'adresse d'écoute des métriques : %w"
 
-#: internal/pkg/metrics/exportersettings/module.go:84
+#: internal/pkg/metrics/exportersettings/module.go:79
 #, go-format
 msgid "failed to read the metrics setting %s: %w"
 msgstr "échec de la lecture du réglage de métriques %s : %w"
@@ -7313,7 +7321,7 @@ msgstr "impossible de vérifier si les intégrations sont autorisées : %w"
 msgid "failed to read whether integrations are on: %w"
 msgstr "impossible de vérifier si les intégrations sont activées : %w"
 
-#: internal/pkg/metrics/exportersettings/module.go:72
+#: internal/pkg/metrics/exportersettings/module.go:67
 #: internal/pkg/metrics/exportersettings/settings.go:100
 #, go-format
 msgid "failed to read whether metrics are enabled: %w"
@@ -7908,7 +7916,7 @@ msgstr "impossible de signer le secret client Apple : %w"
 msgid "failed to sign the upload link: %w"
 msgstr "impossible de signer le lien d’envoi : %w"
 
-#: internal/pkg/turn/module.go:154
+#: internal/pkg/turn/module.go:169
 #, go-format
 msgid "failed to start the TURN server: %w"
 msgstr "échec du démarrage du serveur TURN : %w"
@@ -9690,7 +9698,7 @@ msgstr "niveau d'accès invalide"
 msgid "invalid action link: %w"
 msgstr "lien d'action invalide : %w"
 
-#: internal/pkg/turn/module.go:76
+#: internal/pkg/turn/module.go:78
 #, go-format
 msgid "invalid allowed peer range %q: %w"
 msgstr "plage de pairs autorisés %q invalide : %w"
@@ -10914,7 +10922,7 @@ msgstr "pas de logo"
 msgid "no mailer client available"
 msgstr "aucun client de messagerie disponible"
 
-#: internal/pkg/callnodes/placement.go:20 internal/pkg/chats/calls_access.go:41
+#: internal/pkg/callnodes/placement.go:22 internal/pkg/chats/calls_access.go:37
 msgid "no media server can carry the call"
 msgstr "aucun serveur média ne peut prendre l’appel"
 
@@ -12526,7 +12534,7 @@ msgid "the Swagger UI reads the OpenAPI specifications: turn it off first"
 msgstr ""
 "l'interface Swagger lit les spécifications OpenAPI : désactivez-la d'abord"
 
-#: internal/pkg/callnodes/keys.go:52
+#: internal/pkg/callnodes/keys.go:53
 msgid "the TURN secret is set by an instance admin"
 msgstr "le secret TURN est défini par un administrateur de l’instance"
 
@@ -12676,7 +12684,7 @@ msgstr "le webhook de l’intégration n’est pas en pause"
 msgid "the issuer's discovery document could not be read"
 msgstr "le document de découverte de l’émetteur n’a pas pu être lu"
 
-#: internal/pkg/callnodes/keys.go:129
+#: internal/pkg/callnodes/keys.go:130
 #, go-format
 msgid "the key %s of the calls is not an Ed25519 one: %w"
 msgstr "la clé %s des appels n’est pas une clé Ed25519 : %w"
@@ -12685,7 +12693,7 @@ msgstr "la clé %s des appels n’est pas une clé Ed25519 : %w"
 msgid "the key backup reached 256 MiB"
 msgstr "la sauvegarde de clés a atteint 256 Mio"
 
-#: internal/pkg/callnodes/keys.go:55
+#: internal/pkg/callnodes/keys.go:56
 msgid "the key is already rotating"
 msgstr "la clé est déjà en cours de rotation"
 
@@ -13346,11 +13354,6 @@ msgstr "langue inconnue"
 #: internal/pkg/saas/workspaces.go:19
 msgid "unknown managed plan"
 msgstr "forfait géré inconnu"
-
-#: internal/pkg/metrics/exportersettings/module.go:54
-#, go-format
-msgid "unknown metrics role %q"
-msgstr "rôle de métriques inconnu %q"
 
 #: internal/pkg/rest/resources/documents/errors.go:39
 msgid "unknown node or mark type"
@@ -14640,7 +14643,7 @@ msgctxt "setting category description"
 msgid "Calendars of the workspace: personal, shared and project ones"
 msgstr "Agendas de l'espace de travail : personnels, partagés et de projet"
 
-#: internal/pkg/chats/settings.go:395
+#: internal/pkg/chats/settings.go:396
 msgctxt "setting category description"
 msgid "Chats and calls of the workspace"
 msgstr "Discussions et appels de l'espace de travail"
@@ -14678,7 +14681,7 @@ msgstr ""
 "Comment les membres se connectent à l’espace de travail, et qui peut en être "
 "membre"
 
-#: internal/pkg/chats/settings.go:90
+#: internal/pkg/chats/settings.go:91
 msgctxt "setting category description"
 msgid "Limits of the chats of every workspace"
 msgstr "Limites des discussions de chaque espace de travail"
@@ -14846,7 +14849,7 @@ msgctxt "setting category title"
 msgid "Calendars"
 msgstr "Agendas"
 
-#: internal/pkg/chats/settings.go:89 internal/pkg/chats/settings.go:394
+#: internal/pkg/chats/settings.go:90 internal/pkg/chats/settings.go:395
 msgctxt "setting category title"
 msgid "Chats"
 msgstr "Discussions"
@@ -14999,7 +15002,7 @@ msgstr ""
 "Autoriser les calendriers : personnels, partagés et de projet. Désactivés, "
 "ils sont indisponibles et conservés jusqu’à leur réactivation"
 
-#: internal/pkg/chats/settings.go:330
+#: internal/pkg/chats/settings.go:331
 msgctxt "setting description"
 msgid ""
 "Allow end-to-end encrypted chats: direct chats, groups and private channels. "
@@ -15015,7 +15018,7 @@ msgstr ""
 "pour des raisons de sécurité. Désactivées, aucune ne peut être créée et les "
 "existantes sont indisponibles jusqu'à leur réactivation"
 
-#: internal/pkg/chats/settings.go:339
+#: internal/pkg/chats/settings.go:340
 msgctxt "setting description"
 msgid ""
 "Allow restoring private chats with a recovery key when every device is lost"
@@ -15069,7 +15072,7 @@ msgctxt "setting description"
 msgid "CalDAV and .ics feeds of calendars, for calendar apps"
 msgstr "CalDAV et flux .ics des agendas, pour les applications de calendrier"
 
-#: internal/pkg/chats/settings.go:218
+#: internal/pkg/chats/settings.go:219
 msgctxt "setting description"
 msgid "Chats: channels, groups, direct messages, threads and calls"
 msgstr "Discussions : canaux, groupes, messages directs, fils et appels"
@@ -15208,12 +15211,12 @@ msgctxt "setting description"
 msgid "Force an SSL connection for SMTP"
 msgstr "Forcer une connexion SSL pour SMTP"
 
-#: internal/pkg/chats/settings.go:114
+#: internal/pkg/chats/settings.go:115
 msgctxt "setting description"
 msgid "Highest group size a workspace can allow"
 msgstr "Taille de groupe maximale qu’un espace de travail peut autoriser"
 
-#: internal/pkg/chats/settings.go:103
+#: internal/pkg/chats/settings.go:104
 msgctxt "setting description"
 msgid ""
 "Highest master password entropy, in bits, a workspace can require for "
@@ -15222,21 +15225,21 @@ msgstr ""
 "Entropie la plus élevée, en bits, qu’un espace de travail peut exiger du mot "
 "de passe maître des sauvegardes des discussions privées"
 
-#: internal/pkg/chats/settings.go:125
+#: internal/pkg/chats/settings.go:126
 msgctxt "setting description"
 msgid "Highest message length, in characters, a workspace can allow"
 msgstr ""
 "Longueur de message maximale, en caractères, qu’un espace de travail peut "
 "autoriser"
 
-#: internal/pkg/chats/settings.go:136
+#: internal/pkg/chats/settings.go:137
 msgctxt "setting description"
 msgid "Highest number of attachments per message a workspace can allow"
 msgstr ""
 "Nombre maximal de pièces jointes par message qu’un espace de travail peut "
 "autoriser"
 
-#: internal/pkg/chats/settings.go:167
+#: internal/pkg/chats/settings.go:168
 msgctxt "setting description"
 msgid "Highest number of people in a call a workspace can allow"
 msgstr ""
@@ -15506,7 +15509,7 @@ msgstr ""
 "Plus grand groupe, en membres, qu'un espace de travail peut laisser notifier "
 "par une mention dans un document ; 100 au plus"
 
-#: internal/pkg/chats/settings.go:380
+#: internal/pkg/chats/settings.go:381
 msgctxt "setting description"
 msgid ""
 "Let members add their own images as call backgrounds, and share them with "
@@ -15639,12 +15642,12 @@ msgstr ""
 "Ligne en bas de chaque e-mail, comme le nom et l’adresse de l’organisation "
 "qui l’envoie. La même dans toutes les langues ; absente si elle est vide."
 
-#: internal/pkg/chats/settings.go:236
+#: internal/pkg/chats/settings.go:237
 msgctxt "setting description"
 msgid "Longest chat message, in characters"
 msgstr "Message de discussion le plus long, en caractères"
 
-#: internal/pkg/chats/settings.go:250
+#: internal/pkg/chats/settings.go:251
 msgctxt "setting description"
 msgid "Longest chat sync window, in months"
 msgstr "Période de synchronisation des discussions la plus longue, en mois"
@@ -15685,22 +15688,22 @@ msgstr ""
 "clé de licence sont vides : la base gratuite Geoacumen est alors utilisée, "
 "qui ne donne que le pays."
 
-#: internal/pkg/chats/settings.go:294
+#: internal/pkg/chats/settings.go:295
 msgctxt "setting description"
 msgid "Maximum length of a chat message, in characters"
 msgstr "Longueur maximale d’un message, en caractères"
 
-#: internal/pkg/chats/settings.go:307
+#: internal/pkg/chats/settings.go:308
 msgctxt "setting description"
 msgid "Maximum number of files attached to a chat message"
 msgstr "Nombre maximal de fichiers joints à un message"
 
-#: internal/pkg/chats/settings.go:372
+#: internal/pkg/chats/settings.go:373
 msgctxt "setting description"
 msgid "Maximum number of people in a call"
 msgstr "Nombre maximal de personnes dans un appel"
 
-#: internal/pkg/chats/settings.go:281
+#: internal/pkg/chats/settings.go:282
 msgctxt "setting description"
 msgid "Maximum number of people in a group chat"
 msgstr "Nombre maximal de personnes dans une discussion de groupe"
@@ -15815,7 +15818,7 @@ msgstr ""
 "Nombre de bits minimum d'entropie des mots de passe, 0 pour désactiver la "
 "vérification"
 
-#: internal/pkg/chats/settings.go:351
+#: internal/pkg/chats/settings.go:352
 msgctxt "setting description"
 msgid ""
 "Minimum entropy, in bits, of the master password protecting private chat "
@@ -15833,7 +15836,7 @@ msgstr ""
 "Taille minimum, en caractères, pour un mot de passe. 0 pour désactiver cette "
 "vérification."
 
-#: internal/pkg/chats/settings.go:320
+#: internal/pkg/chats/settings.go:321
 msgctxt "setting description"
 msgid ""
 "Months during which apps can catch up on missed chat changes; beyond, they "
@@ -15842,7 +15845,7 @@ msgstr ""
 "Mois pendant lesquels les applications peuvent rattraper les modifications "
 "manquées ; au-delà, elles rechargent les derniers messages"
 
-#: internal/pkg/chats/settings.go:147
+#: internal/pkg/chats/settings.go:148
 msgctxt "setting description"
 msgid ""
 "Months the chat change log is kept; older months are deleted, and workspaces "
@@ -15866,7 +15869,7 @@ msgstr ""
 "Nombre maximal de jours pendant lesquels un espace de travail peut conserver "
 "les pages et dossiers de la corbeille avant de les supprimer définitivement"
 
-#: internal/pkg/chats/settings.go:243
+#: internal/pkg/chats/settings.go:244
 msgctxt "setting description"
 msgid "Most files attached to a chat message"
 msgstr "Nombre maximal de fichiers joints à un message de discussion"
@@ -15876,7 +15879,7 @@ msgctxt "setting description"
 msgid "Most integrations in a workspace"
 msgstr "Nombre maximal d’intégrations dans un espace de travail"
 
-#: internal/pkg/chats/settings.go:229
+#: internal/pkg/chats/settings.go:230
 msgctxt "setting description"
 msgid "Most people in a group chat"
 msgstr "Nombre maximal de personnes dans un groupe de discussion"
@@ -16024,7 +16027,7 @@ msgctxt "setting description"
 msgid "SMTP server password"
 msgstr "Mot de passe du serveur SMTP"
 
-#: internal/pkg/chats/settings.go:178
+#: internal/pkg/chats/settings.go:179
 msgctxt "setting description"
 msgid ""
 "STUN and TURN server addresses for calls, comma-separated (stun:, turn:, "
@@ -16033,14 +16036,12 @@ msgstr ""
 "Adresses des serveurs STUN et TURN des appels, séparées par des virgules "
 "(stun:, turn:, turns:)"
 
-#: internal/pkg/chats/settings.go:189
+#: internal/pkg/chats/settings.go:190
 msgctxt "setting description"
 msgid ""
-"Secret shared with the TURN server, from which short-lived call credentials "
-"are derived"
-msgstr ""
-"Secret partagé avec le serveur TURN, dont sont dérivés les identifiants "
-"d’appel de courte durée"
+"Secret shared with TURN servers such as coturn. Empty, the server creates "
+"and rotates the keys of its own TURN servers"
+msgstr "Secret partagé avec des serveurs TURN comme coturn. Vide, le serveur crée et renouvelle les clés de ses propres serveurs TURN"
 
 #: internal/pkg/settings/files.go:159
 msgctxt "setting description"
@@ -16195,7 +16196,7 @@ msgstr ""
 "Jeton que les lecteurs doivent fournir (Authorization: Bearer), d'au moins "
 "16 caractères ; aucun si vide"
 
-#: internal/pkg/chats/settings.go:268
+#: internal/pkg/chats/settings.go:269
 msgctxt "setting description"
 msgid ""
 "Turns chats on: channels, groups, direct messages and calls. Turned off, "
@@ -16399,7 +16400,7 @@ msgctxt "setting title"
 msgid "Application domain"
 msgstr "Domaine de l'application"
 
-#: internal/pkg/chats/settings.go:242 internal/pkg/chats/settings.go:306
+#: internal/pkg/chats/settings.go:243 internal/pkg/chats/settings.go:307
 msgctxt "setting title"
 msgid "Attachments per message"
 msgstr "Pièces jointes par message"
@@ -16434,17 +16435,17 @@ msgctxt "setting title"
 msgid "Calendars"
 msgstr "Calendriers"
 
-#: internal/pkg/plans/registry.go:141 internal/pkg/chats/settings.go:371
+#: internal/pkg/plans/registry.go:141 internal/pkg/chats/settings.go:372
 msgctxt "setting title"
 msgid "Call size"
 msgstr "Taille des appels"
 
-#: internal/pkg/chats/settings.go:177
+#: internal/pkg/chats/settings.go:178
 msgctxt "setting title"
 msgid "Calls STUN and TURN servers"
 msgstr "Serveurs STUN et TURN des appels"
 
-#: internal/pkg/chats/settings.go:188
+#: internal/pkg/chats/settings.go:189
 msgctxt "setting title"
 msgid "Calls TURN secret"
 msgstr "Secret TURN des appels"
@@ -16454,17 +16455,17 @@ msgctxt "setting title"
 msgid "Calls retention (days)"
 msgstr "Conservation des appels (jours)"
 
-#: internal/pkg/chats/settings.go:146
+#: internal/pkg/chats/settings.go:147
 msgctxt "setting title"
 msgid "Chat change log retention"
 msgstr "Conservation du journal des modifications"
 
-#: internal/pkg/chats/settings.go:249 internal/pkg/chats/settings.go:319
+#: internal/pkg/chats/settings.go:250 internal/pkg/chats/settings.go:320
 msgctxt "setting title"
 msgid "Chat sync window"
 msgstr "Fenêtre de synchronisation des discussions"
 
-#: internal/pkg/chats/settings.go:217 internal/pkg/chats/settings.go:267
+#: internal/pkg/chats/settings.go:218 internal/pkg/chats/settings.go:268
 msgctxt "setting title"
 msgid "Chats"
 msgstr "Discussions"
@@ -16490,7 +16491,7 @@ msgctxt "setting title"
 msgid "Conversion timeout"
 msgstr "Délai de conversion"
 
-#: internal/pkg/chats/settings.go:379
+#: internal/pkg/chats/settings.go:380
 msgctxt "setting title"
 msgid "Custom call backgrounds"
 msgstr "Fonds d’appel personnalisés"
@@ -16587,7 +16588,7 @@ msgctxt "setting title"
 msgid "Group mentions"
 msgstr "Mentions de groupe"
 
-#: internal/pkg/chats/settings.go:228 internal/pkg/chats/settings.go:280
+#: internal/pkg/chats/settings.go:229 internal/pkg/chats/settings.go:281
 msgctxt "setting title"
 msgid "Group size"
 msgstr "Taille des groupes"
@@ -16639,7 +16640,7 @@ msgctxt "setting title"
 msgid "JWT signing secret"
 msgstr "Secret de signature JWT"
 
-#: internal/pkg/chats/settings.go:166
+#: internal/pkg/chats/settings.go:167
 msgctxt "setting title"
 msgid "Largest call"
 msgstr "Plus grand appel"
@@ -16654,7 +16655,7 @@ msgctxt "setting title"
 msgid "Largest group mention"
 msgstr "Plus grande mention de groupe"
 
-#: internal/pkg/chats/settings.go:113
+#: internal/pkg/chats/settings.go:114
 msgctxt "setting title"
 msgid "Largest group size"
 msgstr "Taille de groupe maximale"
@@ -16694,7 +16695,7 @@ msgctxt "setting title"
 msgid "Long sessions duration"
 msgstr "Durée des sessions longues"
 
-#: internal/pkg/chats/settings.go:124
+#: internal/pkg/chats/settings.go:125
 msgctxt "setting title"
 msgid "Longest message"
 msgstr "Message le plus long"
@@ -16709,7 +16710,7 @@ msgctxt "setting title"
 msgid "Mailing enabled"
 msgstr "Messagerie activée"
 
-#: internal/pkg/chats/settings.go:350
+#: internal/pkg/chats/settings.go:351
 msgctxt "setting title"
 msgid "Master password strength"
 msgstr "Robustesse du mot de passe maître"
@@ -16739,7 +16740,7 @@ msgctxt "setting title"
 msgid "Members add custom emoji"
 msgstr "Les membres ajoutent des emoji personnalisés"
 
-#: internal/pkg/chats/settings.go:235 internal/pkg/chats/settings.go:293
+#: internal/pkg/chats/settings.go:236 internal/pkg/chats/settings.go:294
 msgctxt "setting title"
 msgid "Message length"
 msgstr "Longueur des messages"
@@ -16809,7 +16810,7 @@ msgctxt "setting title"
 msgid "Minimum iPhone app version"
 msgstr "Version minimale de l'application iPhone"
 
-#: internal/pkg/chats/settings.go:135
+#: internal/pkg/chats/settings.go:136
 msgctxt "setting title"
 msgid "Most attachments per message"
 msgstr "Pièces jointes maximales par message"
@@ -16903,12 +16904,12 @@ msgctxt "setting title"
 msgid "Password strong entropy"
 msgstr "Entropie forte du mot de passe"
 
-#: internal/pkg/chats/settings.go:329
+#: internal/pkg/chats/settings.go:330
 msgctxt "setting title"
 msgid "Private chats"
 msgstr "Discussions privées"
 
-#: internal/pkg/chats/settings.go:338
+#: internal/pkg/chats/settings.go:339
 msgctxt "setting title"
 msgid "Private chats recovery"
 msgstr "Récupération des discussions privées"
@@ -17068,7 +17069,7 @@ msgctxt "setting title"
 msgid "Storages check lifetime"
 msgstr "Durée de vie de la vérification des stockages"
 
-#: internal/pkg/chats/settings.go:102
+#: internal/pkg/chats/settings.go:103
 msgctxt "setting title"
 msgid "Strictest master password"
 msgstr "Mot de passe maître le plus strict"
@@ -17349,6 +17350,21 @@ msgid "value must have at most %d character"
 msgid_plural "value must have at most %d characters"
 msgstr[0] "la valeur doit avoir au plus %d caractère"
 msgstr[1] "la valeur doit avoir au plus %d caractères"
+
+#~ msgid "calls.turn_secret is empty"
+#~ msgstr "calls.turn_secret est vide"
+
+#, go-format
+#~ msgid "unknown metrics role %q"
+#~ msgstr "rôle de métriques inconnu %q"
+
+#~ msgctxt "setting description"
+#~ msgid ""
+#~ "Secret shared with the TURN server, from which short-lived call "
+#~ "credentials are derived"
+#~ msgstr ""
+#~ "Secret partagé avec le serveur TURN, dont sont dérivés les identifiants "
+#~ "d’appel de courte durée"
 
 #, go-format
 #~ msgid "failed to read the SFU address: %w"

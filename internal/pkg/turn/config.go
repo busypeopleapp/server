@@ -1,12 +1,23 @@
 package turn
 
 import (
+	"fmt"
+
+	"busypeople.tech/server/internal/pkg/callcontrol"
 	"busypeople.tech/server/pkg/config"
 )
 
-// Config is the configuration of the STUN/TURN server. The secret of
-// credentials comes from the instance setting calls.turn_secret.
+// Config is the configuration of the STUN/TURN server. The rest comes from
+// the API, once connected: the keys of the credentials and the metrics
+// settings.
 type Config struct {
+	// ControlURL is the API's public address, and ControlKey the key the API
+	// gave for this node. Both are required.
+	ControlURL string `env:"CONTROL_URL" validate:"omitempty,url"`
+	ControlKey string `env:"CONTROL_KEY"`
+	// MetricsListen replaces, for this node, the address of the metrics
+	// server given by the instance setting metrics.turn_listen.
+	MetricsListen string `env:"METRICS_LISTEN"`
 	// Listen is where STUN and TURN are served, on UDP and TCP both.
 	Listen string `env:"LISTEN" envDefault:":3478"`
 	// TLSListen is where TURN over TLS (turns:) is served, when TLSCertFile
@@ -33,8 +44,22 @@ type Config struct {
 	AllowedPeers []string `env:"ALLOWED_PEERS" validate:"dive,cidr"`
 	// UserAllocations caps the relays a user holds at once.
 	UserAllocations int `env:"USER_ALLOCATIONS" envDefault:"10" validate:"min=1"`
+	// Control are the delays of the control channel. Not read from the
+	// environment: the defaults unless set otherwise (tests).
+	Control callcontrol.Timings
 }
 
 func newConfig() (Config, error) {
-	return config.Parse[Config]("TURN")
+	cfg, err := config.Parse[Config]("TURN")
+	if err != nil {
+		return Config{}, err
+	}
+	if cfg.ControlURL == "" || cfg.ControlKey == "" {
+		return Config{}, fmt.Errorf(
+			"%w: TURN_CONTROL_URL (the API's public address) and TURN_CONTROL_KEY (the key of this call node) are required",
+			config.ErrValidation,
+		)
+	}
+	cfg.Control = callcontrol.DefaultTimings()
+	return cfg, nil
 }

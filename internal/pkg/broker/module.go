@@ -66,7 +66,7 @@ var Module = fx.Module("broker",
 )
 
 // ReceiveOnly makes the process consume only the given channels, for a
-// process that handles only some messages (the SFU): consuming a shared
+// process that handles only some messages: consuming a shared
 // queue it has no handler for would requeue every message of it.
 func ReceiveOnly(channels ...Channel) fx.Option {
 	return fx.Decorate(func(cfg Config) Config {
