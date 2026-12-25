@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.12.0"></a>
+
+## [v1.12.0] - 2026-12-25
+
 ### Feat
 
 #### database
@@ -37,7 +41,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - SFU on its control channel, without database, cache or broker ([#47](https://github.com/busypeopleapp/server/issues/47)) ([42260d6](https://github.com/busypeopleapp/server/commit/42260d653dc284865e5dec3b1d0c0f8aed7b955a))
 - registry of the SFU and TURN servers, and keys of the calls ([#45](https://github.com/busypeopleapp/server/issues/45)) ([a6f94a9](https://github.com/busypeopleapp/server/commit/a6f94a95dc28f5c54f73268f2f88ae7cf9c0eb00))
 - TURN server on its control channel, without database, cache or broker ([#48](https://github.com/busypeopleapp/server/issues/48)) ([20567ea](https://github.com/busypeopleapp/server/commit/20567ead090d606d39a5092301967b4377791f1b))
-
 
 <a name="v1.11.0"></a>
 
@@ -420,7 +423,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.12.0...HEAD
+[v1.12.0]: https://github.com/busypeopleapp/server/compare/v1.11.0...v1.12.0
 [v1.11.0]: https://github.com/busypeopleapp/server/compare/v1.10.1...v1.11.0
 [v1.10.1]: https://github.com/busypeopleapp/server/compare/v1.10.0...v1.10.1
 [v1.10.0]: https://github.com/busypeopleapp/server/compare/v1.9.0...v1.10.0
