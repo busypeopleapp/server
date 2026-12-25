@@ -2,6 +2,8 @@ package sfu
 
 import (
 	"fmt"
+	"net"
+	"slices"
 
 	"github.com/pion/interceptor"
 	"github.com/pion/interceptor/pkg/nack"
@@ -56,6 +58,17 @@ func newAPI(cfg Config) (*webrtc.API, error) {
 	s.SetSRTPReplayProtectionWindow(srtpReplayWindow)
 	if err := s.SetEphemeralUDPPortRange(cfg.UDPPortMin, cfg.UDPPortMax); err != nil {
 		return nil, fmt.Errorf("invalid UDP port range: %w", err)
+	}
+	if len(cfg.ListenIPs) > 0 {
+		allowed := make([]net.IP, 0, len(cfg.ListenIPs))
+		for _, address := range cfg.ListenIPs {
+			ip := net.ParseIP(address)
+			if ip == nil {
+				return nil, fmt.Errorf("invalid listen address: %q", address)
+			}
+			allowed = append(allowed, ip)
+		}
+		s.SetIPFilter(func(ip net.IP) bool { return slices.ContainsFunc(allowed, ip.Equal) })
 	}
 	if len(cfg.PublicIPs) > 0 {
 		if err := s.SetICEAddressRewriteRules(webrtc.ICEAddressRewriteRule{

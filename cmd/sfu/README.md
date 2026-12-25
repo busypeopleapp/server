@@ -136,7 +136,7 @@ The API servers then scale independently of calls: deploy them freely, add insta
 - **A call stays on one SFU** until it ends. A new call goes to the least loaded SFU, the one with the lowest share of its capacity in use, among those active and up. When they are all full, it still does, and the API logs a warning. When none is up, it goes to the one seen last, and when all are draining, lost or never connected, the call is refused with 503 (`NoMediaServer`).
 - **An SFU silent for 5 minutes is lost**: the API ends its calls, and people can start new ones on the others. Time during which the API itself is down does not count.
 - **Bandwidth is the limit, then CPU.** The SFU forwards without transcoding. Each person receives every other person's stream, so a call of `n` people costs the SFU about `n × (n − 1)` forwarded streams: roughly 40 kbit/s per audio stream and, for video, the layer each viewer asked for (low for thumbnails, about a few hundred kbit/s at medium, more at high).
-- **UDP ports.** Each device uses two ports (its publish and subscribe connections), so the range must hold twice the devices in calls at once: the default 1000 ports serve about 500 devices.
+- **UDP ports.** Each device has two connections (publish and subscribe), and each takes a port per local address media uses, plus one when the API gives STUN servers (`calls.ice_urls`). With one address and no STUN server, that is two ports per device: the default 1000 ports serve about 500 devices. By default, media uses every address of the host but loopback, IPv6 included: on a host with several (Docker's bridges, with host networking), set `SFU_LISTEN_IPS` to those clients reach.
 - **Restarts end the calls in progress** (devices reconnect, then leave after 10 s if the SFU is still away): drain it first.
 - **Room size** is capped per workspace by the call size (workspace setting within its plan's `call_participants`).
 - **Call hours** are capped per workspace and calendar month by its quota's `call_hours`: rooms end at their token's `ends`, and the API ends the calls past the limit.
@@ -148,7 +148,7 @@ Its `capacity` is in devices. Set it to the lowest of what these allow:
 | Limit         | Devices                                                                                                |
 |---------------|--------------------------------------------------------------------------------------------------------|
 | Bandwidth out | About 4 Mbit/s each. Count what the host really sends, not what is advertised, and keep a quarter free |
-| UDP ports     | 2 ports each: half the size of the range                                                               |
+| UDP ports     | 2 ports each for one address and no STUN server: half the size of the range (see "UDP ports" above)     |
 
 When a TURN server shares the host, it shares its bandwidth too: lower the capacity to match.
 
@@ -213,6 +213,7 @@ A standalone SFU gets the rest of its configuration from the API, and follows it
 | `SFU_LISTEN`          | `string`         | `:8090` |                       | Address of the signaling HTTP server (standalone only).                                                                                                                                         |
 | `SFU_UDP_PORT_MIN`    | `uint16`         | `50000` | `min=1024`            | Lowest UDP port of media.                                                                                                                                                                       |
 | `SFU_UDP_PORT_MAX`    | `uint16`         | `50999` | `>= SFU_UDP_PORT_MIN` | Highest UDP port of media.                                                                                                                                                                      |
+| `SFU_LISTEN_IPS`      | `[]string`       |         | IP addresses          | Local addresses media uses (IPv4 or IPv6), comma-separated. Empty: all those of the host but loopback, each taking UDP ports.                                                                   |
 | `SFU_PUBLIC_IPS`      | `[]string`       |         | IP addresses          | Public addresses of the host behind a 1:1 NAT (a container), announced as ICE candidates.                                                                                                       |
 | `SFU_TRUSTED_PROXIES` | `[]netip.Prefix` |         | IPs or CIDRs          | Comma-separated IPs or CIDRs of the reverse proxies whose `X-Forwarded-For` gives the client address (standalone only: embedded, `REST_TRUSTED_PROXIES` applies). Empty, the header is ignored. |
 | `SFU_METRICS_LISTEN`  | `string`         |         |                       | Address of the metrics server of this SFU, instead of the setting `metrics.sfu_listen` (standalone only).                                                                                       |
