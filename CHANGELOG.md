@@ -11,12 +11,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 
 #### database
+- control channel between the API and the SFU and TURN servers ([#46](https://github.com/busypeopleapp/server/issues/46)) ([66ec89b](https://github.com/busypeopleapp/server/commit/66ec89bcc831bd73117d9c3c0f24dc8314f4a425))
 - registry of the SFU and TURN servers, and keys of the calls ([#45](https://github.com/busypeopleapp/server/issues/45)) ([a6f94a9](https://github.com/busypeopleapp/server/commit/a6f94a95dc28f5c54f73268f2f88ae7cf9c0eb00))
 
 #### documentation
+- control channel between the API and the SFU and TURN servers ([#46](https://github.com/busypeopleapp/server/issues/46)) ([66ec89b](https://github.com/busypeopleapp/server/commit/66ec89bcc831bd73117d9c3c0f24dc8314f4a425))
 - registry of the SFU and TURN servers, and keys of the calls ([#45](https://github.com/busypeopleapp/server/issues/45)) ([a6f94a9](https://github.com/busypeopleapp/server/commit/a6f94a95dc28f5c54f73268f2f88ae7cf9c0eb00))
 
 #### foundation
+- control channel between the API and the SFU and TURN servers ([#46](https://github.com/busypeopleapp/server/issues/46)) ([66ec89b](https://github.com/busypeopleapp/server/commit/66ec89bcc831bd73117d9c3c0f24dc8314f4a425))
 - registry of the SFU and TURN servers, and keys of the calls ([#45](https://github.com/busypeopleapp/server/issues/45)) ([a6f94a9](https://github.com/busypeopleapp/server/commit/a6f94a95dc28f5c54f73268f2f88ae7cf9c0eb00))
 
 #### translations
