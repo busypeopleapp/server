@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Ci
 - expect the new start error when checking the images ([#54](https://github.com/busypeopleapp/server/issues/54)) ([d78c7c8](https://github.com/busypeopleapp/server/commit/d78c7c85ac8191aa154562445dd287119ac25229))
 
+### Docs
+
+#### documentation
+- changelog of v1.13.0 ([5425b27](https://github.com/busypeopleapp/server/commit/5425b277b9deeb4f697697e1039761542e28031c))
+
 ### Feat
 
 #### documentation
