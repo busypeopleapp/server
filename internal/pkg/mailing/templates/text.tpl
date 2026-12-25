@@ -34,6 +34,9 @@
 {{range .Notes}}{{.}}
 {{end}}
 {{- end}}
+{{- if .Help}}
+{{.Help.Text}}: {{.Help.Link}}
+{{end}}
 {{- if or .FooterNote .LegalText .ContactPreferences.Link}}
 --
 {{- if .FooterNote}}

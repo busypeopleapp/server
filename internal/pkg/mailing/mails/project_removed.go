@@ -36,6 +36,7 @@ func ProjectRemoved(
 				"If you think this is an error, please contact a project administrator.",
 			),
 		},
+		Help: helpMissing(l),
 	})
 	return &mailing.Message{
 		Template:  "project_removed",

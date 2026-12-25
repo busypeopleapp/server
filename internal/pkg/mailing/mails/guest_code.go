@@ -13,11 +13,17 @@ type GuestCodeData struct {
 	Email     string
 	Code      string
 	ExpiresAt time.Time
+	// Call tells the code opens a call, not a page.
+	Call bool
 }
 
 // GuestCode returns the mail giving someone without an account the
 // one-time code that opens what they were invited to.
 func GuestCode(l i18n.Locale, workspace workspaces.Workspace, c GuestCodeData) *mailing.Message {
+	help := helpGuestPage(l)
+	if c.Call {
+		help = helpGuestCall(l)
+	}
 	data := completeMailVars(l, mailing.MessageData{
 		Layout:      mailing.LayoutPass,
 		PreviewText: l.GetDC(EMAILS_DOMAIN, "preview_text", "Your code to open an invitation"),
@@ -29,6 +35,7 @@ func GuestCode(l i18n.Locale, workspace workspaces.Workspace, c GuestCodeData) *
 			l.GetD(EMAILS_DOMAIN, "Never give this code to anyone: nobody from the workspace will ask for it."),
 			l.GetD(EMAILS_DOMAIN, "If you did not ask for this code, please ignore this email."),
 		},
+		Help: help,
 	})
 	return &mailing.Message{
 		Template:  "guest_code",

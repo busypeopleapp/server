@@ -43,6 +43,7 @@ func GuestCallInvitation(l i18n.Locale, workspace workspaces.Workspace, c GuestC
 			l.GetD(EMAILS_DOMAIN, "You need no account. This link is yours: please do not forward it."),
 			l.GetD(EMAILS_DOMAIN, "If you do not expect this invitation, please ignore this email."),
 		},
+		Help: helpGuestCall(l),
 	})
 	return &mailing.Message{
 		Template:  "guest_call_invitation",
@@ -108,6 +109,7 @@ func GuestEventCallInvitation(l i18n.Locale, workspace workspaces.Workspace, c G
 			l.GetD(EMAILS_DOMAIN, "You need no account. This link is yours: please do not forward it."),
 			l.GetD(EMAILS_DOMAIN, "If you do not expect this invitation, please ignore this email."),
 		},
+		Help: helpGuestCall(l),
 	})
 	data.Calendar = c.Calendar
 	if c.Repeats {

@@ -154,6 +154,21 @@ func TestNewMail(t *testing.T) {
 		require.ErrorContains(t, err, "invalid action link")
 	})
 
+	t.Run("returns error when help link is invalid", func(t *testing.T) {
+		i, m := getInstance(t)
+		expectEnabled(t, m)
+
+		msg := validMessage()
+		msg.Data.Help = &mailing.MessageDataLink{
+			Text: "Click here",
+			Link: "not-a-url",
+		}
+
+		_, err := i.NewMail(t.Context(), msg)
+		require.Error(t, err)
+		require.ErrorContains(t, err, "invalid help link")
+	})
+
 	t.Run("accepts absolute http link", func(t *testing.T) {
 		i, m := getInstance(t)
 		expectEnabled(t, m)
@@ -343,4 +358,37 @@ func TestMessageData_LegalTextNotQueued(t *testing.T) {
 	var queued mailing.MessageData
 	require.NoError(t, json.Unmarshal([]byte(`{"title":"Hello","legalText":"Old address"}`), &queued))
 	assert.Equal(t, mailing.MessageData{Title: "Hello"}, queued)
+}
+
+func TestApplySettings(t *testing.T) {
+	const category = settings.Key("mailing")
+	help := mailing.MessageDataLink{Text: "How it works", Link: "https://docs.x.test/en/page/"}
+
+	for name, helpLinks := range map[string]bool{"keeps the help link": true, "drops the help link": false} {
+		t.Run(name, func(t *testing.T) {
+			i, m := getInstance(t)
+			m.settings.EXPECT().GetString(mock.Anything, category, settings.Key("legal_text")).Return(" ACME ", nil)
+			m.settings.EXPECT().GetBool(mock.Anything, category, settings.Key("help_links")).Return(helpLinks, nil)
+
+			data := mailing.MessageData{Title: "Hello", Help: &help}
+			require.NoError(t, i.ApplySettings(t.Context(), &data))
+			assert.Equal(t, "ACME", data.LegalText)
+			assert.Equal(t, helpLinks, data.Help != nil)
+		})
+	}
+
+	t.Run("returns error when a setting cannot be read", func(t *testing.T) {
+		i, m := getInstance(t)
+		m.settings.EXPECT().GetString(mock.Anything, category, settings.Key("legal_text")).Return("", nil)
+		m.settings.EXPECT().GetBool(mock.Anything, category, settings.Key("help_links")).
+			Return(false, errors.New("kaboom"))
+
+		require.ErrorContains(t, i.ApplySettings(t.Context(), &mailing.MessageData{}), "help links setting")
+	})
+}
+
+func TestHelpLinksSetting(t *testing.T) {
+	setting, err := settings.GetSpecs("mailing", "help_links")
+	require.NoError(t, err)
+	assert.Equal(t, true, setting.Default)
 }

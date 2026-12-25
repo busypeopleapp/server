@@ -61,6 +61,26 @@ func (i *Instance) NewMail(ctx context.Context, msg *Message, tx ...pgx.Tx) (typ
 	return ent.ID, nil
 }
 
+// ApplySettings gives a mail about to be sent what the instance's settings
+// decide: its legal text, and whether it keeps its help link. A change of
+// them applies to the mails already queued too.
+func (i *Instance) ApplySettings(ctx context.Context, data *MessageData) error {
+	legalText, err := i.settings.GetString(ctx, settingsCategory, settingsLegalText)
+	if err != nil {
+		return fmt.Errorf("failed to get legal text setting: %w", err)
+	}
+	data.LegalText = strings.TrimSpace(legalText)
+
+	helpLinks, err := i.settings.GetBool(ctx, settingsCategory, settingsHelpLinks)
+	if err != nil {
+		return fmt.Errorf("failed to get help links setting: %w", err)
+	}
+	if !helpLinks {
+		data.Help = nil
+	}
+	return nil
+}
+
 func (i *Instance) createMailObj(ctx context.Context, mailObj *repository.Mail, tx ...pgx.Tx) (*mail.Msg, error) {
 	to, err := i.recipientAddress(ctx, mailObj)
 	if err != nil {
@@ -86,11 +106,9 @@ func (i *Instance) createMailObj(ctx context.Context, mailObj *repository.Mail, 
 		return nil, fmt.Errorf("failed to prepare mail data: %w", err)
 	}
 
-	data.LegalText, err = i.settings.GetString(ctx, settingsCategory, settingsLegalText)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get legal text setting: %w", err)
+	if err = i.ApplySettings(ctx, data); err != nil {
+		return nil, err
 	}
-	data.LegalText = strings.TrimSpace(data.LegalText)
 
 	fromAddr, err := i.settings.GetString(ctx, settingsCategory, settingsFromAddress)
 	if err != nil {

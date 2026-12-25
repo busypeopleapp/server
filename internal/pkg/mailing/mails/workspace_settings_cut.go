@@ -43,6 +43,7 @@ func WorkspaceSettingsCut(
 		},
 		Notes: []string{l.GetD(EMAILS_DOMAIN,
 			"Nothing was deleted: the settings come back as they were if the plan allows them again.")},
+		Help: helpWorkspaceSettings(l),
 	})
 	return &mailing.Message{
 		Recipient: user.ID(),

@@ -34,6 +34,7 @@ func ProjectAdminGranted(
 			Text: l.GetD(EMAILS_DOMAIN, "Open the project"),
 			Link: fmt.Sprintf("/projects/%s", project.ID()),
 		},
+		Help: helpProjects(l),
 	})
 	return &mailing.Message{
 		Template:  "project_admin_granted",

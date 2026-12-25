@@ -40,6 +40,7 @@ func ProjectAdded(
 		Notes: []string{
 			l.GetD(EMAILS_DOMAIN, "If you do not recognize this project, please ignore this email."),
 		},
+		Help: helpProjects(l),
 	})
 	return &mailing.Message{
 		Template:  "project_added",

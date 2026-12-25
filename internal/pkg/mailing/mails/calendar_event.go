@@ -182,5 +182,6 @@ func calendarMail(
 		Title:       intro,
 		Lines:       lines,
 		Facts:       facts,
+		Help:        helpAnswerInvitation(l),
 	}, nil
 }

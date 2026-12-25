@@ -85,6 +85,7 @@
   </td></tr>
   <tr><td align="center" style="padding:16px 12px 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#8a95a1;">
     {{- range .Notes}}<div>{{.}}</div>{{end}}
+    {{- if .Help}}<div style="margin-top:6px;"><a href="{{.Help.Link}}" target="_blank" style="color:#66717d;text-decoration:underline;">{{.Help.Text}}</a></div>{{end}}
     {{- if .Action}}<div style="margin-top:6px;">{{.ButtonHelp}} <a href="{{.Action.Link}}" style="color:#66717d;word-break:break-all;">{{.Action.Link}}</a></div>{{end}}
     {{- if .FooterNote}}<div style="margin-top:6px;">{{.FooterNote}}</div>{{end}}
     {{- if or .LegalText .ContactPreferences.Link}}<div style="margin-top:6px;">{{.LegalText}}{{if and .LegalText .ContactPreferences.Link}} · {{end}}{{if .ContactPreferences.Link}}<a href="{{.ContactPreferences.Link}}" style="color:#66717d;">{{.ContactPreferences.Text}}</a>{{end}}</div>{{end}}
@@ -170,6 +171,11 @@
   {{- if .Notes}}
   <tr><td style="padding-top:22px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13.5px;line-height:1.6;color:#6b7280;">
     {{- range .Notes}}<p style="margin:0 0 6px;">{{.}}</p>{{end}}
+  </td></tr>
+  {{- end}}
+  {{- if .Help}}
+  <tr><td style="padding-top:{{if .Notes}}6{{else}}22{{end}}px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13.5px;line-height:1.6;">
+    <a href="{{.Help.Link}}" target="_blank" style="color:#4b5563;text-decoration:underline;">{{.Help.Text}}</a>
   </td></tr>
   {{- end}}
   <tr><td style="padding-top:28px;">

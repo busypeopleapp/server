@@ -29,6 +29,7 @@ func InstanceAdminGranted(
 			Text: l.GetD(EMAILS_DOMAIN, "Open the administration panel"),
 			Link: "/",
 		},
+		Help: helpInstanceAdmin(l),
 	})
 	return &mailing.Message{
 		Template:   "instance_admin_granted",

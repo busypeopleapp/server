@@ -64,6 +64,7 @@ func GuestPageInvitation(l i18n.Locale, workspace workspaces.Workspace, p GuestP
 			l.GetD(EMAILS_DOMAIN, "You need no account. This link is yours: please do not forward it."),
 			l.GetD(EMAILS_DOMAIN, "If you do not expect this invitation, please ignore this email."),
 		},
+		Help: helpGuestPage(l),
 	})
 	return &mailing.Message{
 		Template:  "guest_page_invitation",

@@ -73,6 +73,7 @@ func ChatDigest(
 			Text: l.GetD(EMAILS_DOMAIN, "Manage my chat notifications"),
 			Link: emailPreferencesPath,
 		},
+		Help: helpChatNotifications(l),
 	})
 
 	// @gettext:%s is the workspace name

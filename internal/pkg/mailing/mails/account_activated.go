@@ -32,6 +32,7 @@ func AccountActivated(
 				"If you did not set this password, reset it right away from the sign-in page.",
 			),
 		},
+		Help: helpGetSetUp(l),
 	})
 	return &mailing.Message{
 		Template:   "account_activated",

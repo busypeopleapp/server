@@ -32,6 +32,7 @@ func WorkspaceAdminGranted(
 			Text: l.GetD(EMAILS_DOMAIN, "Open the workspace"),
 			Link: "/",
 		},
+		Help: helpWorkspaceAdmin(l),
 	})
 	return &mailing.Message{
 		Template:  "workspace_admin_granted",

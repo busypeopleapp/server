@@ -39,6 +39,7 @@ func WorkspaceAdminRevoked(
 				"If you think this is an error, please contact a workspace administrator.",
 			),
 		},
+		Help: helpWorkspaces(l),
 	})
 	return &mailing.Message{
 		Template:  "workspace_admin_revoked",
