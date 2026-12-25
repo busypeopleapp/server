@@ -15,7 +15,6 @@ import (
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/plans"
-	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
 	wsMocks "busypeople.tech/server/testhelpers/mocks/internals/workspaces"
@@ -93,9 +92,8 @@ func TestInstance_CallHours(t *testing.T) {
 		expectFlush(m, 1)
 		// 4 h used, by 2 calls going on: this one gets half of the 6 h left.
 		expectCallUsage(m, ws, 4*time.Hour, 2)
-		for _, key := range []settings.Key{chats.SettingsCallICEURLs} {
-			m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("", nil)
-		}
+		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallICEURLs).Return("", nil)
+		expectNoTURN(m)
 
 		access, err := i.StartCall(t.Context(), ws, direct.id, repository.ChatCallKindVideo, "web",
 			chats.Actor{User: me})

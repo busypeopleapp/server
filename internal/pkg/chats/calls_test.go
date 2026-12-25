@@ -18,7 +18,6 @@ import (
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/roomtoken"
-	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
 	wsMocks "busypeople.tech/server/testhelpers/mocks/internals/workspaces"
@@ -142,7 +141,11 @@ func TestInstance_StartCall(t *testing.T) {
 		expectFlush(m, 2)
 		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallICEURLs).
 			Return("stun:stun.test:3478, turn:turn.test:3478?transport=udp,bogus", nil)
-		m.callNodes.EXPECT().TURNCredentials(mock.Anything, me, mock.Anything).Return("name", "credential", nil).Once()
+		m.callNodes.EXPECT().
+			TURNServers(mock.Anything, me, mock.Anything, []string{"turn:turn.test:3478?transport=udp"}).
+			Return(callnodes.TURNAccess{
+				URLs: []string{"turn:node.test"}, Username: "name", Credential: "credential",
+			}, nil).Once()
 
 		started := testhelpers.WatchMetric(t, "bp_chats_calls_started_total")
 		access, err := i.StartCall(
@@ -192,9 +195,8 @@ func TestInstance_StartCall(t *testing.T) {
 		expectMessageEvent(m, direct, 4, chats.EventCallUpdated, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 1)
-		for _, key := range []settings.Key{chats.SettingsCallICEURLs} {
-			m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("", nil)
-		}
+		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallICEURLs).Return("", nil)
+		expectNoTURN(m)
 
 		access, err := i.StartCall(
 			t.Context(),
@@ -238,6 +240,7 @@ func TestInstance_StartCall(t *testing.T) {
 				m.write.ExpectCommit()
 				expectFlush(m, 1)
 				m.settings.On("GetString", mock.Anything, chats.SettingsCategory, mock.Anything).Return("", nil)
+				expectNoTURN(m)
 			} else {
 				m.write.ExpectRollback()
 			}

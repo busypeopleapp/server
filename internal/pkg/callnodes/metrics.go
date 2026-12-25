@@ -15,3 +15,14 @@ differences_total  // counter[kind]: Differences those comparisons fixed, by kin
 ).
 */
 type ControlMetric string
+
+// NodesMetric are the metrics of the health of the nodes, on the API
+// instance that checks them. See README.md.
+// metrics: callnodes/nodes
+/*
+ENUM(
+lost_total         // counter[kind]: Nodes lost, down for 5 minutes, by kind: sfu or turn
+calls_ended_total  // counter: Calls ended as their SFU was lost
+).
+*/
+type NodesMetric string

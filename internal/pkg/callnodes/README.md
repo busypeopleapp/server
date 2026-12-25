@@ -21,7 +21,7 @@ Each change is in the [admin log](../adminlogs/README.md): subject `call_node`, 
 
 ### State and health
 
-The state is the admin's choice: `active`, or `draining` for no new call. The health is what the API observes. It is computed on each read, not stored:
+The state is the admin's choice: `active`, or `draining` for no new call. The health is what the API observes. It is computed on each read, from the last sign of life and `down_since`:
 
 | Health       | When                                                                   |
 |--------------|------------------------------------------------------------------------|
@@ -29,6 +29,13 @@ The state is the admin's choice: `active`, or `draining` for no new call. The he
 | `up`         | It gave a sign of life in the last 30 seconds                          |
 | `down`       | It is silent                                                           |
 | `lost`       | It has been down for 5 minutes, since `down_since`: its calls are over |
+
+`JobsModule` runs `CheckNodesOnce` every 30 seconds, on one API server at a time. It notes since when each silent node is down (`down_since`), then, for a lost SFU:
+
+- its ongoing calls end (`CallNodeLost`, handled by [chats](../chats/README.md)); at each check, should some be left
+- the embedded one is deleted: it is no longer enabled
+
+When the previous check is more than 90 seconds old (`AwayAfter`), the API itself was away, and the nodes could not reach it: the 5 minutes of those that are down start again. A node that never connected is not checked. A lost node that connects again is up.
 
 An SFU `AcceptsCalls` when it is up and active; while the embedded SFU is up, only that one does.
 
@@ -42,8 +49,10 @@ A node is `InUse`:
 `Place` chooses the SFU of a call, in the transaction that saves it. In order:
 
 1. the embedded SFU, while it is up
-2. the first registered SFU that is active and up
+2. the least loaded SFU that is active and up: the lowest ratio of devices to capacity, then the first registered
 3. the active one seen last, when none is up
+
+Devices are counted in the calls of the database, not taken from what the SFU tells, which is up to 10 seconds old. When every SFU is full, the least loaded one still gets the call, with a warning in the logs. The region is not used.
 
 An SFU that is draining, lost or never connected gets no call: `ErrNoMediaServer` when only such ones are left. With no SFU registered at all, calls have no media server.
 
@@ -51,7 +60,13 @@ An SFU that is draining, lost or never connected gets no call: `ErrNoMediaServer
 
 `Access` then gives a device the address of the SFU and a room token, signed with the newest key that this SFU acknowledged.
 
-`TURNCredentials` lets a user open relays on the TURN servers. A device may use any of them, so it signs with the newest key that all those in service (`up` or `down`) acknowledged. It gives none when no TURN server is registered, unless an instance admin set `calls.turn_secret`.
+### Choosing the TURN servers
+
+`TURNServers` gives a device the addresses (`turn_urls`) of `TURNServersPerDevice` (2) TURN servers at most, and credentials for them: the least loaded of those active and up, by their open relays over their capacity. Among equals, chance decides. Browsers may open a relay on every server they get, so giving more would not share the load.
+
+When there is none, it gives the addresses the caller has for servers that are not nodes (the `turn:` ones of `calls.ice_urls`, such as a coturn).
+
+All TURN servers take the same credentials, signed with the newest key that those in service (`up` or `down`) all acknowledged. It gives nothing when no TURN server is registered, unless an instance admin set `calls.turn_secret`.
 
 ## Keys
 
@@ -70,7 +85,7 @@ The newest key of a kind is the current one. A rotation adds a key, then:
 
 `RotateKey` with `dropOld`, for a key that leaked, deletes every previous key at once, even during a rotation. It is in the admin log (subject `call_key`).
 
-`JobsModule` runs `MaintainKeysOnce` every 30 seconds, on one API server at a time: it creates the missing keys, rotates those older than 90 days, and carries out the steps above.
+`JobsModule` also runs `MaintainKeysOnce` every 30 seconds, on one API server at a time: it creates the missing keys, rotates those older than 90 days, and carries out the steps above.
 
 Every change of a node or a key is announced to all the API instances (`CallNodesChanged`, on the broker's settings channel): each sends its new configuration to the nodes connected to it, and disconnects those whose key was revoked.
 
@@ -115,6 +130,8 @@ A device that joined less than a minute ago does not leave: it may not have reac
 | `bp_callnodes_control_ack_seconds`       | histogram | `type`              | Time until a node acknowledged a message                          |
 | `bp_callnodes_control_resyncs_total`     | counter   |                     | Connections of SFUs whose rooms were compared with the calls      |
 | `bp_callnodes_control_differences_total` | counter   | `kind`              | Differences fixed: `call_ended`, `guest_removed` or `device_left` |
+| `bp_callnodes_nodes_lost_total`          | counter   | `kind`              | Nodes lost: down for 5 minutes                                    |
+| `bp_callnodes_nodes_calls_ended_total`   | counter   |                     | Calls ended as their SFU was lost                                 |
 
 ## Dependencies
 

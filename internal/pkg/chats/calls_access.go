@@ -53,7 +53,7 @@ type CallAccess struct {
 }
 
 // callAccess builds what a device needs to join a call: the SFU the call is
-// placed on, if any, and the STUN and TURN servers of the settings.
+// placed on, if any, the STUN servers of the settings and TURN servers.
 // `guestSince` is when a guest was let in, zero for a member.
 func (i *Instance) callAccess(
 	ctx context.Context,
@@ -94,15 +94,14 @@ func (i *Instance) callAccess(
 	if len(stun) > 0 {
 		out.ICEServers = append(out.ICEServers, ICEServer{URLs: stun})
 	}
-	if len(turn) == 0 {
-		return out, nil
-	}
-	username, credential, err := i.callNodes.TURNCredentials(ctx, user, expires)
+	relays, err := i.callNodes.TURNServers(ctx, user, expires, turn)
 	if err != nil {
 		return CallAccess{}, fmt.Errorf("failed to let a device use the TURN servers: %w", err)
 	}
-	if credential != "" {
-		out.ICEServers = append(out.ICEServers, ICEServer{URLs: turn, Username: username, Credential: credential})
+	if len(relays.URLs) > 0 {
+		out.ICEServers = append(out.ICEServers, ICEServer{
+			URLs: relays.URLs, Username: relays.Username, Credential: relays.Credential,
+		})
 	}
 	return out, nil
 }

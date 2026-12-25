@@ -127,19 +127,67 @@ Only for **one API instance**. Every device of a call must reach the same room, 
 3. Run `cmd/sfu` with `SFU_CONTROL_URL`, the public address of the API, `SFU_CONTROL_KEY`, that key, and the `SFU_*` variables below. Each release ships it as the image `$CI_REGISTRY_IMAGE/sfu:<tag>` (signaling on `8090`; publish the UDP range too, or use host networking), and as `sfu-<os>-<arch>` binaries next to the server's (see [the images](../../deployments/compose/README.md#the-images)).
 4. Put it behind a TLS reverse proxy forwarding WebSocket upgrades to `SFU_LISTEN` (for example `wss://sfu.example.com/` to `:8090`), and set `SFU_TRUSTED_PROXIES` to that proxy's address, so the per-address connection limit sees the clients, not the proxy. The SFU only accepts sockets on the path of its registered address.
 5. Open the UDP port range on the SFU host to the internet, and set `SFU_PUBLIC_IPS` when it sits behind a 1:1 NAT.
-6. For people behind strict firewalls, run the TURN server ([`cmd/turn`](../turn/README.md)) and set `calls.ice_urls`: browsers then relay through it to the SFU.
+6. For people behind strict firewalls, run the TURN server ([`cmd/turn`](../turn/README.md)) and register it: browsers then relay through it to the SFU.
 
 The API servers then scale independently of calls: deploy them freely, add instances, calls keep running on the SFU. One key is for one process: two SFUs sharing it keep disconnecting each other, and the API reports it (`key_conflict_at`).
 
-Scaling the SFU itself:
+### Scaling
 
-- **A call stays on one SFU** until it ends. A new call goes to the first registered SFU that is active and up. When none is up, it goes to the one seen last, and when all are draining, lost or never connected, the call is refused with 503 (`NoMediaServer`).
-- **To stop an SFU without cutting calls**, set its state to `draining`: it gets no new call. Stop it once it has no call left (`in_use` is false), then delete it.
+- **A call stays on one SFU** until it ends. A new call goes to the least loaded SFU, the one with the lowest share of its capacity in use, among those active and up. When they are all full, it still does, and the API logs a warning. When none is up, it goes to the one seen last, and when all are draining, lost or never connected, the call is refused with 503 (`NoMediaServer`).
+- **An SFU silent for 5 minutes is lost**: the API ends its calls, and people can start new ones on the others. Time during which the API itself is down does not count.
 - **Bandwidth is the limit, then CPU.** The SFU forwards without transcoding. Each person receives every other person's stream, so a call of `n` people costs the SFU about `n × (n − 1)` forwarded streams: roughly 40 kbit/s per audio stream and, for video, the layer each viewer asked for (low for thumbnails, about a few hundred kbit/s at medium, more at high).
 - **UDP ports.** Each device uses two ports (its publish and subscribe connections), so the range must hold twice the devices in calls at once: the default 1000 ports serve about 500 devices.
 - **Restarts end the calls in progress** (devices reconnect, then leave after 10 s if the SFU is still away): drain it first.
 - **Room size** is capped per workspace by the call size (workspace setting within its plan's `call_participants`).
 - **Call hours** are capped per workspace and calendar month by its quota's `call_hours`: rooms end at their token's `ends`, and the API ends the calls past the limit.
+
+#### The capacity of an SFU
+
+Its `capacity` is in devices. Set it to the lowest of what these allow:
+
+| Limit         | Devices                                                                                                |
+|---------------|--------------------------------------------------------------------------------------------------------|
+| Bandwidth out | About 4 Mbit/s each. Count what the host really sends, not what is advertised, and keep a quarter free |
+| UDP ports     | 2 ports each: half the size of the range                                                               |
+
+When a TURN server shares the host, it shares its bandwidth too: lower the capacity to match.
+
+#### When to add or remove one
+
+Starting points, to adjust with real traffic (`GET /calls/nodes` gives the devices, the capacity, the bandwidth and the CPU of each):
+
+| Signal                                                       | Action                             |
+|--------------------------------------------------------------|------------------------------------|
+| Devices over 70 % of the capacity of all SFUs, at daily peak | Add an SFU                         |
+| No SFU with room left for the largest call allowed           | Add an SFU                         |
+| Bandwidth out of an SFU over 80 % of its link                | Lower its `capacity`, or add one   |
+| The others would carry the peak under 50 %, for two weeks    | Remove an SFU                      |
+
+The second one matters since a call is placed when it starts, before anyone knows how large it gets. A call is never larger than its SFU: larger calls need larger SFUs. More calls, or surviving the loss of an SFU, need more of them.
+
+#### Adding an SFU
+
+Follow the steps [above](#standalone-production-and-scaling) on its host, with a name, an address and a key of its own. As the least loaded one, it gets the next calls; those going on stay where they are. To check its connection first, register it as `draining`, and set it to `active` once its `health` is `up`.
+
+**Allow its address in the web app first.** Browsers connect to it straight from the web app, whose Content-Security-Policy must list it (`connect-src`): otherwise its calls fail, though the SFU is `up`. The address may be on any domain, as the SFU accepts every origin (the room token is what lets a device in), with a certificate valid for its name. Giving all the SFUs names under a domain of their own lets one wildcard allow them all, such as `wss://*.calls.example.com` for `wss://sfu-1.calls.example.com/`. An embedded SFU is on the API's address, already allowed.
+
+#### Removing an SFU
+
+1. Check that the others can carry its calls, then set its state to `draining`: it gets no new call. People can still join those going on.
+2. Wait until `in_use` is false, 12 hours at most (the longest call).
+3. Stop it, then delete it. Take it out of `INIT_CALLS_NODES` too, or the next `init` registers it again.
+
+Setting it back to `active` cancels the removal. In a hurry, delete it with `force=true`: its calls end at once. Never just stop an SFU that has calls: their media stops, and they only end 5 minutes later.
+
+#### Upgrading without ending calls
+
+With two SFUs or more, one at a time: drain it, wait until `in_use` is false, upgrade it, set it back to `active`. It stays drained through the restart. With a single one, a restart ends the calls.
+
+#### On Kubernetes, or with scripts
+
+- One key is for one process, so raising the `replicas` of a Deployment does not work: use a Deployment per registered SFU.
+- Whatever removes a pod must drain its SFU first: stopping it within seconds ends its calls.
+- The routes ask for no recent sign-in, so a script can add, drain and delete SFUs. The API starts and stops no machine itself.
 
 ### Upgrading from a shared database
 

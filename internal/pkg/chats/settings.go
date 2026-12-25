@@ -33,8 +33,9 @@ const (
 	// SettingsCallMaxParticipantsCap caps the call size workspaces can set.
 	// Setting type: int64.
 	SettingsCallMaxParticipantsCap settings.Key = "calls.max_participants_cap"
-	// SettingsCallICEURLs lists the STUN and TURN servers of calls,
-	// comma-separated (`stun:...`, `turn:...`, `turns:...`). Setting type: string.
+	// SettingsCallICEURLs lists the STUN servers of calls, and the TURN
+	// servers that are not registered, given when no registered one can be.
+	// Comma-separated (`stun:...`, `turn:...`, `turns:...`). Setting type: string.
 	SettingsCallICEURLs settings.Key = "calls.ice_urls"
 	// SettingsCallTURNSecret is the secret shared with TURN servers such as
 	// coturn, deriving short-lived credentials (TURN REST scheme). Empty, the
@@ -178,7 +179,7 @@ func registerCallSettings() {
 			Title:    i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Calls STUN and TURN servers"),
 			Description: i18n.DefaultLocale.GetC(
 				settings.SETTING_DESCRIPTION_CONTEXT,
-				"STUN and TURN server addresses for calls, comma-separated (stun:, turn:, turns:)",
+				"STUN server addresses for calls, and those of TURN servers that are not registered, such as coturn, comma-separated (stun:, turn:, turns:)",
 			),
 		},
 		settings.RegisterParams{

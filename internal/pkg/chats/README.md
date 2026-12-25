@@ -175,9 +175,9 @@ Ending a call records why (`end_reason`), and who when someone did (`ended_by`):
 
 It settles the `call` message's payload (`state`: the reason; `duration_s`; `people`; `guests`, how many, without naming them) and posts `message.updated` and `call.ended`. `SweepCalls`, every 30 s under `db.RunExclusive("chats.calls")`, ends the calls missed, expired or out of call hours.
 
-Starting or joining returns a [`CallAccess`](calls_access.go): the SFU address and a [room token](../roomtoken/README.md), and the STUN/TURN servers of the instance setting `calls.ice_urls`, with TURN credentials that [`callnodes`](../callnodes/README.md#placing-a-call) signs. Each is absent until configured, and lasts [`CallAccessTTL`](calls_access.go) (1 h).
+Starting or joining returns a [`CallAccess`](calls_access.go): the SFU address and a [room token](../roomtoken/README.md), the STUN servers of the instance setting `calls.ice_urls`, and the TURN servers that [`callnodes`](../callnodes/README.md#choosing-the-turn-servers) chooses for the device, with credentials. The TURN servers of `calls.ice_urls` are only given when it has none to choose. Each is absent until configured, and lasts [`CallAccessTTL`](calls_access.go) (1 h).
 
-[`callnodes`](../callnodes/README.md#placing-a-call) chooses the SFU at the first join, saved with the call (`chats_calls.node`) until it ends. When SFUs are registered but none can take the call, it is not started or joined: `ErrNoMediaServer`. When an SFU with calls is deleted (`CallNodeLost`), they end as `empty`.
+[`callnodes`](../callnodes/README.md#placing-a-call) chooses the SFU at the first join, saved with the call (`chats_calls.node`) until it ends. When SFUs are registered but none can take the call, it is not started or joined: `ErrNoMediaServer`. When an SFU with calls is deleted, or silent for 5 minutes (`CallNodeLost`), they end as `empty`.
 
 ### Guests in calls
 
