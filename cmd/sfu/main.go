@@ -5,7 +5,6 @@
 package main
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -14,6 +13,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/metrics/exporter"
+	"busypeople.tech/server/internal/pkg/runner"
 	"busypeople.tech/server/internal/pkg/sfu"
 	"busypeople.tech/server/pkg/config"
 )
@@ -37,11 +37,11 @@ func main() {
 		sfu.Module,
 		exporter.Module(exporter.RoleSFU),
 	)
-	if err := app.Start(context.Background()); err != nil {
+	code, err := runner.Run(app)
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error starting the SFU: %s\n", err.Error())
 		//nolint: gocritic // Intended, this is not a config error
-		os.Exit(1)
+		os.Exit(code)
 	}
-	sig := <-app.Wait()
-	os.Exit(sig.ExitCode)
+	os.Exit(code)
 }
