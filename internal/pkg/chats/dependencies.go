@@ -81,7 +81,9 @@ type Plans interface {
 type CallNodes interface {
 	Place(ctx context.Context, tx pgx.Tx) (*types.IDV7, error)
 	Access(ctx context.Context, node types.IDV7, claims roomtoken.Claims) (callnodes.RoomAccess, error)
-	TURNCredentials(ctx context.Context, user types.IDV7, expires time.Time) (string, string, error)
+	TURNServers(
+		ctx context.Context, user types.IDV7, expires time.Time, others []string,
+	) (callnodes.TURNAccess, error)
 }
 
 // Broker is the subset of the broker used by chats.

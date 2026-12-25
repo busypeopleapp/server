@@ -237,7 +237,7 @@ func (i *Instance) Delete(ctx context.Context, id types.IDV7, force bool, actor 
 		if node.InUse && !force {
 			return InUseError{Calls: node.Calls, Devices: node.Devices, Relays: node.Relays}
 		}
-		if err = i.endCalls(ctx, q, tx, id); err != nil {
+		if _, err = i.endCalls(ctx, q, tx, id); err != nil {
 			return err
 		}
 		if err = q.DeleteCallNode(ctx, id); err != nil {
@@ -260,20 +260,20 @@ func (i *Instance) Delete(ctx context.Context, id types.IDV7, force bool, actor 
 }
 
 // endCalls makes the chats end the calls going on on a node that is gone,
-// once the transaction commits.
-func (i *Instance) endCalls(ctx context.Context, q repository.Querier, tx pgx.Tx, node types.IDV7) error {
+// once the transaction commits. It gives how many there are.
+func (i *Instance) endCalls(ctx context.Context, q repository.Querier, tx pgx.Tx, node types.IDV7) (int, error) {
 	calls, err := q.SelectOngoingCallsOfNode(ctx, node)
 	if err != nil {
 		i.logger.Warn("failed to read the calls of a node", zap.Error(err))
-		return db.Error(err)
+		return 0, db.Error(err)
 	}
 	for _, call := range calls {
 		if _, err = i.broker.Publish(ctx, broker.ChannelNormal, messages.NewCallNodeLost(call.Workspace, call.ID),
 			broker.WithTX(tx)); err != nil {
-			return fmt.Errorf("failed to end the calls of a node: %w", err)
+			return 0, fmt.Errorf("failed to end the calls of a node: %w", err)
 		}
 	}
-	return nil
+	return len(calls), nil
 }
 
 // inTx runs fn in a transaction, committed when it succeeds.

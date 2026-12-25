@@ -110,9 +110,9 @@ type counts struct {
 // fromDB is a node at a time. embeddedUp tells that the embedded SFU runs:
 // it takes every new call.
 func fromDB(row *repository.CallsNode, c counts, embeddedUp bool, now time.Time) (*Node, error) {
-	var status Status
-	if err := json.Unmarshal(row.Status, &status); err != nil {
-		return nil, fmt.Errorf("failed to decode the status of call node %s: %w", row.ID, err)
+	status, err := statusOf(row)
+	if err != nil {
+		return nil, err
 	}
 	n := &Node{
 		ID:             row.ID,
@@ -156,6 +156,15 @@ func fromDB(row *repository.CallsNode, c counts, embeddedUp bool, now time.Time)
 		n.InUse = n.Health == HealthUp && (relays || justDrained)
 	}
 	return n, nil
+}
+
+// statusOf is what a node told last about itself.
+func statusOf(row *repository.CallsNode) (Status, error) {
+	var status Status
+	if err := json.Unmarshal(row.Status, &status); err != nil {
+		return Status{}, fmt.Errorf("failed to decode the status of call node %s: %w", row.ID, err)
+	}
+	return status, nil
 }
 
 // healthOf is the health of a node at a time.

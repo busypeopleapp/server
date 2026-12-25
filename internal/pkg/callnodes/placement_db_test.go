@@ -260,18 +260,22 @@ func Test_Access_SQL(t *testing.T) {
 	require.ErrorIs(t, err, callnodes.ErrNoMediaServer, "the SFU was deleted")
 }
 
-func Test_TURNCredentials_SQL(t *testing.T) {
+func Test_TURNServers_Credentials_SQL(t *testing.T) {
 	user, expires := types.NewIDV7Random(), time.Now().Add(time.Hour)
+	others := []string{"turn:coturn.test"}
 
 	t.Run("the secret of an admin signs, as coturn takes it", func(t *testing.T) {
 		i, m, tx := getSQLInstance(t)
 		clearNodes(t, tx)
 		m.expectTURNSecret("set")
-		username, credential, err := i.TURNCredentials(t.Context(), user, expires)
+		access, err := i.TURNServers(t.Context(), user, expires, others)
 		require.NoError(t, err)
 		wantUsername, wantCredential := roomtoken.TURNCredentials("set", "", user, expires)
-		assert.Equal(t, wantUsername, username)
-		assert.Equal(t, wantCredential, credential)
+		assert.Equal(t, callnodes.TURNAccess{URLs: others, Username: wantUsername, Credential: wantCredential}, access)
+
+		access, err = i.TURNServers(t.Context(), user, expires, nil)
+		require.NoError(t, err)
+		assert.Empty(t, access, "no server at all")
 	})
 
 	i, m, tx := getSQLInstance(t)
@@ -280,9 +284,9 @@ func Test_TURNCredentials_SQL(t *testing.T) {
 	m.expectTURNSecret("")
 	ctx := t.Context()
 	require.NoError(t, i.MaintainKeysOnce(ctx))
-	_, credential, err := i.TURNCredentials(ctx, user, expires)
+	access, err := i.TURNServers(ctx, user, expires, others)
 	require.NoError(t, err)
-	assert.Empty(t, credential, "no TURN server knows the key")
+	assert.Empty(t, access, "no TURN server knows the key")
 
 	node := func(name string) types.IDV7 {
 		n, _, errCreate := i.Create(ctx, callnodes.CreateParams{
@@ -294,15 +298,15 @@ func Test_TURNCredentials_SQL(t *testing.T) {
 	first, second := node("a"), node("b")
 	// signedBy is the key that signs, whose secret must be the right one.
 	signedBy := func() string {
-		username, got, errSign := i.TURNCredentials(ctx, user, expires)
+		got, errSign := i.TURNServers(ctx, user, expires, others)
 		require.NoError(t, errSign)
-		parsed, errSign := roomtoken.ParseTURNUsername(username)
+		parsed, errSign := roomtoken.ParseTURNUsername(got.Username)
 		require.NoError(t, errSign)
 		keys, errSign := i.Keys(ctx, repository.CallKeyKindTurn)
 		require.NoError(t, errSign)
 		for _, k := range keys {
 			if k.ID == parsed.KeyID {
-				assert.Equal(t, roomtoken.TURNCredential(k.Secret, username), got)
+				assert.Equal(t, roomtoken.TURNCredential(k.Secret, got.Username), got.Credential)
 			}
 		}
 		return parsed.KeyID
@@ -327,6 +331,106 @@ func Test_TURNCredentials_SQL(t *testing.T) {
 	state, err = i.RotateKey(ctx, repository.CallKeyKindTurn, true, nil)
 	require.NoError(t, err)
 	assert.Equal(t, *state.ID, signedBy(), "a key dropped signs nothing more")
+}
+
+// The addresses a device gets, by the load of the TURN nodes.
+func Test_TURNServers_Choice_SQL(t *testing.T) {
+	i, m, tx := getSQLInstance(t)
+	clearNodes(t, tx)
+	m.expectTURNSecret("set")
+	const seen = 5 * time.Second
+	for _, n := range []struct {
+		placedNode
+
+		capacity, relays int
+	}{
+		{placedNode{name: "half", seen: seen}, 10, 5},
+		{placedNode{name: "large", seen: seen}, 1000, 100},
+		{placedNode{name: "third", seen: seen}, 9, 3},
+		{placedNode{name: "drained", seen: seen, draining: true}, 10, 0},
+		{placedNode{name: "down", seen: time.Minute}, 10, 0},
+		{placedNode{name: "never"}, 10, 0},
+	} {
+		n.turn = true
+		id := n.insert(t, tx)
+		exec(t, tx, `UPDATE calls_nodes SET turn_urls = ARRAY['turn:' || name || '.test', 'turns:' || name || '.test'],
+			capacity = $1, status = JSONB_BUILD_OBJECT('load', JSONB_BUILD_OBJECT('at', NOW(), 'relays', $2::INT))
+			WHERE id = $3`, n.capacity, n.relays, id)
+	}
+	given := func() []string {
+		t.Helper()
+		access, err := i.TURNServers(t.Context(), types.NewIDV7Random(), time.Now().Add(time.Hour),
+			[]string{"turn:coturn.test"})
+		require.NoError(t, err)
+		assert.NotEmpty(t, access.Credential)
+		return access.URLs
+	}
+	both := func(a, b string) []string {
+		return []string{"turn:" + a + ".test", "turns:" + a + ".test", "turn:" + b + ".test", "turns:" + b + ".test"}
+	}
+	assert.Equal(t, both("large", "third"), given(), "the two least loaded, for their size")
+
+	exec(t, tx, `UPDATE calls_nodes SET state = 'draining' WHERE name = 'large'`)
+	assert.Equal(t, both("third", "half"), given(), "a drained one is no longer given")
+
+	exec(t, tx, `UPDATE calls_nodes SET last_seen_at = NOW() - INTERVAL '1 minute' WHERE name = 'half'`)
+	assert.Equal(t, []string{"turn:third.test", "turns:third.test"}, given(), "a single one left")
+
+	exec(t, tx, `UPDATE calls_nodes SET state = 'draining'`)
+	assert.Equal(t, []string{"turn:coturn.test"}, given(), "other servers, without any node")
+}
+
+// The calls that nodes have decide where the next ones go.
+func Test_Place_Load_SQL(t *testing.T) {
+	i, _, tx := getSQLInstance(t)
+	clearNodes(t, tx)
+	w := (&control{t: t, tx: tx}).workspace()
+	const seen = 5 * time.Second
+	small := placedNode{name: "small", seen: seen}.insert(t, tx)
+	placed := func() types.IDV7 {
+		t.Helper()
+		got, err := i.Place(t.Context(), tx)
+		require.NoError(t, err)
+		require.NotNil(t, got)
+		return *got
+	}
+	call := w.call(small)
+	w.member(call, time.Hour)
+	w.guest(call)
+	assert.Equal(t, small, placed(), "the only one")
+
+	// Added during that call.
+	large := placedNode{name: "large", seen: seen}.insert(t, tx)
+	exec(t, tx, `UPDATE calls_nodes SET capacity = 100 WHERE id = $1`, large)
+	assert.Equal(t, large, placed(), "the empty one")
+	other := w.call(large)
+	for range 3 {
+		w.member(other, time.Hour)
+	}
+	assert.Equal(t, large, placed(), "more devices, for a larger capacity")
+
+	// Drained: those of its calls stay, and people still join them.
+	exec(t, tx, `UPDATE calls_nodes SET state = 'draining' WHERE id = $1`, large)
+	w.member(other, 0)
+	assert.Equal(t, small, placed())
+	node, err := i.Get(t.Context(), large)
+	require.NoError(t, err)
+	assert.True(t, node.InUse)
+	assert.Equal(t, new(int64(4)), node.Devices)
+	w.end(other)
+	node, err = i.Get(t.Context(), large)
+	require.NoError(t, err)
+	assert.False(t, node.InUse, "it can be stopped")
+
+	for range 9 {
+		w.member(call, time.Hour)
+	}
+	assert.Equal(t, small, placed(), "full, as there is no other")
+	exec(t, tx, `UPDATE calls_nodes SET state = 'active' WHERE id = $1`, large)
+	assert.Equal(t, large, placed(), "devices of ended calls do not count")
+	w.end(call)
+	exec(t, tx, `UPDATE chats_calls_participants SET left_at = NOW()`)
+	assert.Equal(t, small, placed(), "both empty: the first registered")
 }
 
 func Test_Embedded_SQL(t *testing.T) {

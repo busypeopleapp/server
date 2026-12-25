@@ -34,14 +34,15 @@ var ControlModule = fx.Module("callnodes.control",
 	fx.Provide(newControlWithHooks),
 )
 
-// JobsModule runs the maintenance of the keys, on the API server only.
+// JobsModule checks the nodes and maintains the keys, on the API server only.
 var JobsModule = fx.Module("callnodes.jobs", fx.Invoke(registerHooks))
 
 const (
-	// maintainInterval is how often the keys are maintained.
+	// maintainInterval is how often the nodes are checked, and the keys
+	// maintained.
 	maintainInterval = 30 * time.Second
-	// maintainTimeout caps one maintenance of the keys.
-	maintainTimeout = 20 * time.Second
+	// maintainTimeout caps each of the two.
+	maintainTimeout = 10 * time.Second
 )
 
 // errStopping is the cause of the end of the jobs' context when the
@@ -78,7 +79,7 @@ func New(
 	}
 }
 
-// registerHooks maintains the keys when the application starts, then every
+// registerHooks runs the jobs when the application starts, then every
 // [maintainInterval] until it stops.
 func registerHooks(lc fx.Lifecycle, i *Instance) {
 	ctx, cancel := context.WithCancelCause(context.Background())
@@ -104,21 +105,29 @@ func (i *Instance) publishChange(ctx context.Context, tx pgx.Tx) error {
 	return nil
 }
 
-// maintain runs [Instance.MaintainKeysOnce] until ctx ends, logging its
-// failures.
+// maintain runs [Instance.CheckNodesOnce] and [Instance.MaintainKeysOnce]
+// until ctx ends, logging their failures.
 func (i *Instance) maintain(ctx context.Context) {
 	ticker := time.NewTicker(maintainInterval)
 	defer ticker.Stop()
 	for {
-		runCtx, cancel := context.WithTimeout(ctx, maintainTimeout)
-		if err := i.MaintainKeysOnce(runCtx); err != nil {
+		if err := within(ctx, i.CheckNodesOnce); err != nil {
+			i.logger.Warn("failed to check the call nodes", zap.Error(err))
+		}
+		if err := within(ctx, i.MaintainKeysOnce); err != nil {
 			i.logger.Warn("failed to maintain the keys of the calls", zap.Error(err))
 		}
-		cancel()
 		select {
 		case <-ticker.C:
 		case <-ctx.Done():
 			return
 		}
 	}
+}
+
+// within runs a job for [maintainTimeout] at most.
+func within(ctx context.Context, run func(context.Context) error) error {
+	ctx, cancel := context.WithTimeout(ctx, maintainTimeout)
+	defer cancel()
+	return run(ctx)
 }

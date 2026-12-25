@@ -251,16 +251,31 @@ WHERE c.node = sqlc.arg(node)::UUID AND c.ended_at IS NULL;
 
 -- name: PlaceCall :one
 --
--- The SFU of a new call: the embedded one when it is up, otherwise the first
--- registered of those active and up, otherwise the one seen last of those
--- active and down. Up: seen after @up_since. Never one that did not connect,
--- is draining, or has been down since before @lost_before.
+-- The SFU of a new call, with its devices: the embedded one when it is up,
+-- otherwise the least loaded of those active and up (devices over capacity),
+-- otherwise the one seen last of those active and down. Up: seen after
+-- @up_since. Never one that did not connect, is draining, or has been down
+-- since before @lost_before.
 --
 -- Its row is locked until the end of the transaction, for no admin to drain
 -- or delete it meanwhile: a row changed while waiting for its lock is
 -- checked again, and the next one is taken when it no longer fits.
 --
-SELECT n.id FROM calls_nodes n
+SELECT n.id, n.name, n.capacity, d.devices
+FROM calls_nodes n
+CROSS JOIN LATERAL (
+    SELECT (
+        (
+            SELECT COUNT(1) FROM chats_calls c
+            JOIN chats_calls_participants p ON p.workspace = c.workspace AND p."call" = c.id AND p.left_at IS NULL
+            WHERE c.node = n.id AND c.ended_at IS NULL
+        ) + (
+            SELECT COUNT(1) FROM chats_calls c
+            JOIN chats_calls_guests g ON g.workspace = c.workspace AND g."call" = c.id AND g.left_at IS NULL
+            WHERE c.node = n.id AND c.ended_at IS NULL
+        )
+    )::BIGINT AS devices
+) d
 WHERE n.kind = 'sfu'
   AND (n.embedded OR n.state = 'active')
   AND n.last_seen_at IS NOT NULL
@@ -268,10 +283,14 @@ WHERE n.kind = 'sfu'
 ORDER BY
     (n.down_since IS NULL AND n.last_seen_at > sqlc.arg(up_since)::TIMESTAMPTZ) DESC,
     (n.embedded AND n.down_since IS NULL AND n.last_seen_at > sqlc.arg(up_since)::TIMESTAMPTZ) DESC,
+    CASE
+        WHEN n.down_since IS NULL AND n.last_seen_at > sqlc.arg(up_since)::TIMESTAMPTZ
+            THEN d.devices::DOUBLE PRECISION / n.capacity
+    END,
     CASE WHEN n.down_since IS NULL AND n.last_seen_at > sqlc.arg(up_since)::TIMESTAMPTZ THEN n.id END,
     n.last_seen_at DESC
 LIMIT 1
-FOR SHARE;
+FOR SHARE OF n;
 
 -- name: SFUExists :one
 --
@@ -295,3 +314,19 @@ ON CONFLICT (embedded) WHERE embedded DO UPDATE SET
     url      = EXCLUDED.url,
     capacity = EXCLUDED.capacity
 RETURNING id;
+
+-- name: SelectConnectedCallNodesForUpdate :many
+--
+-- The nodes that connected once, whose health is checked.
+--
+SELECT * FROM calls_nodes WHERE last_seen_at IS NOT NULL ORDER BY id FOR UPDATE;
+
+-- name: SetCallNodeHealth :exec
+--
+-- Writes the result of a check: since when a node is down (NULL: it is up),
+-- and when it was checked.
+--
+UPDATE calls_nodes SET
+    down_since        = sqlc.narg(down_since)::TIMESTAMPTZ,
+    health_checked_at = sqlc.arg(health_checked_at)::TIMESTAMPTZ
+WHERE id = sqlc.arg(id)::UUID;
