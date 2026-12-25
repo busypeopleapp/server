@@ -1309,6 +1309,378 @@ paths:
                 "503":
                     $ref: '#/components/responses/error503'
             x-integration-scope: calendars:write
+    /calls/keys:
+        get:
+            tags:
+                - calls
+            summary: Get the state of the keys of the calls
+            description: 'The keys that sign the room tokens and the TURN credentials: their age, and the nodes that wait for the current one. Never their secrets.'
+            operationId: calls-keys-get
+            parameters: []
+            responses:
+                "200":
+                    description: The state of the keys
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callnodesKeysOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
+    /calls/keys/{kind}/rotate:
+        post:
+            tags:
+                - calls
+            summary: Rotate a key of the calls
+            description: 'Creates a new room or TURN key. The previous one works for an hour more once every node in service has the new one. For a key that leaked, drop_old removes the previous ones at once: devices in a call reconnect.'
+            operationId: calls-keys-kind-rotate-post
+            parameters:
+                - name: kind
+                  in: path
+                  description: room (tokens of the calls) or turn (credentials of the relays)
+                  required: true
+                  schema:
+                    type: string
+                    enum:
+                        - room
+                        - turn
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/callnodesPostRotateInput'
+                required: true
+            responses:
+                "200":
+                    description: The state of the new key
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callnodesKeyOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: 'CallKeyRotating: nodes still wait for the current key; CallTurnSecretSet: the calls.turn_secret setting is set'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
+    /calls/nodes:
+        get:
+            tags:
+                - calls
+            summary: List the servers of the calls
+            description: The SFU and TURN servers registered on the instance, the embedded SFU included, with their state, health and load.
+            operationId: calls-nodes-get
+            parameters:
+                - $ref: '#/components/parameters/RangeHeader'
+                - name: name
+                  in: query
+                  description: Search nodes by name
+                  required: false
+                  schema:
+                    type: string
+                - name: kind
+                  in: query
+                  description: 'Only the nodes of this kind: sfu or turn'
+                  required: false
+                  schema:
+                    type: string
+                    enum:
+                        - sfu
+                        - turn
+                - name: order
+                  in: query
+                  description: 'Sort order: created (default, oldest first) or name'
+                  required: false
+                  schema:
+                    type: string
+                    enum:
+                        - created
+                        - name
+                    default: created
+                - name: order_desc
+                  in: query
+                  description: Reverse the sort order
+                  required: false
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: Nodes list
+                    headers:
+                        Content-Range:
+                            $ref: '#/components/headers/Content-Range'
+                        Link:
+                            $ref: '#/components/headers/Link'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callnodesNodesOutput'
+                "206":
+                    description: Nodes list (pagination)
+                    headers:
+                        Content-Range:
+                            $ref: '#/components/headers/Content-Range'
+                        Link:
+                            $ref: '#/components/headers/Link'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callnodesNodesOutput'
+                "400":
+                    $ref: '#/components/responses/error400Paginated'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "416":
+                    $ref: '#/components/responses/error416'
+                "422":
+                    $ref: '#/components/responses/error422Paginated'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated'
+                "500":
+                    $ref: '#/components/responses/error500Paginated'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
+        post:
+            tags:
+                - calls
+            summary: Add a server for the calls
+            description: 'Registers an SFU or a TURN server, and gives its key, which cannot be read again. It starts no server: start it then with this key and control_url.'
+            operationId: calls-nodes-post
+            parameters: []
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/callnodesPostInput'
+                required: true
+            responses:
+                "201":
+                    description: The node, with its key
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callnodesNodeKeyOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: 'CallNodeNameUsed: another node has this name'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
+    /calls/nodes/{id}:
+        get:
+            tags:
+                - calls
+            summary: Get a server of the calls
+            description: One SFU or TURN server, with its state, health and load.
+            operationId: calls-nodes-id-get
+            parameters:
+                - $ref: '#/components/parameters/NodeIdPath'
+            responses:
+                "200":
+                    description: The node
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callnodesNodeOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    $ref: '#/components/responses/error404TheNodeDoesNotExist'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
+        delete:
+            tags:
+                - calls
+            summary: Remove a server of the calls
+            description: 'Revokes an SFU or TURN server: it can no longer connect. One in use is refused, unless force is true, which ends its calls. It does not stop the server itself. After a TURN server, the TURN key rotates.'
+            operationId: calls-nodes-id-delete
+            parameters:
+                - $ref: '#/components/parameters/NodeIdPath'
+                - name: force
+                  in: query
+                  description: Delete the node even in use, which ends its calls
+                  required: false
+                  schema:
+                    type: boolean
+            responses:
+                "204":
+                    description: Node deleted
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    $ref: '#/components/responses/error404TheNodeDoesNotExist'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: 'CallNodeInUse: the node carries calls; CallNodeEmbedded: the node is the embedded SFU'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
+        patch:
+            tags:
+                - calls
+            summary: Change a server of the calls
+            description: Changes the name, addresses, region, capacity or state of an SFU or TURN server. To remove one without cutting calls, set it to draining, then wait until in_use is false.
+            operationId: calls-nodes-id-patch
+            parameters:
+                - $ref: '#/components/parameters/NodeIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/callnodesPatchInput'
+                required: true
+            responses:
+                "200":
+                    description: The node
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callnodesNodeOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    $ref: '#/components/responses/error404TheNodeDoesNotExist'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: 'CallNodeNameUsed: another node has this name; CallNodeEmbedded: the node is the embedded SFU'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
+    /calls/nodes/{id}/key:
+        post:
+            tags:
+                - calls
+            summary: Replace the key of a server of the calls
+            description: Gives a new key, which cannot be read again. The previous one works until the new one is first used; with drop_old, it is revoked at once.
+            operationId: calls-nodes-id-key-post
+            parameters:
+                - $ref: '#/components/parameters/NodeIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/callnodesPostKeyInput'
+                required: true
+            responses:
+                "200":
+                    description: The node, with its new key
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callnodesNodeKeyOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    $ref: '#/components/responses/error404TheNodeDoesNotExist'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: 'CallNodeEmbedded: the node is the embedded SFU'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedInstanceAdmin: []
     /chats/:
         get:
             tags:
@@ -19587,6 +19959,11 @@ components:
                         - GuestCallFull
                         - EventCallNotOpen
                         - EventClosed
+                        - CallNodeInUse
+                        - CallNodeNameUsed
+                        - CallNodeEmbedded
+                        - CallTurnSecretSet
+                        - CallKeyRotating
                         - GuestInvitationExpired
                         - GuestInvitationRevoked
                         - EventCallOver
@@ -19687,6 +20064,27 @@ components:
                         min_version:
                             type: string
                             description: 'AppUpdateRequired: the oldest version of that app the instance takes (major.minor.patch)'
+                            nullable: true
+                        calls:
+                            type: integer
+                            maximum: 9223372036854776000
+                            minimum: -9223372036854776000
+                            format: int64
+                            description: 'CallNodeInUse, for an SFU: its ongoing calls'
+                            nullable: true
+                        devices:
+                            type: integer
+                            maximum: 9223372036854776000
+                            minimum: -9223372036854776000
+                            format: int64
+                            description: 'CallNodeInUse, for an SFU: the devices in its calls'
+                            nullable: true
+                        relays:
+                            type: integer
+                            maximum: 9223372036854776000
+                            minimum: -9223372036854776000
+                            format: int64
+                            description: 'CallNodeInUse, for a TURN server: its open relays'
                             nullable: true
                         conflicts:
                             type: array
@@ -20981,6 +21379,479 @@ components:
                 - title
                 - start
                 - end
+        callnodesWaitingNodeOutput:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                name:
+                    type: string
+            required:
+                - id
+                - name
+        callnodesKeyOutput:
+            type: object
+            properties:
+                kind:
+                    type: string
+                    description: room (tokens of the calls) or turn (credentials of the relays)
+                rotatable:
+                    type: boolean
+                    description: 'False for turn when the calls.turn_secret setting is set: the other fields are then null'
+                id:
+                    type: string
+                    description: Identifier of the current key
+                    nullable: true
+                created_at:
+                    type: string
+                    format: date-time
+                    nullable: true
+                next_rotation_at:
+                    type: string
+                    format: date-time
+                    description: When the key rotates by itself
+                    nullable: true
+                rotating:
+                    type: boolean
+                    description: Nodes in service do not have the current key yet
+                    nullable: true
+                waiting_nodes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/callnodesWaitingNodeOutput'
+                    description: The nodes in service that do not have the current key yet
+                previous_valid_until:
+                    type: string
+                    format: date-time
+                    description: When the previous key stops working; null while rotating, or when there is none
+                    nullable: true
+            required:
+                - kind
+                - rotatable
+                - id
+                - created_at
+                - next_rotation_at
+                - rotating
+                - waiting_nodes
+                - previous_valid_until
+        callnodesKeysOutput:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/callnodesKeyOutput'
+                    description: The room key, then the TURN one
+            required:
+                - list
+        callnodesPostRotateInput:
+            type: object
+            properties:
+                drop_old:
+                    type: boolean
+                    description: 'For a key that leaked: remove every previous key at once, even during a rotation, which cuts what was opened with them'
+        callnodesNodeOutput:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                kind:
+                    type: string
+                    description: sfu (media) or turn (relays)
+                name:
+                    type: string
+                region:
+                    type: string
+                    description: Where the node is
+                    nullable: true
+                capacity:
+                    type: integer
+                    maximum: 2147483647
+                    minimum: -2147483648
+                    format: int32
+                    description: Most devices of an SFU, or relays of a TURN server
+                url:
+                    type: string
+                    description: Signaling address of an SFU
+                    nullable: true
+                turn_urls:
+                    type: array
+                    items:
+                        type: string
+                    description: Relay addresses of a TURN server
+                embedded:
+                    type: boolean
+                    description: 'The SFU inside the API server: it cannot be changed'
+                state:
+                    type: string
+                    description: 'What the admin chose: active or draining'
+                state_changed_at:
+                    type: string
+                    format: date-time
+                health:
+                    type: string
+                    enum:
+                        - registered
+                        - up
+                        - down
+                        - lost
+                    description: 'What the API observes: registered (it never connected), up, down (silent), or lost (down for 5 minutes: its calls ended)'
+                accepts_calls:
+                    type: boolean
+                    description: 'SFU: it can get new calls'
+                    nullable: true
+                in_use:
+                    type: boolean
+                    description: Deleting it would answer 409. A drained node can be stopped once false
+                calls:
+                    type: integer
+                    maximum: 9223372036854776000
+                    minimum: -9223372036854776000
+                    format: int64
+                    description: 'SFU: its ongoing calls'
+                    nullable: true
+                devices:
+                    type: integer
+                    maximum: 9223372036854776000
+                    minimum: -9223372036854776000
+                    format: int64
+                    description: 'SFU: the devices in its calls'
+                    nullable: true
+                relays:
+                    type: integer
+                    maximum: 9223372036854776000
+                    minimum: -9223372036854776000
+                    format: int64
+                    description: 'TURN server: its open relays, at load_at'
+                    nullable: true
+                load_at:
+                    type: string
+                    format: date-time
+                    description: When the node last sent its load
+                    nullable: true
+                bandwidth_out:
+                    type: integer
+                    maximum: 9223372036854776000
+                    minimum: -9223372036854776000
+                    format: int64
+                    description: Bits per second, at load_at
+                    nullable: true
+                cpu:
+                    type: number
+                    format: double
+                    description: Percent of the whole machine, from 0 to 100, at load_at
+                    nullable: true
+                version:
+                    type: string
+                    nullable: true
+                last_seen_at:
+                    type: string
+                    format: date-time
+                    nullable: true
+                down_since:
+                    type: string
+                    format: date-time
+                    nullable: true
+                public_ips:
+                    type: array
+                    items:
+                        type: string
+                    description: Those the node reported
+                key_pending:
+                    type: boolean
+                    description: 'A new key was created and not used yet: the previous one still works'
+                key_conflict_at:
+                    type: string
+                    format: date-time
+                    description: When two processes last used its key at once; null 10 minutes later
+                    nullable: true
+                from_init:
+                    type: boolean
+                    description: Listed in INIT_CALLS_NODES at the last server init, which would create it again
+            required:
+                - id
+                - kind
+                - name
+                - region
+                - capacity
+                - url
+                - turn_urls
+                - embedded
+                - state
+                - state_changed_at
+                - health
+                - accepts_calls
+                - in_use
+                - calls
+                - devices
+                - relays
+                - load_at
+                - bandwidth_out
+                - cpu
+                - version
+                - last_seen_at
+                - down_since
+                - public_ips
+                - key_pending
+                - key_conflict_at
+                - from_init
+        callnodesNodesOutput:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/callnodesNodeOutput'
+                    description: List of nodes
+            required:
+                - list
+        callnodesPostInput:
+            type: object
+            properties:
+                kind:
+                    type: string
+                    enum:
+                        - sfu
+                        - turn
+                    description: sfu (media) or turn (relays); it cannot change later
+                name:
+                    type: string
+                    maxLength: 128
+                    minLength: 1
+                    description: Name of the node, unique
+                capacity:
+                    type: integer
+                    maximum: 100000
+                    minimum: 1
+                    format: int32
+                    description: 'Most devices of an SFU, or relays of a TURN server, that its host takes: the lowest of what its bandwidth and its ports allow'
+                url:
+                    type: string
+                    description: 'Signaling address, ws:// or wss://: required for an SFU, refused for a TURN server'
+                turn_urls:
+                    type: array
+                    items:
+                        type: string
+                    description: 'Relay addresses, 1 to 8, turn: or turns:. Required for a TURN server, refused for an SFU'
+                region:
+                    type: string
+                    maxLength: 64
+                    description: Where the node is, for information
+                state:
+                    type: string
+                    enum:
+                        - active
+                        - draining
+                    description: active (default), or draining to check its connection before it gets calls
+            required:
+                - kind
+                - name
+                - capacity
+        callnodesNodeKeyOutput:
+            type: object
+            properties:
+                node:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        kind:
+                            type: string
+                            description: sfu (media) or turn (relays)
+                        name:
+                            type: string
+                        region:
+                            type: string
+                            description: Where the node is
+                            nullable: true
+                        capacity:
+                            type: integer
+                            maximum: 2147483647
+                            minimum: -2147483648
+                            format: int32
+                            description: Most devices of an SFU, or relays of a TURN server
+                        url:
+                            type: string
+                            description: Signaling address of an SFU
+                            nullable: true
+                        turn_urls:
+                            type: array
+                            items:
+                                type: string
+                            description: Relay addresses of a TURN server
+                        embedded:
+                            type: boolean
+                            description: 'The SFU inside the API server: it cannot be changed'
+                        state:
+                            type: string
+                            description: 'What the admin chose: active or draining'
+                        state_changed_at:
+                            type: string
+                            format: date-time
+                        health:
+                            type: string
+                            enum:
+                                - registered
+                                - up
+                                - down
+                                - lost
+                            description: 'What the API observes: registered (it never connected), up, down (silent), or lost (down for 5 minutes: its calls ended)'
+                        accepts_calls:
+                            type: boolean
+                            description: 'SFU: it can get new calls'
+                            nullable: true
+                        in_use:
+                            type: boolean
+                            description: Deleting it would answer 409. A drained node can be stopped once false
+                        calls:
+                            type: integer
+                            maximum: 9223372036854776000
+                            minimum: -9223372036854776000
+                            format: int64
+                            description: 'SFU: its ongoing calls'
+                            nullable: true
+                        devices:
+                            type: integer
+                            maximum: 9223372036854776000
+                            minimum: -9223372036854776000
+                            format: int64
+                            description: 'SFU: the devices in its calls'
+                            nullable: true
+                        relays:
+                            type: integer
+                            maximum: 9223372036854776000
+                            minimum: -9223372036854776000
+                            format: int64
+                            description: 'TURN server: its open relays, at load_at'
+                            nullable: true
+                        load_at:
+                            type: string
+                            format: date-time
+                            description: When the node last sent its load
+                            nullable: true
+                        bandwidth_out:
+                            type: integer
+                            maximum: 9223372036854776000
+                            minimum: -9223372036854776000
+                            format: int64
+                            description: Bits per second, at load_at
+                            nullable: true
+                        cpu:
+                            type: number
+                            format: double
+                            description: Percent of the whole machine, from 0 to 100, at load_at
+                            nullable: true
+                        version:
+                            type: string
+                            nullable: true
+                        last_seen_at:
+                            type: string
+                            format: date-time
+                            nullable: true
+                        down_since:
+                            type: string
+                            format: date-time
+                            nullable: true
+                        public_ips:
+                            type: array
+                            items:
+                                type: string
+                            description: Those the node reported
+                        key_pending:
+                            type: boolean
+                            description: 'A new key was created and not used yet: the previous one still works'
+                        key_conflict_at:
+                            type: string
+                            format: date-time
+                            description: When two processes last used its key at once; null 10 minutes later
+                            nullable: true
+                        from_init:
+                            type: boolean
+                            description: Listed in INIT_CALLS_NODES at the last server init, which would create it again
+                    required:
+                        - id
+                        - kind
+                        - name
+                        - region
+                        - capacity
+                        - url
+                        - turn_urls
+                        - embedded
+                        - state
+                        - state_changed_at
+                        - health
+                        - accepts_calls
+                        - in_use
+                        - calls
+                        - devices
+                        - relays
+                        - load_at
+                        - bandwidth_out
+                        - cpu
+                        - version
+                        - last_seen_at
+                        - down_since
+                        - public_ips
+                        - key_pending
+                        - key_conflict_at
+                        - from_init
+                key:
+                    type: string
+                    description: Key of the node (SFU_CONTROL_KEY or TURN_CONTROL_KEY), shown only once
+                control_url:
+                    type: string
+                    description: Address of the API for the node (SFU_CONTROL_URL or TURN_CONTROL_URL)
+            required:
+                - node
+                - key
+                - control_url
+        callnodesPatchInput:
+            type: object
+            properties:
+                name:
+                    type: string
+                    maxLength: 128
+                    minLength: 1
+                    description: Name of the node, unique
+                    nullable: true
+                capacity:
+                    type: integer
+                    maximum: 100000
+                    minimum: 1
+                    format: int32
+                    description: Most devices of an SFU, or relays of a TURN server
+                    nullable: true
+                url:
+                    type: string
+                    description: Signaling address of an SFU, ws:// or wss://. During calls, the previous one must lead to the same SFU until they end
+                    nullable: true
+                turn_urls:
+                    type: array
+                    items:
+                        type: string
+                    description: 'Relay addresses of a TURN server, 1 to 8, turn: or turns:, replacing the current ones'
+                    nullable: true
+                region:
+                    type: string
+                    maxLength: 64
+                    description: Where the node is; empty clears it
+                    nullable: true
+                state:
+                    type: string
+                    enum:
+                        - active
+                        - draining
+                    description: 'draining: no new call is placed on the node, its calls go on; active: back in service'
+                    nullable: true
+        callnodesPostKeyInput:
+            type: object
+            properties:
+                drop_old:
+                    type: boolean
+                    description: Revoke the current key at once, instead of when the new one is first used
         chatsChatOutput:
             type: object
             properties:
@@ -37646,6 +38517,12 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/resterrorsError'
+        error404TheNodeDoesNotExist:
+            description: The node does not exist
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
         error404UnknownOrExpiredEnrollment:
             description: Unknown or expired enrollment
             content:
@@ -37755,6 +38632,12 @@ components:
                     $ref: '#/components/headers/Content-Range'
                 Link:
                     $ref: '#/components/headers/Link'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
+        error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode:
+            description: A field is invalid, or does not apply to this kind of node
             content:
                 application/json:
                     schema:
@@ -38200,6 +39083,14 @@ components:
             schema:
                 type: string
                 format: uuid
+        NodeIdPath:
+            name: id
+            in: path
+            description: Identifier of the node
+            required: true
+            schema:
+                type: string
+                format: uuid
         OccurrenceQuery:
             name: occurrence
             in: query
@@ -38526,6 +39417,7 @@ security:
 tags:
     - name: auth
     - name: calendars
+    - name: calls
     - name: chats
     - name: documents
     - name: e2ee

@@ -93,6 +93,11 @@ GuestCallWaiting			// 409: Nobody from the workspace is in the call yet
 GuestCallFull			// 409: The call is full
 EventCallNotOpen			// 409: The call of this event is not open yet
 EventClosed				// 409: The event no longer takes answers
+CallNodeInUse			// 409: This call server is in use: drain it first
+CallNodeNameUsed		// 409: Another call server has this name
+CallNodeEmbedded		// 409: The built-in call server cannot be changed
+CallTurnSecretSet		// 409: The TURN secret is set in the instance's settings: change it there
+CallKeyRotating			// 409: This key is already being replaced: try again in a few minutes
 GuestInvitationExpired	// 410: This invitation has expired
 GuestInvitationRevoked	// 410: This invitation was cancelled
 EventCallOver			// 410: The call of this event is over
@@ -162,6 +167,11 @@ type ErrorData struct {
 	// minimum version of that kind (AppUpdateRequired).
 	AppKind    *string `json:"app_kind,omitempty"    description:"AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad or cli"        validate:"omitempty,oneof=desktop android iphone ipad cli"`
 	MinVersion *string `json:"min_version,omitempty" description:"AppUpdateRequired: the oldest version of that app the instance takes (major.minor.patch)"`
+	// Calls and Devices are what a call server in use carries, Relays what a
+	// TURN one does (CallNodeInUse).
+	Calls   *int64 `json:"calls,omitempty"   description:"CallNodeInUse, for an SFU: its ongoing calls"`
+	Devices *int64 `json:"devices,omitempty" description:"CallNodeInUse, for an SFU: the devices in its calls"`
+	Relays  *int64 `json:"relays,omitempty"  description:"CallNodeInUse, for a TURN server: its open relays"`
 	// Group is the project group a member, an admin right, a label
 	// category or task statuses come from (ProjectMemberInherited,
 	// ProjectAdminInherited, LabelCategoryManagedByGroup,
@@ -294,6 +304,16 @@ func (e *Error) WithAppUpdate(kind, minVersion string) *Error {
 		e.Data = &ErrorData{}
 	}
 	e.Data.AppKind, e.Data.MinVersion = &kind, &minVersion
+	return e
+}
+
+// WithCallLoad adds what a call server in use carries: calls and devices
+// for an SFU, relays for a TURN server (CallNodeInUse).
+func (e *Error) WithCallLoad(calls, devices, relays *int64) *Error {
+	if e.Data == nil {
+		e.Data = &ErrorData{}
+	}
+	e.Data.Calls, e.Data.Devices, e.Data.Relays = calls, devices, relays
 	return e
 }
 

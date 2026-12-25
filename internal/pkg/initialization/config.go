@@ -17,6 +17,10 @@ type Config struct {
 	// and make the default while the instance has no default storage: a
 	// JSON object as `POST /storages/s3` takes it, `name` and `settings`.
 	Storage string `env:"STORAGE"`
+	// CallsNodes is a JSON array of the SFU and TURN servers of the calls to
+	// register while they are missing, each with the key it is given. Set,
+	// the initialization runs without prompts.
+	CallsNodes string `env:"CALLS_NODES"`
 }
 
 // newConfig reads the INIT_* environment variables.

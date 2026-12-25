@@ -384,6 +384,108 @@ func (e CalendarsPutAnswerInputAnswer) Valid() bool {
 	}
 }
 
+// Defines values for CallnodesNodeKeyOutputNodeHealth.
+const (
+	CallnodesNodeKeyOutputNodeHealthDown       CallnodesNodeKeyOutputNodeHealth = "down"
+	CallnodesNodeKeyOutputNodeHealthLost       CallnodesNodeKeyOutputNodeHealth = "lost"
+	CallnodesNodeKeyOutputNodeHealthRegistered CallnodesNodeKeyOutputNodeHealth = "registered"
+	CallnodesNodeKeyOutputNodeHealthUp         CallnodesNodeKeyOutputNodeHealth = "up"
+)
+
+// Valid indicates whether the value is a known member of the CallnodesNodeKeyOutputNodeHealth enum.
+func (e CallnodesNodeKeyOutputNodeHealth) Valid() bool {
+	switch e {
+	case CallnodesNodeKeyOutputNodeHealthDown:
+		return true
+	case CallnodesNodeKeyOutputNodeHealthLost:
+		return true
+	case CallnodesNodeKeyOutputNodeHealthRegistered:
+		return true
+	case CallnodesNodeKeyOutputNodeHealthUp:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallnodesNodeOutputHealth.
+const (
+	CallnodesNodeOutputHealthDown       CallnodesNodeOutputHealth = "down"
+	CallnodesNodeOutputHealthLost       CallnodesNodeOutputHealth = "lost"
+	CallnodesNodeOutputHealthRegistered CallnodesNodeOutputHealth = "registered"
+	CallnodesNodeOutputHealthUp         CallnodesNodeOutputHealth = "up"
+)
+
+// Valid indicates whether the value is a known member of the CallnodesNodeOutputHealth enum.
+func (e CallnodesNodeOutputHealth) Valid() bool {
+	switch e {
+	case CallnodesNodeOutputHealthDown:
+		return true
+	case CallnodesNodeOutputHealthLost:
+		return true
+	case CallnodesNodeOutputHealthRegistered:
+		return true
+	case CallnodesNodeOutputHealthUp:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallnodesPatchInputState.
+const (
+	CallnodesPatchInputStateActive   CallnodesPatchInputState = "active"
+	CallnodesPatchInputStateDraining CallnodesPatchInputState = "draining"
+)
+
+// Valid indicates whether the value is a known member of the CallnodesPatchInputState enum.
+func (e CallnodesPatchInputState) Valid() bool {
+	switch e {
+	case CallnodesPatchInputStateActive:
+		return true
+	case CallnodesPatchInputStateDraining:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallnodesPostInputKind.
+const (
+	CallnodesPostInputKindSfu  CallnodesPostInputKind = "sfu"
+	CallnodesPostInputKindTurn CallnodesPostInputKind = "turn"
+)
+
+// Valid indicates whether the value is a known member of the CallnodesPostInputKind enum.
+func (e CallnodesPostInputKind) Valid() bool {
+	switch e {
+	case CallnodesPostInputKindSfu:
+		return true
+	case CallnodesPostInputKindTurn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallnodesPostInputState.
+const (
+	CallnodesPostInputStateActive   CallnodesPostInputState = "active"
+	CallnodesPostInputStateDraining CallnodesPostInputState = "draining"
+)
+
+// Valid indicates whether the value is a known member of the CallnodesPostInputState enum.
+func (e CallnodesPostInputState) Valid() bool {
+	switch e {
+	case CallnodesPostInputStateActive:
+		return true
+	case CallnodesPostInputStateDraining:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CallsrestCallAccessOutputCallKind.
 const (
 	CallsrestCallAccessOutputCallKindAudio CallsrestCallAccessOutputCallKind = "audio"
@@ -2607,6 +2709,11 @@ const (
 	AppUpdateRequired            ResterrorsErrorType = "AppUpdateRequired"
 	BadAuthentication            ResterrorsErrorType = "BadAuthentication"
 	BadRequest                   ResterrorsErrorType = "BadRequest"
+	CallKeyRotating              ResterrorsErrorType = "CallKeyRotating"
+	CallNodeEmbedded             ResterrorsErrorType = "CallNodeEmbedded"
+	CallNodeInUse                ResterrorsErrorType = "CallNodeInUse"
+	CallNodeNameUsed             ResterrorsErrorType = "CallNodeNameUsed"
+	CallTurnSecretSet            ResterrorsErrorType = "CallTurnSecretSet"
 	ClientClosedRequest          ResterrorsErrorType = "ClientClosedRequest"
 	CollabReset                  ResterrorsErrorType = "CollabReset"
 	Conflict                     ResterrorsErrorType = "Conflict"
@@ -2706,6 +2813,16 @@ func (e ResterrorsErrorType) Valid() bool {
 	case BadAuthentication:
 		return true
 	case BadRequest:
+		return true
+	case CallKeyRotating:
+		return true
+	case CallNodeEmbedded:
+		return true
+	case CallNodeInUse:
+		return true
+	case CallNodeNameUsed:
+		return true
+	case CallTurnSecretSet:
 		return true
 	case ClientClosedRequest:
 		return true
@@ -3894,6 +4011,60 @@ func (e CalendarsStatsGetParamsPeriod) Valid() bool {
 	case Week:
 		return true
 	case Year:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallsKeysKindRotatePostParamsKind.
+const (
+	CallsKeysKindRotatePostParamsKindRoom CallsKeysKindRotatePostParamsKind = "room"
+	CallsKeysKindRotatePostParamsKindTurn CallsKeysKindRotatePostParamsKind = "turn"
+)
+
+// Valid indicates whether the value is a known member of the CallsKeysKindRotatePostParamsKind enum.
+func (e CallsKeysKindRotatePostParamsKind) Valid() bool {
+	switch e {
+	case CallsKeysKindRotatePostParamsKindRoom:
+		return true
+	case CallsKeysKindRotatePostParamsKindTurn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallsNodesGetParamsKind.
+const (
+	CallsNodesGetParamsKindSfu  CallsNodesGetParamsKind = "sfu"
+	CallsNodesGetParamsKindTurn CallsNodesGetParamsKind = "turn"
+)
+
+// Valid indicates whether the value is a known member of the CallsNodesGetParamsKind enum.
+func (e CallsNodesGetParamsKind) Valid() bool {
+	switch e {
+	case CallsNodesGetParamsKindSfu:
+		return true
+	case CallsNodesGetParamsKindTurn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallsNodesGetParamsOrder.
+const (
+	CallsNodesGetParamsOrderCreated CallsNodesGetParamsOrder = "created"
+	CallsNodesGetParamsOrderName    CallsNodesGetParamsOrder = "name"
+)
+
+// Valid indicates whether the value is a known member of the CallsNodesGetParamsOrder enum.
+func (e CallsNodesGetParamsOrder) Valid() bool {
+	switch e {
+	case CallsNodesGetParamsOrderCreated:
+		return true
+	case CallsNodesGetParamsOrderName:
 		return true
 	default:
 		return false
@@ -5141,6 +5312,267 @@ type CalendarsStatsOutput struct {
 
 	// Hours Time taken by busy timed events in the period, overlaps counted once, to one decimal
 	Hours float64 `json:"hours"`
+}
+
+// CallnodesKeyOutput defines model for callnodesKeyOutput.
+type CallnodesKeyOutput struct {
+	CreatedAt *time.Time `json:"created_at"`
+
+	// Id Identifier of the current key
+	Id *string `json:"id"`
+
+	// Kind room (tokens of the calls) or turn (credentials of the relays)
+	Kind string `json:"kind"`
+
+	// NextRotationAt When the key rotates by itself
+	NextRotationAt *time.Time `json:"next_rotation_at"`
+
+	// PreviousValidUntil When the previous key stops working; null while rotating, or when there is none
+	PreviousValidUntil *time.Time `json:"previous_valid_until"`
+
+	// Rotatable False for turn when the calls.turn_secret setting is set: the other fields are then null
+	Rotatable bool `json:"rotatable"`
+
+	// Rotating Nodes in service do not have the current key yet
+	Rotating *bool `json:"rotating"`
+
+	// WaitingNodes The nodes in service that do not have the current key yet
+	WaitingNodes []CallnodesWaitingNodeOutput `json:"waiting_nodes"`
+}
+
+// CallnodesKeysOutput defines model for callnodesKeysOutput.
+type CallnodesKeysOutput struct {
+	// List The room key, then the TURN one
+	List []CallnodesKeyOutput `json:"list"`
+}
+
+// CallnodesNodeKeyOutput defines model for callnodesNodeKeyOutput.
+type CallnodesNodeKeyOutput struct {
+	// ControlUrl Address of the API for the node (SFU_CONTROL_URL or TURN_CONTROL_URL)
+	ControlUrl string `json:"control_url"`
+
+	// Key Key of the node (SFU_CONTROL_KEY or TURN_CONTROL_KEY), shown only once
+	Key  string `json:"key"`
+	Node struct {
+		// AcceptsCalls SFU: it can get new calls
+		AcceptsCalls *bool `json:"accepts_calls"`
+
+		// BandwidthOut Bits per second, at load_at
+		BandwidthOut *int64 `json:"bandwidth_out"`
+
+		// Calls SFU: its ongoing calls
+		Calls *int64 `json:"calls"`
+
+		// Capacity Most devices of an SFU, or relays of a TURN server
+		Capacity int32 `json:"capacity"`
+
+		// Cpu Percent of the whole machine, from 0 to 100, at load_at
+		Cpu *float64 `json:"cpu"`
+
+		// Devices SFU: the devices in its calls
+		Devices   *int64     `json:"devices"`
+		DownSince *time.Time `json:"down_since"`
+
+		// Embedded The SFU inside the API server: it cannot be changed
+		Embedded bool `json:"embedded"`
+
+		// FromInit Listed in INIT_CALLS_NODES at the last server init, which would create it again
+		FromInit bool `json:"from_init"`
+
+		// Health What the API observes: registered (it never connected), up, down (silent), or lost (down for 5 minutes: its calls ended)
+		Health CallnodesNodeKeyOutputNodeHealth `json:"health"`
+		Id     openapi_types.UUID               `json:"id"`
+
+		// InUse Deleting it would answer 409. A drained node can be stopped once false
+		InUse bool `json:"in_use"`
+
+		// KeyConflictAt When two processes last used its key at once; null 10 minutes later
+		KeyConflictAt *time.Time `json:"key_conflict_at"`
+
+		// KeyPending A new key was created and not used yet: the previous one still works
+		KeyPending bool `json:"key_pending"`
+
+		// Kind sfu (media) or turn (relays)
+		Kind       string     `json:"kind"`
+		LastSeenAt *time.Time `json:"last_seen_at"`
+
+		// LoadAt When the node last sent its load
+		LoadAt *time.Time `json:"load_at"`
+		Name   string     `json:"name"`
+
+		// PublicIps Those the node reported
+		PublicIps []string `json:"public_ips"`
+
+		// Region Where the node is
+		Region *string `json:"region"`
+
+		// Relays TURN server: its open relays, at load_at
+		Relays *int64 `json:"relays"`
+
+		// State What the admin chose: active or draining
+		State          string    `json:"state"`
+		StateChangedAt time.Time `json:"state_changed_at"`
+
+		// TurnUrls Relay addresses of a TURN server
+		TurnUrls []string `json:"turn_urls"`
+
+		// Url Signaling address of an SFU
+		Url     *string `json:"url"`
+		Version *string `json:"version"`
+	} `json:"node"`
+}
+
+// CallnodesNodeKeyOutputNodeHealth What the API observes: registered (it never connected), up, down (silent), or lost (down for 5 minutes: its calls ended)
+type CallnodesNodeKeyOutputNodeHealth string
+
+// CallnodesNodeOutput defines model for callnodesNodeOutput.
+type CallnodesNodeOutput struct {
+	// AcceptsCalls SFU: it can get new calls
+	AcceptsCalls *bool `json:"accepts_calls"`
+
+	// BandwidthOut Bits per second, at load_at
+	BandwidthOut *int64 `json:"bandwidth_out"`
+
+	// Calls SFU: its ongoing calls
+	Calls *int64 `json:"calls"`
+
+	// Capacity Most devices of an SFU, or relays of a TURN server
+	Capacity int32 `json:"capacity"`
+
+	// Cpu Percent of the whole machine, from 0 to 100, at load_at
+	Cpu *float64 `json:"cpu"`
+
+	// Devices SFU: the devices in its calls
+	Devices   *int64     `json:"devices"`
+	DownSince *time.Time `json:"down_since"`
+
+	// Embedded The SFU inside the API server: it cannot be changed
+	Embedded bool `json:"embedded"`
+
+	// FromInit Listed in INIT_CALLS_NODES at the last server init, which would create it again
+	FromInit bool `json:"from_init"`
+
+	// Health What the API observes: registered (it never connected), up, down (silent), or lost (down for 5 minutes: its calls ended)
+	Health CallnodesNodeOutputHealth `json:"health"`
+	Id     openapi_types.UUID        `json:"id"`
+
+	// InUse Deleting it would answer 409. A drained node can be stopped once false
+	InUse bool `json:"in_use"`
+
+	// KeyConflictAt When two processes last used its key at once; null 10 minutes later
+	KeyConflictAt *time.Time `json:"key_conflict_at"`
+
+	// KeyPending A new key was created and not used yet: the previous one still works
+	KeyPending bool `json:"key_pending"`
+
+	// Kind sfu (media) or turn (relays)
+	Kind       string     `json:"kind"`
+	LastSeenAt *time.Time `json:"last_seen_at"`
+
+	// LoadAt When the node last sent its load
+	LoadAt *time.Time `json:"load_at"`
+	Name   string     `json:"name"`
+
+	// PublicIps Those the node reported
+	PublicIps []string `json:"public_ips"`
+
+	// Region Where the node is
+	Region *string `json:"region"`
+
+	// Relays TURN server: its open relays, at load_at
+	Relays *int64 `json:"relays"`
+
+	// State What the admin chose: active or draining
+	State          string    `json:"state"`
+	StateChangedAt time.Time `json:"state_changed_at"`
+
+	// TurnUrls Relay addresses of a TURN server
+	TurnUrls []string `json:"turn_urls"`
+
+	// Url Signaling address of an SFU
+	Url     *string `json:"url"`
+	Version *string `json:"version"`
+}
+
+// CallnodesNodeOutputHealth What the API observes: registered (it never connected), up, down (silent), or lost (down for 5 minutes: its calls ended)
+type CallnodesNodeOutputHealth string
+
+// CallnodesNodesOutput defines model for callnodesNodesOutput.
+type CallnodesNodesOutput struct {
+	// List List of nodes
+	List []CallnodesNodeOutput `json:"list"`
+}
+
+// CallnodesPatchInput defines model for callnodesPatchInput.
+type CallnodesPatchInput struct {
+	// Capacity Most devices of an SFU, or relays of a TURN server
+	Capacity *int32 `json:"capacity"`
+
+	// Name Name of the node, unique
+	Name *string `json:"name"`
+
+	// Region Where the node is; empty clears it
+	Region *string `json:"region"`
+
+	// State draining: no new call is placed on the node, its calls go on; active: back in service
+	State *CallnodesPatchInputState `json:"state"`
+
+	// TurnUrls Relay addresses of a TURN server, 1 to 8, turn: or turns:, replacing the current ones
+	TurnUrls *[]string `json:"turn_urls"`
+
+	// Url Signaling address of an SFU, ws:// or wss://. During calls, the previous one must lead to the same SFU until they end
+	Url *string `json:"url"`
+}
+
+// CallnodesPatchInputState draining: no new call is placed on the node, its calls go on; active: back in service
+type CallnodesPatchInputState string
+
+// CallnodesPostInput defines model for callnodesPostInput.
+type CallnodesPostInput struct {
+	// Capacity Most devices of an SFU, or relays of a TURN server, that its host takes: the lowest of what its bandwidth and its ports allow
+	Capacity int32 `json:"capacity"`
+
+	// Kind sfu (media) or turn (relays); it cannot change later
+	Kind CallnodesPostInputKind `json:"kind"`
+
+	// Name Name of the node, unique
+	Name string `json:"name"`
+
+	// Region Where the node is, for information
+	Region *string `json:"region,omitempty"`
+
+	// State active (default), or draining to check its connection before it gets calls
+	State *CallnodesPostInputState `json:"state,omitempty"`
+
+	// TurnUrls Relay addresses, 1 to 8, turn: or turns:. Required for a TURN server, refused for an SFU
+	TurnUrls *[]string `json:"turn_urls,omitempty"`
+
+	// Url Signaling address, ws:// or wss://: required for an SFU, refused for a TURN server
+	Url *string `json:"url,omitempty"`
+}
+
+// CallnodesPostInputKind sfu (media) or turn (relays); it cannot change later
+type CallnodesPostInputKind string
+
+// CallnodesPostInputState active (default), or draining to check its connection before it gets calls
+type CallnodesPostInputState string
+
+// CallnodesPostKeyInput defines model for callnodesPostKeyInput.
+type CallnodesPostKeyInput struct {
+	// DropOld Revoke the current key at once, instead of when the new one is first used
+	DropOld *bool `json:"drop_old,omitempty"`
+}
+
+// CallnodesPostRotateInput defines model for callnodesPostRotateInput.
+type CallnodesPostRotateInput struct {
+	// DropOld For a key that leaked: remove every previous key at once, even during a rotation, which cuts what was opened with them
+	DropOld *bool `json:"drop_old,omitempty"`
+}
+
+// CallnodesWaitingNodeOutput defines model for callnodesWaitingNodeOutput.
+type CallnodesWaitingNodeOutput struct {
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
 }
 
 // CallsrestCallAccessOutput defines model for callsrestCallAccessOutput.
@@ -12068,8 +12500,14 @@ type ResterrorsError struct {
 		// AttemptsLeft MfaInvalid, GuestCodeInvalid: how many codes are still accepted
 		AttemptsLeft *int64 `json:"attempts_left"`
 
+		// Calls CallNodeInUse, for an SFU: its ongoing calls
+		Calls *int64 `json:"calls"`
+
 		// Conflicts ProjectMoveConflicts: every label conflict stopping the move
 		Conflicts *[]ResterrorsErrorConflictData `json:"conflicts,omitempty"`
+
+		// Devices CallNodeInUse, for an SFU: the devices in its calls
+		Devices *int64 `json:"devices"`
 
 		// EndReason SessionEnded: why the session ended: signed_out (it signed itself out), ended_elsewhere (ended from another session), password_changed or password_reset (the other sessions were signed out with a password change or reset), ended_by_admin (an instance admin, or an admin of its workspace, signed it out), account_deactivated (an instance admin deactivated the account)
 		EndReason *ResterrorsErrorDataEndReason `json:"end_reason"`
@@ -12091,6 +12529,9 @@ type ResterrorsError struct {
 
 		// OpensAt EventCallNotOpen: when the call opens
 		OpensAt *time.Time `json:"opens_at"`
+
+		// Relays CallNodeInUse, for a TURN server: its open relays
+		Relays *int64 `json:"relays"`
 
 		// RetryIn RateLimit, when asking for a guest's code or sending a member's invitation again: seconds to wait before trying again
 		RetryIn *int64 `json:"retry_in"`
@@ -15107,6 +15548,9 @@ type MessageIdPath = openapi_types.UUID
 // MilestoneIdPath defines model for MilestoneIdPath.
 type MilestoneIdPath = openapi_types.UUID
 
+// NodeIdPath defines model for NodeIdPath.
+type NodeIdPath = openapi_types.UUID
+
 // OccurrenceQuery defines model for OccurrenceQuery.
 type OccurrenceQuery = time.Time
 
@@ -15326,6 +15770,9 @@ type Error404StorageDoesNotExist = ResterrorsError
 // Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid defines model for error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid.
 type Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid = ResterrorsError
 
+// Error404TheNodeDoesNotExist defines model for error404TheNodeDoesNotExist.
+type Error404TheNodeDoesNotExist = ResterrorsError
+
 // Error404UnknownOrExpiredEnrollment defines model for error404UnknownOrExpiredEnrollment.
 type Error404UnknownOrExpiredEnrollment = ResterrorsError
 
@@ -15382,6 +15829,9 @@ type Error416 = ResterrorsError
 
 // Error422 defines model for error422.
 type Error422 = ResterrorsError
+
+// Error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode defines model for error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode.
+type Error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode = ResterrorsError
 
 // Error422InvalidPasswordFieldErrorOnPassword defines model for error422InvalidPasswordFieldErrorOnPassword.
 type Error422InvalidPasswordFieldErrorOnPassword = ResterrorsError
@@ -15735,6 +16185,39 @@ type CalendarsIdSubscriptionDeleteParams struct {
 type CalendarsIdSubscriptionPutParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// CallsKeysKindRotatePostParamsKind defines parameters for CallsKeysKindRotatePost.
+type CallsKeysKindRotatePostParamsKind string
+
+// CallsNodesGetParams defines parameters for CallsNodesGet.
+type CallsNodesGetParams struct {
+	// Name Search nodes by name
+	Name *string `form:"name,omitempty" json:"name,omitempty"`
+
+	// Kind Only the nodes of this kind: sfu or turn
+	Kind *CallsNodesGetParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Order Sort order: created (default, oldest first) or name
+	Order *CallsNodesGetParamsOrder `form:"order,omitempty" json:"order,omitempty"`
+
+	// OrderDesc Reverse the sort order
+	OrderDesc *bool `form:"order_desc,omitempty" json:"order_desc,omitempty"`
+
+	// Range Pagination value to get with 'items' as unit
+	Range *RangeHeader `json:"range,omitempty"`
+}
+
+// CallsNodesGetParamsKind defines parameters for CallsNodesGet.
+type CallsNodesGetParamsKind string
+
+// CallsNodesGetParamsOrder defines parameters for CallsNodesGet.
+type CallsNodesGetParamsOrder string
+
+// CallsNodesIdDeleteParams defines parameters for CallsNodesIdDelete.
+type CallsNodesIdDeleteParams struct {
+	// Force Delete the node even in use, which ends its calls
+	Force *bool `form:"force,omitempty" json:"force,omitempty"`
 }
 
 // ChatsGetParams defines parameters for ChatsGet.
@@ -18651,6 +19134,18 @@ type CalendarsIdEventsPostJSONRequestBody = CalendarsPostEventInput
 // CalendarsIdPrefsPutJSONRequestBody defines body for CalendarsIdPrefsPut for application/json ContentType.
 type CalendarsIdPrefsPutJSONRequestBody = CalendarsPutPrefsInput
 
+// CallsKeysKindRotatePostJSONRequestBody defines body for CallsKeysKindRotatePost for application/json ContentType.
+type CallsKeysKindRotatePostJSONRequestBody = CallnodesPostRotateInput
+
+// CallsNodesPostJSONRequestBody defines body for CallsNodesPost for application/json ContentType.
+type CallsNodesPostJSONRequestBody = CallnodesPostInput
+
+// CallsNodesIdPatchJSONRequestBody defines body for CallsNodesIdPatch for application/json ContentType.
+type CallsNodesIdPatchJSONRequestBody = CallnodesPatchInput
+
+// CallsNodesIdKeyPostJSONRequestBody defines body for CallsNodesIdKeyPost for application/json ContentType.
+type CallsNodesIdKeyPostJSONRequestBody = CallnodesPostKeyInput
+
 // ChatsPostJSONRequestBody defines body for ChatsPost for application/json ContentType.
 type ChatsPostJSONRequestBody = ChatsPostChatInput
 
@@ -19635,6 +20130,106 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /calendars/{id}/subscription (the `CalendarsIdSubscriptionPut` operationId).
 	CalendarsIdSubscriptionPut(ctx context.Context, id CalendarIdPath, params *CalendarsIdSubscriptionPutParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsKeysGet Get the state of the keys of the calls
+	//
+	// The keys that sign the room tokens and the TURN credentials: their age, and the nodes that wait for the current one. Never their secrets.
+	//
+	// Corresponds with GET /calls/keys (the `CallsKeysGet` operationId).
+	CallsKeysGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsKeysKindRotatePostWithBody Rotate a key of the calls
+	//
+	// Creates a new room or TURN key. The previous one works for an hour more once every node in service has the new one. For a key that leaked, drop_old removes the previous ones at once: devices in a call reconnect.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /calls/keys/{kind}/rotate (the `CallsKeysKindRotatePost` operationId).
+	CallsKeysKindRotatePostWithBody(ctx context.Context, kind CallsKeysKindRotatePostParamsKind, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsKeysKindRotatePost Rotate a key of the calls
+	//
+	// Creates a new room or TURN key. The previous one works for an hour more once every node in service has the new one. For a key that leaked, drop_old removes the previous ones at once: devices in a call reconnect.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /calls/keys/{kind}/rotate (the `CallsKeysKindRotatePost` operationId).
+	CallsKeysKindRotatePost(ctx context.Context, kind CallsKeysKindRotatePostParamsKind, body CallsKeysKindRotatePostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsNodesGet List the servers of the calls
+	//
+	// The SFU and TURN servers registered on the instance, the embedded SFU included, with their state, health and load.
+	//
+	// Corresponds with GET /calls/nodes (the `CallsNodesGet` operationId).
+	CallsNodesGet(ctx context.Context, params *CallsNodesGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsNodesPostWithBody Add a server for the calls
+	//
+	// Registers an SFU or a TURN server, and gives its key, which cannot be read again. It starts no server: start it then with this key and control_url.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /calls/nodes (the `CallsNodesPost` operationId).
+	CallsNodesPostWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsNodesPost Add a server for the calls
+	//
+	// Registers an SFU or a TURN server, and gives its key, which cannot be read again. It starts no server: start it then with this key and control_url.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /calls/nodes (the `CallsNodesPost` operationId).
+	CallsNodesPost(ctx context.Context, body CallsNodesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsNodesIdDelete Remove a server of the calls
+	//
+	// Revokes an SFU or TURN server: it can no longer connect. One in use is refused, unless force is true, which ends its calls. It does not stop the server itself. After a TURN server, the TURN key rotates.
+	//
+	// Corresponds with DELETE /calls/nodes/{id} (the `CallsNodesIdDelete` operationId).
+	CallsNodesIdDelete(ctx context.Context, id NodeIdPath, params *CallsNodesIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsNodesIdGet Get a server of the calls
+	//
+	// One SFU or TURN server, with its state, health and load.
+	//
+	// Corresponds with GET /calls/nodes/{id} (the `CallsNodesIdGet` operationId).
+	CallsNodesIdGet(ctx context.Context, id NodeIdPath, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsNodesIdPatchWithBody Change a server of the calls
+	//
+	// Changes the name, addresses, region, capacity or state of an SFU or TURN server. To remove one without cutting calls, set it to draining, then wait until in_use is false.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /calls/nodes/{id} (the `CallsNodesIdPatch` operationId).
+	CallsNodesIdPatchWithBody(ctx context.Context, id NodeIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsNodesIdPatch Change a server of the calls
+	//
+	// Changes the name, addresses, region, capacity or state of an SFU or TURN server. To remove one without cutting calls, set it to draining, then wait until in_use is false.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /calls/nodes/{id} (the `CallsNodesIdPatch` operationId).
+	CallsNodesIdPatch(ctx context.Context, id NodeIdPath, body CallsNodesIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsNodesIdKeyPostWithBody Replace the key of a server of the calls
+	//
+	// Gives a new key, which cannot be read again. The previous one works until the new one is first used; with drop_old, it is revoked at once.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /calls/nodes/{id}/key (the `CallsNodesIdKeyPost` operationId).
+	CallsNodesIdKeyPostWithBody(ctx context.Context, id NodeIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsNodesIdKeyPost Replace the key of a server of the calls
+	//
+	// Gives a new key, which cannot be read again. The previous one works until the new one is first used; with drop_old, it is revoked at once.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /calls/nodes/{id}/key (the `CallsNodesIdKeyPost` operationId).
+	CallsNodesIdKeyPost(ctx context.Context, id NodeIdPath, body CallsNodesIdKeyPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ChatsGet List my chats
 	//
@@ -25532,6 +26127,226 @@ func (c *Client) CalendarsIdSubscriptionDelete(ctx context.Context, id CalendarI
 // Corresponds with PUT /calendars/{id}/subscription (the `CalendarsIdSubscriptionPut` operationId).
 func (c *Client) CalendarsIdSubscriptionPut(ctx context.Context, id CalendarIdPath, params *CalendarsIdSubscriptionPutParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCalendarsIdSubscriptionPutRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsKeysGet Get the state of the keys of the calls
+//
+// The keys that sign the room tokens and the TURN credentials: their age, and the nodes that wait for the current one. Never their secrets.
+//
+// Corresponds with GET /calls/keys (the `CallsKeysGet` operationId).
+func (c *Client) CallsKeysGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsKeysGetRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsKeysKindRotatePostWithBody Rotate a key of the calls
+//
+// Creates a new room or TURN key. The previous one works for an hour more once every node in service has the new one. For a key that leaked, drop_old removes the previous ones at once: devices in a call reconnect.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /calls/keys/{kind}/rotate (the `CallsKeysKindRotatePost` operationId).
+func (c *Client) CallsKeysKindRotatePostWithBody(ctx context.Context, kind CallsKeysKindRotatePostParamsKind, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsKeysKindRotatePostRequestWithBody(c.Server, kind, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsKeysKindRotatePost Rotate a key of the calls
+//
+// Creates a new room or TURN key. The previous one works for an hour more once every node in service has the new one. For a key that leaked, drop_old removes the previous ones at once: devices in a call reconnect.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /calls/keys/{kind}/rotate (the `CallsKeysKindRotatePost` operationId).
+func (c *Client) CallsKeysKindRotatePost(ctx context.Context, kind CallsKeysKindRotatePostParamsKind, body CallsKeysKindRotatePostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsKeysKindRotatePostRequest(c.Server, kind, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsNodesGet List the servers of the calls
+//
+// The SFU and TURN servers registered on the instance, the embedded SFU included, with their state, health and load.
+//
+// Corresponds with GET /calls/nodes (the `CallsNodesGet` operationId).
+func (c *Client) CallsNodesGet(ctx context.Context, params *CallsNodesGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsNodesGetRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsNodesPostWithBody Add a server for the calls
+//
+// Registers an SFU or a TURN server, and gives its key, which cannot be read again. It starts no server: start it then with this key and control_url.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /calls/nodes (the `CallsNodesPost` operationId).
+func (c *Client) CallsNodesPostWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsNodesPostRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsNodesPost Add a server for the calls
+//
+// Registers an SFU or a TURN server, and gives its key, which cannot be read again. It starts no server: start it then with this key and control_url.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /calls/nodes (the `CallsNodesPost` operationId).
+func (c *Client) CallsNodesPost(ctx context.Context, body CallsNodesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsNodesPostRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsNodesIdDelete Remove a server of the calls
+//
+// Revokes an SFU or TURN server: it can no longer connect. One in use is refused, unless force is true, which ends its calls. It does not stop the server itself. After a TURN server, the TURN key rotates.
+//
+// Corresponds with DELETE /calls/nodes/{id} (the `CallsNodesIdDelete` operationId).
+func (c *Client) CallsNodesIdDelete(ctx context.Context, id NodeIdPath, params *CallsNodesIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsNodesIdDeleteRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsNodesIdGet Get a server of the calls
+//
+// One SFU or TURN server, with its state, health and load.
+//
+// Corresponds with GET /calls/nodes/{id} (the `CallsNodesIdGet` operationId).
+func (c *Client) CallsNodesIdGet(ctx context.Context, id NodeIdPath, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsNodesIdGetRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsNodesIdPatchWithBody Change a server of the calls
+//
+// Changes the name, addresses, region, capacity or state of an SFU or TURN server. To remove one without cutting calls, set it to draining, then wait until in_use is false.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /calls/nodes/{id} (the `CallsNodesIdPatch` operationId).
+func (c *Client) CallsNodesIdPatchWithBody(ctx context.Context, id NodeIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsNodesIdPatchRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsNodesIdPatch Change a server of the calls
+//
+// Changes the name, addresses, region, capacity or state of an SFU or TURN server. To remove one without cutting calls, set it to draining, then wait until in_use is false.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /calls/nodes/{id} (the `CallsNodesIdPatch` operationId).
+func (c *Client) CallsNodesIdPatch(ctx context.Context, id NodeIdPath, body CallsNodesIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsNodesIdPatchRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsNodesIdKeyPostWithBody Replace the key of a server of the calls
+//
+// Gives a new key, which cannot be read again. The previous one works until the new one is first used; with drop_old, it is revoked at once.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /calls/nodes/{id}/key (the `CallsNodesIdKeyPost` operationId).
+func (c *Client) CallsNodesIdKeyPostWithBody(ctx context.Context, id NodeIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsNodesIdKeyPostRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsNodesIdKeyPost Replace the key of a server of the calls
+//
+// Gives a new key, which cannot be read again. The previous one works until the new one is first used; with drop_old, it is revoked at once.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /calls/nodes/{id}/key (the `CallsNodesIdKeyPost` operationId).
+func (c *Client) CallsNodesIdKeyPost(ctx context.Context, id NodeIdPath, body CallsNodesIdKeyPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsNodesIdKeyPostRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -39021,6 +39836,414 @@ func NewCalendarsIdSubscriptionPutRequest(server string, id CalendarIdPath, para
 		req.Header.Set("x-busypeople-workspace", headerParam0)
 
 	}
+
+	return req, nil
+}
+
+// NewCallsKeysGetRequest constructs an http.Request for the CallsKeysGet method
+func NewCallsKeysGetRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/keys"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCallsKeysKindRotatePostRequest calls the generic CallsKeysKindRotatePost builder with application/json body
+func NewCallsKeysKindRotatePostRequest(server string, kind CallsKeysKindRotatePostParamsKind, body CallsKeysKindRotatePostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCallsKeysKindRotatePostRequestWithBody(server, kind, "application/json", bodyReader)
+}
+
+// NewCallsKeysKindRotatePostRequestWithBody constructs an http.Request for the CallsKeysKindRotatePost method, with any body, and a specified content type
+func NewCallsKeysKindRotatePostRequestWithBody(server string, kind CallsKeysKindRotatePostParamsKind, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "kind", kind, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/keys/" + pathParam0 + "/rotate"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCallsNodesGetRequest constructs an http.Request for the CallsNodesGet method
+func NewCallsNodesGetRequest(server string, params *CallsNodesGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/nodes"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Name != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "name", *params.Name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Kind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "kind", *params.Kind, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order", *params.Order, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderDesc != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order_desc", *params.OrderDesc, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.Range != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "range", *params.Range, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("range", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewCallsNodesPostRequest calls the generic CallsNodesPost builder with application/json body
+func NewCallsNodesPostRequest(server string, body CallsNodesPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCallsNodesPostRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCallsNodesPostRequestWithBody constructs an http.Request for the CallsNodesPost method, with any body, and a specified content type
+func NewCallsNodesPostRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/nodes"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCallsNodesIdDeleteRequest constructs an http.Request for the CallsNodesIdDelete method
+func NewCallsNodesIdDeleteRequest(server string, id NodeIdPath, params *CallsNodesIdDeleteParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/nodes/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Force != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "force", *params.Force, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCallsNodesIdGetRequest constructs an http.Request for the CallsNodesIdGet method
+func NewCallsNodesIdGetRequest(server string, id NodeIdPath) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/nodes/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCallsNodesIdPatchRequest calls the generic CallsNodesIdPatch builder with application/json body
+func NewCallsNodesIdPatchRequest(server string, id NodeIdPath, body CallsNodesIdPatchJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCallsNodesIdPatchRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewCallsNodesIdPatchRequestWithBody constructs an http.Request for the CallsNodesIdPatch method, with any body, and a specified content type
+func NewCallsNodesIdPatchRequestWithBody(server string, id NodeIdPath, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/nodes/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCallsNodesIdKeyPostRequest calls the generic CallsNodesIdKeyPost builder with application/json body
+func NewCallsNodesIdKeyPostRequest(server string, id NodeIdPath, body CallsNodesIdKeyPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCallsNodesIdKeyPostRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewCallsNodesIdKeyPostRequestWithBody constructs an http.Request for the CallsNodesIdKeyPost method, with any body, and a specified content type
+func NewCallsNodesIdKeyPostRequestWithBody(server string, id NodeIdPath, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/nodes/" + pathParam0 + "/key"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -65065,6 +66288,114 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /calendars/{id}/subscription (the `CalendarsIdSubscriptionPut` operationId).
 	CalendarsIdSubscriptionPutWithResponse(ctx context.Context, id CalendarIdPath, params *CalendarsIdSubscriptionPutParams, reqEditors ...RequestEditorFn) (*CalendarsIdSubscriptionPutResponse, error)
 
+	// CallsKeysGetWithResponse Get the state of the keys of the calls
+	//
+	// The keys that sign the room tokens and the TURN credentials: their age, and the nodes that wait for the current one. Never their secrets.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /calls/keys (the `CallsKeysGet` operationId).
+	CallsKeysGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CallsKeysGetResponse, error)
+
+	// CallsKeysKindRotatePostWithBodyWithResponse Rotate a key of the calls
+	//
+	// Creates a new room or TURN key. The previous one works for an hour more once every node in service has the new one. For a key that leaked, drop_old removes the previous ones at once: devices in a call reconnect.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/keys/{kind}/rotate (the `CallsKeysKindRotatePost` operationId).
+	CallsKeysKindRotatePostWithBodyWithResponse(ctx context.Context, kind CallsKeysKindRotatePostParamsKind, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsKeysKindRotatePostResponse, error)
+
+	// CallsKeysKindRotatePostWithResponse Rotate a key of the calls
+	//
+	// Creates a new room or TURN key. The previous one works for an hour more once every node in service has the new one. For a key that leaked, drop_old removes the previous ones at once: devices in a call reconnect.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/keys/{kind}/rotate (the `CallsKeysKindRotatePost` operationId).
+	CallsKeysKindRotatePostWithResponse(ctx context.Context, kind CallsKeysKindRotatePostParamsKind, body CallsKeysKindRotatePostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsKeysKindRotatePostResponse, error)
+
+	// CallsNodesGetWithResponse List the servers of the calls
+	//
+	// The SFU and TURN servers registered on the instance, the embedded SFU included, with their state, health and load.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /calls/nodes (the `CallsNodesGet` operationId).
+	CallsNodesGetWithResponse(ctx context.Context, params *CallsNodesGetParams, reqEditors ...RequestEditorFn) (*CallsNodesGetResponse, error)
+
+	// CallsNodesPostWithBodyWithResponse Add a server for the calls
+	//
+	// Registers an SFU or a TURN server, and gives its key, which cannot be read again. It starts no server: start it then with this key and control_url.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/nodes (the `CallsNodesPost` operationId).
+	CallsNodesPostWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsNodesPostResponse, error)
+
+	// CallsNodesPostWithResponse Add a server for the calls
+	//
+	// Registers an SFU or a TURN server, and gives its key, which cannot be read again. It starts no server: start it then with this key and control_url.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/nodes (the `CallsNodesPost` operationId).
+	CallsNodesPostWithResponse(ctx context.Context, body CallsNodesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsNodesPostResponse, error)
+
+	// CallsNodesIdDeleteWithResponse Remove a server of the calls
+	//
+	// Revokes an SFU or TURN server: it can no longer connect. One in use is refused, unless force is true, which ends its calls. It does not stop the server itself. After a TURN server, the TURN key rotates.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /calls/nodes/{id} (the `CallsNodesIdDelete` operationId).
+	CallsNodesIdDeleteWithResponse(ctx context.Context, id NodeIdPath, params *CallsNodesIdDeleteParams, reqEditors ...RequestEditorFn) (*CallsNodesIdDeleteResponse, error)
+
+	// CallsNodesIdGetWithResponse Get a server of the calls
+	//
+	// One SFU or TURN server, with its state, health and load.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /calls/nodes/{id} (the `CallsNodesIdGet` operationId).
+	CallsNodesIdGetWithResponse(ctx context.Context, id NodeIdPath, reqEditors ...RequestEditorFn) (*CallsNodesIdGetResponse, error)
+
+	// CallsNodesIdPatchWithBodyWithResponse Change a server of the calls
+	//
+	// Changes the name, addresses, region, capacity or state of an SFU or TURN server. To remove one without cutting calls, set it to draining, then wait until in_use is false.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /calls/nodes/{id} (the `CallsNodesIdPatch` operationId).
+	CallsNodesIdPatchWithBodyWithResponse(ctx context.Context, id NodeIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsNodesIdPatchResponse, error)
+
+	// CallsNodesIdPatchWithResponse Change a server of the calls
+	//
+	// Changes the name, addresses, region, capacity or state of an SFU or TURN server. To remove one without cutting calls, set it to draining, then wait until in_use is false.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /calls/nodes/{id} (the `CallsNodesIdPatch` operationId).
+	CallsNodesIdPatchWithResponse(ctx context.Context, id NodeIdPath, body CallsNodesIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsNodesIdPatchResponse, error)
+
+	// CallsNodesIdKeyPostWithBodyWithResponse Replace the key of a server of the calls
+	//
+	// Gives a new key, which cannot be read again. The previous one works until the new one is first used; with drop_old, it is revoked at once.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/nodes/{id}/key (the `CallsNodesIdKeyPost` operationId).
+	CallsNodesIdKeyPostWithBodyWithResponse(ctx context.Context, id NodeIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsNodesIdKeyPostResponse, error)
+
+	// CallsNodesIdKeyPostWithResponse Replace the key of a server of the calls
+	//
+	// Gives a new key, which cannot be read again. The previous one works until the new one is first used; with drop_old, it is revoked at once.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/nodes/{id}/key (the `CallsNodesIdKeyPost` operationId).
+	CallsNodesIdKeyPostWithResponse(ctx context.Context, id NodeIdPath, body CallsNodesIdKeyPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsNodesIdKeyPostResponse, error)
+
 	// ChatsGetWithResponse List my chats
 	//
 	// Lists the chats the caller is a member of in the session workspace, most recently active first, with the caller's membership
@@ -74228,6 +75559,852 @@ func (r CalendarsIdSubscriptionPutResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CalendarsIdSubscriptionPutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsKeysGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallnodesKeysOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CallsKeysGetResponse) GetJSON200() *CallnodesKeysOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsKeysGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsKeysGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsKeysGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsKeysGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsKeysGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsKeysGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsKeysGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsKeysGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsKeysGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsKeysGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsKeysGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsKeysKindRotatePostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallnodesKeyOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CallsKeysKindRotatePostResponse) GetJSON200() *CallnodesKeyOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsKeysKindRotatePostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsKeysKindRotatePostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsKeysKindRotatePostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CallsKeysKindRotatePostResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsKeysKindRotatePostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsKeysKindRotatePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsKeysKindRotatePostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsKeysKindRotatePostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsKeysKindRotatePostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsKeysKindRotatePostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsKeysKindRotatePostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsKeysKindRotatePostResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CallsNodesGetResponse200Headers the declared response headers of an HTTP 200 response for CallsNodesGet
+type CallsNodesGetResponse200Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
+// CallsNodesGetResponse206Headers the declared response headers of an HTTP 206 response for CallsNodesGet
+type CallsNodesGetResponse206Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
+// CallsNodesGetResponse400Headers the declared response headers of an HTTP 400 response for CallsNodesGet
+type CallsNodesGetResponse400Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
+// CallsNodesGetResponse416Headers the declared response headers of an HTTP 416 response for CallsNodesGet
+type CallsNodesGetResponse416Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
+// CallsNodesGetResponse422Headers the declared response headers of an HTTP 422 response for CallsNodesGet
+type CallsNodesGetResponse422Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
+// CallsNodesGetResponse426Headers the declared response headers of an HTTP 426 response for CallsNodesGet
+type CallsNodesGetResponse426Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
+// CallsNodesGetResponse500Headers the declared response headers of an HTTP 500 response for CallsNodesGet
+type CallsNodesGetResponse500Headers struct {
+	ContentRange *string
+	Link         *string
+}
+
+type CallsNodesGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallnodesNodesOutput
+	// JSON206 the response for an HTTP 206 `application/json` response
+	JSON206 *CallnodesNodesOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400Paginated
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON416 the response for an HTTP 416 `application/json` response
+	JSON416 *Error416
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422Paginated
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500Paginated
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *CallsNodesGetResponse200Headers
+	// Headers206 the parsed response headers for an HTTP 206 response
+	Headers206 *CallsNodesGetResponse206Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *CallsNodesGetResponse400Headers
+	// Headers416 the parsed response headers for an HTTP 416 response
+	Headers416 *CallsNodesGetResponse416Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *CallsNodesGetResponse422Headers
+	// Headers426 the parsed response headers for an HTTP 426 response
+	Headers426 *CallsNodesGetResponse426Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *CallsNodesGetResponse500Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CallsNodesGetResponse) GetJSON200() *CallnodesNodesOutput {
+	return r.JSON200
+}
+
+// GetJSON206 returns the response for an HTTP 206 `application/json` response
+func (r CallsNodesGetResponse) GetJSON206() *CallnodesNodesOutput {
+	return r.JSON206
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsNodesGetResponse) GetJSON400() *Error400Paginated {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsNodesGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsNodesGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON416 returns the response for an HTTP 416 `application/json` response
+func (r CallsNodesGetResponse) GetJSON416() *Error416 {
+	return r.JSON416
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsNodesGetResponse) GetJSON422() *Error422Paginated {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsNodesGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsNodesGetResponse) GetJSON500() *Error500Paginated {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsNodesGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsNodesGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsNodesGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsNodesGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsNodesGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsNodesPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *CallnodesNodeKeyOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CallsNodesPostResponse) GetJSON201() *CallnodesNodeKeyOutput {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsNodesPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsNodesPostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsNodesPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CallsNodesPostResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsNodesPostResponse) GetJSON422() *Error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsNodesPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsNodesPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsNodesPostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsNodesPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsNodesPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsNodesPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsNodesPostResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsNodesIdDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheNodeDoesNotExist
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsNodesIdDeleteResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsNodesIdDeleteResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CallsNodesIdDeleteResponse) GetJSON404() *Error404TheNodeDoesNotExist {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsNodesIdDeleteResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CallsNodesIdDeleteResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsNodesIdDeleteResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsNodesIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsNodesIdDeleteResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsNodesIdDeleteResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsNodesIdDeleteResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsNodesIdDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsNodesIdDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsNodesIdDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsNodesIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallnodesNodeOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheNodeDoesNotExist
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CallsNodesIdGetResponse) GetJSON200() *CallnodesNodeOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsNodesIdGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsNodesIdGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CallsNodesIdGetResponse) GetJSON404() *Error404TheNodeDoesNotExist {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsNodesIdGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsNodesIdGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsNodesIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsNodesIdGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsNodesIdGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsNodesIdGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsNodesIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsNodesIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsNodesIdGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsNodesIdPatchResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallnodesNodeOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheNodeDoesNotExist
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON200() *CallnodesNodeOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON404() *Error404TheNodeDoesNotExist {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON422() *Error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsNodesIdPatchResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsNodesIdPatchResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsNodesIdPatchResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsNodesIdPatchResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsNodesIdPatchResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsNodesIdKeyPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallnodesNodeKeyOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheNodeDoesNotExist
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON200() *CallnodesNodeKeyOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON404() *Error404TheNodeDoesNotExist {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsNodesIdKeyPostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsNodesIdKeyPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsNodesIdKeyPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsNodesIdKeyPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsNodesIdKeyPostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -119419,6 +121596,186 @@ func (c *ClientWithResponses) CalendarsIdSubscriptionPutWithResponse(ctx context
 	return ParseCalendarsIdSubscriptionPutResponse(rsp)
 }
 
+// CallsKeysGetWithResponse Get the state of the keys of the calls
+//
+// The keys that sign the room tokens and the TURN credentials: their age, and the nodes that wait for the current one. Never their secrets.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /calls/keys (the `CallsKeysGet` operationId).
+func (c *ClientWithResponses) CallsKeysGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CallsKeysGetResponse, error) {
+	rsp, err := c.CallsKeysGet(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsKeysGetResponse(rsp)
+}
+
+// CallsKeysKindRotatePostWithBodyWithResponse Rotate a key of the calls
+//
+// Creates a new room or TURN key. The previous one works for an hour more once every node in service has the new one. For a key that leaked, drop_old removes the previous ones at once: devices in a call reconnect.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/keys/{kind}/rotate (the `CallsKeysKindRotatePost` operationId).
+func (c *ClientWithResponses) CallsKeysKindRotatePostWithBodyWithResponse(ctx context.Context, kind CallsKeysKindRotatePostParamsKind, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsKeysKindRotatePostResponse, error) {
+	rsp, err := c.CallsKeysKindRotatePostWithBody(ctx, kind, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsKeysKindRotatePostResponse(rsp)
+}
+
+// CallsKeysKindRotatePostWithResponse Rotate a key of the calls
+//
+// Creates a new room or TURN key. The previous one works for an hour more once every node in service has the new one. For a key that leaked, drop_old removes the previous ones at once: devices in a call reconnect.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/keys/{kind}/rotate (the `CallsKeysKindRotatePost` operationId).
+func (c *ClientWithResponses) CallsKeysKindRotatePostWithResponse(ctx context.Context, kind CallsKeysKindRotatePostParamsKind, body CallsKeysKindRotatePostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsKeysKindRotatePostResponse, error) {
+	rsp, err := c.CallsKeysKindRotatePost(ctx, kind, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsKeysKindRotatePostResponse(rsp)
+}
+
+// CallsNodesGetWithResponse List the servers of the calls
+//
+// The SFU and TURN servers registered on the instance, the embedded SFU included, with their state, health and load.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /calls/nodes (the `CallsNodesGet` operationId).
+func (c *ClientWithResponses) CallsNodesGetWithResponse(ctx context.Context, params *CallsNodesGetParams, reqEditors ...RequestEditorFn) (*CallsNodesGetResponse, error) {
+	rsp, err := c.CallsNodesGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsNodesGetResponse(rsp)
+}
+
+// CallsNodesPostWithBodyWithResponse Add a server for the calls
+//
+// Registers an SFU or a TURN server, and gives its key, which cannot be read again. It starts no server: start it then with this key and control_url.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/nodes (the `CallsNodesPost` operationId).
+func (c *ClientWithResponses) CallsNodesPostWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsNodesPostResponse, error) {
+	rsp, err := c.CallsNodesPostWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsNodesPostResponse(rsp)
+}
+
+// CallsNodesPostWithResponse Add a server for the calls
+//
+// Registers an SFU or a TURN server, and gives its key, which cannot be read again. It starts no server: start it then with this key and control_url.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/nodes (the `CallsNodesPost` operationId).
+func (c *ClientWithResponses) CallsNodesPostWithResponse(ctx context.Context, body CallsNodesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsNodesPostResponse, error) {
+	rsp, err := c.CallsNodesPost(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsNodesPostResponse(rsp)
+}
+
+// CallsNodesIdDeleteWithResponse Remove a server of the calls
+//
+// Revokes an SFU or TURN server: it can no longer connect. One in use is refused, unless force is true, which ends its calls. It does not stop the server itself. After a TURN server, the TURN key rotates.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /calls/nodes/{id} (the `CallsNodesIdDelete` operationId).
+func (c *ClientWithResponses) CallsNodesIdDeleteWithResponse(ctx context.Context, id NodeIdPath, params *CallsNodesIdDeleteParams, reqEditors ...RequestEditorFn) (*CallsNodesIdDeleteResponse, error) {
+	rsp, err := c.CallsNodesIdDelete(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsNodesIdDeleteResponse(rsp)
+}
+
+// CallsNodesIdGetWithResponse Get a server of the calls
+//
+// One SFU or TURN server, with its state, health and load.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /calls/nodes/{id} (the `CallsNodesIdGet` operationId).
+func (c *ClientWithResponses) CallsNodesIdGetWithResponse(ctx context.Context, id NodeIdPath, reqEditors ...RequestEditorFn) (*CallsNodesIdGetResponse, error) {
+	rsp, err := c.CallsNodesIdGet(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsNodesIdGetResponse(rsp)
+}
+
+// CallsNodesIdPatchWithBodyWithResponse Change a server of the calls
+//
+// Changes the name, addresses, region, capacity or state of an SFU or TURN server. To remove one without cutting calls, set it to draining, then wait until in_use is false.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /calls/nodes/{id} (the `CallsNodesIdPatch` operationId).
+func (c *ClientWithResponses) CallsNodesIdPatchWithBodyWithResponse(ctx context.Context, id NodeIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsNodesIdPatchResponse, error) {
+	rsp, err := c.CallsNodesIdPatchWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsNodesIdPatchResponse(rsp)
+}
+
+// CallsNodesIdPatchWithResponse Change a server of the calls
+//
+// Changes the name, addresses, region, capacity or state of an SFU or TURN server. To remove one without cutting calls, set it to draining, then wait until in_use is false.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /calls/nodes/{id} (the `CallsNodesIdPatch` operationId).
+func (c *ClientWithResponses) CallsNodesIdPatchWithResponse(ctx context.Context, id NodeIdPath, body CallsNodesIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsNodesIdPatchResponse, error) {
+	rsp, err := c.CallsNodesIdPatch(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsNodesIdPatchResponse(rsp)
+}
+
+// CallsNodesIdKeyPostWithBodyWithResponse Replace the key of a server of the calls
+//
+// Gives a new key, which cannot be read again. The previous one works until the new one is first used; with drop_old, it is revoked at once.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/nodes/{id}/key (the `CallsNodesIdKeyPost` operationId).
+func (c *ClientWithResponses) CallsNodesIdKeyPostWithBodyWithResponse(ctx context.Context, id NodeIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsNodesIdKeyPostResponse, error) {
+	rsp, err := c.CallsNodesIdKeyPostWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsNodesIdKeyPostResponse(rsp)
+}
+
+// CallsNodesIdKeyPostWithResponse Replace the key of a server of the calls
+//
+// Gives a new key, which cannot be read again. The previous one works until the new one is first used; with drop_old, it is revoked at once.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/nodes/{id}/key (the `CallsNodesIdKeyPost` operationId).
+func (c *ClientWithResponses) CallsNodesIdKeyPostWithResponse(ctx context.Context, id NodeIdPath, body CallsNodesIdKeyPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsNodesIdKeyPostResponse, error) {
+	rsp, err := c.CallsNodesIdKeyPost(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsNodesIdKeyPostResponse(rsp)
+}
+
 // ChatsGetWithResponse List my chats
 //
 // # Lists the chats the caller is a member of in the session workspace, most recently active first, with the caller's membership
@@ -131739,6 +134096,801 @@ func ParseCalendarsIdSubscriptionPutResponse(rsp *http.Response) (*CalendarsIdSu
 			return nil, err
 		}
 		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsKeysGetResponse parses an HTTP response from a CallsKeysGetWithResponse call
+func ParseCallsKeysGetResponse(rsp *http.Response) (*CallsKeysGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsKeysGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallnodesKeysOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsKeysKindRotatePostResponse parses an HTTP response from a CallsKeysKindRotatePostWithResponse call
+func ParseCallsKeysKindRotatePostResponse(rsp *http.Response) (*CallsKeysKindRotatePostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsKeysKindRotatePostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallnodesKeyOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsNodesGetResponse parses an HTTP response from a CallsNodesGetWithResponse call
+func ParseCallsNodesGetResponse(rsp *http.Response) (*CallsNodesGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsNodesGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallnodesNodesOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 206:
+		var dest CallnodesNodesOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON206 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400Paginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 416:
+		var dest Error416
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON416 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422Paginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateItPaginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500Paginated
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers CallsNodesGetResponse200Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 206:
+		var headers CallsNodesGetResponse206Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers206 = &headers
+	case rsp.StatusCode == 400:
+		var headers CallsNodesGetResponse400Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 416:
+		var headers CallsNodesGetResponse416Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers416 = &headers
+	case rsp.StatusCode == 422:
+		var headers CallsNodesGetResponse422Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 426:
+		var headers CallsNodesGetResponse426Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers426 = &headers
+	case rsp.StatusCode == 500:
+		var headers CallsNodesGetResponse500Headers
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers500 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCallsNodesPostResponse parses an HTTP response from a CallsNodesPostWithResponse call
+func ParseCallsNodesPostResponse(rsp *http.Response) (*CallsNodesPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsNodesPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CallnodesNodeKeyOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsNodesIdDeleteResponse parses an HTTP response from a CallsNodesIdDeleteWithResponse call
+func ParseCallsNodesIdDeleteResponse(rsp *http.Response) (*CallsNodesIdDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsNodesIdDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheNodeDoesNotExist
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsNodesIdGetResponse parses an HTTP response from a CallsNodesIdGetWithResponse call
+func ParseCallsNodesIdGetResponse(rsp *http.Response) (*CallsNodesIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsNodesIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallnodesNodeOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheNodeDoesNotExist
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsNodesIdPatchResponse parses an HTTP response from a CallsNodesIdPatchWithResponse call
+func ParseCallsNodesIdPatchResponse(rsp *http.Response) (*CallsNodesIdPatchResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsNodesIdPatchResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallnodesNodeOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheNodeDoesNotExist
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422AFieldIsInvalidOrDoesNotApplyToThisKindOfNode
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsNodesIdKeyPostResponse parses an HTTP response from a CallsNodesIdKeyPostWithResponse call
+func ParseCallsNodesIdKeyPostResponse(rsp *http.Response) (*CallsNodesIdKeyPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsNodesIdKeyPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallnodesNodeKeyOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheNodeDoesNotExist
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest Error422

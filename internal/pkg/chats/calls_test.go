@@ -24,7 +24,7 @@ import (
 var (
 	callColumns = []string{
 		"workspace", "id", "chat", "kind", "started_by", "started_at", "ended_at", "message", "ring", "end_reason",
-		"ended_by", "event", "occurrence",
+		"ended_by", "event", "occurrence", "node",
 	}
 	participantColumns = []string{"workspace", "call", "user", "device", "joined_at", "left_at", "name", "external"}
 )
@@ -48,7 +48,8 @@ func (tc testCall) rows(conn pgxmock.PgxConnIface) *pgxmock.Rows {
 		AddRow(tc.ws, tc.id, types.NewNullIDV7FromIDV7(&tc.chat), repository.ChatCallKindAudio,
 			types.NewNullIDV7FromIDV7(&tc.startedBy), time.Now().Add(-time.Minute), endedAt,
 			types.NewNullIDV7FromIDV7(tc.message),
-			tc.ring, reason, types.NullIDV7{}, types.NullIDV7{}, pgtype.Timestamptz{})
+			tc.ring, reason, types.NullIDV7{}, types.NullIDV7{}, pgtype.Timestamptz{},
+			types.NullIDV7{})
 }
 
 func participants(conn pgxmock.PgxConnIface, ws, call types.IDV7, users ...types.IDV7) *pgxmock.Rows {

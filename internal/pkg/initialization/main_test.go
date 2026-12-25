@@ -16,6 +16,7 @@ import (
 
 type mocks struct {
 	auth       *initMocks.Auth
+	callNodes  *initMocks.CallNodes
 	mailing    *initMocks.Mailing
 	read       pgxmock.PgxConnIface
 	settings   *initMocks.Settings
@@ -30,6 +31,7 @@ func getInstance(t testing.TB, stdin string) (*initialization.I, *mocks) {
 
 	dbDriver, readMock, writeMock := testhelpers.GetTestDB(t)
 	authMock := initMocks.NewAuth(t)
+	callNodesMock := initMocks.NewCallNodes(t)
 	mailingMock := initMocks.NewMailing(t)
 	settingsMock := initMocks.NewSettings(t)
 	storageMock := initMocks.NewStorage(t)
@@ -43,6 +45,7 @@ func getInstance(t testing.TB, stdin string) (*initialization.I, *mocks) {
 
 	instance := &initialization.I{
 		Auth:       authMock,
+		CallNodes:  callNodesMock,
 		DB:         dbDriver,
 		Logger:     zap.NewNop(),
 		Mailing:    mailingMock,
@@ -59,6 +62,7 @@ func getInstance(t testing.TB, stdin string) (*initialization.I, *mocks) {
 
 	return instance, &mocks{
 		auth:       authMock,
+		callNodes:  callNodesMock,
 		mailing:    mailingMock,
 		read:       readMock,
 		settings:   settingsMock,

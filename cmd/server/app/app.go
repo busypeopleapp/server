@@ -14,6 +14,7 @@ import (
 	"busypeople.tech/server/internal/pkg/cachestore"
 	"busypeople.tech/server/internal/pkg/caldav"
 	"busypeople.tech/server/internal/pkg/calendars"
+	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/chats"
 	"busypeople.tech/server/internal/pkg/connections"
 	"busypeople.tech/server/internal/pkg/customemoji"
@@ -65,6 +66,7 @@ import (
 	saasMiddleware "busypeople.tech/server/internal/pkg/rest/middlewares/saas"
 	wsMiddleware "busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
 	calendarsResource "busypeople.tech/server/internal/pkg/rest/resources/calendars"
+	callNodesResource "busypeople.tech/server/internal/pkg/rest/resources/callnodes"
 	chatsResource "busypeople.tech/server/internal/pkg/rest/resources/chats"
 	documentsResource "busypeople.tech/server/internal/pkg/rest/resources/documents"
 	e2eeResource "busypeople.tech/server/internal/pkg/rest/resources/e2ee"
@@ -156,6 +158,7 @@ func coreModules() []fx.Option {
 		broker.Module,
 		brokerCleaner.Module,
 		cachestore.Module,
+		callnodes.Module,
 		db.Module,
 		documents.Module,
 		exporter.Module(exporter.RoleServer),
@@ -205,6 +208,7 @@ func serverModules() []fx.Option {
 		appversions.Module,
 		botviews.Module,
 		calendars.Module,
+		callnodes.JobsModule,
 		chats.Module,
 		connections.Module,
 		customemoji.Module,
@@ -228,6 +232,7 @@ func serverModules() []fx.Option {
 		// Resources (CalDAV, MCP and the OAuth endpoints are served by the REST server too)
 		caldav.Module,
 		calendarsResource.Module,
+		callNodesResource.Module,
 		chatsResource.Module,
 		documentsResource.Module,
 		e2eeResource.Module,

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 13:51+0100\n"
+"POT-Creation-Date: 2026-12-24 18:22+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -135,7 +135,7 @@ msgstr "%s vous a invité à %s"
 #: internal/pkg/integrations/metrics.enum.go:161
 #: internal/pkg/integrations/metrics.enum.go:244
 #: internal/pkg/integrations/metrics.enum.go:298
-#: internal/pkg/rest/resterrors/errors.enum.go:501
+#: internal/pkg/rest/resterrors/errors.enum.go:526
 #: internal/pkg/rest/resterrors/metrics.enum.go:44
 #: internal/pkg/rest/middlewares/ratelimit/metrics.enum.go:44
 #: internal/pkg/rest/metrics.enum.go:54 internal/pkg/caldav/metrics.enum.go:58
@@ -430,7 +430,7 @@ msgstr "%w : %s n’a pas été demandé"
 msgid "%w: %s was not granted"
 msgstr "%w : %s n’a pas été accordé"
 
-#: internal/pkg/initialization/unattended.go:99
+#: internal/pkg/initialization/unattended.go:108
 #, go-format
 msgid "%w: %s, add it to INIT_SETTINGS"
 msgstr "%w : %s, ajoutez-le à INIT_SETTINGS"
@@ -441,11 +441,11 @@ msgid "%w: %s: %s"
 msgstr "%w : %s : %s"
 
 #: internal/pkg/metrics/metrics.go:161
-#: internal/pkg/initialization/unattended.go:264
-#: internal/pkg/initialization/unattended.go:268
-#: internal/pkg/initialization/unattended.go:272
-#: internal/pkg/initialization/unattended.go:276
-#: internal/pkg/initialization/unattended.go:280
+#: internal/pkg/initialization/unattended.go:307
+#: internal/pkg/initialization/unattended.go:311
+#: internal/pkg/initialization/unattended.go:315
+#: internal/pkg/initialization/unattended.go:319
+#: internal/pkg/initialization/unattended.go:323
 #, go-format
 msgid "%w: %s: %w"
 msgstr "%w : %s : %w"
@@ -497,9 +497,10 @@ msgstr "%w : %s : les valeurs doivent être des chaînes"
 #: internal/pkg/connections/ldap.go:174 internal/pkg/connections/ldap.go:197
 #: internal/pkg/saas/settings.go:86 internal/pkg/saas/token.go:95
 #: internal/pkg/domains/domains.go:229 internal/pkg/docexport/docexport.go:178
-#: internal/pkg/initialization/unattended.go:121
-#: internal/pkg/initialization/unattended.go:153
-#: internal/pkg/initialization/unattended.go:157
+#: internal/pkg/initialization/unattended.go:133
+#: internal/pkg/initialization/unattended.go:165
+#: internal/pkg/initialization/unattended.go:169
+#: internal/pkg/initialization/unattended.go:210
 #: internal/pkg/mermaid/module.go:168 internal/pkg/renders/math.go:52
 #: internal/pkg/renders/module.go:205 internal/pkg/signin/saml.go:130
 #: internal/pkg/signin/saml.go:307 internal/pkg/signin/saml.go:311
@@ -1085,7 +1086,7 @@ msgstr "%w : auto-référence"
 msgid "%w: session expired"
 msgstr "%w : session expirée"
 
-#: internal/pkg/initialization/unattended.go:201
+#: internal/pkg/initialization/unattended.go:244
 #, go-format
 msgid "%w: set the mailing settings in INIT_SETTINGS to create the admin"
 msgstr ""
@@ -1719,6 +1720,22 @@ msgstr "Votre photo de profil a été modifiée"
 msgid "Your profile picture was removed"
 msgstr "Votre photo de profil a été retirée"
 
+#: internal/pkg/rest/resources/callnodes/module.go:100
+msgid "a TURN server has no signaling address"
+msgstr "un serveur TURN n’a pas d’adresse de signalisation"
+
+#: internal/pkg/callnodes/validate.go:47
+msgid "a TURN server has no url"
+msgstr "un serveur TURN n’a pas d’url"
+
+#: internal/pkg/rest/resources/callnodes/module.go:101
+msgid "a TURN server needs its addresses"
+msgstr "un serveur TURN a besoin de ses adresses"
+
+#: internal/pkg/callnodes/validate.go:49
+msgid "a TURN server needs turn_urls"
+msgstr "un serveur TURN a besoin de turn_urls"
+
 #: internal/pkg/chats/chat.go:36
 msgid "a bot cannot be in a private chat"
 msgstr "un bot ne peut pas être dans une discussion privée"
@@ -1976,6 +1993,22 @@ msgid "among the requested scopes, with the base scope (mcp:read for MCP)"
 msgstr ""
 "parmi les portées demandées, avec la portée de base (mcp:read pour MCP)"
 
+#: internal/pkg/rest/resources/callnodes/module.go:103
+msgid "an SFU has no TURN addresses"
+msgstr "un SFU n’a pas d’adresses TURN"
+
+#: internal/pkg/callnodes/validate.go:54
+msgid "an SFU has no turn_urls"
+msgstr "un SFU n’a pas de turn_urls"
+
+#: internal/pkg/callnodes/validate.go:42
+msgid "an SFU needs a url"
+msgstr "un SFU a besoin d’une url"
+
+#: internal/pkg/rest/resources/callnodes/module.go:98
+msgid "an SFU needs its signaling address"
+msgstr "un SFU a besoin de son adresse de signalisation"
+
 #: internal/pkg/rest/resources/calendars/module.go:214
 msgid "an all-day event has no call"
 msgstr "un événement d’une journée entière n’a pas d’appel"
@@ -2036,6 +2069,10 @@ msgstr "un élément a plusieurs valeurs de cette catégorie d'étiquettes"
 #: internal/pkg/projects/task_position.go:21
 msgid "anchor task is not in the target group"
 msgstr "la tâche de référence n’est pas dans le groupe cible"
+
+#: internal/pkg/rest/resources/callnodes/module.go:72
+msgid "another call server has this name"
+msgstr "un autre serveur d’appels porte ce nom"
 
 #: internal/pkg/rest/resources/chats/module.go:169
 msgid "another channel already has this name"
@@ -2239,7 +2276,7 @@ msgstr "la mise à jour groupée ne renseigne aucun champ modifiable"
 msgid "cache miss"
 msgstr "absent du cache"
 
-#: internal/pkg/mcp/tools_calendars.go:720
+#: internal/pkg/mcp/tools_calendars.go:796
 #, go-format
 msgid "calendar call failed: %w"
 msgstr "échec de l’appel aux calendriers : %w"
@@ -2268,6 +2305,18 @@ msgstr "appel terminé"
 #: internal/pkg/chats/calls.go:27
 msgid "call is full"
 msgstr "l’appel est complet"
+
+#: internal/pkg/callnodes/init.go:21
+msgid "call node listed twice"
+msgstr "nœud d’appels présent deux fois dans la liste"
+
+#: internal/pkg/callnodes/nodes.go:24
+msgid "call node name already used"
+msgstr "nom de nœud d’appels déjà utilisé"
+
+#: internal/pkg/callnodes/module.go:40
+msgid "call nodes are stopping"
+msgstr "les nœuds d’appels s’arrêtent"
 
 #: internal/pkg/chats/quota.go:23
 msgid "call quota reached"
@@ -2345,6 +2394,10 @@ msgstr "les discussions s’arrêtent"
 msgid "chats are turned off in the workspace"
 msgstr "les discussions sont désactivées dans l'espace de travail"
 
+#: internal/pkg/rest/resources/callnodes/module.go:97
+msgid "choose active or draining"
+msgstr "choisissez active ou draining"
+
 #: internal/pkg/rest/resources/users/route_post.go:164
 msgid "choose at least one workspace"
 msgstr "choisissez au moins un espace de travail"
@@ -2362,6 +2415,10 @@ msgid "choose existing options, only one unless the poll allows several"
 msgstr ""
 "choisissez des options existantes, une seule sauf si le sondage en autorise "
 "plusieurs"
+
+#: internal/pkg/rest/resources/callnodes/module.go:93
+msgid "choose sfu or turn"
+msgstr "choisissez sfu ou turn"
 
 #: internal/pkg/settings/sensitive.go:63
 msgid "ciphertext too short"
@@ -3438,6 +3495,7 @@ msgstr "échec de la création d'un dossier de travail : %w"
 #: internal/pkg/workspaces/member.go:345 internal/pkg/workspaces/member.go:470
 #: internal/pkg/projects/create.go:515 internal/pkg/projects/delete.go:90
 #: internal/pkg/projects/group_write.go:330 internal/pkg/projects/update.go:163
+#: internal/pkg/callnodes/keys.go:203 internal/pkg/callnodes/nodes.go:375
 #: internal/pkg/erasures/request.go:116 internal/pkg/exports/export.go:269
 #: internal/pkg/groups/group.go:390
 #: internal/pkg/rest/resources/workspaces/route_delete_member_sessions.go:68
@@ -3446,7 +3504,7 @@ msgstr "échec de la création d'un dossier de travail : %w"
 msgid "failed to create admin log entry: %w"
 msgstr "impossible de créer l'entrée dans le journal d'administration : %w"
 
-#: internal/pkg/initialization/unattended.go:217
+#: internal/pkg/initialization/unattended.go:260
 #: internal/pkg/initialization/user.go:43
 #, go-format
 msgid "failed to create administrator: %w"
@@ -3611,7 +3669,7 @@ msgstr "impossible de créer le forfait : %w"
 msgid "failed to create the recovery codes: %w"
 msgstr "impossible de créer les codes de secours : %w"
 
-#: internal/pkg/initialization/unattended.go:174
+#: internal/pkg/initialization/unattended.go:186
 #, go-format
 msgid "failed to create the storage: %w"
 msgstr "impossible de créer l’espace de stockage : %w"
@@ -3648,6 +3706,11 @@ msgstr "impossible de créer l'espace de travail : %w"
 msgid "failed to decode the configuration of connection %s: %w"
 msgstr "impossible de décoder la configuration de la connexion %s : %w"
 
+#: internal/pkg/callnodes/node.go:115
+#, go-format
+msgid "failed to decode the status of call node %s: %w"
+msgstr "échec du décodage de l’état du nœud d’appels %s : %w"
+
 #: internal/pkg/signin/sso.go:125
 #, go-format
 msgid "failed to decrypt a refresh token: %w"
@@ -3662,6 +3725,11 @@ msgstr "impossible de déchiffrer la valeur du réglage : %w"
 #, go-format
 msgid "failed to decrypt the configuration of connection %s: %w"
 msgstr "impossible de déchiffrer la configuration de la connexion %s : %w"
+
+#: internal/pkg/callnodes/keys.go:117
+#, go-format
+msgid "failed to decrypt the key %s of the calls: %w"
+msgstr "échec du déchiffrement de la clé %s des appels : %w"
 
 #: internal/pkg/realtime/changes/record.go:73
 #, go-format
@@ -3928,7 +3996,7 @@ msgstr "impossible d'encoder la miniature PNG : %w"
 msgid "failed to encode relayed frame: %w"
 msgstr "échec de l’encodage de la trame relayée : %w"
 
-#: internal/pkg/chats/calls_access.go:89
+#: internal/pkg/chats/calls_access.go:89 internal/pkg/roomtoken/token.go:58
 #, go-format
 msgid "failed to encode room claims: %w"
 msgstr "échec de l’encodage des droits de salle : %w"
@@ -3977,6 +4045,11 @@ msgstr "échec de l'encodage de l'image de remplacement : %w"
 #, go-format
 msgid "failed to encode the registration options: %w"
 msgstr "impossible d’encoder les options d’enregistrement : %w"
+
+#: internal/pkg/callnodes/keys.go:333
+#, go-format
+msgid "failed to encrypt a key of the calls: %w"
+msgstr "échec du chiffrement d’une clé des appels : %w"
 
 #: internal/pkg/signin/sso.go:312
 #, go-format
@@ -4073,7 +4146,7 @@ msgstr "impossible de trouver git : %w"
 msgid "failed to find module info: %w"
 msgstr "impossible de trouver les informations du module : %w"
 
-#: internal/pkg/mcp/tools_calendars.go:504
+#: internal/pkg/mcp/tools_calendars.go:558
 #, go-format
 msgid "failed to find the members to invite: %w"
 msgstr "échec de la recherche des membres à inviter : %w"
@@ -4240,7 +4313,7 @@ msgstr "impossible de générer le lien secondaire : %w"
 msgid "failed to generate specs for route [%s %s]: %w"
 msgstr "impossible de générer les spécifications pour la route [%s %s] : %w"
 
-#: internal/pkg/initialization/unattended.go:225
+#: internal/pkg/initialization/unattended.go:268
 #, go-format
 msgid "failed to generate the recovery mail: %w"
 msgstr "impossible de générer l’e-mail de récupération : %w"
@@ -4308,7 +4381,7 @@ msgstr "impossible de lire l’image d’un emoji personnalisé : %w"
 msgid "failed to get activation token: %w"
 msgstr "échec de l’obtention du jeton d’activation : %w"
 
-#: internal/pkg/initialization/unattended.go:194
+#: internal/pkg/initialization/unattended.go:237
 #: internal/pkg/initialization/user.go:17
 #: internal/pkg/initialization/workspace.go:50
 #, go-format
@@ -4542,7 +4615,7 @@ msgstr "impossible d’obtenir la tâche par son numéro : %w"
 msgid "failed to get task: %w"
 msgstr "échec de la lecture de la tâche : %w"
 
-#: internal/pkg/initialization/unattended.go:221
+#: internal/pkg/initialization/unattended.go:264
 #, go-format
 msgid "failed to get the administrator: %w"
 msgstr "impossible de récupérer l’administrateur : %w"
@@ -4584,7 +4657,7 @@ msgstr "impossible de récupérer le propriétaire précédent : %w"
 msgid "failed to get the requester: %w"
 msgstr "échec de la lecture du demandeur : %w"
 
-#: internal/pkg/mcp/tools_context.go:88
+#: internal/pkg/mcp/tools_context.go:89
 #, go-format
 msgid "failed to get the user's names: %w"
 msgstr "échec de la lecture des noms de l’utilisateur : %w"
@@ -4977,6 +5050,11 @@ msgstr "impossible de lister les tâches : %w"
 msgid "failed to list templates: %w"
 msgstr "échec de la liste des modèles : %w"
 
+#: internal/pkg/rest/resources/callnodes/route_get.go:34
+#, go-format
+msgid "failed to list the call nodes: %w"
+msgstr "échec de la liste des nœuds d’appels : %w"
+
 #: internal/pkg/rest/resources/documents/route_start_here_teams.go:381
 #, go-format
 msgid "failed to list the caller's groups: %w"
@@ -5235,7 +5313,7 @@ msgstr "impossible de créer le code de l’application : %w"
 msgid "failed to make the owner an admin: %w"
 msgstr "impossible de rendre le propriétaire administrateur : %w"
 
-#: internal/pkg/initialization/unattended.go:177
+#: internal/pkg/initialization/unattended.go:189
 #, go-format
 msgid "failed to make the storage the default: %w"
 msgstr "impossible de faire de l’espace de stockage celui par défaut : %w"
@@ -5450,6 +5528,14 @@ msgstr "impossible d'analyser le template HTML : %w"
 #: internal/pkg/rest/resources/calendars/route_subscriptions.gen.go:46
 #: internal/pkg/rest/resources/calendars/route_subscriptions.gen.go:83
 #: internal/pkg/rest/resources/calendars/route_subscriptions.gen.go:116
+#: internal/pkg/rest/resources/callnodes/route_delete.gen.go:46
+#: internal/pkg/rest/resources/callnodes/route_get.gen.go:52
+#: internal/pkg/rest/resources/callnodes/route_get_by_id.gen.go:38
+#: internal/pkg/rest/resources/callnodes/route_get_keys.gen.go:29
+#: internal/pkg/rest/resources/callnodes/route_patch.gen.go:38
+#: internal/pkg/rest/resources/callnodes/route_post.gen.go:29
+#: internal/pkg/rest/resources/callnodes/route_post_key.gen.go:38
+#: internal/pkg/rest/resources/callnodes/route_post_rotate.gen.go:33
 #: internal/pkg/rest/resources/chats/route_backgrounds.gen.go:31
 #: internal/pkg/rest/resources/chats/route_backgrounds.gen.go:51
 #: internal/pkg/rest/resources/chats/route_backgrounds.gen.go:78
@@ -6267,7 +6353,7 @@ msgstr "échec de la mise en file du mail : %w"
 msgid "failed to queue the notifications email: %w"
 msgstr "échec de la mise en file de l'e-mail des notifications : %w"
 
-#: internal/pkg/initialization/unattended.go:228
+#: internal/pkg/initialization/unattended.go:271
 #, go-format
 msgid "failed to queue the recovery mail: %w"
 msgstr "impossible de mettre en file l’e-mail de récupération : %w"
@@ -6560,7 +6646,7 @@ msgid "failed to read the STUN/TURN servers: %w"
 msgstr "échec de la lecture des serveurs STUN/TURN : %w"
 
 #: internal/pkg/saas/settings.go:66 internal/pkg/saas/settings.go:107
-#: internal/pkg/initialization/unattended.go:80
+#: internal/pkg/initialization/unattended.go:89
 #, go-format
 msgid "failed to read the SaaS public keys: %w"
 msgstr "impossible de lire les clés publiques du SaaS : %w"
@@ -6570,7 +6656,7 @@ msgstr "impossible de lire les clés publiques du SaaS : %w"
 msgid "failed to read the TURN TLS certificate: %w"
 msgstr "échec de la lecture du certificat TLS du TURN : %w"
 
-#: internal/pkg/chats/calls_access.go:193
+#: internal/pkg/chats/calls_access.go:193 internal/pkg/callnodes/keys.go:284
 #, go-format
 msgid "failed to read the TURN secret: %w"
 msgstr "échec de la lecture du secret TURN : %w"
@@ -6691,7 +6777,7 @@ msgid "failed to read the daily invitations per workspace: %w"
 msgstr ""
 "échec de la lecture des invitations quotidiennes par espace de travail : %w"
 
-#: internal/pkg/initialization/unattended.go:166
+#: internal/pkg/initialization/unattended.go:178
 #, go-format
 msgid "failed to read the default storage: %w"
 msgstr "impossible de lire l’espace de stockage par défaut : %w"
@@ -6805,6 +6891,11 @@ msgstr "échec de la lecture de l’espace de travail de l’intégration : %w"
 #, go-format
 msgid "failed to read the integrations' calls per minute: %w"
 msgstr "impossible de lire les appels par minute des intégrations : %w"
+
+#: internal/pkg/rest/resources/callnodes/route_get_keys.go:20
+#, go-format
+msgid "failed to read the keys of the calls: %w"
+msgstr "échec de la lecture des clés des appels : %w"
 
 #: internal/pkg/rest/resources/documents/route_history.go:84
 #, go-format
@@ -7334,6 +7425,11 @@ msgstr "échec de l'enregistrement du gestionnaire des abonnés : %w"
 msgid "failed to register the interceptors: %w"
 msgstr "échec de l’enregistrement des intercepteurs : %w"
 
+#: internal/pkg/initialization/unattended.go:218
+#, go-format
+msgid "failed to register the nodes of INIT_CALLS_NODES: %w"
+msgstr "échec de l’enregistrement des nœuds de INIT_CALLS_NODES : %w"
+
 #: internal/pkg/workspacesettings/module.go:75
 #, go-format
 msgid "failed to register the plan updates handler: %w"
@@ -7543,7 +7639,7 @@ msgstr "échec de la recherche de documents : %w"
 msgid "failed to search groups: %w"
 msgstr "échec de la recherche des groupes : %w"
 
-#: internal/pkg/mcp/tools_context.go:122
+#: internal/pkg/mcp/tools_context.go:123
 #, go-format
 msgid "failed to search members: %w"
 msgstr "échec de la recherche de membres : %w"
@@ -7619,7 +7715,7 @@ msgstr "échec de l’envoi du mail d’invitation : %w"
 msgid "failed to send mail: %w"
 msgstr "impossible d'envoyer l'email : %w"
 
-#: internal/pkg/initialization/unattended.go:291
+#: internal/pkg/initialization/unattended.go:334
 #, go-format
 msgid "failed to set %s: %w"
 msgstr "impossible d’enregistrer %s : %w"
@@ -7993,7 +8089,8 @@ msgstr ""
 msgid "failed to validate environment value"
 msgstr "impossible de valider la valeur d'environnement"
 
-#: internal/pkg/rest/resterrors/errors.go:201
+#: internal/pkg/rest/resterrors/errors.go:211
+#: internal/pkg/rest/resources/callnodes/module.go:88
 msgid "failed to validate values"
 msgstr "impossible de valider les valeurs"
 
@@ -8381,6 +8478,11 @@ msgstr "champ Folder : %w"
 msgid "field FolderID: %w"
 msgstr "champ FolderID : %w"
 
+#: internal/pkg/rest/resources/callnodes/route_delete.gen.go:34
+#, go-format
+msgid "field Force: %w"
+msgstr "champ Force : %w"
+
 #: internal/pkg/rest/resources/calendars/route_calendars.gen.go:77
 #: internal/pkg/rest/resources/calendars/route_events.gen.go:34
 #: internal/pkg/rest/resources/calendars/route_events.gen.go:299
@@ -8427,6 +8529,10 @@ msgstr "champ GroupID : %w"
 #: internal/pkg/rest/resources/calendars/route_feeds.gen.go:115
 #: internal/pkg/rest/resources/calendars/route_subscriptions.gen.go:65
 #: internal/pkg/rest/resources/calendars/route_subscriptions.gen.go:98
+#: internal/pkg/rest/resources/callnodes/route_delete.gen.go:27
+#: internal/pkg/rest/resources/callnodes/route_get_by_id.gen.go:26
+#: internal/pkg/rest/resources/callnodes/route_patch.gen.go:26
+#: internal/pkg/rest/resources/callnodes/route_post_key.gen.go:26
 #: internal/pkg/rest/resources/chats/route_backgrounds.gen.go:66
 #: internal/pkg/rest/resources/chats/route_backgrounds.gen.go:93
 #: internal/pkg/rest/resources/chats/route_call_guests.gen.go:26
@@ -8718,6 +8824,7 @@ msgstr "champ Open : %w"
 msgid "field OrderAsc: %w"
 msgstr "champ OrderAsc : %w"
 
+#: internal/pkg/rest/resources/callnodes/route_get.gen.go:40
 #: internal/pkg/rest/resources/plans/route_get.gen.go:37
 #: internal/pkg/rest/resources/projects/route_get_tasks.gen.go:199
 #: internal/pkg/rest/resources/storages/route_get.gen.go:40
@@ -9131,6 +9238,10 @@ msgstr ""
 "donnez une image JPEG, PNG ou WebP de 10 Mo au plus, enregistrée comme fond "
 "et téléversée"
 
+#: internal/pkg/rest/resources/callnodes/module.go:96
+msgid "give a capacity between 1 and 100,000"
+msgstr "indiquez une capacité entre 1 et 100 000"
+
 #: internal/pkg/rest/resources/e2ee/module.go:131
 msgid "give a chunk of up to 64 KiB"
 msgstr "donnez un fragment de 64 Kio au plus"
@@ -9188,6 +9299,10 @@ msgstr ""
 "description de 1000 caractères au plus ; seuls les calendriers partagés ont "
 "members_can_edit et no_overlap"
 
+#: internal/pkg/rest/resources/callnodes/module.go:94
+msgid "give a name of up to 128 characters"
+msgstr "indiquez un nom de 128 caractères au plus"
+
 #: internal/pkg/metrics/exporter/settings.go:82
 msgid "give a port from 1 to 65535"
 msgstr "indiquez un port de 1 à 65535"
@@ -9195,6 +9310,10 @@ msgstr "indiquez un port de 1 à 65535"
 #: internal/pkg/rest/resources/calendars/module.go:186
 msgid "give a range of up to 366 days, ending after it starts"
 msgstr "indiquez une période d’au plus 366 jours, qui finit après son début"
+
+#: internal/pkg/rest/resources/callnodes/module.go:95
+msgid "give a region of up to 64 characters"
+msgstr "indiquez une région de 64 caractères au plus"
 
 #: internal/pkg/rest/resources/calendars/module.go:273
 msgid "give a start within a year of now"
@@ -9245,6 +9364,10 @@ msgstr ""
 "donnez un de vos appareils actifs, et des welcomes uniquement pour des "
 "appareils de membres de la discussion"
 
+#: internal/pkg/rest/resources/callnodes/module.go:99
+msgid "give an address that starts with wss:// or ws://"
+msgstr "indiquez une adresse qui commence par wss:// ou ws://"
+
 #: internal/pkg/settings/common.go:107
 msgid "give at most %d characters"
 msgstr "indiquez %d caractères au plus"
@@ -9293,6 +9416,10 @@ msgid ""
 msgstr ""
 "indiquez le début d’une occurrence de la série, et une portée one ou "
 "following"
+
+#: internal/pkg/rest/resources/callnodes/module.go:102
+msgid "give up to 8 addresses that start with turn: or turns:"
+msgstr "indiquez jusqu’à 8 adresses qui commencent par turn: ou turns:"
 
 #: cmd/inputs/main.go:437
 msgid "go.mod not found"
@@ -9387,11 +9514,15 @@ msgstr "clés publiques Ed25519 invalides"
 msgid "invalid GeoIP database"
 msgstr "base GeoIP invalide"
 
-#: internal/pkg/initialization/unattended.go:28
+#: internal/pkg/initialization/unattended.go:38
+msgid "invalid INIT_CALLS_NODES"
+msgstr "INIT_CALLS_NODES invalide"
+
+#: internal/pkg/initialization/unattended.go:29
 msgid "invalid INIT_SETTINGS"
 msgstr "INIT_SETTINGS invalide"
 
-#: internal/pkg/initialization/unattended.go:34
+#: internal/pkg/initialization/unattended.go:35
 msgid "invalid INIT_STORAGE"
 msgstr "INIT_STORAGE invalide"
 
@@ -9411,6 +9542,10 @@ msgstr "bloc ProseMirror invalide"
 msgid "invalid ProseMirror doc JSON"
 msgstr "JSON de document ProseMirror invalide"
 
+#: internal/pkg/callnodes/validate.go:45
+msgid "invalid SFU url"
+msgstr "url de SFU invalide"
+
 #: internal/pkg/saas/token.go:25 internal/pkg/rest/middlewares/saas/input.go:37
 msgid "invalid SaaS token"
 msgstr "jeton SaaS invalide"
@@ -9428,6 +9563,10 @@ msgid ""
 msgstr ""
 "configuration Service Bus invalide : SERVICEBUS_INSTANCE_ID %q n’est pas un "
 "nom d’abonnement"
+
+#: internal/pkg/roomtoken/turn.go:17
+msgid "invalid TURN username"
+msgstr "nom d’utilisateur TURN invalide"
 
 #: internal/pkg/sfu/media.go:62
 #, go-format
@@ -9535,6 +9674,30 @@ msgstr "calendrier invalide"
 #: internal/pkg/chats/calls.go:33
 msgid "invalid call kind"
 msgstr "type d’appel invalide"
+
+#: internal/pkg/callnodes/validate.go:38
+msgid "invalid call node capacity"
+msgstr "capacité de nœud d’appels invalide"
+
+#: internal/pkg/callnodes/init.go:18
+msgid "invalid call node key"
+msgstr "clé de nœud d’appels invalide"
+
+#: internal/pkg/callnodes/validate.go:32
+msgid "invalid call node kind"
+msgstr "type de nœud d’appels invalide"
+
+#: internal/pkg/callnodes/validate.go:34
+msgid "invalid call node name"
+msgstr "nom de nœud d’appels invalide"
+
+#: internal/pkg/callnodes/validate.go:36
+msgid "invalid call node region"
+msgstr "région de nœud d’appels invalide"
+
+#: internal/pkg/callnodes/validate.go:40
+msgid "invalid call node state"
+msgstr "état de nœud d’appels invalide"
 
 #: internal/pkg/chats/chat.go:26
 msgid "invalid chat description"
@@ -10016,7 +10179,7 @@ msgstr "requête invalide"
 msgid "invalid review date"
 msgstr "date de revue invalide"
 
-#: internal/pkg/chats/calls_access.go:26
+#: internal/pkg/chats/calls_access.go:26 internal/pkg/roomtoken/token.go:21
 msgid "invalid room token"
 msgstr "jeton de salle invalide"
 
@@ -10154,6 +10317,10 @@ msgstr "proxy de confiance %q invalide : %w"
 #, go-format
 msgid "invalid trusted proxy %q: not an IP address or a CIDR"
 msgstr "proxy de confiance %q invalide : ni une adresse IP ni un CIDR"
+
+#: internal/pkg/callnodes/validate.go:52
+msgid "invalid turn_urls"
+msgstr "turn_urls invalides"
 
 #: internal/pkg/files/upload_url.go:23
 msgid "invalid upload token"
@@ -10376,7 +10543,7 @@ msgid "live changes are stopping"
 msgstr "arrêt des changements en direct"
 
 #: internal/pkg/mailing/outbox.go:35 internal/pkg/guests/addresses.go:15
-#: internal/pkg/initialization/unattended.go:37
+#: internal/pkg/initialization/unattended.go:41
 msgid "mailing is disabled"
 msgstr "l'envoi d'e-mails est désactivé"
 
@@ -10494,7 +10661,7 @@ msgstr "identifiants manquants"
 msgid "missing request body"
 msgstr "corps de requête manquant"
 
-#: internal/pkg/initialization/unattended.go:31
+#: internal/pkg/initialization/unattended.go:32
 msgid "missing setting"
 msgstr "réglage manquant"
 
@@ -10708,6 +10875,10 @@ msgstr "calendrier introuvable"
 #: internal/pkg/chats/calls.go:22
 msgid "no such call"
 msgstr "appel introuvable"
+
+#: internal/pkg/callnodes/node.go:29
+msgid "no such call node"
+msgstr "nœud d’appels inexistant"
 
 #: internal/pkg/broker/module.go:23
 msgid "no such channel"
@@ -10973,6 +11144,12 @@ msgstr ""
 "aucun espace de travail avec des membres actifs ; générez d'abord des "
 "utilisateurs (-t users)"
 
+#: internal/pkg/callnodes/init.go:106 internal/pkg/callnodes/init.go:109
+#: internal/pkg/callnodes/init.go:112
+#, go-format
+msgid "node %q: %w"
+msgstr "nœud %q : %w"
+
 #: internal/pkg/signin/saml.go:29
 msgid "not a SAML connection"
 msgstr "ce n’est pas une connexion SAML"
@@ -11026,7 +11203,7 @@ msgstr "ni membre du projet ni administrateur de l'espace de travail"
 msgid "not a redirect of the app"
 msgstr "pas une redirection de l’application"
 
-#: internal/pkg/initialization/unattended.go:312
+#: internal/pkg/initialization/unattended.go:355
 msgid "not a string, a number nor a boolean"
 msgstr "ni une chaîne, ni un nombre, ni un booléen"
 
@@ -11106,7 +11283,7 @@ msgstr "EndReason invalide"
 msgid "not a valid EntriesMetric"
 msgstr "EntriesMetric invalide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:291
+#: internal/pkg/rest/resterrors/errors.enum.go:306
 msgid "not a valid ErrorType"
 msgstr "type d'erreur non valide"
 
@@ -11910,8 +12087,8 @@ msgstr ""
 msgid "setting already registered"
 msgstr "réglage déjà enregistré"
 
-#: internal/pkg/initialization/unattended.go:326
-#: internal/pkg/initialization/unattended.go:334
+#: internal/pkg/initialization/unattended.go:369
+#: internal/pkg/initialization/unattended.go:377
 #, go-format
 msgid "settings: %w"
 msgstr "réglages : %w"
@@ -12236,6 +12413,10 @@ msgid "the Swagger UI reads the OpenAPI specifications: turn it off first"
 msgstr ""
 "l'interface Swagger lit les spécifications OpenAPI : désactivez-la d'abord"
 
+#: internal/pkg/callnodes/keys.go:52
+msgid "the TURN secret is set by an instance admin"
+msgstr "le secret TURN est défini par un administrateur de l’instance"
+
 #: internal/pkg/rest/resources/projects/route_put_task_position.go:66
 msgid "the after task must be in the column or parent the task is moved to"
 msgstr ""
@@ -12340,6 +12521,10 @@ msgstr "l’annuaire a refusé le compte de service"
 msgid "the document changed outside co-editing"
 msgstr "le document a changé hors coédition"
 
+#: internal/pkg/callnodes/nodes.go:27
+msgid "the embedded SFU cannot be changed"
+msgstr "le SFU intégré ne peut pas être modifié"
+
 #: internal/pkg/rest/resources/documents/route_export.go:85
 msgid "the export is larger than the workspace allows"
 msgstr "l'export dépasse la taille permise par l'espace de travail"
@@ -12378,9 +12563,18 @@ msgstr "le webhook de l’intégration n’est pas en pause"
 msgid "the issuer's discovery document could not be read"
 msgstr "le document de découverte de l’émetteur n’a pas pu être lu"
 
+#: internal/pkg/callnodes/keys.go:127
+#, go-format
+msgid "the key %s of the calls is not an Ed25519 one: %w"
+msgstr "la clé %s des appels n’est pas une clé Ed25519 : %w"
+
 #: internal/pkg/rest/resources/e2ee/module.go:134
 msgid "the key backup reached 256 MiB"
 msgstr "la sauvegarde de clés a atteint 256 Mio"
+
+#: internal/pkg/callnodes/keys.go:55
+msgid "the key is already rotating"
+msgstr "la clé est déjà en cours de rotation"
 
 #: internal/pkg/rest/resources/chats/module.go:185
 msgid "the last admin of a channel must name another admin first"
@@ -12601,6 +12795,10 @@ msgstr ""
 #: internal/pkg/rest/resources/chats/module.go:298
 msgid "this call has ended"
 msgstr "cet appel est terminé"
+
+#: internal/pkg/rest/resources/callnodes/module.go:69
+msgid "this call server does not exist"
+msgstr "ce serveur d’appels n’existe pas"
 
 #: internal/pkg/rest/resources/chats/module.go:290
 msgid "this chat already has 100 pinned messages"
@@ -12906,7 +13104,7 @@ msgstr "désactivé sur l’instance"
 msgid "turned off on this instance"
 msgstr "désactivé sur cette instance"
 
-#: internal/pkg/initialization/unattended.go:340
+#: internal/pkg/initialization/unattended.go:383
 #, go-format
 msgid "type %q is neither s3 nor azblob"
 msgstr "le type %q n'est ni s3 ni azblob"
@@ -13147,177 +13345,192 @@ msgstr "type de réponse non pris en charge"
 msgid "unsupported scan type for AdminLogAction: %T"
 msgstr "type de lecture non pris en charge pour AdminLogAction : %T"
 
-#: internal/pkg/db/repository/models.gen.go:105
+#: internal/pkg/db/repository/models.gen.go:107
 #, go-format
 msgid "unsupported scan type for AdminLogSubjectType: %T"
 msgstr "type de lecture non pris en charge pour AdminLogSubjectType : %T"
 
-#: internal/pkg/db/repository/models.gen.go:185
+#: internal/pkg/db/repository/models.gen.go:191
 #, go-format
 msgid "unsupported scan type for CalendarAnswer: %T"
 msgstr "type de lecture non pris en charge pour CalendarAnswer : %T"
 
-#: internal/pkg/db/repository/models.gen.go:248
+#: internal/pkg/db/repository/models.gen.go:254
 #, go-format
 msgid "unsupported scan type for CalendarEventStatus: %T"
 msgstr "type de lecture non pris en charge pour CalendarEventStatus : %T"
 
-#: internal/pkg/db/repository/models.gen.go:308
+#: internal/pkg/db/repository/models.gen.go:314
 #, go-format
 msgid "unsupported scan type for CalendarKind: %T"
 msgstr "type de lecture non pris en charge pour CalendarKind : %T"
 
-#: internal/pkg/db/repository/models.gen.go:366
+#: internal/pkg/db/repository/models.gen.go:372
 #, go-format
 msgid "unsupported scan type for CalendarVisibility: %T"
 msgstr "type de lecture non pris en charge pour CalendarVisibility : %T"
 
-#: internal/pkg/db/repository/models.gen.go:429
+#: internal/pkg/db/repository/models.gen.go:430
+#, go-format
+msgid "unsupported scan type for CallKeyKind: %T"
+msgstr "type de scan non pris en charge pour CallKeyKind : %T"
+
+#: internal/pkg/db/repository/models.gen.go:488
+#, go-format
+msgid "unsupported scan type for CallNodeKind: %T"
+msgstr "type de scan non pris en charge pour CallNodeKind : %T"
+
+#: internal/pkg/db/repository/models.gen.go:546
+#, go-format
+msgid "unsupported scan type for CallNodeState: %T"
+msgstr "type de scan non pris en charge pour CallNodeState : %T"
+
+#: internal/pkg/db/repository/models.gen.go:609
 #, go-format
 msgid "unsupported scan type for ChatCallEnd: %T"
 msgstr "type de lecture non pris en charge pour ChatCallEnd : %T"
 
-#: internal/pkg/db/repository/models.gen.go:497
+#: internal/pkg/db/repository/models.gen.go:677
 #, go-format
 msgid "unsupported scan type for ChatCallKind: %T"
 msgstr "type de lecture non pris en charge pour ChatCallKind : %T"
 
-#: internal/pkg/db/repository/models.gen.go:556
+#: internal/pkg/db/repository/models.gen.go:736
 #, go-format
 msgid "unsupported scan type for ChatEmailMode: %T"
 msgstr "type de lecture non pris en charge pour ChatEmailMode : %T"
 
-#: internal/pkg/db/repository/models.gen.go:618
+#: internal/pkg/db/repository/models.gen.go:798
 #, go-format
 msgid "unsupported scan type for ChatKind: %T"
 msgstr "type de lecture non pris en charge pour ChatKind : %T"
 
-#: internal/pkg/db/repository/models.gen.go:680
+#: internal/pkg/db/repository/models.gen.go:860
 #, go-format
 msgid "unsupported scan type for ChatMemberRole: %T"
 msgstr "type de lecture non pris en charge pour ChatMemberRole : %T"
 
-#: internal/pkg/db/repository/models.gen.go:742
+#: internal/pkg/db/repository/models.gen.go:922
 #, go-format
 msgid "unsupported scan type for ChatMessageKind: %T"
 msgstr "type de lecture non pris en charge pour ChatMessageKind : %T"
 
-#: internal/pkg/db/repository/models.gen.go:809
+#: internal/pkg/db/repository/models.gen.go:989
 #, go-format
 msgid "unsupported scan type for ChatNotify: %T"
 msgstr "type de lecture non pris en charge pour ChatNotify : %T"
 
-#: internal/pkg/db/repository/models.gen.go:870
+#: internal/pkg/db/repository/models.gen.go:1050
 #, go-format
 msgid "unsupported scan type for ChatState: %T"
 msgstr "type de lecture non pris en charge pour ChatState : %T"
 
-#: internal/pkg/db/repository/models.gen.go:931
+#: internal/pkg/db/repository/models.gen.go:1111
 #, go-format
 msgid "unsupported scan type for ChatVisibility: %T"
 msgstr "type de lecture non pris en charge pour ChatVisibility : %T"
 
-#: internal/pkg/db/repository/models.gen.go:991
+#: internal/pkg/db/repository/models.gen.go:1171
 #, go-format
 msgid "unsupported scan type for DocumentApprovalDecision: %T"
 msgstr "type de lecture non pris en charge pour DocumentApprovalDecision : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1070
+#: internal/pkg/db/repository/models.gen.go:1250
 #, go-format
 msgid "unsupported scan type for DocumentBlockType: %T"
 msgstr "type de lecture non pris en charge pour DocumentBlockType : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1172
+#: internal/pkg/db/repository/models.gen.go:1352
 #, go-format
 msgid "unsupported scan type for DocumentProfile: %T"
 msgstr "type de lecture non pris en charge pour DocumentProfile : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1236
+#: internal/pkg/db/repository/models.gen.go:1416
 #, go-format
 msgid "unsupported scan type for DocumentReminderSource: %T"
 msgstr "type de lecture non pris en charge pour DocumentReminderSource : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1301
+#: internal/pkg/db/repository/models.gen.go:1481
 #, go-format
 msgid "unsupported scan type for DocumentStatus: %T"
 msgstr "type de lecture non pris en charge pour DocumentStatus : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1367
+#: internal/pkg/db/repository/models.gen.go:1547
 #, go-format
 msgid "unsupported scan type for DocumentsAccessLevel: %T"
 msgstr "type de lecture non pris en charge pour DocumentsAccessLevel : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1430
+#: internal/pkg/db/repository/models.gen.go:1610
 #, go-format
 msgid "unsupported scan type for DocumentsAclSource: %T"
 msgstr "type de lecture non pris en charge pour DocumentsAclSource : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1490
+#: internal/pkg/db/repository/models.gen.go:1670
 #, go-format
 msgid "unsupported scan type for DocumentsFolderSystem: %T"
 msgstr "type de lecture non pris en charge pour DocumentsFolderSystem : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1553
+#: internal/pkg/db/repository/models.gen.go:1733
 #, go-format
 msgid "unsupported scan type for DocumentsPrincipal: %T"
 msgstr "type de lecture non pris en charge pour DocumentsPrincipal : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1626
+#: internal/pkg/db/repository/models.gen.go:1806
 #, go-format
 msgid "unsupported scan type for DocumentsReferenceKind: %T"
 msgstr "type de lecture non pris en charge pour DocumentsReferenceKind : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1695
+#: internal/pkg/db/repository/models.gen.go:1875
 #, go-format
 msgid "unsupported scan type for ExportStatus: %T"
 msgstr "type de lecture non pris en charge pour ExportStatus : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1755
+#: internal/pkg/db/repository/models.gen.go:1935
 #, go-format
 msgid "unsupported scan type for FileStatus: %T"
 msgstr "type de lecture non pris en charge pour FileStatus : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1813
+#: internal/pkg/db/repository/models.gen.go:1993
 #, go-format
 msgid "unsupported scan type for FileVariantKind: %T"
 msgstr "type de lecture non pris en charge pour FileVariantKind : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1871
+#: internal/pkg/db/repository/models.gen.go:2051
 #, go-format
 msgid "unsupported scan type for Locale: %T"
 msgstr "type de scan non supporté pour Locale : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1930
+#: internal/pkg/db/repository/models.gen.go:2110
 #, go-format
 msgid "unsupported scan type for NotificationEmailMode: %T"
 msgstr "type de lecture non pris en charge pour NotificationEmailMode : %T"
 
-#: internal/pkg/db/repository/models.gen.go:1995
+#: internal/pkg/db/repository/models.gen.go:2175
 #, go-format
 msgid "unsupported scan type for ProjectActivityAction: %T"
 msgstr "type de lecture non pris en charge pour ProjectActivityAction : %T"
 
-#: internal/pkg/db/repository/models.gen.go:2070
+#: internal/pkg/db/repository/models.gen.go:2250
 #, go-format
 msgid "unsupported scan type for ProjectActivitySubject: %T"
 msgstr "type de lecture non pris en charge pour ProjectActivitySubject : %T"
 
-#: internal/pkg/db/repository/models.gen.go:2156
+#: internal/pkg/db/repository/models.gen.go:2336
 #, go-format
 msgid "unsupported scan type for SettingType: %T"
 msgstr "type de scan non supporté pour SettingType : %T"
 
-#: internal/pkg/db/repository/models.gen.go:2243
+#: internal/pkg/db/repository/models.gen.go:2423
 #, go-format
 msgid "unsupported scan type for StorageType: %T"
 msgstr "type de scan non pris en charge pour StorageType : %T"
 
-#: internal/pkg/db/repository/models.gen.go:2303
+#: internal/pkg/db/repository/models.gen.go:2483
 #, go-format
 msgid "unsupported scan type for UserKind: %T"
 msgstr "type de lecture non pris en charge pour UserKind : %T"
 
-#: internal/pkg/db/repository/models.gen.go:2362
+#: internal/pkg/db/repository/models.gen.go:2542
 #, go-format
 msgid "unsupported scan type for WorkspaceState: %T"
 msgstr "type de lecture non pris en charge pour WorkspaceState : %T"
@@ -13754,95 +13967,100 @@ msgctxt "password error"
 msgid "wrong password"
 msgstr "mot de passe incorrect"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:563
+#: internal/pkg/rest/resterrors/errors.enum.go:588
 msgctxt "rest errors"
 msgid "Add a second factor to your account first"
 msgstr "Ajoutez d’abord un second facteur à votre compte"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:659
+#: internal/pkg/rest/resterrors/errors.enum.go:694
 msgctxt "rest errors"
 msgid "Add a second factor to your own account first"
 msgstr "Ajoutez d’abord un second facteur à votre propre compte"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:679
+#: internal/pkg/rest/resterrors/errors.enum.go:714
 msgctxt "rest errors"
 msgid "An internal server occurred, please try again later"
 msgstr "Une erreur interne est survenue, veuillez réessayer plus tard"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:611
+#: internal/pkg/rest/resterrors/errors.enum.go:654
+msgctxt "rest errors"
+msgid "Another call server has this name"
+msgstr "Un autre serveur d’appels porte ce nom"
+
+#: internal/pkg/rest/resterrors/errors.enum.go:636
 msgctxt "rest errors"
 msgid "Another workspace verified this domain"
 msgstr "Un autre espace de travail a vérifié ce domaine"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:515
+#: internal/pkg/rest/resterrors/errors.enum.go:540
 msgctxt "rest errors"
 msgid "Bad authentication"
 msgstr "Authentification invalide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:579
+#: internal/pkg/rest/resterrors/errors.enum.go:604
 msgctxt "rest errors"
 msgid "Client closed the request"
 msgstr "Le client a fermé la requête"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:565
+#: internal/pkg/rest/resterrors/errors.enum.go:590
 msgctxt "rest errors"
 msgid "Confirm it is you first"
 msgstr "Confirmez d’abord qu’il s’agit bien de vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:581
+#: internal/pkg/rest/resterrors/errors.enum.go:606
 msgctxt "rest errors"
 msgid "Created resource would be in conflict with other resource"
 msgstr "La ressource créée entrerait en conflit avec une ressource existante"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:527
+#: internal/pkg/rest/resterrors/errors.enum.go:552
 msgctxt "rest errors"
 msgid "Enter the code sent to your email address again"
 msgstr "Saisissez à nouveau le code envoyé à votre adresse e-mail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:537
+#: internal/pkg/rest/resterrors/errors.enum.go:562
 #: internal/pkg/rest/openapi3.go:550
 msgctxt "rest errors"
 msgid "Forbidden action"
 msgstr "Action interdite"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:561
+#: internal/pkg/rest/resterrors/errors.enum.go:586
 msgctxt "rest errors"
 msgid "Guest access is turned off"
 msgstr "L’accès invité est désactivé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:683
+#: internal/pkg/rest/resterrors/errors.enum.go:718
 msgctxt "rest errors"
 msgid "Instance has disabled live updates (no cache store)"
 msgstr "L’instance a désactivé les mises à jour en direct (pas de cache)"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:681
+#: internal/pkg/rest/resterrors/errors.enum.go:716
 msgctxt "rest errors"
 msgid "Instance has disabled mailing, cannot perform operation"
 msgstr ""
 "L'envoi d'emails est désactivé sur cette instance, impossible d'effectuer "
 "l'opération"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:685
+#: internal/pkg/rest/resterrors/errors.enum.go:720
 msgctxt "rest errors"
 msgid "Instance has no PDF converter"
 msgstr "L'instance n'a pas de convertisseur PDF"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:553
+#: internal/pkg/rest/resterrors/errors.enum.go:578
 msgctxt "rest errors"
 msgid "Integrations are turned off"
 msgstr "Les intégrations sont désactivées"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:549
+#: internal/pkg/rest/resterrors/errors.enum.go:574
 msgctxt "rest errors"
 msgid "Managed by the SaaS that sells this instance: change it there"
 msgstr "Géré par le SaaS qui vend cette instance : modifiez-le là-bas"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:643
+#: internal/pkg/rest/resterrors/errors.enum.go:678
 msgctxt "rest errors"
 msgid "Media type is not accepted"
 msgstr "Le type de média n'est pas accepté"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:617
+#: internal/pkg/rest/resterrors/errors.enum.go:642
 msgctxt "rest errors"
 msgid ""
 "Members are editing the page live and their latest changes are not saved "
@@ -13851,94 +14069,94 @@ msgstr ""
 "Des membres modifient la page en direct et leurs derniers changements ne "
 "sont pas encore enregistrés : réessayez dans quelques minutes"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:589
+#: internal/pkg/rest/resterrors/errors.enum.go:614
 msgctxt "rest errors"
 msgid "Name another admin of the workspace first"
 msgstr "Nommez d'abord un autre administrateur de l'espace de travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:691
+#: internal/pkg/rest/resterrors/errors.enum.go:726
 msgctxt "rest errors"
 msgid "No storage backend is available to hold the content"
 msgstr "Aucun espace de stockage n'est disponible pour accueillir le contenu"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:619
+#: internal/pkg/rest/resterrors/errors.enum.go:644
 msgctxt "rest errors"
 msgid "Nobody from the workspace is in the call yet"
 msgstr "Aucun membre de l’espace de travail n’est encore dans l’appel"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:543
+#: internal/pkg/rest/resterrors/errors.enum.go:568
 msgctxt "rest errors"
 msgid "Not allowed outside the workspace's working hours"
 msgstr "Non autorisé hors des horaires de travail de l’espace de travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:541
+#: internal/pkg/rest/resterrors/errors.enum.go:566
 msgctxt "rest errors"
 msgid "Not included in the workspace's plan"
 msgstr "Non inclus dans le forfait de l'espace de travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:637
+#: internal/pkg/rest/resterrors/errors.enum.go:672
 msgctxt "rest errors"
 msgid "One time token is expired or already used"
 msgstr "Le jeton à usage unique est expiré ou déjà utilisé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:567
+#: internal/pkg/rest/resterrors/errors.enum.go:592
 msgctxt "rest errors"
 msgid "Only instance administrators can do this"
 msgstr "Seuls les administrateurs de l’instance peuvent faire cela"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:539
+#: internal/pkg/rest/resterrors/errors.enum.go:564
 msgctxt "rest errors"
 msgid "Plan quota exceeded"
 msgstr "Quota du forfait dépassé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:583
+#: internal/pkg/rest/resterrors/errors.enum.go:608
 msgctxt "rest errors"
 msgid "Remove the member's admin rights first"
 msgstr "Retirez d’abord les droits d’administration du membre"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:647
+#: internal/pkg/rest/resterrors/errors.enum.go:682
 msgctxt "rest errors"
 msgid "Request body is unparseable (invalid JSON)"
 msgstr "Corps de requête invalide (JSON non valide)"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:513
+#: internal/pkg/rest/resterrors/errors.enum.go:538
 msgctxt "rest errors"
 msgid "Request is invalid"
 msgstr "Requête invalide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:649
+#: internal/pkg/rest/resterrors/errors.enum.go:684
 msgctxt "rest errors"
 msgid "Request parameters are invalid"
 msgstr "Paramètres de requête invalides"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:577
+#: internal/pkg/rest/resterrors/errors.enum.go:602
 #: internal/pkg/rest/openapi3.go:1199
 msgctxt "rest errors"
 msgid "Request timed out while reading"
 msgstr "La requête a expiré pendant la lecture"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:645
+#: internal/pkg/rest/resterrors/errors.enum.go:680
 msgctxt "rest errors"
 msgid "Requested range for pagination is not satisfiable"
 msgstr "La plage demandée pour la pagination ne peut être satisfaite"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:639
+#: internal/pkg/rest/resterrors/errors.enum.go:674
 msgctxt "rest errors"
 msgid "Resource is no longer available"
 msgstr "La ressource n’est plus disponible"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:573
+#: internal/pkg/rest/resterrors/errors.enum.go:598
 msgctxt "rest errors"
 msgid "Resource not found"
 msgstr "Ressource introuvable"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:689
+#: internal/pkg/rest/resterrors/errors.enum.go:724
 #: internal/pkg/rest/openapi3.go:1224
 msgctxt "rest errors"
 msgid "Server timed out while generating the response"
 msgstr "Le serveur a expiré lors de la génération de la réponse"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:661
+#: internal/pkg/rest/resterrors/errors.enum.go:696
 msgctxt "rest errors"
 msgid ""
 "Sign in with one of the workspace's identity providers before turning off "
@@ -13947,90 +14165,101 @@ msgstr ""
 "Connectez-vous avec l’un des fournisseurs d’identité de l’espace de travail "
 "avant de désactiver les mots de passe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:551
+#: internal/pkg/rest/resterrors/errors.enum.go:576
 msgctxt "rest errors"
 msgid "The SaaS API is disabled on this instance"
 msgstr "L’API SaaS est désactivée sur cette instance"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:621
+#: internal/pkg/rest/resterrors/errors.enum.go:658
+msgctxt "rest errors"
+msgid "The TURN secret is set in the instance's settings: change it there"
+msgstr ""
+"Le secret TURN est défini dans les réglages de l’instance : modifiez-le là"
+
+#: internal/pkg/rest/resterrors/errors.enum.go:656
+msgctxt "rest errors"
+msgid "The built-in call server cannot be changed"
+msgstr "Le serveur d’appels intégré ne peut pas être modifié"
+
+#: internal/pkg/rest/resterrors/errors.enum.go:646
 msgctxt "rest errors"
 msgid "The call is full"
 msgstr "L’appel est complet"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:623
+#: internal/pkg/rest/resterrors/errors.enum.go:648
 msgctxt "rest errors"
 msgid "The call of this event is not open yet"
 msgstr "L’appel de cet événement n’est pas encore ouvert"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:631
+#: internal/pkg/rest/resterrors/errors.enum.go:666
 msgctxt "rest errors"
 msgid "The call of this event is over"
 msgstr "L’appel de cet événement est terminé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:605
+#: internal/pkg/rest/resterrors/errors.enum.go:630
 msgctxt "rest errors"
 msgid "The document changed outside co-editing: reload it"
 msgstr "Le document a changé hors coédition : rechargez-le"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:651
+#: internal/pkg/rest/resterrors/errors.enum.go:686
 msgctxt "rest errors"
 msgid "The document content does not follow its schema"
 msgstr "Le contenu du document ne respecte pas son schéma"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:613
+#: internal/pkg/rest/resterrors/errors.enum.go:638
 msgctxt "rest errors"
 msgid "The event changed since it was read: read it again"
 msgstr "L’événement a changé depuis sa lecture : relisez-le"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:625
+#: internal/pkg/rest/resterrors/errors.enum.go:650
 msgctxt "rest errors"
 msgid "The event no longer takes answers"
 msgstr "L’événement n’accepte plus de réponse"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:655
+#: internal/pkg/rest/resterrors/errors.enum.go:690
 msgctxt "rest errors"
 msgid "The integration's manifest could not be fetched"
 msgstr "Le manifeste de l’intégration n’a pas pu être récupéré"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:653
+#: internal/pkg/rest/resterrors/errors.enum.go:688
 msgctxt "rest errors"
 msgid "The integration's manifest is invalid"
 msgstr "Le manifeste de l’intégration est invalide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:555
+#: internal/pkg/rest/resterrors/errors.enum.go:580
 msgctxt "rest errors"
 msgid "The integration's token does not allow this"
 msgstr "Le jeton de l’intégration ne le permet pas"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:609
+#: internal/pkg/rest/resterrors/errors.enum.go:634
 msgctxt "rest errors"
 msgid "The manifest changed since it was shown: review it again"
 msgstr "Le manifeste a changé depuis son affichage : vérifiez-le à nouveau"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:615
+#: internal/pkg/rest/resterrors/errors.enum.go:640
 msgctxt "rest errors"
 msgid "The page changed since it was read: read it again"
 msgstr "La page a changé depuis sa lecture : relisez-la"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:591
+#: internal/pkg/rest/resterrors/errors.enum.go:616
 msgctxt "rest errors"
 msgid "The project is archived: it is read-only until unarchived"
 msgstr ""
 "Le projet est archivé : il est en lecture seule jusqu’à son désarchivage"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:601
+#: internal/pkg/rest/resterrors/errors.enum.go:626
 msgctxt "rest errors"
 msgid "The project is in no project group"
 msgstr "Le projet n’est dans aucun groupe de projets"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:571
+#: internal/pkg/rest/resterrors/errors.enum.go:596
 msgctxt "rest errors"
 msgid "The project uses its group's task statuses: change them in the group"
 msgstr ""
 "Le projet utilise les statuts de tâche de son groupe : modifiez-les dans le "
 "groupe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:597
+#: internal/pkg/rest/resterrors/errors.enum.go:622
 msgctxt "rest errors"
 msgid ""
 "The project's labels conflict with the target group's: rename or merge them, "
@@ -14039,7 +14268,7 @@ msgstr ""
 "Les étiquettes du projet sont en conflit avec celles du groupe cible : "
 "renommez-les ou fusionnez-les, puis déplacez à nouveau le projet"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:603
+#: internal/pkg/rest/resterrors/errors.enum.go:628
 msgctxt "rest errors"
 msgid ""
 "The steps are not based on the latest version: fetch the missing steps and "
@@ -14048,7 +14277,7 @@ msgstr ""
 "Les étapes ne partent pas de la dernière version : récupérez les étapes "
 "manquantes et renvoyez-les"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:665
+#: internal/pkg/rest/resterrors/errors.enum.go:700
 msgctxt "rest errors"
 msgid ""
 "The verification record of the domain was not found: check it, then try again"
@@ -14056,90 +14285,101 @@ msgstr ""
 "L’enregistrement de vérification du domaine est introuvable : vérifiez-le, "
 "puis réessayez"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:675
+#: internal/pkg/rest/resterrors/errors.enum.go:710
 msgctxt "rest errors"
 msgid "The workspace invited too many people by email today"
 msgstr "L’espace de travail a invité trop de personnes par e-mail aujourd’hui"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:547
+#: internal/pkg/rest/resterrors/errors.enum.go:572
 msgctxt "rest errors"
 msgid "The workspace is locked"
 msgstr "L’espace de travail est verrouillé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:545
+#: internal/pkg/rest/resterrors/errors.enum.go:570
 msgctxt "rest errors"
 msgid "The workspace is read-only: its members can only read"
 msgstr ""
 "L’espace de travail est en lecture seule : ses membres peuvent seulement lire"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:693
+#: internal/pkg/rest/resterrors/errors.enum.go:728
 msgctxt "rest errors"
 msgid "The workspace's directory cannot be reached: try again later"
 msgstr ""
 "L’annuaire de l’espace de travail est injoignable : réessayez plus tard"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:595
+#: internal/pkg/rest/resterrors/errors.enum.go:620
 msgctxt "rest errors"
 msgid "This admin right comes from the project's group: revoke it in the group"
 msgstr ""
 "Ce droit d’administrateur vient du groupe du projet : retirez-le dans le "
 "groupe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:667
+#: internal/pkg/rest/resterrors/errors.enum.go:702
 msgctxt "rest errors"
 msgid "This app is too old for this instance: update it"
 msgstr ""
 "Cette application est trop ancienne pour cette instance : mettez-la à jour"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:633
+#: internal/pkg/rest/resterrors/errors.enum.go:668
 msgctxt "rest errors"
 msgid "This call has ended"
 msgstr "Cet appel est terminé"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:657
+#: internal/pkg/rest/resterrors/errors.enum.go:652
+msgctxt "rest errors"
+msgid "This call server is in use: drain it first"
+msgstr "Ce serveur d’appels est utilisé : videz-le d’abord de ses appels"
+
+#: internal/pkg/rest/resterrors/errors.enum.go:692
 msgctxt "rest errors"
 msgid "This change would lock you out of the workspace"
 msgstr "Ce changement vous empêcherait d’accéder à l’espace de travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:525
-#: internal/pkg/rest/resterrors/errors.enum.go:531
+#: internal/pkg/rest/resterrors/errors.enum.go:550
+#: internal/pkg/rest/resterrors/errors.enum.go:556
 msgctxt "rest errors"
 msgid "This code is not valid"
 msgstr "Ce code n’est pas valide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:635
+#: internal/pkg/rest/resterrors/errors.enum.go:670
 msgctxt "rest errors"
 msgid "This code no longer works: ask for another one"
 msgstr "Ce code ne fonctionne plus : demandez-en un autre"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:687
+#: internal/pkg/rest/resterrors/errors.enum.go:722
 msgctxt "rest errors"
 msgid "This instance cannot draw this kind of content"
 msgstr "Cette instance ne peut pas dessiner ce type de contenu"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:627
+#: internal/pkg/rest/resterrors/errors.enum.go:662
 msgctxt "rest errors"
 msgid "This invitation has expired"
 msgstr "Cette invitation a expiré"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:629
+#: internal/pkg/rest/resterrors/errors.enum.go:664
 msgctxt "rest errors"
 msgid "This invitation was cancelled"
 msgstr "Cette invitation a été annulée"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:607
+#: internal/pkg/rest/resterrors/errors.enum.go:632
 msgctxt "rest errors"
 msgid "This is an integration's bot: manage it from its integration"
 msgstr "C’est le bot d’une intégration : gérez-le depuis son intégration"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:663
+#: internal/pkg/rest/resterrors/errors.enum.go:698
 msgctxt "rest errors"
 msgid "This is the last way to sign in to your account: add another one first"
 msgstr ""
 "C’est le dernier moyen de vous connecter à votre compte : ajoutez-en d’abord "
 "un autre"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:569
+#: internal/pkg/rest/resterrors/errors.enum.go:660
+msgctxt "rest errors"
+msgid "This key is already being replaced: try again in a few minutes"
+msgstr ""
+"Cette clé est déjà en cours de remplacement : réessayez dans quelques minutes"
+
+#: internal/pkg/rest/resterrors/errors.enum.go:594
 msgctxt "rest errors"
 msgid ""
 "This label category belongs to the project's group: change it in the group"
@@ -14147,73 +14387,73 @@ msgstr ""
 "Cette catégorie d’étiquettes appartient au groupe du projet : modifiez-la "
 "dans le groupe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:575
+#: internal/pkg/rest/resterrors/errors.enum.go:600
 msgctxt "rest errors"
 msgid "This link is not valid"
 msgstr "Ce lien n’est pas valide"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:557
+#: internal/pkg/rest/resterrors/errors.enum.go:582
 msgctxt "rest errors"
 msgid "This link is unavailable for now"
 msgstr "Ce lien est indisponible pour le moment"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:593
+#: internal/pkg/rest/resterrors/errors.enum.go:618
 msgctxt "rest errors"
 msgid ""
 "This member belongs to the project through its group: remove them from the "
 "group"
 msgstr "Ce membre fait partie du projet par son groupe : retirez-le du groupe"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:517
+#: internal/pkg/rest/resterrors/errors.enum.go:542
 msgctxt "rest errors"
 msgid "This session was opened in another workspace: sign in again"
 msgstr ""
 "Cette session a été ouverte dans un autre espace de travail : reconnectez-"
 "vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:535
+#: internal/pkg/rest/resterrors/errors.enum.go:560
 msgctxt "rest errors"
 msgid "This session was signed out: sign in again"
 msgstr "Cette session a été déconnectée : reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:533
+#: internal/pkg/rest/resterrors/errors.enum.go:558
 msgctxt "rest errors"
 msgid "This sign-in took too long: sign in again"
 msgstr "Cette connexion a pris trop de temps : reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:519
+#: internal/pkg/rest/resterrors/errors.enum.go:544
 msgctxt "rest errors"
 msgid "This workspace no longer allows this sign-in method: sign in again"
 msgstr ""
 "Cet espace de travail n’autorise plus cette méthode de connexion : "
 "reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:529
+#: internal/pkg/rest/resterrors/errors.enum.go:554
 msgctxt "rest errors"
 msgid "This workspace requires a second factor: sign in again"
 msgstr "Cet espace de travail exige un second facteur : reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:669
+#: internal/pkg/rest/resterrors/errors.enum.go:704
 msgctxt "rest errors"
 msgid "Too many requests"
 msgstr "Trop de requêtes"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:671
+#: internal/pkg/rest/resterrors/errors.enum.go:706
 msgctxt "rest errors"
 msgid "Too many wrong codes: ask for another one"
 msgstr "Trop de codes erronés : demandez-en un autre"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:677
+#: internal/pkg/rest/resterrors/errors.enum.go:712
 msgctxt "rest errors"
 msgid "Too many wrong codes: sign in again"
 msgstr "Trop de codes incorrects : reconnectez-vous"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:641
+#: internal/pkg/rest/resterrors/errors.enum.go:676
 msgctxt "rest errors"
 msgid "Uploaded content is too large"
 msgstr "Le contenu envoyé est trop volumineux"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:599
+#: internal/pkg/rest/resterrors/errors.enum.go:624
 msgctxt "rest errors"
 msgid ""
 "You already have the maximum number of favorite projects in this group: "
@@ -14222,34 +14462,34 @@ msgstr ""
 "Vous avez déjà le nombre maximal de projets favoris dans ce groupe : retirez-"
 "en un d’abord"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:559
+#: internal/pkg/rest/resterrors/errors.enum.go:584
 msgctxt "rest errors"
 msgid "You cannot approve this page"
 msgstr "Vous ne pouvez pas approuver cette page"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:587
+#: internal/pkg/rest/resterrors/errors.enum.go:612
 msgctxt "rest errors"
 msgid "You cannot disable your own account"
 msgstr "Vous ne pouvez pas désactiver votre propre compte"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:585
+#: internal/pkg/rest/resterrors/errors.enum.go:610
 msgctxt "rest errors"
 msgid "You cannot revoke your own admin rights"
 msgstr "Vous ne pouvez pas retirer vos propres droits d’administration"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:673
+#: internal/pkg/rest/resterrors/errors.enum.go:708
 msgctxt "rest errors"
 msgid "You invited too many people by email today"
 msgstr "Vous avez invité trop de personnes par e-mail aujourd’hui"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:521
+#: internal/pkg/rest/resterrors/errors.enum.go:546
 msgctxt "rest errors"
 msgid "Your email address is not in a domain this workspace allows"
 msgstr ""
 "Votre adresse e-mail n’est pas dans un domaine autorisé par cet espace de "
 "travail"
 
-#: internal/pkg/rest/resterrors/errors.enum.go:523
+#: internal/pkg/rest/resterrors/errors.enum.go:548
 msgctxt "rest errors"
 msgid ""
 "Your invitation is waiting: open the link in the invitation email to accept "
@@ -16972,39 +17212,39 @@ msgctxt "test context"
 msgid "single message static"
 msgstr "depuis statique 4"
 
-#: internal/pkg/rest/resterrors/errors.go:208
+#: internal/pkg/rest/resterrors/errors.go:218
 msgctxt "validation error"
 msgid "Invalid email address"
 msgstr "Adresse email invalide"
 
-#: internal/pkg/rest/resterrors/errors.go:206
+#: internal/pkg/rest/resterrors/errors.go:216
 msgctxt "validation error"
 msgid "This field is required"
 msgstr "Ce champ est requis"
 
-#: internal/pkg/rest/resterrors/errors.go:348
+#: internal/pkg/rest/resterrors/errors.go:368
 msgctxt "validation error"
 msgid "value must be at least %d"
 msgstr "la valeur doit être au minimum %d"
 
-#: internal/pkg/rest/resterrors/errors.go:393
+#: internal/pkg/rest/resterrors/errors.go:413
 msgctxt "validation error"
 msgid "value must be at most %d"
 msgstr "la valeur doit être au maximum %d"
 
-#: internal/pkg/rest/resterrors/errors.go:216
+#: internal/pkg/rest/resterrors/errors.go:226
 msgctxt "validation error"
 msgid "value must be one of: %s"
 msgstr "la valeur doit être parmi %s"
 
-#: internal/pkg/rest/resterrors/errors.go:338
+#: internal/pkg/rest/resterrors/errors.go:358
 msgctxt "validation error"
 msgid "value must have at least %d character"
 msgid_plural "value must have at least %d characters"
 msgstr[0] "la valeur doit avoir au moins %d caractère"
 msgstr[1] "la valeur doit avoir au moins %d caractères"
 
-#: internal/pkg/rest/resterrors/errors.go:383
+#: internal/pkg/rest/resterrors/errors.go:403
 msgctxt "validation error"
 msgid "value must have at most %d character"
 msgid_plural "value must have at most %d characters"

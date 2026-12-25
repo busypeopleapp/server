@@ -90,7 +90,7 @@ Keep `REST_TRUSTED_PROXIES=172.30.0.0/24`, the stack's network: the server then 
 ### 4. First deploy and initialization
 
 1. `./deploy.sh v1.2.3`: pulls the image, runs the migrations (they create the schema), starts the stack.
-2. Create the instance administrator, the first workspace and the required settings, interactively: `docker compose run --rm server init`. To run it without prompts, set `INIT_SETTINGS`, `INIT_STORAGE` and `INIT_ADMIN_EMAIL` instead (see the [initialization package](../../internal/pkg/initialization/README.md#unattended)).
+2. Create the instance administrator, the first workspace and the required settings, interactively: `docker compose run --rm server init`. To run it without prompts, set `INIT_SETTINGS`, `INIT_STORAGE` and `INIT_ADMIN_EMAIL` (and `INIT_CALLS_NODES` for separate SFU and TURN servers) instead (see the [initialization package](../../internal/pkg/initialization/README.md#unattended)).
 3. Sign in to the web client as that administrator, then set the instance settings:
    - `gotenberg.url`: `http://gotenberg:3000`, for PDF exports.
    - Emails, with an SMTP provider: `mailing.smtp.address`, `mailing.smtp.port` (587 with STARTTLS, or 465 with `mailing.smtp.ssl` `true`), `mailing.smtp.user`, `mailing.smtp.password`, `mailing.from.address` (an address of a domain the provider authenticates, with its SPF and DKIM records) and `mailing.from.name`, then `mailing.enabled` `true`. See the [mailing package](../../internal/pkg/mailing/README.md).

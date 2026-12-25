@@ -12,6 +12,7 @@ import (
 	"golang.org/x/term"
 
 	"busypeople.tech/server/internal/pkg/auth"
+	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/mailing"
@@ -29,6 +30,7 @@ var Module = fx.Module("initialization",
 			New,
 			fx.From(
 				new(*auth.I),
+				new(*callnodes.Instance),
 				new(*mailing.Instance),
 				new(*settings.Instance),
 				new(*storage.Instance),
@@ -46,6 +48,7 @@ type PromptPasswordFunc func(fd int) ([]byte, error)
 // I is the initialization module instance.
 type I struct {
 	Auth           Auth
+	CallNodes      CallNodes
 	Config         Config
 	DB             db.Handler
 	Logger         *zap.Logger
@@ -64,6 +67,7 @@ type I struct {
 // New creates the initialization module instance.
 func New(
 	authH Auth,
+	callNodesH CallNodes,
 	mailingH Mailing,
 	settingsH Settings,
 	storageH Storage,
@@ -76,6 +80,7 @@ func New(
 ) *I {
 	return &I{
 		Auth:           authH,
+		CallNodes:      callNodesH,
 		Config:         cfg,
 		DB:             dbH,
 		Logger:         log.ComponentLogger(logger, "initialization"),

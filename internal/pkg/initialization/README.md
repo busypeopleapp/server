@@ -6,7 +6,7 @@ First-run setup of an instance: an interactive wizard for an administrator, a wo
 
 The `initialization` package runs as an fx module on application start, then shuts down the application. `Run` picks one of two modes:
 
-- **Unattended** when `INIT_SETTINGS`, `INIT_STORAGE` or `INIT_ADMIN_EMAIL` is set, or a SaaS manages the instance (the `saas.public_keys` setting is set, even with `saas.enabled` off, see [saas](../saas/README.md)): no one answers prompts there.
+- **Unattended** when `INIT_SETTINGS`, `INIT_STORAGE`, `INIT_CALLS_NODES` or `INIT_ADMIN_EMAIL` is set, or a SaaS manages the instance (the `saas.public_keys` setting is set, even with `saas.enabled` off, see [saas](../saas/README.md)): no one answers prompts there.
 - **Interactive** otherwise: the wizard below.
 
 Running it again is safe in both modes: what exists is kept.
@@ -18,7 +18,8 @@ Running it again is safe in both modes: what exists is kept.
 1. `SeedSettings` writes the settings of `INIT_SETTINGS`, a JSON object of instance settings by full key (`category.key`, as the settings API names them), each only while it is unset: one an instance admin changed since is kept. They are written in key order, the switches (keys ending in `enabled`) last, so a switch's validator sees the settings it turns on: `metrics.enabled` with `metrics.server_listen` in the same run. Values are JSON strings, numbers or booleans, in the setting's own type. They go through the settings handler, so its validators, audit log and change messages apply. An unknown key or an invalid value stops the run (`ErrInvalidSettings`).
 2. The app domain (`common.common.app_domain`) must then be set (`ErrMissingSetting` otherwise). Insecure mode keeps its default (`false`: HTTPS) unless given.
 3. `EnsureStorage`: with `INIT_STORAGE` and no default storage yet, creates that storage and makes it the default, where workspaces store their files. The value is the JSON body of `POST /storages/s3` or `POST /storages/azblob` (`name` and `settings`, see the [storages resource](../rest/resources/storages/README.md)), plus an optional `type`: `s3` (the default) or `azblob`; another type, or an unknown field, stops the run (`ErrInvalidStorage`). The settings are checked against the bucket or container first, so an unreachable one stops the run. A storage of that name left by an interrupted run is made the default. A default storage, even unavailable, is kept.
-4. `CreateNotifiedAdmin`: with `INIT_ADMIN_EMAIL` and no instance admin yet, creates one without a password and queues the mail of a recovery link to choose it, in one transaction. Mailing must be enabled, from `INIT_SETTINGS` or before (`ErrMailingDisabled`): the admin could not sign in otherwise. The server sends the mail once it runs; if the link expires first, the admin asks for another one from the sign-in page.
+4. `SeedCallsNodes`: with `INIT_CALLS_NODES`, registers the SFU and TURN servers of that list that are missing (see [callnodes](../callnodes/README.md)). A node exists already when its name **or** its key matches, and is then kept as it is: renaming one, or replacing its key, does not create it twice. Listed nodes are marked `from_init`, and the others no longer, also when the variable is not set (in the interactive mode too). An unknown field or an invalid node stops the run, and registers none (`ErrInvalidCallsNodes`). To remove a node for good, remove it from the variable too: the next run would create it again.
+5. `CreateNotifiedAdmin`: with `INIT_ADMIN_EMAIL` and no instance admin yet, creates one without a password and queues the mail of a recovery link to choose it, in one transaction. Mailing must be enabled, from `INIT_SETTINGS` or before (`ErrMailingDisabled`): the admin could not sign in otherwise. The server sends the mail once it runs; if the link expires first, the admin asks for another one from the sign-in page.
 
 It creates no workspace: a SaaS puts them, or an instance admin creates them.
 
@@ -46,6 +47,18 @@ INIT_STORAGE='{"type": "azblob", "name": "files",
   "settings": {"account_url": "https://acme.blob.core.windows.net/", "container": "files"}}'
 ```
 
+The SFU and TURN servers of the calls take the body of `POST /calls/nodes` (see the [callnodes resource](../rest/resources/callnodes/README.md)) without `state`, and the `key` each one is started with: `bpn_` followed by 43 to 256 URL-safe characters (32 random bytes).
+
+```sh
+INIT_CALLS_NODES='[
+  {"kind": "sfu", "name": "calls-1", "url": "wss://sfu.example.com/", "capacity": 100, "key": "bpn_..."},
+  {"kind": "turn", "name": "turn-1", "turn_urls": ["turn:turn.example.com:3478?transport=udp"],
+    "capacity": 200, "key": "bpn_..."}
+]'
+# A new key:
+echo "bpn_$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')"
+```
+
 ## Interactive
 
 The wizard runs three steps in order. Each step returns whether to continue to the next:
@@ -64,6 +77,7 @@ If an earlier step finds that data already exists, initialization stops early (t
 |--------------------|----------|---------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `INIT_SETTINGS`    | `string` | empty   | JSON object | Instance settings to write while unset, by full key; set, the run is unattended                                                                             |
 | `INIT_STORAGE`     | `string` | empty   | JSON object | Unattended: storage to create and make the default while there is none (`POST /storages/s3` or `/azblob` body, optional `type`); set, the run is unattended |
+| `INIT_CALLS_NODES` | `string` | empty   | JSON array  | Unattended: SFU and TURN servers of the calls to register while missing, with their keys; set, the run is unattended                                        |
 | `INIT_ADMIN_EMAIL` | `string` | empty   | email       | Unattended: instance admin to create without a password, mailed a recovery link; set, the run is unattended                                                 |
 
 ## Dependencies
@@ -71,6 +85,7 @@ If an earlier step finds that data already exists, initialization stops early (t
 | Dependency                              | Description                                 |
 |-----------------------------------------|---------------------------------------------|
 | [`Auth`](../auth/README.md)             | One-time token of the admin's recovery link |
+| [`CallNodes`](../callnodes/README.md)   | Registers the SFU and TURN servers          |
 | [`db.Handler`](../db/README.md)         | Database access (read/write pools)          |
 | [`Mailing`](../mailing/README.md)       | Queues the admin's recovery mail            |
 | [`Settings`](../settings/README.md)     | Application settings management             |
