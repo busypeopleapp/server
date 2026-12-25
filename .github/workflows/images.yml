@@ -93,15 +93,15 @@ jobs:
           - target: server
             name: ''
             binary: server
-            fatal: 'FATAL|Configuration error|Error starting the server'
+            fatal: 'FATAL|Configuration error|Error running the server'
           - target: sfu
             name: /sfu
             binary: sfu
-            fatal: 'FATAL|Configuration error|Error starting the SFU'
+            fatal: 'FATAL|Configuration error|Error running the SFU'
           - target: turn
             name: /turn
             binary: turn
-            fatal: 'FATAL|Configuration error|Error starting the TURN server'
+            fatal: 'FATAL|Configuration error|Error running the TURN server'
     env:
       REF: ghcr.io/busypeopleapp/server${{ matrix.name }}
     steps:
