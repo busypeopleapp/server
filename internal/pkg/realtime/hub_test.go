@@ -130,6 +130,15 @@ func TestInstance_Serve(t *testing.T) {
 		assert.Equal(t, realtime.FrameChatEvent, readFrame(t, conn).Type)
 	})
 
+	t.Run("stopping closes the sockets with 1001", func(t *testing.T) {
+		i, m := getInstance(t)
+		conn := connect(t, i, m, user, ws)
+		i.Stop()
+		require.NoError(t, conn.SetReadDeadline(time.Now().Add(2*time.Second)))
+		_, _, err := conn.ReadMessage()
+		require.True(t, websocket.IsCloseError(err, websocket.CloseGoingAway), "%v", err)
+	})
+
 	t.Run("an unknown frame gets an error frame", func(t *testing.T) {
 		i, m := getInstance(t)
 		conn := connect(t, i, m, user, ws)

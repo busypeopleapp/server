@@ -141,7 +141,8 @@ func (i *Instance) Start() error {
 	return nil
 }
 
-// Stop closes every local socket and stops the background work.
+// Stop closes every local socket, waiting up to [closeWait] for their close
+// frames to be sent, and stops the background work.
 func (i *Instance) Stop() {
 	i.runningCancel(errors.New("realtime is stopping"))
 	if i.disabled {
@@ -160,6 +161,16 @@ func (i *Instance) Stop() {
 	i.clientsMtx.RUnlock()
 	for _, c := range all {
 		c.close(closeGoingAway, reasonServerStopping)
+	}
+	// The write loops send the close frames.
+	timeout := time.After(closeWait)
+waiting:
+	for _, c := range all {
+		select {
+		case <-c.written:
+		case <-timeout:
+			break waiting
+		}
 	}
 	if err := i.pubsub.Close(); err != nil {
 		i.logger.Warn("failed to close the relay subscription", zap.Error(err))

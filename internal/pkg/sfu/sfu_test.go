@@ -179,6 +179,15 @@ func TestSFU_CallEnded(t *testing.T) {
 	assert.Equal(t, sfu.CloseCallEnded, c.closeCode())
 }
 
+func TestSFU_Stop(t *testing.T) {
+	t.Parallel()
+	ts := getInstance(t)
+	c, _ := ts.join(t, ts.token(t, types.NewIDV7Random(), "dev", "video", time.Now().Add(time.Hour)))
+	ts.instance.Stop()
+	assert.Equal(t, websocket.CloseGoingAway, c.closeCode())
+	assert.Equal(t, "SFU is stopping", c.reason)
+}
+
 func TestSFU_CallHours(t *testing.T) {
 	t.Parallel()
 	ts := getInstance(t)

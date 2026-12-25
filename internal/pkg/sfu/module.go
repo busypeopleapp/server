@@ -130,12 +130,24 @@ func (i *Instance) Start() {
 	i.running.Go(func() { i.control.Run(ctx) })
 }
 
-// Stop closes every room, and the control channel.
+// Stop closes every room, and the control channel. It waits until the devices
+// are told, which a dead socket delays by 2 s at most.
 func (i *Instance) Stop() {
 	i.cancel()
 	i.running.Wait()
+	var closing []*session
 	for _, r := range i.openRooms() {
-		r.do(func() { r.end(websocket.CloseGoingAway, "SFU is stopping") })
+		r.call(func() {
+			for _, p := range r.parts {
+				if p.sess != nil {
+					closing = append(closing, p.sess)
+				}
+			}
+			r.end(websocket.CloseGoingAway, "SFU is stopping")
+		})
+	}
+	for _, s := range closing {
+		<-s.done
 	}
 }
 

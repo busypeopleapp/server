@@ -51,6 +51,10 @@ type Instance struct {
 	runningCtxCancel context.CancelCauseFunc
 	senders          map[Channel]Sender
 	sendersMtx       sync.RWMutex
+	// handling counts the messages being handled; none is once draining.
+	handling    sync.WaitGroup
+	handlingMtx sync.Mutex
+	draining    bool
 	// recorder stores the messages published through the outbox, when set.
 	recorder atomic.Pointer[Recorder]
 	// backlog is the outbox's last read backlog, for metrics.
@@ -73,6 +77,22 @@ func ReceiveOnly(channels ...Channel) fx.Option {
 		cfg.Receive = channels
 		return cfg
 	})
+}
+
+// drainTimeout is how long the messages being handled have to finish when the
+// application stops.
+const drainTimeout = 2 * time.Second
+
+// DrainOnStop drains the broker when the application stops. Invoke it after
+// every module that registers handlers, so that it stops before them.
+func DrainOnStop(lc fx.Lifecycle, i *Instance) {
+	lc.Append(fx.StopHook(func(ctx context.Context) {
+		ctx, cancel := context.WithTimeout(ctx, drainTimeout)
+		defer cancel()
+		if err := i.Drain(ctx); err != nil {
+			i.logger.Warn("failed to drain the broker", zap.Error(err))
+		}
+	}))
 }
 
 // New creates a new broker instance.

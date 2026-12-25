@@ -16,6 +16,8 @@ type Server struct { /* unexported fields */ }
 
 `New(deps)` builds the server, initializes the router, runs `OnInit` callbacks, and registers `fx` lifecycle hooks for `start` / `shutdown`.
 
+When the server stops, it takes no more requests, and those in progress have 4 s (`ShutdownTimeout`) to finish before they are cut. See [runner](../runner/README.md) for the whole stop.
+
 ## Configuration
 
 Configuration is loaded from environment variables with the `REST_` prefix:

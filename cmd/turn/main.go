@@ -33,6 +33,7 @@ func main() {
 
 	app := fx.New(
 		fx.NopLogger,
+		fx.StopTimeout(runner.StopTimeout),
 		log.Module,
 		log.Server(log.ServerTURN),
 		turn.Module,
@@ -40,7 +41,7 @@ func main() {
 	)
 	code, err := runner.Run(app)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error starting the TURN server: %s\n", err.Error())
+		fmt.Fprintf(os.Stderr, "Error running the TURN server: %s\n", err.Error())
 		//nolint: gocritic // Intended, this is not a config error
 		os.Exit(code)
 	}

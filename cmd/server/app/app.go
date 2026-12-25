@@ -95,6 +95,7 @@ import (
 	validationsResource "busypeople.tech/server/internal/pkg/rest/resources/validations"
 	wsResource "busypeople.tech/server/internal/pkg/rest/resources/workspaces"
 	"busypeople.tech/server/internal/pkg/rest/viaapprest"
+	"busypeople.tech/server/internal/pkg/runner"
 	"busypeople.tech/server/internal/pkg/saas"
 	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/internal/pkg/sfu/embedded"
@@ -116,7 +117,13 @@ func Server(embeddedSFU bool) []fx.Option {
 	restScope = append(restScope, coreModules()...)
 	restScope = append(restScope, serverModules()...)
 	modules := logger()
-	modules = append(modules, fx.Module("server.rest", restScope...))
+	modules = append(modules,
+		fx.StopTimeout(runner.StopTimeout),
+		fx.Module("server.rest", restScope...),
+		// Out of the modules, whose hooks come first: it is the last hook to
+		// start, so the first to stop.
+		fx.Invoke(broker.DrainOnStop),
+	)
 	if embeddedSFU {
 		modules = append(modules, fx.Module("server.sfu",
 			log.Server(log.ServerSFU),

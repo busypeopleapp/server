@@ -2,7 +2,6 @@ package rest
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 	"time"
@@ -12,10 +11,16 @@ import (
 	"busypeople.tech/server/internal/pkg/rest/middlewares/logger"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/requestid"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/timeout"
+	"busypeople.tech/server/internal/pkg/runner"
 )
 
 // ReadHeaderTimeout is the maximum duration for reading request headers.
 var ReadHeaderTimeout = 10 * time.Second
+
+// ShutdownTimeout is how long the requests in progress have to finish when
+// the server stops: part of [runner.StopTimeout], the rest being for the
+// other modules, which stop after it.
+const ShutdownTimeout = 4 * time.Second
 
 func (s *Server) start(ctx context.Context) error {
 	stdLog, err := zap.NewStdLogAt(
@@ -96,19 +101,10 @@ func (s *Server) start(ctx context.Context) error {
 
 func (s *Server) shutdown(ctx context.Context) error {
 	s.logger.Info("stopping server")
-	stopped := make(chan bool, 1)
-	go func() {
-		err := s.srv.Shutdown(ctx)
-		if err != nil {
-			s.logger.With(zap.Error(err)).Warn("failed to gracefully shutdown the server")
-		}
-		stopped <- true
-	}()
-	select {
-	case <-stopped:
-		s.logger.Info("server stopped")
+	if err := runner.ShutdownHTTP(ctx, s.srv, ShutdownTimeout); err != nil {
+		s.logger.Warn("failed to gracefully shutdown the server", zap.Error(err))
 		return nil
-	case <-ctx.Done():
-		return errors.New("server did not stop in time")
 	}
+	s.logger.Info("server stopped")
+	return nil
 }

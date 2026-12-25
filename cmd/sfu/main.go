@@ -32,6 +32,7 @@ func main() {
 
 	app := fx.New(
 		fx.NopLogger,
+		fx.StopTimeout(runner.StopTimeout),
 		log.Module,
 		log.Server(log.ServerSFU),
 		sfu.Module,
@@ -39,7 +40,7 @@ func main() {
 	)
 	code, err := runner.Run(app)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error starting the SFU: %s\n", err.Error())
+		fmt.Fprintf(os.Stderr, "Error running the SFU: %s\n", err.Error())
 		//nolint: gocritic // Intended, this is not a config error
 		os.Exit(code)
 	}

@@ -46,7 +46,7 @@ func main() {
 
 	code, err := run(fx.New(modules...))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error starting the server: %s\n", err.Error())
+		fmt.Fprintf(os.Stderr, "Error running the server: %s\n", err.Error())
 		//nolint: gocritic // Intended, this is not a config error
 		os.Exit(code)
 	}
