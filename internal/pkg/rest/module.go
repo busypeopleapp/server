@@ -131,7 +131,7 @@ func newConfig() (Config, error) {
 // lifecycle.
 func registerHooks(lc fx.Lifecycle, s *Server) {
 	lc.Append(fx.Hook{
-		OnStart: s.start,
-		OnStop:  s.shutdown,
+		OnStart: s.Start,
+		OnStop:  s.Shutdown,
 	})
 }

@@ -14,7 +14,7 @@ The `rest` package is the entry point for the HTTP server. It wires together rou
 type Server struct { /* unexported fields */ }
 ```
 
-`New(deps)` builds the server, initializes the router, runs `OnInit` callbacks, and registers `fx` lifecycle hooks for `start` / `shutdown`.
+`New(deps)` builds the server, initializes the router, runs `OnInit` callbacks, and registers `fx` lifecycle hooks for `Start` / `Shutdown`. The start fails, and the application with it, when the port cannot be opened (already taken, for example).
 
 When the server stops, it takes no more requests, and those in progress have 4 s (`ShutdownTimeout`) to finish before they are cut. See [runner](../runner/README.md) for the whole stop.
 
