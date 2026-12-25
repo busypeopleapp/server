@@ -28,7 +28,7 @@ const (
 var Module = fx.Module("rest/routes/callnodes",
 	fx.Provide(fx.Annotate(
 		New,
-		fx.From(new(*module.Instance)),
+		fx.From(new(*module.Instance), new(*module.Control)),
 	)),
 	fx.Invoke(registerRoutes),
 )
@@ -36,13 +36,14 @@ var Module = fx.Module("rest/routes/callnodes",
 // Resources holds the dependencies of the call nodes handlers.
 type Resources struct {
 	nodes      CallNodes
+	control    Control
 	controlURL string
 }
 
 // New creates the call nodes resource. Bridged (fx.From) params come first
 // so the annotation maps them positionally.
-func New(nodes CallNodes, cfg rest.Config) *Resources {
-	return &Resources{nodes: nodes, controlURL: strings.TrimSuffix(cfg.PublicURL, "/")}
+func New(nodes CallNodes, control Control, cfg rest.Config) *Resources {
+	return &Resources{nodes: nodes, control: control, controlURL: strings.TrimSuffix(cfg.PublicURL, "/")}
 }
 
 // registerRoutes registers the routes: the literal paths before `/{id}`.
@@ -55,6 +56,7 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterPatchRoute(server)
 	r.RegisterDeleteRoute(server)
 	r.RegisterPostKeyRoute(server)
+	r.RegisterControlRoute(server)
 }
 
 // restError is the REST error of what the call nodes refuse; other errors

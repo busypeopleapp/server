@@ -13,6 +13,8 @@ import (
 	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/adminlogs"
+	"busypeople.tech/server/internal/pkg/broker"
+	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
@@ -29,6 +31,7 @@ var sensitiveKey = bytes.Repeat([]byte{7}, 32)
 type mocks struct {
 	adminLogs *callnodesMocks.AdminLogs
 	settings  *callnodesMocks.Settings
+	broker    *callnodesMocks.Broker
 	write     pgxmock.PgxConnIface
 }
 
@@ -38,9 +41,11 @@ func getInstance(t testing.TB) (*callnodes.Instance, *mocks) {
 	m := &mocks{
 		adminLogs: callnodesMocks.NewAdminLogs(t),
 		settings:  callnodesMocks.NewSettings(t),
+		broker:    callnodesMocks.NewBroker(t),
 		write:     write,
 	}
-	return callnodes.New(m.adminLogs, m.settings, handler, sensitiveKey, zap.NewNop()), m
+	m.expectChange()
+	return callnodes.New(m.adminLogs, m.settings, m.broker, handler, sensitiveKey, zap.NewNop()), m
 }
 
 // getSQLInstance is an instance on a real database, whose changes are
@@ -48,8 +53,19 @@ func getInstance(t testing.TB) (*callnodes.Instance, *mocks) {
 func getSQLInstance(t testing.TB) (*callnodes.Instance, *mocks, pgx.Tx) {
 	t.Helper()
 	tx := testhelpers.RealDBTx(t, "20261224170120_create_calls_nodes.sql")
-	m := &mocks{adminLogs: callnodesMocks.NewAdminLogs(t), settings: callnodesMocks.NewSettings(t)}
-	return callnodes.New(m.adminLogs, m.settings, db.NewDB(tx, tx), sensitiveKey, zap.NewNop()), m, tx
+	m := &mocks{
+		adminLogs: callnodesMocks.NewAdminLogs(t),
+		settings:  callnodesMocks.NewSettings(t),
+		broker:    callnodesMocks.NewBroker(t),
+	}
+	m.expectChange()
+	return callnodes.New(m.adminLogs, m.settings, m.broker, db.NewDB(tx, tx), sensitiveKey, zap.NewNop()), m, tx
+}
+
+// expectChange stages the message that tells the API instances of a change.
+func (m *mocks) expectChange() {
+	m.broker.On("Publish", mock.Anything, broker.ChannelSettings, messages.NewCallNodesChanged(), mock.Anything).
+		Return(types.NewIDV7Random(), nil).Maybe()
 }
 
 // expectTURNSecret stages the reads of the TURN secret.

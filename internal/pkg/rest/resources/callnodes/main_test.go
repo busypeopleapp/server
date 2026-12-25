@@ -13,7 +13,11 @@ import (
 func getInstance(t testing.TB) (*callnodes.Resources, *callnodesMocks.CallNodes) {
 	t.Helper()
 	nodes := callnodesMocks.NewCallNodes(t)
-	return callnodes.New(nodes, rest.Config{PublicURL: "https://api.example.test/"}), nodes
+	return callnodes.New(
+		nodes,
+		callnodesMocks.NewControl(t),
+		rest.Config{PublicURL: "https://api.example.test/"},
+	), nodes
 }
 
 // admin is a signed in instance admin.

@@ -100,6 +100,8 @@ type ring struct {
 	kind  repository.CallKeyKind
 	keys  []*repository.CallsKey
 	nodes []*repository.CallsNode
+	// changed tells that the transaction changed the keys.
+	changed bool
 }
 
 // Keys gives the keys of a kind that are still stored, the current one
@@ -193,6 +195,9 @@ func (i *Instance) RotateKey(
 			return errSettle
 		}
 		state = r.state(now)
+		if errPublish := i.publishChange(ctx, tx); errPublish != nil {
+			return errPublish
+		}
 		if _, errLog := i.adminLogs.Create(ctx, adminlogs.CreateParams{
 			Admin:       actor,
 			Action:      repository.AdminLogActionUpdate,
@@ -213,7 +218,6 @@ func (i *Instance) RotateKey(
 // server at a time. Exported so tests can drive a run without the ticker.
 func (i *Instance) MaintainKeysOnce(ctx context.Context) error {
 	_, err := db.RunExclusive(ctx, i.db, keysLock, func(ctx context.Context, tx pgx.Tx) error {
-		q := i.db.Write().GetRepository().WithTx(tx)
 		for _, kind := range repository.AllCallKeyKindValues() {
 			static, err := i.static(ctx, kind)
 			if err != nil {
@@ -222,7 +226,7 @@ func (i *Instance) MaintainKeysOnce(ctx context.Context) error {
 			if static {
 				continue
 			}
-			if err = i.maintainKeys(ctx, q, kind); err != nil {
+			if err = i.maintainKeys(ctx, tx, kind); err != nil {
 				return err
 			}
 		}
@@ -231,7 +235,8 @@ func (i *Instance) MaintainKeysOnce(ctx context.Context) error {
 	return err
 }
 
-func (i *Instance) maintainKeys(ctx context.Context, q repository.Querier, kind repository.CallKeyKind) error {
+func (i *Instance) maintainKeys(ctx context.Context, tx pgx.Tx, kind repository.CallKeyKind) error {
+	q := i.db.Write().GetRepository().WithTx(tx)
 	r, err := i.ring(ctx, q, kind)
 	if err != nil {
 		return err
@@ -247,14 +252,19 @@ func (i *Instance) maintainKeys(ctx context.Context, q repository.Querier, kind 
 	if err = i.settle(ctx, q, r, now); err != nil {
 		return err
 	}
-	if len(r.keys) == 1 {
+	if len(r.keys) > 1 {
+		endedBefore := now
+		if kind == repository.CallKeyKindTurn {
+			endedBefore = now.Add(PreviousKeyValidity - TURNRefreshValidity)
+		}
+		if err = i.dropOlder(ctx, q, r, &endedBefore); err != nil {
+			return err
+		}
+	}
+	if !r.changed {
 		return nil
 	}
-	endedBefore := now
-	if kind == repository.CallKeyKindTurn {
-		endedBefore = now.Add(PreviousKeyValidity - TURNRefreshValidity)
-	}
-	return i.dropOlder(ctx, q, r, &endedBefore)
+	return i.publishChange(ctx, tx)
 }
 
 // rotateAfterTURNNode rotates the TURN key after the deletion of a TURN
@@ -338,6 +348,7 @@ func (i *Instance) addKey(ctx context.Context, q repository.Querier, r *ring) er
 		return db.Error(err)
 	}
 	r.keys = append([]*repository.CallsKey{row}, r.keys...)
+	r.changed = true
 	return nil
 }
 
@@ -354,6 +365,7 @@ func (i *Instance) settle(ctx context.Context, q repository.Querier, r *ring, no
 		i.logger.Warn("failed to end the validity of a key of the calls", zap.Error(err))
 		return db.Error(err)
 	}
+	r.changed = true
 	for _, k := range r.keys[1:] {
 		if !k.ValidUntil.Valid {
 			k.ValidUntil = db.FromTime(until)
@@ -365,12 +377,14 @@ func (i *Instance) settle(ctx context.Context, q repository.Querier, r *ring, no
 // dropOlder deletes the previous keys of a ring: those that ended before a
 // time, or all of them when nil.
 func (i *Instance) dropOlder(ctx context.Context, q repository.Querier, r *ring, endedBefore *time.Time) error {
-	if _, err := q.DeleteOlderCallKeys(ctx, &repository.DeleteOlderCallKeysParams{
+	dropped, err := q.DeleteOlderCallKeys(ctx, &repository.DeleteOlderCallKeysParams{
 		Kind: r.kind, Current: r.keys[0].ID, EndedBefore: db.FromTimePTR(endedBefore),
-	}); err != nil {
+	})
+	if err != nil {
 		i.logger.Warn("failed to delete the previous keys of the calls", zap.Error(err))
 		return db.Error(err)
 	}
+	r.changed = r.changed || dropped > 0
 	if endedBefore == nil {
 		r.keys = r.keys[:1]
 	}

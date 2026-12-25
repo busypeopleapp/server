@@ -37,6 +37,7 @@ ENUM(
 	CallEnded,							// The call of a calendar event ended: the SFU closes its room (routed by workspace)
 	CallGuestRemoved,					// A guest lost access to a call: the SFU closes their sessions (routed by workspace)
 	CallQuotaReached,					// A call's room ended as the workspace ran out of call hours (the SFU)
+	CallNodesChanged,					// The call nodes or the keys of the calls changed (settings channel)
 	ChatEvent,							// A chat changed (routed by workspace)
 	CalendarEvent,						// A calendar or its events changed (routed by workspace)
 	DocumentEvent,						// The documents tree, an access or a version changed (routed by workspace)

@@ -135,6 +135,7 @@ Core packages, not importable outside the module.
 | [`cachestore`](internal/pkg/cachestore/README.md)                       | Redis cache layer                                                       |
 | [`caldav`](internal/pkg/caldav/README.md)                               | Read-only CalDAV access to members' calendars                           |
 | [`calendars`](internal/pkg/calendars/README.md)                         | Calendars, events and repeating events                                  |
+| [`callcontrol`](internal/pkg/callcontrol/README.md)                     | Control protocol between the API and the SFU and TURN servers           |
 | [`callnodes`](internal/pkg/callnodes/README.md)                         | Registry of the SFU and TURN servers of calls, and keys of their tokens |
 | [`chats`](internal/pkg/chats/README.md)                                 | Direct chats, groups, channels, topics and messages                     |
 | [`db`](internal/pkg/db/README.md)                                       | PostgreSQL connection (read/write split) and pgtype helpers             |
@@ -157,6 +158,7 @@ Core packages, not importable outside the module.
 | [`integrations`](internal/pkg/integrations/README.md)                   | Third-party integrations and their bots: events, webhooks, sockets      |
 | [`integrations/botviews`](internal/pkg/integrations/botviews/README.md) | Pages and events as a bot sees them                                     |
 | [`invitations`](internal/pkg/invitations/README.md)                     | Invites people without a password: by email, or with a link             |
+| [`iplimiter`](internal/pkg/iplimiter/README.md)                         | Caps the WebSockets an IP address opens                                 |
 | [`labels`](internal/pkg/labels/README.md)                               | Labels of tasks and pages, and the label filter language                |
 | [`log`](internal/pkg/log/README.md)                                     | Structured logging (zap)                                                |
 | [`mailing`](internal/pkg/mailing/README.md)                             | Email sending with outbox and SMTP                                      |

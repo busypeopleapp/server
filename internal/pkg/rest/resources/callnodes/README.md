@@ -19,6 +19,8 @@ The rules are in the [callnodes](../../../callnodes/README.md) package. All endp
 | GET    | `/calls/keys`               | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md) | `200`     | State of the room and TURN keys      |
 | POST   | `/calls/keys/{kind}/rotate` | [`AuthenticatedInstanceAdmin`](../../middlewares/auth/README.md) | `200`     | Rotate the `room` or `turn` key      |
 
+The nodes themselves connect to `/sfu/control`, a WebSocket outside the REST middlewares, with their key (see [callcontrol](../../../callcontrol/README.md)).
+
 The POST routes take a JSON body, `{}` at least.
 
 ## GET /nodes — List nodes

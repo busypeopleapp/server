@@ -208,6 +208,7 @@ func serverModules() []fx.Option {
 		appversions.Module,
 		botviews.Module,
 		calendars.Module,
+		callnodes.ControlModule,
 		callnodes.JobsModule,
 		chats.Module,
 		connections.Module,

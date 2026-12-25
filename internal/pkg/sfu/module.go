@@ -27,6 +27,7 @@ import (
 	"busypeople.tech/server/internal/pkg/broker"
 	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/iplimiter"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/remoteaddr"
@@ -83,7 +84,7 @@ type Instance struct {
 	broker   Broker
 	logger   *zap.Logger
 	api      *webrtc.API
-	upgrades *ipLimiter
+	upgrades *iplimiter.Limiter
 	// remoteAddr resolves the client address of sockets; embedded, the
 	// API server resolved it already.
 	remoteAddr *remoteaddr.Resolver
@@ -120,7 +121,7 @@ func New(sts Settings, brk Broker, cfg Config, logger *zap.Logger) (*Instance, e
 		broker:     brk,
 		logger:     log.ComponentLogger(logger, "sfu"),
 		api:        api,
-		upgrades:   newIPLimiter(UpgradesPerMinute, time.Minute),
+		upgrades:   iplimiter.New(UpgradesPerMinute, time.Minute),
 		remoteAddr: remoteaddr.New(cfg.TrustedProxies, "SFU_TRUSTED_PROXIES", logger),
 		rooms:      map[types.IDV7]*room{},
 		ended:      map[types.IDV7]time.Time{},
@@ -270,7 +271,7 @@ func (i *Instance) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	addr := remoteaddr.Get(r.Context())
 	ip := addr.String()
-	if !i.upgrades.allow(ip, time.Now()) {
+	if !i.upgrades.Allow(ip, time.Now()) {
 		http.Error(w, "too many connections", http.StatusTooManyRequests)
 		return
 	}

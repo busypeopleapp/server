@@ -29,6 +29,7 @@ var (
 
 // The names of the fields of a node in the admin log.
 const (
+	fieldKind     = "kind"
 	fieldName     = "name"
 	fieldURL      = "url"
 	fieldTURNURLs = "turn_urls"
@@ -167,6 +168,9 @@ func (i *Instance) Update(ctx context.Context, id types.IDV7, params UpdateParam
 			if err = i.logNode(ctx, tx, repository.AdminLogActionUpdate, id, params.Actor, metadata); err != nil {
 				return err
 			}
+			if err = i.publishChange(ctx, tx); err != nil {
+				return err
+			}
 		}
 		node, err = i.get(ctx, q, id)
 		return err
@@ -200,6 +204,9 @@ func (i *Instance) ReplaceKey(
 		if err = i.logNode(ctx, tx, repository.AdminLogActionUpdate, id, actor, map[string]string{
 			fieldName: row.Name, "key": "replaced", "drop_old": strconv.FormatBool(dropOld),
 		}); err != nil {
+			return err
+		}
+		if err = i.publishChange(ctx, tx); err != nil {
 			return err
 		}
 		node, err = i.get(ctx, q, id)
@@ -236,8 +243,11 @@ func (i *Instance) Delete(ctx context.Context, id types.IDV7, force bool, actor 
 				return err
 			}
 		}
+		if err = i.publishChange(ctx, tx); err != nil {
+			return err
+		}
 		return i.logNode(ctx, tx, repository.AdminLogActionDelete, id, actor, map[string]string{
-			"kind": string(row.Kind), fieldName: row.Name,
+			fieldKind: string(row.Kind), fieldName: row.Name,
 			"force": strconv.FormatBool(force), "in_use": strconv.FormatBool(node.InUse),
 		})
 	})
@@ -411,7 +421,7 @@ func (f fields) patched(p UpdateParams) fields {
 // metadata describes a node in the admin log.
 func (f fields) metadata() map[string]string {
 	m := map[string]string{
-		"kind": string(f.kind), fieldName: f.name,
+		fieldKind: string(f.kind), fieldName: f.name,
 		fieldCapacity: strconv.FormatInt(int64(f.capacity), 10), fieldState: string(f.state),
 	}
 	if f.url != "" {

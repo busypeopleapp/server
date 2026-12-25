@@ -2,10 +2,7 @@ package sfu
 
 import (
 	"fmt"
-	"net"
 	"strings"
-	"sync"
-	"time"
 
 	"github.com/pion/interceptor"
 	"github.com/pion/interceptor/pkg/nack"
@@ -191,45 +188,4 @@ func sending(m *sdp.MediaDescription) bool {
 		}
 	}
 	return true
-}
-
-// ipLimiter counts the upgrades of each IP address in fixed windows.
-type ipLimiter struct {
-	mu     sync.Mutex
-	limit  int
-	window time.Duration
-	counts map[string]*ipWindow
-	swept  time.Time
-}
-
-type ipWindow struct {
-	start time.Time
-	n     int
-}
-
-func newIPLimiter(limit int, window time.Duration) *ipLimiter {
-	return &ipLimiter{limit: limit, window: window, counts: map[string]*ipWindow{}}
-}
-
-func (l *ipLimiter) allow(ip string, now time.Time) bool {
-	if parsed := net.ParseIP(ip); parsed == nil {
-		ip = ""
-	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if now.Sub(l.swept) > l.window {
-		for k, w := range l.counts {
-			if now.Sub(w.start) >= l.window {
-				delete(l.counts, k)
-			}
-		}
-		l.swept = now
-	}
-	w := l.counts[ip]
-	if w == nil || now.Sub(w.start) >= l.window {
-		l.counts[ip] = &ipWindow{start: now, n: 1}
-		return true
-	}
-	w.n++
-	return w.n <= l.limit
 }

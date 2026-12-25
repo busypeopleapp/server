@@ -2,6 +2,7 @@ package callnodes
 
 import (
 	"context"
+	"net/http"
 
 	module "busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/db/repository"
@@ -23,4 +24,9 @@ type CallNodes interface {
 		actor *types.IDV7,
 	) (module.KeyState, error)
 	Update(ctx context.Context, id types.IDV7, params module.UpdateParams) (*module.Node, error)
+}
+
+// Control carries the connections of the nodes.
+type Control interface {
+	http.Handler
 }
