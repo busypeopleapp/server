@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.13.0"></a>
+
+## [v1.13.0] - 2026-12-25
+
 ### Ci
 - expect the new start error when checking the images ([#54](https://github.com/busypeopleapp/server/issues/54)) ([d78c7c8](https://github.com/busypeopleapp/server/commit/d78c7c85ac8191aa154562445dd287119ac25229))
 
@@ -32,7 +36,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### foundation
 - start and stop the servers cleanly ([#53](https://github.com/busypeopleapp/server/issues/53)) ([665f19a](https://github.com/busypeopleapp/server/commit/665f19a606b5041e14f0bb5ec94027fc1a56296c))
-
 
 <a name="v1.12.0"></a>
 
@@ -454,7 +457,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.13.0...HEAD
+[v1.13.0]: https://github.com/busypeopleapp/server/compare/v1.12.0...v1.13.0
 [v1.12.0]: https://github.com/busypeopleapp/server/compare/v1.11.0...v1.12.0
 [v1.11.0]: https://github.com/busypeopleapp/server/compare/v1.10.1...v1.11.0
 [v1.10.1]: https://github.com/busypeopleapp/server/compare/v1.10.0...v1.10.1
