@@ -36,6 +36,7 @@ type Config struct {
 	ListenIPs []string `env:"LISTEN_IPS" validate:"dive,ip"`
 	// PublicIPs are the public addresses of the host, announced as ICE
 	// host candidates, when the SFU runs behind a 1:1 NAT (a container).
+	// With them, the SFU asks no STUN server.
 	PublicIPs []string `env:"PUBLIC_IPS" validate:"dive,ip"`
 	// TrustedProxies are the proxies whose X-Forwarded-For gives the
 	// client address of sockets: comma-separated IPs or CIDRs. Empty, the

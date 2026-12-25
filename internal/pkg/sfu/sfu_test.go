@@ -1,7 +1,9 @@
 package sfu_test
 
 import (
+	"net"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -272,6 +274,43 @@ func TestSFU_ListenIPs(t *testing.T) {
 		t.Parallel()
 		assert.Empty(t, gathered(t, "203.0.113.1"))
 	})
+}
+
+func TestSFU_STUN(t *testing.T) {
+	t.Parallel()
+	host := hostIP(t)
+	for name, tt := range map[string]struct {
+		public []string
+		asked  bool
+	}{
+		"asked for the public address":        {nil, true},
+		"not asked when the address is known": {[]string{host}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			stun, err := (&net.ListenConfig{}).ListenPacket(t.Context(), "udp4", "127.0.0.1:0")
+			require.NoError(t, err)
+			t.Cleanup(func() { _ = stun.Close() })
+			ts := getInstance(t, func(cfg *sfu.Config) { cfg.PublicIPs = tt.public })
+			ts.config.STUNURLs = []string{"stun:" + stun.LocalAddr().String()}
+			ts.instance.Configure(ts.config)
+			c, _ := ts.join(t, ts.token(t, types.NewIDV7Random(), "web", "audio", time.Now().Add(time.Hour)))
+			require.Equal(t, sfu.FramePublishAnswer, c.publish(webrtc.RTPCodecTypeAudio).Type)
+			wait := waitFor
+			if !tt.asked {
+				// Gathering is over: a request would have come already.
+				c.gatheredIPs()
+				wait = 100 * time.Millisecond
+			}
+			require.NoError(t, stun.SetReadDeadline(time.Now().Add(wait)))
+			_, _, err = stun.ReadFrom(make([]byte, 1500))
+			if tt.asked {
+				require.NoError(t, err)
+			} else {
+				require.ErrorIs(t, err, os.ErrDeadlineExceeded)
+			}
+		})
+	}
 }
 
 func TestSFU_InvalidListenIP(t *testing.T) {

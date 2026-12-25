@@ -23,7 +23,8 @@ type setup struct {
 	keys  map[string]ed25519.PublicKey
 	// path is where sockets connect, that of the node's address.
 	path string
-	ice  []webrtc.ICEServer
+	// ice are the STUN servers, none when the public addresses are known.
+	ice []webrtc.ICEServer
 }
 
 // Configure implements [callcontrol.Handler]: the new keys apply first, then
@@ -33,7 +34,9 @@ func (i *Instance) Configure(c callcontrol.Config) {
 	for _, k := range c.RoomKeys {
 		next.keys[k.ID] = k.Public
 	}
-	if len(c.STUNURLs) > 0 {
+	// STUN servers tell the SFU its public address, at the cost of a UDP
+	// port each for every connection: useless when SFU_PUBLIC_IPS gives it.
+	if len(c.STUNURLs) > 0 && len(i.cfg.PublicIPs) == 0 {
 		next.ice = []webrtc.ICEServer{{URLs: c.STUNURLs}}
 	}
 	previous := i.setup.Swap(next)

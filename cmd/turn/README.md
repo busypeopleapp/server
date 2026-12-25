@@ -35,7 +35,7 @@ Changing this setting, or clearing it, ends the open relays within 10 minutes: t
    - the relay range, UDP `51000` to `51999` by default (`TURN_RELAY_PORT_MIN` to `TURN_RELAY_PORT_MAX`).
 
    With Docker, publish them all, or use host networking: publishing a thousand ports is slow.
-4. Add its STUN address to the instance setting `calls.ice_urls` (comma-separated), for example `stun:turn.example.com:3478`. The SFU uses it too, to find its own public address.
+4. Add its STUN address to the instance setting `calls.ice_urls` (comma-separated), for example `stun:turn.example.com:3478`. The SFU uses it too, to find its own public address, unless `SFU_PUBLIC_IPS` gives it.
 
 Its `turn_urls` are the addresses browsers relay through, for example:
 
