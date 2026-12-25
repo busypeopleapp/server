@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -61,7 +62,8 @@ func testConfig() sfu.Config {
 }
 
 // getInstance runs an SFU connected to the API of the tests, and configured.
-func getInstance(t *testing.T) *testSFU {
+// settings change its [testConfig].
+func getInstance(t *testing.T, settings ...func(*sfu.Config)) *testSFU {
 	t.Helper()
 	key := newSigner("r1")
 	cfg := callcontrol.Config{
@@ -75,7 +77,11 @@ func getInstance(t *testing.T) *testSFU {
 		chat:      types.NewIDV7Random(),
 		workspace: types.NewIDV7Random(),
 	}
-	instance, err := sfu.New(ts.api.dial, nil, testConfig(), zap.NewNop())
+	own := testConfig()
+	for _, set := range settings {
+		set(&own)
+	}
+	instance, err := sfu.New(ts.api.dial, nil, own, zap.NewNop())
 	require.NoError(t, err)
 	server := httptest.NewServer(instance.Handler())
 	t.Cleanup(server.Close)
@@ -129,6 +135,9 @@ type client struct {
 	reason string
 	// stash keeps the frames read while waiting for others.
 	stash []sfu.OutFrame
+	// gathered are the candidates of the SFU's publish connection, nil at
+	// the end of gathering.
+	gathered chan *webrtc.ICECandidateInit
 
 	mu       sync.Mutex
 	pub, sub *webrtc.PeerConnection
@@ -148,6 +157,8 @@ func (ts *testSFU) dial(t *testing.T) *client {
 		frames: make(chan sfu.OutFrame, 256),
 		closed: make(chan int, 1),
 		tracks: make(chan *webrtc.TrackRemote, 8),
+
+		gathered: make(chan *webrtc.ICECandidateInit, 256),
 	}
 	go c.read()
 	t.Cleanup(func() {
@@ -347,7 +358,13 @@ func (c *client) answer(f sfu.OutFrame) {
 
 func (c *client) candidate(f sfu.OutFrame) {
 	var init *webrtc.ICECandidateInit
-	if json.Unmarshal(f.Candidate, &init) != nil || init == nil {
+	if json.Unmarshal(f.Candidate, &init) != nil {
+		return
+	}
+	if f.PC == sfu.PCPublish {
+		c.gathered <- init
+	}
+	if init == nil {
 		return
 	}
 	c.mu.Lock()
@@ -358,6 +375,29 @@ func (c *client) candidate(f sfu.OutFrame) {
 	c.mu.Unlock()
 	if pc != nil {
 		_ = pc.AddICECandidate(*init)
+	}
+}
+
+// gatheredIPs waits for the SFU to gather the candidates of the publish
+// connection, and returns their addresses.
+func (c *client) gatheredIPs() []string {
+	c.t.Helper()
+	var ips []string
+	deadline := time.After(waitFor)
+	for {
+		select {
+		case init := <-c.gathered:
+			if init == nil {
+				return ips
+			}
+			// "candidate:<foundation> <component> <protocol> <priority>
+			// <address> <port> ..." (RFC 8839).
+			fields := strings.Fields(init.Candidate)
+			require.Greater(c.t, len(fields), 5, init.Candidate)
+			ips = append(ips, fields[4])
+		case <-deadline:
+			require.FailNow(c.t, "candidates still gathering")
+		}
 	}
 }
 
@@ -591,4 +631,19 @@ func noMarker(t *testing.T, received <-chan byte, unwanted byte, d time.Duration
 			return
 		}
 	}
+}
+
+// hostIP is an IPv4 address of the host, other than loopback. The test is
+// skipped without one.
+func hostIP(t *testing.T) string {
+	t.Helper()
+	addresses, err := net.InterfaceAddrs()
+	require.NoError(t, err)
+	for _, a := range addresses {
+		if ipNet, ok := a.(*net.IPNet); ok && ipNet.IP.To4() != nil && ipNet.IP.IsGlobalUnicast() {
+			return ipNet.IP.String()
+		}
+	}
+	t.Skip("the host has no IPv4 address but loopback")
+	return ""
 }

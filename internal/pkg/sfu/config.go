@@ -30,6 +30,10 @@ type Config struct {
 	// UDPPortMin and UDPPortMax bound the UDP ports of media.
 	UDPPortMin uint16 `env:"UDP_PORT_MIN" envDefault:"50000" validate:"min=1024"`
 	UDPPortMax uint16 `env:"UDP_PORT_MAX" envDefault:"50999" validate:"gtefield=UDPPortMin"`
+	// ListenIPs are the local addresses media uses, IPv4 or IPv6. Empty,
+	// all those of the host but loopback: on a host with many (Docker's
+	// bridges, say), each connection takes a UDP port on each.
+	ListenIPs []string `env:"LISTEN_IPS" validate:"dive,ip"`
 	// PublicIPs are the public addresses of the host, announced as ICE
 	// host candidates, when the SFU runs behind a 1:1 NAT (a container).
 	PublicIPs []string `env:"PUBLIC_IPS" validate:"dive,ip"`

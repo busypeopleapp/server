@@ -10,6 +10,7 @@ import (
 	"github.com/pion/webrtc/v4"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/callcontrol"
 	"busypeople.tech/server/internal/pkg/roomtoken"
@@ -247,6 +248,38 @@ func TestSFU_ForwardsAudio(t *testing.T) {
 	)
 	f := b.expect(sfu.FrameError)
 	assert.Equal(t, sfu.ErrorUnknownParticipant, f.Code)
+}
+
+func TestSFU_ListenIPs(t *testing.T) {
+	t.Parallel()
+	host := hostIP(t)
+	gathered := func(t *testing.T, listen ...string) []string {
+		t.Helper()
+		ts := getInstance(t, func(cfg *sfu.Config) { cfg.ListenIPs = listen })
+		c, _ := ts.join(t, ts.token(t, types.NewIDV7Random(), "web", "audio", time.Now().Add(time.Hour)))
+		require.Equal(t, sfu.FramePublishAnswer, c.publish(webrtc.RTPCodecTypeAudio).Type)
+		return c.gatheredIPs()
+	}
+	t.Run("every address by default", func(t *testing.T) {
+		t.Parallel()
+		assert.Contains(t, gathered(t), host)
+	})
+	t.Run("only those given", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, []string{host}, gathered(t, "2001:db8::1", host))
+	})
+	t.Run("none of the host", func(t *testing.T) {
+		t.Parallel()
+		assert.Empty(t, gathered(t, "203.0.113.1"))
+	})
+}
+
+func TestSFU_InvalidListenIP(t *testing.T) {
+	t.Parallel()
+	cfg := testConfig()
+	cfg.ListenIPs = []string{"localhost"}
+	_, err := sfu.New(newAPI(callcontrol.Config{}).dial, nil, cfg, zap.NewNop())
+	require.ErrorContains(t, err, `invalid listen address: "localhost"`)
 }
 
 func TestSFU_ForwardsVideo(t *testing.T) {
