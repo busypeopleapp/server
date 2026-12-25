@@ -149,6 +149,10 @@ A process consumes every channel unless its fx app adds `broker.ReceiveOnly(chan
 
 All handlers for a message run within a single database transaction. If any handler returns an error, the transaction is rolled back and the message is requeued (Nack). On routed channels, a message that has no handler or whose handler failed is acknowledged and dropped instead: the queue belongs to the instance, so a requeue would loop on it, and routed delivery is at most once (clients catch up from the database).
 
+### Stopping
+
+`DrainOnStop`, invoked after every module of the server so that it stops first, makes the broker handle no more messages and waits up to 2 s for those being handled. Only then do the modules unregister their handlers: a message handled by only some of them would be lost for the others. The messages received meanwhile are held, and given back when the broker stops, for another instance to handle.
+
 ## Outbox
 
 The outbox processor runs on a configurable ticker, and whenever new messages are committed (see below), and:

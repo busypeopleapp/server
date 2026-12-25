@@ -187,6 +187,7 @@ Core packages, not importable outside the module.
 | [`rest/statusesrest`](internal/pkg/rest/statusesrest/README.md)         | Task status outputs, bodies and errors shared by resources              |
 | [`rest/viaapprest`](internal/pkg/rest/viaapprest/README.md)             | AI app attribution shared by resources                                  |
 | [`roomtoken`](internal/pkg/roomtoken/README.md)                         | Room tokens and TURN credentials of calls                               |
+| [`runner`](internal/pkg/runner/README.md)                              | Runs the servers until they are asked to stop                           |
 | [`saas`](internal/pkg/saas/README.md)                                   | Lets a SaaS, such as your own, sell and manage workspaces               |
 | [`settings`](internal/pkg/settings/README.md)                           | Typed, encrypted, cached instance settings                              |
 | [`sfu`](internal/pkg/sfu/README.md)                                     | SFU of calls (standalone or embedded)                                   |

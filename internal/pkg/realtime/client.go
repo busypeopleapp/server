@@ -31,6 +31,9 @@ const (
 	// SendBuffer is the number of frames queued for a client before it is
 	// closed as too slow.
 	SendBuffer = 256
+	// closeWait is how long a server that stops waits for the close frames
+	// of its sockets to be sent.
+	closeWait = time.Second
 )
 
 // Close codes sent to clients, beyond the standard ones.
@@ -75,8 +78,10 @@ type client struct {
 	holding bool
 	held    [][]byte
 
-	send      chan []byte
-	done      chan struct{}
+	send chan []byte
+	done chan struct{}
+	// written is closed once the write loop ended, the close frame sent.
+	written   chan struct{}
 	closeOnce sync.Once
 	// closeFrame is the close message the write loop sends before closing.
 	closeFrame []byte
@@ -90,6 +95,7 @@ func newClient(conn *websocket.Conn, user, session types.IDV7, workspaces []type
 		workspaces: workspaces,
 		send:       make(chan []byte, SendBuffer),
 		done:       make(chan struct{}),
+		written:    make(chan struct{}),
 	}
 }
 
@@ -173,6 +179,7 @@ func (i *Instance) writeLoop(c *client) {
 		ping.Stop()
 		sessionCheck.Stop()
 		_ = c.conn.Close()
+		close(c.written)
 	}()
 
 	for {

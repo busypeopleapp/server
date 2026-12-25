@@ -99,7 +99,16 @@ func (b *Instance) UnregisterHandlers() {
 
 // HandleMessage processes an incoming message by invoking the registered
 // handlers for the message type.
+//
+// Once the broker drains, the message is held, then given back when the
+// broker stops: another instance handles it.
 func (b *Instance) HandleMessage(channel Channel, msg Incoming) {
+	if !b.beginHandling() {
+		<-b.runningCtx.Done()
+		reject(channel, msg)
+		return
+	}
+	defer b.handling.Done()
 	b.handlersMtx.RLock()
 	if _, ok := b.handlers[channel]; !ok {
 		reject(channel, msg)
@@ -166,6 +175,38 @@ func (b *Instance) HandleMessage(channel Channel, msg Incoming) {
 		)
 	}
 	reject(channel, msg)
+}
+
+// Drain stops handling messages, and waits for those being handled, until ctx
+// ends. It comes before any handler is unregistered: a message handled by
+// only some of its handlers would be lost for the others, and one without
+// handlers left would be requeued in a loop.
+func (b *Instance) Drain(ctx context.Context) error {
+	b.handlingMtx.Lock()
+	b.draining = true
+	b.handlingMtx.Unlock()
+	done := make(chan struct{})
+	go func() {
+		b.handling.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+		return nil
+	case <-ctx.Done():
+		return fmt.Errorf("messages are still being handled: %w", ctx.Err())
+	}
+}
+
+// beginHandling counts a message being handled; false once draining.
+func (b *Instance) beginHandling() bool {
+	b.handlingMtx.Lock()
+	defer b.handlingMtx.Unlock()
+	if b.draining {
+		return false
+	}
+	b.handling.Add(1)
+	return true
 }
 
 // reject gives back a message that could not be handled. It is requeued,

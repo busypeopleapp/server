@@ -15,6 +15,7 @@ import (
 	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
+	brokerMocks "busypeople.tech/server/testhelpers/mocks/internals/broker"
 )
 
 func TestInstance_RegisterHandler(t *testing.T) {
@@ -319,4 +320,39 @@ func TestInstance_HandleMessage(t *testing.T) {
 
 		assert.Equal(t, uint64(2), atomic.LoadUint64(handlersCalls), "all handlers should be called")
 	})
+}
+
+func TestInstance_Drain(t *testing.T) {
+	i, mocks := getTestInstance(t)
+	env := &messages.Envelope{ID: types.NewIDV7Random(), Type: messages.TypeUserLogin}
+	mocks.write.ExpectBegin()
+	mocks.write.ExpectCommit()
+	mocks.incoming.On("Envelope").Return(env)
+	mocks.incoming.On("Ack").Return().Once()
+
+	handling, release := make(chan struct{}), make(chan struct{})
+	var calls atomic.Int32
+	require.NoError(t, i.RegisterHandler("slow", broker.ChannelNormal, messages.TypeUserLogin,
+		func(context.Context, pgx.Tx, *messages.Envelope) error {
+			calls.Add(1)
+			close(handling)
+			<-release
+			return nil
+		}))
+	go i.HandleMessage(broker.ChannelNormal, mocks.incoming)
+	<-handling
+
+	// The message being handled is waited for.
+	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Millisecond)
+	defer cancel()
+	require.ErrorIs(t, i.Drain(ctx), context.DeadlineExceeded)
+
+	// Another one is neither handled nor settled: it would come back.
+	held := brokerMocks.NewIncoming(t)
+	go i.HandleMessage(broker.ChannelNormal, held)
+
+	close(release)
+	require.NoError(t, i.Drain(t.Context()))
+	time.Sleep(20 * time.Millisecond)
+	assert.EqualValues(t, 1, calls.Load())
 }

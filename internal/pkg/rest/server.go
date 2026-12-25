@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"time"
 
@@ -12,18 +13,30 @@ import (
 	"busypeople.tech/server/internal/pkg/rest/middlewares/logger"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/requestid"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/timeout"
+	"busypeople.tech/server/internal/pkg/runner"
 )
 
 // ReadHeaderTimeout is the maximum duration for reading request headers.
 var ReadHeaderTimeout = 10 * time.Second
 
-func (s *Server) start(ctx context.Context) error {
+// ShutdownTimeout is how long the requests in progress have to finish when
+// the server stops: part of [runner.StopTimeout], the rest being for the
+// other modules, which stop after it.
+const ShutdownTimeout = 4 * time.Second
+
+// Start opens the port, then serves in the background until [Server.Shutdown].
+// It fails when the port cannot be opened, such as one already taken.
+func (s *Server) Start(ctx context.Context) error {
 	stdLog, err := zap.NewStdLogAt(
 		s.logger.With(zap.String("go", "net/http")),
 		zap.ErrorLevel,
 	)
 	if err != nil {
 		return fmt.Errorf("failed to initialize a stdlib logger: %w", err)
+	}
+	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", s.config.BindAddress)
+	if err != nil {
+		return fmt.Errorf("failed to listen on %s: %w", s.config.BindAddress, err)
 	}
 	s.srv = &http.Server{
 		Addr:              s.config.BindAddress,
@@ -73,42 +86,23 @@ func (s *Server) start(ctx context.Context) error {
 		s.rateLimitMiddleware.Middleware(s.routes),
 	)
 
-	// give one second to check if server started
-	stop := make(chan error, 1)
 	go func() {
-		s.logger.With(zap.String("listen_address", s.srv.Addr)).Info("starting server")
-		if listenErr := s.srv.ListenAndServe(); listenErr != nil && listenErr != http.ErrServerClosed {
-			stop <- listenErr
+		if serveErr := s.srv.Serve(listener); serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
+			s.logger.Error("server failed", zap.Error(serveErr))
 		}
 	}()
-
-	ctx, cancel := context.WithTimeout(ctx, time.Second)
-	defer cancel()
-	select {
-	case stopErr := <-stop:
-		s.logger.With(zap.Error(stopErr)).Warn("failed to start the server")
-		return err
-	case <-ctx.Done():
-		s.logger.Info("server started", zap.String("listen_address", s.srv.Addr))
-		return nil
-	}
+	s.logger.Info("server started", zap.String("listen_address", listener.Addr().String()))
+	return nil
 }
 
-func (s *Server) shutdown(ctx context.Context) error {
+// Shutdown stops the server: the requests in progress have [ShutdownTimeout]
+// to finish, then they are cut.
+func (s *Server) Shutdown(ctx context.Context) error {
 	s.logger.Info("stopping server")
-	stopped := make(chan bool, 1)
-	go func() {
-		err := s.srv.Shutdown(ctx)
-		if err != nil {
-			s.logger.With(zap.Error(err)).Warn("failed to gracefully shutdown the server")
-		}
-		stopped <- true
-	}()
-	select {
-	case <-stopped:
-		s.logger.Info("server stopped")
+	if err := runner.ShutdownHTTP(ctx, s.srv, ShutdownTimeout); err != nil {
+		s.logger.Warn("failed to gracefully shutdown the server", zap.Error(err))
 		return nil
-	case <-ctx.Done():
-		return errors.New("server did not stop in time")
 	}
+	s.logger.Info("server stopped")
+	return nil
 }
