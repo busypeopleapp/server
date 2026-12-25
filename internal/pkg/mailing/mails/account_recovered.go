@@ -52,6 +52,7 @@ func AccountRecovered(
 				"If you did not make this change, reset your password right away to secure your account.",
 			),
 		},
+		Help: helpProtectAccount(l),
 	})
 	return &mailing.Message{
 		Template:   "account_recovered",

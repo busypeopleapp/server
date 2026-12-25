@@ -110,6 +110,10 @@ type MessageData struct {
 	// Notes are the small print under the actions (when a link expires,
 	// what to do when the mail is unexpected).
 	Notes []string `json:"notes,omitempty"`
+	// Help is the page of the documentation about what the mail says, in its
+	// language. Left out when it is sent if the instance's setting
+	// `mailing.help_links` is off.
+	Help *MessageDataLink `json:"help,omitempty"`
 	// ButtonHelp introduces the action's link written out, for when the
 	// button does not work.
 	ButtonHelp string `json:"buttonHelp,omitempty"`
@@ -172,26 +176,8 @@ func (m *Message) validate() error {
 		return errors.New("expiration is missing")
 	}
 
-	if m.Data.ContactPreferences != (MessageDataLink{}) {
-		if err := validateAndCleanLink(&m.Data.ContactPreferences); err != nil {
-			return fmt.Errorf("invalid contact preferences link: %w", err)
-		}
-	}
-
-	if m.Data.Action != nil {
-		if err := validateAndCleanLink(m.Data.Action); err != nil {
-			return fmt.Errorf("invalid action link: %w", err)
-		}
-	}
-	if m.Data.Secondary != nil {
-		if err := validateAndCleanLink(m.Data.Secondary); err != nil {
-			return fmt.Errorf("invalid secondary link: %w", err)
-		}
-	}
-	for n := range m.Data.Choices {
-		if err := validateAndCleanLink(&m.Data.Choices[n]); err != nil {
-			return fmt.Errorf("invalid choice link: %w", err)
-		}
+	if err := m.Data.validateLinks(); err != nil {
+		return err
 	}
 
 	dat, err := json.Marshal(m.Data)
@@ -200,6 +186,37 @@ func (m *Message) validate() error {
 	}
 	m.dataBytes = dat
 
+	return nil
+}
+
+// validateLinks checks and cleans the links of a mail.
+func (d *MessageData) validateLinks() error {
+	if d.ContactPreferences != (MessageDataLink{}) {
+		if err := validateAndCleanLink(&d.ContactPreferences); err != nil {
+			return fmt.Errorf("invalid contact preferences link: %w", err)
+		}
+	}
+
+	if d.Action != nil {
+		if err := validateAndCleanLink(d.Action); err != nil {
+			return fmt.Errorf("invalid action link: %w", err)
+		}
+	}
+	if d.Secondary != nil {
+		if err := validateAndCleanLink(d.Secondary); err != nil {
+			return fmt.Errorf("invalid secondary link: %w", err)
+		}
+	}
+	if d.Help != nil {
+		if err := validateAndCleanLink(d.Help); err != nil {
+			return fmt.Errorf("invalid help link: %w", err)
+		}
+	}
+	for n := range d.Choices {
+		if err := validateAndCleanLink(&d.Choices[n]); err != nil {
+			return fmt.Errorf("invalid choice link: %w", err)
+		}
+	}
 	return nil
 }
 
@@ -260,6 +277,12 @@ func (d *MessageData) prepare(ctx context.Context, i Settings, slug string) erro
 		d.Secondary.Link, err = toAbsoluteURL(ctx, i, slug, d.Secondary.Link)
 		if err != nil {
 			return fmt.Errorf("failed to generate secondary link: %w", err)
+		}
+	}
+	if d.Help != nil {
+		d.Help.Link, err = toAbsoluteURL(ctx, i, slug, d.Help.Link)
+		if err != nil {
+			return fmt.Errorf("failed to generate help link: %w", err)
 		}
 	}
 	for n := range d.Choices {

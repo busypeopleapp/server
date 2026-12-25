@@ -32,6 +32,7 @@ func InstanceAdminRevoked(
 				"If you think this is an error, please contact another instance administrator.",
 			),
 		},
+		Help: helpWorkspaces(l),
 	})
 	return &mailing.Message{
 		Template:   "instance_admin_revoked",

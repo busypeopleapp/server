@@ -52,6 +52,7 @@ func AccountRecover(
 		Notes: []string{
 			l.GetD(EMAILS_DOMAIN, "If you did not request a password reset, please ignore this email."),
 		},
+		Help: helpRecover(l),
 	})
 	return &mailing.Message{
 		Template:   "account_recover",

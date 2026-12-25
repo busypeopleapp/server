@@ -41,6 +41,7 @@ func ProjectAdminRevoked(
 				"If you think this is an error, please contact a project administrator.",
 			),
 		},
+		Help: helpProjects(l),
 	})
 	return &mailing.Message{
 		Template:  "project_admin_revoked",

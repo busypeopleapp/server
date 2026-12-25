@@ -245,6 +245,7 @@ func (i *Instance) SendCode(ctx context.Context, token string, l i18n.Locale) er
 	}
 	if _, err = i.mailing.NewMail(ctx, mails.GuestCode(l, link.Workspace, mails.GuestCodeData{
 		Email: link.Invitation.Email, Code: code, ExpiresAt: now.Add(CodeLifetime),
+		Call: link.Invitation.Kind() == KindCall,
 	}), tx[0]); err != nil {
 		return fmt.Errorf("failed to queue a code: %w", err)
 	}

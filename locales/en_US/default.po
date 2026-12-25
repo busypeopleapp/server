@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 20:30+0100\n"
+"POT-Creation-Date: 2026-12-25 14:43+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -543,7 +543,7 @@ msgstr ""
 msgid "%w: SAML response: %w"
 msgstr ""
 
-#: internal/pkg/sfu/config.go:97
+#: internal/pkg/sfu/config.go:102
 #, go-format
 msgid ""
 "%w: SFU_CONTROL_URL (the API's public address) and SFU_CONTROL_KEY (the key "
@@ -1752,7 +1752,7 @@ msgstr ""
 msgid "a group needs at least 3 people and no more than the workspace allows"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:216
+#: internal/pkg/mailing/message.go:233
 msgid "a mail goes to a user or to an address, not both"
 msgstr ""
 
@@ -1913,7 +1913,7 @@ msgstr ""
 msgid "add a new option of up to 200 characters, to a poll with fewer than 20"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:219
+#: internal/pkg/mailing/message.go:236
 msgid "address is invalid"
 msgstr ""
 
@@ -2632,7 +2632,7 @@ msgstr ""
 msgid "expected setting type %v, got %v from database"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:172
+#: internal/pkg/mailing/message.go:176
 msgid "expiration is missing"
 msgstr ""
 
@@ -3386,7 +3386,7 @@ msgstr ""
 msgid "failed to create GCM: %w"
 msgstr ""
 
-#: internal/pkg/sfu/media.go:125
+#: internal/pkg/sfu/media.go:138
 #, go-format
 msgid "failed to create a peer connection: %w"
 msgstr ""
@@ -4140,17 +4140,17 @@ msgstr ""
 msgid "failed to generate a token: %w"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:256
+#: internal/pkg/mailing/message.go:273
 #, go-format
 msgid "failed to generate action link: %w"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:268
+#: internal/pkg/mailing/message.go:291
 #, go-format
 msgid "failed to generate choice link: %w"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:250
+#: internal/pkg/mailing/message.go:267
 #, go-format
 msgid "failed to generate contact link: %w"
 msgstr ""
@@ -4163,6 +4163,11 @@ msgstr ""
 #: internal/pkg/rest/openapi3.go:1361
 #, go-format
 msgid "failed to generate headers: %w"
+msgstr ""
+
+#: internal/pkg/mailing/message.go:285
+#, go-format
+msgid "failed to generate help link: %w"
 msgstr ""
 
 #: internal/pkg/signin/grant.go:205
@@ -4231,7 +4236,7 @@ msgstr ""
 msgid "failed to generate schema: %w"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:262
+#: internal/pkg/mailing/message.go:279
 #, go-format
 msgid "failed to generate secondary link: %w"
 msgstr ""
@@ -4347,7 +4352,7 @@ msgstr ""
 msgid "failed to get document: %w"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:301
+#: internal/pkg/mailing/message.go:324
 #, go-format
 msgid "failed to get domain setting: %w"
 msgstr ""
@@ -4362,12 +4367,12 @@ msgstr ""
 msgid "failed to get folder: %w"
 msgstr ""
 
-#: internal/pkg/mailing/outbox.go:97
+#: internal/pkg/mailing/outbox.go:115
 #, go-format
 msgid "failed to get from address setting: %w"
 msgstr ""
 
-#: internal/pkg/mailing/outbox.go:101
+#: internal/pkg/mailing/outbox.go:119
 #, go-format
 msgid "failed to get from name setting: %w"
 msgstr ""
@@ -4383,13 +4388,18 @@ msgstr ""
 msgid "failed to get groups: %w"
 msgstr ""
 
+#: internal/pkg/mailing/outbox.go:76
+#, go-format
+msgid "failed to get help links setting: %w"
+msgstr ""
+
 #: internal/pkg/workspaces/link.go:59 internal/pkg/workspaces/workspace.go:165
-#: internal/pkg/mailing/message.go:294
+#: internal/pkg/mailing/message.go:317
 #, go-format
 msgid "failed to get insecure mode setting: %w"
 msgstr ""
 
-#: internal/pkg/mailing/outbox.go:91
+#: internal/pkg/mailing/outbox.go:70
 #, go-format
 msgid "failed to get legal text setting: %w"
 msgstr ""
@@ -4487,7 +4497,7 @@ msgstr ""
 msgid "failed to get smtp local name: %w"
 msgstr ""
 
-#: internal/pkg/mailing/client.go:37 internal/pkg/mailing/module.go:163
+#: internal/pkg/mailing/client.go:37 internal/pkg/mailing/module.go:167
 #, go-format
 msgid "failed to get smtp server address: %w"
 msgstr ""
@@ -4610,7 +4620,7 @@ msgstr ""
 msgid "failed to get user workspaces: %w"
 msgstr ""
 
-#: internal/pkg/mailing/outbox.go:120
+#: internal/pkg/mailing/outbox.go:138
 #: internal/pkg/mailing/handlers/project_mail.go:40
 #: internal/pkg/mailing/handlers/workspace_added_member.go:33
 #: internal/pkg/mailing/handlers/workspace_grant_admin.go:35
@@ -4643,7 +4653,7 @@ msgstr ""
 msgid "failed to get workspace members batch: %w"
 msgstr ""
 
-#: internal/pkg/workspaces/link.go:43 internal/pkg/mailing/outbox.go:74
+#: internal/pkg/workspaces/link.go:43 internal/pkg/mailing/outbox.go:94
 #: internal/pkg/documents/mentions.go:213
 #: internal/pkg/mailing/handlers/project_mail.go:55
 #: internal/pkg/mailing/handlers/workspace_added_member.go:43
@@ -4695,7 +4705,7 @@ msgstr ""
 msgid "failed to initialize a stdlib logger: %w"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:92
+#: internal/pkg/mailing/module.go:96
 #, go-format
 msgid "failed to initialize mailer: %w"
 msgstr ""
@@ -5229,7 +5239,7 @@ msgstr ""
 msgid "failed to lookup: %w"
 msgstr ""
 
-#: internal/pkg/guests/sessions.go:448
+#: internal/pkg/guests/sessions.go:449
 #, go-format
 msgid "failed to make a code: %w"
 msgstr ""
@@ -5286,7 +5296,7 @@ msgstr ""
 msgid "failed to marshal config: %w"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:199
+#: internal/pkg/mailing/message.go:185
 #, go-format
 msgid "failed to marshal mail data: %w"
 msgstr ""
@@ -6003,7 +6013,7 @@ msgstr ""
 msgid "failed to place a call: %w"
 msgstr ""
 
-#: internal/pkg/mailing/outbox.go:86
+#: internal/pkg/mailing/outbox.go:106
 #, go-format
 msgid "failed to prepare mail data: %w"
 msgstr ""
@@ -6250,7 +6260,7 @@ msgstr ""
 msgid "failed to queue a calendar mail: %w"
 msgstr ""
 
-#: internal/pkg/guests/sessions.go:249
+#: internal/pkg/guests/sessions.go:250
 #, go-format
 msgid "failed to queue a code: %w"
 msgstr ""
@@ -7308,7 +7318,7 @@ msgstr ""
 msgid "failed to register %s handler: %w"
 msgstr ""
 
-#: internal/pkg/sfu/media.go:112
+#: internal/pkg/sfu/media.go:125
 #, go-format
 msgid "failed to register %s: %w"
 msgstr ""
@@ -7323,7 +7333,7 @@ msgstr ""
 msgid "failed to register sender for channel %s: %w"
 msgstr ""
 
-#: internal/pkg/sfu/media.go:44
+#: internal/pkg/sfu/media.go:46
 #, go-format
 msgid "failed to register the audio level extension: %w"
 msgstr ""
@@ -7333,7 +7343,7 @@ msgstr ""
 msgid "failed to register the followers handler: %w"
 msgstr ""
 
-#: internal/pkg/sfu/media.go:53
+#: internal/pkg/sfu/media.go:55
 #, go-format
 msgid "failed to register the interceptors: %w"
 msgstr ""
@@ -7353,7 +7363,7 @@ msgstr ""
 msgid "failed to register the reminder tasks handler: %w"
 msgstr ""
 
-#: internal/pkg/sfu/media.go:47
+#: internal/pkg/sfu/media.go:49
 #, go-format
 msgid "failed to register the simulcast extensions: %w"
 msgstr ""
@@ -7895,7 +7905,7 @@ msgstr ""
 msgid "failed to unlink the identity: %w"
 msgstr ""
 
-#: internal/pkg/mailing/outbox.go:82
+#: internal/pkg/mailing/outbox.go:102
 #, go-format
 msgid "failed to unmarshal mail data: %w"
 msgstr ""
@@ -9450,7 +9460,7 @@ msgstr ""
 msgid "invalid TURN username"
 msgstr ""
 
-#: internal/pkg/sfu/media.go:58
+#: internal/pkg/sfu/media.go:60
 #, go-format
 msgid "invalid UDP port range: %w"
 msgstr ""
@@ -9483,7 +9493,7 @@ msgstr ""
 msgid "invalid access level"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:183
+#: internal/pkg/mailing/message.go:202
 #, go-format
 msgid "invalid action link: %w"
 msgstr ""
@@ -9591,7 +9601,7 @@ msgstr ""
 msgid "invalid chat visibility"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:193
+#: internal/pkg/mailing/message.go:217
 #, go-format
 msgid "invalid choice link: %w"
 msgstr ""
@@ -9623,7 +9633,7 @@ msgstr ""
 msgid "invalid connection configuration"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:177
+#: internal/pkg/mailing/message.go:196
 #, go-format
 msgid "invalid contact preferences link: %w"
 msgstr ""
@@ -9742,6 +9752,11 @@ msgstr ""
 msgid "invalid header: %w"
 msgstr ""
 
+#: internal/pkg/mailing/message.go:212
+#, go-format
+msgid "invalid help link: %w"
+msgstr ""
+
 #: pkg/validators/network.go:38
 msgid "invalid hostname: does not resolve"
 msgstr ""
@@ -9839,6 +9854,11 @@ msgstr ""
 
 #: internal/pkg/rest/labelsrest/errors.go:90
 msgid "invalid list in label filter"
+msgstr ""
+
+#: internal/pkg/sfu/media.go:67
+#, go-format
+msgid "invalid listen address: %q"
 msgstr ""
 
 #: internal/pkg/users/get.go:31
@@ -10001,7 +10021,7 @@ msgstr ""
 msgid "invalid project user"
 msgstr ""
 
-#: internal/pkg/sfu/media.go:66
+#: internal/pkg/sfu/media.go:79
 #, go-format
 msgid "invalid public addresses: %w"
 msgstr ""
@@ -10075,7 +10095,7 @@ msgstr ""
 msgid "invalid search start"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:188
+#: internal/pkg/mailing/message.go:207
 #, go-format
 msgid "invalid secondary link: %w"
 msgstr ""
@@ -10391,15 +10411,15 @@ msgstr ""
 msgid "line %d: node of kind %d: %w"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:234
+#: internal/pkg/mailing/message.go:251
 msgid "link URL is missing"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:241
+#: internal/pkg/mailing/message.go:258
 msgid "link is not an absolute or relative URL"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:231
+#: internal/pkg/mailing/message.go:248
 msgid "link text is missing"
 msgstr ""
 
@@ -10684,7 +10704,7 @@ msgstr ""
 msgid "no logo"
 msgstr ""
 
-#: internal/pkg/mailing/outbox.go:216
+#: internal/pkg/mailing/outbox.go:234
 msgid "no mailer client available"
 msgstr ""
 
@@ -11978,7 +11998,7 @@ msgstr ""
 msgid "smtp server address is empty"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:166
+#: internal/pkg/mailing/module.go:170
 msgid "smtp server address must be set to enable mailing"
 msgstr ""
 
@@ -12166,7 +12186,7 @@ msgstr ""
 msgid "sub_tasks=nested cannot be combined with parent_task"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:167
+#: internal/pkg/mailing/message.go:171
 msgid "subject is missing or empty"
 msgstr ""
 
@@ -13405,7 +13425,7 @@ msgstr ""
 msgid "user is banned from this chat"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:211
+#: internal/pkg/mailing/message.go:228
 msgid "user is invalid"
 msgstr ""
 
@@ -13506,7 +13526,7 @@ msgstr ""
 msgid "workspace does not exist"
 msgstr ""
 
-#: internal/pkg/mailing/message.go:162
+#: internal/pkg/mailing/message.go:166
 msgid "workspace is invalid"
 msgstr ""
 
@@ -14291,7 +14311,7 @@ msgctxt "setting category description"
 msgid "Common application settings"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:137
+#: internal/pkg/mailing/module.go:141
 msgctxt "setting category description"
 msgid "Email delivery and SMTP settings"
 msgstr ""
@@ -14516,7 +14536,7 @@ msgctxt "setting category title"
 msgid "Integrations"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:133
+#: internal/pkg/mailing/module.go:137
 msgctxt "setting category title"
 msgid "Mailing"
 msgstr ""
@@ -14572,6 +14592,13 @@ msgid ""
 "Absolute path of mermaid-cli (mmdc), which draws diagrams in HTML, PDF and "
 "Word exports; empty looks for mmdc in the server's PATH. Without it, exports "
 "show a placeholder"
+msgstr ""
+
+#: internal/pkg/mailing/module.go:326
+msgctxt "setting description"
+msgid ""
+"Add to every email a link to the page of the BusyPeople documentation about "
+"it"
 msgstr ""
 
 #: internal/pkg/integrations/settings.go:160
@@ -14734,7 +14761,7 @@ msgid ""
 "key, then remove the old one. Empty, no SaaS manages this instance"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:349
+#: internal/pkg/mailing/module.go:366
 msgctxt "setting description"
 msgid "Enable debug logging for the SMTP client"
 msgstr ""
@@ -14760,7 +14787,7 @@ msgid ""
 "server call its own network."
 msgstr ""
 
-#: internal/pkg/mailing/module.go:249
+#: internal/pkg/mailing/module.go:253
 msgctxt "setting description"
 msgid "Force an SSL connection for SMTP"
 msgstr ""
@@ -14792,7 +14819,7 @@ msgctxt "setting description"
 msgid "Highest number of people in a call a workspace can allow"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:236
+#: internal/pkg/mailing/module.go:240
 msgctxt "setting description"
 msgid "Hostname sent to the SMTP server with the HELO command"
 msgstr ""
@@ -14879,7 +14906,7 @@ msgid ""
 "at most; 0 turns trusted browsers off"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:322
+#: internal/pkg/mailing/module.go:339
 msgctxt "setting description"
 msgid ""
 "How many emails can be sent in one batch of the outbox (every 10 seconds)"
@@ -14906,7 +14933,7 @@ msgid ""
 "in a day (UTC), together: 1 to 100000"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:336
+#: internal/pkg/mailing/module.go:353
 msgctxt "setting description"
 msgid ""
 "How many times should mailer try to resend an email if it fails (0 = no "
@@ -15094,7 +15121,7 @@ msgid ""
 "is used, which only gives the country."
 msgstr ""
 
-#: internal/pkg/mailing/module.go:309
+#: internal/pkg/mailing/module.go:313
 msgctxt "setting description"
 msgid ""
 "Line at the bottom of every email, such as the name and address of the "
@@ -15118,7 +15145,7 @@ msgid ""
 "longer one fails"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:283
+#: internal/pkg/mailing/module.go:287
 msgctxt "setting description"
 msgid "Mail address used as sender for outgoing emails"
 msgstr ""
@@ -15307,7 +15334,7 @@ msgctxt "setting description"
 msgid "Most webhook deliveries waiting for each integration"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:296
+#: internal/pkg/mailing/module.go:300
 msgctxt "setting description"
 msgid "Name used as sender for outgoing emails"
 msgstr ""
@@ -15396,12 +15423,12 @@ msgid ""
 "reactions, polls, pins), except for the exempt members; reading stays open"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:179
+#: internal/pkg/mailing/module.go:183
 msgctxt "setting description"
 msgid "SMTP server address, may be a hostname or an IP (v4 or V6)"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:222
+#: internal/pkg/mailing/module.go:226
 msgctxt "setting description"
 msgid "SMTP server password"
 msgstr ""
@@ -15471,7 +15498,7 @@ msgctxt "setting description"
 msgid "Should use insecure protocols (HTTP, no TLS, etc.)"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:266
+#: internal/pkg/mailing/module.go:270
 msgctxt "setting description"
 msgid "Skip the verification of the SMTP server's SSL certificate"
 msgstr ""
@@ -15565,7 +15592,7 @@ msgid ""
 "and milestone descriptions keep working"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:209
+#: internal/pkg/mailing/module.go:213
 msgctxt "setting description"
 msgid "Username used for authentication"
 msgstr ""
@@ -15922,6 +15949,11 @@ msgctxt "setting title"
 msgid "Guest access"
 msgstr ""
 
+#: internal/pkg/mailing/module.go:322
+msgctxt "setting title"
+msgid "Help links"
+msgstr ""
+
 #: internal/pkg/metrics/exportersettings/settings.go:183
 msgctxt "setting title"
 msgid "IPs allowed to read metrics"
@@ -15994,7 +16026,7 @@ msgctxt "setting title"
 msgid "Late mails"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:305
+#: internal/pkg/mailing/module.go:309
 msgctxt "setting title"
 msgid "Legal text"
 msgstr ""
@@ -16029,7 +16061,7 @@ msgctxt "setting title"
 msgid "Longest trash retention"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:151
+#: internal/pkg/mailing/module.go:155
 msgctxt "setting title"
 msgid "Mailing enabled"
 msgstr ""
@@ -16169,12 +16201,12 @@ msgctxt "setting title"
 msgid "OpenAPI specifications"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:318
+#: internal/pkg/mailing/module.go:335
 msgctxt "setting title"
 msgid "Outbox batch size"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:332
+#: internal/pkg/mailing/module.go:349
 msgctxt "setting title"
 msgid "Outbox max retries"
 msgstr ""
@@ -16268,42 +16300,42 @@ msgctxt "setting title"
 msgid "Require a second factor"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:345
+#: internal/pkg/mailing/module.go:362
 msgctxt "setting title"
 msgid "SMTP debug logging"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:245
+#: internal/pkg/mailing/module.go:249
 msgctxt "setting title"
 msgid "SMTP force SSL"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:232
+#: internal/pkg/mailing/module.go:236
 msgctxt "setting title"
 msgid "SMTP local hostname"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:218
+#: internal/pkg/mailing/module.go:222
 msgctxt "setting title"
 msgid "SMTP password"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:175
+#: internal/pkg/mailing/module.go:179
 msgctxt "setting title"
 msgid "SMTP server address"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:195
+#: internal/pkg/mailing/module.go:199
 msgctxt "setting title"
 msgid "SMTP server port"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:262
+#: internal/pkg/mailing/module.go:266
 msgctxt "setting title"
 msgid "SMTP skip SSL verify"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:205
+#: internal/pkg/mailing/module.go:209
 msgctxt "setting title"
 msgid "SMTP username"
 msgstr ""
@@ -16323,12 +16355,12 @@ msgctxt "setting title"
 msgid "Security keys and passkeys"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:292
+#: internal/pkg/mailing/module.go:296
 msgctxt "setting title"
 msgid "Sender display name"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:279
+#: internal/pkg/mailing/module.go:283
 msgctxt "setting title"
 msgid "Sender email address"
 msgstr ""
@@ -16532,13 +16564,13 @@ msgctxt "setting warning"
 msgid "Setting this to true may compromise security"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:270
+#: internal/pkg/mailing/module.go:274
 msgctxt "setting warning"
 msgid ""
 "Should be false in most cases since it makes the SSL connection vulnerable"
 msgstr ""
 
-#: internal/pkg/mailing/module.go:253
+#: internal/pkg/mailing/module.go:257
 msgctxt "setting warning"
 msgid ""
 "Should be false in most cases since the authentication mechanism should use "

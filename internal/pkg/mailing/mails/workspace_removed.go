@@ -34,6 +34,7 @@ func WorkspaceRemoved(
 				"If you think this is an error, please contact the workspace administrator.",
 			),
 		},
+		Help: helpMissing(l),
 	})
 	return &mailing.Message{
 		Template:  "workspace_removed",

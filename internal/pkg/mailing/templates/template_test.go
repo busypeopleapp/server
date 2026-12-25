@@ -69,6 +69,9 @@ func Test_Templates(t *testing.T) {
 		LegalText:  "BusyPeople - Paris",
 	}
 
+	digest.Help = &mailing.MessageDataLink{Text: "How it works", Link: "https://docs.x.test/en/page/"}
+	invitation.Help = digest.Help
+
 	t.Run("ledger: rows with their subject stressed, escaped, the logo inline", func(t *testing.T) {
 		out := renderHTML(t, digest)
 		assert.Contains(t, out, `lang="fr"`)
@@ -167,6 +170,14 @@ func Test_Templates(t *testing.T) {
 				}
 			}
 		}
+	})
+
+	t.Run("help: the page of the documentation, in both layouts", func(t *testing.T) {
+		for _, data := range []mailing.MessageData{digest, invitation} {
+			assert.Contains(t, renderHTML(t, data), `href="https://docs.x.test/en/page/"`)
+			assert.Contains(t, renderText(t, data), "\nHow it works: https://docs.x.test/en/page/\n")
+		}
+		assert.NotContains(t, renderHTML(t, outside), "docs.x.test", "a mail queued without one")
 	})
 
 	if dir := os.Getenv("BP_MAIL_PREVIEW_DIR"); dir != "" {

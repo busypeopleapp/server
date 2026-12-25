@@ -52,6 +52,7 @@ func NewUserConfirm(
 		Notes: []string{
 			l.GetD(EMAILS_DOMAIN, "If you think this is an error, please ignore this email."),
 		},
+		Help: helpWhatIs(l),
 	})
 	return &mailing.Message{
 		Template:   "new_user_confirm",

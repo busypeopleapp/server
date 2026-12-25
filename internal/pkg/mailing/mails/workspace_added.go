@@ -38,6 +38,7 @@ func WorkspaceAdded(
 		Notes: []string{
 			l.GetD(EMAILS_DOMAIN, "If you do not recognize this workspace, please ignore this email."),
 		},
+		Help: helpWorkspaces(l),
 	})
 	return &mailing.Message{
 		Template:  "workspace_added",

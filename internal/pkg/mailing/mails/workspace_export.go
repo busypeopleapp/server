@@ -57,6 +57,7 @@ func WorkspaceExportReady(
 			l.GetD(EMAILS_DOMAIN, "The archive is deleted on %s.", day),
 			l.GetD(EMAILS_DOMAIN, "Keep it safe: it holds personal data."),
 		},
+		Help: helpYourData(l),
 	})
 	return &mailing.Message{
 		Template:  "workspace_export_ready",
@@ -91,6 +92,7 @@ func WorkspaceExportFailed(
 		Notes: []string{
 			l.GetD(EMAILS_DOMAIN, "If it fails again, please contact the instance administrator."),
 		},
+		Help: helpYourData(l),
 	})
 	return &mailing.Message{
 		Template:  "workspace_export_failed",

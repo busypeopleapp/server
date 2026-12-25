@@ -29,6 +29,7 @@ The `mailing` package queues emails into a database outbox and delivers them in 
 | `mailing.enabled`          | bool   | `false`                        | Enable/disable mailing                        |
 | `mailing.from.address`     | string | `noreply@dev.busypeople.email` | Sender email address                          |
 | `mailing.from.name`        | string | `BusyPeople`                   | Sender display name                           |
+| `mailing.help_links`       | bool   | `true`                         | Link every email to its documentation page    |
 | `mailing.legal_text`       | string | `""`                           | Last footer line (who sends); none when empty |
 | `mailing.outbox.retry`     | uint8  | `0`                            | Max retries for a failed email (0 = no retry) |
 | `mailing.outbox.volume`    | uint32 | `100`                          | Emails per batch (every 10s)                  |
@@ -84,6 +85,7 @@ msg := &mailing.Message{
 | `Secondary`                       | A link beside the button                                                                                                       |
 | `Choices`                         | Buttons of the same weight above the action, on a ledger: the answers to an invitation                                         |
 | `Notes`                           | Small print under the actions                                                                                                  |
+| `Help`                            | The page of the documentation about it, a link under the notes                                                                 |
 | `FooterNote`                      | First footer line (how often a digest comes)                                                                                   |
 | `LegalText`, `ContactPreferences` | Last footer line                                                                                                               |
 | `Calendar`                        | Not shown: an iCalendar document (`METHOD:PUBLISH`), attached as `invite.ics`                                                  |
@@ -93,6 +95,8 @@ A mail goes to a user (`Recipient`) or to the email address of someone without a
 `ContactPreferences` is only for the mails their reader can turn off: the notifications and chat digests, which link to the web app's preferences. The others are always sent, so they have none. `LegalText` is not queued: sending sets it from `mailing.legal_text`, the same text in every language, and a mail without it has no such line.
 
 The calendar file is published (`METHOD:PUBLISH`), not requested: with `REQUEST`, calendar apps show answer buttons of their own, whose answers go by mail, which the server does not receive.
+
+Every mail has a `Help`: the page of the [user documentation](https://docs.busypeople.app) about what it says, in the mail's language, in English when the documentation is not written in it. The pages are in [`mails/docs.go`](mails/docs.go); a page that moves there must change here too. An instance turns these links off with `mailing.help_links`, read when the mail is sent.
 
 Links opened before signing in (an invitation, a password reset, a signup confirmation) carry the recipient's language as `?locale=fr_FR` (`mails.LocaleParam`), so the page shows in it. Links can be relative (`/path`) or absolute (`https://...`). Relative links are resolved using the `app_domain` and `insecure_mode` settings, on the mail's workspace (`<slug>.<domain>`), or on the instance admin UI (`admin.<domain>`) for a mail without a workspace: never on the bare domain.
 

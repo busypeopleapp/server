@@ -47,6 +47,10 @@ const (
 	// settingsFromName is the sender display name.
 	// Setting type: string.
 	settingsFromName settings.Key = "from.name"
+	// settingsHelpLinks adds to every email a link to the page of the
+	// documentation about it.
+	// Setting type: bool.
+	settingsHelpLinks settings.Key = "help_links"
 	// settingsLegalText is the line at the bottom of every email telling who
 	// sends it; none when empty.
 	// Setting type: string.
@@ -309,6 +313,19 @@ func init() {
 			Description: i18n.DefaultLocale.GetC(
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"Line at the bottom of every email, such as the name and address of the organization that sends it. The same in every language; left out when empty.",
+			),
+		},
+		settings.RegisterParams{
+			Key:      settingsHelpLinks,
+			Category: settingsCategory,
+			Default:  true,
+			Title: i18n.DefaultLocale.GetC(
+				settings.SETTING_TITLE_CONTEXT,
+				"Help links",
+			),
+			Description: i18n.DefaultLocale.GetC(
+				settings.SETTING_DESCRIPTION_CONTEXT,
+				"Add to every email a link to the page of the BusyPeople documentation about it",
 			),
 		},
 		settings.RegisterParams{

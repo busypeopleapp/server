@@ -20,10 +20,12 @@ func SessionsEndedByAdmin(_ context.Context, user users.User, workspace types.Nu
 			"An administrator of your workspace signed you out of it on all your devices. Sign in again to go on.",
 		)
 	}
-	return securityMail(l, user, workspace, "sessions_ended_by_admin",
+	msg := securityMail(l, user, workspace, "sessions_ended_by_admin",
 		l.GetDC(EMAILS_DOMAIN, "preview_text", "An administrator signed you out"),
 		l.GetD(EMAILS_DOMAIN, "An administrator signed you out"),
 		lead,
 		l.GetD(EMAILS_DOMAIN, "If you do not know why, contact your administrator."),
-	), nil
+	)
+	msg.Data.Help = helpCannotSignIn(l)
+	return msg, nil
 }

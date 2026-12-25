@@ -52,6 +52,7 @@ func NotificationsDigest(
 			Text: l.GetD(EMAILS_DOMAIN, "Manage my notification emails"),
 			Link: emailPreferencesPath,
 		},
+		Help: helpNotifications(l),
 	})
 
 	// @gettext:%s is the workspace name

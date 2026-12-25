@@ -97,6 +97,7 @@ func WorkspaceInvitation(
 		Notes: []string{
 			l.GetD(EMAILS_DOMAIN, "If you do not expect this invitation, please ignore this email."),
 		},
+		Help: helpActivate(l),
 	})
 
 	return &mailing.Message{

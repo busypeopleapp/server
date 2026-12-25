@@ -115,6 +115,7 @@ func securityMail(
 		Title:       title,
 		Lead:        lead,
 		Notes:       []string{note},
+		Help:        helpProtectAccount(l),
 	})
 	return &mailing.Message{
 		Template:   template,
