@@ -60,6 +60,10 @@ func (r *Resources) RegisterCallRoutes(s *rest.Server) {
 		route.WithDecodeBody(),
 		route.WithResponse(http.StatusOK, &callsrest.CallAccessOutput{},
 			loc.GetD(route.SPECS_DOC_DOMAIN, "The call and how to join it")),
+		route.WithResponse(http.StatusServiceUnavailable, &resterrors.Error{}, loc.GetD(
+			route.SPECS_DOC_DOMAIN,
+			"No media server can carry the call for now (NoMediaServer)",
+		)),
 		route.WithResponse(http.StatusConflict, resterrors.NewGuestCallWaiting(), loc.GetD(
 			route.SPECS_DOC_DOMAIN,
 			"Nobody from the workspace is in the call yet (GuestCallWaiting), it is full (GuestCallFull), or the event did not start yet (EventCallNotOpen, with data.opens_at)",

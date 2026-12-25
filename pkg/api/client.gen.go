@@ -2762,6 +2762,7 @@ const (
 	MfaRequired                  ResterrorsErrorType = "MfaRequired"
 	MfaTooManyAttempts           ResterrorsErrorType = "MfaTooManyAttempts"
 	NoMailing                    ResterrorsErrorType = "NoMailing"
+	NoMediaServer                ResterrorsErrorType = "NoMediaServer"
 	NoPDF                        ResterrorsErrorType = "NoPDF"
 	NoRealtime                   ResterrorsErrorType = "NoRealtime"
 	NoRenderer                   ResterrorsErrorType = "NoRenderer"
@@ -2919,6 +2920,8 @@ func (e ResterrorsErrorType) Valid() bool {
 	case MfaTooManyAttempts:
 		return true
 	case NoMailing:
+		return true
+	case NoMediaServer:
 		return true
 	case NoPDF:
 		return true
@@ -5618,7 +5621,7 @@ type CallsrestCallAccessOutput struct {
 	// IceServers STUN and TURN servers; absent until configured
 	IceServers *[]CallsrestICEServerOutput `json:"ice_servers,omitempty"`
 
-	// Sfu The media server and its token; absent until one is configured
+	// Sfu The media server and its token; absent while no media server is registered
 	Sfu *struct {
 		// ExpiresAt When the token expires
 		ExpiresAt time.Time `json:"expires_at"`
@@ -15877,6 +15880,9 @@ type Error501 = ResterrorsError
 
 // Error503 defines model for error503.
 type Error503 = ResterrorsError
+
+// Error503NoMediaServerCanCarryTheCallForNowNoMediaServer defines model for error503NoMediaServerCanCarryTheCallForNowNoMediaServer.
+type Error503NoMediaServerCanCarryTheCallForNowNoMediaServer = ResterrorsError
 
 // AuthSsoConnectionLinkPostParams defines parameters for AuthSsoConnectionLinkPost.
 type AuthSsoConnectionLinkPostParams struct {
@@ -73205,7 +73211,7 @@ type CalendarsEventsIdCallPostResponse struct {
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *Error503
+	JSON503 *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -73254,7 +73260,7 @@ func (r CalendarsEventsIdCallPostResponse) GetJSON500() *Error500 {
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r CalendarsEventsIdCallPostResponse) GetJSON503() *Error503 {
+func (r CalendarsEventsIdCallPostResponse) GetJSON503() *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer {
 	return r.JSON503
 }
 
@@ -73392,7 +73398,7 @@ type CalendarsEventsIdCallJoinPostResponse struct {
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *Error503
+	JSON503 *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -73441,7 +73447,7 @@ func (r CalendarsEventsIdCallJoinPostResponse) GetJSON500() *Error500 {
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r CalendarsEventsIdCallJoinPostResponse) GetJSON503() *Error503 {
+func (r CalendarsEventsIdCallJoinPostResponse) GetJSON503() *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer {
 	return r.JSON503
 }
 
@@ -78528,7 +78534,7 @@ type ChatsIdCallsPostResponse struct {
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *Error503
+	JSON503 *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -78567,7 +78573,7 @@ func (r ChatsIdCallsPostResponse) GetJSON500() *Error500 {
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ChatsIdCallsPostResponse) GetJSON503() *Error503 {
+func (r ChatsIdCallsPostResponse) GetJSON503() *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer {
 	return r.JSON503
 }
 
@@ -79137,7 +79143,7 @@ type ChatsIdCallsCallIdJoinPostResponse struct {
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *Error503
+	JSON503 *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -79176,7 +79182,7 @@ func (r ChatsIdCallsCallIdJoinPostResponse) GetJSON500() *Error500 {
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r ChatsIdCallsCallIdJoinPostResponse) GetJSON503() *Error503 {
+func (r ChatsIdCallsCallIdJoinPostResponse) GetJSON503() *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer {
 	return r.JSON503
 }
 
@@ -93890,7 +93896,7 @@ type GuestCallJoinPostResponse struct {
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *Error500
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *Error503
+	JSON503 *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -93949,7 +93955,7 @@ func (r GuestCallJoinPostResponse) GetJSON500() *Error500 {
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GuestCallJoinPostResponse) GetJSON503() *Error503 {
+func (r GuestCallJoinPostResponse) GetJSON503() *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer {
 	return r.JSON503
 }
 
@@ -132129,7 +132135,7 @@ func ParseCalendarsEventsIdCallPostResponse(rsp *http.Response) (*CalendarsEvent
 		response.JSON500 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest Error503
+		var dest Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -132289,7 +132295,7 @@ func ParseCalendarsEventsIdCallJoinPostResponse(rsp *http.Response) (*CalendarsE
 		response.JSON500 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest Error503
+		var dest Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -136905,7 +136911,7 @@ func ParseChatsIdCallsPostResponse(rsp *http.Response) (*ChatsIdCallsPostRespons
 		response.JSON500 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest Error503
+		var dest Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -137421,7 +137427,7 @@ func ParseChatsIdCallsCallIdJoinPostResponse(rsp *http.Response) (*ChatsIdCallsC
 		response.JSON500 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest Error503
+		var dest Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -150391,7 +150397,7 @@ func ParseGuestCallJoinPostResponse(rsp *http.Response) (*GuestCallJoinPostRespo
 		response.JSON500 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest Error503
+		var dest Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

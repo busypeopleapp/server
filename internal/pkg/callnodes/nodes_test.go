@@ -9,8 +9,11 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/pashagolub/pgxmock/v6"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"busypeople.tech/server/internal/pkg/broker"
+	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
@@ -350,6 +353,13 @@ func Test_Delete(t *testing.T) {
 		m.write.ExpectBegin()
 		m.expectLock(n)
 		m.expectRead(n, 2, 5, 1)
+		ws, calls := types.NewIDV7Random(), []types.IDV7{types.NewIDV7Random(), types.NewIDV7Random()}
+		m.expectCalls(n, ws, calls...)
+		for _, call := range calls {
+			m.broker.On("Publish", mock.Anything, broker.ChannelNormal, messages.NewCallNodeLost(ws, call), mock.Anything).
+				Return(types.NewIDV7Random(), nil).
+				Once()
+		}
 		m.write.ExpectExec("-- name: DeleteCallNode :exec").
 			WithArgs(n.ID).
 			WillReturnResult(pgxmock.NewResult("DELETE", 1))
@@ -367,6 +377,7 @@ func Test_Delete(t *testing.T) {
 		m.write.ExpectBegin()
 		m.expectLock(n)
 		m.expectRead(n, 0, 0, 0)
+		m.expectCalls(n, types.IDV7{})
 		m.write.ExpectExec("-- name: DeleteCallNode :exec").
 			WithArgs(n.ID).
 			WillReturnResult(pgxmock.NewResult("DELETE", 1))

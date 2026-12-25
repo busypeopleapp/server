@@ -10,6 +10,7 @@ import (
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/callsrest"
+	"busypeople.tech/server/internal/pkg/rest/resterrors"
 	"busypeople.tech/server/internal/pkg/rest/route"
 	"busypeople.tech/server/pkg/slicesteroid"
 )
@@ -172,6 +173,10 @@ func (r *Resources) RegisterPostCallRoute(s *rest.Server) {
 			&callsrest.CallAccessOutput{},
 			loc.GetD(route.SPECS_DOC_DOMAIN, "The call and how to join it"),
 		),
+		route.WithResponse(http.StatusServiceUnavailable, &resterrors.Error{}, loc.GetD(
+			route.SPECS_DOC_DOMAIN,
+			"No media server can carry the call for now (NoMediaServer)",
+		)),
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Start a call")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
@@ -195,6 +200,10 @@ func (r *Resources) RegisterPostJoinCallRoute(s *rest.Server) {
 			&callsrest.CallAccessOutput{},
 			loc.GetD(route.SPECS_DOC_DOMAIN, "The call and how to join it"),
 		),
+		route.WithResponse(http.StatusServiceUnavailable, &resterrors.Error{}, loc.GetD(
+			route.SPECS_DOC_DOMAIN,
+			"No media server can carry the call for now (NoMediaServer)",
+		)),
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Join a call")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,

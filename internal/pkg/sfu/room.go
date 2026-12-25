@@ -8,7 +8,8 @@ import (
 
 	"go.uber.org/zap"
 
-	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/callcontrol"
+	"busypeople.tech/server/internal/pkg/roomtoken"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -36,7 +37,7 @@ type room struct {
 	quota  *time.Timer
 }
 
-func newRoom(i *Instance, c chats.RoomClaims) *room {
+func newRoom(i *Instance, c roomtoken.Claims) *room {
 	r := &room{
 		instance:  i,
 		workspace: c.Workspace,
@@ -165,8 +166,9 @@ func (r *room) join(s *session, re *int64) int {
 	r.scheduleEnd(s.claims.EndsAt)
 	p.kind = s.claims.Kind
 	p.sess = s
-	p.issuedAt = s.claims.IssuedAt
+	p.issuedAt, p.keyID = s.claims.IssuedAt, s.claims.KeyID
 	p.gen++
+	r.instance.control.DeviceBack(r.callID, p.user, p.device)
 	s.send(OutFrame{Type: FrameJoined, Re: re, Session: s.id, Participants: r.others(p)})
 	RoomsJoinsTotal.Inc()
 	if fresh {
@@ -182,7 +184,7 @@ func (r *room) join(s *session, re *int64) int {
 
 // full tells whether a person would exceed the room's size: devices of
 // people already in the room always get in.
-func (r *room) full(c chats.RoomClaims) bool {
+func (r *room) full(c roomtoken.Claims) bool {
 	if c.MaxPeople <= 0 {
 		return false
 	}
@@ -225,12 +227,18 @@ func (r *room) detach(s *session, leaving bool) {
 		r.remove(p, "left")
 		return
 	}
+	r.wait(p)
+}
+
+// wait keeps a device that lost its session for the grace period, unless it
+// joins again.
+func (r *room) wait(p *participant) {
 	var grace *time.Timer
 	grace = time.AfterFunc(r.instance.cfg.Timings.Grace, func() {
 		r.do(func() {
 			if r.parts[p.key] == p && p.sess == nil && p.grace == grace {
 				r.remove(p, "timeout")
-				go r.instance.deviceGone(r, p)
+				r.instance.deviceGone(r, p)
 			}
 		})
 	})
@@ -262,11 +270,39 @@ func (r *room) remove(p *participant, reason string) {
 	}
 }
 
-// renewed notes that a session goes on with a token signed at `issuedAt`.
-func (r *room) renewed(s *session, issuedAt int64) {
-	if p := r.parts[deviceKey(s.claims.User.String(), s.claims.Device)]; p != nil && p.sess == s {
-		p.issuedAt = issuedAt
+// renewed notes that a session goes on with another token.
+func (r *room) renewed(s *session, c roomtoken.Claims) {
+	p := r.parts[deviceKey(c.User.String(), c.Device)]
+	if p == nil || p.sess != s {
+		return
 	}
+	p.issuedAt, p.keyID = c.IssuedAt, c.KeyID
+	if !r.instance.setup.Load().holds(p.keyID) {
+		r.dropSession(p)
+	}
+}
+
+// dropKeys ends the sessions opened with a key that is gone.
+func (r *room) dropKeys() {
+	current := r.instance.setup.Load()
+	for _, p := range r.parts {
+		if !current.holds(p.keyID) {
+			r.dropSession(p)
+		}
+	}
+}
+
+// dropSession closes a device's session with 4401, and stops its media at
+// once. The device stays, with its mute state, for the grace period: it
+// comes back with another token.
+func (r *room) dropSession(p *participant) {
+	p.closePeers()
+	if p.sess == nil {
+		return
+	}
+	p.sess.close(CloseUnauthorized, "room token no longer valid")
+	p.sess = nil
+	r.wait(p)
 }
 
 // finishIfEmpty closes a room opened for someone who did not get in.
@@ -277,15 +313,15 @@ func (r *room) finishIfEmpty() {
 }
 
 // removeGuest takes the devices of a guest out of the room, their sessions
-// closed with 4403, or only `device`, with 4401, when it left the call at
-// `at` and did not join it again since.
-func (r *room) removeGuest(guest types.IDV7, device string, at int64) {
+// closed with 4403, or only `device`, with 4401: those that did not join
+// again with a token signed after `issuedBefore`.
+func (r *room) removeGuest(guest types.IDV7, device string, issuedBefore int64) {
 	code, reason := CloseRemoved, removedReason
 	if device != "" {
 		code, reason = CloseUnauthorized, "left the call"
 	}
 	for _, p := range slices.Collect(maps.Values(r.parts)) {
-		if !p.guest || p.user != guest || device != "" && (p.device != device || p.issuedAt > at) {
+		if !p.guest || p.user != guest || p.issuedAt > issuedBefore || device != "" && p.device != device {
 			continue
 		}
 		if p.sess != nil {
@@ -339,7 +375,9 @@ func (r *room) scheduleEnd(endsAt int64) {
 				return
 			}
 			r.end(CloseCallEnded, EndQuota)
-			go r.instance.quotaReached(r)
+			r.instance.control.QuotaReached(callcontrol.QuotaReached{
+				Workspace: r.workspace, Chat: r.chat, Call: r.callID,
+			})
 		})
 	})
 }
@@ -376,6 +414,15 @@ func (r *room) others(p *participant) []ParticipantInfo {
 	return out
 }
 
+// devices are the devices in the room, for the API.
+func (r *room) devices() []callcontrol.Device {
+	out := make([]callcontrol.Device, 0, len(r.parts))
+	for _, p := range r.parts {
+		out = append(out, callcontrol.Device{User: p.user, Device: p.device, Guest: p.guest})
+	}
+	return out
+}
+
 // broadcast sends a frame to every connected device but `except`.
 func (r *room) broadcast(except *participant, f OutFrame) {
 	for _, q := range r.parts {
@@ -386,7 +433,7 @@ func (r *room) broadcast(except *participant, f OutFrame) {
 }
 
 // flushBytes adds the media bytes counted since the last flush to the
-// metrics: packets only bump atomic counters, the metrics are touched here,
+// metrics and to the load: packets only bump atomic counters, the metrics are touched here,
 // on each speaking tick.
 func (r *room) flushBytes() {
 	for _, p := range r.parts {
@@ -394,7 +441,7 @@ func (r *room) flushBytes() {
 			src.flushBytes()
 		}
 		for _, dt := range p.downs {
-			dt.flushBytes()
+			r.instance.sent.Add(dt.flushBytes())
 		}
 	}
 }

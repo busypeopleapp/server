@@ -70,8 +70,9 @@ func TestInstance_CallHours(t *testing.T) {
 
 	t.Run("the room token ends the room at the call's share of the hours left", func(t *testing.T) {
 		i, m := getInstance(t)
-		i.UseEmbeddedSFU("wss://api.test/sfu")
-		call := testCall{ws: ws, id: types.NewIDV7Random(), chat: direct.id, startedBy: other, ring: true}
+		node := types.NewIDV7Random()
+		call := testCall{ws: ws, id: types.NewIDV7Random(), chat: direct.id, startedBy: other, ring: true, node: &node}
+		claims := expectAccess(m, node)
 		// Call hours, the size check, then both again for the room token.
 		expectCallHours(t, m, ws, 10, 4)
 		expectCallUsage(m, ws, 0, 1)
@@ -92,18 +93,14 @@ func TestInstance_CallHours(t *testing.T) {
 		expectFlush(m, 1)
 		// 4 h used, by 2 calls going on: this one gets half of the 6 h left.
 		expectCallUsage(m, ws, 4*time.Hour, 2)
-		for _, key := range []settings.Key{chats.SettingsCallSFUURL, chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret} {
+		for _, key := range []settings.Key{chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret} {
 			m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("", nil)
 		}
-		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallSFUSecret).
-			Return("embedded", nil)
 
 		access, err := i.StartCall(t.Context(), ws, direct.id, repository.ChatCallKindVideo, "web",
 			chats.Actor{User: me})
 		require.NoError(t, err)
 		require.NotNil(t, access.SFU)
-		claims, err := chats.VerifyRoomToken("embedded", access.SFU.Token, time.Now())
-		require.NoError(t, err)
 		assert.InDelta(t, time.Now().Add(3*time.Hour).Unix(), claims.EndsAt, 5)
 	})
 

@@ -252,9 +252,9 @@ func TestInstance_TopicHandlers(t *testing.T) {
 	require.NoError(t, i.Start())
 	t.Cleanup(i.Stop)
 	// The topic handlers, the identity one of private chats, the two
-	// workspace membership ones, and the SFU's lost call devices and calls
-	// out of call hours.
-	require.Len(t, handlers, 14)
+	// workspace membership ones, and those of the calls: devices lost by the
+	// SFU, out of call hours, SFU gone.
+	require.Len(t, handlers, 15)
 
 	envelope := func(msg messages.Message) *messages.Envelope {
 		env, err := messages.NewEnvelope(broker.ChannelNormal.String(), msg, types.NullIDV7{})

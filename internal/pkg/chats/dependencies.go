@@ -9,11 +9,13 @@ import (
 	"busypeople.tech/server/internal/pkg/adminlogs"
 	"busypeople.tech/server/internal/pkg/broker"
 	"busypeople.tech/server/internal/pkg/broker/messages"
+	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/integrationevents"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/internal/pkg/realtime"
+	"busypeople.tech/server/internal/pkg/roomtoken"
 	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/internal/pkg/users"
 	"busypeople.tech/server/internal/pkg/workhours"
@@ -72,6 +74,12 @@ type Projects interface {
 // Plans is the subset of the plans handler used for the message quota.
 type Plans interface {
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (*plans.Plan, error)
+}
+
+// CallNodes places the calls on the SFUs, and lets devices into their rooms.
+type CallNodes interface {
+	Place(ctx context.Context, tx pgx.Tx) (*types.IDV7, error)
+	Access(ctx context.Context, node types.IDV7, claims roomtoken.Claims) (callnodes.RoomAccess, error)
 }
 
 // Broker is the subset of the broker used by chats.

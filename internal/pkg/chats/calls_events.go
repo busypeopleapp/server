@@ -241,7 +241,7 @@ func (i *Instance) eventCall(
 	if started {
 		CallsStartedTotal.Inc()
 	}
-	return i.callAccess(ctx, call, user, device, time.Time{})
+	return i.callAccess(ctx, call, row.Node, user, device, time.Time{})
 }
 
 // lockEventCall loads and locks the call going on of an event.

@@ -752,7 +752,7 @@ paths:
                 "500":
                     $ref: '#/components/responses/error500'
                 "503":
-                    $ref: '#/components/responses/error503'
+                    $ref: '#/components/responses/error503NoMediaServerCanCarryTheCallForNowNoMediaServer'
     /calendars/events/{id}/call/join:
         post:
             tags:
@@ -794,7 +794,7 @@ paths:
                 "500":
                     $ref: '#/components/responses/error500'
                 "503":
-                    $ref: '#/components/responses/error503'
+                    $ref: '#/components/responses/error503NoMediaServerCanCarryTheCallForNowNoMediaServer'
     /calendars/events/{id}/call/leave:
         post:
             tags:
@@ -3478,7 +3478,7 @@ paths:
                 "500":
                     $ref: '#/components/responses/error500'
                 "503":
-                    $ref: '#/components/responses/error503'
+                    $ref: '#/components/responses/error503NoMediaServerCanCarryTheCallForNowNoMediaServer'
     /chats/{id}/calls/current:
         get:
             tags:
@@ -3549,7 +3549,7 @@ paths:
                 "500":
                     $ref: '#/components/responses/error500'
                 "503":
-                    $ref: '#/components/responses/error503'
+                    $ref: '#/components/responses/error503NoMediaServerCanCarryTheCallForNowNoMediaServer'
     /chats/{id}/calls/{call_id}/leave:
         post:
             tags:
@@ -9400,7 +9400,7 @@ paths:
                 "500":
                     $ref: '#/components/responses/error500'
                 "503":
-                    $ref: '#/components/responses/error503'
+                    $ref: '#/components/responses/error503NoMediaServerCanCarryTheCallForNowNoMediaServer'
             security: []
     /guest/call/leave:
         post:
@@ -19997,6 +19997,7 @@ components:
                         - NoRenderer
                         - ServerTimeout
                         - NoStorage
+                        - NoMediaServer
                         - DirectoryUnavailable
                     description: Type of the error
                 message:
@@ -21225,7 +21226,7 @@ components:
                         - url
                         - token
                         - expires_at
-                    description: The media server and its token; absent until one is configured
+                    description: The media server and its token; absent while no media server is registered
                     nullable: true
                 ice_servers:
                     type: array
@@ -38743,6 +38744,12 @@ components:
                         $ref: '#/components/schemas/resterrorsError'
         error501:
             description: The instance sends no emails
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
+        error503NoMediaServerCanCarryTheCallForNowNoMediaServer:
+            description: No media server can carry the call for now (NoMediaServer)
             content:
                 application/json:
                     schema:

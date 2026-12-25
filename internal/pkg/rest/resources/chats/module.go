@@ -304,6 +304,8 @@ func stateError(ctx context.Context, err error) *resterrors.Error {
 		return resterrors.NewPlanQuota(loc.Get("the workspace used up its call hours for this month"))
 	case errors.Is(err, module.ErrCallFull):
 		return resterrors.NewConflict(loc.Get("this call already has as many people as the workspace allows"))
+	case errors.Is(err, module.ErrNoMediaServer):
+		return resterrors.NewNoMediaServer()
 	case errors.Is(err, module.ErrInvalidDevice):
 		e := resterrors.NewInvalidRequest()
 		e.FieldError("device", loc.Get("give a device identifier of up to 64 characters"))

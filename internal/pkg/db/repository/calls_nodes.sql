@@ -248,3 +248,50 @@ SELECT c.workspace, c.id, c.chat, g.guest, g.device, g.joined_at, TRUE
 FROM chats_calls c
 JOIN chats_calls_guests g ON g.workspace = c.workspace AND g."call" = c.id AND g.left_at IS NULL
 WHERE c.node = sqlc.arg(node)::UUID AND c.ended_at IS NULL;
+
+-- name: PlaceCall :one
+--
+-- The SFU of a new call: the embedded one when it is up, otherwise the first
+-- registered of those active and up, otherwise the one seen last of those
+-- active and down. Up: seen after @up_since. Never one that did not connect,
+-- is draining, or has been down since before @lost_before.
+--
+-- Its row is locked until the end of the transaction, for no admin to drain
+-- or delete it meanwhile: a row changed while waiting for its lock is
+-- checked again, and the next one is taken when it no longer fits.
+--
+SELECT n.id FROM calls_nodes n
+WHERE n.kind = 'sfu'
+  AND (n.embedded OR n.state = 'active')
+  AND n.last_seen_at IS NOT NULL
+  AND (n.down_since IS NULL OR n.down_since > sqlc.arg(lost_before)::TIMESTAMPTZ)
+ORDER BY
+    (n.down_since IS NULL AND n.last_seen_at > sqlc.arg(up_since)::TIMESTAMPTZ) DESC,
+    (n.embedded AND n.down_since IS NULL AND n.last_seen_at > sqlc.arg(up_since)::TIMESTAMPTZ) DESC,
+    CASE WHEN n.down_since IS NULL AND n.last_seen_at > sqlc.arg(up_since)::TIMESTAMPTZ THEN n.id END,
+    n.last_seen_at DESC
+LIMIT 1
+FOR SHARE;
+
+-- name: SFUExists :one
+--
+-- Whether an SFU is registered, whatever its state.
+--
+SELECT EXISTS (SELECT 1 FROM calls_nodes WHERE kind = 'sfu');
+
+-- name: SelectOngoingCallsOfNode :many
+SELECT workspace, id FROM chats_calls
+WHERE node = sqlc.arg(node)::UUID AND ended_at IS NULL
+ORDER BY started_at, id;
+
+-- name: SaveEmbeddedCallNode :one
+--
+-- Registers the SFU embedded in the API server, or updates it.
+--
+INSERT INTO calls_nodes (kind, name, embedded, url, capacity)
+VALUES ('sfu', sqlc.arg(name)::TEXT, TRUE, sqlc.arg(url)::TEXT, sqlc.arg(capacity)::INTEGER)
+ON CONFLICT (embedded) WHERE embedded DO UPDATE SET
+    name     = EXCLUDED.name,
+    url      = EXCLUDED.url,
+    capacity = EXCLUDED.capacity
+RETURNING id;

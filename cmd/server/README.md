@@ -22,7 +22,7 @@ INIT_SETTINGS='{"common.common.app_domain": "acme.busypeople.app"}' go run cmd/s
 SFU_EMBEDDED=true go run cmd/server/main.go
 ```
 
-With `SFU_EMBEDDED=true`, the server also runs the SFU media server of calls, at `/sfu`: for development and a single small instance. In production, or with several API instances, leave it off and run the standalone `cmd/sfu`, which `calls.sfu_url` names. See [Running the SFU](../sfu/README.md#running-the-sfu) for both setups and how to scale. Its logs carry `server: sfu`, the rest of the server's `server: rest` ([log](../../internal/pkg/log/README.md#server)).
+With `SFU_EMBEDDED=true`, the server also runs the SFU media server of calls, at `/sfu`: for development and a single small instance. In production, or with several API instances, leave it off and run the standalone `cmd/sfu`, registered with `POST /calls/nodes`. See [Running the SFU](../sfu/README.md#running-the-sfu) for both setups and how to scale. Its logs carry `server: sfu`, the rest of the server's `server: rest` ([log](../../internal/pkg/log/README.md#server)).
 
 ## Modules
 

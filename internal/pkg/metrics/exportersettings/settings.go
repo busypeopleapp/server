@@ -1,14 +1,14 @@
-package exporter
+package exportersettings
 
 import (
 	"context"
+	"errors"
 	"net"
-	"net/netip"
 	"regexp"
 	"strconv"
-	"strings"
 
 	"busypeople.tech/server/internal/pkg/i18n"
+	"busypeople.tech/server/internal/pkg/metrics/exporter"
 	"busypeople.tech/server/internal/pkg/settings"
 )
 
@@ -43,30 +43,18 @@ const minTokenLength = 16
 
 var prefixPattern = regexp.MustCompile(`^[a-z][a-z0-9_]{0,31}$`)
 
-// ParseAllowedIPs reads a comma-separated list of IPs and ranges (CIDR).
-func ParseAllowedIPs(list string) ([]netip.Prefix, error) {
-	var out []netip.Prefix
-	for item := range strings.SplitSeq(list, ",") {
-		item = strings.TrimSpace(item)
-		if item == "" {
-			continue
-		}
-		if strings.Contains(item, "/") {
-			p, err := netip.ParsePrefix(item)
-			if err != nil {
-				return nil, i18n.DefaultLocale.Errorf("%s is not an IP range (CIDR)", item)
-			}
-			out = append(out, p.Masked())
-			continue
-		}
-		addr, err := netip.ParseAddr(item)
-		if err != nil {
-			return nil, i18n.DefaultLocale.Errorf("%s is not an IP", item)
-		}
-		addr = addr.Unmap()
-		out = append(out, netip.PrefixFrom(addr, addr.BitLen()))
+// checkAllowedIPs checks a list of IPs and ranges, for an instance admin.
+func checkAllowedIPs(list string) error {
+	_, err := exporter.ParseAllowedIPs(list)
+	invalid, ok := errors.AsType[*exporter.InvalidIPError](err)
+	switch {
+	case !ok:
+		return err
+	case invalid.Range:
+		return i18n.DefaultLocale.Errorf("%s is not an IP range (CIDR)", invalid.Item)
+	default:
+		return i18n.DefaultLocale.Errorf("%s is not an IP", invalid.Item)
 	}
-	return out, nil
 }
 
 // checkListen checks a listen address: empty, or host:port.
@@ -198,8 +186,7 @@ func init() {
 				"IPs and ranges (CIDR) allowed to read the metrics, comma-separated (e.g. 10.0.0.0/8, 192.168.1.7); all when empty. The connection's address is checked, never a forwarded one.",
 			),
 			Validator: func(_ context.Context, _ *settings.Instance, value any) error {
-				_, err := ParseAllowedIPs(asString(value))
-				return err
+				return checkAllowedIPs(asString(value))
 			},
 		},
 		settings.RegisterParams{

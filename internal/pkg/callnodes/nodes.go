@@ -14,6 +14,8 @@ import (
 	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/adminlogs"
+	"busypeople.tech/server/internal/pkg/broker"
+	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/pkg/types"
@@ -219,7 +221,8 @@ func (i *Instance) ReplaceKey(
 }
 
 // Delete revokes a node. One in use is refused ([InUseError]) without
-// force. The TURN key rotates after a TURN server, which knew it.
+// force, which ends its calls. The TURN key rotates after a TURN server,
+// which knew it.
 func (i *Instance) Delete(ctx context.Context, id types.IDV7, force bool, actor *types.IDV7) error {
 	return i.inTx(ctx, func(q repository.Querier, tx pgx.Tx) error {
 		row, err := i.lock(ctx, q, id)
@@ -233,6 +236,9 @@ func (i *Instance) Delete(ctx context.Context, id types.IDV7, force bool, actor 
 		}
 		if node.InUse && !force {
 			return InUseError{Calls: node.Calls, Devices: node.Devices, Relays: node.Relays}
+		}
+		if err = i.endCalls(ctx, q, tx, id); err != nil {
+			return err
 		}
 		if err = q.DeleteCallNode(ctx, id); err != nil {
 			i.logger.Warn("failed to delete a call node", zap.Error(err))
@@ -251,6 +257,23 @@ func (i *Instance) Delete(ctx context.Context, id types.IDV7, force bool, actor 
 			"force": strconv.FormatBool(force), "in_use": strconv.FormatBool(node.InUse),
 		})
 	})
+}
+
+// endCalls makes the chats end the calls going on on a node that is gone,
+// once the transaction commits.
+func (i *Instance) endCalls(ctx context.Context, q repository.Querier, tx pgx.Tx, node types.IDV7) error {
+	calls, err := q.SelectOngoingCallsOfNode(ctx, node)
+	if err != nil {
+		i.logger.Warn("failed to read the calls of a node", zap.Error(err))
+		return db.Error(err)
+	}
+	for _, call := range calls {
+		if _, err = i.broker.Publish(ctx, broker.ChannelNormal, messages.NewCallNodeLost(call.Workspace, call.ID),
+			broker.WithTX(tx)); err != nil {
+			return fmt.Errorf("failed to end the calls of a node: %w", err)
+		}
+	}
+	return nil
 }
 
 // inTx runs fn in a transaction, committed when it succeeds.

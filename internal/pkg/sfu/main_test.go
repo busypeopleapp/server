@@ -1,10 +1,10 @@
 package sfu_test
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
@@ -19,19 +19,14 @@ import (
 	"github.com/pion/sdp/v3"
 	"github.com/pion/webrtc/v4"
 	"github.com/pion/webrtc/v4/pkg/media"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 
-	"busypeople.tech/server/internal/pkg/broker"
-	"busypeople.tech/server/internal/pkg/broker/messages"
-	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/callcontrol"
+	"busypeople.tech/server/internal/pkg/roomtoken"
 	"busypeople.tech/server/internal/pkg/sfu"
 	"busypeople.tech/server/pkg/types"
-	mocks "busypeople.tech/server/testhelpers/mocks/internals/sfu"
 )
-
-const secret = "room-secret"
 
 // waitFor bounds every wait of the tests.
 const waitFor = 10 * time.Second
@@ -39,58 +34,18 @@ const waitFor = 10 * time.Second
 type testSFU struct {
 	instance *sfu.Instance
 	url      string
-	broker   *mocks.Broker
-	// chatEvent is the broker handler the SFU registered.
-	chatEvent    broker.MessageHandler
-	guestRemoved broker.MessageHandler
-	callEnded    broker.MessageHandler
-	call         types.IDV7
-	chat         types.IDV7
-	workspace    types.IDV7
-	// published are the messages the SFU published.
-	published chan messages.Message
+	api      *api
+	signer   signer
+	config   callcontrol.Config
+	call     types.IDV7
+	chat     types.IDV7
+
+	workspace types.IDV7
 }
 
-func getInstance(t *testing.T) *testSFU {
-	t.Helper()
-	sts := mocks.NewSettings(t)
-	sts.EXPECT().GetString(mock.Anything, chats.SettingsCategory, chats.SettingsCallSFUSecret).
-		Return(secret, nil).Maybe()
-	sts.EXPECT().GetString(mock.Anything, chats.SettingsCategory, chats.SettingsCallSFUURL).
-		Return("wss://sfu.example.com/rtc", nil).Maybe()
-	sts.EXPECT().GetString(mock.Anything, chats.SettingsCategory, chats.SettingsCallICEURLs).
-		Return("", nil).Maybe()
-	brk := mocks.NewBroker(t)
-	ts := &testSFU{
-		broker:    brk,
-		call:      types.NewIDV7Random(),
-		chat:      types.NewIDV7Random(),
-		workspace: types.NewIDV7Random(),
-		published: make(chan messages.Message, 16),
-	}
-	brk.EXPECT().Publish(mock.Anything, broker.ChannelNormal, mock.Anything).
-		RunAndReturn(func(_ context.Context, _ broker.Channel, msg messages.Message, _ ...broker.PublishOption) (
-			types.IDV7, error,
-		) {
-			ts.published <- msg
-			return types.NewIDV7Random(), nil
-		}).Maybe()
-	brk.EXPECT().RegisterHandler(mock.Anything, broker.ChannelChat, messages.TypeChatEvent, mock.Anything).
-		Run(func(_ string, _ broker.Channel, _ messages.Type, h broker.MessageHandler) { ts.chatEvent = h }).
-		Return(nil)
-	brk.EXPECT().UnregisterHandler(mock.Anything, broker.ChannelChat, messages.TypeChatEvent).Maybe()
-	brk.EXPECT().RegisterHandler(mock.Anything, broker.ChannelChat, messages.TypeCallGuestRemoved, mock.Anything).
-		Run(func(_ string, _ broker.Channel, _ messages.Type, h broker.MessageHandler) { ts.guestRemoved = h }).
-		Return(nil)
-	brk.EXPECT().UnregisterHandler(mock.Anything, broker.ChannelChat, messages.TypeCallGuestRemoved).Maybe()
-	brk.EXPECT().RegisterHandler(mock.Anything, broker.ChannelChat, messages.TypeCallEnded, mock.Anything).
-		Run(func(_ string, _ broker.Channel, _ messages.Type, h broker.MessageHandler) { ts.callEnded = h }).
-		Return(nil)
-	brk.EXPECT().UnregisterHandler(mock.Anything, broker.ChannelChat, messages.TypeCallEnded).Maybe()
-	brk.EXPECT().Subscribe(mock.Anything, broker.ChannelChat, mock.Anything).Return(nil).Maybe()
-	brk.EXPECT().Unsubscribe(mock.Anything, broker.ChannelChat, mock.Anything).Return(nil).Maybe()
-
-	cfg := sfu.Config{
+// testConfig is the configuration of the SFU of the tests.
+func testConfig() sfu.Config {
+	return sfu.Config{
 		UDPPortMin: 40000,
 		UDPPortMax: 40999,
 		Timings: sfu.Timings{
@@ -100,46 +55,67 @@ func getInstance(t *testing.T) *testSFU {
 			ICERestart: time.Second,
 			MaxCall:    time.Hour,
 			Speaking:   100 * time.Millisecond,
+			Control:    controlTimings(),
 		},
 	}
-	instance, err := sfu.New(sts, brk, cfg, zap.NewNop())
+}
+
+// getInstance runs an SFU connected to the API of the tests, and configured.
+func getInstance(t *testing.T) *testSFU {
+	t.Helper()
+	key := newSigner("r1")
+	cfg := callcontrol.Config{
+		Node: types.NewIDV7Random(), State: "active", URL: "wss://sfu.example.com/rtc", RoomKeys: keysOf(key),
+	}
+	ts := &testSFU{
+		api:       newAPI(cfg),
+		signer:    key,
+		config:    cfg,
+		call:      types.NewIDV7Random(),
+		chat:      types.NewIDV7Random(),
+		workspace: types.NewIDV7Random(),
+	}
+	instance, err := sfu.New(ts.api.dial, nil, testConfig(), zap.NewNop())
 	require.NoError(t, err)
-	require.NoError(t, instance.Start())
 	server := httptest.NewServer(instance.Handler())
-	t.Cleanup(func() {
-		instance.Stop()
-		server.Close()
-	})
+	t.Cleanup(server.Close)
+	instance.Start()
+	t.Cleanup(instance.Stop)
 	ts.instance = instance
 	ts.url = "ws" + strings.TrimPrefix(server.URL, "http") + "/rtc"
+	received(t, ts.api.hellos)
+	require.Eventually(t, func() bool { return ts.status(t) != http.StatusServiceUnavailable },
+		waitFor, time.Millisecond)
 	return ts
+}
+
+// status is what the SFU answers to a request that opens no socket.
+func (ts *testSFU) status(t *testing.T) int {
+	t.Helper()
+	w := httptest.NewRecorder()
+	ts.instance.Handler().ServeHTTP(w, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/rtc", nil))
+	return w.Code
 }
 
 // token signs a room token of the test call.
 func (ts *testSFU) token(t *testing.T, user types.IDV7, device, kind string, expires time.Time) string {
 	t.Helper()
-	return ts.sign(t, chats.RoomClaims{User: user, Device: device, Kind: kind, ExpiresAt: expires.Unix()})
+	return ts.sign(t, roomtoken.Claims{User: user, Device: device, Kind: kind, ExpiresAt: expires.Unix()})
 }
 
 // sign signs room claims for the test call.
-func (ts *testSFU) sign(t *testing.T, c chats.RoomClaims) string {
+func (ts *testSFU) sign(t *testing.T, c roomtoken.Claims) string {
 	t.Helper()
-	c.Workspace, c.Chat, c.Call = ts.workspace, ts.chat, ts.call
-	token, err := chats.SignRoomToken(secret, c)
+	c.Node, c.Workspace, c.Chat, c.Call = ts.config.Node, ts.workspace, ts.chat, ts.call
+	token, err := roomtoken.Sign(ts.signer.id, ts.signer.key, c)
 	require.NoError(t, err)
 	return token
 }
 
-// endCall delivers the call.ended event of the test call, ended for a
-// reason.
+// endCall tells the SFU that the test call ended for a reason.
 func (ts *testSFU) endCall(t *testing.T, reason string) {
 	t.Helper()
-	data, err := json.Marshal(map[string]any{"id": ts.call, "end_reason": reason})
-	require.NoError(t, err)
-	env, err := messages.NewEnvelope(string(broker.ChannelChat),
-		messages.NewChatEvent(ts.workspace, ts.chat, 1, chats.EventCallEnded, data, nil, nil), types.NullIDV7{})
-	require.NoError(t, err)
-	require.NoError(t, ts.chatEvent(t.Context(), nil, env))
+	ts.api.tell(t, callcontrol.TypeCallEnded, callcontrol.CallEnded{Call: ts.call, Reason: reason})
 }
 
 // client is a browser: a signaling socket, and once media starts, its

@@ -139,6 +139,15 @@ func (m *mocks) expectLock(n *repository.CallsNode) {
 		WillReturnRows(pgxmock.NewRows(nodeColumns).AddRow(nodeValues(n)...))
 }
 
+// expectCalls stages the read of the calls going on on a node.
+func (m *mocks) expectCalls(n *repository.CallsNode, ws types.IDV7, calls ...types.IDV7) {
+	rows := pgxmock.NewRows([]string{"workspace", "id"})
+	for _, call := range calls {
+		rows.AddRow(ws, call)
+	}
+	m.write.ExpectQuery("-- name: SelectOngoingCallsOfNode :many").WithArgs(n.ID).WillReturnRows(rows)
+}
+
 // anyArgs accepts any n arguments of a query.
 func anyArgs(n int) []any {
 	return slices.Repeat([]any{pgxmock.AnyArg()}, n)

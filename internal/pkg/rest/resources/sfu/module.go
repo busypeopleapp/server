@@ -7,11 +7,12 @@ import (
 
 	"busypeople.tech/server/internal/pkg/rest"
 	module "busypeople.tech/server/internal/pkg/sfu"
+	"busypeople.tech/server/internal/pkg/sfu/embedded"
 )
 
 // ResourceID is the REST resource identifier of the embedded SFU; its
-// socket is served at [module.EmbeddedPath].
-const ResourceID = "sfu"
+// socket is served at [embedded.Path].
+const ResourceID = embedded.ResourceID
 
 // Module is the fx module of the embedded SFU resource.
 var Module = fx.Module("rest/routes/sfu",

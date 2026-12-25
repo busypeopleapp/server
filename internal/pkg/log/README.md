@@ -42,7 +42,7 @@ Each log line also carries a `"server"` field (`FieldServer`): which server wrot
 | `sfu`  | `ServerSFU`  | The SFU: `cmd/sfu`, or the SFU embedded in the API server (`SFU_EMBEDDED`)                |
 | `turn` | `ServerTURN` | The TURN server (`cmd/turn`)                                                              |
 
-`Server(name)` is an fx option that decorates `*zap.Logger` with the field for the modules of its scope. `cmd/sfu` and `cmd/turn` put it at the top of their app. `cmd/server` puts its modules in an `fx.Module` with `Server(ServerREST)`, and the embedded SFU (`sfu.EmbeddedModule` and its REST resource) in another with `Server(ServerSFU)`: a constructor gets the logger of the scope it is provided in, so the embedded SFU's lines say `sfu` although it runs in the API server. A logger takes the field once: a scope inside one that sets it must not set it again, or the line would carry it twice.
+`Server(name)` is an fx option that decorates `*zap.Logger` with the field for the modules of its scope. `cmd/sfu` and `cmd/turn` put it at the top of their app. `cmd/server` puts its modules in an `fx.Module` with `Server(ServerREST)`, and the embedded SFU (`embedded.Module` and its REST resource) in another with `Server(ServerSFU)`: a constructor gets the logger of the scope it is provided in, so the embedded SFU's lines say `sfu` although it runs in the API server. A logger takes the field once: a scope inside one that sets it must not set it again, or the line would carry it twice.
 
 The fx event logger (`ZapLogger`) and the logger's own first line have no server, nor does `cmd/server init`, whose logs are off.
 

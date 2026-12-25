@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:14+0100\n"
+"POT-Creation-Date: 2026-12-24 20:00+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -864,11 +864,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr "Une invitation a été envoyée il y a moins d’une heure"
 
-#: internal/pkg/rest/resterrors/errors.go:143
+#: internal/pkg/rest/resterrors/errors.go:144
 msgid "An optional list of details for the error"
 msgstr "Liste optionnelle de détails relatifs à l’erreur"
 
-#: internal/pkg/rest/resterrors/errors.go:144
+#: internal/pkg/rest/resterrors/errors.go:145
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 "Liste optionnelle d’erreurs par champ lors de la soumission d’un formulaire"
@@ -998,7 +998,7 @@ msgstr ""
 "que l'instance en accepte (voir app_min_versions de GET /settings/public) : "
 "mettez-la à jour"
 
-#: internal/pkg/rest/resterrors/errors.go:168
+#: internal/pkg/rest/resterrors/errors.go:169
 msgid ""
 "AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad "
 "or cli"
@@ -1006,7 +1006,7 @@ msgstr ""
 "AppUpdateRequired : le type d'application refusée : desktop, android, "
 "iphone, ipad ou cli"
 
-#: internal/pkg/rest/resterrors/errors.go:169
+#: internal/pkg/rest/resterrors/errors.go:170
 msgid ""
 "AppUpdateRequired: the oldest version of that app the instance takes "
 "(major.minor.patch)"
@@ -1330,15 +1330,15 @@ msgstr ""
 msgid "CallNodeEmbedded: the node is the embedded SFU"
 msgstr "CallNodeEmbedded : le nœud est le SFU intégré"
 
-#: internal/pkg/rest/resterrors/errors.go:174
+#: internal/pkg/rest/resterrors/errors.go:175
 msgid "CallNodeInUse, for a TURN server: its open relays"
 msgstr "CallNodeInUse, pour un serveur TURN : ses relais ouverts"
 
-#: internal/pkg/rest/resterrors/errors.go:172
+#: internal/pkg/rest/resterrors/errors.go:173
 msgid "CallNodeInUse, for an SFU: its ongoing calls"
 msgstr "CallNodeInUse, pour un SFU : ses appels en cours"
 
-#: internal/pkg/rest/resterrors/errors.go:173
+#: internal/pkg/rest/resterrors/errors.go:174
 msgid "CallNodeInUse, for an SFU: the devices in its calls"
 msgstr "CallNodeInUse, pour un SFU : les appareils dans ses appels"
 
@@ -1383,7 +1383,7 @@ msgstr ""
 "L’appelant n’est ni administrateur du projet, ni administrateur de l’espace "
 "de travail"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:128
+#: internal/pkg/rest/resources/chats/route_calls.go:129
 msgid "Calls"
 msgstr "Appels"
 
@@ -2494,11 +2494,11 @@ msgstr "Décisions"
 msgid "Declared media type of the content"
 msgstr "Type de média déclaré du contenu"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:230
+#: internal/pkg/rest/resources/chats/route_calls.go:239
 msgid "Decline a call"
 msgstr "Refuser un appel"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:229
+#: internal/pkg/rest/resources/chats/route_calls.go:238
 msgid "Declined"
 msgstr "Refusé"
 
@@ -3154,11 +3154,11 @@ msgstr ""
 msgid "Encrypted version (base64), in private chats"
 msgstr "Version chiffrée (base64), dans les discussions privées"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:243
+#: internal/pkg/rest/resources/chats/route_calls.go:252
 msgid "End a call"
 msgstr "Terminer un appel"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:142
+#: internal/pkg/rest/resources/calendars/route_calls.go:146
 msgid "End an event's call"
 msgstr "Terminer l’appel d’un événement"
 
@@ -3216,12 +3216,12 @@ msgstr ""
 msgid "End, excluded; null once the event is deleted"
 msgstr "Fin, exclue ; null une fois l’événement supprimé"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:141
-#: internal/pkg/rest/resources/chats/route_calls.go:242
+#: internal/pkg/rest/resources/calendars/route_calls.go:145
+#: internal/pkg/rest/resources/chats/route_calls.go:251
 msgid "Ended"
 msgstr "Terminé"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:244
+#: internal/pkg/rest/resources/chats/route_calls.go:253
 msgid ""
 "Ends a call for everyone: who started it, the chat's admins and workspace "
 "admins can"
@@ -3264,7 +3264,7 @@ msgstr ""
 "session courante) dans une 401 SessionEnded, et ses sockets temps réel se "
 "ferment avec 4401."
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:143
+#: internal/pkg/rest/resources/calendars/route_calls.go:147
 msgid ""
 "Ends the call of an event for everyone. For who started it and the creator "
 "of the event."
@@ -3359,7 +3359,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr "Événement supprimé"
 
-#: internal/pkg/rest/resterrors/errors.go:160
+#: internal/pkg/rest/resterrors/errors.go:161
 msgid "EventCallNotOpen: when the call opens"
 msgstr "EventCallNotOpen : quand l’appel ouvre"
 
@@ -5211,7 +5211,7 @@ msgstr "Identifiant du message de sondage"
 msgid "Identifier of the project"
 msgstr "Identifiant du projet"
 
-#: internal/pkg/rest/resterrors/errors.go:194
+#: internal/pkg/rest/resterrors/errors.go:195
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -6216,11 +6216,11 @@ msgstr "Son espace de travail"
 msgid "JWT token"
 msgstr "Jeton JWT"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:198
+#: internal/pkg/rest/resources/chats/route_calls.go:207
 msgid "Join a call"
 msgstr "Rejoindre un appel"
 
-#: internal/pkg/rest/resources/guest/route_call.go:67
+#: internal/pkg/rest/resources/guest/route_call.go:71
 msgid "Join a call as a guest"
 msgstr "Rejoindre un appel en tant qu’invité"
 
@@ -6228,7 +6228,7 @@ msgstr "Rejoindre un appel en tant qu’invité"
 msgid "Join a chat"
 msgstr "Rejoindre une discussion"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:124
+#: internal/pkg/rest/resources/calendars/route_calls.go:128
 msgid "Join an event's call"
 msgstr "Rejoindre l’appel d’un événement"
 
@@ -6241,7 +6241,7 @@ msgstr ""
 "administrateurs de l’espace de travail rejoignent aussi les canaux fermés et "
 "les groupes, ce qui est inscrit au journal d’administration"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:199
+#: internal/pkg/rest/resources/chats/route_calls.go:208
 msgid ""
 "Joins an ongoing call with a device of the caller, within the workspace's "
 "call size, and returns the media server token and STUN/TURN servers"
@@ -6256,7 +6256,7 @@ msgstr ""
 "Rejoint le projet en administrateur (gagnés), ou était administrateur "
 "(perdus) ; vrai pour les administrateurs gagnés"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:125
+#: internal/pkg/rest/resources/calendars/route_calls.go:129
 msgid ""
 "Joins the call going on of an event, and gives a new token to a device "
 "already in it; 404 without one"
@@ -6264,7 +6264,7 @@ msgstr ""
 "Rejoint l’appel en cours d’un événement, et donne un nouveau jeton à un "
 "appareil qui y est déjà ; 404 s’il n’y en a pas"
 
-#: internal/pkg/rest/resources/guest/route_call.go:68
+#: internal/pkg/rest/resources/guest/route_call.go:72
 msgid ""
 "Joins the call of a link with a device, once someone from the workspace is "
 "in it, and returns the media server token, which lasts 10 minutes, and the "
@@ -6511,11 +6511,11 @@ msgstr ""
 "KeyPackage de dernier recours (base64), utilisé quand il n’en reste aucun "
 "autre"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:212
+#: internal/pkg/rest/resources/chats/route_calls.go:221
 msgid "Leave a call"
 msgstr "Quitter un appel"
 
-#: internal/pkg/rest/resources/guest/route_call.go:78
+#: internal/pkg/rest/resources/guest/route_call.go:82
 msgid "Leave a call as a guest"
 msgstr "Quitter un appel en tant qu’invité"
 
@@ -6523,7 +6523,7 @@ msgstr "Quitter un appel en tant qu’invité"
 msgid "Leave a chat"
 msgstr "Quitter une discussion"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:133
+#: internal/pkg/rest/resources/calendars/route_calls.go:137
 msgid "Leave an event's call"
 msgstr "Quitter l’appel d’un événement"
 
@@ -6574,9 +6574,9 @@ msgstr ""
 "Exclut ces utilisateurs (répétez le paramètre : ?exclude=a&exclude=b), "
 "jusqu’à 100"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:132
-#: internal/pkg/rest/resources/chats/route_calls.go:211
-#: internal/pkg/rest/resources/guest/route_call.go:77
+#: internal/pkg/rest/resources/calendars/route_calls.go:136
+#: internal/pkg/rest/resources/chats/route_calls.go:220
+#: internal/pkg/rest/resources/guest/route_call.go:81
 msgid "Left"
 msgstr "Quitté"
 
@@ -6791,7 +6791,7 @@ msgstr "Lister les calendriers"
 msgid "List call backgrounds"
 msgstr "Lister les fonds d’appel"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:129
+#: internal/pkg/rest/resources/chats/route_calls.go:130
 msgid "List calls"
 msgstr "Lister les appels"
 
@@ -7736,7 +7736,7 @@ msgstr ""
 "administrateurs et les administrateurs de l’espace de travail) ; le dernier "
 "administrateur garde son rôle tant que d’autres membres restent"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:134
+#: internal/pkg/rest/resources/calendars/route_calls.go:138
 msgid ""
 "Makes a device leave the call of an event, which ends when no member is left "
 "in it"
@@ -7744,14 +7744,14 @@ msgstr ""
 "Fait quitter à un appareil l’appel d’un événement, qui se termine quand "
 "aucun membre n’y est plus"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:213
+#: internal/pkg/rest/resources/chats/route_calls.go:222
 msgid ""
 "Makes a device of the caller leave a call; the call ends when nobody is left"
 msgstr ""
 "Fait quitter un appel à un appareil de l’appelant ; l’appel se termine quand "
 "il n’y a plus personne"
 
-#: internal/pkg/rest/resources/guest/route_call.go:79
+#: internal/pkg/rest/resources/guest/route_call.go:83
 msgid "Makes a device of the guest leave the call, which goes on"
 msgstr "Fait quitter l’appel à un appareil de l’invité ; l’appel continue"
 
@@ -8144,7 +8144,7 @@ msgstr "Messages trouvés, les plus récents ou les plus pertinents d’abord"
 msgid "Messages, oldest first"
 msgstr "Messages, du plus ancien au plus récent"
 
-#: internal/pkg/rest/resterrors/errors.go:154
+#: internal/pkg/rest/resterrors/errors.go:155
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr "MfaInvalid, GuestCodeInvalid : combien de codes sont encore acceptés"
 
@@ -8470,7 +8470,7 @@ msgstr "Nom de la page ; vide si elle n’en a pas"
 msgid "Name of the parent task; absent once it is deleted"
 msgstr "Nom de la tâche parente ; absent une fois qu’elle est supprimée"
 
-#: internal/pkg/rest/resterrors/errors.go:195
+#: internal/pkg/rest/resterrors/errors.go:196
 msgid "Name of the project group"
 msgstr "Nom du groupe de projets"
 
@@ -8880,7 +8880,7 @@ msgstr ""
 msgid "Nickname"
 msgstr "Surnom"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:151
+#: internal/pkg/rest/resources/chats/route_calls.go:152
 msgid "No call going on"
 msgstr "Aucun appel en cours"
 
@@ -8888,6 +8888,14 @@ msgstr "Aucun appel en cours"
 msgid "No documents base, or the plan's documents quota is reached"
 msgstr ""
 "Pas de base documentaire, ou le quota de documents de l’offre est atteint"
+
+#: internal/pkg/rest/resources/calendars/route_calls.go:101
+#: internal/pkg/rest/resources/chats/route_calls.go:176
+#: internal/pkg/rest/resources/chats/route_calls.go:203
+#: internal/pkg/rest/resources/guest/route_call.go:63
+msgid "No media server can carry the call for now (NoMediaServer)"
+msgstr ""
+"Aucun serveur média ne peut prendre l’appel pour le moment (NoMediaServer)"
 
 #: internal/pkg/rest/resources/projectgroups/route_get_by_slug.go:40
 msgid "No project group has this slug in this workspace"
@@ -9013,7 +9021,7 @@ msgstr ""
 msgid "No visible task has this number in the workspace"
 msgstr "Aucune tâche visible n’a ce numéro dans l’espace de travail"
 
-#: internal/pkg/rest/resources/guest/route_call.go:63
+#: internal/pkg/rest/resources/guest/route_call.go:67
 msgid ""
 "Nobody from the workspace is in the call yet (GuestCallWaiting), it is full "
 "(GuestCallFull), or the event did not start yet (EventCallNotOpen, with "
@@ -10489,7 +10497,7 @@ msgstr ""
 "ProjectArchived : le projet est archivé ; Conflict : le commentaire a déjà "
 "50 emoji différents"
 
-#: internal/pkg/rest/resterrors/errors.go:182
+#: internal/pkg/rest/resterrors/errors.go:183
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
@@ -10499,7 +10507,7 @@ msgstr ""
 "TaskStatusManagedByGroup : le groupe de projets d’où viennent le membre, le "
 "droit d’administrateur, la catégorie d’étiquettes ou les statuts de tâche"
 
-#: internal/pkg/rest/resterrors/errors.go:181
+#: internal/pkg/rest/resterrors/errors.go:182
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 "ProjectMoveConflicts : chaque conflit d’étiquettes qui empêche le déplacement"
@@ -10676,7 +10684,7 @@ msgstr ""
 "dans les extensions x-ratelimit-anonymous / x-ratelimit-authenticated, les "
 "valeurs par défaut à la racine de la spécification."
 
-#: internal/pkg/rest/resterrors/errors.go:158
+#: internal/pkg/rest/resterrors/errors.go:159
 msgid ""
 "RateLimit, when asking for a guest's code or sending a member's invitation "
 "again: seconds to wait before trying again"
@@ -10786,7 +10794,7 @@ msgstr "Lire un événement"
 msgid "Read an event invited to by email"
 msgstr "Lire un événement auquel on est invité par e-mail"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:108
+#: internal/pkg/rest/resources/calendars/route_calls.go:112
 msgid "Read an event's call"
 msgstr "Lire l’appel d’un événement"
 
@@ -10819,7 +10827,7 @@ msgstr "Position de lecture"
 msgid "Read several users' encryption identities"
 msgstr "Lire les identités de chiffrement de plusieurs utilisateurs"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:152
+#: internal/pkg/rest/resources/chats/route_calls.go:153
 msgid "Read the ongoing call"
 msgstr "Lire l’appel en cours"
 
@@ -11686,7 +11694,7 @@ msgstr ""
 "Renvoie le bloc et les états qu'il a remplacés, du plus récent au plus "
 "ancien : qui a écrit chacun et quand."
 
-#: internal/pkg/rest/resources/chats/route_calls.go:153
+#: internal/pkg/rest/resources/chats/route_calls.go:154
 msgid ""
 "Returns the call going on in a chat, 204 without one. Members, and anyone in "
 "the workspace for a public channel but those banned from it."
@@ -11770,7 +11778,7 @@ msgstr ""
 "Retourne la clé de signature et les appareils actifs de l’appelant, 404 tant "
 "qu’il n’en a pas défini"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:130
+#: internal/pkg/rest/resources/chats/route_calls.go:131
 msgid ""
 "Returns the calls of a chat, most recent first, with who took part. Members, "
 "and anyone in the workspace for a public channel but those banned from it."
@@ -12490,7 +12498,7 @@ msgstr "Session terminée"
 msgid "Session exists and is valid"
 msgstr "La session existe et est valide"
 
-#: internal/pkg/rest/resterrors/errors.go:165
+#: internal/pkg/rest/resterrors/errors.go:166
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -12841,7 +12849,7 @@ msgstr ""
 "Déconnecter toutes les sessions de l’utilisateur (raison password_reset) ; "
 "false si absent"
 
-#: internal/pkg/rest/resterrors/errors.go:163
+#: internal/pkg/rest/resterrors/errors.go:164
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -13042,11 +13050,11 @@ msgstr ""
 "Début (RFC 3339) ; minuit UTC de son premier jour pour un événement sur la "
 "journée entière"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:175
+#: internal/pkg/rest/resources/chats/route_calls.go:180
 msgid "Start a call"
 msgstr "Lancer un appel"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:116
+#: internal/pkg/rest/resources/calendars/route_calls.go:120
 msgid "Start an event's call"
 msgstr "Lancer l’appel d’un événement"
 
@@ -13097,7 +13105,7 @@ msgstr ""
 msgid "Starting or joining calls"
 msgstr "Lancer ou rejoindre des appels"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:176
+#: internal/pkg/rest/resources/chats/route_calls.go:181
 msgid ""
 "Starts a call in a chat, or joins the one going on, with a device of the "
 "caller, and returns the media server token and STUN/TURN servers. Direct "
@@ -13189,7 +13197,7 @@ msgstr ""
 "Commence la liaison d’un nouvel appareil : il affiche la liaison et sa clé "
 "publique en QR ou code court ; un appareil existant y répond sous 10 minutes"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:117
+#: internal/pkg/rest/resources/calendars/route_calls.go:121
 msgid ""
 "Starts the call of an event, or joins the one going on, from 15 minutes "
 "before the start to 12 hours after the end. For its creator and its "
@@ -13423,7 +13431,7 @@ msgstr ""
 "qu’une fois et expire (réglage files.upload_url_duration). Le corps est "
 "envoyé tel quel, pas en JSON, et ne peut pas dépasser la taille déclarée."
 
-#: internal/pkg/rest/resterrors/errors.go:146
+#: internal/pkg/rest/resterrors/errors.go:147
 msgid "Structured values of some errors"
 msgstr "Valeurs structurées de certaines erreurs"
 
@@ -13659,7 +13667,7 @@ msgstr ""
 "Informe les contacts de l’appelant qu’un nouvel appareil a restauré son "
 "compte depuis la sauvegarde : ses discussions privées reçoivent un avis"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:231
+#: internal/pkg/rest/resources/chats/route_calls.go:240
 msgid ""
 "Tells the members the caller declines a ringing call; in a direct chat, the "
 "call ends"
@@ -14224,13 +14232,13 @@ msgstr "Les calendriers"
 msgid "The call"
 msgstr "L’appel"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:173
-#: internal/pkg/rest/resources/chats/route_calls.go:196
+#: internal/pkg/rest/resources/chats/route_calls.go:174
+#: internal/pkg/rest/resources/chats/route_calls.go:201
 #: internal/pkg/rest/resources/guest/route_call.go:62
 msgid "The call and how to join it"
 msgstr "L’appel et comment le rejoindre"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:101
+#: internal/pkg/rest/resources/calendars/route_calls.go:105
 msgid "The call and how to reach its media server"
 msgstr "L’appel et comment joindre son serveur média"
 
@@ -14261,7 +14269,7 @@ msgstr ""
 "dernière occurrence commencée, jusqu’à 12 heures après sa fin. Relisez-le "
 "pendant l’attente, et quand quelqu’un arrive."
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:109
+#: internal/pkg/rest/resources/calendars/route_calls.go:113
 msgid ""
 "The call of an event, or of an occurrence of a series: where it stands and "
 "who is in it, for the creator and the attendees. Read it again on the live "
@@ -14558,7 +14566,7 @@ msgstr ""
 "Les appels (comme les appels d’outils MCP) faits avec l’une des "
 "autorisations de l’appelant, les plus récents en premier."
 
-#: internal/pkg/rest/resterrors/errors.go:189
+#: internal/pkg/rest/resterrors/errors.go:190
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr "Les catégories concernées, ou category::value pour value_missing"
@@ -14959,7 +14967,7 @@ msgstr ""
 "L’événement dont elle ouvre l’appel ; null pour une page, ou pour l’appel "
 "d’un canal"
 
-#: internal/pkg/rest/resources/calendars/route_calls.go:106
+#: internal/pkg/rest/resources/calendars/route_calls.go:110
 msgid "The event's call"
 msgstr "L’appel de l’événement"
 
@@ -15332,8 +15340,11 @@ msgid "The master password policy"
 msgstr "La politique du mot de passe maître"
 
 #: internal/pkg/rest/callsrest/callsrest.go:57
-msgid "The media server and its token; absent until one is configured"
-msgstr "Le serveur média et son jeton ; absents tant qu’il n’est pas configuré"
+msgid ""
+"The media server and its token; absent while no media server is registered"
+msgstr ""
+"Le serveur média et son jeton ; absent tant qu’aucun serveur média n’est "
+"enregistré"
 
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.go:59
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.go:88
@@ -15657,7 +15668,7 @@ msgstr ""
 "Le code à usage unique, et où le navigateur va pour le remettre à "
 "l’application (nulle part hors bande : le navigateur affiche le code)"
 
-#: internal/pkg/rest/resources/chats/route_calls.go:149
+#: internal/pkg/rest/resources/chats/route_calls.go:150
 msgid "The ongoing call"
 msgstr "L’appel en cours"
 
@@ -16910,7 +16921,7 @@ msgid "Translated label of the value; absent when the value speaks for itself"
 msgstr ""
 "Libellé traduit de la valeur ; absent quand la valeur parle d’elle-même"
 
-#: internal/pkg/rest/resterrors/errors.go:142
+#: internal/pkg/rest/resterrors/errors.go:143
 msgid "Translated message describing the error"
 msgstr "Message traduit décrivant l'erreur"
 
@@ -17122,7 +17133,7 @@ msgstr ""
 "Active ou désactive son appel, pour toute la série (pas avec scope one) ; un "
 "événement d’une journée entière n’en a pas : envoyez false avec all_day"
 
-#: internal/pkg/rest/resterrors/errors.go:141
+#: internal/pkg/rest/resterrors/errors.go:142
 msgid "Type of the error"
 msgstr "Type de l'erreur"
 
@@ -19847,7 +19858,7 @@ msgstr "audio ou vidéo"
 msgid "audio or video (default), when it starts"
 msgstr "audio ou video (par défaut), au lancement"
 
-#: internal/pkg/rest/resterrors/errors.go:188
+#: internal/pkg/rest/resterrors/errors.go:189
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr "category_name_used, short_name_used, value_missing ou single_value"
 
@@ -20593,6 +20604,10 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid "The media server and its token; absent until one is configured"
+#~ msgstr ""
+#~ "Le serveur média et son jeton ; absents tant qu’il n’est pas configuré"
 
 #~ msgid "Invalid slug, unknown storage, or a storage given with no_storage"
 #~ msgstr ""

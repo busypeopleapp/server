@@ -53,7 +53,7 @@ func main() {
 
 // embeddedSFU tells whether the SFU runs in this server (SFU_EMBEDDED).
 func embeddedSFU() bool {
-	cfg, err := config.Parse[sfu.Config]("SFU")
+	cfg, err := sfu.NewConfig()
 	if err != nil {
 		panic(err)
 	}

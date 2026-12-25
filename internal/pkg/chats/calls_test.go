@@ -1,6 +1,7 @@
 package chats_test
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -11,10 +12,12 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/chats"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/plans"
+	"busypeople.tech/server/internal/pkg/roomtoken"
 	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
@@ -36,6 +39,7 @@ type testCall struct {
 	ring         bool
 	ended        repository.ChatCallEnd
 	message      *types.IDV7
+	node         *types.IDV7
 }
 
 func (tc testCall) rows(conn pgxmock.PgxConnIface) *pgxmock.Rows {
@@ -49,7 +53,7 @@ func (tc testCall) rows(conn pgxmock.PgxConnIface) *pgxmock.Rows {
 			types.NewNullIDV7FromIDV7(&tc.startedBy), time.Now().Add(-time.Minute), endedAt,
 			types.NewNullIDV7FromIDV7(tc.message),
 			tc.ring, reason, types.NullIDV7{}, types.NullIDV7{}, pgtype.Timestamptz{},
-			types.NullIDV7{})
+			types.NewNullIDV7FromIDV7(tc.node))
 }
 
 func participants(conn pgxmock.PgxConnIface, ws, call types.IDV7, users ...types.IDV7) *pgxmock.Rows {
@@ -60,26 +64,16 @@ func participants(conn pgxmock.PgxConnIface, ws, call types.IDV7, users ...types
 	return rows
 }
 
-func TestRoomToken(t *testing.T) {
-	now := time.Now()
-	claims := chats.RoomClaims{
-		Workspace: types.NewIDV7Random(), Chat: types.NewIDV7Random(), Call: types.NewIDV7Random(),
-		User: types.NewIDV7Random(), Device: "web", Kind: "video", ExpiresAt: now.Add(time.Hour).Unix(),
-	}
-	token, err := chats.SignRoomToken("s3cret", claims)
-	require.NoError(t, err)
-
-	got, err := chats.VerifyRoomToken("s3cret", token, now)
-	require.NoError(t, err)
-	assert.Equal(t, claims, got)
-
-	_, err = chats.VerifyRoomToken("other", token, now)
-	require.ErrorIs(t, err, chats.ErrInvalidRoomToken, "wrong secret")
-	_, err = chats.VerifyRoomToken("s3cret", token, now.Add(2*time.Hour))
-	require.ErrorIs(t, err, chats.ErrInvalidRoomToken, "expired")
-	head, sig, _ := strings.Cut(token, ".")
-	_, err = chats.VerifyRoomToken("s3cret", head+"x."+sig, now)
-	require.ErrorIs(t, err, chats.ErrInvalidRoomToken, "tampered")
+// expectAccess lets a device into a room of an SFU, and gives the claims it
+// is let in with once it is.
+func expectAccess(m *mocks, node types.IDV7) *roomtoken.Claims {
+	claims := &roomtoken.Claims{}
+	m.callNodes.EXPECT().Access(mock.Anything, node, mock.Anything).
+		RunAndReturn(func(_ context.Context, _ types.IDV7, c roomtoken.Claims) (callnodes.RoomAccess, error) {
+			*claims = c
+			return callnodes.RoomAccess{URL: "wss://sfu.test", Token: "token"}, nil
+		}).Once()
+	return claims
 }
 
 func TestTURNCredentials(t *testing.T) {
@@ -113,8 +107,9 @@ func TestInstance_StartCall(t *testing.T) {
 		}
 	})
 
-	t.Run("a new call rings, posts its call message and gives the configured servers", func(t *testing.T) {
+	t.Run("a new call is placed, rings, posts its call message and gives the servers", func(t *testing.T) {
 		i, m := getInstance(t)
+		node := types.NewIDV7Random()
 		call := testCall{ws: ws, id: types.NewIDV7Random(), chat: direct.id, startedBy: me, ring: true}
 		m.write.ExpectBegin()
 		expectLock(m, direct, me, repository.ChatMemberRoleMember)
@@ -143,6 +138,10 @@ func TestInstance_StartCall(t *testing.T) {
 		for range 4 {
 			expectNoQuota(t, m, ws)
 		}
+		m.callNodes.EXPECT().Place(mock.Anything, mock.Anything).Return(&node, nil).Once()
+		m.write.ExpectExec("-- name: SetChatCallNode").WithArgs(node, ws, call.id).
+			WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+		claims := expectAccess(m, node)
 		m.write.ExpectExec("-- name: JoinChatCall").WithArgs(ws, call.id, me, "web").
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		m.write.ExpectQuery("-- name: SelectChatCallsParticipants").WithArgs(ws, []types.IDV7{call.id}).
@@ -150,10 +149,6 @@ func TestInstance_StartCall(t *testing.T) {
 		expectMessageEvent(m, direct, 4, chats.EventCallStarted, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 2)
-		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallSFUURL).
-			Return("wss://sfu.test", nil)
-		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallSFUSecret).
-			Return("s3cret", nil)
 		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallICEURLs).
 			Return("stun:stun.test:3478, turn:turn.test:3478?transport=udp,bogus", nil)
 		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallTURNSecret).Return("t", nil)
@@ -171,8 +166,8 @@ func TestInstance_StartCall(t *testing.T) {
 		started(1)
 		assert.True(t, access.Call.Ring)
 		require.NotNil(t, access.SFU)
-		claims, err := chats.VerifyRoomToken("s3cret", access.SFU.Token, time.Now())
-		require.NoError(t, err)
+		assert.Equal(t, "wss://sfu.test", access.SFU.URL)
+		assert.Equal(t, "token", access.SFU.Token)
 		assert.Equal(t, call.id, claims.Call)
 		assert.Equal(t, me, claims.User)
 		assert.Equal(t, int64(25), claims.MaxPeople)
@@ -182,10 +177,11 @@ func TestInstance_StartCall(t *testing.T) {
 		assert.NotEmpty(t, access.ICEServers[1].Credential)
 	})
 
-	t.Run("without an SFU address, the embedded SFU is used", func(t *testing.T) {
+	t.Run("joining the call going on keeps its SFU", func(t *testing.T) {
 		i, m := getInstance(t)
-		i.UseEmbeddedSFU("wss://api.test/sfu")
-		call := testCall{ws: ws, id: types.NewIDV7Random(), chat: direct.id, startedBy: other, ring: true}
+		node := types.NewIDV7Random()
+		call := testCall{ws: ws, id: types.NewIDV7Random(), chat: direct.id, startedBy: other, ring: true, node: &node}
+		claims := expectAccess(m, node)
 		m.write.ExpectBegin()
 		expectLock(m, direct, me, repository.ChatMemberRoleMember)
 		m.write.ExpectQuery("-- name: SelectOngoingChatCall").WithArgs(ws, direct.id).WillReturnRows(call.rows(m.write))
@@ -205,11 +201,9 @@ func TestInstance_StartCall(t *testing.T) {
 		expectMessageEvent(m, direct, 4, chats.EventCallUpdated, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 1)
-		for _, key := range []settings.Key{chats.SettingsCallSFUURL, chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret} {
+		for _, key := range []settings.Key{chats.SettingsCallICEURLs, chats.SettingsCallTURNSecret} {
 			m.settings.On("GetString", mock.Anything, chats.SettingsCategory, key).Return("", nil)
 		}
-		m.settings.On("GetString", mock.Anything, chats.SettingsCategory, chats.SettingsCallSFUSecret).
-			Return("embedded", nil)
 
 		access, err := i.StartCall(
 			t.Context(),
@@ -221,11 +215,47 @@ func TestInstance_StartCall(t *testing.T) {
 		)
 		require.NoError(t, err)
 		require.NotNil(t, access.SFU)
-		assert.Equal(t, "wss://api.test/sfu", access.SFU.URL)
-		claims, err := chats.VerifyRoomToken("embedded", access.SFU.Token, time.Now())
-		require.NoError(t, err)
 		assert.Equal(t, call.id, claims.Call)
 	})
+
+	for name, c := range map[string]struct{ placed, want error }{
+		"no SFU registered: the call has no media server": {},
+		"no SFU can take the call: it does not start":     {callnodes.ErrNoMediaServer, chats.ErrNoMediaServer},
+	} {
+		t.Run(name, func(t *testing.T) {
+			i, m := getInstance(t)
+			call := testCall{ws: ws, id: types.NewIDV7Random(), chat: direct.id, startedBy: other, ring: true}
+			m.write.ExpectBegin()
+			expectLock(m, direct, me, repository.ChatMemberRoleMember)
+			m.write.ExpectQuery("-- name: SelectOngoingChatCall").WithArgs(ws, direct.id).
+				WillReturnRows(call.rows(m.write))
+			m.write.ExpectQuery("-- name: SelectChatCallsParticipants").WithArgs(ws, []types.IDV7{call.id}).
+				WillReturnRows(participants(m.write, ws, call.id, other))
+			m.workspaceSettings.On("Int", mock.Anything, ws, chats.WorkspaceCallMaxParticipants).
+				Return(int64(25), nil).Once()
+			// Call hours, then the size check.
+			for range 2 {
+				expectNoQuota(t, m, ws)
+			}
+			m.callNodes.EXPECT().Place(mock.Anything, mock.Anything).Return(nil, c.placed).Once()
+			if c.placed == nil {
+				m.write.ExpectExec("-- name: JoinChatCall").WithArgs(ws, call.id, me, "web").
+					WillReturnResult(pgxmock.NewResult("INSERT", 1))
+				m.write.ExpectQuery("-- name: SelectChatCallsParticipants").WithArgs(ws, []types.IDV7{call.id}).
+					WillReturnRows(participants(m.write, ws, call.id, other, me))
+				expectMessageEvent(m, direct, 4, chats.EventCallUpdated, true)
+				m.write.ExpectCommit()
+				expectFlush(m, 1)
+				m.settings.On("GetString", mock.Anything, chats.SettingsCategory, mock.Anything).Return("", nil)
+			} else {
+				m.write.ExpectRollback()
+			}
+			access, err := i.StartCall(t.Context(), ws, direct.id, repository.ChatCallKindAudio, "web",
+				chats.Actor{User: me})
+			require.ErrorIs(t, err, c.want)
+			assert.Nil(t, access.SFU)
+		})
+	}
 
 	t.Run("private chats have calls", func(t *testing.T) {
 		i, m := getInstance(t)

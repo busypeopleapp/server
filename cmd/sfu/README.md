@@ -14,14 +14,14 @@ Media is encrypted between each browser and the SFU (DTLS-SRTP), not end to end.
 
 Starting or joining a call on the API returns `{ call, sfu: { url, token, expires_at }, ice_servers }`. Open a WebSocket to `sfu.url` with the subprotocol `busypeople-sfu.v1`, and give `ice_servers` to both peer connections.
 
-- Without that subprotocol, the upgrade answers HTTP 400. Another path than the one of `calls.sfu_url` answers 404.
+- Without that subprotocol, the upgrade answers HTTP 400. Another path than the one of `sfu.url` answers 404. An SFU that has not reached the API since it started answers 503: try again.
 - An IP address opens at most 30 sockets a minute; more answer 429.
 - The first frame must be `join`, within 5 s.
 - A new person is refused once the room has as many people as the workspace allows (the token's `max`: the workspace setting within its plan): the socket closes with 4413. More devices of someone already in the room always get in.
 - One session per device and room. A new `join` for a device already in the room replaces its session: the old socket closes with 4409.
 - Send `ping` every 20 s. A socket silent for 60 s closes with 4408.
 - A workspace whose quota has monthly call hours gets tokens with an end (`ends`, its call's share of the hours left): the room ends then, with 4410 and the reason `quota`. A `refresh` token brings the newest end.
-- Tokens last 1 h (10 min for guests, people from outside the workspace) and calls up to 12 h. Send `refresh` with a new token (from the API's join) before `expires_at`, or the socket closes with 4401.
+- Tokens last 1 h (10 min for guests, people from outside the workspace) and calls up to 12 h. Send `refresh` with a new token (from the API's join) before `expires_at`, or the socket closes with 4401. Dropping a key of the tokens (`drop_old`, after a leak) also closes with 4401 the sockets it let in: ask for a new token and join again, the device keeps its place.
 
 ## Frames
 
@@ -97,23 +97,25 @@ Error codes:
 
 When a socket drops, the device's forwarded tracks stay for 10 s (the others see a frozen frame), then the others get `participant_left`. A `join` with the same device within that time takes its place back, with no `participant_left` or `participant_joined`. After a reconnect, open both peer connections anew: the SFU closes the previous ones, and tracks the device no longer publishes after 10 s are removed.
 
-A device that does not come back in time is also taken out of the call on the API, as if it had called leave (the SFU publishes `CallDeviceLeft`): the others get `call.updated`, or `call.ended` when it was the last one. A device that sends `leave` should also call the API's leave, as before.
+A device that does not come back in time is also taken out of the call on the API, as if it had called leave (the SFU tells the API): the others get `call.updated`, or `call.ended` when it was the last one. A device that sends `leave` should also call the API's leave, as before.
 
 ## Running the SFU
 
 Pick one of two setups. Browsers never see the difference: the API hands them the address in `sfu.url`.
 
-| Setup                              | For                                           | How                                                 |
-|------------------------------------|-----------------------------------------------|-----------------------------------------------------|
-| **Embedded** (`SFU_EMBEDDED=true`) | Development, and a single small instance      | The API server runs the SFU itself, at `/sfu`       |
-| **Standalone** (`cmd/sfu`)         | Production, several API instances, many calls | A separate SFU server; `calls.sfu_url` points at it |
+| Setup                              | For                                           | How                                                                  |
+|------------------------------------|-----------------------------------------------|----------------------------------------------------------------------|
+| **Embedded** (`SFU_EMBEDDED=true`) | Development, and a single small instance      | The API server runs the SFU itself, at `/sfu`                        |
+| **Standalone** (`cmd/sfu`)         | Production, several API instances, many calls | SFU servers of their own, registered on the API and connected to it  |
 
-In both, `calls.sfu_secret` needs nothing: the API server generates one at start when it is empty, and the SFU reads the same setting.
+While an embedded SFU is up, it takes every new call: the standalone ones get none. Turn `SFU_EMBEDDED` off to use them.
+
+The SFU needs no database, Redis, RabbitMQ or `SETTINGS_KEY`. It opens one connection to the API, the [control channel](../../internal/pkg/callcontrol/README.md), which gives it its configuration and the events of its calls. Calls going on continue while that connection is cut.
 
 ### Embedded: development and a single small instance
 
-1. Set `SFU_EMBEDDED=true` on the API server (`.env.dist` does).
-2. Leave `calls.sfu_url` empty: calls use `ws(s)://<REST_PUBLIC_URL host>/sfu`, through whatever already serves the API (no proxy route to add).
+1. Set `SFU_EMBEDDED=true` on the API server (`.env.dist` does). It registers itself, as the node `embedded`.
+2. Calls use `ws(s)://<REST_PUBLIC_URL host>/sfu`, through whatever already serves the API (no proxy route to add).
 3. Open the UDP port range (`SFU_UDP_PORT_MIN` to `SFU_UDP_PORT_MAX`) on the API host. Behind a 1:1 NAT (a container, a cloud VM with a private address), set `SFU_PUBLIC_IPS`.
 
 Only for **one API instance**. Every device of a call must reach the same room, and a load balancer would spread them over instances. Each API deploy or restart also drops the calls in progress, and media forwarding shares the API's CPU and bandwidth. `SFU_LISTEN` does not apply.
@@ -121,43 +123,52 @@ Only for **one API instance**. Every device of a call must reach the same room, 
 ### Standalone: production and scaling
 
 1. Leave `SFU_EMBEDDED` unset on the API servers.
-2. Run `cmd/sfu` with the same database, Redis, RabbitMQ and `SETTINGS_KEY` environment as the API (it reads the instance settings and the broker), plus the `SFU_*` variables below. Each release ships it as the image `$CI_REGISTRY_IMAGE/sfu:<tag>` (signaling on `8090`; publish the UDP range too, or use host networking), and as `sfu-<os>-<arch>` binaries next to the server's (see [the images](../../deployments/compose/README.md#the-images)).
-3. Put it behind a TLS reverse proxy forwarding WebSocket upgrades to `SFU_LISTEN` (for example `wss://sfu.example.com/` to `:8090`), and set `SFU_TRUSTED_PROXIES` to that proxy's address, so the per-address connection limit sees the clients, not the proxy.
-4. Set the instance setting `calls.sfu_url` to that address. The SFU only accepts sockets on its path.
+2. Register the SFU as an instance administrator: `POST /calls/nodes` with its kind (`sfu`), a name, its address (for example `wss://sfu.example.com/`) and its capacity in devices (see [callnodes](../../internal/pkg/rest/resources/callnodes/README.md)). The answer has its key, shown once. A new instance can register it with `INIT_CALLS_NODES` instead (see [initialization](../../internal/pkg/initialization/README.md)).
+3. Run `cmd/sfu` with `SFU_CONTROL_URL`, the public address of the API, `SFU_CONTROL_KEY`, that key, and the `SFU_*` variables below. Each release ships it as the image `$CI_REGISTRY_IMAGE/sfu:<tag>` (signaling on `8090`; publish the UDP range too, or use host networking), and as `sfu-<os>-<arch>` binaries next to the server's (see [the images](../../deployments/compose/README.md#the-images)).
+4. Put it behind a TLS reverse proxy forwarding WebSocket upgrades to `SFU_LISTEN` (for example `wss://sfu.example.com/` to `:8090`), and set `SFU_TRUSTED_PROXIES` to that proxy's address, so the per-address connection limit sees the clients, not the proxy. The SFU only accepts sockets on the path of its registered address.
 5. Open the UDP port range on the SFU host to the internet, and set `SFU_PUBLIC_IPS` when it sits behind a 1:1 NAT.
 6. For people behind strict firewalls, run the TURN server ([`cmd/turn`](../turn/README.md)) and set `calls.ice_urls` and `calls.turn_secret`: browsers then relay through it to the SFU.
 
-The API servers then scale independently of calls: deploy them freely, add instances, calls keep running on the SFU.
+The API servers then scale independently of calls: deploy them freely, add instances, calls keep running on the SFU. One key is for one process: two SFUs sharing it keep disconnecting each other, and the API reports it (`key_conflict_at`).
 
 Scaling the SFU itself:
 
-- **One SFU serves every call.** Several SFU instances are not supported yet: `calls.sfu_url` is a single address, and spreading calls would need the API to pick an SFU per call and keep it on the call record. Scale it vertically.
+- **A call stays on one SFU** until it ends. A new call goes to the first registered SFU that is active and up. When none is up, it goes to the one seen last, and when all are draining, lost or never connected, the call is refused with 503 (`NoMediaServer`).
+- **To stop an SFU without cutting calls**, set its state to `draining`: it gets no new call. Stop it once it has no call left (`in_use` is false), then delete it.
 - **Bandwidth is the limit, then CPU.** The SFU forwards without transcoding. Each person receives every other person's stream, so a call of `n` people costs the SFU about `n × (n − 1)` forwarded streams: roughly 40 kbit/s per audio stream and, for video, the layer each viewer asked for (low for thumbnails, about a few hundred kbit/s at medium, more at high).
 - **UDP ports.** Each device uses two ports (its publish and subscribe connections), so the range must hold twice the devices in calls at once: the default 1000 ports serve about 500 devices.
-- **Restarts end the calls in progress** (devices reconnect, then leave after 10 s if the SFU is still away): restart it outside busy hours.
+- **Restarts end the calls in progress** (devices reconnect, then leave after 10 s if the SFU is still away): drain it first.
 - **Room size** is capped per workspace by the call size (workspace setting within its plan's `call_participants`).
 - **Call hours** are capped per workspace and calendar month by its quota's `call_hours`: rooms end at their token's `ends`, and the API ends the calls past the limit.
 
+### Upgrading from a shared database
+
+Until v1.11, `cmd/sfu` read the database, the cache and the broker of the API, and the settings `calls.sfu_url` and `calls.sfu_secret` named it. Both settings are gone. **With the embedded SFU, there is nothing to do.** With a standalone one, calls going on end with the upgrade:
+
+1. Take `chats.calls.sfu_url` and `chats.calls.sfu_secret` out of `INIT_SETTINGS`, if they are there: `init` stops on a setting it does not know.
+2. Turn `SFU_EMBEDDED` off on the API servers if it is on. `calls.sfu_url` used to win over the embedded SFU; now the embedded SFU wins.
+3. Upgrade the API servers, with their migrations.
+4. Register the SFU, with the address that was in `calls.sfu_url` (step 2 above).
+5. Start the new `cmd/sfu` with `SFU_CONTROL_URL` and `SFU_CONTROL_KEY`. Remove its database, Redis, RabbitMQ and `SETTINGS_KEY` variables: it no longer reads them.
+
+Until step 4, calls start without media server. Between steps 4 and 5, they are refused with 503.
+
 ## Configuration
 
-The SFU reads the instance settings of chats, so it needs the same database, Redis, RabbitMQ and `SETTINGS_KEY` environment as the API server. It receives only the chat channel of the broker, for `call.ended`, and only for the workspaces it has rooms of. It publishes `CallDeviceLeft` and `CallQuotaReached` on the normal channel, through the outbox.
-
-| Setting (`chats` category) | Use                                                                                                                                |
-|----------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-| `calls.sfu_url`            | Address browsers connect to; the SFU serves its path. Terminate TLS (wss) in front.                                                |
-| `calls.sfu_secret`         | Secret of room tokens, checked with `chats.VerifyRoomToken`. When it is empty, the API server generates a random one as it starts. |
-| `calls.ice_urls`           | The SFU uses its STUN servers to find its own public address.                                                                      |
-| `calls.turn_secret`        | Not used by the SFU, which has a public address and needs no relay.                                                                |
+A standalone SFU gets the rest of its configuration from the API, and follows its changes: the keys that check the room tokens, its own address, the STUN servers of `calls.ice_urls` (to find its public address), and the [metrics settings](../../internal/pkg/metrics/exporter/README.md#settings).
 
 | Env var               | Type             | Default | Validation            | Description                                                                                                                                                                                     |
 |-----------------------|------------------|---------|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `SFU_EMBEDDED`        | `bool`           | `false` |                       | Run the SFU inside the API server, at `/sfu` (read by `cmd/server`; development and single small instances).                                                                                    |
+| `SFU_CONTROL_URL`     | `string`         |         | URL                   | The API's public address. Required, standalone only.                                                                                                                                            |
+| `SFU_CONTROL_KEY`     | `string`         |         |                       | The key the API gave for this SFU (`bpn_...`). Required, standalone only.                                                                                                                       |
 | `SFU_LISTEN`          | `string`         | `:8090` |                       | Address of the signaling HTTP server (standalone only).                                                                                                                                         |
 | `SFU_UDP_PORT_MIN`    | `uint16`         | `50000` | `min=1024`            | Lowest UDP port of media.                                                                                                                                                                       |
 | `SFU_UDP_PORT_MAX`    | `uint16`         | `50999` | `>= SFU_UDP_PORT_MIN` | Highest UDP port of media.                                                                                                                                                                      |
 | `SFU_PUBLIC_IPS`      | `[]string`       |         | IP addresses          | Public addresses of the host behind a 1:1 NAT (a container), announced as ICE candidates.                                                                                                       |
 | `SFU_TRUSTED_PROXIES` | `[]netip.Prefix` |         | IPs or CIDRs          | Comma-separated IPs or CIDRs of the reverse proxies whose `X-Forwarded-For` gives the client address (standalone only: embedded, `REST_TRUSTED_PROXIES` applies). Empty, the header is ignored. |
+| `SFU_METRICS_LISTEN`  | `string`         |         |                       | Address of the metrics server of this SFU, instead of the setting `metrics.sfu_listen` (standalone only).                                                                                       |
 
-A room token is the base64url JSON of its claims (`chats.RoomClaims`: workspace, chat, call, user, device, kind, room size `max`, expiry), a dot, and the base64url HMAC-SHA256 of the first part with the shared secret. Room, user, device and kind come from the token alone.
+Room, user, device and kind come from the [room token](../../internal/pkg/roomtoken/README.md#room-tokens) alone. The SFU checks tokens with public keys: it cannot make one.
 
 The SFU logs sessions (call, user, device, duration, close code), never media, with `server: sfu`, embedded or not ([log](../../internal/pkg/log/README.md#server)).

@@ -1,7 +1,6 @@
 package sfu
 
 import (
-	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -15,7 +14,7 @@ import (
 	"github.com/pion/webrtc/v4"
 	"go.uber.org/zap"
 
-	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/roomtoken"
 )
 
 // session is a signaling socket. Its reader runs the protocol; its writer
@@ -30,7 +29,7 @@ type session struct {
 	once    sync.Once
 	code    atomic.Int32
 
-	claims chats.RoomClaims
+	claims roomtoken.Claims
 	room   *room
 	ice    []webrtc.ICEServer
 	expiry *time.Timer
@@ -52,6 +51,9 @@ const outQueue = 256
 
 // removedReason is the close reason of 4403.
 const removedReason = "no longer allowed in this call"
+
+// invalidTokenReason is the close reason of 4401.
+const invalidTokenReason = "invalid room token"
 
 func newSession(i *Instance, conn *websocket.Conn) *session {
 	id := make([]byte, 12)
@@ -94,21 +96,14 @@ func (s *session) join() bool {
 		s.close(CloseBadRequest, "join first")
 		return false
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	secret, err := s.i.roomSecret(ctx)
-	if err != nil || secret == "" {
-		s.i.logger.Error("no room token secret", zap.Error(err))
-		s.close(CloseFailure, "SFU failure")
-		return false
-	}
-	claims, err := chats.VerifyRoomToken(secret, f.Token, time.Now())
+	current := s.i.setup.Load()
+	claims, err := roomtoken.Verify(current.keys, current.node, f.Token, time.Now())
 	if err != nil {
-		s.close(CloseUnauthorized, "invalid room token")
+		s.close(CloseUnauthorized, invalidTokenReason)
 		return false
 	}
 	s.claims = claims
-	s.ice = s.i.iceServers(ctx)
+	s.ice = current.ice
 	for range 3 {
 		r, roomErr := s.i.room(claims)
 		if roomErr != nil {
@@ -118,7 +113,8 @@ func (s *session) join() bool {
 		result := joinClosed
 		refused, reason := 0, ""
 		r.call(func() {
-			// Checked in turn with the removals, for none to slip in between.
+			// Checked in turn with the removals and the keys dropped, for none
+			// to slip in between.
 			if refused, reason = s.i.refused(claims); refused == 0 {
 				result = r.join(s, f.ID)
 			}
@@ -199,17 +195,11 @@ func (s *session) next() (InFrame, bool) {
 // refresh replaces the session's expiry with a new token's, for the same
 // room and device.
 func (s *session) refresh(f InFrame) bool {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	secret, err := s.i.roomSecret(ctx)
-	if err != nil {
-		s.close(CloseFailure, "SFU failure")
-		return false
-	}
-	c, err := chats.VerifyRoomToken(secret, f.Token, time.Now())
+	current := s.i.setup.Load()
+	c, err := roomtoken.Verify(current.keys, current.node, f.Token, time.Now())
 	if err != nil || c.Workspace != s.claims.Workspace || c.Chat != s.claims.Chat || c.Call != s.claims.Call ||
 		c.User != s.claims.User || c.Device != s.claims.Device {
-		s.close(CloseUnauthorized, "invalid room token")
+		s.close(CloseUnauthorized, invalidTokenReason)
 		return false
 	}
 	if code, reason := s.i.refused(c); code != 0 {
@@ -221,7 +211,7 @@ func (s *session) refresh(f InFrame) bool {
 	if r := s.room; r != nil {
 		r.do(func() {
 			r.scheduleEnd(c.EndsAt)
-			r.renewed(s, c.IssuedAt)
+			r.renewed(s, c)
 		})
 	}
 	return true

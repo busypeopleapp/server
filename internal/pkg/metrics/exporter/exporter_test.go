@@ -1,51 +1,25 @@
 package exporter_test
 
 import (
-	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest/observer"
 
 	"busypeople.tech/server/internal/pkg/metrics/example"
 	"busypeople.tech/server/internal/pkg/metrics/exporter"
-	"busypeople.tech/server/internal/pkg/settings"
-	exporterMocks "busypeople.tech/server/testhelpers/mocks/internals/metrics/exporter"
 )
 
-// values are metrics settings, by key.
-type values map[settings.Key]any
-
-// getInstance is a metrics server of `role` reading `v` as its settings.
-func getInstance(t *testing.T, role exporter.Role, v values) *exporter.Instance {
-	t.Helper()
-	i, _ := getObservedInstance(t, role, v)
-	return i
-}
-
-// getObservedInstance is a metrics server of `role` reading `v` as its
-// settings, and what it logs.
-func getObservedInstance(t *testing.T, role exporter.Role, v values) (*exporter.Instance, *observer.ObservedLogs) {
+// getInstance is a metrics server, and what it logs.
+func getInstance(t *testing.T) (*exporter.Instance, *observer.ObservedLogs) {
 	t.Helper()
 	core, logs := observer.New(zap.InfoLevel)
-	s := exporterMocks.NewSettings(t)
-	s.On("GetBool", mock.Anything, exporter.SettingsCategory, mock.Anything, mock.Anything).
-		Return(func(_ context.Context, _, key settings.Key, _ ...bool) (bool, error) {
-			b, _ := v[key].(bool)
-			return b, nil
-		}).Maybe()
-	s.On("GetString", mock.Anything, exporter.SettingsCategory, mock.Anything, mock.Anything).
-		Return(func(_ context.Context, _, key settings.Key, _ ...bool) (string, error) {
-			str, _ := v[key].(string)
-			return str, nil
-		}).Maybe()
-	i := exporter.New(s, exporterMocks.NewBroker(t), role, zap.New(core))
+	i := exporter.New(exporter.RoleSFU, zap.New(core))
 	t.Cleanup(func() { i.Stop(t.Context()) })
 	return i, logs
 }
@@ -67,18 +41,17 @@ func TestServer(t *testing.T) {
 	example.RequestsInFlight.Set(2)
 
 	t.Run("off: no listener, said once", func(t *testing.T) {
-		i, logs := getObservedInstance(t, exporter.RoleServer, values{exporter.SettingServerListen: "127.0.0.1:0"})
-		require.NoError(t, i.Reload(t.Context()))
-		require.NoError(t, i.Reload(t.Context()))
+		i, logs := getInstance(t)
+		i.Apply(t.Context(), exporter.Config{Listen: "127.0.0.1:0"})
+		i.Apply(t.Context(), exporter.Config{Listen: "127.0.0.1:0"})
 		assert.Empty(t, i.Addr())
 		assert.Equal(t, 1, logs.FilterMessage("not serving metrics: metrics disabled").Len())
 	})
 
-	t.Run("on: a server of its own, then moved and stopped as the settings change", func(t *testing.T) {
-		v := values{exporter.SettingEnabled: true, exporter.SettingServerListen: "127.0.0.1:0",
-			exporter.SettingPrefix: "toto"}
-		i, logs := getObservedInstance(t, exporter.RoleServer, v)
-		require.NoError(t, i.Reload(t.Context()))
+	t.Run("on: a server of its own, then stopped as the configuration changes", func(t *testing.T) {
+		cfg := exporter.Config{Enabled: true, Listen: "127.0.0.1:0", Prefix: "toto"}
+		i, logs := getInstance(t)
+		i.Apply(t.Context(), cfg)
 		addr := i.Addr()
 		require.NotEmpty(t, addr)
 
@@ -93,8 +66,8 @@ func TestServer(t *testing.T) {
 		assert.Contains(t, string(body), "toto_bp_example_requests_in_flight 2")
 		assert.Contains(t, string(body), "\ngo_goroutines ")
 
-		v[exporter.SettingEnabled] = false
-		require.NoError(t, i.Reload(t.Context()))
+		cfg.Enabled = false
+		i.Apply(t.Context(), cfg)
 		assert.Empty(t, i.Addr())
 		stopped := logs.FilterMessage("stopped serving metrics").All()
 		require.Len(t, stopped, 1)
@@ -102,26 +75,22 @@ func TestServer(t *testing.T) {
 		assert.Equal(t, 1, logs.FilterMessage("not serving metrics: metrics disabled").Len())
 	})
 
-	t.Run("the SFU reads its own address, none here", func(t *testing.T) {
-		i := getInstance(t, exporter.RoleSFU, values{exporter.SettingEnabled: true,
-			exporter.SettingServerListen: "127.0.0.1:0"})
-		require.NoError(t, i.Reload(t.Context()))
+	t.Run("no address", func(t *testing.T) {
+		i, _ := getInstance(t)
+		i.Apply(t.Context(), exporter.Config{Enabled: true})
 		assert.Empty(t, i.Addr())
 	})
 
 	t.Run("an address that cannot listen leaves the binary running", func(t *testing.T) {
-		i := getInstance(t, exporter.RoleServer, values{exporter.SettingEnabled: true,
-			exporter.SettingServerListen: "256.0.0.1:9100"})
-		require.NoError(t, i.Reload(t.Context()))
+		i, _ := getInstance(t)
+		i.Apply(t.Context(), exporter.Config{Enabled: true, Listen: "256.0.0.1:9100"})
 		assert.Empty(t, i.Addr())
 	})
 }
 
 func TestAccess(t *testing.T) {
-	i := getInstance(t, exporter.RoleServer, values{
-		exporter.SettingAllowedIPs: "10.0.0.0/8, 192.168.1.7, ::1", exporter.SettingToken: "a-long-enough-token",
-	})
-	require.NoError(t, i.Reload(t.Context()))
+	i, _ := getInstance(t)
+	i.Apply(t.Context(), exporter.Config{AllowedIPs: "10.0.0.0/8, 192.168.1.7, ::1", Token: "a-long-enough-token"})
 
 	assert.Equal(t, http.StatusOK, get(t, i, "/metrics", "10.1.2.3:4567", "a-long-enough-token").StatusCode)
 	assert.Equal(t, http.StatusOK, get(t, i, "/metrics", "[::1]:4567", "a-long-enough-token").StatusCode)
@@ -136,6 +105,12 @@ func TestAccess(t *testing.T) {
 	w := httptest.NewRecorder()
 	i.ServeHTTP(w, r)
 	assert.Equal(t, http.StatusMethodNotAllowed, w.Code)
+
+	t.Run("a list that cannot be read lets nobody in", func(t *testing.T) {
+		closed, _ := getInstance(t)
+		closed.Apply(t.Context(), exporter.Config{AllowedIPs: "nonsense"})
+		assert.Equal(t, http.StatusForbidden, get(t, closed, "/metrics", "10.1.2.3:4567", "").StatusCode)
+	})
 
 	t.Run("a forwarded address is not trusted", func(t *testing.T) {
 		forwarded := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/metrics", nil)

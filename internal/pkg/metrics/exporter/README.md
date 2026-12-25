@@ -4,6 +4,8 @@ Serves the [metrics](../README.md) to Prometheus (pull mode), from a server of i
 
 ## Settings
 
+[`exportersettings`](../exportersettings) reads them and gives them to this package, which reads nothing itself: the SFU gets them from the API, over the [control channel](../../callcontrol/README.md). `SFU_METRICS_LISTEN` replaces `sfu_listen` on one SFU.
+
 Instance settings, category `metrics`. A change applies right away: the server starts, moves or stops, and takes the new access rules and prefix, on every instance (they follow the settings channel).
 
 | Key             | Type                          | Default | Description                                                                                                         |
@@ -18,7 +20,7 @@ Instance settings, category `metrics`. A change applies right away: the server s
 
 ## Serving
 
-Each binary runs its own server on its listen address (`exporter.Module(exporter.RoleServer)` in the API server, `RoleSFU` in the SFU, `RoleTURN` in the TURN server), serving only `GET` (or `HEAD`) `/metrics`, in Prometheus's text format:
+Each binary runs its own server on its listen address (`RoleServer` in the API server, `RoleSFU` in the SFU, `RoleTURN` in the TURN server), serving only `GET` (or `HEAD`) `/metrics`, in Prometheus's text format:
 
 | Request                                                        | Answer                          |
 |----------------------------------------------------------------|---------------------------------|
@@ -34,6 +36,8 @@ An address that cannot be listened on (taken, invalid) is logged as an error: th
 
 ## Dependencies
 
+None for this package. Those of `exportersettings`:
+
 | Interface  | Provider                               | Use                                  |
 |------------|----------------------------------------|--------------------------------------|
 | `Settings` | [`settings`](../../settings/README.md) | The metrics settings                 |
@@ -43,7 +47,8 @@ An address that cannot be listened on (taken, invalid) is logged as an error: th
 
 ```go
 fx.New(
-    exporter.Module(exporter.RoleServer), // exporter.RoleSFU in the SFU
+    exportersettings.Module(exporter.RoleServer), // follows the instance settings
+    // or exporter.Module(exporter.RoleSFU), configured with Apply
     // ...
 )
 ```

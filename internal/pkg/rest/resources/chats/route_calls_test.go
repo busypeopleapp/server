@@ -77,6 +77,7 @@ func Test_Resource_Calls(t *testing.T) {
 			{module.ErrNoSuchCall, resterrors.NotFound},
 			{module.ErrCallEnded, resterrors.Conflict},
 			{module.ErrCallFull, resterrors.Conflict},
+			{module.ErrNoMediaServer, resterrors.NoMediaServer},
 			{module.ErrInvalidDevice, resterrors.InvalidRequest},
 		}
 		for _, c := range cases {

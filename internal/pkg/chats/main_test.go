@@ -31,6 +31,7 @@ const labelKind = "kind"
 type mocks struct {
 	adminLogs         *chatsMocks.AdminLogs
 	broker            *chatsMocks.Broker
+	callNodes         *chatsMocks.CallNodes
 	files             *chatsMocks.Files
 	integrations      *chatsMocks.IntegrationEvents
 	mailing           *chatsMocks.Mailing
@@ -64,6 +65,7 @@ func getInstanceWithDB(t testing.TB, dbDriver db.Handler) (*chats.Instance, *moc
 	m := &mocks{
 		adminLogs:         chatsMocks.NewAdminLogs(t),
 		broker:            chatsMocks.NewBroker(t),
+		callNodes:         chatsMocks.NewCallNodes(t),
 		files:             chatsMocks.NewFiles(t),
 		integrations:      chatsMocks.NewIntegrationEvents(t),
 		mailing:           chatsMocks.NewMailing(t),
@@ -107,6 +109,7 @@ func getInstanceWithDB(t testing.TB, dbDriver db.Handler) (*chats.Instance, *moc
 		m.users,
 		m.workHours,
 		m.integrations,
+		m.callNodes,
 		dbDriver,
 		zap.NewNop(),
 	)
