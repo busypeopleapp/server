@@ -21,7 +21,7 @@ Git `pre-commit` hook that runs required linters based on which files are staged
 | `pkg/api/**`                          | `sdk-lint`      |
 | `internal/pkg/db/repository/**/*.sql` | `sql-lint`      |
 
-Linters are run in parallel using `make -j`.
+Linters are run in parallel using `make -j`. golangci-lint never runs twice at once: `go-lint` and `sdk-lint` wait for each other (`allow-serial-runners` in `configs/golangci.yaml`).
 
 ## Installation
 

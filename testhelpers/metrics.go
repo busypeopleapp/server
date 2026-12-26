@@ -1,11 +1,20 @@
 package testhelpers
 
 import (
+	"math"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
 	"busypeople.tech/server/internal/pkg/metrics"
+)
+
+const (
+	// metricDelta is how close to the expected value a metric must be.
+	metricDelta = 1e-9
+	// metricWait is how long a metric has to reach the expected value.
+	metricWait = 2 * time.Second
 )
 
 // MetricValue is the value of a series of a metric, as Prometheus reads
@@ -46,7 +55,8 @@ func MetricValue(t testing.TB, name string, labels map[string]string) float64 {
 // WatchMetric starts watching a series of a metric, given by its name and
 // label names and values (`"result", "ok"`): the returned function asserts
 // it moved by `delta` since. Metrics are global, so tests compare rather
-// than read.
+// than read. It waits for the metric to get there: code often counts what it
+// did right after doing it, when the test may already see the result.
 func WatchMetric(t testing.TB, name string, labels ...string) func(delta float64) {
 	t.Helper()
 	m := make(map[string]string, len(labels)/2)
@@ -56,6 +66,11 @@ func WatchMetric(t testing.TB, name string, labels ...string) func(delta float64
 	before := MetricValue(t, name, m)
 	return func(delta float64) {
 		t.Helper()
-		require.InDelta(t, before+delta, MetricValue(t, name, m), 1e-9, "%s%v moved by", name, m)
+		want, value := before+delta, MetricValue(t, name, m)
+		for deadline := time.Now().Add(metricWait); math.Abs(value-want) > metricDelta && time.Now().Before(deadline); {
+			time.Sleep(time.Millisecond)
+			value = MetricValue(t, name, m)
+		}
+		require.InDelta(t, want, value, metricDelta, "%s%v moved by", name, m)
 	}
 }
