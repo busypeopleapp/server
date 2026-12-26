@@ -56,6 +56,8 @@ cp configs/goose.env.dist configs/goose.env
 
 Then edit `configs/goose.env` with your local database connection string.
 
+The server binary embeds the migrations (`embed.go`): `server migrate` applies the pending ones to `DB_WRITE_DSN`, without goose nor these files. See [`migrate`](../../internal/pkg/migrate/README.md).
+
 ## Documentation
 
 See the [Goose documentation](https://pressly.github.io/goose/) for the full reference on migration syntax, Go migrations, and advanced usage.
