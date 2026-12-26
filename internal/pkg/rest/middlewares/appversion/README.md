@@ -20,6 +20,7 @@ Every route refuses them, the sign-in trade (`POST /sessions` with `code`) and t
 |----------|-----------------------|-----------------------------------------------|
 | `GET`    | `/monitoring/version` | The app checks the server's API               |
 | `GET`    | `/settings/public`    | It reads `app_min_versions`, to tell its user |
+| `GET`    | `/licences`           | Its licences page works in any version        |
 | `DELETE` | `/sessions`           | It signs out                                  |
 
 Routes are matched by name (their method and path): `DELETE /sessions` and `POST /sessions` share a path. Never refused: no header, a kind without a minimum (`web`, an unknown kind), and a version that cannot be read (`dev`).

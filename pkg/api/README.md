@@ -160,7 +160,7 @@ case err != nil:
 
 The answers' `JSON4xx` and `JSON5xx` fields are therefore always empty.
 
-An instance can refuse the apps older than a minimum version of each kind (`desktop`, `android`, `iphone`, `ipad`, `cli`), as `WithClientName` names them: every route then answers `426 AppUpdateRequired`, matched by `api.ErrAppUpdateRequired`, except `GET /monitoring/version`, `GET /settings/public` (whose `app_min_versions` gives the minimums in force) and `DELETE /sessions`, so that the app can tell its user and sign out. `APIError.AppUpdate()` gives the kind and the minimum:
+An instance can refuse the apps older than a minimum version of each kind (`desktop`, `android`, `iphone`, `ipad`, `cli`), as `WithClientName` names them: every route then answers `426 AppUpdateRequired`, matched by `api.ErrAppUpdateRequired`, except `GET /licences`, `GET /monitoring/version`, `GET /settings/public` (whose `app_min_versions` gives the minimums in force) and `DELETE /sessions`, so that the app can tell its user and sign out. `APIError.AppUpdate()` gives the kind and the minimum:
 
 ```go
 var apiErr *api.APIError

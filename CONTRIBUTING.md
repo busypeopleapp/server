@@ -140,6 +140,6 @@ The images of commits of `next` that the `Staging image` workflow builds (`stagi
 
 ## Dependencies and third-party code
 
-- New Go dependencies must pass `make license-check`: permissive (MIT, BSD, Apache-2.0...) and reciprocal (MPL-2.0) licenses are fine; GPL, AGPL and unlicensed modules are not.
-- Assets embedded from [`thirdparty/`](thirdparty/README.md) keep their upstream license file next to them. When you add or update one, copy its `LICENSE` (and `NOTICE`, if any) from the same upstream version.
+- New Go dependencies must pass `make license-check`: permissive (MIT, BSD, Apache-2.0...) and reciprocal (MPL-2.0) licenses are fine; GPL, AGPL and unlicensed modules are not. It also fails when a package has no license text: add the text to the reviewed list of [`cmd/licences`](cmd/licences/README.md#reviewed-licences).
+- Assets embedded from [`thirdparty/`](thirdparty/README.md) keep their upstream license file next to them. When you add or update one, copy its `LICENSE` (and `NOTICE`, if any) from the same upstream version, and list it in [`cmd/licences/assets.go`](cmd/licences/README.md).
 - To upgrade dependencies, follow the [`upgrade-deps` skill](skills/upgrade-deps/SKILL.md): some modules are pinned on purpose.

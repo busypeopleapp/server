@@ -36,9 +36,10 @@ Reads the latest [`swagger-ui-dist`](https://www.npmjs.com/package/swagger-ui-di
 1. downloads the package and checks it against its published SHA-512 integrity (`openssl`);
 2. keeps only the files the documentation page loads, and the license files (the source maps, ES bundles and `swagger-ui.js` are left out);
 3. rewrites `index.html` to load its assets from `/swagger/`, and `swagger-initializer.js` to point at `{{specs}}`, which the server replaces with the URL of its specification;
-4. replaces `thirdparty/swagger/` and writes the new version in `VERSION`.
+4. replaces `thirdparty/swagger/` and writes the new version in `VERSION`;
+5. records the npm packages the bundles include, with their license texts, in `thirdparty/swagger-packages.json` ([`cmd/licences`](../cmd/licences/README.md)).
 
-It stops without changing anything when a kept file is missing from the release or a rewrite finds nothing to rewrite. Needs `curl`, `tar`, `sed` and `openssl`. Check `/swagger` afterwards, then commit.
+It stops without changing anything when a kept file is missing from the release or a rewrite finds nothing to rewrite. The last step comes after the files are replaced: if it fails, fix the cause and run the script again with `--force`. Needs `curl`, `tar`, `sed`, `openssl` and Go. Check `/swagger` afterwards, then commit.
 
 ### update_standard_emoji_shortcodes
 

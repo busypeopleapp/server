@@ -71,15 +71,16 @@ Only BusyPeople maintainers publish releases; contributors have nothing to do fo
 | `make build`                     | Cross-compile the released binaries (`server`, `sfu`, `turn`) into `dist/`, with third-party licenses                  |
 | `make test`                      | Run all tests, the SDK modules included                                                                                |
 | `make lint`                      | Generated files check, SQL lint, Go format and lint, custom vet tools, SDK lint, license check                         |
-| `make generate`                  | Run sqlc, `go generate`, formatting and mocks                                                                          |
+| `make generate`                  | Run sqlc, `go generate`, the list of third-party licenses, formatting and mocks                                        |
 | `make mocks`                     | Regenerate test mocks only (mockery)                                                                                   |
+| `make licences-generate`         | List the third-party packages shipped, with their license texts ([`cmd/licences/`](cmd/licences/README.md))            |
 | `make deps`                      | Download Go module dependencies                                                                                        |
 | `make ci`                        | What CI runs: `prepare`, `lint`, `test`                                                                                |
 | `make sdk-lint`, `make sdk-test` | Lint and test the SDK modules alone ([integration](pkg/integration/README.md), [saasclient](pkg/saasclient/README.md)) |
 | `make go-doc`                    | Serve the Go documentation on <http://localhost:6060>                                                                  |
 | `make go-cover`                  | Generate a filtered test coverage report                                                                               |
 | `make image-binaries`            | Build the static binaries of the container image (released commands and goose)                                         |
-| `make license-check`             | Fail on forbidden, restricted (GPL, AGPL) or unknown dependency licenses                                               |
+| `make license-check`             | Fail on forbidden, restricted (GPL, AGPL) or unknown dependency licenses, and on missing license texts                 |
 | `make licenses`                  | Save dependency licenses, notices and MPL sources into `dist/third_party_licenses/`                                    |
 | `make i18n-update`               | Extract translatable strings and update the `.po` files                                                                |
 | `make db-migrate`                | Apply all pending database migrations (needs `configs/goose.env`)                                                      |
@@ -116,6 +117,7 @@ server/
 | [`cmd/turn/`](cmd/turn/README.md)                               | STUN/TURN server of calls (`pion/turn`)                                      |
 | [`cmd/seed/`](cmd/seed/README.md)                               | Fills a development database with fake data                                  |
 | [`cmd/inputs/`](cmd/inputs/README.md)                           | Code generator for route input parsers                                       |
+| [`cmd/licences/`](cmd/licences/README.md)                       | Lists the third-party packages shipped, with their license texts             |
 | [`cmd/xgettext/`](cmd/xgettext/README.md)                       | Extracts translatable strings from Go source                                 |
 | [`cmd/locales-update/`](cmd/locales-update/README.md)           | Creates and merges `.po` translation files                                   |
 | [`cmd/sqlcheck/`](cmd/sqlcheck/README.md)                       | Style linter for SQL migrations                                              |
@@ -160,6 +162,7 @@ Core packages, not importable outside the module.
 | [`invitations`](internal/pkg/invitations/README.md)                     | Invites people without a password: by email, or with a link             |
 | [`iplimiter`](internal/pkg/iplimiter/README.md)                         | Caps the WebSockets an IP address opens                                 |
 | [`labels`](internal/pkg/labels/README.md)                               | Labels of tasks and pages, and the label filter language                |
+| [`licences`](internal/pkg/licences/README.md)                           | Third-party packages shipped, with their license texts                  |
 | [`log`](internal/pkg/log/README.md)                                     | Structured logging (zap)                                                |
 | [`mailing`](internal/pkg/mailing/README.md)                             | Email sending with outbox and SMTP                                      |
 | [`mailing/handlers`](internal/pkg/mailing/handlers/README.md)           | Broker handlers that send emails                                        |
@@ -187,7 +190,7 @@ Core packages, not importable outside the module.
 | [`rest/statusesrest`](internal/pkg/rest/statusesrest/README.md)         | Task status outputs, bodies and errors shared by resources              |
 | [`rest/viaapprest`](internal/pkg/rest/viaapprest/README.md)             | AI app attribution shared by resources                                  |
 | [`roomtoken`](internal/pkg/roomtoken/README.md)                         | Room tokens and TURN credentials of calls                               |
-| [`runner`](internal/pkg/runner/README.md)                              | Runs the servers until they are asked to stop                           |
+| [`runner`](internal/pkg/runner/README.md)                               | Runs the servers until they are asked to stop                           |
 | [`saas`](internal/pkg/saas/README.md)                                   | Lets a SaaS, such as your own, sell and manage workspaces               |
 | [`settings`](internal/pkg/settings/README.md)                           | Typed, encrypted, cached instance settings                              |
 | [`sfu`](internal/pkg/sfu/README.md)                                     | SFU of calls (standalone or embedded)                                   |
@@ -231,6 +234,7 @@ Core packages, not importable outside the module.
 | [`resources/guests`](internal/pkg/rest/resources/guests/README.md)               | Invitations of guests, for admins            |
 | [`resources/home`](internal/pkg/rest/resources/home/README.md)                   | Workspace Home and Pulse                     |
 | [`resources/integrations`](internal/pkg/rest/resources/integrations/README.md)   | Integrations (admins) and the bots' API      |
+| [`resources/licences`](internal/pkg/rest/resources/licences/README.md)           | Third-party packages shipped (public)        |
 | [`resources/monitoring`](internal/pkg/rest/resources/monitoring/README.md)       | Health and liveness                          |
 | [`resources/notifications`](internal/pkg/rest/resources/notifications/README.md) | Notifications                                |
 | [`resources/oauth`](internal/pkg/rest/resources/oauth/README.md)                 | OAuth consent and connected apps             |
@@ -309,4 +313,6 @@ This project is licensed under the [MIT License](LICENSE.md).
 Third-party code keeps its own license:
 
 - assets embedded from [`thirdparty/`](thirdparty/README.md): their license files sit next to them;
-- Go modules compiled into the server: `make licenses` collects their license texts, `NOTICE` files and MPL sources into `dist/third_party_licenses/`, which ships with the binaries (`make build` runs it). `make lint` and CI fail on forbidden, restricted (GPL, AGPL) or unknown dependency licenses.
+- Go modules compiled into the server: `make licenses` collects their license texts, `NOTICE` files and MPL sources into `dist/third_party_licenses/`, which ships with the binaries (`make build` runs it). `make lint` and CI fail on forbidden, restricted (GPL, AGPL) or unknown dependency licenses, and when a package has no license text.
+
+The server lists all of them, with their texts, on [`GET /licences`](internal/pkg/rest/resources/licences/README.md).

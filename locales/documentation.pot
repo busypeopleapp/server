@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:44+0100\n"
+"POT-Creation-Date: 2026-12-26 10:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -2044,6 +2044,10 @@ msgstr ""
 msgid "ETag of the copy the browser has"
 msgstr ""
 
+#: internal/pkg/rest/resources/licences/inputs.go:11
+msgid "ETag of the list the client has: 304 while it is still the same"
+msgstr ""
+
 #: internal/pkg/rest/resources/e2ee/outputs.go:25
 msgid "Ed25519 public key (base64)"
 msgstr ""
@@ -2656,6 +2660,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/calendars/outputs.go:79
 msgid "From when it takes people: 15 minutes before the start"
+msgstr ""
+
+#: internal/pkg/rest/resources/licences/outputs.go:19
+msgid "Full text of the licences, then of the NOTICE files when there are some, in plain text"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:49
@@ -5157,6 +5165,10 @@ msgstr ""
 msgid "List the workspace's guests"
 msgstr ""
 
+#: internal/pkg/rest/resources/licences/route_get.go:40
+msgid "List third-party licences"
+msgstr ""
+
 #: internal/pkg/rest/resources/documents/route_start_here_teams.go:205
 msgid "List what I read first"
 msgstr ""
@@ -5315,6 +5327,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/projects/route_get_my_tasks.go:56
 msgid "Lists the tasks assigned to the caller in the projects of the session workspace they are a member of: neither completed nor archived, archived projects left out, 50 a page by default (100 at most). By due date: overdue first (oldest first), then due today, then later; then the tasks without a due date, those of their project's current sprint first, by position. due_before keeps the tasks due before a moment; sprint=current those of their project's current sprint. Each task comes as the other task lists give it, but for project: its id, name and slug."
+msgstr ""
+
+#: internal/pkg/rest/resources/licences/route_get.go:42
+msgid "Lists the third-party packages the server, the SFU and the TURN server ship, each with the full text of its licence. The list only changes with the version of the server: the response has an ETag"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_navigation.go:211
@@ -5990,6 +6006,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/guest/outputs.go:21
 msgid "Name of the organizer"
+msgstr ""
+
+#: internal/pkg/rest/resources/licences/outputs.go:14
+msgid "Name of the package"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/outputs.go:227
@@ -8665,6 +8685,10 @@ msgstr ""
 msgid "SFU: the devices in its calls"
 msgstr ""
 
+#: internal/pkg/rest/resources/licences/outputs.go:16
+msgid "SPDX licence expression: an identifier, or several joined with AND or OR"
+msgstr ""
+
 #: internal/pkg/rest/callsrest/callsrest.go:58
 msgid "STUN and TURN servers; absent until configured"
 msgstr ""
@@ -10866,6 +10890,10 @@ msgstr ""
 msgid "The link is unknown, or was replaced (GuestLinkInvalid)"
 msgstr ""
 
+#: internal/pkg/rest/resources/licences/route_get.go:38
+msgid "The list is still the one of If-None-Match"
+msgstr ""
+
 #: internal/pkg/rest/resources/documents/outputs.go:605
 msgid "The lists the page comes from, in list order"
 msgstr ""
@@ -11966,6 +11994,14 @@ msgstr ""
 msgid "They removed the invitation from their calendar (declining it)"
 msgstr ""
 
+#: internal/pkg/rest/resources/licences/outputs.go:9
+msgid "Third-party packages shipped, sorted by name"
+msgstr ""
+
+#: internal/pkg/rest/resources/licences/route_get.go:33
+msgid "Third-party packages the server ships"
+msgstr ""
+
 #: internal/pkg/rest/resources/exports/route_exports.go:81
 msgid "This data was exported less than an hour ago (RateLimit)"
 msgstr ""
@@ -12235,6 +12271,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/realtime/outputs.go:34
 msgid "Type of the frame, such as project.event"
+msgstr ""
+
+#: internal/pkg/rest/resources/licences/outputs.go:17
+msgid "URL of the source of this version; empty when unknown"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/outputs.go:243
@@ -12789,6 +12829,10 @@ msgstr ""
 msgid "Version of the server"
 msgstr ""
 
+#: internal/pkg/rest/resources/licences/outputs.go:15
+msgid "Version shipped"
+msgstr ""
+
 #: internal/pkg/rest/resources/documents/route_versions.go:122
 msgid "Versions, newest first"
 msgstr ""
@@ -12823,6 +12867,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:478
 msgid "Welcomes, oldest first"
+msgstr ""
+
+#: internal/pkg/rest/resources/licences/outputs.go:18
+msgid "What BusyPeople changed in the package, in English; empty when nothing"
 msgstr ""
 
 #: internal/pkg/rest/resources/sessions/inputs.go:55

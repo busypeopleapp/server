@@ -12,7 +12,7 @@
 #
 # Usage: ./scripts/update_swagger_ui [--force]
 #   --force  reinstalls the latest release even when it is the current one.
-# Needs curl, tar, sed, and openssl to check the package's integrity.
+# Needs Go, curl, tar, sed, and openssl to check the package's integrity.
 
 set -eu
 
@@ -103,5 +103,8 @@ for file in $kept; do
     esac
 done
 echo "$latest" > "$dir/VERSION"
+
+# What the bundles include, with the licence texts GET /licences gives.
+go run ./cmd/licences -swagger "$src"
 
 echo ">> Swagger UI $latest installed in $dir; check /swagger, then commit"
