@@ -1,0 +1,146 @@
+package integration_test
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"testing"
+	"time"
+
+	"busypeople.tech/server/pkg/integration"
+	"busypeople.tech/server/pkg/integration/integrationtest"
+)
+
+func TestPages(t *testing.T) {
+	fake := integrationtest.NewServer()
+	defer fake.Close()
+	in := fake.AddInstallation("Minutes", []string{"pages:write"}, nil)
+	c := integration.NewClient(exchange(t, fake, in.ID), integration.WithHTTPClient(fake.Client()))
+	ctx := t.Context()
+
+	own, err := c.IntegrationFolder(ctx)
+	if err != nil || own.Name != "Minutes" || own.Integration != in.ID {
+		t.Fatalf("IntegrationFolder answered %+v, %v", own, err)
+	}
+	folder, err := c.CreateFolder(ctx, own.ID, "2027")
+	if err != nil || folder.Parent != own.ID {
+		t.Fatalf("CreateFolder answered %+v, %v", folder, err)
+	}
+	page, err := c.CreatePage(ctx, integration.NewPage{Name: "Weekly", Folder: folder.ID})
+	if err != nil || page.Folder != folder.ID {
+		t.Fatalf("CreatePage answered %+v, %v", page, err)
+	}
+
+	alice := fake.AddMember("Alice", "Martin")
+	entry := integration.PageAccessEntry{
+		Principal: integration.PrincipalUser, PrincipalID: alice, Level: integration.LevelView,
+	}
+	set := integration.NewPageAccess{Entries: []integration.PageAccessEntry{entry}}
+	if _, err = c.SetPageAccess(ctx, page.ID, set); err != nil {
+		t.Fatal(err)
+	}
+	if a, errAccess := c.PageAccess(ctx, page.ID); errAccess != nil || len(a.Entries) != 1 || a.Entries[0] != entry {
+		t.Errorf("PageAccess answered %+v, %v", a, errAccess)
+	}
+	if _, err = c.SetFolderAccess(ctx, folder.ID, integration.NewPageAccess{Restricted: true}); err != nil {
+		t.Fatal(err)
+	}
+	if a, errAccess := c.FolderAccess(ctx, folder.ID); errAccess != nil || !a.Restricted || len(a.Entries) != 0 {
+		t.Errorf("FolderAccess answered %+v, %v", a, errAccess)
+	}
+}
+
+func TestLivePage(t *testing.T) {
+	fake := integrationtest.NewServer()
+	defer fake.Close()
+	in := fake.AddInstallation("Minutes", []string{"pages:write"}, nil)
+	c := integration.NewClient(exchange(t, fake, in.ID), integration.WithHTTPClient(fake.Client()))
+	ctx := t.Context()
+	page, err := c.CreatePage(ctx, integration.NewPage{Name: "Weekly"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Live saves keep one version; the last save makes another.
+	live := c.WriteLive(page.ID, 0)
+	for _, text := range []string{"One", "One, two"} {
+		if err = live.Save(ctx, text); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if p := fake.Pages()[0]; !p.Live || p.Version != 1 || p.Markdown != "One, two" {
+		t.Errorf("unexpected live page %+v", p)
+	}
+	if err = live.Finish(ctx, "One, two."); err != nil {
+		t.Fatal(err)
+	}
+	if p := fake.Pages()[0]; p.Live || p.Version != 2 || p.Markdown != "One, two." || live.Version() != 2 {
+		t.Errorf("unexpected page %+v", p)
+	}
+
+	// Someone else writes.
+	fake.EditPage(page.ID, "Mine")
+	if err = live.Save(ctx, "More"); !errors.Is(err, integration.ErrPageChanged) {
+		t.Errorf("Save answered %v after an edit", err)
+	}
+	fake.SetPageEdited(page.ID, true)
+	if err = c.WriteLive(page.ID, 3).Save(ctx, "More"); !errors.Is(err, integration.ErrPageLiveEdited) {
+		t.Errorf("Save answered %v during an edit", err)
+	}
+}
+
+func TestDirectChat(t *testing.T) {
+	fake := integrationtest.NewServer()
+	defer fake.Close()
+	in := fake.AddInstallation("Bot", []string{"chats:write"}, nil)
+	c := integration.NewClient(exchange(t, fake, in.ID), integration.WithHTTPClient(fake.Client()))
+	alice := fake.AddMember("Alice", "Martin")
+	for range 2 {
+		chat, err := c.OpenDirectChat(t.Context(), alice)
+		if err != nil || chat.Kind != "direct" || chat.ID != fake.DirectChat(in.ID, alice) {
+			t.Fatalf("OpenDirectChat answered %+v, %v", chat, err)
+		}
+	}
+	if _, err := c.OpenDirectChat(t.Context(), integrationtest.NewID()); !errors.Is(err, integration.ErrNotFound) {
+		t.Errorf("OpenDirectChat answered %v", err)
+	}
+	if _, err := c.IntegrationFolder(t.Context()); !errors.Is(err, integration.ErrScope) {
+		t.Errorf("IntegrationFolder answered %v without the scope", err)
+	}
+}
+
+func TestPageApprovedAndURL(t *testing.T) {
+	fake := integrationtest.NewServer()
+	defer fake.Close()
+	bs := newBot(t, fake, integration.Manifest{
+		Name: "Bot", Scopes: []integration.Scope{integration.PagesRead},
+	}, integration.NewMemoryStore())
+	var got *integration.PageApprovedEvent
+	bs.bot.OnPageApproved(func(_ context.Context, e *integration.PageApprovedEvent) error {
+		got = e
+		return nil
+	})
+	in := fake.AddInstallation("Bot", []string{"pages:read"}, []string{"page.approved"})
+	bs.setUp(t, fake, in.ID)
+	fake.SetWebhook(in.ID, bs.URL+integration.EventsPath)
+	payload := fake.Emit(in.ID, "page.approved", nil, map[string]any{
+		"page": map[string]any{"id": "p", "name": "Contract"},
+		"approval": map[string]any{
+			"version": 3, "user": nil, "guest": map[string]any{"id": "g", "name": "Carol"}, "note": "Fine",
+			"approved_at": time.Now(),
+		},
+	})
+	if status, err := fake.Deliver(t.Context(), in.ID, payload); status != http.StatusOK {
+		t.Fatalf("webhook answered %d, %v", status, err)
+	}
+	if a := got.Approval; got.Actor != nil || got.Page.Name != "Contract" || a.Version != 3 || a.User != "" ||
+		a.Guest.Name != "Carol" || a.Note != "Fine" {
+		t.Errorf("unexpected approval %+v", got)
+	}
+	if u := got.Client().PageURL("p"); u != fake.URL+"/docs/p" {
+		t.Errorf("the page is at %s", u)
+	}
+	if u := integration.NewClient(integration.Installation{}).PageURL("p"); u != "" {
+		t.Errorf("a page of an unknown workspace is at %s", u)
+	}
+}

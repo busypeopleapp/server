@@ -95,7 +95,23 @@ type Message struct {
 	CreatedAt time.Time  `json:"created_at"`
 }
 
-// Page is a page (document), as the page events give it.
+// Chat is a channel, a topic, a group or a direct chat. Only the fields
+// an integration needs most are typed.
+type Chat struct {
+	ID string `json:"id"`
+	// Kind is direct, group, channel or topic.
+	Kind string `json:"kind"`
+	// Visibility is public, closed or private.
+	Visibility string `json:"visibility"`
+	// State is open, closed (read-only) or archived.
+	State string `json:"state"`
+	// Name is empty for a direct chat.
+	Name        string    `json:"name,omitempty"`
+	Description string    `json:"description,omitempty"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+// Page is a page (document), as the page events and routes give it.
 type Page struct {
 	ID        string     `json:"id"`
 	Name      string     `json:"name"`

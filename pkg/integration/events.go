@@ -102,6 +102,61 @@ type PageCommentedEvent struct {
 	Comment string
 }
 
+// PageApprovedEvent is page.approved: a version of a page approved. It
+// has no actor when a guest approved ([PageApproval.Guest]).
+type PageApprovedEvent struct {
+	*Event
+
+	Page     Page
+	Approval PageApproval
+}
+
+// CallInvitedEvent is call.invited: the bot invited to a call, which it
+// has 1 minute to join. The task of the call is without its description.
+type CallInvitedEvent struct {
+	*Event
+
+	Call CallInfo
+}
+
+// CallConsentEvent is call.consent_changed: someone in a call answered
+// whether the bot gets their audio, or changed their mind.
+type CallConsentEvent struct {
+	*Event
+
+	// ID is the bot's presence in the call ([CallInfo.ID]).
+	ID   string
+	Call string
+	// Participant is who answered, and what.
+	Participant CallParticipant
+}
+
+// CallBotRemovedEvent is call.bot_removed: the bot is no longer in a
+// call, or invited to it. A bot leaving by itself does not get it.
+type CallBotRemovedEvent struct {
+	*Event
+
+	// ID is the bot's presence in the call ([CallInfo.ID]).
+	ID   string
+	Call string
+	// Reason is [BotRemoved], [BotExpired] or [BotIntegrationOff].
+	Reason string
+}
+
+// CallEndedEvent is call.ended: the end of a call the bot was in, or
+// invited to.
+type CallEndedEvent struct {
+	*Event
+
+	// ID is the bot's presence in the call ([CallInfo.ID]).
+	ID   string
+	Call string
+	// Duration is how long the call lasted.
+	Duration time.Duration
+	// Reason is why it ended: empty, initiator, admin, quota, expired...
+	Reason string
+}
+
 // CalendarEventEvent is event.created, event.updated or event.invited.
 type CalendarEventEvent struct {
 	*Event
@@ -204,6 +259,61 @@ func decodePageCommentedEvent(e *Event) (*PageCommentedEvent, error) {
 	}
 	err := e.Decode(&o)
 	return &PageCommentedEvent{Event: e, Page: o.Page, Thread: o.Thread, Comment: o.Comment}, err
+}
+
+// decodePageApprovedEvent reads a page.approved event.
+func decodePageApprovedEvent(e *Event) (*PageApprovedEvent, error) {
+	var o struct {
+		Page     Page         `json:"page"`
+		Approval PageApproval `json:"approval"`
+	}
+	err := e.Decode(&o)
+	return &PageApprovedEvent{Event: e, Page: o.Page, Approval: o.Approval}, err
+}
+
+// decodeCallInvitedEvent reads a call.invited event.
+func decodeCallInvitedEvent(e *Event) (*CallInvitedEvent, error) {
+	t := &CallInvitedEvent{Event: e}
+	return t, e.Decode(&t.Call)
+}
+
+// decodeCallConsentEvent reads a call.consent_changed event.
+func decodeCallConsentEvent(e *Event) (*CallConsentEvent, error) {
+	var o struct {
+		CallParticipant
+
+		ID   string `json:"id"`
+		Call string `json:"call"`
+	}
+	err := e.Decode(&o)
+	o.Present = true // Only people in the call answer.
+	return &CallConsentEvent{Event: e, ID: o.ID, Call: o.Call, Participant: o.CallParticipant}, err
+}
+
+// decodeCallBotRemovedEvent reads a call.bot_removed event.
+func decodeCallBotRemovedEvent(e *Event) (*CallBotRemovedEvent, error) {
+	var o struct {
+		ID     string `json:"id"`
+		Call   string `json:"call"`
+		Reason string `json:"reason"`
+	}
+	err := e.Decode(&o)
+	return &CallBotRemovedEvent{Event: e, ID: o.ID, Call: o.Call, Reason: o.Reason}, err
+}
+
+// decodeCallEndedEvent reads a call.ended event.
+func decodeCallEndedEvent(e *Event) (*CallEndedEvent, error) {
+	var o struct {
+		ID       string  `json:"id"`
+		Call     string  `json:"call"`
+		Duration float64 `json:"duration_s"`
+		Reason   string  `json:"reason"`
+	}
+	err := e.Decode(&o)
+	return &CallEndedEvent{
+		Event: e, ID: o.ID, Call: o.Call, Reason: o.Reason,
+		Duration: time.Duration(o.Duration * float64(time.Second)),
+	}, err
 }
 
 // decodeCalendarEventEvent reads a calendar event's event.

@@ -32,6 +32,10 @@ const (
 	FilesRead Scope = "files:read"
 	// FilesWrite uploads files and deletes the ones the bot uploaded.
 	FilesWrite Scope = "files:write"
+	// CallsRead joins the calls the bot is invited to, and gets the audio
+	// of the people who accept it (package call). Bots only listen: there
+	// is no write scope.
+	CallsRead Scope = "calls:read"
 )
 
 // EventType is the type of an event an integration may receive.
@@ -75,6 +79,10 @@ const (
 	EventPageUpdated EventType = "page.updated"
 	// EventPageCommented is a comment on a page ([PageCommentedEvent]).
 	EventPageCommented EventType = "page.commented"
+	// EventPageApproved is a version of a page approved, by a member or
+	// by a guest, and again when they change their note
+	// ([PageApprovedEvent]).
+	EventPageApproved EventType = "page.approved"
 	// EventCalendarEventCreated is a calendar event created
 	// ([CalendarEventEvent]).
 	EventCalendarEventCreated EventType = "event.created"
@@ -90,6 +98,18 @@ const (
 	// EventFileDeleted is a file of the workspace's library deleted
 	// ([FileEvent]).
 	EventFileDeleted EventType = "file.deleted"
+	// EventCallInvited is the bot invited to a call: it has 1 minute to
+	// join ([CallInvitedEvent]).
+	EventCallInvited EventType = "call.invited"
+	// EventCallConsentChanged is someone in the call answering whether
+	// the bot gets their audio ([CallConsentEvent]).
+	EventCallConsentChanged EventType = "call.consent_changed"
+	// EventCallBotRemoved is the bot no longer in a call, or its
+	// invitation over ([CallBotRemovedEvent]).
+	EventCallBotRemoved EventType = "call.bot_removed"
+	// EventCallEnded is the end of a call the bot was in, or invited to
+	// ([CallEndedEvent]).
+	EventCallEnded EventType = "call.ended"
 	// EventInstallationUpdated is the integration's scopes or events
 	// changed ([InstallationEvent]).
 	EventInstallationUpdated EventType = "installation.updated"
@@ -102,6 +122,7 @@ const (
 var knownEvents = []EventType{
 	EventBotMentioned, EventTaskCreated, EventTaskUpdated, EventTaskDeleted, EventTaskCommented, EventTaskAssigned,
 	EventMessageCreated, EventMessageUpdated, EventMessageDeleted, EventChatMemberAdded, EventChatMemberRemoved,
-	EventPageCreated, EventPageUpdated, EventPageCommented, EventCalendarEventCreated, EventCalendarEventUpdated,
-	EventCalendarEventInvited, EventFileCreated, EventFileDeleted, EventInstallationUpdated, EventInstallationDeleted,
+	EventPageCreated, EventPageUpdated, EventPageCommented, EventPageApproved, EventCalendarEventCreated,
+	EventCalendarEventUpdated, EventCalendarEventInvited, EventFileCreated, EventFileDeleted, EventCallInvited,
+	EventCallConsentChanged, EventCallBotRemoved, EventCallEnded, EventInstallationUpdated, EventInstallationDeleted,
 }

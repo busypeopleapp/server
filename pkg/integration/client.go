@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"maps"
 	"net/http"
 	"strconv"
@@ -47,6 +48,17 @@ func newClient(in Installation, o *options) *Client {
 // Installation is the installation the client acts for.
 func (c *Client) Installation() Installation {
 	return c.in
+}
+
+// HTTPClient is the HTTP client the calls go through
+// ([WithHTTPClient]).
+func (c *Client) HTTPClient() *http.Client {
+	return c.opts.http
+}
+
+// Logger is where the client logs ([WithLogger]).
+func (c *Client) Logger() *slog.Logger {
+	return c.opts.logger
 }
 
 // Token gives a valid access token, for calls the client does not make.

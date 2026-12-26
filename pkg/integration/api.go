@@ -53,6 +53,19 @@ func (c *Client) PostMessage(ctx context.Context, chat string, m NewMessage) (*M
 	return out, nil
 }
 
+// OpenDirectChat opens the bot's direct chat with a member, creating it
+// the first time (chats:write): post in it with [Client.PostMessage].
+func (c *Client) OpenDirectChat(ctx context.Context, user string) (*Chat, error) {
+	in := struct {
+		User string `json:"user"`
+	}{user}
+	out := &Chat{}
+	if err := c.Do(ctx, http.MethodPost, "/chats/direct", in, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CommentTask comments on a task (tasks:write): a reply in a thread, or
 // a new thread when thread is empty. text is plain text with <@user id>
 // mentions ([CommentDoc]).

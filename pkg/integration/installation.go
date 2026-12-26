@@ -31,6 +31,11 @@ type Installation struct {
 	APIURL        string `json:"api_url"`
 	WorkspaceID   string `json:"workspace_id"`
 	WorkspaceSlug string `json:"workspace_slug"`
+	// WebURL is the workspace's web app, without a trailing slash, for
+	// links to it ([Client.PageURL]): the origin of the setup's return
+	// URL. Empty for an installation set up without one, or by an SDK
+	// that did not keep it.
+	WebURL string `json:"web_url,omitempty"`
 	// BotID is the user id of the installation's bot.
 	BotID string `json:"bot_id"`
 	// Scopes and Events are what the installation holds.

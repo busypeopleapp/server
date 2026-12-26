@@ -2,7 +2,8 @@
 // talks to, so that integrations (and the SDK) are tested without one: the
 // setup exchange, the token endpoint, the realtime tickets and WebSocket,
 // webhooks signed the server's way, and a few REST routes (messages,
-// comments, tasks, members). It follows the server's answers, status codes
+// comments, tasks, members, direct chats, pages, calls). Package calltest
+// adds the media server of the calls. It follows the server's answers, status codes
 // and error types, but keeps everything in memory and checks only what an
 // integration relies on.
 package integrationtest
@@ -41,7 +42,8 @@ type Installation struct {
 type Posted struct {
 	// Installation wrote it, as its bot.
 	Installation string
-	// Kind is message, task_comment or page_comment.
+	// Kind is message, task_comment, page_comment, page_live (a live save)
+	// or page_version (a normal one).
 	Kind string
 	// Path is the route called.
 	Path string
@@ -68,6 +70,11 @@ type Server struct {
 	tokenRequests int
 	off           bool
 	rateLimited   int
+	folders       map[string]*fakeFolder
+	pages         map[string]*fakePage
+	directs       map[string]string
+	calls         map[string]*fakeCall
+	media         CallMedia
 }
 
 // installation is an installation, with its events and sockets.
@@ -102,6 +109,10 @@ func NewServer() *Server {
 		tickets:       map[string]string{},
 		members:       map[string]map[string]any{},
 		tasks:         map[string]map[string]any{},
+		folders:       map[string]*fakeFolder{},
+		pages:         map[string]*fakePage{},
+		directs:       map[string]string{},
+		calls:         map[string]*fakeCall{},
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /integrations/exchange", s.serveExchange)
@@ -118,6 +129,9 @@ func NewServer() *Server {
 	mux.Handle("GET /workspaces/members/{user}", s.api("*", s.serveMember))
 	mux.Handle("GET /workspaces/members", s.api("*", s.serveMembers))
 	mux.Handle("GET /workspaces/members_batch", s.api("*", s.serveMembersBatch))
+	mux.Handle("POST /chats/direct", s.api("chats:write", s.serveDirect))
+	s.routePages(mux)
+	s.routeCalls(mux)
 	s.Server = httptest.NewTLSServer(mux)
 	return s
 }
@@ -144,6 +158,9 @@ func (s *Server) AddInstallation(name string, scopes, events []string) Installat
 	defer s.mtx.Unlock()
 	in := &installation{ID: NewID(), BotID: NewID(), Scopes: slices.Clone(scopes), Events: slices.Clone(events)}
 	s.installations[in.ID] = in
+	if slices.Contains(scopes, "pages:write") {
+		s.addFolder(&fakeFolder{name: name, integration: in.ID, owner: in.ID})
+	}
 	s.members[in.BotID] = map[string]any{
 		"user_id": in.BotID, "kind": "bot", "first_name": name, "removed": false,
 		"bot": map[string]any{"integration": in.ID, "handle": strings.ToLower(name), "removed": false},
@@ -201,6 +218,14 @@ func (s *Server) AddTask(project, name string) map[string]any {
 	}
 	s.tasks[id] = t
 	return t
+}
+
+// DirectChat is the direct chat an installation's bot opened with a
+// member; empty when it did not.
+func (s *Server) DirectChat(installation, user string) string {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	return s.directs[installation+" "+user]
 }
 
 // Posted is what the integrations wrote, in order.

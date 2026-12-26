@@ -36,6 +36,15 @@ var (
 	// of 200, so the server delivers the event again later. Over the
 	// WebSocket it is only reported: the socket moves on.
 	ErrRetry = errors.New("handle the event again later")
+	// ErrInvitationExpired tells the bot joins a call too late: it has 1
+	// minute after its invitation.
+	ErrInvitationExpired = errors.New("the invitation to the call expired")
+	// ErrPageChanged tells someone saved another version of the page
+	// since the one the content was written on: read it again.
+	ErrPageChanged = errors.New("the page changed since")
+	// ErrPageLiveEdited tells members edit the page, or another
+	// integration writes it live: it cannot be written live now.
+	ErrPageLiveEdited = errors.New("the page is being edited")
 	// ErrInvalidManifest tells a [Manifest] lacks a field the server
 	// requires ([Manifest.Validate]).
 	ErrInvalidManifest = errors.New("invalid manifest")
@@ -48,6 +57,9 @@ const (
 	errorTypeIntegrationScope  = "IntegrationScope"
 	errorTypeRateLimit         = "RateLimit"
 	errorTypeNoRealtime        = "NoRealtime"
+	errorTypeInvitationExpired = "BotInvitationExpired"
+	errorTypePageChanged       = "PageChanged"
+	errorTypePageLiveEdited    = "PageLiveEdited"
 )
 
 // APIError is an error answer of the REST API.
@@ -85,7 +97,8 @@ func (e *APIError) Error() string {
 }
 
 // Is matches the SDK's errors: [ErrScope], [ErrUnavailable],
-// [ErrRateLimited], [ErrUnauthorized], [ErrNotFound] and [ErrNoRealtime].
+// [ErrRateLimited], [ErrUnauthorized], [ErrNotFound], [ErrNoRealtime],
+// [ErrInvitationExpired], [ErrPageChanged] and [ErrPageLiveEdited].
 func (e *APIError) Is(target error) bool {
 	switch target {
 	case ErrScope:
@@ -100,6 +113,12 @@ func (e *APIError) Is(target error) bool {
 		return e.Status == 404
 	case ErrNoRealtime:
 		return e.Type == errorTypeNoRealtime
+	case ErrInvitationExpired:
+		return e.Type == errorTypeInvitationExpired
+	case ErrPageChanged:
+		return e.Type == errorTypePageChanged
+	case ErrPageLiveEdited:
+		return e.Type == errorTypePageLiveEdited
 	}
 	return false
 }

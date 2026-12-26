@@ -96,7 +96,7 @@ func (b *Bot) serveSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
-	in, status, err := b.setup(ctx, q.Get(ParamCode), q.Get(ParamInstallation), q.Get(ParamAPIURL))
+	in, status, err := b.setup(ctx, q)
 	if err != nil {
 		b.opts.logger.WarnContext(ctx, "integration setup failed",
 			slog.String("installation", q.Get(ParamInstallation)), slog.Any("error", err))
@@ -115,7 +115,8 @@ func (b *Bot) serveSetup(w http.ResponseWriter, r *http.Request) {
 
 // setup exchanges a code and saves the credentials; on failure, the
 // status to answer.
-func (b *Bot) setup(ctx context.Context, code, installation, apiURL string) (Installation, int, error) {
+func (b *Bot) setup(ctx context.Context, q url.Values) (Installation, int, error) {
+	code, installation, apiURL := q.Get(ParamCode), q.Get(ParamInstallation), q.Get(ParamAPIURL)
 	if code == "" || apiURL == "" {
 		return Installation{}, http.StatusBadRequest, fmt.Errorf("%w: no code or API URL", ErrInvalidSetup)
 	}
@@ -130,6 +131,7 @@ func (b *Bot) setup(ctx context.Context, code, installation, apiURL string) (Ins
 		return Installation{}, http.StatusBadGateway,
 			fmt.Errorf("%w: credentials for another installation", ErrInvalidSetup)
 	}
+	in.WebURL = webURL(q.Get(ParamReturnURL))
 	known, err := b.store.Get(ctx, in.ID)
 	switch {
 	case err == nil && known.APIURL != in.APIURL:
@@ -156,6 +158,19 @@ func returnURL(raw string) (string, bool) {
 		return "", false
 	}
 	return u.String(), true
+}
+
+// webURL is the web app of a return URL: its origin.
+func webURL(raw string) string {
+	back, ok := returnURL(raw)
+	if !ok {
+		return ""
+	}
+	u, err := url.Parse(back)
+	if err != nil {
+		return ""
+	}
+	return u.Scheme + "://" + u.Host
 }
 
 // setupMessage tells the admin why the setup failed.
