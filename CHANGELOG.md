@@ -26,9 +26,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### documentation
 - tell when invitations expire in the inviter's time zone ([#55](https://github.com/busypeopleapp/server/issues/55)) ([6f214fa](https://github.com/busypeopleapp/server/commit/6f214fa2872dd890fccb0379f138dd666890c1a4))
+- carry the third-party licence texts in the container images ([#57](https://github.com/busypeopleapp/server/issues/57)) ([7a998b7](https://github.com/busypeopleapp/server/commit/7a998b77678cf9dc83fae1d8c000e8c602ebaad8))
 
 #### foundation
 - tell when invitations expire in the inviter's time zone ([#55](https://github.com/busypeopleapp/server/issues/55)) ([6f214fa](https://github.com/busypeopleapp/server/commit/6f214fa2872dd890fccb0379f138dd666890c1a4))
+
+#### tooling
+- carry the third-party licence texts in the container images ([#57](https://github.com/busypeopleapp/server/issues/57)) ([7a998b7](https://github.com/busypeopleapp/server/commit/7a998b77678cf9dc83fae1d8c000e8c602ebaad8))
+
+#### translations
+- carry the third-party licence texts in the container images ([#57](https://github.com/busypeopleapp/server/issues/57)) ([7a998b7](https://github.com/busypeopleapp/server/commit/7a998b77678cf9dc83fae1d8c000e8c602ebaad8))
 
 
 <a name="v1.13.0"></a>
