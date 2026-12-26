@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### documentation
+- apply the migrations with server migrate ([#62](https://github.com/busypeopleapp/server/issues/62)) ([1c256e3](https://github.com/busypeopleapp/server/commit/1c256e30388379eb35365193ab48c1d071440957))
+
+#### foundation
+- apply the migrations with server migrate ([#62](https://github.com/busypeopleapp/server/issues/62)) ([1c256e3](https://github.com/busypeopleapp/server/commit/1c256e30388379eb35365193ab48c1d071440957))
+
 ### Test
 
 #### documentation
