@@ -12,6 +12,9 @@ Bootstraps and runs the Community Server using [Uber fx](https://github.com/uber
 # Start the server
 go run cmd/server/main.go
 
+# Apply the pending database migrations, embedded in the binary
+go run cmd/server/main.go migrate
+
 # Run initialization (first-time setup), interactively
 go run cmd/server/main.go init
 
@@ -28,10 +31,11 @@ With `SFU_EMBEDDED=true`, the server also runs the SFU media server of calls, at
 
 `main` reads the mode and runs it; the fx modules of each mode are in the [`app`](app/app.go) package:
 
-| Mode                  | Function             | Modules                                                                      |
-|-----------------------|----------------------|------------------------------------------------------------------------------|
-| API server (no arg)   | `app.Server(sfu)`    | the logger, `coreModules`, `serverModules`, and the embedded SFU when `sfu`  |
-| `init`                | `app.Init()`         | the logger, `coreModules`, `initModules`                                     |
+| Mode                | Function          | Modules                                                                                    |
+|---------------------|-------------------|--------------------------------------------------------------------------------------------|
+| API server (no arg) | `app.Server(sfu)` | the logger, `coreModules`, `serverModules`, and the embedded SFU when `sfu`                |
+| `init`              | `app.Init()`      | the logger, `coreModules`, `initModules`                                                   |
+| `migrate`           | `migrate.Up`      | none: it only needs `DB_WRITE_DSN` (see [`migrate`](../../internal/pkg/migrate/README.md)) |
 
 `coreModules` holds the infrastructure and the domains every mode builds on; `serverModules` the domains whose background jobs only the server runs, those that depend on them, the middlewares and the resources. Keep each list sorted.
 
