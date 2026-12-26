@@ -79,7 +79,7 @@ Only BusyPeople maintainers publish releases; contributors have nothing to do fo
 | `make sdk-lint`, `make sdk-test` | Lint and test the SDK modules alone ([integration](pkg/integration/README.md), [saasclient](pkg/saasclient/README.md)) |
 | `make go-doc`                    | Serve the Go documentation on <http://localhost:6060>                                                                  |
 | `make go-cover`                  | Generate a filtered test coverage report                                                                               |
-| `make image-binaries`            | Build the static binaries of the container image (released commands and goose)                                         |
+| `make image-binaries`            | Build the static binaries of the container image (released commands and goose), with their license texts               |
 | `make license-check`             | Fail on forbidden, restricted (GPL, AGPL) or unknown dependency licenses, and on missing license texts                 |
 | `make licenses`                  | Save dependency licenses, notices and MPL sources into `dist/third_party_licenses/`                                    |
 | `make i18n-update`               | Extract translatable strings and update the `.po` files                                                                |

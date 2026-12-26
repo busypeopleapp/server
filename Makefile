@@ -93,10 +93,11 @@ licences-generate: go-check
 # github.com/segmentio/asm (through the MCP SDK) is under MIT No Attribution, which
 # go-licenses does not recognize: checked by hand, ignored here and its license copied
 # by hand in licenses. Then cmd/licences fails when a package shipped, embedded assets
-# included, has no license text.
+# included, has no license text. Both also check goose, which the server image ships.
 license-check: go-check
 	@echo ">> Checking third-party licenses"
-	@go tool go-licenses check ./cmd/server ./cmd/sfu ./cmd/turn --disallowed_types=forbidden,restricted,unknown \
+	@go tool go-licenses check ./cmd/server ./cmd/sfu ./cmd/turn github.com/pressly/goose/v3/cmd/goose \
+		--disallowed_types=forbidden,restricted,unknown \
 		--ignore github.com/segmentio/asm --logtostderr=false --stderrthreshold=ERROR
 	@echo ">> Checking that no third-party license text is missing"
 	@$(GO) run ./cmd/licences -check
@@ -272,7 +273,7 @@ go-build-platforms: $(PLATFORMS)
 go-build: go-build-platforms $(PLATFORMS)
 
 # Static binaries of the images, into IMAGE_BIN_DIR: the RELEASED commands
-# and goose. The generated code must already be there (no generate step).
+# and goose, with the license texts the images carry. The generated code must already be there (no generate step).
 # Without git (the image's build context), pass the version on the command
 # line: make image-binaries VERSION=v1.2.3 BUILD=<commit sha>
 image-binaries: go-check
@@ -281,6 +282,7 @@ image-binaries: go-check
 		CGO_ENABLED=0 go build -trimpath -ldflags "-s -w $(LDFLAGS)" -o "$(IMAGE_BIN_DIR)/$$cmd" "./cmd/$$cmd" || exit 1; \
 	done
 	@CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o '$(IMAGE_BIN_DIR)/goose' github.com/pressly/goose/v3/cmd/goose
+	@GOOS= GOARCH= $(GO) run ./cmd/licences -image '$(IMAGE_BIN_DIR)/licenses'
 
 # Applies the pending migrations to GOOSE_DBSTRING (configs/goose.env).
 db-migrate:

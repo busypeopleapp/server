@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 10:01+0100\n"
+"POT-Creation-Date: 2026-12-26 10:21+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -44,7 +44,7 @@ msgstr ""
 msgid "%q: invalid value: %w"
 msgstr ""
 
-#: cmd/licences/main.go:62
+#: cmd/licences/main.go:63
 #, go-format
 msgid "%q: no name or version"
 msgstr ""
@@ -268,7 +268,7 @@ msgstr ""
 msgid "%s was waiting in the call of %s"
 msgstr ""
 
-#: cmd/licences/main.go:69 cmd/licences/main.go:72 cmd/licences/modules.go:104
+#: cmd/licences/main.go:70 cmd/licences/main.go:73 cmd/licences/modules.go:104
 #: cmd/licences/modules.go:107 cmd/licences/modules.go:115
 #: internal/pkg/settings/list.go:148 internal/pkg/settings/list.go:181
 #: internal/pkg/settings/list.go:186 internal/pkg/settings/list.go:190
@@ -301,7 +301,7 @@ msgstr ""
 msgid "%s: file has no X-BusyPeople-Domain"
 msgstr ""
 
-#: cmd/licences/main.go:65
+#: cmd/licences/main.go:66
 #, go-format
 msgid "%s: listed twice"
 msgstr ""
@@ -11594,8 +11594,8 @@ msgstr ""
 msgid "oauth is stopping"
 msgstr ""
 
-#: cmd/licences/main.go:83
-msgid "one of -check, -o and -swagger is required"
+#: cmd/licences/main.go:84
+msgid "one of -check, -image, -o and -swagger is required"
 msgstr ""
 
 #: internal/pkg/rest/resources/projects/module.go:532

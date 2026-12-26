@@ -39,7 +39,7 @@ jobs:
           files=$(git diff --name-only "$BASE"...HEAD)
           printf '%s\n' "$files"
           code='\.(go|sql|golden|tpl)$|(^|/)testdata/|^go\.(mod|sum)$|^pkg/integration/go\.(mod|sum)$|^pkg/api/openapi\.(yaml|json)$|^Makefile$|^configs/(golangci|mockery|sqlc|oapi-codegen)\.yaml$|^locales/|^internal/pkg/mailing/templates/|^thirdparty/|^cmd/licences/'
-          image='^deployments/Dockerfile$|^\.dockerignore$'
+          image='^deployments/Dockerfile$|^deployments/licenses/|^\.dockerignore$'
           echo "code=$(printf '%s\n' "$files" | grep -qE "$code" && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "image=$(printf '%s\n' "$files" | grep -qE "$image" && echo true || echo false)" >> "$GITHUB_OUTPUT"
 

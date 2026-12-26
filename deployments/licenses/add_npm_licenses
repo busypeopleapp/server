@@ -1,0 +1,50 @@
+#!/bin/sh
+# Gives a licence file to the npm packages installed without one, and fails,
+# naming them, when some still have none.
+#
+#   add_npm_licenses <directory of the install> <directory of the texts>
+#
+# The texts, <texts>/<package>.txt, are copied by hand from the packages'
+# repositories (README.md).
+set -eu
+
+root=$1
+texts=$2
+
+# has_license <package directory>
+has_license() {
+    find "$1" -maxdepth 1 -type f | grep -qiE '/((un)?licen[cs]e|copying)([-._][^/]*)?$'
+}
+
+find "$root" -type f -name package.json -path '*/node_modules/*' > /tmp/packages
+missing=
+while read -r manifest; do
+    dir=${manifest%/package.json}
+    name=${dir##*/node_modules/}
+    # Only the packages' own directories, not those inside them.
+    case $name in
+        @*/*/*) continue ;;
+        @*/*) ;;
+        */*) continue ;;
+    esac
+    if has_license "$dir"; then
+        continue
+    fi
+    # The build of a package for one platform (@napi-rs/canvas-linux-x64-gnu)
+    # comes from the package's own repository, under the same licence.
+    main=${dir%%-linux-*}
+    if [ -f "$texts/$name.txt" ]; then
+        cp "$texts/$name.txt" "$dir/LICENSE"
+    elif [ "$main" != "$dir" ] && [ -f "$main/LICENSE" ]; then
+        cp "$main/LICENSE" "$dir/LICENSE"
+    else
+        missing="$missing $name"
+    fi
+done < /tmp/packages
+rm /tmp/packages
+
+if [ -n "$missing" ]; then
+    echo "npm packages without a licence text:$missing" >&2
+    echo "add them to deployments/licenses/npm (see deployments/licenses/README.md)" >&2
+    exit 1
+fi

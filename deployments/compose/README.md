@@ -44,7 +44,7 @@ A pushed release tag (`v1.2.3`) runs the `Publish` workflow (see [`.github/workf
 | `binaries`       | One job per platform but linux/amd64, whose binaries come from the images (`make linux/arm64`, ...)                                          |
 | `release`        | Once every image is published: makes the tag's GitHub release, with the binaries and the release notes (`make release-notes`)                |
 
-A pull request changing `deployments/Dockerfile` or `.dockerignore` builds every image without pushing, to catch a broken image before a release. To build them yourself, from the repository root:
+A pull request changing `deployments/Dockerfile`, `deployments/licenses/` or `.dockerignore` builds every image without pushing, to catch a broken image before a release. To build them yourself, from the repository root:
 
 ```sh
 make generate image-binaries VERSION=v1.2.3
@@ -53,7 +53,7 @@ docker build -f deployments/Dockerfile --build-arg VERSION=v1.2.3 --target sfu -
 docker build -f deployments/Dockerfile --build-arg VERSION=v1.2.3 --target turn -t busypeople-turn:v1.2.3 .
 ```
 
-The images only take `dist/image/` (the binaries) and `db/migrations/` from the context (see `.dockerignore`). On a fork, the workflow publishes to your own `ghcr.io/<owner>/server` images, with the workflow's own token.
+The images only take `dist/image/` (the binaries and [their licence texts](../licenses/README.md)), `deployments/licenses/` and `db/migrations/` from the context (see `.dockerignore`). On a fork, the workflow publishes to your own `ghcr.io/<owner>/server` images, with the workflow's own token.
 
 ## Setup
 
