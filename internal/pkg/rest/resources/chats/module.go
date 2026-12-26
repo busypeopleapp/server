@@ -90,6 +90,7 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterPostDeclineCallRoute(server)
 	r.RegisterPostEndCallRoute(server)
 	r.RegisterCallGuestsRoutes(server)
+	r.RegisterCallBotsRoutes(server)
 	r.RegisterPostCommitRoute(server)
 	r.RegisterGetCommitsRoute(server)
 	r.RegisterGetWelcomesRoute(server)

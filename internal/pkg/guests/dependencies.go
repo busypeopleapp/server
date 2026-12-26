@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/files"
 	"busypeople.tech/server/internal/pkg/geoip"
@@ -33,6 +34,17 @@ type Chats interface {
 	) (chats.CallAccess, error)
 	LeaveCallAsGuest(ctx context.Context, workspace, id, guest types.IDV7, device string, tx ...pgx.Tx) error
 	RemoveCallGuest(ctx context.Context, workspace, id, guest types.IDV7, tx ...pgx.Tx) error
+	GuestCallConsents(
+		ctx context.Context,
+		workspace, id types.IDV7,
+		reader chats.CallReader,
+	) ([]chats.CallConsent, error)
+	AnswerGuestCallBot(
+		ctx context.Context,
+		workspace, id, bot types.IDV7,
+		answer repository.ChatCallBotAnswer,
+		reader chats.CallReader,
+	) (chats.CallConsent, error)
 }
 
 // Documents tells what a member may do with a page, and reads pages for

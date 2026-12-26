@@ -31,10 +31,13 @@ const labelKind = "kind"
 type mocks struct {
 	adminLogs         *chatsMocks.AdminLogs
 	broker            *chatsMocks.Broker
+	callBots          *chatsMocks.CallBots
 	callNodes         *chatsMocks.CallNodes
+	documents         *chatsMocks.Documents
 	files             *chatsMocks.Files
 	integrations      *chatsMocks.IntegrationEvents
 	mailing           *chatsMocks.Mailing
+	notifications     *chatsMocks.Notifications
 	users             *chatsMocks.Users
 	projects          *chatsMocks.Projects
 	plans             *chatsMocks.Plans
@@ -65,10 +68,13 @@ func getInstanceWithDB(t testing.TB, dbDriver db.Handler) (*chats.Instance, *moc
 	m := &mocks{
 		adminLogs:         chatsMocks.NewAdminLogs(t),
 		broker:            chatsMocks.NewBroker(t),
+		callBots:          chatsMocks.NewCallBots(t),
 		callNodes:         chatsMocks.NewCallNodes(t),
+		documents:         chatsMocks.NewDocuments(t),
 		files:             chatsMocks.NewFiles(t),
 		integrations:      chatsMocks.NewIntegrationEvents(t),
 		mailing:           chatsMocks.NewMailing(t),
+		notifications:     chatsMocks.NewNotifications(t),
 		users:             chatsMocks.NewUsers(t),
 		projects:          chatsMocks.NewProjects(t),
 		plans:             chatsMocks.NewPlans(t),
@@ -80,6 +86,7 @@ func getInstanceWithDB(t testing.TB, dbDriver db.Handler) (*chats.Instance, *moc
 	}
 	// Integration changes are tested where they are published.
 	m.integrations.On("Publish", mock.Anything, mock.Anything, mock.Anything).Return(nil).Maybe()
+	m.notifications.On("RegisterDescriber", chats.NotificationBotNotJoined, mock.Anything).Return().Maybe()
 	// Working hours restrict nothing unless a test says otherwise.
 	m.workHours.On("Check", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(nil).Maybe()
 	// Chats are on unless a test sets chatsOff.
@@ -110,6 +117,9 @@ func getInstanceWithDB(t testing.TB, dbDriver db.Handler) (*chats.Instance, *moc
 		m.workHours,
 		m.integrations,
 		m.callNodes,
+		m.callBots,
+		m.notifications,
+		m.documents,
 		dbDriver,
 		zap.NewNop(),
 	)

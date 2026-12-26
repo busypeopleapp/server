@@ -22,6 +22,8 @@ type participant struct {
 	device string
 	// guest tells the user is a guest, from outside the workspace.
 	guest bool
+	// bot is the presence of a bot; none for a person.
+	bot types.IDV7
 	// issuedAt is when the room token of a guest was signed.
 	issuedAt int64
 	// keyID is the key that signed the room token.
@@ -58,6 +60,7 @@ func newParticipant(r *room, c roomtoken.Claims) *participant {
 		user:    c.User,
 		device:  c.Device,
 		guest:   c.Guest,
+		bot:     c.Bot,
 		sources: map[string]*source{},
 		muted:   map[string]bool{},
 		layers:  map[string]string{},
@@ -90,26 +93,28 @@ func (p *participant) takeOver() {
 }
 
 // connect opens the session's peer connections, and offers it the others'
-// tracks.
+// tracks. A bot only receives.
 func (p *participant) connect(s *session) error {
 	gen := p.gen
-	pub, err := p.room.instance.newPeerConnection(s.ice)
-	if err != nil {
-		return err
-	}
 	sub, err := p.room.instance.newPeerConnection(s.ice)
 	if err != nil {
-		_ = pub.Close()
 		return err
 	}
-	pub.OnTrack(func(t *webrtc.TrackRemote, recv *webrtc.RTPReceiver) {
-		p.room.do(func() {
-			if p.gen == gen && p.pub == pub {
-				p.onTrack(t, recv)
-			}
+	var pub *webrtc.PeerConnection
+	if p.bot.Zero() {
+		if pub, err = p.room.instance.newPeerConnection(s.ice); err != nil {
+			_ = sub.Close()
+			return err
+		}
+		pub.OnTrack(func(t *webrtc.TrackRemote, recv *webrtc.RTPReceiver) {
+			p.room.do(func() {
+				if p.gen == gen && p.pub == pub {
+					p.onTrack(t, recv)
+				}
+			})
 		})
-	})
-	pub.OnICECandidate(candidateSender(s, PCPublish))
+		pub.OnICECandidate(candidateSender(s, PCPublish))
+	}
 	sub.OnICECandidate(candidateSender(s, PCSubscribe))
 	sub.OnICEConnectionStateChange(func(state webrtc.ICEConnectionState) {
 		p.room.do(func() {
@@ -133,6 +138,7 @@ func (p *participant) connect(s *session) error {
 // closePeers closes the peer connections and the tracks forwarded to them.
 func (p *participant) closePeers() {
 	for k, d := range p.downs {
+		d.stop()
 		d.src.detach(d)
 		delete(p.downs, k)
 	}
@@ -281,10 +287,10 @@ func (p *participant) dropSilentSources() {
 	}
 }
 
-// subscribe forwards a source to this device.
+// subscribe forwards a source to this device, if it may have it.
 func (p *participant) subscribe(src *source) {
 	key := src.owner.key + " " + src.name
-	if p.sub == nil || p.downs[key] != nil {
+	if p.sub == nil || p.downs[key] != nil || !p.takes(src) {
 		return
 	}
 	local, err := webrtc.NewTrackLocalStaticRTP(src.codec, src.name, src.owner.key)
@@ -298,6 +304,7 @@ func (p *participant) subscribe(src *source) {
 		return
 	}
 	d := newDownTrack(src, local, sender, p.quality(src.owner.key))
+	d.strict = !p.bot.Zero()
 	p.downs[key] = d
 	src.attach(d)
 	go d.readRTCP()
@@ -311,6 +318,7 @@ func (p *participant) unsubscribe(src *source) {
 		return
 	}
 	delete(p.downs, key)
+	d.stop()
 	d.flushBytes()
 	src.detach(d)
 	if p.sub != nil {

@@ -2,6 +2,7 @@ package callnodes
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"go.uber.org/zap"
@@ -22,6 +23,7 @@ const (
 	differenceCallEnded    = "call_ended"
 	differenceGuestRemoved = "guest_removed"
 	differenceDeviceLeft   = "device_left"
+	differenceBotLost      = "bot_lost"
 )
 
 // callDevice is a device in a call.
@@ -32,16 +34,18 @@ type callDevice struct {
 }
 
 // resync compares the rooms of an SFU that connects with the calls placed on
-// it: the calls that ended and the guests removed while it was away. The
-// devices it lacks are compared again later ([connection.compareAgain]).
+// it, and answers with the calls that ended, the guests removed while it was
+// away and the bots of its rooms. The devices and bots it lacks are compared
+// again later ([connection.compareAgain]).
 func (n *connection) resync(
 	ctx context.Context,
 	rooms []callcontrol.Room,
-) ([]callcontrol.CallEnded, []callcontrol.DeviceRemoved, error) {
+	answer *callcontrol.Welcome,
+) error {
 	ControlResyncsTotal.Inc()
 	for _, r := range rooms {
 		if err := n.open(ctx, callcontrol.RoomRef{Workspace: r.Workspace, Call: r.Call}); err != nil {
-			return nil, nil, err
+			return err
 		}
 	}
 	// Taken before the reads: a guest who comes back meanwhile has a newer
@@ -49,25 +53,41 @@ func (n *connection) resync(
 	now := time.Now()
 	calls, err := n.calls(ctx, rooms)
 	if err != nil {
-		return nil, nil, err
+		return err
 	}
-	ended := endedCalls(rooms, calls)
+	answer.EndedCalls = endedCalls(rooms, calls)
 	devices, err := n.devices(ctx)
 	if err != nil {
-		return nil, nil, err
+		return err
 	}
-	removed := removedGuests(rooms, calls, devices, now)
-	n.noteMissing(missingFrom(rooms, devices))
-	return ended, removed, nil
+	answer.RemovedDevices = removedGuests(rooms, calls, devices, now)
+	bots, err := n.bots(ctx, nil)
+	if err != nil {
+		return err
+	}
+	open := make([]types.IDV7, len(rooms))
+	for j, r := range rooms {
+		open[j] = r.Call
+	}
+	if answer.Bots, err = n.botChanges(ctx, open, bots); err != nil {
+		return err
+	}
+	n.noteMissing(missingFrom(rooms, devices), missingBots(rooms, bots))
+	return nil
 }
 
 // compareAgain makes the devices that an SFU lacks for the second time in a
-// row leave their call, and looks again later while it lacks some.
+// row leave their call, says the bots it lacks so disconnected, and looks
+// again later while it lacks some.
 func (n *connection) compareAgain(ctx context.Context, answer callcontrol.Rooms) error {
-	if len(n.missing) == 0 {
+	if len(n.missing) == 0 && len(n.missingBots) == 0 {
 		return nil
 	}
 	devices, err := n.devices(ctx)
+	if err != nil {
+		return err
+	}
+	lost, err := n.loseBots(ctx, answer.Rooms)
 	if err != nil {
 		return err
 	}
@@ -96,13 +116,39 @@ func (n *connection) compareAgain(ctx context.Context, answer callcontrol.Rooms)
 		n.logger.Info("a device the SFU does not have leaves its call",
 			zap.Stringer("call", row.Call), zap.Stringer("user", row.User))
 	}
-	n.noteMissing(missing)
+	n.noteMissing(missing, lost)
 	return nil
 }
 
-func (n *connection) noteMissing(missing map[callDevice]struct{}) {
-	n.missing = missing
-	if len(missing) > 0 {
+// loseBots says disconnected the bots that an SFU lacks for the second time
+// in a row, and returns the others it lacks.
+func (n *connection) loseBots(ctx context.Context, rooms []callcontrol.Room) (map[types.IDV7]struct{}, error) {
+	bots, err := n.bots(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	missing := missingBots(rooms, bots)
+	for _, b := range bots {
+		if _, ok := missing[b.ID]; !ok {
+			continue
+		}
+		if _, before := n.missingBots[b.ID]; !before || time.Since(b.JoinedAt.Time) < joinGrace {
+			continue
+		}
+		// Right after the last state known: whatever the SFU tells next
+		// counts, on its own clock.
+		if err = n.publish(ctx, messages.NewCallBotState(b.Workspace, b.Call, b.ID, false, b.StateAt+1)); err != nil {
+			return nil, err
+		}
+		delete(missing, b.ID)
+		ControlDifferencesTotal.Inc(differenceBotLost)
+	}
+	return missing, nil
+}
+
+func (n *connection) noteMissing(missing map[callDevice]struct{}, bots map[types.IDV7]struct{}) {
+	n.missing, n.missingBots = missing, bots
+	if len(missing) > 0 || len(bots) > 0 {
 		n.recheck.Reset(n.control.timings.Recheck)
 	}
 }
@@ -169,6 +215,73 @@ func missingFrom(
 		}
 	}
 	return missing
+}
+
+// missingBots are the bots said connected that the rooms of an SFU lack.
+func missingBots(rooms []callcontrol.Room, bots []*repository.SelectBotsOfNodeCallsRow) map[types.IDV7]struct{} {
+	missing := map[types.IDV7]struct{}{}
+	for _, b := range bots {
+		if b.Connected && !b.LeftReason.Valid {
+			missing[b.ID] = struct{}{}
+		}
+	}
+	for _, r := range rooms {
+		for _, d := range r.Devices {
+			delete(missing, d.Bot)
+		}
+	}
+	return missing
+}
+
+// bots reads the bots of the calls going on on the node, those that left
+// included: of some calls, or of all of them (nil).
+func (n *connection) bots(ctx context.Context, calls []types.IDV7) ([]*repository.SelectBotsOfNodeCallsRow, error) {
+	rows, err := n.nodes.db.Write().GetRepository().SelectBotsOfNodeCalls(ctx, &repository.SelectBotsOfNodeCallsParams{
+		Node: n.id, Calls: calls,
+	})
+	if err != nil {
+		n.logger.Warn("failed to read the bots of the calls of a node", zap.Error(err))
+		return nil, db.Error(err)
+	}
+	return rows, nil
+}
+
+// botChanges is what the node must know of the bots of some calls: that they
+// left, or everyone's answer.
+func (n *connection) botChanges(
+	ctx context.Context,
+	calls []types.IDV7,
+	bots []*repository.SelectBotsOfNodeCallsRow,
+) ([]callcontrol.BotChanged, error) {
+	bots = slices.DeleteFunc(slices.Clone(bots), func(b *repository.SelectBotsOfNodeCallsRow) bool {
+		return !slices.Contains(calls, b.Call)
+	})
+	if len(bots) == 0 {
+		return nil, nil
+	}
+	rows, err := n.nodes.db.Write().GetRepository().SelectAnswersOfNodeCalls(
+		ctx, &repository.SelectAnswersOfNodeCallsParams{Node: n.id, Calls: calls},
+	)
+	if err != nil {
+		n.logger.Warn("failed to read the answers to the bots of a node", zap.Error(err))
+		return nil, db.Error(err)
+	}
+	answers := map[types.IDV7][]callcontrol.BotAnswer{}
+	for _, r := range rows {
+		a := callcontrol.BotAnswer{User: r.User.IDV7, Number: r.Number, Accepted: r.Accepted}
+		if r.Guest.Valid {
+			a.User, a.Guest = r.Guest.IDV7, true
+		}
+		answers[r.Bot] = append(answers[r.Bot], a)
+	}
+	changes := make([]callcontrol.BotChanged, len(bots))
+	for j, b := range bots {
+		changes[j] = callcontrol.BotChanged{Call: b.Call, Bot: b.ID, Answers: answers[b.ID]}
+		if b.LeftReason.Valid {
+			changes[j].Left = string(b.LeftReason.ChatCallBotLeft)
+		}
+	}
+	return changes, nil
 }
 
 // calls reads the calls of the rooms that are placed on the node, by id.

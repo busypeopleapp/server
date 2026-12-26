@@ -12,6 +12,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/guests"
 	"busypeople.tech/server/internal/pkg/integrationevents"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/notifications"
 	"busypeople.tech/server/internal/pkg/plans"
@@ -115,6 +116,39 @@ type Chats interface {
 	EndEventCall(ctx context.Context, t chats.EventTarget, user types.IDV7, manager bool) error
 	EndEventCalls(ctx context.Context, tx pgx.Tx, t chats.EventTarget, following bool, user types.IDV7) error
 	MoveEventCalls(ctx context.Context, tx pgx.Tx, t chats.EventTarget, to types.IDV7) error
+	InviteBotToEvent(
+		ctx context.Context,
+		t chats.EventTarget,
+		params chats.InviteBotParams,
+		actor chats.Actor,
+		creator bool,
+	) (chats.BotInvitation, error)
+	RemoveBotFromEvent(
+		ctx context.Context,
+		t chats.EventTarget,
+		bot types.IDV7,
+		actor chats.Actor,
+		creator bool,
+	) error
+	SetEventCallRights(ctx context.Context, call *chats.Call, reader types.IDV7, creator bool)
+	EventCallConsents(ctx context.Context, t chats.EventTarget, reader chats.CallReader) ([]chats.CallConsent, error)
+	AnswerEventCallBot(
+		ctx context.Context,
+		t chats.EventTarget,
+		bot types.IDV7,
+		answer repository.ChatCallBotAnswer,
+		reader chats.CallReader,
+	) (chats.CallConsent, error)
+}
+
+// CallBots tells which attendees are bots that join calls.
+type CallBots interface {
+	CallBots(
+		ctx context.Context,
+		workspace types.IDV7,
+		users []types.IDV7,
+		tx ...pgx.Tx,
+	) (map[types.IDV7]integrations.Integration, error)
 }
 
 // Guests counts the people invited by email within the sending limits, and

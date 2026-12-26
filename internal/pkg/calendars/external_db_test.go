@@ -107,6 +107,7 @@ func newExternalFlow(t *testing.T) *externalFlow {
 		m.plans,
 		m.guests,
 		m.chats,
+		m.callBots,
 		db.NewDB(tx, tx),
 		m.cache,
 		zap.NewNop(),

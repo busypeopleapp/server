@@ -191,6 +191,28 @@ People from outside the workspace join the calls of public channels open to mess
 - `RemoveCallGuest` takes one out, and publishes `CallGuestRemoved`: the SFU closes their connections with `4403` and refuses the tokens given before.
 - A call somebody was invited to by email is not `missed` while its starter waits alone.
 
+### Bots in calls
+
+The bot of an [integration](../integrations/README.md#bots) may take part in a call, to transcribe it for example ([calls_bots.go](calls_bots.go)). It only listens, and only to the people who let it. In the calls of public and closed channels, of topics and of calendar events, never of direct chats, groups or private chats (`ErrBotNotAllowedInCall`); one bot per call (`ErrBotAlreadyInCall`).
+
+| Method                                                      | Who                                                                 | Effect                                                                                                                          |
+|-------------------------------------------------------------|---------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `InviteBot`, `InviteBotToEvent`                             | who started the call, even once they left; the creator of its event | invites a bot, in the chat or not; `call.invited` to its integration. It may name a project, told to the bot if it sees it      |
+| `RemoveBot`, `RemoveBotFromEvent`                           | the same                                                            | takes it out, or cancels its invitation                                                                                         |
+| `CallsOfBot`, `CallOfBot`                                   | the bot                                                             | what its calls are about: the channel, the task of the topic with its project, or the event, and the people                     |
+| `JoinCallAsBot`                                             | the bot, within `BotInvitationTTL` (1 min)                          | gives its reason and the link to its privacy terms the first time, and lets it in the SFU's room; again after a lost connection |
+| `LeaveCallAsBot`                                            | the bot                                                             | leaves, or refuses the invitation                                                                                               |
+| `CallConsents`, `EventCallConsents`, `GuestCallConsents`    | the people in the call                                              | for each bot that joined: its reason and link, their own answer, and whose audio it gets                                        |
+| `AnswerCallBot`, `AnswerEventCallBot`, `AnswerGuestCallBot` | the people in the call                                              | accept or refuse, on all their devices, as often as they want                                                                   |
+
+- **Presence.** A row of `chats_calls_bots` is one presence of a bot in a call, whose id is that of `Call.Bots`: the same after a lost connection, another when it is removed, then invited again. Its state is `invited`, `listening` or `disconnected`, told by the SFU. `Call.CanInviteBot` and `Call.CanRemoveBot` are the reader's rights: set on what they read, never in live events.
+- **Consent.** People, guests included, are asked by each presence of a bot. Who did not answer is not heard. Accepting takes a device in the call (`ErrNotInCall`); who took part in it may refuse until it ends. The other people see whose audio the bot gets, never who refused; the bot is told each answer (`call.consent_changed`). The [SFU](../sfu/README.md) applies it: it forwards nothing of theirs to the bot before the API says they accepted, and cuts a refusal at once.
+- **Reason and privacy link.** Per language, `en_US` required (`InvalidBotTextsError`): plain text of up to `MaxBotReasonLength` (500) characters, and an https address. They never change during the call (`ErrBotTextsChanged`): people answered to them.
+- **Records.** Every answer is kept in `chats_calls_bots_answers`, with the language the person was shown, as long as the history of the call; a guest's go with them. The call message names the bots that took part apart from the people.
+- **Events with a bot.** A bot among the attendees is invited when the call starts, in the name of the event's creator, unless it was removed from the call of this occurrence before. One that cannot come does not keep the call from starting.
+- **Sweep.** `SweepCallBots`, every 10 s on one instance at a time, ends the invitations nobody answered (who invited gets the notification `call.bot_not_joined`, `NotificationBotNotJoined`: `{bot, name, call, chat}`, or `event` and `occurrence` instead of `chat`), and takes out the bots whose integration was turned off or removed.
+- **SFUs.** Bots only go to an SFU that knows them ([`TakesBots`](../callnodes/README.md#bots)), `ErrNoMediaServer` otherwise. They do not count in the size of the call, nor keep it going.
+
 ### Calls of calendar events
 
 A calendar event may have a call without a chat ([calls_events.go](calls_events.go)). The [`calendars`](../calendars/README.md#calls-of-events) package decides who may join it and when; the rest is the same: the call size, the monthly call hours, the working hours, the media server and the 12 h at most. It needs the workspace's chats (`ErrDisabled`).
@@ -334,7 +356,7 @@ Every change takes the chat's next `last_seq` under the chat row lock, is writte
 | `message.deleted`                                | the tombstone                                                                                         | members                         |
 | `reaction.added`, `reaction.removed`             | message, thread root, user, emoji                                                                     | members                         |
 | `message.pinned`, `message.unpinned`             | message, by                                                                                           | members                         |
-| `call.started`, `call.updated`, `call.ended`     | the call with its participants                                                                        | members                         |
+| `call.started`, `call.updated`, `call.ended`     | the call with its participants and bots                                                               | members                         |
 | `call.declined`                                  | call, user                                                                                            | members                         |
 | `poll.voted`, `poll.closed`, `poll.option_added` | message, thread root, counts, user (not anonymous), the added option                                  | members                         |
 | `mls.commit`                                     | generation, epoch, sender, device, members confirmed                                                  | members                         |
@@ -428,6 +450,17 @@ The same daily run sweeps orphan chat files (see [Attachments](#attachments)).
 | `ErrNotCallStarter`           | Inviting guests to a call someone else started                                                                                     |
 | `ErrNotPublicChannel`         | Guests in the call of another chat than a public channel open to messages                                                          |
 | `ErrNobodyInCall`             | A guest joining a call before any member                                                                                           |
+| `ErrBotAlreadyInCall`         | Inviting a bot to a call that has one, invited or in it                                                                            |
+| `ErrBotCannotJoinCalls`       | Inviting a member who is not a bot that joins calls now                                                                            |
+| `ErrBotNotAllowedInCall`      | A bot in the call of a direct chat, a group or a private chat                                                                      |
+| `ErrNotBotManager`            | Someone else than who started the call, or created its event, inviting its bot or removing it                                      |
+| `ErrNoSuchBot`                | A bot that was never in the call                                                                                                   |
+| `ErrBotGone`                  | A bot that left the call, or whose call ended                                                                                      |
+| `ErrBotInvitationExpired`     | A bot joining more than 1 minute after its invitation                                                                              |
+| `ErrBotTextsChanged`          | A bot joining again with another reason or privacy link                                                                            |
+| `InvalidBotTextsError`        | A reason or a privacy link missing in `en_US`, too long or malformed                                                               |
+| `ErrNotInCall`                | Reading or giving consents without being in the call                                                                               |
+| `ErrInvalidBotAnswer`         | An answer other than `accepted` or `refused`                                                                                       |
 | `ErrInvalidDevice`            | A missing device identifier, longer than 64 characters, or with others than ASCII letters, digits and `-_.:`                       |
 | `ErrInvalidCallKind`          | A call kind other than `audio` or `video`                                                                                          |
 | `ErrInvalidEmailMode`         | An email mode other than `batched`, `daily` or `off`                                                                               |
@@ -482,6 +515,9 @@ Declared in [metrics.go](metrics.go) (`bp_chats_<category>_...`). Messages are c
 | [`Realtime`](../realtime/README.md)                   | Delivery to sockets, relay, typing frames                                                   |
 | [`Plans`](../plans/README.md)                         | Message quota                                                                               |
 | [`Files`](../files/README.md)                         | Deleting the files of deleted chats                                                         |
+| [`CallBots`](../integrations/README.md#bots)          | Which members are bots that join calls (the integrations' `Directory`)                      |
+| [`Documents`](../documents/README.md)                 | The description of the task a bot is told of                                                |
+| [`Notifications`](../notifications/README.md)         | Bots that did not join, to who invited them                                                 |
 | [`Projects`](../projects/README.md)                   | Tasks and projects of topics                                                                |
 | [`Mailing`](../mailing/README.md)                     | Chat notification emails                                                                    |
 | [`Users`](../users/README.md)                         | Recipients and display names of emails                                                      |

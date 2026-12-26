@@ -125,32 +125,19 @@ func (in Integration) Mentionable() bool {
 	return in.RemovedAt == nil && in.SetUp && in.wants(EventBotMentioned)
 }
 
+// CanJoinCalls tells whether the integration's bot may be invited to calls:
+// it is in place and set up, and hears call.invited (its manifest asks for
+// it, with calls:read). Whether integrations work in the workspace is told
+// apart ([Instance.Availability]).
+func (in Integration) CanJoinCalls() bool {
+	return in.RemovedAt == nil && in.SetUp && in.wants(EventCallInvited)
+}
+
 // Availability tells whether integrations work in a workspace: nil when
 // all three switches are on, else an *UnavailableError naming the first
 // one off (instance, plan, then workspace).
 func (i *Instance) Availability(ctx context.Context, workspace types.IDV7) error {
-	on, err := i.settings.GetBool(ctx, SettingsCategory, SettingsEnabled)
-	if err != nil {
-		return fmt.Errorf("failed to read whether integrations are allowed: %w", err)
-	}
-	if !on {
-		return &UnavailableError{By: StoppedByInstance}
-	}
-	ent, err := i.plans.Entitlements(ctx, workspace)
-	if err != nil {
-		return fmt.Errorf("failed to read the workspace's plan: %w", err)
-	}
-	if !ent.Includes(PlanFeature) {
-		return &UnavailableError{By: StoppedByPlan}
-	}
-	on, err = i.wsSettings.Bool(ctx, workspace, WorkspaceEnabled)
-	if err != nil {
-		return fmt.Errorf("failed to read whether the workspace turned integrations on: %w", err)
-	}
-	if !on {
-		return &UnavailableError{By: StoppedByWorkspace}
-	}
-	return nil
+	return switches{plans: i.plans, settings: i.settings, wsSettings: i.wsSettings}.availability(ctx, workspace)
 }
 
 // Max is how many integrations the workspace may have: its setting, which
@@ -250,6 +237,39 @@ func (i *Instance) Logo(ctx context.Context, id types.IDV7, size int) ([]byte, s
 		return nil, "", err
 	}
 	return b, db.ToString(row.LogoHash), nil
+}
+
+// switches are what turns the integrations of a workspace on and off.
+type switches struct {
+	plans      Plans
+	settings   Settings
+	wsSettings WorkspaceSettings
+}
+
+// availability is [Instance.Availability].
+func (s switches) availability(ctx context.Context, workspace types.IDV7) error {
+	on, err := s.settings.GetBool(ctx, SettingsCategory, SettingsEnabled)
+	if err != nil {
+		return fmt.Errorf("failed to read whether integrations are allowed: %w", err)
+	}
+	if !on {
+		return &UnavailableError{By: StoppedByInstance}
+	}
+	ent, err := s.plans.Entitlements(ctx, workspace)
+	if err != nil {
+		return fmt.Errorf("failed to read the workspace's plan: %w", err)
+	}
+	if !ent.Includes(PlanFeature) {
+		return &UnavailableError{By: StoppedByPlan}
+	}
+	on, err = s.wsSettings.Bool(ctx, workspace, WorkspaceEnabled)
+	if err != nil {
+		return fmt.Errorf("failed to read whether the workspace turned integrations on: %w", err)
+	}
+	if !on {
+		return &UnavailableError{By: StoppedByWorkspace}
+	}
+	return nil
 }
 
 // fromRow reads an integration row.

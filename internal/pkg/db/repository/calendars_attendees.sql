@@ -67,6 +67,15 @@ WHERE a.workspace = sqlc.arg(workspace)::UUID AND a.event = sqlc.arg(event)::UUI
 ON CONFLICT (workspace, event, "user", occurrence) WHERE occurrence IS NOT NULL
 DO UPDATE SET answer = 'needs_action', comment = '', answered_at = NULL;
 
+-- name: AcceptEventForBots :exec
+--
+-- Answers yes for bots asked about an event, or about occurrences of it.
+-- What they answered themselves stays.
+--
+UPDATE calendars_attendees SET answer = 'accepted', answered_at = NOW()
+WHERE workspace = sqlc.arg(workspace)::UUID AND event = sqlc.arg(event)::UUID
+  AND "user" = ANY(sqlc.arg(bots)::UUID[]) AND answer = 'needs_action' AND NOT hidden;
+
 -- name: AnswerEvent :one
 --
 -- An attendee's answer to all of an event; it shows the invitation again.

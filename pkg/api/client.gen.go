@@ -384,6 +384,126 @@ func (e CalendarsPutAnswerInputAnswer) Valid() bool {
 	}
 }
 
+// Defines values for CalendarsPutEventCallConsentInputAnswer.
+const (
+	CalendarsPutEventCallConsentInputAnswerAccepted CalendarsPutEventCallConsentInputAnswer = "accepted"
+	CalendarsPutEventCallConsentInputAnswerRefused  CalendarsPutEventCallConsentInputAnswer = "refused"
+)
+
+// Valid indicates whether the value is a known member of the CalendarsPutEventCallConsentInputAnswer enum.
+func (e CalendarsPutEventCallConsentInputAnswer) Valid() bool {
+	switch e {
+	case CalendarsPutEventCallConsentInputAnswerAccepted:
+		return true
+	case CalendarsPutEventCallConsentInputAnswerRefused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallbotsAccessOutputCallKind.
+const (
+	CallbotsAccessOutputCallKindChannel CallbotsAccessOutputCallKind = "channel"
+	CallbotsAccessOutputCallKindEvent   CallbotsAccessOutputCallKind = "event"
+	CallbotsAccessOutputCallKindTopic   CallbotsAccessOutputCallKind = "topic"
+)
+
+// Valid indicates whether the value is a known member of the CallbotsAccessOutputCallKind enum.
+func (e CallbotsAccessOutputCallKind) Valid() bool {
+	switch e {
+	case CallbotsAccessOutputCallKindChannel:
+		return true
+	case CallbotsAccessOutputCallKindEvent:
+		return true
+	case CallbotsAccessOutputCallKindTopic:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallbotsAccessOutputCallState.
+const (
+	CallbotsAccessOutputCallStateDisconnected CallbotsAccessOutputCallState = "disconnected"
+	CallbotsAccessOutputCallStateInvited      CallbotsAccessOutputCallState = "invited"
+	CallbotsAccessOutputCallStateListening    CallbotsAccessOutputCallState = "listening"
+)
+
+// Valid indicates whether the value is a known member of the CallbotsAccessOutputCallState enum.
+func (e CallbotsAccessOutputCallState) Valid() bool {
+	switch e {
+	case CallbotsAccessOutputCallStateDisconnected:
+		return true
+	case CallbotsAccessOutputCallStateInvited:
+		return true
+	case CallbotsAccessOutputCallStateListening:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallbotsCallOutputKind.
+const (
+	CallbotsCallOutputKindChannel CallbotsCallOutputKind = "channel"
+	CallbotsCallOutputKindEvent   CallbotsCallOutputKind = "event"
+	CallbotsCallOutputKindTopic   CallbotsCallOutputKind = "topic"
+)
+
+// Valid indicates whether the value is a known member of the CallbotsCallOutputKind enum.
+func (e CallbotsCallOutputKind) Valid() bool {
+	switch e {
+	case CallbotsCallOutputKindChannel:
+		return true
+	case CallbotsCallOutputKindEvent:
+		return true
+	case CallbotsCallOutputKindTopic:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallbotsCallOutputState.
+const (
+	CallbotsCallOutputStateDisconnected CallbotsCallOutputState = "disconnected"
+	CallbotsCallOutputStateInvited      CallbotsCallOutputState = "invited"
+	CallbotsCallOutputStateListening    CallbotsCallOutputState = "listening"
+)
+
+// Valid indicates whether the value is a known member of the CallbotsCallOutputState enum.
+func (e CallbotsCallOutputState) Valid() bool {
+	switch e {
+	case CallbotsCallOutputStateDisconnected:
+		return true
+	case CallbotsCallOutputStateInvited:
+		return true
+	case CallbotsCallOutputStateListening:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallbotsPersonOutputAnswer.
+const (
+	CallbotsPersonOutputAnswerAccepted CallbotsPersonOutputAnswer = "accepted"
+	CallbotsPersonOutputAnswerRefused  CallbotsPersonOutputAnswer = "refused"
+)
+
+// Valid indicates whether the value is a known member of the CallbotsPersonOutputAnswer enum.
+func (e CallbotsPersonOutputAnswer) Valid() bool {
+	switch e {
+	case CallbotsPersonOutputAnswerAccepted:
+		return true
+	case CallbotsPersonOutputAnswerRefused:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CallnodesNodeKeyOutputNodeHealth.
 const (
 	CallnodesNodeKeyOutputNodeHealthDown       CallnodesNodeKeyOutputNodeHealth = "down"
@@ -486,6 +606,45 @@ func (e CallnodesPostInputState) Valid() bool {
 	}
 }
 
+// Defines values for CallsrestBotInvitationOutputBotState.
+const (
+	CallsrestBotInvitationOutputBotStateDisconnected CallsrestBotInvitationOutputBotState = "disconnected"
+	CallsrestBotInvitationOutputBotStateInvited      CallsrestBotInvitationOutputBotState = "invited"
+	CallsrestBotInvitationOutputBotStateListening    CallsrestBotInvitationOutputBotState = "listening"
+)
+
+// Valid indicates whether the value is a known member of the CallsrestBotInvitationOutputBotState enum.
+func (e CallsrestBotInvitationOutputBotState) Valid() bool {
+	switch e {
+	case CallsrestBotInvitationOutputBotStateDisconnected:
+		return true
+	case CallsrestBotInvitationOutputBotStateInvited:
+		return true
+	case CallsrestBotInvitationOutputBotStateListening:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallsrestBotInvitationOutputCallKind.
+const (
+	CallsrestBotInvitationOutputCallKindAudio CallsrestBotInvitationOutputCallKind = "audio"
+	CallsrestBotInvitationOutputCallKindVideo CallsrestBotInvitationOutputCallKind = "video"
+)
+
+// Valid indicates whether the value is a known member of the CallsrestBotInvitationOutputCallKind enum.
+func (e CallsrestBotInvitationOutputCallKind) Valid() bool {
+	switch e {
+	case CallsrestBotInvitationOutputCallKindAudio:
+		return true
+	case CallsrestBotInvitationOutputCallKindVideo:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CallsrestCallAccessOutputCallKind.
 const (
 	CallsrestCallAccessOutputCallKindAudio CallsrestCallAccessOutputCallKind = "audio"
@@ -504,6 +663,27 @@ func (e CallsrestCallAccessOutputCallKind) Valid() bool {
 	}
 }
 
+// Defines values for CallsrestCallBotOutputState.
+const (
+	CallsrestCallBotOutputStateDisconnected CallsrestCallBotOutputState = "disconnected"
+	CallsrestCallBotOutputStateInvited      CallsrestCallBotOutputState = "invited"
+	CallsrestCallBotOutputStateListening    CallsrestCallBotOutputState = "listening"
+)
+
+// Valid indicates whether the value is a known member of the CallsrestCallBotOutputState enum.
+func (e CallsrestCallBotOutputState) Valid() bool {
+	switch e {
+	case CallsrestCallBotOutputStateDisconnected:
+		return true
+	case CallsrestCallBotOutputStateInvited:
+		return true
+	case CallsrestCallBotOutputStateListening:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CallsrestCallOutputKind.
 const (
 	CallsrestCallOutputKindAudio CallsrestCallOutputKind = "audio"
@@ -516,6 +696,24 @@ func (e CallsrestCallOutputKind) Valid() bool {
 	case CallsrestCallOutputKindAudio:
 		return true
 	case CallsrestCallOutputKindVideo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CallsrestConsentOutputAnswer.
+const (
+	CallsrestConsentOutputAnswerAccepted CallsrestConsentOutputAnswer = "accepted"
+	CallsrestConsentOutputAnswerRefused  CallsrestConsentOutputAnswer = "refused"
+)
+
+// Valid indicates whether the value is a known member of the CallsrestConsentOutputAnswer enum.
+func (e CallsrestConsentOutputAnswer) Valid() bool {
+	switch e {
+	case CallsrestConsentOutputAnswerAccepted:
+		return true
+	case CallsrestConsentOutputAnswerRefused:
 		return true
 	default:
 		return false
@@ -993,6 +1191,24 @@ func (e ChatsPostChatInputVisibility) Valid() bool {
 	case ChatsPostChatInputVisibilityPrivate:
 		return true
 	case ChatsPostChatInputVisibilityPublic:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChatsPutCallConsentInputAnswer.
+const (
+	ChatsPutCallConsentInputAnswerAccepted ChatsPutCallConsentInputAnswer = "accepted"
+	ChatsPutCallConsentInputAnswerRefused  ChatsPutCallConsentInputAnswer = "refused"
+)
+
+// Valid indicates whether the value is a known member of the ChatsPutCallConsentInputAnswer enum.
+func (e ChatsPutCallConsentInputAnswer) Valid() bool {
+	switch e {
+	case ChatsPutCallConsentInputAnswerAccepted:
+		return true
+	case ChatsPutCallConsentInputAnswerRefused:
 		return true
 	default:
 		return false
@@ -1815,6 +2031,24 @@ func (e GuestInvitationOutputKind) Valid() bool {
 	case GuestInvitationOutputKindCall:
 		return true
 	case GuestInvitationOutputKindPage:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GuestPutCallConsentInputAnswer.
+const (
+	GuestPutCallConsentInputAnswerAccepted GuestPutCallConsentInputAnswer = "accepted"
+	GuestPutCallConsentInputAnswerRefused  GuestPutCallConsentInputAnswer = "refused"
+)
+
+// Valid indicates whether the value is a known member of the GuestPutCallConsentInputAnswer enum.
+func (e GuestPutCallConsentInputAnswer) Valid() bool {
+	switch e {
+	case GuestPutCallConsentInputAnswerAccepted:
+		return true
+	case GuestPutCallConsentInputAnswerRefused:
 		return true
 	default:
 		return false
@@ -2709,6 +2943,10 @@ const (
 	AppUpdateRequired            ResterrorsErrorType = "AppUpdateRequired"
 	BadAuthentication            ResterrorsErrorType = "BadAuthentication"
 	BadRequest                   ResterrorsErrorType = "BadRequest"
+	BotAlreadyInCall             ResterrorsErrorType = "BotAlreadyInCall"
+	BotCannotJoinCalls           ResterrorsErrorType = "BotCannotJoinCalls"
+	BotInvitationExpired         ResterrorsErrorType = "BotInvitationExpired"
+	BotNotAllowedInThisCall      ResterrorsErrorType = "BotNotAllowedInThisCall"
 	CallKeyRotating              ResterrorsErrorType = "CallKeyRotating"
 	CallNodeEmbedded             ResterrorsErrorType = "CallNodeEmbedded"
 	CallNodeInUse                ResterrorsErrorType = "CallNodeInUse"
@@ -2717,10 +2955,13 @@ const (
 	ClientClosedRequest          ResterrorsErrorType = "ClientClosedRequest"
 	CollabReset                  ResterrorsErrorType = "CollabReset"
 	Conflict                     ResterrorsErrorType = "Conflict"
+	ConsentBotGone               ResterrorsErrorType = "ConsentBotGone"
+	ConsentNotInCall             ResterrorsErrorType = "ConsentNotInCall"
 	DirectoryUnavailable         ResterrorsErrorType = "DirectoryUnavailable"
 	DomainNotVerified            ResterrorsErrorType = "DomainNotVerified"
 	DomainTaken                  ResterrorsErrorType = "DomainTaken"
 	EmailDomainNotAllowed        ResterrorsErrorType = "EmailDomainNotAllowed"
+	EventBotLimit                ResterrorsErrorType = "EventBotLimit"
 	EventCallNotOpen             ResterrorsErrorType = "EventCallNotOpen"
 	EventCallOver                ResterrorsErrorType = "EventCallOver"
 	EventChanged                 ResterrorsErrorType = "EventChanged"
@@ -2767,6 +3008,7 @@ const (
 	NoRealtime                   ResterrorsErrorType = "NoRealtime"
 	NoRenderer                   ResterrorsErrorType = "NoRenderer"
 	NoStorage                    ResterrorsErrorType = "NoStorage"
+	NotAllowedToManageBot        ResterrorsErrorType = "NotAllowedToManageBot"
 	NotFound                     ResterrorsErrorType = "NotFound"
 	NotInstanceAdmin             ResterrorsErrorType = "NotInstanceAdmin"
 	OutsideWorkHours             ResterrorsErrorType = "OutsideWorkHours"
@@ -2815,6 +3057,14 @@ func (e ResterrorsErrorType) Valid() bool {
 		return true
 	case BadRequest:
 		return true
+	case BotAlreadyInCall:
+		return true
+	case BotCannotJoinCalls:
+		return true
+	case BotInvitationExpired:
+		return true
+	case BotNotAllowedInThisCall:
+		return true
 	case CallKeyRotating:
 		return true
 	case CallNodeEmbedded:
@@ -2831,6 +3081,10 @@ func (e ResterrorsErrorType) Valid() bool {
 		return true
 	case Conflict:
 		return true
+	case ConsentBotGone:
+		return true
+	case ConsentNotInCall:
+		return true
 	case DirectoryUnavailable:
 		return true
 	case DomainNotVerified:
@@ -2838,6 +3092,8 @@ func (e ResterrorsErrorType) Valid() bool {
 	case DomainTaken:
 		return true
 	case EmailDomainNotAllowed:
+		return true
+	case EventBotLimit:
 		return true
 	case EventCallNotOpen:
 		return true
@@ -2930,6 +3186,8 @@ func (e ResterrorsErrorType) Valid() bool {
 	case NoRenderer:
 		return true
 	case NoStorage:
+		return true
+	case NotAllowedToManageBot:
 		return true
 	case NotFound:
 		return true
@@ -4740,6 +4998,15 @@ type CalendarsEventCallDeviceInput struct {
 type CalendarsEventCallOutput struct {
 	// Call The call going on; null without one
 	Call *struct {
+		// Bots The integrations' bots invited to it or in it now, never among the participants
+		Bots []CallsrestCallBotOutput `json:"bots"`
+
+		// CanInviteBot The caller may invite a bot to it now
+		CanInviteBot bool `json:"can_invite_bot"`
+
+		// CanRemoveBot The caller may remove its bot, or cancel its invitation
+		CanRemoveBot bool `json:"can_remove_bot"`
+
 		// Chat The chat of the call; null for a guest, and for the call of an event
 		Chat *openapi_types.UUID `json:"chat"`
 
@@ -5187,6 +5454,15 @@ type CalendarsPostCalendarInput struct {
 // CalendarsPostCalendarInputVisibility public (members see its events) or private (members see only when it is busy); private by default for a personal calendar, public for a shared one
 type CalendarsPostCalendarInputVisibility string
 
+// CalendarsPostEventCallBotInput defines model for calendarsPostEventCallBotInput.
+type CalendarsPostEventCallBotInput struct {
+	// Bot The bot, a member of the workspace whose bot.can_join_calls is true
+	Bot openapi_types.UUID `json:"bot"`
+
+	// Project A project the call is about, told to the bot when it sees it (project_hidden otherwise); the caller must see it
+	Project *openapi_types.UUID `json:"project"`
+}
+
 // CalendarsPostEventCallInput defines model for calendarsPostEventCallInput.
 type CalendarsPostEventCallInput struct {
 	// Device Identifier of the caller's device
@@ -5204,7 +5480,7 @@ type CalendarsPostEventInput struct {
 	// AllDay An all-day event
 	AllDay *bool `json:"all_day,omitempty"`
 
-	// Attendees Members invited; the caller is the organizer
+	// Attendees Members invited; the caller is the organizer. A bot with can_join_calls, one at most, does not count among the 100, and accepts at once
 	Attendees *[]openapi_types.UUID `json:"attendees,omitempty"`
 
 	// Busy Makes the calendar busy; true by default, false for all-day events
@@ -5296,6 +5572,15 @@ type CalendarsPutAnswerInput struct {
 // CalendarsPutAnswerInputAnswer accepted, tentative or declined
 type CalendarsPutAnswerInputAnswer string
 
+// CalendarsPutEventCallConsentInput defines model for calendarsPutEventCallConsentInput.
+type CalendarsPutEventCallConsentInput struct {
+	// Answer accepted (the bot gets the caller's audio) or refused
+	Answer CalendarsPutEventCallConsentInputAnswer `json:"answer"`
+}
+
+// CalendarsPutEventCallConsentInputAnswer accepted (the bot gets the caller's audio) or refused
+type CalendarsPutEventCallConsentInputAnswer string
+
 // CalendarsPutPrefsInput defines model for calendarsPutPrefsInput.
 type CalendarsPutPrefsInput struct {
 	// Color The caller's color for it, #rrggbb; empty: the calendar's
@@ -5316,6 +5601,254 @@ type CalendarsStatsOutput struct {
 	// Hours Time taken by busy timed events in the period, overlaps counted once, to one decimal
 	Hours float64 `json:"hours"`
 }
+
+// CallbotsAccessOutput defines model for callbotsAccessOutput.
+type CallbotsAccessOutput struct {
+	// Call The call, as the bot reads it
+	Call struct {
+		// Call The call
+		Call openapi_types.UUID `json:"call"`
+
+		// Chat The channel or the topic of the call
+		Chat *struct {
+			Description *string            `json:"description,omitempty"`
+			Id          openapi_types.UUID `json:"id"`
+			Name        string             `json:"name"`
+		} `json:"chat"`
+
+		// Event The calendar event of the call
+		Event *struct {
+			// Attendees The members invited, bots left out
+			Attendees   []CallbotsAttendeeOutput `json:"attendees"`
+			Description *string                  `json:"description,omitempty"`
+			End         time.Time                `json:"end"`
+
+			// Id The event or series
+			Id       openapi_types.UUID `json:"id"`
+			Location *string            `json:"location,omitempty"`
+
+			// Occurrence For a series: original start of the occurrence
+			Occurrence *time.Time `json:"occurrence"`
+			Start      time.Time  `json:"start"`
+			Title      string     `json:"title"`
+		} `json:"event"`
+
+		// ExpiresAt Until when it may join, while it is invited
+		ExpiresAt *time.Time `json:"expires_at"`
+
+		// Id The bot's presence in the call: another when it is removed, then invited again
+		Id        openapi_types.UUID `json:"id"`
+		InvitedAt time.Time          `json:"invited_at"`
+
+		// InvitedBy Who invited the bot; absent when they no longer exist
+		InvitedBy *struct {
+			Name string             `json:"name"`
+			User openapi_types.UUID `json:"user"`
+		} `json:"invited_by"`
+
+		// JoinedAt When it joined for the first time
+		JoinedAt *time.Time `json:"joined_at"`
+
+		// Kind channel (chat is set), topic (chat and task are) or event (event is)
+		Kind CallbotsAccessOutputCallKind `json:"kind"`
+
+		// Participants The people who take part in the call, or did
+		Participants []CallbotsPersonOutput `json:"participants"`
+
+		// Project The project of the task, else the one named in the invitation
+		Project *struct {
+			Id   openapi_types.UUID `json:"id"`
+			Name string             `json:"name"`
+		} `json:"project"`
+
+		// StartedAt When the call started
+		StartedAt time.Time `json:"started_at"`
+
+		// State invited (it has not joined yet), listening (it is connected) or disconnected (it may come back)
+		State CallbotsAccessOutputCallState `json:"state"`
+
+		// Task The task of the topic, whatever else the bot may read
+		Task *struct {
+			Assignee *struct {
+				Name string             `json:"name"`
+				User openapi_types.UUID `json:"user"`
+			} `json:"assignee"`
+			CompletedAt *time.Time `json:"completed_at"`
+
+			// Description In Markdown; left out of call.invited
+			Description *string            `json:"description,omitempty"`
+			DueDate     *time.Time         `json:"due_date"`
+			Id          openapi_types.UUID `json:"id"`
+			Name        string             `json:"name"`
+			Number      int64              `json:"number"`
+
+			// Status Name of its status
+			Status *string `json:"status,omitempty"`
+
+			// Url Its address, for people
+			Url string `json:"url"`
+		} `json:"task"`
+	} `json:"call"`
+
+	// IceServers STUN and TURN servers; absent until configured
+	IceServers *[]CallsrestICEServerOutput `json:"ice_servers,omitempty"`
+
+	// Sfu The media server and the bot's token: it receives audio, and sends nothing
+	Sfu *struct {
+		// ExpiresAt When the token expires
+		ExpiresAt time.Time `json:"expires_at"`
+
+		// RefuseAudio It takes the refuse_audio frame, which stops the caller's audio to a bot at once; absent when it does not
+		RefuseAudio *bool `json:"refuse_audio,omitempty"`
+
+		// Token Room token the media server checks
+		Token string `json:"token"`
+
+		// Url Address of the SFU media server
+		Url string `json:"url"`
+	} `json:"sfu"`
+}
+
+// CallbotsAccessOutputCallKind channel (chat is set), topic (chat and task are) or event (event is)
+type CallbotsAccessOutputCallKind string
+
+// CallbotsAccessOutputCallState invited (it has not joined yet), listening (it is connected) or disconnected (it may come back)
+type CallbotsAccessOutputCallState string
+
+// CallbotsAttendeeOutput defines model for callbotsAttendeeOutput.
+type CallbotsAttendeeOutput struct {
+	Name string             `json:"name"`
+	User openapi_types.UUID `json:"user"`
+}
+
+// CallbotsCallOutput defines model for callbotsCallOutput.
+type CallbotsCallOutput struct {
+	// Call The call
+	Call openapi_types.UUID `json:"call"`
+
+	// Chat The channel or the topic of the call
+	Chat *struct {
+		Description *string            `json:"description,omitempty"`
+		Id          openapi_types.UUID `json:"id"`
+		Name        string             `json:"name"`
+	} `json:"chat"`
+
+	// Event The calendar event of the call
+	Event *struct {
+		// Attendees The members invited, bots left out
+		Attendees   []CallbotsAttendeeOutput `json:"attendees"`
+		Description *string                  `json:"description,omitempty"`
+		End         time.Time                `json:"end"`
+
+		// Id The event or series
+		Id       openapi_types.UUID `json:"id"`
+		Location *string            `json:"location,omitempty"`
+
+		// Occurrence For a series: original start of the occurrence
+		Occurrence *time.Time `json:"occurrence"`
+		Start      time.Time  `json:"start"`
+		Title      string     `json:"title"`
+	} `json:"event"`
+
+	// ExpiresAt Until when it may join, while it is invited
+	ExpiresAt *time.Time `json:"expires_at"`
+
+	// Id The bot's presence in the call: another when it is removed, then invited again
+	Id        openapi_types.UUID `json:"id"`
+	InvitedAt time.Time          `json:"invited_at"`
+
+	// InvitedBy Who invited the bot; absent when they no longer exist
+	InvitedBy *struct {
+		Name string             `json:"name"`
+		User openapi_types.UUID `json:"user"`
+	} `json:"invited_by"`
+
+	// JoinedAt When it joined for the first time
+	JoinedAt *time.Time `json:"joined_at"`
+
+	// Kind channel (chat is set), topic (chat and task are) or event (event is)
+	Kind CallbotsCallOutputKind `json:"kind"`
+
+	// Participants The people who take part in the call, or did
+	Participants []CallbotsPersonOutput `json:"participants"`
+
+	// Project The project of the task, else the one named in the invitation
+	Project *struct {
+		Id   openapi_types.UUID `json:"id"`
+		Name string             `json:"name"`
+	} `json:"project"`
+
+	// StartedAt When the call started
+	StartedAt time.Time `json:"started_at"`
+
+	// State invited (it has not joined yet), listening (it is connected) or disconnected (it may come back)
+	State CallbotsCallOutputState `json:"state"`
+
+	// Task The task of the topic, whatever else the bot may read
+	Task *struct {
+		Assignee *struct {
+			Name string             `json:"name"`
+			User openapi_types.UUID `json:"user"`
+		} `json:"assignee"`
+		CompletedAt *time.Time `json:"completed_at"`
+
+		// Description In Markdown; left out of call.invited
+		Description *string            `json:"description,omitempty"`
+		DueDate     *time.Time         `json:"due_date"`
+		Id          openapi_types.UUID `json:"id"`
+		Name        string             `json:"name"`
+		Number      int64              `json:"number"`
+
+		// Status Name of its status
+		Status *string `json:"status,omitempty"`
+
+		// Url Its address, for people
+		Url string `json:"url"`
+	} `json:"task"`
+}
+
+// CallbotsCallOutputKind channel (chat is set), topic (chat and task are) or event (event is)
+type CallbotsCallOutputKind string
+
+// CallbotsCallOutputState invited (it has not joined yet), listening (it is connected) or disconnected (it may come back)
+type CallbotsCallOutputState string
+
+// CallbotsJoinInput defines model for callbotsJoinInput.
+type CallbotsJoinInput struct {
+	// Device Identifier of the bot's connection: a new one takes the place of the last
+	Device string `json:"device"`
+
+	// PrivacyUrl The https address of the bot's privacy terms, by locale, en_US required; as reason
+	PrivacyUrl *map[string]string `json:"privacy_url,omitempty"`
+
+	// Reason Why the bot joins, by locale, shown to the people in the call before they let it hear them: plain text of up to 500 characters, en_US required. Only the first time: it may be left out once joined, and never changes
+	Reason *map[string]string `json:"reason,omitempty"`
+}
+
+// CallbotsListOutput defines model for callbotsListOutput.
+type CallbotsListOutput struct {
+	// List The calls the bot is invited to or in now
+	List []CallbotsCallOutput `json:"list"`
+}
+
+// CallbotsPersonOutput defines model for callbotsPersonOutput.
+type CallbotsPersonOutput struct {
+	// Answer Whether they let the bot get their audio; null before they answer, and it does not get it then
+	Answer *CallbotsPersonOutputAnswer `json:"answer"`
+
+	// External A guest, from outside the workspace
+	External bool   `json:"external"`
+	Name     string `json:"name"`
+
+	// Present They are in the call now
+	Present bool `json:"present"`
+
+	// User The person: a member, or a guest when external
+	User openapi_types.UUID `json:"user"`
+}
+
+// CallbotsPersonOutputAnswer Whether they let the bot get their audio; null before they answer, and it does not get it then
+type CallbotsPersonOutputAnswer string
 
 // CallnodesKeyOutput defines model for callnodesKeyOutput.
 type CallnodesKeyOutput struct {
@@ -5578,10 +6111,112 @@ type CallnodesWaitingNodeOutput struct {
 	Name string             `json:"name"`
 }
 
+// CallsrestBotInvitationOutput defines model for callsrestBotInvitationOutput.
+type CallsrestBotInvitationOutput struct {
+	// Bot The bot, invited
+	Bot struct {
+		// ExpiresAt When its invitation ends, while it is invited
+		ExpiresAt *time.Time `json:"expires_at"`
+
+		// Id This presence of the bot in the call: the same after a lost connection, a new one when it is removed then invited again
+		Id openapi_types.UUID `json:"id"`
+
+		// Integration Its integration
+		Integration openapi_types.UUID `json:"integration"`
+		InvitedAt   time.Time          `json:"invited_at"`
+
+		// InvitedBy Who invited it; absent when they no longer exist
+		InvitedBy *struct {
+			Name string             `json:"name"`
+			User openapi_types.UUID `json:"user"`
+		} `json:"invited_by"`
+
+		// JoinedAt When it joined for the first time
+		JoinedAt *time.Time `json:"joined_at"`
+
+		// LogoUrl Logo of the integration; absent without one
+		LogoUrl *string `json:"logo_url,omitempty"`
+
+		// Name Name of the integration
+		Name string `json:"name"`
+
+		// State invited (it has not joined yet), listening (it is connected, even if it hears nobody) or disconnected (it lost its connection, and may come back)
+		State CallsrestBotInvitationOutputBotState `json:"state"`
+
+		// User The bot, a member of the workspace
+		User openapi_types.UUID `json:"user"`
+	} `json:"bot"`
+
+	// Call The call
+	Call struct {
+		// Bots The integrations' bots invited to it or in it now, never among the participants
+		Bots []CallsrestCallBotOutput `json:"bots"`
+
+		// CanInviteBot The caller may invite a bot to it now
+		CanInviteBot bool `json:"can_invite_bot"`
+
+		// CanRemoveBot The caller may remove its bot, or cancel its invitation
+		CanRemoveBot bool `json:"can_remove_bot"`
+
+		// Chat The chat of the call; null for a guest, and for the call of an event
+		Chat *openapi_types.UUID `json:"chat"`
+
+		// EndReason Why it ended: empty (no one left in it), initiator (ended by who started it), admin (ended by a chat or workspace admin, or the creator of its event, or with the event, in ended_by), quota (the workspace used up its monthly call hours), missed (nobody answered), declined, or expired (went on too long)
+		EndReason *string `json:"end_reason,omitempty"`
+
+		// EndedAt When it ended
+		EndedAt *time.Time `json:"ended_at"`
+
+		// EndedBy Who ended it: the last to leave, the initiator or the admin; none when the server ended it
+		EndedBy *openapi_types.UUID `json:"ended_by"`
+
+		// Event The calendar event or series of the call
+		Event *openapi_types.UUID `json:"event"`
+		Id    openapi_types.UUID  `json:"id"`
+
+		// Kind audio or video
+		Kind CallsrestBotInvitationOutputCallKind `json:"kind"`
+
+		// Message The call message in the chat
+		Message *openapi_types.UUID `json:"message"`
+
+		// Occurrence For a series: original start of the occurrence of the call
+		Occurrence *time.Time `json:"occurrence"`
+
+		// Participants Devices that took part, by arrival
+		Participants []CallsrestCallParticipantOutput `json:"participants"`
+
+		// Ring Whether members are rung (direct chats and groups); channels and topics have huddles
+		Ring      bool      `json:"ring"`
+		StartedAt time.Time `json:"started_at"`
+
+		// StartedBy Who started it
+		StartedBy *openapi_types.UUID `json:"started_by"`
+	} `json:"call"`
+
+	// ProjectHidden The bot does not see the project of the invitation, which it is not told of
+	ProjectHidden bool `json:"project_hidden"`
+}
+
+// CallsrestBotInvitationOutputBotState invited (it has not joined yet), listening (it is connected, even if it hears nobody) or disconnected (it lost its connection, and may come back)
+type CallsrestBotInvitationOutputBotState string
+
+// CallsrestBotInvitationOutputCallKind audio or video
+type CallsrestBotInvitationOutputCallKind string
+
 // CallsrestCallAccessOutput defines model for callsrestCallAccessOutput.
 type CallsrestCallAccessOutput struct {
 	// Call The call
 	Call struct {
+		// Bots The integrations' bots invited to it or in it now, never among the participants
+		Bots []CallsrestCallBotOutput `json:"bots"`
+
+		// CanInviteBot The caller may invite a bot to it now
+		CanInviteBot bool `json:"can_invite_bot"`
+
+		// CanRemoveBot The caller may remove its bot, or cancel its invitation
+		CanRemoveBot bool `json:"can_remove_bot"`
+
 		// Chat The chat of the call; null for a guest, and for the call of an event
 		Chat *openapi_types.UUID `json:"chat"`
 
@@ -5626,6 +6261,9 @@ type CallsrestCallAccessOutput struct {
 		// ExpiresAt When the token expires
 		ExpiresAt time.Time `json:"expires_at"`
 
+		// RefuseAudio It takes the refuse_audio frame, which stops the caller's audio to a bot at once; absent when it does not
+		RefuseAudio *bool `json:"refuse_audio,omitempty"`
+
 		// Token Room token the media server checks
 		Token string `json:"token"`
 
@@ -5637,8 +6275,54 @@ type CallsrestCallAccessOutput struct {
 // CallsrestCallAccessOutputCallKind audio or video
 type CallsrestCallAccessOutputCallKind string
 
+// CallsrestCallBotOutput defines model for callsrestCallBotOutput.
+type CallsrestCallBotOutput struct {
+	// ExpiresAt When its invitation ends, while it is invited
+	ExpiresAt *time.Time `json:"expires_at"`
+
+	// Id This presence of the bot in the call: the same after a lost connection, a new one when it is removed then invited again
+	Id openapi_types.UUID `json:"id"`
+
+	// Integration Its integration
+	Integration openapi_types.UUID `json:"integration"`
+	InvitedAt   time.Time          `json:"invited_at"`
+
+	// InvitedBy Who invited it; absent when they no longer exist
+	InvitedBy *struct {
+		Name string             `json:"name"`
+		User openapi_types.UUID `json:"user"`
+	} `json:"invited_by"`
+
+	// JoinedAt When it joined for the first time
+	JoinedAt *time.Time `json:"joined_at"`
+
+	// LogoUrl Logo of the integration; absent without one
+	LogoUrl *string `json:"logo_url,omitempty"`
+
+	// Name Name of the integration
+	Name string `json:"name"`
+
+	// State invited (it has not joined yet), listening (it is connected, even if it hears nobody) or disconnected (it lost its connection, and may come back)
+	State CallsrestCallBotOutputState `json:"state"`
+
+	// User The bot, a member of the workspace
+	User openapi_types.UUID `json:"user"`
+}
+
+// CallsrestCallBotOutputState invited (it has not joined yet), listening (it is connected, even if it hears nobody) or disconnected (it lost its connection, and may come back)
+type CallsrestCallBotOutputState string
+
 // CallsrestCallOutput defines model for callsrestCallOutput.
 type CallsrestCallOutput struct {
+	// Bots The integrations' bots invited to it or in it now, never among the participants
+	Bots []CallsrestCallBotOutput `json:"bots"`
+
+	// CanInviteBot The caller may invite a bot to it now
+	CanInviteBot bool `json:"can_invite_bot"`
+
+	// CanRemoveBot The caller may remove its bot, or cancel its invitation
+	CanRemoveBot bool `json:"can_remove_bot"`
+
 	// Chat The chat of the call; null for a guest, and for the call of an event
 	Chat *openapi_types.UUID `json:"chat"`
 
@@ -5694,6 +6378,58 @@ type CallsrestCallParticipantOutput struct {
 
 	// Name Name of a guest; guests get the members' too
 	Name *string `json:"name,omitempty"`
+
+	// User The person: a member, or a guest when external
+	User openapi_types.UUID `json:"user"`
+}
+
+// CallsrestConsentOutput defines model for callsrestConsentOutput.
+type CallsrestConsentOutput struct {
+	// Answer The caller's own answer: accepted or refused; null before any. The bot gets no audio of theirs until they accept
+	Answer *CallsrestConsentOutputAnswer `json:"answer"`
+
+	// AnswerNumber Number of the caller's last answer to this bot, to give with refuse_audio; 0 before any
+	AnswerNumber int64      `json:"answer_number"`
+	AnsweredAt   *time.Time `json:"answered_at"`
+
+	// Bot The id of the bot in the call's bots
+	Bot openapi_types.UUID `json:"bot"`
+
+	// Heard The people in the call now whose audio the bot gets, the caller included. The others are not told apart: they refused, or did not answer
+	Heard []CallsrestHeardPersonOutput `json:"heard"`
+
+	// PrivacyUrl The bot's privacy terms
+	PrivacyUrl struct {
+		// Locale The language it is for: the request's (X-BusyPeople-Locale), else en_US
+		Locale string `json:"locale"`
+
+		// Url An https address
+		Url string `json:"url"`
+	} `json:"privacy_url"`
+
+	// Reason Why the bot joined, in its own words
+	Reason struct {
+		// Locale The language it is in: the request's (X-BusyPeople-Locale), else en_US
+		Locale string `json:"locale"`
+
+		// Text Plain text
+		Text string `json:"text"`
+	} `json:"reason"`
+}
+
+// CallsrestConsentOutputAnswer The caller's own answer: accepted or refused; null before any. The bot gets no audio of theirs until they accept
+type CallsrestConsentOutputAnswer string
+
+// CallsrestConsentsOutput defines model for callsrestConsentsOutput.
+type CallsrestConsentsOutput struct {
+	// List One for each bot that joined; none for a bot only invited
+	List []CallsrestConsentOutput `json:"list"`
+}
+
+// CallsrestHeardPersonOutput defines model for callsrestHeardPersonOutput.
+type CallsrestHeardPersonOutput struct {
+	// External A guest, from outside the workspace
+	External bool `json:"external"`
 
 	// User The person: a member, or a guest when external
 	User openapi_types.UUID `json:"user"`
@@ -6650,6 +7386,15 @@ type ChatsPostBackgroundInput struct {
 	Shared bool `json:"shared"`
 }
 
+// ChatsPostCallBotInput defines model for chatsPostCallBotInput.
+type ChatsPostCallBotInput struct {
+	// Bot The bot, a member of the workspace whose bot.can_join_calls is true
+	Bot openapi_types.UUID `json:"bot"`
+
+	// Project A project the call is about, told to the bot when it sees it (project_hidden otherwise); the caller must see it
+	Project *openapi_types.UUID `json:"project"`
+}
+
 // ChatsPostCallGuestsInput defines model for chatsPostCallGuestsInput.
 type ChatsPostCallGuestsInput struct {
 	// Emails Email addresses of people who are not members of the workspace, ignoring case; 5 at most in the call
@@ -6802,6 +7547,15 @@ type ChatsPostTopicInput struct {
 	// Task The task
 	Task openapi_types.UUID `json:"task"`
 }
+
+// ChatsPutCallConsentInput defines model for chatsPutCallConsentInput.
+type ChatsPutCallConsentInput struct {
+	// Answer accepted (the bot gets the caller's audio) or refused
+	Answer ChatsPutCallConsentInputAnswer `json:"answer"`
+}
+
+// ChatsPutCallConsentInputAnswer accepted (the bot gets the caller's audio) or refused
+type ChatsPutCallConsentInputAnswer string
 
 // ChatsPutNotificationsInput defines model for chatsPutNotificationsInput.
 type ChatsPutNotificationsInput struct {
@@ -9167,6 +9921,15 @@ type GuestCallDeviceInput struct {
 type GuestCallOutput struct {
 	// Call The call, without its chat, and who is in it now, with their names; null for the call of an event nobody started
 	Call *struct {
+		// Bots The integrations' bots invited to it or in it now, never among the participants
+		Bots []CallsrestCallBotOutput `json:"bots"`
+
+		// CanInviteBot The caller may invite a bot to it now
+		CanInviteBot bool `json:"can_invite_bot"`
+
+		// CanRemoveBot The caller may remove its bot, or cancel its invitation
+		CanRemoveBot bool `json:"can_remove_bot"`
+
 		// Chat The chat of the call; null for a guest, and for the call of an event
 		Chat *openapi_types.UUID `json:"chat"`
 
@@ -9359,6 +10122,15 @@ type GuestPostSessionInput struct {
 	// Code The code received by email
 	Code string `json:"code"`
 }
+
+// GuestPutCallConsentInput defines model for guestPutCallConsentInput.
+type GuestPutCallConsentInput struct {
+	// Answer accepted (the bot gets the guest's audio) or refused
+	Answer GuestPutCallConsentInputAnswer `json:"answer"`
+}
+
+// GuestPutCallConsentInputAnswer accepted (the bot gets the guest's audio) or refused
+type GuestPutCallConsentInputAnswer string
 
 // GuestPutEventAnswerInput defines model for guestPutEventAnswerInput.
 type GuestPutEventAnswerInput struct {
@@ -14361,6 +15133,9 @@ type WorkspacesGroupMemberOutput struct {
 		// AddedBy The admin who added it, null when their account is gone
 		AddedBy *openapi_types.UUID `json:"added_by"`
 
+		// CanJoinCalls The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)
+		CanJoinCalls bool `json:"can_join_calls"`
+
 		// CanMessage Members can write to the bot: it is active, integrations are on and it may post (chats:write)
 		CanMessage bool `json:"can_message"`
 
@@ -14908,6 +15683,9 @@ type WorkspacesPostMemberOutput struct {
 		// AddedBy The admin who added it, null when their account is gone
 		AddedBy *openapi_types.UUID `json:"added_by"`
 
+		// CanJoinCalls The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)
+		CanJoinCalls bool `json:"can_join_calls"`
+
 		// CanMessage Members can write to the bot: it is active, integrations are on and it may post (chats:write)
 		CanMessage bool `json:"can_message"`
 
@@ -15203,6 +15981,9 @@ type WorkspacesWorkspaceMemberOutput struct {
 		// AddedBy The admin who added it, null when their account is gone
 		AddedBy *openapi_types.UUID `json:"added_by"`
 
+		// CanJoinCalls The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)
+		CanJoinCalls bool `json:"can_join_calls"`
+
 		// CanMessage Members can write to the bot: it is active, integrations are on and it may post (chats:write)
 		CanMessage bool `json:"can_message"`
 
@@ -15478,6 +16259,9 @@ type BackgroundIdPath = openapi_types.UUID
 // BoardIdPath defines model for BoardIdPath.
 type BoardIdPath = openapi_types.UUID
 
+// BotPath defines model for BotPath.
+type BotPath = openapi_types.UUID
+
 // CalendarIdPath defines model for CalendarIdPath.
 type CalendarIdPath = openapi_types.UUID
 
@@ -15649,6 +16433,9 @@ type SubjectQuery = string
 // TaskIdPath defines model for TaskIdPath.
 type TaskIdPath = openapi_types.UUID
 
+// TheBotSPresenceInTheCallTheIdOfCallInvitedPath defines model for TheBotSPresenceInTheCallTheIdOfCallInvitedPath.
+type TheBotSPresenceInTheCallTheIdOfCallInvitedPath = openapi_types.UUID
+
 // ThreadIdPath defines model for ThreadIdPath.
 type ThreadIdPath = openapi_types.UUID
 
@@ -15727,11 +16514,17 @@ type Error403NotAProjectAdminOrAWorkspaceAdmin = ResterrorsError
 // Error403NotAProjectAdminOrTheCategoryBelongsToTheProjectSGroupLabelCategoryManagedByGroup defines model for error403NotAProjectAdminOrTheCategoryBelongsToTheProjectSGroupLabelCategoryManagedByGroup.
 type Error403NotAProjectAdminOrTheCategoryBelongsToTheProjectSGroupLabelCategoryManagedByGroup = ResterrorsError
 
+// Error403TheCallerDidNotStartTheCallNotAllowedToManageBot defines model for error403TheCallerDidNotStartTheCallNotAllowedToManageBot.
+type Error403TheCallerDidNotStartTheCallNotAllowedToManageBot = ResterrorsError
+
 // Error403TheCallerDoesNotManageItOrTheWorkspaceHasNoDocumentsBase defines model for error403TheCallerDoesNotManageItOrTheWorkspaceHasNoDocumentsBase.
 type Error403TheCallerDoesNotManageItOrTheWorkspaceHasNoDocumentsBase = ResterrorsError
 
 // Error403TheCallerNeitherCreatedTheEventNorIsInvitedToItOrChatsAreOffInTheWorkspace defines model for error403TheCallerNeitherCreatedTheEventNorIsInvitedToItOrChatsAreOffInTheWorkspace.
 type Error403TheCallerNeitherCreatedTheEventNorIsInvitedToItOrChatsAreOffInTheWorkspace = ResterrorsError
+
+// Error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt defines model for error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt.
+type Error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt = ResterrorsError
 
 // Error403TheSaaSAPIIsDisabledOnThisInstanceSaaSDisabled defines model for error403TheSaaSAPIIsDisabledOnThisInstanceSaaSDisabled.
 type Error403TheSaaSAPIIsDisabledOnThisInstanceSaaSDisabled = ResterrorsError
@@ -15805,6 +16598,9 @@ type Error404SettingNotFound = ResterrorsError
 // Error404StorageDoesNotExist defines model for error404StorageDoesNotExist.
 type Error404StorageDoesNotExist = ResterrorsError
 
+// Error404TheBotWasNotInvitedToThisCall defines model for error404TheBotWasNotInvitedToThisCall.
+type Error404TheBotWasNotInvitedToThisCall = ResterrorsError
+
 // Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid defines model for error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid.
 type Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid = ResterrorsError
 
@@ -15838,6 +16634,12 @@ type Error409ProjectArchivedTheProjectIsArchived = ResterrorsError
 // Error409TheCallIsNotOpenYetEventCallNotOpenWithDataOpensAtOrIsFull defines model for error409TheCallIsNotOpenYetEventCallNotOpenWithDataOpensAtOrIsFull.
 type Error409TheCallIsNotOpenYetEventCallNotOpenWithDataOpensAtOrIsFull = ResterrorsError
 
+// Error409TheCallerHasNoDeviceInTheCallConsentNotInCall defines model for error409TheCallerHasNoDeviceInTheCallConsentNotInCall.
+type Error409TheCallerHasNoDeviceInTheCallConsentNotInCall = ResterrorsError
+
+// Error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse defines model for error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse.
+type Error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse = ResterrorsError
+
 // Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration defines model for error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration.
 type Error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration = ResterrorsError
 
@@ -15852,6 +16654,12 @@ type Error409ThePageOrItsFolderIsInTheTrashOrInAnArchivedProject = ResterrorsErr
 
 // Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration defines model for error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration.
 type Error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration = ResterrorsError
+
+// Error410TheBotLeftOrTheCallEndedConsentBotGone defines model for error410TheBotLeftOrTheCallEndedConsentBotGone.
+type Error410TheBotLeftOrTheCallEndedConsentBotGone = ResterrorsError
+
+// Error410TheCallEndedConsentBotGone defines model for error410TheCallEndedConsentBotGone.
+type Error410TheCallEndedConsentBotGone = ResterrorsError
 
 // Error410TheCallTakesNobodyAnyMoreEventCallOver defines model for error410TheCallTakesNobodyAnyMoreEventCallOver.
 type Error410TheCallTakesNobodyAnyMoreEventCallOver = ResterrorsError
@@ -15918,6 +16726,9 @@ type Error503 = ResterrorsError
 
 // Error503NoMediaServerCanCarryTheCallForNowNoMediaServer defines model for error503NoMediaServerCanCarryTheCallForNowNoMediaServer.
 type Error503NoMediaServerCanCarryTheCallForNowNoMediaServer = ResterrorsError
+
+// Error503TheMediaServerOfTheCallTakesNoBotNoMediaServer defines model for error503TheMediaServerOfTheCallTakesNoBotNoMediaServer.
+type Error503TheMediaServerOfTheCallTakesNoBotNoMediaServer = ResterrorsError
 
 // AuthSsoConnectionLinkPostParams defines parameters for AuthSsoConnectionLinkPost.
 type AuthSsoConnectionLinkPostParams struct {
@@ -16023,6 +16834,42 @@ type CalendarsEventsIdCallGetParams struct {
 
 // CalendarsEventsIdCallPostParams defines parameters for CalendarsEventsIdCallPost.
 type CalendarsEventsIdCallPostParams struct {
+	// Occurrence For a series: original start of the occurrence
+	Occurrence *OccurrenceQuery `form:"occurrence,omitempty" json:"occurrence,omitempty"`
+
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// CalendarsEventsIdCallBotsPostParams defines parameters for CalendarsEventsIdCallBotsPost.
+type CalendarsEventsIdCallBotsPostParams struct {
+	// Occurrence For a series: original start of the occurrence
+	Occurrence *OccurrenceQuery `form:"occurrence,omitempty" json:"occurrence,omitempty"`
+
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// CalendarsEventsIdCallBotsBotDeleteParams defines parameters for CalendarsEventsIdCallBotsBotDelete.
+type CalendarsEventsIdCallBotsBotDeleteParams struct {
+	// Occurrence For a series: original start of the occurrence
+	Occurrence *OccurrenceQuery `form:"occurrence,omitempty" json:"occurrence,omitempty"`
+
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// CalendarsEventsIdCallBotsBotConsentPutParams defines parameters for CalendarsEventsIdCallBotsBotConsentPut.
+type CalendarsEventsIdCallBotsBotConsentPutParams struct {
+	// Occurrence For a series: original start of the occurrence
+	Occurrence *OccurrenceQuery `form:"occurrence,omitempty" json:"occurrence,omitempty"`
+
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// CalendarsEventsIdCallConsentGetParams defines parameters for CalendarsEventsIdCallConsentGet.
+type CalendarsEventsIdCallConsentGetParams struct {
 	// Occurrence For a series: original start of the occurrence
 	Occurrence *OccurrenceQuery `form:"occurrence,omitempty" json:"occurrence,omitempty"`
 
@@ -16224,6 +17071,30 @@ type CalendarsIdSubscriptionDeleteParams struct {
 
 // CalendarsIdSubscriptionPutParams defines parameters for CalendarsIdSubscriptionPut.
 type CalendarsIdSubscriptionPutParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// CallsBotsGetParams defines parameters for CallsBotsGet.
+type CallsBotsGetParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// CallsBotsBotGetParams defines parameters for CallsBotsBotGet.
+type CallsBotsBotGetParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// CallsBotsBotJoinPostParams defines parameters for CallsBotsBotJoinPost.
+type CallsBotsBotJoinPostParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// CallsBotsBotLeavePostParams defines parameters for CallsBotsBotLeavePost.
+type CallsBotsBotLeavePostParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -16470,6 +17341,30 @@ type ChatsIdCallsPostParams struct {
 
 // ChatsIdCallsCurrentGetParams defines parameters for ChatsIdCallsCurrentGet.
 type ChatsIdCallsCurrentGetParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// ChatsIdCallsCallIdBotsPostParams defines parameters for ChatsIdCallsCallIdBotsPost.
+type ChatsIdCallsCallIdBotsPostParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// ChatsIdCallsCallIdBotsBotDeleteParams defines parameters for ChatsIdCallsCallIdBotsBotDelete.
+type ChatsIdCallsCallIdBotsBotDeleteParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// ChatsIdCallsCallIdBotsBotConsentPutParams defines parameters for ChatsIdCallsCallIdBotsBotConsentPut.
+type ChatsIdCallsCallIdBotsBotConsentPutParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// ChatsIdCallsCallIdConsentGetParams defines parameters for ChatsIdCallsCallIdConsentGet.
+type ChatsIdCallsCallIdConsentGetParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -17466,6 +18361,24 @@ type FilesIdVariantsKindWidthGetParamsKind string
 
 // GuestCallGetParams defines parameters for GuestCallGet.
 type GuestCallGetParams struct {
+	// XBusyPeopleGuestLink Secret token of the link, from its fragment (#t=)
+	XBusyPeopleGuestLink GuestLinkHeader `json:"X-BusyPeople-Guest-Link"`
+
+	// XBusyPeopleGuestSession Secret token of the guest's session (POST /guest/session)
+	XBusyPeopleGuestSession *GuestSessionHeader `json:"X-BusyPeople-Guest-Session,omitempty"`
+}
+
+// GuestCallBotsBotConsentPutParams defines parameters for GuestCallBotsBotConsentPut.
+type GuestCallBotsBotConsentPutParams struct {
+	// XBusyPeopleGuestLink Secret token of the link, from its fragment (#t=)
+	XBusyPeopleGuestLink GuestLinkHeader `json:"X-BusyPeople-Guest-Link"`
+
+	// XBusyPeopleGuestSession Secret token of the guest's session (POST /guest/session)
+	XBusyPeopleGuestSession *GuestSessionHeader `json:"X-BusyPeople-Guest-Session,omitempty"`
+}
+
+// GuestCallConsentGetParams defines parameters for GuestCallConsentGet.
+type GuestCallConsentGetParams struct {
 	// XBusyPeopleGuestLink Secret token of the link, from its fragment (#t=)
 	XBusyPeopleGuestLink GuestLinkHeader `json:"X-BusyPeople-Guest-Link"`
 
@@ -19003,6 +19916,9 @@ type WorkspacesMembersGetParams struct {
 	// Kind person keeps people only, bot integrations' bots only; both when left out. A bot's text search matches its handle, never an email
 	Kind *WorkspacesMembersGetParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
 
+	// CanJoinCalls If true, only return the bots that can be invited to calls now (bot.can_join_calls)
+	CanJoinCalls *bool `form:"can_join_calls,omitempty" json:"can_join_calls,omitempty"`
+
 	// Exclude Leaves out these users (repeat the param: ?exclude=a&exclude=b), up to 100
 	Exclude *[]openapi_types.UUID `form:"exclude,omitempty" json:"exclude,omitempty"`
 
@@ -19166,6 +20082,12 @@ type CalendarsEventsIdAnswerPutJSONRequestBody = CalendarsPutAnswerInput
 // CalendarsEventsIdCallPostJSONRequestBody defines body for CalendarsEventsIdCallPost for application/json ContentType.
 type CalendarsEventsIdCallPostJSONRequestBody = CalendarsPostEventCallInput
 
+// CalendarsEventsIdCallBotsPostJSONRequestBody defines body for CalendarsEventsIdCallBotsPost for application/json ContentType.
+type CalendarsEventsIdCallBotsPostJSONRequestBody = CalendarsPostEventCallBotInput
+
+// CalendarsEventsIdCallBotsBotConsentPutJSONRequestBody defines body for CalendarsEventsIdCallBotsBotConsentPut for application/json ContentType.
+type CalendarsEventsIdCallBotsBotConsentPutJSONRequestBody = CalendarsPutEventCallConsentInput
+
 // CalendarsEventsIdCallJoinPostJSONRequestBody defines body for CalendarsEventsIdCallJoinPost for application/json ContentType.
 type CalendarsEventsIdCallJoinPostJSONRequestBody = CalendarsEventCallDeviceInput
 
@@ -19180,6 +20102,9 @@ type CalendarsIdEventsPostJSONRequestBody = CalendarsPostEventInput
 
 // CalendarsIdPrefsPutJSONRequestBody defines body for CalendarsIdPrefsPut for application/json ContentType.
 type CalendarsIdPrefsPutJSONRequestBody = CalendarsPutPrefsInput
+
+// CallsBotsBotJoinPostJSONRequestBody defines body for CallsBotsBotJoinPost for application/json ContentType.
+type CallsBotsBotJoinPostJSONRequestBody = CallbotsJoinInput
 
 // CallsKeysKindRotatePostJSONRequestBody defines body for CallsKeysKindRotatePost for application/json ContentType.
 type CallsKeysKindRotatePostJSONRequestBody = CallnodesPostRotateInput
@@ -19216,6 +20141,12 @@ type ChatsIdPatchJSONRequestBody = ChatsPatchChatInput
 
 // ChatsIdCallsPostJSONRequestBody defines body for ChatsIdCallsPost for application/json ContentType.
 type ChatsIdCallsPostJSONRequestBody = ChatsPostCallInput
+
+// ChatsIdCallsCallIdBotsPostJSONRequestBody defines body for ChatsIdCallsCallIdBotsPost for application/json ContentType.
+type ChatsIdCallsCallIdBotsPostJSONRequestBody = ChatsPostCallBotInput
+
+// ChatsIdCallsCallIdBotsBotConsentPutJSONRequestBody defines body for ChatsIdCallsCallIdBotsBotConsentPut for application/json ContentType.
+type ChatsIdCallsCallIdBotsBotConsentPutJSONRequestBody = ChatsPutCallConsentInput
 
 // ChatsIdCallsCallIdGuestsPostJSONRequestBody defines body for ChatsIdCallsCallIdGuestsPost for application/json ContentType.
 type ChatsIdCallsCallIdGuestsPostJSONRequestBody = ChatsPostCallGuestsInput
@@ -19378,6 +20309,9 @@ type E2eeVerificationsUserIdPutJSONRequestBody = E2eePutVerificationInput
 
 // FilesPostJSONRequestBody defines body for FilesPost for application/json ContentType.
 type FilesPostJSONRequestBody = FilesPostInput
+
+// GuestCallBotsBotConsentPutJSONRequestBody defines body for GuestCallBotsBotConsentPut for application/json ContentType.
+type GuestCallBotsBotConsentPutJSONRequestBody = GuestPutCallConsentInput
 
 // GuestCallJoinPostJSONRequestBody defines body for GuestCallJoinPost for application/json ContentType.
 type GuestCallJoinPostJSONRequestBody = GuestCallDeviceInput
@@ -19934,6 +20868,56 @@ type ClientInterface interface {
 	// Corresponds with POST /calendars/events/{id}/call (the `CalendarsEventsIdCallPost` operationId).
 	CalendarsEventsIdCallPost(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallPostParams, body CalendarsEventsIdCallPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CalendarsEventsIdCallBotsPostWithBody Invite a bot to an event's call
+	//
+	// Invites an integration's bot (can_join_calls) to the call going on of an event: one per call. For who started the call and the event's creator, even when they are not in it. A bot among the attendees is invited by the server when the call starts. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /calendars/events/{id}/call/bots (the `CalendarsEventsIdCallBotsPost` operationId).
+	CalendarsEventsIdCallBotsPostWithBody(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CalendarsEventsIdCallBotsPost Invite a bot to an event's call
+	//
+	// Invites an integration's bot (can_join_calls) to the call going on of an event: one per call. For who started the call and the event's creator, even when they are not in it. A bot among the attendees is invited by the server when the call starts. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /calendars/events/{id}/call/bots (the `CalendarsEventsIdCallBotsPost` operationId).
+	CalendarsEventsIdCallBotsPost(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, body CalendarsEventsIdCallBotsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CalendarsEventsIdCallBotsBotDelete Remove a bot from an event's call
+	//
+	// Takes a bot out of the call of an event at once, or cancels its invitation. For who started the call and the event's creator. The server does not invite it to the call of this occurrence again; they can. Removing it again changes nothing.
+	//
+	// Corresponds with DELETE /calendars/events/{id}/call/bots/{bot} (the `CalendarsEventsIdCallBotsBotDelete` operationId).
+	CalendarsEventsIdCallBotsBotDelete(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CalendarsEventsIdCallBotsBotConsentPutWithBody Let a bot of an event's call hear you, or not
+	//
+	// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /calendars/events/{id}/call/bots/{bot}/consent (the `CalendarsEventsIdCallBotsBotConsentPut` operationId).
+	CalendarsEventsIdCallBotsBotConsentPutWithBody(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CalendarsEventsIdCallBotsBotConsentPut Let a bot of an event's call hear you, or not
+	//
+	// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /calendars/events/{id}/call/bots/{bot}/consent (the `CalendarsEventsIdCallBotsBotConsentPut` operationId).
+	CalendarsEventsIdCallBotsBotConsentPut(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, body CalendarsEventsIdCallBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CalendarsEventsIdCallConsentGet Read who the bots of an event's call hear
+	//
+	// For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining.
+	//
+	// Corresponds with GET /calendars/events/{id}/call/consent (the `CalendarsEventsIdCallConsentGet` operationId).
+	CalendarsEventsIdCallConsentGet(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallConsentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CalendarsEventsIdCallEndPost End an event's call
 	//
 	// Ends the call of an event for everyone. For who started it and the creator of the event.
@@ -20178,6 +21162,55 @@ type ClientInterface interface {
 	// Corresponds with PUT /calendars/{id}/subscription (the `CalendarsIdSubscriptionPut` operationId).
 	CalendarsIdSubscriptionPut(ctx context.Context, id CalendarIdPath, params *CalendarsIdSubscriptionPutParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CallsBotsGet List a bot's calls
+	//
+	// The calls an integration's bot is invited to or in now. To read when it starts, in case it missed call.invited.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Corresponds with GET /calls/bots (the `CallsBotsGet` operationId).
+	CallsBotsGet(ctx context.Context, params *CallsBotsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsBotsBotGet Read a bot's call
+	//
+	// What a call is about (the channel, the task of a topic with its project, or the calendar event) and who is in it, with whether each lets the bot get their audio. Whatever else the bot may read in the workspace.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Corresponds with GET /calls/bots/{bot} (the `CallsBotsBotGet` operationId).
+	CallsBotsBotGet(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsBotsBotJoinPostWithBody Join a call as a bot
+	//
+	// Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /calls/bots/{bot}/join (the `CallsBotsBotJoinPost` operationId).
+	CallsBotsBotJoinPostWithBody(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsBotsBotJoinPost Join a call as a bot
+	//
+	// Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /calls/bots/{bot}/join (the `CallsBotsBotJoinPost` operationId).
+	CallsBotsBotJoinPost(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, body CallsBotsBotJoinPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsBotsBotLeavePost Leave a call as a bot
+	//
+	// Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Corresponds with POST /calls/bots/{bot}/leave (the `CallsBotsBotLeavePost` operationId).
+	CallsBotsBotLeavePost(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotLeavePostParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CallsKeysGet Get the state of the keys of the calls
 	//
 	// The keys that sign the room tokens and the TURN credentials: their age, and the nodes that wait for the current one. Never their secrets.
@@ -20357,7 +21390,9 @@ type ClientInterface interface {
 
 	// ChatsDirectPostWithBody Open a direct chat
 	//
-	// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. Two bots cannot have one (409)
+	// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -20366,7 +21401,9 @@ type ClientInterface interface {
 
 	// ChatsDirectPost Open a direct chat
 	//
-	// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. Two bots cannot have one (409)
+	// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -20541,6 +21578,56 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /chats/{id}/calls/current (the `ChatsIdCallsCurrentGet` operationId).
 	ChatsIdCallsCurrentGet(ctx context.Context, id ChatIdPath, params *ChatsIdCallsCurrentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdCallsCallIdBotsPostWithBody Invite a bot to a call
+	//
+	// Invites an integration's bot (can_join_calls) to a call going on of a public or closed channel, or of a topic: one per call. For who started the call, even once they left it. The bot needs not be in the channel. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /chats/{id}/calls/{call_id}/bots (the `ChatsIdCallsCallIdBotsPost` operationId).
+	ChatsIdCallsCallIdBotsPostWithBody(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdCallsCallIdBotsPost Invite a bot to a call
+	//
+	// Invites an integration's bot (can_join_calls) to a call going on of a public or closed channel, or of a topic: one per call. For who started the call, even once they left it. The bot needs not be in the channel. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /chats/{id}/calls/{call_id}/bots (the `ChatsIdCallsCallIdBotsPost` operationId).
+	ChatsIdCallsCallIdBotsPost(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, body ChatsIdCallsCallIdBotsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdCallsCallIdBotsBotDelete Remove a bot from a call
+	//
+	// Takes a bot out of a call at once, or cancels its invitation. For who started the call. Removing it again changes nothing.
+	//
+	// Corresponds with DELETE /chats/{id}/calls/{call_id}/bots/{bot} (the `ChatsIdCallsCallIdBotsBotDelete` operationId).
+	ChatsIdCallsCallIdBotsBotDelete(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdCallsCallIdBotsBotConsentPutWithBody Let a bot hear you, or not
+	//
+	// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /chats/{id}/calls/{call_id}/bots/{bot}/consent (the `ChatsIdCallsCallIdBotsBotConsentPut` operationId).
+	ChatsIdCallsCallIdBotsBotConsentPutWithBody(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdCallsCallIdBotsBotConsentPut Let a bot hear you, or not
+	//
+	// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /chats/{id}/calls/{call_id}/bots/{bot}/consent (the `ChatsIdCallsCallIdBotsBotConsentPut` operationId).
+	ChatsIdCallsCallIdBotsBotConsentPut(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, body ChatsIdCallsCallIdBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdCallsCallIdConsentGet Read who a call's bots hear
+	//
+	// For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining.
+	//
+	// Corresponds with GET /chats/{id}/calls/{call_id}/consent (the `ChatsIdCallsCallIdConsentGet` operationId).
+	ChatsIdCallsCallIdConsentGet(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdConsentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ChatsIdCallsCallIdDeclinePost Decline a call
 	//
@@ -22296,6 +23383,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /guest/call (the `GuestCallGet` operationId).
 	GuestCallGet(ctx context.Context, params *GuestCallGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GuestCallBotsBotConsentPutWithBody Let a bot hear you, or not, as a guest
+	//
+	// Tells whether the guest lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. 410 ConsentBotGone once the bot left, GuestCallEnded once the call ended: only the latter ends the visit.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /guest/call/bots/{bot}/consent (the `GuestCallBotsBotConsentPut` operationId).
+	GuestCallBotsBotConsentPutWithBody(ctx context.Context, bot BotPath, params *GuestCallBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GuestCallBotsBotConsentPut Let a bot hear you, or not, as a guest
+	//
+	// Tells whether the guest lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. 410 ConsentBotGone once the bot left, GuestCallEnded once the call ended: only the latter ends the visit.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /guest/call/bots/{bot}/consent (the `GuestCallBotsBotConsentPut` operationId).
+	GuestCallBotsBotConsentPut(ctx context.Context, bot BotPath, params *GuestCallBotsBotConsentPutParams, body GuestCallBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GuestCallConsentGet Read who a call's bots hear, as a guest
+	//
+	// For each bot that joined the call the guest is in: why it joined, its privacy terms, the guest's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining. 410 GuestCallEnded once the call ended.
+	//
+	// Corresponds with GET /guest/call/consent (the `GuestCallConsentGet` operationId).
+	GuestCallConsentGet(ctx context.Context, params *GuestCallConsentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GuestCallJoinPostWithBody Join a call as a guest
 	//
@@ -25647,6 +26759,116 @@ func (c *Client) CalendarsEventsIdCallPost(ctx context.Context, id EventSeriesOr
 	return c.Client.Do(req)
 }
 
+// CalendarsEventsIdCallBotsPostWithBody Invite a bot to an event's call
+//
+// Invites an integration's bot (can_join_calls) to the call going on of an event: one per call. For who started the call and the event's creator, even when they are not in it. A bot among the attendees is invited by the server when the call starts. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /calendars/events/{id}/call/bots (the `CalendarsEventsIdCallBotsPost` operationId).
+func (c *Client) CalendarsEventsIdCallBotsPostWithBody(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCalendarsEventsIdCallBotsPostRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CalendarsEventsIdCallBotsPost Invite a bot to an event's call
+//
+// Invites an integration's bot (can_join_calls) to the call going on of an event: one per call. For who started the call and the event's creator, even when they are not in it. A bot among the attendees is invited by the server when the call starts. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /calendars/events/{id}/call/bots (the `CalendarsEventsIdCallBotsPost` operationId).
+func (c *Client) CalendarsEventsIdCallBotsPost(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, body CalendarsEventsIdCallBotsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCalendarsEventsIdCallBotsPostRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CalendarsEventsIdCallBotsBotDelete Remove a bot from an event's call
+//
+// Takes a bot out of the call of an event at once, or cancels its invitation. For who started the call and the event's creator. The server does not invite it to the call of this occurrence again; they can. Removing it again changes nothing.
+//
+// Corresponds with DELETE /calendars/events/{id}/call/bots/{bot} (the `CalendarsEventsIdCallBotsBotDelete` operationId).
+func (c *Client) CalendarsEventsIdCallBotsBotDelete(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCalendarsEventsIdCallBotsBotDeleteRequest(c.Server, id, bot, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CalendarsEventsIdCallBotsBotConsentPutWithBody Let a bot of an event's call hear you, or not
+//
+// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /calendars/events/{id}/call/bots/{bot}/consent (the `CalendarsEventsIdCallBotsBotConsentPut` operationId).
+func (c *Client) CalendarsEventsIdCallBotsBotConsentPutWithBody(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCalendarsEventsIdCallBotsBotConsentPutRequestWithBody(c.Server, id, bot, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CalendarsEventsIdCallBotsBotConsentPut Let a bot of an event's call hear you, or not
+//
+// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /calendars/events/{id}/call/bots/{bot}/consent (the `CalendarsEventsIdCallBotsBotConsentPut` operationId).
+func (c *Client) CalendarsEventsIdCallBotsBotConsentPut(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, body CalendarsEventsIdCallBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCalendarsEventsIdCallBotsBotConsentPutRequest(c.Server, id, bot, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CalendarsEventsIdCallConsentGet Read who the bots of an event's call hear
+//
+// For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining.
+//
+// Corresponds with GET /calendars/events/{id}/call/consent (the `CalendarsEventsIdCallConsentGet` operationId).
+func (c *Client) CalendarsEventsIdCallConsentGet(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallConsentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCalendarsEventsIdCallConsentGetRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // CalendarsEventsIdCallEndPost End an event's call
 //
 // Ends the call of an event for everyone. For who started it and the creator of the event.
@@ -26191,6 +27413,105 @@ func (c *Client) CalendarsIdSubscriptionPut(ctx context.Context, id CalendarIdPa
 	return c.Client.Do(req)
 }
 
+// CallsBotsGet List a bot's calls
+//
+// The calls an integration's bot is invited to or in now. To read when it starts, in case it missed call.invited.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Corresponds with GET /calls/bots (the `CallsBotsGet` operationId).
+func (c *Client) CallsBotsGet(ctx context.Context, params *CallsBotsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsBotsGetRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsBotsBotGet Read a bot's call
+//
+// What a call is about (the channel, the task of a topic with its project, or the calendar event) and who is in it, with whether each lets the bot get their audio. Whatever else the bot may read in the workspace.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Corresponds with GET /calls/bots/{bot} (the `CallsBotsBotGet` operationId).
+func (c *Client) CallsBotsBotGet(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsBotsBotGetRequest(c.Server, bot, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsBotsBotJoinPostWithBody Join a call as a bot
+//
+// Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /calls/bots/{bot}/join (the `CallsBotsBotJoinPost` operationId).
+func (c *Client) CallsBotsBotJoinPostWithBody(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsBotsBotJoinPostRequestWithBody(c.Server, bot, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsBotsBotJoinPost Join a call as a bot
+//
+// Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /calls/bots/{bot}/join (the `CallsBotsBotJoinPost` operationId).
+func (c *Client) CallsBotsBotJoinPost(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, body CallsBotsBotJoinPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsBotsBotJoinPostRequest(c.Server, bot, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsBotsBotLeavePost Leave a call as a bot
+//
+// Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Corresponds with POST /calls/bots/{bot}/leave (the `CallsBotsBotLeavePost` operationId).
+func (c *Client) CallsBotsBotLeavePost(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotLeavePostParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsBotsBotLeavePostRequest(c.Server, bot, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // CallsKeysGet Get the state of the keys of the calls
 //
 // The keys that sign the room tokens and the TURN credentials: their age, and the nodes that wait for the current one. Never their secrets.
@@ -26580,7 +27901,9 @@ func (c *Client) ChatsBackgroundsIdPatch(ctx context.Context, id BackgroundIdPat
 
 // ChatsDirectPostWithBody Open a direct chat
 //
-// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. Two bots cannot have one (409)
+// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type.
 //
@@ -26599,7 +27922,9 @@ func (c *Client) ChatsDirectPostWithBody(ctx context.Context, params *ChatsDirec
 
 // ChatsDirectPost Open a direct chat
 //
-// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. Two bots cannot have one (409)
+// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -26985,6 +28310,116 @@ func (c *Client) ChatsIdCallsPost(ctx context.Context, id ChatIdPath, params *Ch
 // Corresponds with GET /chats/{id}/calls/current (the `ChatsIdCallsCurrentGet` operationId).
 func (c *Client) ChatsIdCallsCurrentGet(ctx context.Context, id ChatIdPath, params *ChatsIdCallsCurrentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewChatsIdCallsCurrentGetRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdCallsCallIdBotsPostWithBody Invite a bot to a call
+//
+// Invites an integration's bot (can_join_calls) to a call going on of a public or closed channel, or of a topic: one per call. For who started the call, even once they left it. The bot needs not be in the channel. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /chats/{id}/calls/{call_id}/bots (the `ChatsIdCallsCallIdBotsPost` operationId).
+func (c *Client) ChatsIdCallsCallIdBotsPostWithBody(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdCallsCallIdBotsPostRequestWithBody(c.Server, id, callId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdCallsCallIdBotsPost Invite a bot to a call
+//
+// Invites an integration's bot (can_join_calls) to a call going on of a public or closed channel, or of a topic: one per call. For who started the call, even once they left it. The bot needs not be in the channel. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /chats/{id}/calls/{call_id}/bots (the `ChatsIdCallsCallIdBotsPost` operationId).
+func (c *Client) ChatsIdCallsCallIdBotsPost(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, body ChatsIdCallsCallIdBotsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdCallsCallIdBotsPostRequest(c.Server, id, callId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdCallsCallIdBotsBotDelete Remove a bot from a call
+//
+// Takes a bot out of a call at once, or cancels its invitation. For who started the call. Removing it again changes nothing.
+//
+// Corresponds with DELETE /chats/{id}/calls/{call_id}/bots/{bot} (the `ChatsIdCallsCallIdBotsBotDelete` operationId).
+func (c *Client) ChatsIdCallsCallIdBotsBotDelete(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdCallsCallIdBotsBotDeleteRequest(c.Server, id, callId, bot, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdCallsCallIdBotsBotConsentPutWithBody Let a bot hear you, or not
+//
+// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /chats/{id}/calls/{call_id}/bots/{bot}/consent (the `ChatsIdCallsCallIdBotsBotConsentPut` operationId).
+func (c *Client) ChatsIdCallsCallIdBotsBotConsentPutWithBody(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdCallsCallIdBotsBotConsentPutRequestWithBody(c.Server, id, callId, bot, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdCallsCallIdBotsBotConsentPut Let a bot hear you, or not
+//
+// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /chats/{id}/calls/{call_id}/bots/{bot}/consent (the `ChatsIdCallsCallIdBotsBotConsentPut` operationId).
+func (c *Client) ChatsIdCallsCallIdBotsBotConsentPut(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, body ChatsIdCallsCallIdBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdCallsCallIdBotsBotConsentPutRequest(c.Server, id, callId, bot, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdCallsCallIdConsentGet Read who a call's bots hear
+//
+// For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining.
+//
+// Corresponds with GET /chats/{id}/calls/{call_id}/consent (the `ChatsIdCallsCallIdConsentGet` operationId).
+func (c *Client) ChatsIdCallsCallIdConsentGet(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdConsentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdCallsCallIdConsentGetRequest(c.Server, id, callId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -30910,6 +32345,61 @@ func (c *Client) FilesIdVariantsKindWidthGet(ctx context.Context, id FileIdPath,
 // Corresponds with GET /guest/call (the `GuestCallGet` operationId).
 func (c *Client) GuestCallGet(ctx context.Context, params *GuestCallGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGuestCallGetRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GuestCallBotsBotConsentPutWithBody Let a bot hear you, or not, as a guest
+//
+// Tells whether the guest lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. 410 ConsentBotGone once the bot left, GuestCallEnded once the call ended: only the latter ends the visit.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /guest/call/bots/{bot}/consent (the `GuestCallBotsBotConsentPut` operationId).
+func (c *Client) GuestCallBotsBotConsentPutWithBody(ctx context.Context, bot BotPath, params *GuestCallBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGuestCallBotsBotConsentPutRequestWithBody(c.Server, bot, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GuestCallBotsBotConsentPut Let a bot hear you, or not, as a guest
+//
+// Tells whether the guest lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. 410 ConsentBotGone once the bot left, GuestCallEnded once the call ended: only the latter ends the visit.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /guest/call/bots/{bot}/consent (the `GuestCallBotsBotConsentPut` operationId).
+func (c *Client) GuestCallBotsBotConsentPut(ctx context.Context, bot BotPath, params *GuestCallBotsBotConsentPutParams, body GuestCallBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGuestCallBotsBotConsentPutRequest(c.Server, bot, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GuestCallConsentGet Read who a call's bots hear, as a guest
+//
+// For each bot that joined the call the guest is in: why it joined, its privacy terms, the guest's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining. 410 GuestCallEnded once the call ended.
+//
+// Corresponds with GET /guest/call/consent (the `GuestCallConsentGet` operationId).
+func (c *Client) GuestCallConsentGet(ctx context.Context, params *GuestCallConsentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGuestCallConsentGetRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -38403,6 +39893,342 @@ func NewCalendarsEventsIdCallPostRequestWithBody(server string, id EventSeriesOr
 	return req, nil
 }
 
+// NewCalendarsEventsIdCallBotsPostRequest calls the generic CalendarsEventsIdCallBotsPost builder with application/json body
+func NewCalendarsEventsIdCallBotsPostRequest(server string, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, body CalendarsEventsIdCallBotsPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCalendarsEventsIdCallBotsPostRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewCalendarsEventsIdCallBotsPostRequestWithBody constructs an http.Request for the CalendarsEventsIdCallBotsPost method, with any body, and a specified content type
+func NewCalendarsEventsIdCallBotsPostRequestWithBody(server string, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calendars/events/" + pathParam0 + "/call/bots"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Occurrence != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "occurrence", *params.Occurrence, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCalendarsEventsIdCallBotsBotDeleteRequest constructs an http.Request for the CalendarsEventsIdCallBotsBotDelete method
+func NewCalendarsEventsIdCallBotsBotDeleteRequest(server string, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotDeleteParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "bot", bot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calendars/events/" + pathParam0 + "/call/bots/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Occurrence != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "occurrence", *params.Occurrence, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCalendarsEventsIdCallBotsBotConsentPutRequest calls the generic CalendarsEventsIdCallBotsBotConsentPut builder with application/json body
+func NewCalendarsEventsIdCallBotsBotConsentPutRequest(server string, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, body CalendarsEventsIdCallBotsBotConsentPutJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCalendarsEventsIdCallBotsBotConsentPutRequestWithBody(server, id, bot, params, "application/json", bodyReader)
+}
+
+// NewCalendarsEventsIdCallBotsBotConsentPutRequestWithBody constructs an http.Request for the CalendarsEventsIdCallBotsBotConsentPut method, with any body, and a specified content type
+func NewCalendarsEventsIdCallBotsBotConsentPutRequestWithBody(server string, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "bot", bot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calendars/events/" + pathParam0 + "/call/bots/" + pathParam1 + "/consent"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Occurrence != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "occurrence", *params.Occurrence, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCalendarsEventsIdCallConsentGetRequest constructs an http.Request for the CalendarsEventsIdCallConsentGet method
+func NewCalendarsEventsIdCallConsentGetRequest(server string, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallConsentGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calendars/events/" + pathParam0 + "/call/consent"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Occurrence != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "occurrence", *params.Occurrence, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewCalendarsEventsIdCallEndPostRequest constructs an http.Request for the CalendarsEventsIdCallEndPost method
 func NewCalendarsEventsIdCallEndPostRequest(server string, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallEndPostParams) (*http.Request, error) {
 	var err error
@@ -39891,6 +41717,200 @@ func NewCalendarsIdSubscriptionPutRequest(server string, id CalendarIdPath, para
 	}
 
 	req, err := http.NewRequest(http.MethodPut, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCallsBotsGetRequest constructs an http.Request for the CallsBotsGet method
+func NewCallsBotsGetRequest(server string, params *CallsBotsGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/bots"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCallsBotsBotGetRequest constructs an http.Request for the CallsBotsBotGet method
+func NewCallsBotsBotGetRequest(server string, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "bot", bot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/bots/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCallsBotsBotJoinPostRequest calls the generic CallsBotsBotJoinPost builder with application/json body
+func NewCallsBotsBotJoinPostRequest(server string, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, body CallsBotsBotJoinPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCallsBotsBotJoinPostRequestWithBody(server, bot, params, "application/json", bodyReader)
+}
+
+// NewCallsBotsBotJoinPostRequestWithBody constructs an http.Request for the CallsBotsBotJoinPost method, with any body, and a specified content type
+func NewCallsBotsBotJoinPostRequestWithBody(server string, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "bot", bot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/bots/" + pathParam0 + "/join"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCallsBotsBotLeavePostRequest constructs an http.Request for the CallsBotsBotLeavePost method
+func NewCallsBotsBotLeavePostRequest(server string, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotLeavePostParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "bot", bot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/bots/" + pathParam0 + "/leave"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -41767,6 +43787,262 @@ func NewChatsIdCallsCurrentGetRequest(server string, id ChatIdPath, params *Chat
 	}
 
 	operationPath := "/chats/" + pathParam0 + "/calls/current"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewChatsIdCallsCallIdBotsPostRequest calls the generic ChatsIdCallsCallIdBotsPost builder with application/json body
+func NewChatsIdCallsCallIdBotsPostRequest(server string, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, body ChatsIdCallsCallIdBotsPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewChatsIdCallsCallIdBotsPostRequestWithBody(server, id, callId, params, "application/json", bodyReader)
+}
+
+// NewChatsIdCallsCallIdBotsPostRequestWithBody constructs an http.Request for the ChatsIdCallsCallIdBotsPost method, with any body, and a specified content type
+func NewChatsIdCallsCallIdBotsPostRequestWithBody(server string, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "call_id", callId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/chats/" + pathParam0 + "/calls/" + pathParam1 + "/bots"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewChatsIdCallsCallIdBotsBotDeleteRequest constructs an http.Request for the ChatsIdCallsCallIdBotsBotDelete method
+func NewChatsIdCallsCallIdBotsBotDeleteRequest(server string, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotDeleteParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "call_id", callId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "bot", bot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/chats/" + pathParam0 + "/calls/" + pathParam1 + "/bots/" + pathParam2
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewChatsIdCallsCallIdBotsBotConsentPutRequest calls the generic ChatsIdCallsCallIdBotsBotConsentPut builder with application/json body
+func NewChatsIdCallsCallIdBotsBotConsentPutRequest(server string, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, body ChatsIdCallsCallIdBotsBotConsentPutJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewChatsIdCallsCallIdBotsBotConsentPutRequestWithBody(server, id, callId, bot, params, "application/json", bodyReader)
+}
+
+// NewChatsIdCallsCallIdBotsBotConsentPutRequestWithBody constructs an http.Request for the ChatsIdCallsCallIdBotsBotConsentPut method, with any body, and a specified content type
+func NewChatsIdCallsCallIdBotsBotConsentPutRequestWithBody(server string, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "call_id", callId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "bot", bot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/chats/" + pathParam0 + "/calls/" + pathParam1 + "/bots/" + pathParam2 + "/consent"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewChatsIdCallsCallIdConsentGetRequest constructs an http.Request for the ChatsIdCallsCallIdConsentGet method
+func NewChatsIdCallsCallIdConsentGetRequest(server string, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdConsentGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "call_id", callId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/chats/" + pathParam0 + "/calls/" + pathParam1 + "/consent"
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -50748,6 +53024,128 @@ func NewGuestCallGetRequest(server string, params *GuestCallGetParams) (*http.Re
 	}
 
 	operationPath := "/guest/call"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-BusyPeople-Guest-Link", params.XBusyPeopleGuestLink, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-BusyPeople-Guest-Link", headerParam0)
+
+		if params.XBusyPeopleGuestSession != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-BusyPeople-Guest-Session", *params.XBusyPeopleGuestSession, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-BusyPeople-Guest-Session", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGuestCallBotsBotConsentPutRequest calls the generic GuestCallBotsBotConsentPut builder with application/json body
+func NewGuestCallBotsBotConsentPutRequest(server string, bot BotPath, params *GuestCallBotsBotConsentPutParams, body GuestCallBotsBotConsentPutJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGuestCallBotsBotConsentPutRequestWithBody(server, bot, params, "application/json", bodyReader)
+}
+
+// NewGuestCallBotsBotConsentPutRequestWithBody constructs an http.Request for the GuestCallBotsBotConsentPut method, with any body, and a specified content type
+func NewGuestCallBotsBotConsentPutRequestWithBody(server string, bot BotPath, params *GuestCallBotsBotConsentPutParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "bot", bot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/guest/call/bots/" + pathParam0 + "/consent"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-BusyPeople-Guest-Link", params.XBusyPeopleGuestLink, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-BusyPeople-Guest-Link", headerParam0)
+
+		if params.XBusyPeopleGuestSession != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-BusyPeople-Guest-Session", *params.XBusyPeopleGuestSession, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-BusyPeople-Guest-Session", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGuestCallConsentGetRequest constructs an http.Request for the GuestCallConsentGet method
+func NewGuestCallConsentGetRequest(server string, params *GuestCallConsentGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/guest/call/consent"
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -64682,6 +67080,18 @@ func NewWorkspacesMembersGetRequest(server string, params *WorkspacesMembersGetP
 
 		}
 
+		if params.CanJoinCalls != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "can_join_calls", *params.CanJoinCalls, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Exclude != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "exclude", *params.Exclude, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
@@ -66117,6 +68527,60 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /calendars/events/{id}/call (the `CalendarsEventsIdCallPost` operationId).
 	CalendarsEventsIdCallPostWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallPostParams, body CalendarsEventsIdCallPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallPostResponse, error)
 
+	// CalendarsEventsIdCallBotsPostWithBodyWithResponse Invite a bot to an event's call
+	//
+	// Invites an integration's bot (can_join_calls) to the call going on of an event: one per call. For who started the call and the event's creator, even when they are not in it. A bot among the attendees is invited by the server when the call starts. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calendars/events/{id}/call/bots (the `CalendarsEventsIdCallBotsPost` operationId).
+	CalendarsEventsIdCallBotsPostWithBodyWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsPostResponse, error)
+
+	// CalendarsEventsIdCallBotsPostWithResponse Invite a bot to an event's call
+	//
+	// Invites an integration's bot (can_join_calls) to the call going on of an event: one per call. For who started the call and the event's creator, even when they are not in it. A bot among the attendees is invited by the server when the call starts. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calendars/events/{id}/call/bots (the `CalendarsEventsIdCallBotsPost` operationId).
+	CalendarsEventsIdCallBotsPostWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, body CalendarsEventsIdCallBotsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsPostResponse, error)
+
+	// CalendarsEventsIdCallBotsBotDeleteWithResponse Remove a bot from an event's call
+	//
+	// Takes a bot out of the call of an event at once, or cancels its invitation. For who started the call and the event's creator. The server does not invite it to the call of this occurrence again; they can. Removing it again changes nothing.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /calendars/events/{id}/call/bots/{bot} (the `CalendarsEventsIdCallBotsBotDelete` operationId).
+	CalendarsEventsIdCallBotsBotDeleteWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotDeleteParams, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsBotDeleteResponse, error)
+
+	// CalendarsEventsIdCallBotsBotConsentPutWithBodyWithResponse Let a bot of an event's call hear you, or not
+	//
+	// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /calendars/events/{id}/call/bots/{bot}/consent (the `CalendarsEventsIdCallBotsBotConsentPut` operationId).
+	CalendarsEventsIdCallBotsBotConsentPutWithBodyWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsBotConsentPutResponse, error)
+
+	// CalendarsEventsIdCallBotsBotConsentPutWithResponse Let a bot of an event's call hear you, or not
+	//
+	// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /calendars/events/{id}/call/bots/{bot}/consent (the `CalendarsEventsIdCallBotsBotConsentPut` operationId).
+	CalendarsEventsIdCallBotsBotConsentPutWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, body CalendarsEventsIdCallBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsBotConsentPutResponse, error)
+
+	// CalendarsEventsIdCallConsentGetWithResponse Read who the bots of an event's call hear
+	//
+	// For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /calendars/events/{id}/call/consent (the `CalendarsEventsIdCallConsentGet` operationId).
+	CalendarsEventsIdCallConsentGetWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallConsentGetParams, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallConsentGetResponse, error)
+
 	// CalendarsEventsIdCallEndPostWithResponse End an event's call
 	//
 	// Ends the call of an event for everyone. For who started it and the creator of the event.
@@ -66401,6 +68865,61 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /calendars/{id}/subscription (the `CalendarsIdSubscriptionPut` operationId).
 	CalendarsIdSubscriptionPutWithResponse(ctx context.Context, id CalendarIdPath, params *CalendarsIdSubscriptionPutParams, reqEditors ...RequestEditorFn) (*CalendarsIdSubscriptionPutResponse, error)
 
+	// CallsBotsGetWithResponse List a bot's calls
+	//
+	// The calls an integration's bot is invited to or in now. To read when it starts, in case it missed call.invited.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /calls/bots (the `CallsBotsGet` operationId).
+	CallsBotsGetWithResponse(ctx context.Context, params *CallsBotsGetParams, reqEditors ...RequestEditorFn) (*CallsBotsGetResponse, error)
+
+	// CallsBotsBotGetWithResponse Read a bot's call
+	//
+	// What a call is about (the channel, the task of a topic with its project, or the calendar event) and who is in it, with whether each lets the bot get their audio. Whatever else the bot may read in the workspace.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /calls/bots/{bot} (the `CallsBotsBotGet` operationId).
+	CallsBotsBotGetWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotGetParams, reqEditors ...RequestEditorFn) (*CallsBotsBotGetResponse, error)
+
+	// CallsBotsBotJoinPostWithBodyWithResponse Join a call as a bot
+	//
+	// Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/bots/{bot}/join (the `CallsBotsBotJoinPost` operationId).
+	CallsBotsBotJoinPostWithBodyWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsBotsBotJoinPostResponse, error)
+
+	// CallsBotsBotJoinPostWithResponse Join a call as a bot
+	//
+	// Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/bots/{bot}/join (the `CallsBotsBotJoinPost` operationId).
+	CallsBotsBotJoinPostWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, body CallsBotsBotJoinPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsBotsBotJoinPostResponse, error)
+
+	// CallsBotsBotLeavePostWithResponse Leave a call as a bot
+	//
+	// Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/bots/{bot}/leave (the `CallsBotsBotLeavePost` operationId).
+	CallsBotsBotLeavePostWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotLeavePostParams, reqEditors ...RequestEditorFn) (*CallsBotsBotLeavePostResponse, error)
+
 	// CallsKeysGetWithResponse Get the state of the keys of the calls
 	//
 	// The keys that sign the room tokens and the TURN credentials: their age, and the nodes that wait for the current one. Never their secrets.
@@ -66594,7 +69113,9 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsDirectPostWithBodyWithResponse Open a direct chat
 	//
-	// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. Two bots cannot have one (409)
+	// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -66603,7 +69124,9 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsDirectPostWithResponse Open a direct chat
 	//
-	// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. Two bots cannot have one (409)
+	// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -66804,6 +69327,60 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /chats/{id}/calls/current (the `ChatsIdCallsCurrentGet` operationId).
 	ChatsIdCallsCurrentGetWithResponse(ctx context.Context, id ChatIdPath, params *ChatsIdCallsCurrentGetParams, reqEditors ...RequestEditorFn) (*ChatsIdCallsCurrentGetResponse, error)
+
+	// ChatsIdCallsCallIdBotsPostWithBodyWithResponse Invite a bot to a call
+	//
+	// Invites an integration's bot (can_join_calls) to a call going on of a public or closed channel, or of a topic: one per call. For who started the call, even once they left it. The bot needs not be in the channel. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chats/{id}/calls/{call_id}/bots (the `ChatsIdCallsCallIdBotsPost` operationId).
+	ChatsIdCallsCallIdBotsPostWithBodyWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsPostResponse, error)
+
+	// ChatsIdCallsCallIdBotsPostWithResponse Invite a bot to a call
+	//
+	// Invites an integration's bot (can_join_calls) to a call going on of a public or closed channel, or of a topic: one per call. For who started the call, even once they left it. The bot needs not be in the channel. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chats/{id}/calls/{call_id}/bots (the `ChatsIdCallsCallIdBotsPost` operationId).
+	ChatsIdCallsCallIdBotsPostWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, body ChatsIdCallsCallIdBotsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsPostResponse, error)
+
+	// ChatsIdCallsCallIdBotsBotDeleteWithResponse Remove a bot from a call
+	//
+	// Takes a bot out of a call at once, or cancels its invitation. For who started the call. Removing it again changes nothing.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /chats/{id}/calls/{call_id}/bots/{bot} (the `ChatsIdCallsCallIdBotsBotDelete` operationId).
+	ChatsIdCallsCallIdBotsBotDeleteWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotDeleteParams, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsBotDeleteResponse, error)
+
+	// ChatsIdCallsCallIdBotsBotConsentPutWithBodyWithResponse Let a bot hear you, or not
+	//
+	// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /chats/{id}/calls/{call_id}/bots/{bot}/consent (the `ChatsIdCallsCallIdBotsBotConsentPut` operationId).
+	ChatsIdCallsCallIdBotsBotConsentPutWithBodyWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsBotConsentPutResponse, error)
+
+	// ChatsIdCallsCallIdBotsBotConsentPutWithResponse Let a bot hear you, or not
+	//
+	// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /chats/{id}/calls/{call_id}/bots/{bot}/consent (the `ChatsIdCallsCallIdBotsBotConsentPut` operationId).
+	ChatsIdCallsCallIdBotsBotConsentPutWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, body ChatsIdCallsCallIdBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsBotConsentPutResponse, error)
+
+	// ChatsIdCallsCallIdConsentGetWithResponse Read who a call's bots hear
+	//
+	// For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /chats/{id}/calls/{call_id}/consent (the `ChatsIdCallsCallIdConsentGet` operationId).
+	ChatsIdCallsCallIdConsentGetWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdConsentGetParams, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdConsentGetResponse, error)
 
 	// ChatsIdCallsCallIdDeclinePostWithResponse Decline a call
 	//
@@ -68777,6 +71354,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /guest/call (the `GuestCallGet` operationId).
 	GuestCallGetWithResponse(ctx context.Context, params *GuestCallGetParams, reqEditors ...RequestEditorFn) (*GuestCallGetResponse, error)
+
+	// GuestCallBotsBotConsentPutWithBodyWithResponse Let a bot hear you, or not, as a guest
+	//
+	// Tells whether the guest lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. 410 ConsentBotGone once the bot left, GuestCallEnded once the call ended: only the latter ends the visit.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /guest/call/bots/{bot}/consent (the `GuestCallBotsBotConsentPut` operationId).
+	GuestCallBotsBotConsentPutWithBodyWithResponse(ctx context.Context, bot BotPath, params *GuestCallBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GuestCallBotsBotConsentPutResponse, error)
+
+	// GuestCallBotsBotConsentPutWithResponse Let a bot hear you, or not, as a guest
+	//
+	// Tells whether the guest lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. 410 ConsentBotGone once the bot left, GuestCallEnded once the call ended: only the latter ends the visit.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /guest/call/bots/{bot}/consent (the `GuestCallBotsBotConsentPut` operationId).
+	GuestCallBotsBotConsentPutWithResponse(ctx context.Context, bot BotPath, params *GuestCallBotsBotConsentPutParams, body GuestCallBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*GuestCallBotsBotConsentPutResponse, error)
+
+	// GuestCallConsentGetWithResponse Read who a call's bots hear, as a guest
+	//
+	// For each bot that joined the call the guest is in: why it joined, its privacy terms, the guest's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining. 410 GuestCallEnded once the call ended.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /guest/call/consent (the `GuestCallConsentGet` operationId).
+	GuestCallConsentGetWithResponse(ctx context.Context, params *GuestCallConsentGetParams, reqEditors ...RequestEditorFn) (*GuestCallConsentGetResponse, error)
 
 	// GuestCallJoinPostWithBodyWithResponse Join a call as a guest
 	//
@@ -73409,6 +76013,394 @@ func (r CalendarsEventsIdCallPostResponse) ContentType() string {
 	return ""
 }
 
+type CalendarsEventsIdCallBotsPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *CallsrestBotInvitationOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503TheMediaServerOfTheCallTakesNoBotNoMediaServer
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CalendarsEventsIdCallBotsPostResponse) GetJSON201() *CallsrestBotInvitationOutput {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CalendarsEventsIdCallBotsPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CalendarsEventsIdCallBotsPostResponse) GetJSON403() *Error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CalendarsEventsIdCallBotsPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CalendarsEventsIdCallBotsPostResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CalendarsEventsIdCallBotsPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdCallBotsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CalendarsEventsIdCallBotsPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CalendarsEventsIdCallBotsPostResponse) GetJSON503() *Error503TheMediaServerOfTheCallTakesNoBotNoMediaServer {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CalendarsEventsIdCallBotsPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CalendarsEventsIdCallBotsPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CalendarsEventsIdCallBotsPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CalendarsEventsIdCallBotsPostResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CalendarsEventsIdCallBotsBotDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) GetJSON403() *Error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CalendarsEventsIdCallBotsBotDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CalendarsEventsIdCallBotsBotConsentPutResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallsrestConsentOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *Error410TheBotLeftOrTheCallEndedConsentBotGone
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON200() *CallsrestConsentOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON409() *Error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse {
+	return r.JSON409
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON410() *Error410TheBotLeftOrTheCallEndedConsentBotGone {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CalendarsEventsIdCallBotsBotConsentPutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CalendarsEventsIdCallConsentGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallsrestConsentsOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error409TheCallerHasNoDeviceInTheCallConsentNotInCall
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *Error410TheCallEndedConsentBotGone
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON200() *CallsrestConsentsOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON409() *Error409TheCallerHasNoDeviceInTheCallConsentNotInCall {
+	return r.JSON409
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON410() *Error410TheCallEndedConsentBotGone {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CalendarsEventsIdCallConsentGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CalendarsEventsIdCallConsentGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CalendarsEventsIdCallConsentGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CalendarsEventsIdCallConsentGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CalendarsEventsIdCallConsentGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type CalendarsEventsIdCallEndPostResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -75681,6 +78673,401 @@ func (r CalendarsIdSubscriptionPutResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CalendarsIdSubscriptionPutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsBotsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallbotsListOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CallsBotsGetResponse) GetJSON200() *CallbotsListOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsBotsGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsBotsGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsBotsGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsBotsGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsBotsGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsBotsGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsBotsGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsBotsGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsBotsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsBotsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsBotsGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsBotsBotGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallbotsCallOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheBotWasNotInvitedToThisCall
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON200() *CallbotsCallOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON404() *Error404TheBotWasNotInvitedToThisCall {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON410() *ResterrorsError {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsBotsBotGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsBotsBotGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsBotsBotGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsBotsBotGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsBotsBotGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsBotsBotJoinPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallbotsAccessOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheBotWasNotInvitedToThisCall
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON200() *CallbotsAccessOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON404() *Error404TheBotWasNotInvitedToThisCall {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON410() *ResterrorsError {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsBotsBotJoinPostResponse) GetJSON503() *Error503NoMediaServerCanCarryTheCallForNowNoMediaServer {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsBotsBotJoinPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsBotsBotJoinPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsBotsBotJoinPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsBotsBotJoinPostResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsBotsBotLeavePostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheBotWasNotInvitedToThisCall
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsBotsBotLeavePostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsBotsBotLeavePostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CallsBotsBotLeavePostResponse) GetJSON404() *Error404TheBotWasNotInvitedToThisCall {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsBotsBotLeavePostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsBotsBotLeavePostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsBotsBotLeavePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsBotsBotLeavePostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsBotsBotLeavePostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsBotsBotLeavePostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsBotsBotLeavePostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsBotsBotLeavePostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsBotsBotLeavePostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -78806,6 +82193,394 @@ func (r ChatsIdCallsCurrentGetResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ChatsIdCallsCurrentGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ChatsIdCallsCallIdBotsPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *CallsrestBotInvitationOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403TheCallerDidNotStartTheCallNotAllowedToManageBot
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503TheMediaServerOfTheCallTakesNoBotNoMediaServer
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r ChatsIdCallsCallIdBotsPostResponse) GetJSON201() *CallsrestBotInvitationOutput {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ChatsIdCallsCallIdBotsPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ChatsIdCallsCallIdBotsPostResponse) GetJSON403() *Error403TheCallerDidNotStartTheCallNotAllowedToManageBot {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r ChatsIdCallsCallIdBotsPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ChatsIdCallsCallIdBotsPostResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ChatsIdCallsCallIdBotsPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdBotsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ChatsIdCallsCallIdBotsPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ChatsIdCallsCallIdBotsPostResponse) GetJSON503() *Error503TheMediaServerOfTheCallTakesNoBotNoMediaServer {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ChatsIdCallsCallIdBotsPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ChatsIdCallsCallIdBotsPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ChatsIdCallsCallIdBotsPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ChatsIdCallsCallIdBotsPostResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ChatsIdCallsCallIdBotsBotDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403TheCallerDidNotStartTheCallNotAllowedToManageBot
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) GetJSON403() *Error403TheCallerDidNotStartTheCallNotAllowedToManageBot {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ChatsIdCallsCallIdBotsBotDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ChatsIdCallsCallIdBotsBotConsentPutResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallsrestConsentOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *Error410TheBotLeftOrTheCallEndedConsentBotGone
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON200() *CallsrestConsentOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON409() *Error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse {
+	return r.JSON409
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON410() *Error410TheBotLeftOrTheCallEndedConsentBotGone {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ChatsIdCallsCallIdBotsBotConsentPutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ChatsIdCallsCallIdConsentGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallsrestConsentsOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error409TheCallerHasNoDeviceInTheCallConsentNotInCall
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *Error410TheCallEndedConsentBotGone
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON200() *CallsrestConsentsOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON409() *Error409TheCallerHasNoDeviceInTheCallConsentNotInCall {
+	return r.JSON409
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON410() *Error410TheCallEndedConsentBotGone {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ChatsIdCallsCallIdConsentGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ChatsIdCallsCallIdConsentGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ChatsIdCallsCallIdConsentGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ChatsIdCallsCallIdConsentGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ChatsIdCallsCallIdConsentGetResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -93980,6 +97755,242 @@ func (r GuestCallGetResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GuestCallGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GuestCallBotsBotConsentPutResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallsrestConsentOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Error401TheSessionIsOverUnknownOrOfAnotherGuestACodeIsNeededGuestSessionInvalid
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON200() *CallsrestConsentOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON401() *Error401TheSessionIsOverUnknownOrOfAnotherGuestACodeIsNeededGuestSessionInvalid {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON403() *Error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON404() *Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON410() *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GuestCallBotsBotConsentPutResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GuestCallBotsBotConsentPutResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GuestCallBotsBotConsentPutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GuestCallBotsBotConsentPutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GuestCallBotsBotConsentPutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GuestCallConsentGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CallsrestConsentsOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Error401TheSessionIsOverUnknownOrOfAnotherGuestACodeIsNeededGuestSessionInvalid
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON200() *CallsrestConsentsOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON401() *Error401TheSessionIsOverUnknownOrOfAnotherGuestACodeIsNeededGuestSessionInvalid {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON403() *Error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON404() *Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON410() *Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GuestCallConsentGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GuestCallConsentGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GuestCallConsentGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GuestCallConsentGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GuestCallConsentGetResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -121330,6 +125341,96 @@ func (c *ClientWithResponses) CalendarsEventsIdCallPostWithResponse(ctx context.
 	return ParseCalendarsEventsIdCallPostResponse(rsp)
 }
 
+// CalendarsEventsIdCallBotsPostWithBodyWithResponse Invite a bot to an event's call
+//
+// Invites an integration's bot (can_join_calls) to the call going on of an event: one per call. For who started the call and the event's creator, even when they are not in it. A bot among the attendees is invited by the server when the call starts. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calendars/events/{id}/call/bots (the `CalendarsEventsIdCallBotsPost` operationId).
+func (c *ClientWithResponses) CalendarsEventsIdCallBotsPostWithBodyWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsPostResponse, error) {
+	rsp, err := c.CalendarsEventsIdCallBotsPostWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCalendarsEventsIdCallBotsPostResponse(rsp)
+}
+
+// CalendarsEventsIdCallBotsPostWithResponse Invite a bot to an event's call
+//
+// Invites an integration's bot (can_join_calls) to the call going on of an event: one per call. For who started the call and the event's creator, even when they are not in it. A bot among the attendees is invited by the server when the call starts. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calendars/events/{id}/call/bots (the `CalendarsEventsIdCallBotsPost` operationId).
+func (c *ClientWithResponses) CalendarsEventsIdCallBotsPostWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallBotsPostParams, body CalendarsEventsIdCallBotsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsPostResponse, error) {
+	rsp, err := c.CalendarsEventsIdCallBotsPost(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCalendarsEventsIdCallBotsPostResponse(rsp)
+}
+
+// CalendarsEventsIdCallBotsBotDeleteWithResponse Remove a bot from an event's call
+//
+// Takes a bot out of the call of an event at once, or cancels its invitation. For who started the call and the event's creator. The server does not invite it to the call of this occurrence again; they can. Removing it again changes nothing.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /calendars/events/{id}/call/bots/{bot} (the `CalendarsEventsIdCallBotsBotDelete` operationId).
+func (c *ClientWithResponses) CalendarsEventsIdCallBotsBotDeleteWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotDeleteParams, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsBotDeleteResponse, error) {
+	rsp, err := c.CalendarsEventsIdCallBotsBotDelete(ctx, id, bot, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCalendarsEventsIdCallBotsBotDeleteResponse(rsp)
+}
+
+// CalendarsEventsIdCallBotsBotConsentPutWithBodyWithResponse Let a bot of an event's call hear you, or not
+//
+// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /calendars/events/{id}/call/bots/{bot}/consent (the `CalendarsEventsIdCallBotsBotConsentPut` operationId).
+func (c *ClientWithResponses) CalendarsEventsIdCallBotsBotConsentPutWithBodyWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsBotConsentPutResponse, error) {
+	rsp, err := c.CalendarsEventsIdCallBotsBotConsentPutWithBody(ctx, id, bot, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCalendarsEventsIdCallBotsBotConsentPutResponse(rsp)
+}
+
+// CalendarsEventsIdCallBotsBotConsentPutWithResponse Let a bot of an event's call hear you, or not
+//
+// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /calendars/events/{id}/call/bots/{bot}/consent (the `CalendarsEventsIdCallBotsBotConsentPut` operationId).
+func (c *ClientWithResponses) CalendarsEventsIdCallBotsBotConsentPutWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, bot BotPath, params *CalendarsEventsIdCallBotsBotConsentPutParams, body CalendarsEventsIdCallBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallBotsBotConsentPutResponse, error) {
+	rsp, err := c.CalendarsEventsIdCallBotsBotConsentPut(ctx, id, bot, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCalendarsEventsIdCallBotsBotConsentPutResponse(rsp)
+}
+
+// CalendarsEventsIdCallConsentGetWithResponse Read who the bots of an event's call hear
+//
+// For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /calendars/events/{id}/call/consent (the `CalendarsEventsIdCallConsentGet` operationId).
+func (c *ClientWithResponses) CalendarsEventsIdCallConsentGetWithResponse(ctx context.Context, id EventSeriesOrChangedOccurrenceIdPath, params *CalendarsEventsIdCallConsentGetParams, reqEditors ...RequestEditorFn) (*CalendarsEventsIdCallConsentGetResponse, error) {
+	rsp, err := c.CalendarsEventsIdCallConsentGet(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCalendarsEventsIdCallConsentGetResponse(rsp)
+}
+
 // CalendarsEventsIdCallEndPostWithResponse End an event's call
 //
 // Ends the call of an event for everyone. For who started it and the creator of the event.
@@ -121794,6 +125895,91 @@ func (c *ClientWithResponses) CalendarsIdSubscriptionPutWithResponse(ctx context
 	return ParseCalendarsIdSubscriptionPutResponse(rsp)
 }
 
+// CallsBotsGetWithResponse List a bot's calls
+//
+// The calls an integration's bot is invited to or in now. To read when it starts, in case it missed call.invited.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /calls/bots (the `CallsBotsGet` operationId).
+func (c *ClientWithResponses) CallsBotsGetWithResponse(ctx context.Context, params *CallsBotsGetParams, reqEditors ...RequestEditorFn) (*CallsBotsGetResponse, error) {
+	rsp, err := c.CallsBotsGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsBotsGetResponse(rsp)
+}
+
+// CallsBotsBotGetWithResponse Read a bot's call
+//
+// What a call is about (the channel, the task of a topic with its project, or the calendar event) and who is in it, with whether each lets the bot get their audio. Whatever else the bot may read in the workspace.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /calls/bots/{bot} (the `CallsBotsBotGet` operationId).
+func (c *ClientWithResponses) CallsBotsBotGetWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotGetParams, reqEditors ...RequestEditorFn) (*CallsBotsBotGetResponse, error) {
+	rsp, err := c.CallsBotsBotGet(ctx, bot, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsBotsBotGetResponse(rsp)
+}
+
+// CallsBotsBotJoinPostWithBodyWithResponse Join a call as a bot
+//
+// Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/bots/{bot}/join (the `CallsBotsBotJoinPost` operationId).
+func (c *ClientWithResponses) CallsBotsBotJoinPostWithBodyWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsBotsBotJoinPostResponse, error) {
+	rsp, err := c.CallsBotsBotJoinPostWithBody(ctx, bot, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsBotsBotJoinPostResponse(rsp)
+}
+
+// CallsBotsBotJoinPostWithResponse Join a call as a bot
+//
+// Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/bots/{bot}/join (the `CallsBotsBotJoinPost` operationId).
+func (c *ClientWithResponses) CallsBotsBotJoinPostWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotJoinPostParams, body CallsBotsBotJoinPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsBotsBotJoinPostResponse, error) {
+	rsp, err := c.CallsBotsBotJoinPost(ctx, bot, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsBotsBotJoinPostResponse(rsp)
+}
+
+// CallsBotsBotLeavePostWithResponse Leave a call as a bot
+//
+// Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/bots/{bot}/leave (the `CallsBotsBotLeavePost` operationId).
+func (c *ClientWithResponses) CallsBotsBotLeavePostWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotLeavePostParams, reqEditors ...RequestEditorFn) (*CallsBotsBotLeavePostResponse, error) {
+	rsp, err := c.CallsBotsBotLeavePost(ctx, bot, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsBotsBotLeavePostResponse(rsp)
+}
+
 // CallsKeysGetWithResponse Get the state of the keys of the calls
 //
 // The keys that sign the room tokens and the TURN credentials: their age, and the nodes that wait for the current one. Never their secrets.
@@ -122113,7 +126299,9 @@ func (c *ClientWithResponses) ChatsBackgroundsIdPatchWithResponse(ctx context.Co
 
 // ChatsDirectPostWithBodyWithResponse Open a direct chat
 //
-// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. Two bots cannot have one (409)
+// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -122128,7 +126316,9 @@ func (c *ClientWithResponses) ChatsDirectPostWithBodyWithResponse(ctx context.Co
 
 // ChatsDirectPostWithResponse Open a direct chat
 //
-// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. Two bots cannot have one (409)
+// Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -122460,6 +126650,96 @@ func (c *ClientWithResponses) ChatsIdCallsCurrentGetWithResponse(ctx context.Con
 		return nil, err
 	}
 	return ParseChatsIdCallsCurrentGetResponse(rsp)
+}
+
+// ChatsIdCallsCallIdBotsPostWithBodyWithResponse Invite a bot to a call
+//
+// Invites an integration's bot (can_join_calls) to a call going on of a public or closed channel, or of a topic: one per call. For who started the call, even once they left it. The bot needs not be in the channel. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chats/{id}/calls/{call_id}/bots (the `ChatsIdCallsCallIdBotsPost` operationId).
+func (c *ClientWithResponses) ChatsIdCallsCallIdBotsPostWithBodyWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsPostResponse, error) {
+	rsp, err := c.ChatsIdCallsCallIdBotsPostWithBody(ctx, id, callId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdCallsCallIdBotsPostResponse(rsp)
+}
+
+// ChatsIdCallsCallIdBotsPostWithResponse Invite a bot to a call
+//
+// Invites an integration's bot (can_join_calls) to a call going on of a public or closed channel, or of a topic: one per call. For who started the call, even once they left it. The bot needs not be in the channel. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chats/{id}/calls/{call_id}/bots (the `ChatsIdCallsCallIdBotsPost` operationId).
+func (c *ClientWithResponses) ChatsIdCallsCallIdBotsPostWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdBotsPostParams, body ChatsIdCallsCallIdBotsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsPostResponse, error) {
+	rsp, err := c.ChatsIdCallsCallIdBotsPost(ctx, id, callId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdCallsCallIdBotsPostResponse(rsp)
+}
+
+// ChatsIdCallsCallIdBotsBotDeleteWithResponse Remove a bot from a call
+//
+// Takes a bot out of a call at once, or cancels its invitation. For who started the call. Removing it again changes nothing.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /chats/{id}/calls/{call_id}/bots/{bot} (the `ChatsIdCallsCallIdBotsBotDelete` operationId).
+func (c *ClientWithResponses) ChatsIdCallsCallIdBotsBotDeleteWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotDeleteParams, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsBotDeleteResponse, error) {
+	rsp, err := c.ChatsIdCallsCallIdBotsBotDelete(ctx, id, callId, bot, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdCallsCallIdBotsBotDeleteResponse(rsp)
+}
+
+// ChatsIdCallsCallIdBotsBotConsentPutWithBodyWithResponse Let a bot hear you, or not
+//
+// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /chats/{id}/calls/{call_id}/bots/{bot}/consent (the `ChatsIdCallsCallIdBotsBotConsentPut` operationId).
+func (c *ClientWithResponses) ChatsIdCallsCallIdBotsBotConsentPutWithBodyWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsBotConsentPutResponse, error) {
+	rsp, err := c.ChatsIdCallsCallIdBotsBotConsentPutWithBody(ctx, id, callId, bot, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdCallsCallIdBotsBotConsentPutResponse(rsp)
+}
+
+// ChatsIdCallsCallIdBotsBotConsentPutWithResponse Let a bot hear you, or not
+//
+// Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /chats/{id}/calls/{call_id}/bots/{bot}/consent (the `ChatsIdCallsCallIdBotsBotConsentPut` operationId).
+func (c *ClientWithResponses) ChatsIdCallsCallIdBotsBotConsentPutWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, bot BotPath, params *ChatsIdCallsCallIdBotsBotConsentPutParams, body ChatsIdCallsCallIdBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdBotsBotConsentPutResponse, error) {
+	rsp, err := c.ChatsIdCallsCallIdBotsBotConsentPut(ctx, id, callId, bot, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdCallsCallIdBotsBotConsentPutResponse(rsp)
+}
+
+// ChatsIdCallsCallIdConsentGetWithResponse Read who a call's bots hear
+//
+// For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /chats/{id}/calls/{call_id}/consent (the `ChatsIdCallsCallIdConsentGet` operationId).
+func (c *ClientWithResponses) ChatsIdCallsCallIdConsentGetWithResponse(ctx context.Context, id ChatIdPath, callId CallIdPath, params *ChatsIdCallsCallIdConsentGetParams, reqEditors ...RequestEditorFn) (*ChatsIdCallsCallIdConsentGetResponse, error) {
+	rsp, err := c.ChatsIdCallsCallIdConsentGet(ctx, id, callId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdCallsCallIdConsentGetResponse(rsp)
 }
 
 // ChatsIdCallsCallIdDeclinePostWithResponse Decline a call
@@ -125735,6 +130015,51 @@ func (c *ClientWithResponses) GuestCallGetWithResponse(ctx context.Context, para
 		return nil, err
 	}
 	return ParseGuestCallGetResponse(rsp)
+}
+
+// GuestCallBotsBotConsentPutWithBodyWithResponse Let a bot hear you, or not, as a guest
+//
+// Tells whether the guest lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. 410 ConsentBotGone once the bot left, GuestCallEnded once the call ended: only the latter ends the visit.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /guest/call/bots/{bot}/consent (the `GuestCallBotsBotConsentPut` operationId).
+func (c *ClientWithResponses) GuestCallBotsBotConsentPutWithBodyWithResponse(ctx context.Context, bot BotPath, params *GuestCallBotsBotConsentPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GuestCallBotsBotConsentPutResponse, error) {
+	rsp, err := c.GuestCallBotsBotConsentPutWithBody(ctx, bot, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGuestCallBotsBotConsentPutResponse(rsp)
+}
+
+// GuestCallBotsBotConsentPutWithResponse Let a bot hear you, or not, as a guest
+//
+// Tells whether the guest lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. 410 ConsentBotGone once the bot left, GuestCallEnded once the call ended: only the latter ends the visit.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /guest/call/bots/{bot}/consent (the `GuestCallBotsBotConsentPut` operationId).
+func (c *ClientWithResponses) GuestCallBotsBotConsentPutWithResponse(ctx context.Context, bot BotPath, params *GuestCallBotsBotConsentPutParams, body GuestCallBotsBotConsentPutJSONRequestBody, reqEditors ...RequestEditorFn) (*GuestCallBotsBotConsentPutResponse, error) {
+	rsp, err := c.GuestCallBotsBotConsentPut(ctx, bot, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGuestCallBotsBotConsentPutResponse(rsp)
+}
+
+// GuestCallConsentGetWithResponse Read who a call's bots hear, as a guest
+//
+// For each bot that joined the call the guest is in: why it joined, its privacy terms, the guest's own answer, and the people whose audio it gets. Read it again on the media server's bots_changed frame, and after joining. 410 GuestCallEnded once the call ended.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /guest/call/consent (the `GuestCallConsentGet` operationId).
+func (c *ClientWithResponses) GuestCallConsentGetWithResponse(ctx context.Context, params *GuestCallConsentGetParams, reqEditors ...RequestEditorFn) (*GuestCallConsentGetResponse, error) {
+	rsp, err := c.GuestCallConsentGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGuestCallConsentGetResponse(rsp)
 }
 
 // GuestCallJoinPostWithBodyWithResponse Join a call as a guest
@@ -132353,6 +136678,337 @@ func ParseCalendarsEventsIdCallPostResponse(rsp *http.Response) (*CalendarsEvent
 	return response, nil
 }
 
+// ParseCalendarsEventsIdCallBotsPostResponse parses an HTTP response from a CalendarsEventsIdCallBotsPostWithResponse call
+func ParseCalendarsEventsIdCallBotsPostResponse(rsp *http.Response) (*CalendarsEventsIdCallBotsPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CalendarsEventsIdCallBotsPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CallsrestBotInvitationOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503TheMediaServerOfTheCallTakesNoBotNoMediaServer
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCalendarsEventsIdCallBotsBotDeleteResponse parses an HTTP response from a CalendarsEventsIdCallBotsBotDeleteWithResponse call
+func ParseCalendarsEventsIdCallBotsBotDeleteResponse(rsp *http.Response) (*CalendarsEventsIdCallBotsBotDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CalendarsEventsIdCallBotsBotDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCalendarsEventsIdCallBotsBotConsentPutResponse parses an HTTP response from a CalendarsEventsIdCallBotsBotConsentPutWithResponse call
+func ParseCalendarsEventsIdCallBotsBotConsentPutResponse(rsp *http.Response) (*CalendarsEventsIdCallBotsBotConsentPutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CalendarsEventsIdCallBotsBotConsentPutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallsrestConsentOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error410TheBotLeftOrTheCallEndedConsentBotGone
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCalendarsEventsIdCallConsentGetResponse parses an HTTP response from a CalendarsEventsIdCallConsentGetWithResponse call
+func ParseCalendarsEventsIdCallConsentGetResponse(rsp *http.Response) (*CalendarsEventsIdCallConsentGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CalendarsEventsIdCallConsentGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallsrestConsentsOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error409TheCallerHasNoDeviceInTheCallConsentNotInCall
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error410TheCallEndedConsentBotGone
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseCalendarsEventsIdCallEndPostResponse parses an HTTP response from a CalendarsEventsIdCallEndPostWithResponse call
 func ParseCalendarsEventsIdCallEndPostResponse(rsp *http.Response) (*CalendarsEventsIdCallEndPostResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -134302,6 +138958,344 @@ func ParseCalendarsIdSubscriptionPutResponse(rsp *http.Response) (*CalendarsIdSu
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsBotsGetResponse parses an HTTP response from a CallsBotsGetWithResponse call
+func ParseCallsBotsGetResponse(rsp *http.Response) (*CallsBotsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsBotsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallbotsListOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsBotsBotGetResponse parses an HTTP response from a CallsBotsBotGetWithResponse call
+func ParseCallsBotsBotGetResponse(rsp *http.Response) (*CallsBotsBotGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsBotsBotGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallbotsCallOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheBotWasNotInvitedToThisCall
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsBotsBotJoinPostResponse parses an HTTP response from a CallsBotsBotJoinPostWithResponse call
+func ParseCallsBotsBotJoinPostResponse(rsp *http.Response) (*CallsBotsBotJoinPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsBotsBotJoinPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallbotsAccessOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheBotWasNotInvitedToThisCall
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503NoMediaServerCanCarryTheCallForNowNoMediaServer
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsBotsBotLeavePostResponse parses an HTTP response from a CallsBotsBotLeavePostWithResponse call
+func ParseCallsBotsBotLeavePostResponse(rsp *http.Response) (*CallsBotsBotLeavePostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsBotsBotLeavePostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheBotWasNotInvitedToThisCall
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
 		var dest Error408
@@ -137173,6 +142167,337 @@ func ParseChatsIdCallsCurrentGetResponse(rsp *http.Response) (*ChatsIdCallsCurre
 			return nil, err
 		}
 		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseChatsIdCallsCallIdBotsPostResponse parses an HTTP response from a ChatsIdCallsCallIdBotsPostWithResponse call
+func ParseChatsIdCallsCallIdBotsPostResponse(rsp *http.Response) (*ChatsIdCallsCallIdBotsPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ChatsIdCallsCallIdBotsPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CallsrestBotInvitationOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403TheCallerDidNotStartTheCallNotAllowedToManageBot
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503TheMediaServerOfTheCallTakesNoBotNoMediaServer
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseChatsIdCallsCallIdBotsBotDeleteResponse parses an HTTP response from a ChatsIdCallsCallIdBotsBotDeleteWithResponse call
+func ParseChatsIdCallsCallIdBotsBotDeleteResponse(rsp *http.Response) (*ChatsIdCallsCallIdBotsBotDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ChatsIdCallsCallIdBotsBotDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403TheCallerDidNotStartTheCallNotAllowedToManageBot
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseChatsIdCallsCallIdBotsBotConsentPutResponse parses an HTTP response from a ChatsIdCallsCallIdBotsBotConsentPutWithResponse call
+func ParseChatsIdCallsCallIdBotsBotConsentPutResponse(rsp *http.Response) (*ChatsIdCallsCallIdBotsBotConsentPutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ChatsIdCallsCallIdBotsBotConsentPutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallsrestConsentOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error410TheBotLeftOrTheCallEndedConsentBotGone
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseChatsIdCallsCallIdConsentGetResponse parses an HTTP response from a ChatsIdCallsCallIdConsentGetWithResponse call
+func ParseChatsIdCallsCallIdConsentGetResponse(rsp *http.Response) (*ChatsIdCallsCallIdConsentGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ChatsIdCallsCallIdConsentGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallsrestConsentsOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error409TheCallerHasNoDeviceInTheCallConsentNotInCall
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error410TheCallEndedConsentBotGone
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest Error422
@@ -150471,6 +155796,212 @@ func ParseGuestCallGetResponse(rsp *http.Response) (*GuestCallGetResponse, error
 			return nil, err
 		}
 		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGuestCallBotsBotConsentPutResponse parses an HTTP response from a GuestCallBotsBotConsentPutWithResponse call
+func ParseGuestCallBotsBotConsentPutResponse(rsp *http.Response) (*GuestCallBotsBotConsentPutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GuestCallBotsBotConsentPutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallsrestConsentOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error401TheSessionIsOverUnknownOrOfAnotherGuestACodeIsNeededGuestSessionInvalid
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGuestCallConsentGetResponse parses an HTTP response from a GuestCallConsentGetWithResponse call
+func ParseGuestCallConsentGetResponse(rsp *http.Response) (*GuestCallConsentGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GuestCallConsentGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CallsrestConsentsOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error401TheSessionIsOverUnknownOrOfAnotherGuestACodeIsNeededGuestSessionInvalid
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
 		var dest Error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded

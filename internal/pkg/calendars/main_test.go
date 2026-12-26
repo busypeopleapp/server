@@ -1,6 +1,8 @@
 package calendars_test
 
 import (
+	"context"
+	"slices"
 	"testing"
 	"time"
 
@@ -15,6 +17,7 @@ import (
 	"busypeople.tech/server/internal/pkg/calendars"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
@@ -37,9 +40,27 @@ type mocks struct {
 	plans             *calendarsMocks.Plans
 	guests            *calendarsMocks.Guests
 	chats             *calendarsMocks.Chats
+	callBots          *calendarsMocks.CallBots
 	cache             *cachestoreMocks.Storer
 	read              pgxmock.PgxConnIface
 	write             pgxmock.PgxConnIface
+	// bots are the members who are bots that join calls.
+	bots []types.IDV7
+}
+
+func (m *mocks) botsAmong(
+	_ context.Context,
+	_ types.IDV7,
+	users []types.IDV7,
+	_ ...pgx.Tx,
+) (map[types.IDV7]integrations.Integration, error) {
+	out := map[types.IDV7]integrations.Integration{}
+	for _, u := range users {
+		if slices.Contains(m.bots, u) {
+			out[u] = integrations.Integration{Bot: u}
+		}
+	}
+	return out, nil
 }
 
 func getInstance(t testing.TB) (*calendars.Instance, *mocks) {
@@ -58,6 +79,7 @@ func getInstance(t testing.TB) (*calendars.Instance, *mocks) {
 		plans:             calendarsMocks.NewPlans(t),
 		guests:            calendarsMocks.NewGuests(t),
 		chats:             calendarsMocks.NewChats(t),
+		callBots:          calendarsMocks.NewCallBots(t),
 		cache:             cachestoreMocks.NewStorer(t),
 		read:              read,
 		write:             write,
@@ -71,12 +93,17 @@ func getInstance(t testing.TB) (*calendars.Instance, *mocks) {
 	m.chats.On("EndEventCalls", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).
 		Return(nil).
 		Maybe()
+	// Attendees are people unless a test makes some bots.
+	m.callBots.EXPECT().CallBots(mock.Anything, mock.Anything, mock.Anything, mock.Anything).
+		RunAndReturn(m.botsAmong).
+		Maybe()
+	m.callBots.EXPECT().CallBots(mock.Anything, mock.Anything, mock.Anything).RunAndReturn(m.botsAmong).Maybe()
 	// Nicknames are used unless a test says otherwise.
 	m.workspaceSettings.On("Bool", mock.Anything, mock.Anything, workspacesettings.UseNicknames).
 		Return(true, nil).
 		Maybe()
 	return calendars.New(m.broker, m.workspaceSettings, m.projects, m.workspaces, m.users, m.mailing, m.workHours,
-		m.notifications, m.integrations, m.plans, m.guests, m.chats, dbDriver, m.cache, zap.NewNop()), m
+		m.notifications, m.integrations, m.plans, m.guests, m.chats, m.callBots, dbDriver, m.cache, zap.NewNop()), m
 }
 
 // enabled expects calendars to be read as on (or off) for a workspace.

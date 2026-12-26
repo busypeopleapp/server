@@ -24,6 +24,7 @@ type node struct {
 	guests  []callcontrol.GuestRemoved
 	devices []callcontrol.DeviceRemoved
 	rooms   []callcontrol.Room
+	bots    []callcontrol.BotChanged
 }
 
 func (n *node) Configure(c callcontrol.Config) { n.do(func() { n.configs = append(n.configs, c) }) }
@@ -36,6 +37,10 @@ func (n *node) RemoveGuest(r callcontrol.GuestRemoved) {
 
 func (n *node) RemoveDevice(r callcontrol.DeviceRemoved) {
 	n.do(func() { n.devices = append(n.devices, r) })
+}
+
+func (n *node) ChangeBot(b callcontrol.BotChanged) {
+	n.do(func() { n.bots = append(n.bots, b) })
 }
 
 func (n *node) Rooms() []callcontrol.Room {
@@ -80,7 +85,9 @@ func connect(t testing.TB, handler callcontrol.Handler, tm callcontrol.Timings) 
 		}
 	}
 	c := callcontrol.NewClient(dial, handler,
-		callcontrol.Identity{Version: "1.2.3", PublicIPs: []string{"192.0.2.1"}}, tm, zap.NewNop())
+		callcontrol.Identity{
+			Version: "1.2.3", PublicIPs: []string{"192.0.2.1"}, Features: []string{callcontrol.FeatureBots},
+		}, tm, zap.NewNop())
 	run(t, c)
 	return c, a
 }

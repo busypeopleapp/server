@@ -22,7 +22,8 @@ import (
 
 // Limits of invitations.
 const (
-	// MaxAttendees is the most people invited to an event.
+	// MaxAttendees is the most people invited to an event, a bot that joins
+	// calls left out.
 	MaxAttendees = 100
 	// MaxAnswerCommentLength bounds the comment of an answer, in
 	// characters.
@@ -253,42 +254,53 @@ func (i *Instance) invitedTo(
 }
 
 // checkAttendees checks who an organizer invites: active members of the
-// workspace, at most [MaxAttendees], the organizer left out.
+// workspace, at most [MaxAttendees] and one bot that joins calls
+// ([ErrTooManyBots]), the organizer left out. Returns how many are people.
 func (i *Instance) checkAttendees(
 	ctx context.Context,
 	workspace, organizer types.IDV7,
 	list []types.IDV7,
-) ([]types.IDV7, error) {
+) ([]types.IDV7, int, error) {
 	out := make([]types.IDV7, 0, len(list))
 	for _, u := range list {
 		if u != organizer && !slices.Contains(out, u) {
 			out = append(out, u)
 		}
 	}
-	if len(out) > MaxAttendees {
-		return nil, ErrInvalidAttendees
+	if len(out) > MaxAttendees+1 {
+		return nil, 0, ErrInvalidAttendees
 	}
 	if len(out) == 0 {
-		return out, nil
+		return out, 0, nil
 	}
 	members, err := i.workspaces.ActiveMembersIn(ctx, workspace, out)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	if len(members) != len(out) {
-		return nil, ErrInvalidAttendees
+		return nil, 0, ErrInvalidAttendees
 	}
-	return out, nil
+	people, bots, err := i.splitBots(ctx, nil, workspace, out)
+	switch {
+	case err != nil:
+		return nil, 0, err
+	case len(bots) > 1:
+		return nil, 0, ErrTooManyBots
+	case len(people) > MaxAttendees:
+		return nil, 0, ErrInvalidAttendees
+	}
+	return out, len(people), nil
 }
 
 // setAttendees makes `list` the attendees of an event; returns who was
 // added and who was taken off.
 func (i *Instance) setAttendees(
 	ctx context.Context,
-	q repository.Querier,
+	o *op,
 	e Event,
 	list []types.IDV7,
 ) ([]types.IDV7, []types.IDV7, error) {
+	q := o.q
 	before, _, err := i.attendees(ctx, q, e.Workspace, []types.IDV7{e.ID})
 	if err != nil {
 		return nil, nil, err
@@ -303,6 +315,9 @@ func (i *Instance) setAttendees(
 		Workspace: e.Workspace, Event: e.ID, Users: list,
 	}); err != nil {
 		return nil, nil, i.dbErr("invite attendees", err)
+	}
+	if err = i.acceptForBots(ctx, o, e.Workspace, e.ID, list); err != nil {
+		return nil, nil, err
 	}
 	var added []types.IDV7
 	for _, u := range list {
@@ -484,7 +499,7 @@ func (i *Instance) afterUpdate(
 	actor Actor,
 ) ([]types.IDV7, error) {
 	q, before := o.q, t.event
-	invites, err := i.checkSize(ctx, q, before, params, actor)
+	invites, err := i.checkSize(ctx, o, before, params, actor)
 	if err != nil {
 		return nil, err
 	}
@@ -499,6 +514,9 @@ func (i *Instance) afterUpdate(
 	if err = i.askAgain(ctx, q, t, changed, timing, actor); err != nil {
 		return nil, err
 	}
+	if err = i.acceptForBots(ctx, o, before.Workspace, t.asked(changed), invited); err != nil {
+		return nil, err
+	}
 	var added []types.IDV7
 	if params.Attendees != nil {
 		if invited, added, err = i.replaceAttendees(ctx, o, changed, invited, *params.Attendees, actor); err != nil {
@@ -511,7 +529,7 @@ func (i *Instance) afterUpdate(
 		kind = mails.CalendarCancelled
 	}
 	if shared || changed.Description != ref.Description {
-		if err = i.notify(ctx, o.tx, changed, kind, invited, nil, timing && kind == mails.CalendarUpdated); err != nil {
+		if err = i.notify(ctx, o, changed, kind, invited, nil, timing && kind == mails.CalendarUpdated); err != nil {
 			return nil, err
 		}
 	}
@@ -533,7 +551,7 @@ func (i *Instance) checkInvited(
 	params EventParams,
 	actor Actor,
 ) ([]types.IDV7, []ExternalInvite, error) {
-	invited, err := i.checkAttendees(ctx, workspace, actor.User, params.Attendees)
+	invited, people, err := i.checkAttendees(ctx, workspace, actor.User, params.Attendees)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -541,7 +559,7 @@ func (i *Instance) checkInvited(
 	if err != nil {
 		return nil, nil, err
 	}
-	if len(invited)+len(external) > MaxAttendees {
+	if people+len(external) > MaxAttendees {
 		return nil, nil, ErrInvalidAttendees
 	}
 	if err = checkCallChoices(slicesteroid.Map(external, func(in ExternalInvite) *bool {
@@ -560,7 +578,7 @@ func (i *Instance) checkInvited(
 // [MaxAttendees] people, members and external ones together.
 func (i *Instance) checkSize(
 	ctx context.Context,
-	q repository.Querier,
+	o *op,
 	e Event,
 	params UpdateEventParams,
 	actor Actor,
@@ -568,13 +586,12 @@ func (i *Instance) checkSize(
 	if params.Attendees == nil && params.External == nil {
 		return nil, nil
 	}
-	if err := i.loadInvited(ctx, q, &e); err != nil {
+	if err := i.loadInvited(ctx, o.q, &e); err != nil {
 		return nil, err
 	}
-	members, external := len(e.Attendees), len(e.External)
+	members, external := slicesteroid.Map(e.Attendees, func(a Attendee) types.IDV7 { return a.User }), len(e.External)
 	if params.Attendees != nil {
-		list := slices.DeleteFunc(unique(*params.Attendees), func(u types.IDV7) bool { return u == actor.User })
-		members = len(list)
+		members = slices.DeleteFunc(unique(*params.Attendees), func(u types.IDV7) bool { return u == actor.User })
 	}
 	var invites *[]ExternalInvite
 	if params.External != nil {
@@ -584,7 +601,11 @@ func (i *Instance) checkSize(
 		}
 		invites, external = &list, len(list)
 	}
-	if members+external > MaxAttendees {
+	people, _, err := i.splitBots(ctx, o, e.Workspace, members)
+	if err != nil {
+		return nil, err
+	}
+	if len(people)+external > MaxAttendees {
 		return nil, ErrInvalidAttendees
 	}
 	return invites, nil
@@ -630,6 +651,14 @@ func (i *Instance) askAgain(
 	return nil
 }
 
+// asked is the event whose attendees [Instance.askAgain] asks again.
+func (t target) asked(changed Event) types.IDV7 {
+	if t.scope == ScopeOne {
+		return t.event.ID
+	}
+	return changed.ID
+}
+
 // replaceAttendees makes `list` the attendees of an event, by its
 // organizer, and mails who is invited and who is no longer. Returns who
 // was invited before and still is, and who was added.
@@ -640,21 +669,21 @@ func (i *Instance) replaceAttendees(
 	before, list []types.IDV7,
 	actor Actor,
 ) ([]types.IDV7, []types.IDV7, error) {
-	list, err := i.checkAttendees(ctx, e.Workspace, actor.User, list)
+	list, _, err := i.checkAttendees(ctx, e.Workspace, actor.User, list)
 	if err != nil {
 		return nil, nil, err
 	}
-	added, removed, err := i.setAttendees(ctx, o.q, e, list)
+	added, removed, err := i.setAttendees(ctx, o, e, list)
 	if err != nil {
 		return nil, nil, err
 	}
-	if err = i.notify(ctx, o.tx, e, mails.CalendarInvited, added, nil, false); err != nil {
+	if err = i.notify(ctx, o, e, mails.CalendarInvited, added, nil, false); err != nil {
 		return nil, nil, err
 	}
-	if err = i.notifyInvited(ctx, o.tx, e, added, actor); err != nil {
+	if err = i.notifyInvited(ctx, o, e, added, actor); err != nil {
 		return nil, nil, err
 	}
-	if err = i.notify(ctx, o.tx, e, mails.CalendarCancelled, removed, nil, false); err != nil {
+	if err = i.notify(ctx, o, e, mails.CalendarCancelled, removed, nil, false); err != nil {
 		return nil, nil, err
 	}
 	kept := make([]types.IDV7, 0, len(before))
@@ -711,11 +740,11 @@ func answerOf(
 	return repository.CalendarAnswerNeedsAction
 }
 
-// notify mails attendees about an event (or its occurrence at
+// notify mails attendees, but the bots that join calls, about an event (or its occurrence at
 // `occurrence`), in the transaction of the change, when mailing is on.
 func (i *Instance) notify(
 	ctx context.Context,
-	tx pgx.Tx,
+	o *op,
 	e Event,
 	kind mails.CalendarMailKind,
 	to []types.IDV7,
@@ -725,6 +754,11 @@ func (i *Instance) notify(
 	if len(to) == 0 || !i.mailing.Enabled(ctx) {
 		return nil
 	}
+	to, _, err := i.splitBots(ctx, o, e.Workspace, to)
+	if err != nil || len(to) == 0 {
+		return err
+	}
+	tx := o.tx
 	w, err := i.workspaces.Get(ctx, e.Workspace, tx)
 	if err != nil {
 		return fmt.Errorf("failed to load the workspace: %w", err)

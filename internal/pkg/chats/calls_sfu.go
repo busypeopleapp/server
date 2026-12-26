@@ -85,4 +85,6 @@ const (
 	handlerCallDeviceLeft   = "chats_call_device_left"
 	handlerCallQuotaReached = "chats_call_quota_reached"
 	handlerCallNodeLost     = "chats_call_node_lost"
+	handlerCallBotState     = "chats_call_bot_state"
+	handlerCallAudioRefused = "chats_call_audio_refused"
 )

@@ -29,43 +29,47 @@ Frames are JSON text frames with a `type`. A request that expects a reply carrie
 
 ### Browser → SFU
 
-| Frame              | Fields                                                  | Effect                                                                                                                  |
-|--------------------|---------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| `join`             | `token`                                                 | Enters the room named by the token. Reply: `joined`.                                                                    |
-| `publish_offer`    | `sdp`                                                   | Offer of the publish connection. Send it again to add or remove a track, and for ICE restarts. Reply: `publish_answer`. |
-| `subscribe_answer` | `sdp`                                                   | Answer to the last `subscribe_offer`.                                                                                   |
-| `candidate`        | `pc` (`publish` or `subscribe`), `candidate`            | Trickle ICE: an `RTCIceCandidateInit`, or `null` at the end of gathering.                                               |
-| `mute`             | `source` (`audio`, `video` or `screen`), `muted`        | The source is turned off or on. The track stays negotiated.                                                             |
-| `layer`            | `user`, `device`, `quality` (`low`, `medium` or `high`) | Simulcast layer to receive of that device's video. Defaults to `medium`.                                                |
-| `refresh`          | `token`                                                 | A new token for the same room and device. Replaces the session's expiry.                                                |
-| `leave`            |                                                         | Leaves the room now. The SFU closes the socket with 1000.                                                               |
-| `ping`             |                                                         | Reply: `pong`.                                                                                                          |
+| Frame              | Fields                                                  | Effect                                                                                                                                                             |
+|--------------------|---------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `join`             | `token`                                                 | Enters the room named by the token. Reply: `joined`.                                                                                                               |
+| `publish_offer`    | `sdp`                                                   | Offer of the publish connection. Send it again to add or remove a track, and for ICE restarts. Reply: `publish_answer`.                                            |
+| `subscribe_answer` | `sdp`                                                   | Answer to the last `subscribe_offer`.                                                                                                                              |
+| `candidate`        | `pc` (`publish` or `subscribe`), `candidate`            | Trickle ICE: an `RTCIceCandidateInit`, or `null` at the end of gathering.                                                                                          |
+| `mute`             | `source` (`audio`, `video` or `screen`), `muted`        | The source is turned off or on. The track stays negotiated.                                                                                                        |
+| `layer`            | `user`, `device`, `quality` (`low`, `medium` or `high`) | Simulcast layer to receive of that device's video. Defaults to `medium`.                                                                                           |
+| `refresh`          | `token`                                                 | A new token for the same room and device. Replaces the session's expiry.                                                                                           |
+| `refuse_audio`     | `bot`, `answer_number`                                  | Stops the audio of the caller to a bot at once, on all their devices. `answer_number` is the last answer the client knows (0 without one). Reply: `audio_refused`. |
+| `leave`            |                                                         | Leaves the room now. The SFU closes the socket with 1000.                                                                                                          |
+| `ping`             |                                                         | Reply: `pong`.                                                                                                                                                     |
 
 ### SFU → browser
 
-| Frame                | Fields                                              | Meaning                                                                                                                                               |
-|----------------------|-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `joined`             | `session`, `participants: [{user, device, tracks}]` | Reply to `join`: the other devices already in the room, with their tracks.                                                                            |
-| `publish_answer`     | `sdp`                                               | Answer to `publish_offer`.                                                                                                                            |
-| `subscribe_offer`    | `sdp`                                               | Offer of the subscribe connection, sent again whenever the forwarded tracks change. Only one is outstanding at a time: the next waits for its answer. |
-| `candidate`          | `pc`, `candidate`                                   | The SFU's ICE candidates; `null` ends gathering.                                                                                                      |
-| `participant_joined` | `user`, `device`                                    | A device joined.                                                                                                                                      |
-| `tracks`             | `user`, `device`, `tracks: [{id, source, muted}]`   | A device's tracks changed. Sent before the `subscribe_offer` that carries the change.                                                                 |
-| `muted`              | `user`, `device`, `source`, `muted`                 | A device turned a source off or on.                                                                                                                   |
-| `screen_taken`       | `user`, `device`                                    | To the device sharing its screen when another starts sharing (`user`, `device`): stop sharing (`replaceTrack(null)`). Its screen is already muted.    |
-| `speaking`           | `user`, `device`, `level`                           | Audio level of a device, 0 (silence) to 127 (loudest). At most every 300 ms per device, only when it changes.                                         |
-| `participant_left`   | `user`, `device`                                    | A device left, or its socket dropped and it did not come back within 10 s.                                                                            |
-| `pong`               |                                                     | Reply to `ping`.                                                                                                                                      |
-| `error`              | `code`, `message`, `re`                             | A request failed. The session stays open unless a close follows.                                                                                      |
+| Frame                | Fields                                              | Meaning                                                                                                                                                                         |
+|----------------------|-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `joined`             | `session`, `participants: [{user, device, tracks}]` | Reply to `join`: the other devices already in the room, with their tracks.                                                                                                      |
+| `publish_answer`     | `sdp`                                               | Answer to `publish_offer`.                                                                                                                                                      |
+| `subscribe_offer`    | `sdp`                                               | Offer of the subscribe connection, sent again whenever the forwarded tracks change. Only one is outstanding at a time: the next waits for its answer.                           |
+| `candidate`          | `pc`, `candidate`                                   | The SFU's ICE candidates; `null` ends gathering.                                                                                                                                |
+| `participant_joined` | `user`, `device`                                    | A device joined.                                                                                                                                                                |
+| `tracks`             | `user`, `device`, `tracks: [{id, source, muted}]`   | A device's tracks changed. Sent before the `subscribe_offer` that carries the change.                                                                                           |
+| `muted`              | `user`, `device`, `source`, `muted`                 | A device turned a source off or on.                                                                                                                                             |
+| `screen_taken`       | `user`, `device`                                    | To the device sharing its screen when another starts sharing (`user`, `device`): stop sharing (`replaceTrack(null)`). Its screen is already muted.                              |
+| `speaking`           | `user`, `device`, `level`                           | Audio level of a device, 0 (silence) to 127 (loudest). At most every 300 ms per device, only when it changes.                                                                   |
+| `participant_left`   | `user`, `device`                                    | A device left, or its socket dropped and it did not come back within 10 s.                                                                                                      |
+| `bots_changed`       | `call`, `bot`, `reason`                             | A bot of the call came or left (`reason`: `removed`, `left`, `expired`, `integration_off`), or whom it hears changed: read the consents again from the API. Never sent to bots. |
+| `audio_refused`      | `bot`, `answer_number`                              | Reply to `refuse_audio`: the bot gets no audio of the caller any more.                                                                                                          |
+| `pong`               |                                                     | Reply to `ping`.                                                                                                                                                                |
+| `error`              | `code`, `message`, `re`                             | A request failed. The session stays open unless a close follows.                                                                                                                |
 
 Error codes:
 
-| Code                  | When                                                                        |
-|-----------------------|-----------------------------------------------------------------------------|
-| `bad_sdp`             | An offer or answer could not be applied, or no subscribe offer was waiting. |
-| `kind_not_allowed`    | A publish offer sends video in an audio call.                               |
-| `unknown_participant` | A `layer` frame names a device that is not in the room.                     |
-| `not_joined`          | A request came before `join`. The socket then closes with 4400.             |
+| Code                  | When                                                                                                     |
+|-----------------------|----------------------------------------------------------------------------------------------------------|
+| `bad_sdp`             | An offer or answer could not be applied, or no subscribe offer was waiting.                              |
+| `kind_not_allowed`    | A publish offer sends video in an audio call.                                                            |
+| `unknown_participant` | A `layer` frame names a device that is not in the room.                                                  |
+| `unknown_bot`         | A `refuse_audio` frame names a bot that is not in the room. When it may still come, the refusal is kept. |
+| `not_joined`          | A request came before `join`. The socket then closes with 4400.                                          |
 
 ### Close codes
 
@@ -76,11 +80,23 @@ Error codes:
 | 1011 | SFU failure.                                                                                                                                                                                                                          |
 | 4400 | A frame is not JSON, or a request is out of order (an offer before `join`).                                                                                                                                                           |
 | 4401 | The token is invalid, expired, or for another room or device; or the API was told that this device of a guest left. Ask the API for another token.                                                                                    |
-| 4403 | A guest (someone from outside the workspace) lost access to the call: do not reconnect.                                                                                                                                               |
+| 4403 | A guest (someone from outside the workspace) lost access to the call, or a bot left it: do not reconnect.                                                                                                                             |
 | 4408 | No `join` within 5 s, or a socket silent for 60 s.                                                                                                                                                                                    |
 | 4409 | Replaced by a newer session of the same device.                                                                                                                                                                                       |
 | 4410 | The call ended. The close reason is the call's `end_reason`: `empty`, `initiator`, `admin`, `quota` (the workspace used up its monthly call hours), `missed`, `declined` or `expired` (12 h); `ended` when the SFU does not know why. |
 | 4413 | The call is full: the room has as many people as the token allows.                                                                                                                                                                    |
+
+## Bots
+
+An integration's bot joins with the token its [routes](../../internal/pkg/rest/resources/callbots/README.md) give, and the same protocol:
+
+- It only listens: it publishes nothing (`publish_offer` is refused), and gets audio tracks only.
+- It gets the audio of the people who accepted it, and of nobody else. The SFU enforces it: a person's audio is not forwarded until the API tells they accepted.
+- `tracks`, `muted` and `speaking` tell it nothing of videos and screens, nor how loud those it does not hear are.
+- It does not count in the size of the call. It appears neither among the participants of `joined` nor in `participant_joined` and `participant_left`: clients read the bots of a call from the API.
+- Its socket closes with 4403 once it left the call or was removed. After a lost connection, join again on the API for a token.
+
+A client that gets `refuse_audio: true` with its access uses `refuse_audio` to refuse a bot, then records the answer on the API. An SFU without it takes no bot.
 
 ## Media
 

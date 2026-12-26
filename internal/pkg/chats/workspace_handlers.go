@@ -94,6 +94,9 @@ func (i *Instance) onWorkspaceRemovedMember(ctx context.Context, tx pgx.Tx, env 
 	if err != nil {
 		return err
 	}
+	if err = i.removeMemberBots(ctx, tx, msg.WorkspaceID, msg.UserID); err != nil {
+		return err
+	}
 	return i.OnWorkspaceMemberChanged(ctx, msg.WorkspaceID, msg.UserID, false, tx)
 }
 

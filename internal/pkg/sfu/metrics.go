@@ -10,7 +10,7 @@ ENUM(
 active        // gauge: Call rooms open on this SFU
 participants  // gauge: Devices in the call rooms of this SFU
 joins_total   // counter: Sessions that joined a room: new devices, and devices reconnecting
-leaves_total  // counter[reason]: Devices that left a room, by reason: left (they said so), timeout (their session dropped and did not come back), removed (a guest who lost access) or call_ended
+leaves_total  // counter[reason]: Devices that left a room, by reason: left (they said so), timeout (their session dropped and did not come back), removed (a guest who lost access, or a bot that left the call) or call_ended
 ).
 */
 type RoomsMetric string

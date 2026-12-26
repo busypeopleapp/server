@@ -106,14 +106,20 @@ A connection closes with 4401 when its key was revoked, and with 4409 when anoth
 
 ### Comparing the rooms
 
-| The SFU has       | The database has               | Result                                                     |
-|-------------------|--------------------------------|------------------------------------------------------------|
-| A room            | An ended call, or none         | `call_ended`                                               |
-| A guest's device  | That device not in the call    | `device_removed`                                           |
-| A member's device | That device not in the call    | Nothing                                                    |
-| No such device    | A device in a call of the node | It leaves the call when the SFU lacks it twice, 30 s apart |
+| The SFU has       | The database has                   | Result                                                          |
+|-------------------|------------------------------------|-----------------------------------------------------------------|
+| A room            | An ended call, or none             | `call_ended`                                                    |
+| A guest's device  | That device not in the call        | `device_removed`                                                |
+| A member's device | That device not in the call        | Nothing                                                         |
+| No such device    | A device in a call of the node     | It leaves the call when the SFU lacks it twice, 30 s apart      |
+| No such bot       | A bot said connected               | It is said disconnected when the SFU lacks it twice, 30 s apart |
+| A room            | Bots invited to its call, or in it | `bots` of `welcome`: those that left, everyone's last answer    |
 
-A device that joined less than a minute ago does not leave: it may not have reached the SFU yet. It is looked for again every 30 seconds until it is there, or gone.
+A device that joined less than a minute ago does not leave: it may not have reached the SFU yet. It is looked for again every 30 seconds until it is there, or gone. So is a bot. A room that opens later gets the bots of its call the same way, with `bot_changed`.
+
+### Bots
+
+An SFU tells its `features` when it connects, kept with its status. `TakesBots` says whether it takes [bots](../callcontrol/README.md#bots), and `RoomAccess.Bots` gives it with each access. An older SFU does not: upgrade the SFUs before inviting bots to calls.
 
 ### What a node may do
 
@@ -123,15 +129,15 @@ A device that joined less than a minute ago does not leave: it may not have reac
 
 ### Metrics
 
-| Metric                                   | Type      | Labels              | Description                                                       |
-|------------------------------------------|-----------|---------------------|-------------------------------------------------------------------|
-| `bp_callnodes_control_nodes`             | gauge     | `kind`              | Nodes connected to this API instance                              |
-| `bp_callnodes_control_messages_total`    | counter   | `direction`, `type` | Messages, `in` from the nodes and `out` to them                   |
-| `bp_callnodes_control_ack_seconds`       | histogram | `type`              | Time until a node acknowledged a message                          |
-| `bp_callnodes_control_resyncs_total`     | counter   |                     | Connections of SFUs whose rooms were compared with the calls      |
-| `bp_callnodes_control_differences_total` | counter   | `kind`              | Differences fixed: `call_ended`, `guest_removed` or `device_left` |
-| `bp_callnodes_nodes_lost_total`          | counter   | `kind`              | Nodes lost: down for 5 minutes                                    |
-| `bp_callnodes_nodes_calls_ended_total`   | counter   |                     | Calls ended as their SFU was lost                                 |
+| Metric                                   | Type      | Labels              | Description                                                                   |
+|------------------------------------------|-----------|---------------------|-------------------------------------------------------------------------------|
+| `bp_callnodes_control_nodes`             | gauge     | `kind`              | Nodes connected to this API instance                                          |
+| `bp_callnodes_control_messages_total`    | counter   | `direction`, `type` | Messages, `in` from the nodes and `out` to them                               |
+| `bp_callnodes_control_ack_seconds`       | histogram | `type`              | Time until a node acknowledged a message                                      |
+| `bp_callnodes_control_resyncs_total`     | counter   |                     | Connections of SFUs whose rooms were compared with the calls                  |
+| `bp_callnodes_control_differences_total` | counter   | `kind`              | Differences fixed: `call_ended`, `guest_removed`, `device_left` or `bot_lost` |
+| `bp_callnodes_nodes_lost_total`          | counter   | `kind`              | Nodes lost: down for 5 minutes                                                |
+| `bp_callnodes_nodes_calls_ended_total`   | counter   |                     | Calls ended as their SFU was lost                                             |
 
 ## Dependencies
 

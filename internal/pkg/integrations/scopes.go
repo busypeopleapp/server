@@ -6,10 +6,11 @@ import (
 )
 
 // Scope is what an integration may read or write: `<area>:read` or
-// `<area>:write`. A write scope includes its read scope.
+// `<area>:write`. A write scope includes its read scope. Calls have a read
+// scope only: bots listen.
 type Scope string
 
-// The scopes, a read and a write per area.
+// The scopes, a read and a write per area, but calls.
 const (
 	ScopeTasksRead      Scope = "tasks:read"
 	ScopeTasksWrite     Scope = "tasks:write"
@@ -21,6 +22,7 @@ const (
 	ScopeCalendarsWrite Scope = "calendars:write"
 	ScopeFilesRead      Scope = "files:read"
 	ScopeFilesWrite     Scope = "files:write"
+	ScopeCallsRead      Scope = "calls:read"
 )
 
 // Scopes lists every scope, in the order they are shown.
@@ -30,6 +32,7 @@ var Scopes = []Scope{
 	ScopePagesRead, ScopePagesWrite,
 	ScopeCalendarsRead, ScopeCalendarsWrite,
 	ScopeFilesRead, ScopeFilesWrite,
+	ScopeCallsRead,
 }
 
 // Event is what an integration may receive.
@@ -58,6 +61,10 @@ const (
 	EventEventInvited        Event = "event.invited"
 	EventFileCreated         Event = "file.created"
 	EventFileDeleted         Event = "file.deleted"
+	EventCallInvited         Event = "call.invited"
+	EventCallConsentChanged  Event = "call.consent_changed"
+	EventCallBotRemoved      Event = "call.bot_removed"
+	EventCallEnded           Event = "call.ended"
 	EventInstallationUpdated Event = "installation.updated"
 	EventInstallationDeleted Event = "installation.deleted"
 )
@@ -96,6 +103,10 @@ var eventScopes = map[Event]Scope{
 	EventEventInvited:        ScopeCalendarsRead,
 	EventFileCreated:         ScopeFilesRead,
 	EventFileDeleted:         ScopeFilesRead,
+	EventCallInvited:         ScopeCallsRead,
+	EventCallConsentChanged:  ScopeCallsRead,
+	EventCallBotRemoved:      ScopeCallsRead,
+	EventCallEnded:           ScopeCallsRead,
 	EventInstallationUpdated: eventNoScope,
 	EventInstallationDeleted: eventNoScope,
 }

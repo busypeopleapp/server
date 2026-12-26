@@ -349,9 +349,11 @@ func (i *Instance) tellWaiting(ctx context.Context, link Link, s Session, occurr
 }
 
 // forGuest keeps of a call what a guest is shown: who is in it now, named,
-// and nothing of the channel.
+// its bots, and nothing of the channel.
 func (i *Instance) forGuest(ctx context.Context, w workspaces.Workspace, c chats.Call) chats.Call {
-	out := chats.Call{Workspace: c.Workspace, ID: c.ID, Kind: c.Kind, StartedAt: c.StartedAt, EndedAt: c.EndedAt}
+	out := chats.Call{
+		Workspace: c.Workspace, ID: c.ID, Kind: c.Kind, StartedAt: c.StartedAt, EndedAt: c.EndedAt, Bots: c.Bots,
+	}
 	out.Participants = make([]chats.CallParticipant, 0, len(c.Participants))
 	nicknames, names := i.nicknames(ctx, w.ID()), map[types.IDV7]string{}
 	for _, p := range c.Participants {

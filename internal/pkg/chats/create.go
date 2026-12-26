@@ -133,9 +133,9 @@ func (i *Instance) CreateGroup(ctx context.Context, p CreateGroupParams, tx ...p
 // actor's client adds their devices to the MLS group. With oneself, it is
 // a chat of one member (notes to self), whose peer is the actor. Creating one needs
 // the actor's end-to-end encryption identity, where the workspace allows
-// private chats. With an integration's bot, it is not encrypted (a bot
-// holds no keys): closed, both members active at once, and open to anyone
-// but another bot (ErrBotInPrivate). A direct chat the actor hid shows
+// private chats. With an integration's bot, whoever of the two opens it, it
+// is not encrypted (a bot holds no keys): closed, both members active at
+// once, and open to anyone but another bot (ErrBotInPrivate). A direct chat the actor hid shows
 // again.
 func (i *Instance) OpenDirect(
 	ctx context.Context,
@@ -335,8 +335,8 @@ func (i *Instance) otherMembers(
 	return out, nil
 }
 
-// directWithBot tells whether a direct chat is with an integration's bot,
-// refusing one between two bots.
+// directWithBot tells whether a direct chat has an integration's bot in it,
+// either of the two, refusing one between two bots.
 func (i *Instance) directWithBot(ctx context.Context, actor Actor, other types.IDV7) (bool, error) {
 	if other == actor.User {
 		return false, nil
@@ -348,7 +348,7 @@ func (i *Instance) directWithBot(ctx context.Context, actor Actor, other types.I
 	if usr.Bot() && actor.Bot {
 		return false, ErrBotInPrivate
 	}
-	return usr.Bot(), nil
+	return usr.Bot() || actor.Bot, nil
 }
 
 // refuseBots refuses integrations' bots among users joining a private

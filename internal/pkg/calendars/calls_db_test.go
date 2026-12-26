@@ -23,6 +23,7 @@ func (f *externalFlow) withCall(t *testing.T, recurrence string, start time.Time
 	}, f.me)
 	require.NoError(t, err)
 	require.True(t, e.CallEnabled)
+	f.m.chats.On("SetEventCallRights", mock.Anything, mock.Anything, f.me.User, true).Maybe()
 	return e
 }
 

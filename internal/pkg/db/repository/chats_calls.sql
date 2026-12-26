@@ -1,6 +1,6 @@
 --
 -- Calls (`chats_calls`, `chats_calls_participants`, `chats_calls_guests`). See
--- internal/pkg/chats/README.md
+-- internal/pkg/chats/README.md. Their bots are in chats_calls_bots.sql
 --
 
 -- name: InsertChatCall :one
@@ -40,14 +40,17 @@ WHERE workspace = sqlc.arg(workspace)::UUID AND chat = sqlc.arg(chat)::UUID AND 
 
 -- name: EndChatCall :one
 --
--- Ends an ongoing call and makes every participant leave it. No row when
--- it had ended already.
+-- Ends an ongoing call and makes every participant leave it, bots included.
+-- No row when it had ended already.
 --
 WITH leaving AS (
     UPDATE chats_calls_participants SET left_at = NOW()
     WHERE workspace = sqlc.arg(workspace)::UUID AND "call" = sqlc.arg(id)::UUID AND left_at IS NULL
 ), guests_leaving AS (
     UPDATE chats_calls_guests SET left_at = NOW()
+    WHERE workspace = sqlc.arg(workspace)::UUID AND "call" = sqlc.arg(id)::UUID AND left_at IS NULL
+), bots_leaving AS (
+    UPDATE chats_calls_bots SET left_at = NOW(), left_reason = 'call_ended', connected = FALSE
     WHERE workspace = sqlc.arg(workspace)::UUID AND "call" = sqlc.arg(id)::UUID AND left_at IS NULL
 )
 UPDATE chats_calls SET

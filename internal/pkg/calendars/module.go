@@ -21,6 +21,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/guests"
 	"busypeople.tech/server/internal/pkg/integrationevents"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/notifications"
@@ -50,6 +51,7 @@ var Module = fx.Module("calendars",
 			new(*plans.Instance),
 			new(*guests.Instance),
 			new(*chats.Instance),
+			new(*integrations.Directory),
 		),
 	)),
 	fx.Invoke(registerDescribers),
@@ -133,6 +135,7 @@ type Instance struct {
 	plans             Plans
 	guests            Guests
 	chats             Chats
+	callBots          CallBots
 	db                db.Handler
 	cache             cachestore.Storer
 	logger            *zap.Logger
@@ -153,6 +156,7 @@ func New(
 	pl Plans,
 	g Guests,
 	c Chats,
+	cb CallBots,
 	handler db.Handler,
 	cache cachestore.Storer,
 	logger *zap.Logger,
@@ -170,6 +174,7 @@ func New(
 		plans:             pl,
 		guests:            g,
 		chats:             c,
+		callBots:          cb,
 		db:                handler,
 		cache:             cache,
 		logger:            log.ComponentLogger(logger, "calendars"),
@@ -249,6 +254,9 @@ type op struct {
 	q  repository.TXQuerier
 	// after runs once the transaction commits (metrics).
 	after []func()
+	// bots tells which members, of those looked at, are bots that join
+	// calls.
+	bots map[types.IDV7]bool
 }
 
 // begin starts a transaction on the primary; the caller rolls it back.
@@ -257,7 +265,9 @@ func (i *Instance) begin(ctx context.Context) (*op, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &op{tx: tx, q: i.db.Write().GetRepository().WithTx(tx)}, nil
+	return &op{
+		tx: tx, q: i.db.Write().GetRepository().WithTx(tx), bots: map[types.IDV7]bool{},
+	}, nil
 }
 
 // commit commits a transaction begun by [Instance.begin].

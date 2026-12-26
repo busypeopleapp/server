@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
+	"busypeople.tech/server/internal/pkg/callcontrol"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/pkg/types"
@@ -88,7 +90,10 @@ type Node struct {
 type Status struct {
 	Version   *string  `json:"version,omitempty"`
 	PublicIPs []string `json:"public_ips,omitempty"`
-	Load      *Load    `json:"load,omitempty"`
+	// Features are what it can do that older ones cannot
+	// ([callcontrol.FeatureBots]).
+	Features []string `json:"features,omitempty"`
+	Load     *Load    `json:"load,omitempty"`
 }
 
 // Load is how busy a node is, as it measures it.
@@ -166,6 +171,8 @@ func statusOf(row *repository.CallsNode) (Status, error) {
 	}
 	return status, nil
 }
+
+func (s Status) takesBots() bool { return slices.Contains(s.Features, callcontrol.FeatureBots) }
 
 // healthOf is the health of a node at a time.
 func healthOf(row *repository.CallsNode, now time.Time) Health {

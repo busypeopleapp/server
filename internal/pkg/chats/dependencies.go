@@ -2,6 +2,7 @@ package chats
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -10,8 +11,11 @@ import (
 	"busypeople.tech/server/internal/pkg/broker"
 	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/callnodes"
+	"busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/integrationevents"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/mailing"
+	"busypeople.tech/server/internal/pkg/notifications"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/internal/pkg/realtime"
@@ -47,6 +51,7 @@ type WorkspaceSettings interface {
 type Workspaces interface {
 	IsMember(ctx context.Context, workspace types.IDV7, user types.IDV7, tx ...pgx.Tx) (bool, error)
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (workspaces.Workspace, error)
+	BuildLink(ctx context.Context, workspace types.NullIDV7, relativeLink string, tx ...pgx.Tx) (string, error)
 }
 
 // Files is the subset of the files handler used for chat attachments.
@@ -60,7 +65,8 @@ type Mailing interface {
 	NewMail(ctx context.Context, msg *mailing.Message, tx ...pgx.Tx) (types.IDV7, error)
 }
 
-// Users is the subset of the users handler used for chat emails.
+// Users is the subset of the users handler used for chat emails and the
+// names of members.
 type Users interface {
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (users.User, error)
 }
@@ -81,9 +87,32 @@ type Plans interface {
 type CallNodes interface {
 	Place(ctx context.Context, tx pgx.Tx) (*types.IDV7, error)
 	Access(ctx context.Context, node types.IDV7, claims roomtoken.Claims) (callnodes.RoomAccess, error)
+	TakesBots(ctx context.Context, node types.IDV7) (bool, error)
 	TURNServers(
 		ctx context.Context, user types.IDV7, expires time.Time, others []string,
 	) (callnodes.TURNAccess, error)
+}
+
+// CallBots tells which bots join calls.
+type CallBots interface {
+	CallBot(ctx context.Context, workspace, bot types.IDV7, tx ...pgx.Tx) (integrations.Integration, error)
+	CallBots(
+		ctx context.Context, workspace types.IDV7, users []types.IDV7, tx ...pgx.Tx,
+	) (map[types.IDV7]integrations.Integration, error)
+	LogoURL(integration types.IDV7, hash string) string
+}
+
+// Notifications tells who invited a bot to a call that it did not join.
+type Notifications interface {
+	Notify(ctx context.Context, tx pgx.Tx, params notifications.NotifyParams) ([]types.IDV7, error)
+	RegisterDescriber(kind string, d notifications.Describer)
+}
+
+// Documents reads the description of a topic's task, for the bots in its
+// calls.
+type Documents interface {
+	LatestContent(ctx context.Context, id types.IDV7) (json.RawMessage, error)
+	MarkdownLinks(ctx context.Context, workspace types.IDV7) (documents.LinkBase, error)
 }
 
 // Broker is the subset of the broker used by chats.

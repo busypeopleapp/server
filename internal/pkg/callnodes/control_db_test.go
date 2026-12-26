@@ -666,3 +666,117 @@ func Test_Control_Socket_SQL(t *testing.T) {
 	}
 	assert.Equal(t, http.StatusTooManyRequests, status)
 }
+
+// bot adds a bot to a call: invited, or connected, since some time.
+func (w *calls) bot(call types.IDV7, connected bool, joined time.Duration) types.IDV7 {
+	id, user, integration := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+	exec(w.t, w.tx, `INSERT INTO users (id, email, instance_admin, active, kind) VALUES ($1, $2, FALSE, TRUE, 'bot')`,
+		user, user.String()+"@busy.test")
+	exec(w.t, w.tx, `INSERT INTO integrations (id, workspace, bot, manifest_url, handle, manifest, manifest_digest)
+		VALUES ($1, $2, $3, $4, $5, '{"name": "Bot"}', 'x')`, integration, w.ws, user,
+		"https://bot.example.com/"+user.String(), user.String()[24:])
+	exec(w.t, w.tx, `INSERT INTO chats_calls_bots (workspace, id, "call", "user", integration, expires_at, connected,
+		joined_at, state_at) VALUES ($1, $2, $3, $4, $5, NOW() + INTERVAL '1 minute', $6, $7, 5)`,
+		w.ws, id, call, user, integration, connected, time.Now().Add(-joined))
+	return id
+}
+
+func (w *calls) answer(bot types.IDV7, person callcontrol.Device, number int64, answer string) {
+	column := `"user"`
+	if person.Guest {
+		column = "guest"
+	}
+	exec(w.t, w.tx, `INSERT INTO chats_calls_bots_answers (workspace, bot, `+column+`, "number", answer, reason_locale,
+		privacy_locale) VALUES ($1, $2, $3, $4, $5, 'en_US', 'en_US')`, w.ws, bot, person.User, number, answer)
+}
+
+func Test_Control_Bots_SQL(t *testing.T) {
+	c := newControl(t, "")
+	node, key := c.sfu("calls-1")
+	other, _ := c.sfu("calls-2")
+	w := c.workspace()
+	call, elsewhere := w.call(node.ID), w.call(other.ID)
+	ada, cleo := w.member(call, time.Hour), w.guest(call)
+	bot := w.bot(call, true, time.Hour)
+	w.answer(bot, ada, 1, "refused")
+	w.answer(bot, ada, 2, "accepted")
+	w.answer(bot, cleo, 1, "refused")
+	left := w.bot(call, false, time.Hour)
+	exec(t, c.tx, `UPDATE chats_calls_bots SET left_at = NOW(), left_reason = 'removed' WHERE id = $1`, left)
+	w.bot(elsewhere, true, time.Hour)
+
+	takes, err := c.nodes.TakesBots(t.Context(), node.ID)
+	require.NoError(t, err)
+	assert.False(t, takes, "not before it says so")
+
+	device := callcontrol.Device{User: types.NewIDV7Random(), Device: "bot", Bot: bot}
+	p, welcome := c.greet(node, key, callcontrol.Hello{
+		Features: []string{callcontrol.FeatureBots}, Rooms: []callcontrol.Room{w.room(call, ada, cleo, device)},
+	})
+	checkBots := func(got []callcontrol.BotChanged) {
+		t.Helper()
+		require.Len(t, got, 2)
+		byBot := map[types.IDV7]callcontrol.BotChanged{got[0].Bot: got[0], got[1].Bot: got[1]}
+		assert.Equal(t, callcontrol.BotChanged{Call: call, Bot: left, Left: "removed"}, byBot[left])
+		assert.ElementsMatch(t, []callcontrol.BotAnswer{
+			{User: ada.User, Number: 2, Accepted: true}, {User: cleo.User, Guest: true, Number: 1},
+		}, byBot[bot].Answers, "the last answer of each")
+	}
+	checkBots(welcome.Bots)
+	takes, err = c.nodes.TakesBots(t.Context(), node.ID)
+	require.NoError(t, err)
+	assert.True(t, takes)
+	takes, err = c.nodes.TakesBots(t.Context(), types.NewIDV7Random())
+	require.NoError(t, err)
+	assert.False(t, takes, "unknown")
+
+	t.Run("a room that opens gets its bots", func(t *testing.T) {
+		p.tell(callcontrol.TypeRoomOpened, callcontrol.RoomRef{Workspace: w.ws, Call: call})
+		var got []callcontrol.BotChanged
+		for range 2 {
+			b, errDecode := callcontrol.Decode[callcontrol.BotChanged](p.next(callcontrol.TypeBotChanged))
+			require.NoError(t, errDecode)
+			got = append(got, b)
+		}
+		checkBots(got)
+	})
+
+	t.Run("changes reach the node of the call only", func(t *testing.T) {
+		change := callcontrol.BotChanged{Call: call, Bot: bot, Left: "left", Notify: callcontrol.NotifyRoom}
+		c.broadcast(messages.NewCallBotChanged(w.ws, callcontrol.BotChanged{Call: elsewhere, Bot: bot}))
+		c.broadcast(messages.NewCallBotChanged(w.ws, change))
+		got, errDecode := callcontrol.Decode[callcontrol.BotChanged](p.next(callcontrol.TypeBotChanged))
+		require.NoError(t, errDecode)
+		assert.Equal(t, change, got)
+	})
+
+	t.Run("only the calls placed on it hear from it", func(t *testing.T) {
+		for _, id := range []types.IDV7{elsewhere, types.NewIDV7Random(), call} {
+			p.tell(callcontrol.TypeBotState, callcontrol.BotState{Workspace: w.ws, Call: id, Bot: bot, At: 9})
+			p.tell(callcontrol.TypeAudioRefused, callcontrol.AudioRefused{
+				Workspace: w.ws, Call: id, Bot: bot, User: cleo.User, Guest: true, Number: 1,
+			})
+		}
+		assert.Equal(t, []messages.Message{
+			messages.NewCallBotState(w.ws, call, bot, false, 9),
+			messages.NewCallAudioRefused(w.ws, call, bot, cleo.User, true, 1),
+		}, c.events())
+	})
+}
+
+func Test_Control_LostBots_SQL(t *testing.T) {
+	c := newControl(t, "")
+	node, key := c.sfu("calls-1")
+	w := c.workspace()
+	call := w.call(node.ID)
+	lost := w.bot(call, true, time.Hour)
+	w.bot(call, false, time.Hour)
+	w.bot(call, true, time.Second)
+	p, _ := c.greet(node, key, callcontrol.Hello{Rooms: []callcontrol.Room{w.room(call)}})
+
+	p.next(callcontrol.TypeListRooms)
+	assert.Empty(t, c.events(), "a bot missing once is not lost")
+	p.tell(callcontrol.TypeRooms, callcontrol.Rooms{Rooms: []callcontrol.Room{w.room(call)}})
+	assert.Equal(t, []messages.Message{messages.NewCallBotState(w.ws, call, lost, false, 6)}, c.events(),
+		"missing twice, right after its last state; neither one not connected nor one that just joined")
+}

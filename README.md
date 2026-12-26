@@ -226,6 +226,7 @@ Core packages, not importable outside the module.
 |----------------------------------------------------------------------------------|----------------------------------------------|
 | [`resources/calendars`](internal/pkg/rest/resources/calendars/README.md)         | Calendars and events                         |
 | [`resources/callnodes`](internal/pkg/rest/resources/callnodes/README.md)         | SFU and TURN servers of calls, and keys      |
+| [`resources/callbots`](internal/pkg/rest/resources/callbots/README.md)           | Calls, for the bots of integrations          |
 | [`resources/chats`](internal/pkg/rest/resources/chats/README.md)                 | Chats, members and messages                  |
 | [`resources/documents`](internal/pkg/rest/resources/documents/README.md)         | Documents base: folders, pages, versions     |
 | [`resources/e2ee`](internal/pkg/rest/resources/e2ee/README.md)                   | End-to-end encryption identities             |

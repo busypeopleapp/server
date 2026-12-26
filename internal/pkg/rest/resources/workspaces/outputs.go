@@ -128,6 +128,7 @@ type MemberBotOutput struct {
 	Removed          bool                      `json:"removed"                               description:"Its admins removed the integration: show the bot as removed"`
 	CanMessage       bool                      `json:"can_message"                           description:"Members can write to the bot: it is active, integrations are on and it may post (chats:write)"`
 	Mentionable      bool                      `json:"mentionable"                           description:"Mentioning the bot asks it something: it is active, integrations are on and it hears bot.mentioned. Mention suggestions offer these bots only"`
+	CanJoinCalls     bool                      `json:"can_join_calls"                        description:"The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)"`
 }
 
 // MemberBotPublisherOutput is who publishes the integration behind a bot.

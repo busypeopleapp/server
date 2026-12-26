@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 09:52+0100\n"
+"POT-Creation-Date: 2026-12-26 16:33+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -72,7 +72,9 @@ msgstr ""
 "Un premier mot de passe demande une connexion récente : POST /sessions/"
 "reauth d’abord (RecentAuthRequired)"
 
-#: internal/pkg/rest/callsrest/callsrest.go:17
+#: internal/pkg/rest/callsrest/bots.go:75
+#: internal/pkg/rest/callsrest/callsrest.go:18
+#: internal/pkg/rest/resources/callbots/outputs.go:91
 msgid "A guest, from outside the workspace"
 msgstr "Un invité, extérieur à l’espace de travail"
 
@@ -121,7 +123,7 @@ msgstr ""
 "Une version plus récente existe : lisez-la, puis donnez votre décision "
 "(PageChanged)"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:202
+#: internal/pkg/rest/resources/calendars/inputs.go:231
 #: internal/pkg/rest/resources/guest/inputs.go:22
 msgid "A note for the organizer"
 msgstr "Une note pour l’organisateur"
@@ -192,6 +194,15 @@ msgid "A project group with this name or slug already exists in the workspace"
 msgstr ""
 "Un groupe de projets portant ce nom ou cet identifiant d’URL existe déjà "
 "dans l’espace de travail"
+
+#: internal/pkg/rest/resources/calendars/inputs.go:194
+#: internal/pkg/rest/resources/chats/inputs.go:393
+msgid ""
+"A project the call is about, told to the bot when it sees it (project_hidden "
+"otherwise); the caller must see it"
+msgstr ""
+"Un projet sur lequel porte l’appel, indiqué au bot s’il le voit "
+"(project_hidden sinon) ; l’appelant doit le voir"
 
 #: internal/pkg/rest/resources/projects/route_patch_id.go:117
 #: internal/pkg/rest/resources/projects/route_post.go:125
@@ -295,7 +306,7 @@ msgstr ""
 "omises ; un premier commentaire supprimé reste comme emplacement tant que "
 "des réponses subsistent."
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:617
+#: internal/pkg/rest/resources/workspaces/outputs.go:618
 msgid "A task's number (#123), or a sprint's"
 msgstr "Le numéro d'une tâche (#123), ou d'un sprint"
 
@@ -355,11 +366,11 @@ msgstr "Indicateur d'activation"
 msgid "Active members"
 msgstr "Membres actifs"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:430
+#: internal/pkg/rest/resources/workspaces/inputs.go:431
 msgid "Active members of the workspace to add"
 msgstr "Membres actifs de l’espace de travail à ajouter"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:454
+#: internal/pkg/rest/resources/workspaces/inputs.go:455
 msgid ""
 "Active members of the workspace to add; those already in the group are "
 "skipped"
@@ -367,7 +378,7 @@ msgstr ""
 "Membres actifs de l’espace de travail à ajouter ; ceux déjà dans le groupe "
 "sont ignorés"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:599
+#: internal/pkg/rest/resources/workspaces/outputs.go:600
 msgid "Active members, by name"
 msgstr "Membres actifs, par nom"
 
@@ -536,7 +547,7 @@ msgstr ""
 msgid "Address of the API for the node (SFU_CONTROL_URL or TURN_CONTROL_URL)"
 msgstr "Adresse de l’API pour le nœud (SFU_CONTROL_URL ou TURN_CONTROL_URL)"
 
-#: internal/pkg/rest/callsrest/callsrest.go:49
+#: internal/pkg/rest/callsrest/callsrest.go:53
 msgid "Address of the SFU media server"
 msgstr "Adresse du serveur média SFU"
 
@@ -817,7 +828,11 @@ msgstr ""
 "Un événement auquel le propriétaire du calendrier est invité, venant d’un "
 "autre calendrier"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:382
+#: internal/pkg/rest/callsrest/bots.go:68
+msgid "An https address"
+msgstr "Une adresse https"
+
+#: internal/pkg/rest/resources/workspaces/outputs.go:383
 msgid "An int setting's values are multiples of it"
 msgstr "Les valeurs d'un paramètre entier en sont des multiples"
 
@@ -864,11 +879,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr "Une invitation a été envoyée il y a moins d’une heure"
 
-#: internal/pkg/rest/resterrors/errors.go:144
+#: internal/pkg/rest/resterrors/errors.go:152
 msgid "An optional list of details for the error"
 msgstr "Liste optionnelle de détails relatifs à l’erreur"
 
-#: internal/pkg/rest/resterrors/errors.go:145
+#: internal/pkg/rest/resterrors/errors.go:153
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 "Liste optionnelle d’erreurs par champ lors de la soumission d’un formulaire"
@@ -998,7 +1013,7 @@ msgstr ""
 "que l'instance en accepte (voir app_min_versions de GET /settings/public) : "
 "mettez-la à jour"
 
-#: internal/pkg/rest/resterrors/errors.go:169
+#: internal/pkg/rest/resterrors/errors.go:177
 msgid ""
 "AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad "
 "or cli"
@@ -1006,7 +1021,7 @@ msgstr ""
 "AppUpdateRequired : le type d'application refusée : desktop, android, "
 "iphone, ipad ou cli"
 
-#: internal/pkg/rest/resterrors/errors.go:170
+#: internal/pkg/rest/resterrors/errors.go:178
 msgid ""
 "AppUpdateRequired: the oldest version of that app the instance takes "
 "(major.minor.patch)"
@@ -1308,7 +1323,7 @@ msgstr "Octets que contiennent les espaces de stockage de l’instance"
 msgid "Calendar deleted"
 msgstr "Calendrier supprimé"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:482
+#: internal/pkg/rest/resources/workspaces/outputs.go:483
 msgid "Calendar events (but all-day ones and those over several days)"
 msgstr ""
 "Événements de calendrier (sauf ceux sur la journée entière et ceux sur "
@@ -1330,15 +1345,15 @@ msgstr ""
 msgid "CallNodeEmbedded: the node is the embedded SFU"
 msgstr "CallNodeEmbedded : le nœud est le SFU intégré"
 
-#: internal/pkg/rest/resterrors/errors.go:175
+#: internal/pkg/rest/resterrors/errors.go:183
 msgid "CallNodeInUse, for a TURN server: its open relays"
 msgstr "CallNodeInUse, pour un serveur TURN : ses relais ouverts"
 
-#: internal/pkg/rest/resterrors/errors.go:173
+#: internal/pkg/rest/resterrors/errors.go:181
 msgid "CallNodeInUse, for an SFU: its ongoing calls"
 msgstr "CallNodeInUse, pour un SFU : ses appels en cours"
 
-#: internal/pkg/rest/resterrors/errors.go:174
+#: internal/pkg/rest/resterrors/errors.go:182
 msgid "CallNodeInUse, for an SFU: the devices in its calls"
 msgstr "CallNodeInUse, pour un SFU : les appareils dans ses appels"
 
@@ -1391,7 +1406,7 @@ msgstr "Appels"
 msgid "Calls over the last 30 days"
 msgstr "Appels des 30 derniers jours"
 
-#: internal/pkg/rest/resources/chats/inputs.go:400
+#: internal/pkg/rest/resources/chats/inputs.go:429
 msgid "Calls to skip"
 msgstr "Appels à ignorer"
 
@@ -1415,7 +1430,7 @@ msgstr ""
 msgid "Catch up on a chat"
 msgstr "Rattraper une discussion"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:406
+#: internal/pkg/rest/resources/workspaces/outputs.go:407
 msgid "Categories of the settings listed, in display order"
 msgstr "Catégories des paramètres listés, dans l'ordre d'affichage"
 
@@ -1435,7 +1450,7 @@ msgstr "Description de la catégorie"
 msgid "Category key"
 msgstr "Clé de la catégorie"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:412
+#: internal/pkg/rest/resources/workspaces/outputs.go:413
 msgid "Category key, the start of its settings' keys"
 msgstr "Clé de la catégorie, le début des clés de ses paramètres"
 
@@ -1719,7 +1734,7 @@ msgstr ""
 msgid "Chats state"
 msgstr "État des discussions"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:602
+#: internal/pkg/rest/resources/workspaces/outputs.go:603
 msgid ""
 "Chats the caller takes part in and public channels, but direct chats, by name"
 msgstr ""
@@ -1746,7 +1761,7 @@ msgstr "Vérifier le slug d’un espace de travail"
 msgid "Check session"
 msgstr "Vérifier la session"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:370
+#: internal/pkg/rest/resources/workspaces/inputs.go:371
 msgid ""
 "Check the changes and return the settings as they would be, without saving "
 "them"
@@ -2526,7 +2541,7 @@ msgstr ""
 msgid "Default value"
 msgstr "Valeur par défaut"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:379
+#: internal/pkg/rest/resources/workspaces/outputs.go:380
 msgid "Default value as a string"
 msgstr "Valeur par défaut sous forme de chaîne"
 
@@ -2891,7 +2906,7 @@ msgstr ""
 "Jeton d’appareil, à envoyer comme device_token aux prochaines connexions "
 "dans cet espace de travail"
 
-#: internal/pkg/rest/callsrest/callsrest.go:37
+#: internal/pkg/rest/callsrest/callsrest.go:38
 msgid "Devices that took part, by arrival"
 msgstr "Appareils ayant participé, par ordre d’arrivée"
 
@@ -3061,7 +3076,7 @@ msgstr "Éditeur qui l'a envoyée"
 msgid "Editors"
 msgstr "Éditeurs"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:378
+#: internal/pkg/rest/resources/workspaces/outputs.go:379
 msgid "Effective value as a string"
 msgstr "Valeur effective sous forme de chaîne"
 
@@ -3131,7 +3146,7 @@ msgstr ""
 msgid "Empty for a direct chat, or a group chat without a name"
 msgstr "Vide pour une discussion directe, ou une discussion de groupe sans nom"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:592
+#: internal/pkg/rest/resources/workspaces/outputs.go:593
 msgid "Empty for a group chat without a name"
 msgstr "Vide pour une discussion de groupe sans nom"
 
@@ -3184,7 +3199,7 @@ msgstr "Fin de la sourdine ; seule, elle active aussi la sourdine"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:91
 #: internal/pkg/rest/resources/calendars/inputs.go:100
-#: internal/pkg/rest/resources/calendars/inputs.go:254
+#: internal/pkg/rest/resources/calendars/inputs.go:283
 msgid "End of the range, excluded, at most 366 days later"
 msgstr "Fin de la période, exclue, au plus 366 jours après"
 
@@ -3200,7 +3215,7 @@ msgstr "Fin du créneau (UTC) ; null quand aucun ne tient avant searched_until"
 msgid "End one of my sessions"
 msgstr "Terminer une de mes sessions"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:382
+#: internal/pkg/rest/resources/workspaces/inputs.go:383
 msgid "End, HH:MM (24:00 for midnight)"
 msgstr "Fin, HH:MM (24:00 pour minuit)"
 
@@ -3364,7 +3379,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr "Événement supprimé"
 
-#: internal/pkg/rest/resterrors/errors.go:161
+#: internal/pkg/rest/resterrors/errors.go:169
 msgid "EventCallNotOpen: when the call opens"
 msgstr "EventCallNotOpen : quand l’appel ouvre"
 
@@ -3382,11 +3397,11 @@ msgstr ""
 "annulés, de 180 jours avant à 366 jours après, chacun une fois ; 0 quand les "
 "agendas sont désactivés"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:640
+#: internal/pkg/rest/resources/workspaces/outputs.go:641
 msgid "Events, newest first"
 msgstr "Événements, les plus récents d'abord"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:491
+#: internal/pkg/rest/resources/workspaces/outputs.go:492
 msgid "Every feature a plan can include, and whether the workspace's does"
 msgstr ""
 "Toutes les fonctionnalités qu'un forfait peut inclure, et si celui de "
@@ -3472,7 +3487,7 @@ msgstr ""
 "Fonctionnalité dont il a besoin et que l’offre n’inclut pas (null = il a une "
 "limite)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:504
+#: internal/pkg/rest/resources/workspaces/outputs.go:505
 msgid "Feature key, as settings name it in feature"
 msgstr ""
 "Clé de la fonctionnalité, telle que les paramètres la nomment dans feature"
@@ -3709,7 +3724,7 @@ msgstr "Premier jour, AAAA-MM-JJ"
 msgid "First epoch"
 msgstr "Première époque"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:211
+#: internal/pkg/rest/resources/calendars/inputs.go:240
 msgid ""
 "First local day of the period, YYYY-MM-DD: the 1st for a month, 1 January "
 "for a year"
@@ -3823,7 +3838,7 @@ msgstr ""
 "sub_task) : le numéro du sprint que la tâche a quitté ; absent sinon"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:142
-#: internal/pkg/rest/resources/calendars/inputs.go:192
+#: internal/pkg/rest/resources/calendars/inputs.go:221
 msgid ""
 "For a series: all (default), one occurrence, or it and the following ones"
 msgstr ""
@@ -3833,10 +3848,14 @@ msgstr ""
 #: internal/pkg/rest/resources/calendars/inputs.go:165
 #: internal/pkg/rest/resources/calendars/inputs.go:173
 #: internal/pkg/rest/resources/calendars/inputs.go:183
+#: internal/pkg/rest/resources/calendars/inputs.go:192
+#: internal/pkg/rest/resources/calendars/inputs.go:202
+#: internal/pkg/rest/resources/calendars/inputs.go:211
+#: internal/pkg/rest/resources/callbots/outputs.go:72
 msgid "For a series: original start of the occurrence"
 msgstr "Pour une série : début d’origine de l’occurrence"
 
-#: internal/pkg/rest/callsrest/callsrest.go:28
+#: internal/pkg/rest/callsrest/callsrest.go:29
 msgid "For a series: original start of the occurrence of the call"
 msgstr "Pour une série : début d’origine de l’occurrence de l’appel"
 
@@ -3893,6 +3912,31 @@ msgstr "Pour une occurrence modifiée seule : son début d’origine"
 #: internal/pkg/rest/resources/calendars/outputs.go:49
 msgid "For an occurrence changed on its own: its series"
 msgstr "Pour une occurrence modifiée seule : sa série"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:121
+#: internal/pkg/rest/resources/chats/route_call_bots.go:105
+msgid ""
+"For each bot that joined a call the caller is in: why it joined, its privacy "
+"terms, the caller's own answer, and the people whose audio it gets. Read it "
+"again on the media server's bots_changed frame, and after joining."
+msgstr ""
+"Pour chaque bot venu dans un appel où se trouve l’appelant : pourquoi il est "
+"venu, ses conditions de confidentialité, la réponse de l’appelant, et les "
+"personnes dont il reçoit l’audio. À relire à la trame bots_changed du "
+"serveur média, et après avoir rejoint l’appel."
+
+#: internal/pkg/rest/resources/guest/route_call_bots.go:48
+msgid ""
+"For each bot that joined the call the guest is in: why it joined, its "
+"privacy terms, the guest's own answer, and the people whose audio it gets. "
+"Read it again on the media server's bots_changed frame, and after joining. "
+"410 GuestCallEnded once the call ended."
+msgstr ""
+"Pour chaque bot venu dans l’appel où se trouve l’invité : pourquoi il est "
+"venu, ses conditions de confidentialité, la réponse de l’invité, et les "
+"personnes dont il reçoit l’audio. À relire à la trame bots_changed du "
+"serveur média, et après avoir rejoint l’appel. 410 GuestCallEnded une fois "
+"l’appel terminé."
 
 #: internal/pkg/rest/resources/sessions/inputs.go:57
 msgid ""
@@ -4470,11 +4514,11 @@ msgstr "Portées accordées de la ressource, comme mcp:read et mcp:write"
 msgid "Group deleted"
 msgstr "Groupe supprimé"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:429
+#: internal/pkg/rest/resources/workspaces/inputs.go:430
 msgid "Group description"
 msgstr "Description du groupe"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:428
+#: internal/pkg/rest/resources/workspaces/inputs.go:429
 msgid "Group name, unique in the workspace whatever its case"
 msgstr ""
 "Nom du groupe, unique dans l’espace de travail quelle que soit la casse"
@@ -4487,7 +4531,7 @@ msgstr "Groupes de l’espace de travail"
 msgid "Groups of the workspace to add the member to"
 msgstr "Groupes de l'espace de travail auxquels ajouter le membre"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:600
+#: internal/pkg/rest/resources/workspaces/outputs.go:601
 msgid "Groups, by name"
 msgstr "Groupes, par nom"
 
@@ -4634,7 +4678,7 @@ msgstr "Combien de notifications sont non lues"
 msgid "How many notifications were marked read"
 msgstr "Combien de notifications ont été marquées comme lues"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:470
+#: internal/pkg/rest/resources/workspaces/inputs.go:471
 msgid "How many of each kind, up to 50 (10 by default)"
 msgstr "Combien de chaque sorte, jusqu'à 50 (10 par défaut)"
 
@@ -4643,7 +4687,7 @@ msgstr "Combien de chaque sorte, jusqu'à 50 (10 par défaut)"
 msgid "How many reminders"
 msgstr "Combien de rappels"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:660
+#: internal/pkg/rest/resources/workspaces/outputs.go:661
 #: internal/pkg/rest/resources/users/outputs.go:84
 msgid "How many sessions ended"
 msgstr "Nombre de sessions terminées"
@@ -4692,7 +4736,7 @@ msgstr ""
 "Comment la session a été ouverte : password, ou un fournisseur (google, "
 "apple, microsoft, linkedin, github)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:391
+#: internal/pkg/rest/resources/workspaces/outputs.go:392
 msgid ""
 "How to edit a string setting's value: domains (domain names separated by "
 "commas), timezone (an IANA time zone, such as Europe/Paris); absent for "
@@ -4702,7 +4746,7 @@ msgstr ""
 "séparés par des virgules), timezone (un fuseau horaire IANA, comme Europe/"
 "Paris) ; absent pour du texte libre"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:407
+#: internal/pkg/rest/resources/workspaces/outputs.go:408
 msgid ""
 "How to reach the instance administrators (an email address, a phone "
 "number...), free text; only for workspace admins, and when the instance "
@@ -4737,7 +4781,7 @@ msgstr "Fuseau horaire IANA dans lequel une série se répète"
 msgid "IANA time zone a series repeats in (UTC by default)"
 msgstr "Fuseau horaire IANA dans lequel une série se répète (UTC par défaut)"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:212
+#: internal/pkg/rest/resources/calendars/inputs.go:241
 msgid "IANA time zone cutting the period into local days"
 msgstr "Fuseau horaire IANA découpant la période en jours locaux"
 
@@ -4751,7 +4795,7 @@ msgid "IANA time zone of the user; null means the device's"
 msgstr ""
 "Fuseau horaire IANA de l'utilisateur ; null signifie celui de l'appareil"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:473
+#: internal/pkg/rest/resources/workspaces/outputs.go:474
 msgid ""
 "IANA time zone of the working hours (workspace setting workspace.time_zone)"
 msgstr ""
@@ -4786,7 +4830,7 @@ msgstr ""
 "Identifiant dans le SaaS du forfait de l’espace de travail, envoyé avant "
 "(null = aucun : illimité)"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:246
+#: internal/pkg/rest/resources/calendars/inputs.go:275
 msgid "Identifier of the app password"
 msgstr "Identifiant du mot de passe d'application"
 
@@ -4795,8 +4839,8 @@ msgstr "Identifiant du mot de passe d'application"
 msgid "Identifier of the authorization request"
 msgstr "Identifiant de la demande d’autorisation"
 
-#: internal/pkg/rest/resources/chats/inputs.go:422
-#: internal/pkg/rest/resources/chats/inputs.go:430
+#: internal/pkg/rest/resources/chats/inputs.go:451
+#: internal/pkg/rest/resources/chats/inputs.go:459
 msgid "Identifier of the background (its file's)"
 msgstr "Identifiant du fond (celui de son fichier)"
 
@@ -4822,6 +4866,13 @@ msgstr "Identifiant du bloc (busypeople.id)"
 msgid "Identifier of the board"
 msgstr "Identifiant du tableau"
 
+#: internal/pkg/rest/resources/callbots/inputs.go:25
+msgid ""
+"Identifier of the bot's connection: a new one takes the place of the last"
+msgstr ""
+"Identifiant de la connexion du bot : une nouvelle prend la place de la "
+"précédente"
+
 #: internal/pkg/rest/resources/calendars/inputs.go:34
 #: internal/pkg/rest/resources/calendars/inputs.go:41
 #: internal/pkg/rest/resources/calendars/inputs.go:63
@@ -4834,12 +4885,15 @@ msgstr "Identifiant du calendrier"
 #: internal/pkg/rest/resources/chats/inputs.go:373
 #: internal/pkg/rest/resources/chats/inputs.go:382
 #: internal/pkg/rest/resources/chats/inputs.go:391
+#: internal/pkg/rest/resources/chats/inputs.go:401
+#: internal/pkg/rest/resources/chats/inputs.go:410
+#: internal/pkg/rest/resources/chats/inputs.go:420
 msgid "Identifier of the call"
 msgstr "Identifiant de l’appel"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:175
 #: internal/pkg/rest/resources/calendars/inputs.go:184
-#: internal/pkg/rest/resources/chats/inputs.go:392
+#: internal/pkg/rest/resources/chats/inputs.go:421
 msgid "Identifier of the caller's device"
 msgstr "Identifiant de l’appareil de l’appelant"
 
@@ -4884,7 +4938,10 @@ msgstr "Identifiant du changement, que porte sa trame temps réel"
 #: internal/pkg/rest/resources/chats/inputs.go:372
 #: internal/pkg/rest/resources/chats/inputs.go:381
 #: internal/pkg/rest/resources/chats/inputs.go:390
-#: internal/pkg/rest/resources/chats/inputs.go:399
+#: internal/pkg/rest/resources/chats/inputs.go:400
+#: internal/pkg/rest/resources/chats/inputs.go:409
+#: internal/pkg/rest/resources/chats/inputs.go:419
+#: internal/pkg/rest/resources/chats/inputs.go:428
 #: internal/pkg/rest/resources/chats/outputs.go:247
 msgid "Identifier of the chat"
 msgstr "Identifiant de la discussion"
@@ -4933,7 +4990,7 @@ msgstr "Identifiant du domaine"
 msgid "Identifier of the editor (one per tab)"
 msgstr "Identifiant de l'éditeur (un par onglet)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:148
+#: internal/pkg/rest/resources/workspaces/outputs.go:149
 msgid "Identifier of the emoji"
 msgstr "Identifiant de l’emoji"
 
@@ -4942,14 +4999,17 @@ msgid "Identifier of the event"
 msgstr "Identifiant de l’événement"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:141
-#: internal/pkg/rest/resources/calendars/inputs.go:191
+#: internal/pkg/rest/resources/calendars/inputs.go:220
 msgid "Identifier of the event or series"
 msgstr "Identifiant de l’événement ou de la série"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:164
 #: internal/pkg/rest/resources/calendars/inputs.go:172
 #: internal/pkg/rest/resources/calendars/inputs.go:182
-#: internal/pkg/rest/resources/calendars/inputs.go:200
+#: internal/pkg/rest/resources/calendars/inputs.go:191
+#: internal/pkg/rest/resources/calendars/inputs.go:201
+#: internal/pkg/rest/resources/calendars/inputs.go:210
+#: internal/pkg/rest/resources/calendars/inputs.go:229
 msgid "Identifier of the event, series or changed occurrence"
 msgstr "Identifiant de l’événement, de la série ou de l’occurrence modifiée"
 
@@ -4992,12 +5052,12 @@ msgstr "Identifiant du dossier dans lequel elle est liée"
 msgid "Identifier of the grant"
 msgstr "Identifiant de l’autorisation"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:413
-#: internal/pkg/rest/resources/workspaces/inputs.go:421
-#: internal/pkg/rest/resources/workspaces/inputs.go:437
-#: internal/pkg/rest/resources/workspaces/inputs.go:446
-#: internal/pkg/rest/resources/workspaces/inputs.go:453
-#: internal/pkg/rest/resources/workspaces/inputs.go:461
+#: internal/pkg/rest/resources/workspaces/inputs.go:414
+#: internal/pkg/rest/resources/workspaces/inputs.go:422
+#: internal/pkg/rest/resources/workspaces/inputs.go:438
+#: internal/pkg/rest/resources/workspaces/inputs.go:447
+#: internal/pkg/rest/resources/workspaces/inputs.go:454
+#: internal/pkg/rest/resources/workspaces/inputs.go:462
 #: internal/pkg/rest/resources/documents/inputs.go:545
 #: internal/pkg/rest/resources/documents/inputs.go:553
 #: internal/pkg/rest/resources/documents/inputs.go:561
@@ -5072,7 +5132,7 @@ msgstr "Identifiant de la liaison"
 #: internal/pkg/rest/resources/chats/inputs.go:103
 #: internal/pkg/rest/resources/chats/inputs.go:112
 #: internal/pkg/rest/resources/chats/outputs.go:19
-#: internal/pkg/rest/resources/workspaces/inputs.go:495
+#: internal/pkg/rest/resources/workspaces/inputs.go:496
 #: internal/pkg/rest/resources/exports/inputs.go:21
 msgid "Identifier of the member"
 msgstr "Identifiant du membre"
@@ -5165,7 +5225,7 @@ msgid "Identifier of the poll message"
 msgstr "Identifiant du message de sondage"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:98
-#: internal/pkg/rest/resources/calendars/inputs.go:219
+#: internal/pkg/rest/resources/calendars/inputs.go:248
 #: internal/pkg/rest/resources/documents/inputs.go:142
 #: internal/pkg/rest/resources/documents/inputs.go:569
 #: internal/pkg/rest/resources/documents/inputs.go:577
@@ -5224,7 +5284,7 @@ msgstr "Identifiant du message de sondage"
 msgid "Identifier of the project"
 msgstr "Identifiant du projet"
 
-#: internal/pkg/rest/resterrors/errors.go:195
+#: internal/pkg/rest/resterrors/errors.go:203
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -5343,9 +5403,9 @@ msgstr "Identifiant du navigateur de confiance"
 #: internal/pkg/rest/resources/workspaces/inputs.go:214
 #: internal/pkg/rest/resources/workspaces/inputs.go:222
 #: internal/pkg/rest/resources/workspaces/inputs.go:258
-#: internal/pkg/rest/resources/workspaces/inputs.go:310
-#: internal/pkg/rest/resources/workspaces/inputs.go:321
-#: internal/pkg/rest/resources/workspaces/inputs.go:462
+#: internal/pkg/rest/resources/workspaces/inputs.go:311
+#: internal/pkg/rest/resources/workspaces/inputs.go:322
+#: internal/pkg/rest/resources/workspaces/inputs.go:463
 #: internal/pkg/rest/resources/documents/inputs.go:158
 #: internal/pkg/rest/resources/e2ee/inputs.go:24
 #: internal/pkg/rest/resources/mfa/inputs.go:67
@@ -5380,10 +5440,10 @@ msgid "Identifier of the welcome"
 msgstr "Identifiant du welcome"
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:28
-#: internal/pkg/rest/resources/workspaces/inputs.go:309
-#: internal/pkg/rest/resources/workspaces/inputs.go:320
-#: internal/pkg/rest/resources/workspaces/inputs.go:355
-#: internal/pkg/rest/resources/workspaces/inputs.go:494
+#: internal/pkg/rest/resources/workspaces/inputs.go:310
+#: internal/pkg/rest/resources/workspaces/inputs.go:321
+#: internal/pkg/rest/resources/workspaces/inputs.go:356
+#: internal/pkg/rest/resources/workspaces/inputs.go:495
 #: internal/pkg/rest/resources/exports/inputs.go:20
 msgid "Identifier of the workspace"
 msgstr "Identifiant de l’espace de travail"
@@ -5401,7 +5461,7 @@ msgstr "Identifiant de l’espace de travail dans le SaaS"
 msgid "Identifier of the workspace on the instance"
 msgstr "Identifiant de l’espace de travail sur l’instance"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:339
+#: internal/pkg/rest/resources/workspaces/inputs.go:340
 msgid "Identifier of the workspace to update"
 msgstr "Identifiant de l’espace de travail à mettre à jour"
 
@@ -5520,6 +5580,14 @@ msgstr ""
 msgid "If true, only return project admins"
 msgstr "Si vrai, ne renvoie que les administrateurs du projet"
 
+#: internal/pkg/rest/resources/workspaces/inputs.go:282
+msgid ""
+"If true, only return the bots that can be invited to calls now "
+"(bot.can_join_calls)"
+msgstr ""
+"Si vrai, ne renvoyer que les bots qui peuvent être invités à des appels "
+"actuellement (bot.can_join_calls)"
+
 #: internal/pkg/rest/resources/projectgroups/inputs.go:78
 msgid "If true, only return the group admins"
 msgstr "Si vrai, ne renvoie que les administrateurs du groupe"
@@ -5554,6 +5622,10 @@ msgstr ""
 "défaut), ou la largeur dans laquelle une formule est mise en page (800 par "
 "défaut ; l’image est recadrée sur la formule). L’image est deux fois plus "
 "grande"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:55
+msgid "In Markdown; left out of call.invited"
+msgstr "En Markdown ; absente de call.invited"
 
 #: internal/pkg/rest/resources/chats/outputs.go:51
 msgid ""
@@ -5943,6 +6015,14 @@ msgstr ""
 msgid "Invitations, the last first"
 msgstr "Invitations, la dernière en premier"
 
+#: internal/pkg/rest/resources/chats/route_call_bots.go:79
+msgid "Invite a bot to a call"
+msgstr "Inviter un bot à un appel"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:94
+msgid "Invite a bot to an event's call"
+msgstr "Inviter un bot à l’appel d’un événement"
+
 #: internal/pkg/rest/resources/chats/route_call_guests.go:81
 msgid "Invite guests to a call"
 msgstr "Inviter des personnes externes à un appel"
@@ -5950,6 +6030,38 @@ msgstr "Inviter des personnes externes à un appel"
 #: internal/pkg/rest/resources/documents/route_guests.go:73
 msgid "Invite guests to a page"
 msgstr "Inviter des personnes externes à une page"
+
+#: internal/pkg/rest/resources/chats/route_call_bots.go:80
+msgid ""
+"Invites an integration's bot (can_join_calls) to a call going on of a public "
+"or closed channel, or of a topic: one per call. For who started the call, "
+"even once they left it. The bot needs not be in the channel. It has 1 minute "
+"to join, else who invited it gets a notification. It gets the audio of the "
+"people who accept only, each asked at every call."
+msgstr ""
+"Invite le bot d’une intégration (can_join_calls) à un appel en cours d’un "
+"canal public ou fermé, ou d’un sujet : un par appel. Pour la personne qui a "
+"démarré l’appel, même une fois partie. Le bot n’a pas besoin d’être dans le "
+"canal. Il a 1 minute pour rejoindre l’appel, sinon la personne qui l’a "
+"invité reçoit une notification. Il ne reçoit que l’audio des personnes qui "
+"acceptent, chacune étant interrogée à chaque appel."
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:95
+msgid ""
+"Invites an integration's bot (can_join_calls) to the call going on of an "
+"event: one per call. For who started the call and the event's creator, even "
+"when they are not in it. A bot among the attendees is invited by the server "
+"when the call starts. It has 1 minute to join, else who invited it gets a "
+"notification. It gets the audio of the people who accept only, each asked at "
+"every call."
+msgstr ""
+"Invite le bot d’une intégration (can_join_calls) à l’appel en cours d’un "
+"événement : un par appel. Pour la personne qui a démarré l’appel et celle "
+"qui a créé l’événement, même quand elles n’y sont pas. Un bot parmi les "
+"participants est invité par le serveur au démarrage de l’appel. Il a 1 "
+"minute pour rejoindre l’appel, sinon la personne qui l’a invité reçoit une "
+"notification. Il ne reçoit que l’audio des personnes qui acceptent, chacune "
+"étant interrogée à chaque appel."
 
 #: internal/pkg/rest/resources/chats/route_call_guests.go:82
 msgid ""
@@ -6019,11 +6131,19 @@ msgstr ""
 "C’est le dernier moyen de connexion du compte : choisissez d’abord un mot de "
 "passe"
 
+#: internal/pkg/rest/callsrest/callsrest.go:56
+msgid ""
+"It takes the refuse_audio frame, which stops the caller's audio to a bot at "
+"once; absent when it does not"
+msgstr ""
+"Il accepte la trame refuse_audio, qui coupe aussitôt l’audio de l’appelant "
+"vers un bot ; absent sinon"
+
 #: internal/pkg/rest/resources/documents/outputs.go:575
 msgid "Items left, and why"
 msgstr "Éléments ignorés, et pourquoi"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:282
+#: internal/pkg/rest/resources/workspaces/outputs.go:283
 msgid "Its LDAP configuration"
 msgstr "Sa configuration LDAP"
 
@@ -6032,11 +6152,11 @@ msgid "Its OAuth client_secret, for the client_credentials grant at token_url"
 msgstr ""
 "Son client_secret OAuth, pour l’autorisation client_credentials sur token_url"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:280
+#: internal/pkg/rest/resources/workspaces/outputs.go:281
 msgid "Its OpenID Connect configuration"
 msgstr "Sa configuration OpenID Connect"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:281
+#: internal/pkg/rest/resources/workspaces/outputs.go:282
 msgid "Its SAML configuration"
 msgstr "Sa configuration SAML"
 
@@ -6048,7 +6168,7 @@ msgstr ""
 "Son expression de licence SPDX (MIT, MIT OR Apache-2.0) ; null si elle n’est "
 "pas open source"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:572
+#: internal/pkg/rest/resources/workspaces/outputs.go:573
 #: internal/pkg/rest/resources/documents/outputs.go:293
 #: internal/pkg/rest/resources/home/outputs.go:50
 #: internal/pkg/rest/resources/home/outputs.go:59
@@ -6063,6 +6183,10 @@ msgid ""
 msgstr ""
 "Ses membres actifs, par nom, 100 au plus (members_count donne le total), "
 "tels que GET /workspaces/members_batch les donne"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:60
+msgid "Its address, for people"
+msgstr "Son adresse, pour les personnes"
 
 #: internal/pkg/rest/resources/workspaces/outputs.go:128
 msgid "Its admins removed the integration: show the bot as removed"
@@ -6105,6 +6229,10 @@ msgstr "Son sprint en cours ; null quand les sprints sont désactivés"
 msgid "Its day, YYYY-MM-DD"
 msgstr "Son jour, AAAA-MM-JJ"
 
+#: internal/pkg/rest/callsrest/bots.go:20
+msgid "Its integration"
+msgstr "Son intégration"
+
 #: internal/pkg/rest/resources/integrations/outputs.go:37
 msgid ""
 "Its logo, served by the API (GET /integrations/{id}/logo, its v parameter "
@@ -6123,7 +6251,7 @@ msgstr "Son nom, vide une fois supprimé"
 msgid "Its name, its bot's display name"
 msgstr "Son nom, le nom d’affichage de son bot"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:616
+#: internal/pkg/rest/resources/workspaces/outputs.go:617
 msgid "Its name: a task's, a milestone's, a page's, a member's display name"
 msgstr ""
 "Son nom : celui d'une tâche, d'un jalon, d'une page, le nom affiché d'un "
@@ -6233,6 +6361,10 @@ msgstr "Jeton JWT"
 msgid "Join a call"
 msgstr "Rejoindre un appel"
 
+#: internal/pkg/rest/resources/callbots/routes.go:109
+msgid "Join a call as a bot"
+msgstr "Rejoindre un appel en tant que bot"
+
 #: internal/pkg/rest/resources/guest/route_call.go:71
 msgid "Join a call as a guest"
 msgstr "Rejoindre un appel en tant qu’invité"
@@ -6312,7 +6444,7 @@ msgstr "Clé du réglage à récupérer"
 msgid "Key of the setting to set"
 msgstr "Clé du réglage à définir"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:388
+#: internal/pkg/rest/resources/workspaces/outputs.go:389
 msgid "Key of the setting's category (see categories)"
 msgstr "Clé de la catégorie du paramètre (voir categories)"
 
@@ -6528,6 +6660,10 @@ msgstr ""
 msgid "Leave a call"
 msgstr "Quitter un appel"
 
+#: internal/pkg/rest/resources/callbots/routes.go:119
+msgid "Leave a call as a bot"
+msgstr "Quitter un appel en tant que bot"
+
 #: internal/pkg/rest/resources/guest/route_call.go:82
 msgid "Leave a call as a guest"
 msgstr "Quitter un appel en tant qu’invité"
@@ -6580,7 +6716,7 @@ msgstr "Exclut les membres de ce projet, les siens et ceux de son groupe"
 msgid "Leaves out the participants of this chat"
 msgstr "Exclut les participants de cette discussion"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:282
+#: internal/pkg/rest/resources/workspaces/inputs.go:283
 msgid ""
 "Leaves out these users (repeat the param: ?exclude=a&exclude=b), up to 100"
 msgstr ""
@@ -6588,6 +6724,7 @@ msgstr ""
 "jusqu’à 100"
 
 #: internal/pkg/rest/resources/calendars/route_calls.go:136
+#: internal/pkg/rest/resources/callbots/routes.go:117
 #: internal/pkg/rest/resources/chats/route_calls.go:220
 #: internal/pkg/rest/resources/guest/route_call.go:81
 msgid "Left"
@@ -6605,9 +6742,33 @@ msgstr ""
 msgid "Length of the slot searched, in minutes"
 msgstr "Durée du créneau recherché, en minutes"
 
+#: internal/pkg/rest/resources/chats/route_call_bots.go:121
+msgid "Let a bot hear you, or not"
+msgstr "Laisser un bot vous entendre, ou non"
+
+#: internal/pkg/rest/resources/guest/route_call_bots.go:63
+msgid "Let a bot hear you, or not, as a guest"
+msgstr "Laisser un bot vous entendre, ou non, en tant qu’invité"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:136
+msgid "Let a bot of an event's call hear you, or not"
+msgstr "Laisser un bot de l’appel d’un événement vous entendre, ou non"
+
 #: internal/pkg/rest/resources/chats/route_membership.go:173
 msgid "Lets a banned user join the channel again"
 msgstr "Permet à un utilisateur banni de rejoindre à nouveau le canal"
+
+#: internal/pkg/rest/resources/callbots/routes.go:110
+msgid ""
+"Lets a bot in the call it is invited to, within 1 minute of the invitation, "
+"and returns the media server token. It gets the audio of the people who "
+"accept only. Join again after a lost connection, and before the token "
+"expires: the answers stay."
+msgstr ""
+"Fait entrer un bot dans l’appel auquel il est invité, dans la minute qui "
+"suit l’invitation, et renvoie le jeton du serveur média. Il ne reçoit que "
+"l’audio des personnes qui acceptent. À refaire après une perte de connexion, "
+"et avant l’expiration du jeton : les réponses restent."
 
 #: internal/pkg/rest/resources/documents/inputs.go:90
 msgid "Lets them approve the page; true by default"
@@ -6629,7 +6790,7 @@ msgstr "Statut du fichier dans son cycle de vie"
 msgid "Lift a channel ban"
 msgstr "Lever un bannissement de canal"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:512
+#: internal/pkg/rest/resources/workspaces/outputs.go:513
 msgid "Limit key"
 msgstr "Clé de la limite"
 
@@ -6651,7 +6812,7 @@ msgstr ""
 "la fixe, null ou une valeur négative la supprime ; les clés absentes sont "
 "conservées"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:492
+#: internal/pkg/rest/resources/workspaces/outputs.go:493
 msgid "Limits the plan can set on workspace settings, and the workspace's"
 msgstr ""
 "Limites qu'un forfait peut fixer sur les paramètres d'espace de travail, et "
@@ -6751,6 +6912,10 @@ msgstr "Lister les commits MLS"
 #: internal/pkg/rest/resources/chats/route_private.go:127
 msgid "List MLS welcomes"
 msgstr "Lister les welcomes MLS"
+
+#: internal/pkg/rest/resources/callbots/routes.go:75
+msgid "List a bot's calls"
+msgstr "Lister les appels d’un bot"
 
 #: internal/pkg/rest/resources/calendars/route_events.go:179
 msgid "List a calendar's events"
@@ -6942,7 +7107,7 @@ msgstr "Liste des utilisateurs"
 msgid "List of users workspace memberships"
 msgstr "Liste des appartenances de l'utilisateur aux espaces de travail"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:185
+#: internal/pkg/rest/resources/workspaces/outputs.go:186
 msgid "List of workspace members"
 msgstr "Liste des membres de l’espace de travail"
 
@@ -7630,6 +7795,10 @@ msgstr "Paramètres du pilote de stockage local"
 msgid "Locale of the user"
 msgstr "Locale de l'utilisateur"
 
+#: internal/pkg/rest/callsrest/bots.go:22
+msgid "Logo of the integration; absent without one"
+msgstr "Logo de l’intégration ; absent si elle n’en a pas"
+
 #: internal/pkg/rest/resources/workspaces/route_domains.go:145
 msgid ""
 "Looks up the domain's TXT record and verifies the domain when it holds "
@@ -7753,6 +7922,15 @@ msgstr "Faire du membre un administrateur de l’espace de travail"
 #: internal/pkg/rest/resources/users/inputs.go:49
 msgid "Make the user an instance administrator"
 msgstr "Faire de l’utilisateur un administrateur de l’instance"
+
+#: internal/pkg/rest/resources/callbots/routes.go:120
+msgid ""
+"Makes a bot leave a call, which goes on, or refuses an invitation. It cannot "
+"come back without another one. Leaving again changes nothing."
+msgstr ""
+"Fait quitter à un bot un appel, qui continue, ou refuse une invitation. Il "
+"ne peut pas revenir sans une autre invitation. Quitter à nouveau ne change "
+"rien."
 
 #: internal/pkg/rest/resources/chats/route_members.go:112
 msgid ""
@@ -7965,7 +8143,7 @@ msgstr ""
 msgid "Maximum storage in bytes (null = unlimited)"
 msgstr "Stockage maximum en octets (null = illimité)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:390
+#: internal/pkg/rest/resources/workspaces/outputs.go:391
 msgid ""
 "Maximum value of an int setting set by the workspace's plan (max is already "
 "the lower of this and the instance's)"
@@ -7973,7 +8151,7 @@ msgstr ""
 "Valeur maximale d'un paramètre entier fixée par le forfait de l'espace de "
 "travail (max est déjà la plus basse entre celle-ci et celle de l'instance)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:381
+#: internal/pkg/rest/resources/workspaces/outputs.go:382
 msgid "Maximum value of an int setting: the instance's, or the setting's own"
 msgstr ""
 "Valeur maximale d'un paramètre entier : celle de l'instance, ou celle du "
@@ -8046,8 +8224,12 @@ msgstr ""
 "activées et il peut publier (chats:write)"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:120
-msgid "Members invited; the caller is the organizer"
-msgstr "Membres invités ; l’appelant est l’organisateur"
+msgid ""
+"Members invited; the caller is the organizer. A bot with can_join_calls, one "
+"at most, does not count among the 100, and accepts at once"
+msgstr ""
+"Membres invités ; l’appelant est l’organisateur. Un bot avec can_join_calls, "
+"un au plus, ne compte pas parmi les 100, et accepte aussitôt"
 
 #: internal/pkg/rest/resources/chats/outputs.go:151
 #: internal/pkg/rest/resources/chats/outputs.go:308
@@ -8058,15 +8240,15 @@ msgstr "Membres mentionnés"
 msgid "Members of the group"
 msgstr "Membres du groupe"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:532
+#: internal/pkg/rest/resources/workspaces/outputs.go:533
 msgid "Members of the group who are active members of the workspace"
 msgstr "Membres du groupe qui sont membres actifs de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:476
+#: internal/pkg/rest/resources/workspaces/outputs.go:477
 msgid "Members the restrictions do not apply to"
 msgstr "Membres auxquels les restrictions ne s’appliquent pas"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:391
+#: internal/pkg/rest/resources/workspaces/inputs.go:392
 msgid "Members the restrictions outside working hours do not apply to"
 msgstr ""
 "Membres auxquels les restrictions hors des horaires de travail ne "
@@ -8171,7 +8353,7 @@ msgstr "Messages trouvés, les plus récents ou les plus pertinents d’abord"
 msgid "Messages, oldest first"
 msgstr "Messages, du plus ancien au plus récent"
 
-#: internal/pkg/rest/resterrors/errors.go:155
+#: internal/pkg/rest/resterrors/errors.go:163
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr "MfaInvalid, GuestCodeInvalid : combien de codes sont encore acceptés"
 
@@ -8221,7 +8403,7 @@ msgstr ""
 "mots de passe de connexion : la plus stricte des espaces de travail de "
 "l’appelant"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:380
+#: internal/pkg/rest/resources/workspaces/outputs.go:381
 msgid "Minimum value of an int setting"
 msgstr "Valeur minimale d’un paramètre entier"
 
@@ -8416,11 +8598,15 @@ msgstr "Nommer un invité"
 msgid "Name my session"
 msgstr "Nommer ma session"
 
-#: internal/pkg/rest/callsrest/callsrest.go:16
+#: internal/pkg/rest/callsrest/callsrest.go:17
 msgid "Name of a guest; guests get the members' too"
 msgstr "Nom d’un invité ; les invités reçoivent aussi celui des membres"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:257
+#: internal/pkg/rest/resources/callbots/outputs.go:56
+msgid "Name of its status"
+msgstr "Nom de son statut"
+
+#: internal/pkg/rest/resources/workspaces/outputs.go:258
 msgid "Name of the TXT record to add to the DNS"
 msgstr "Nom de l’enregistrement TXT à ajouter au DNS"
 
@@ -8464,6 +8650,10 @@ msgstr ""
 msgid "Name of the image file"
 msgstr "Nom du fichier image"
 
+#: internal/pkg/rest/callsrest/bots.go:21
+msgid "Name of the integration"
+msgstr "Nom de l’intégration"
+
 #: internal/pkg/rest/resources/chats/outputs.go:283
 msgid "Name of the message's chat"
 msgstr "Nom de la discussion du message"
@@ -8501,7 +8691,7 @@ msgstr "Nom de la page ; vide si elle n’en a pas"
 msgid "Name of the parent task; absent once it is deleted"
 msgstr "Nom de la tâche parente ; absent une fois qu’elle est supprimée"
 
-#: internal/pkg/rest/resterrors/errors.go:196
+#: internal/pkg/rest/resterrors/errors.go:204
 msgid "Name of the project group"
 msgstr "Nom du groupe de projets"
 
@@ -8638,7 +8828,7 @@ msgstr "Nouvelle couleur, #rrggbb ; vide pour le gris"
 msgid "New day of the week sprints start on"
 msgstr "Nouveau jour de la semaine où commencent les sprints"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:347
+#: internal/pkg/rest/resources/workspaces/inputs.go:348
 msgid ""
 "New default language of the workspace, that of the accounts created when "
 "inviting people to it: a supported locale, e.g. fr_FR"
@@ -8650,7 +8840,7 @@ msgstr ""
 msgid "New description (empty string removes it)"
 msgstr "Nouvelle description (une chaîne vide la supprime)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:439
+#: internal/pkg/rest/resources/workspaces/inputs.go:440
 msgid "New description; an empty string clears it"
 msgstr "Nouvelle description ; une chaîne vide l’efface"
 
@@ -8686,7 +8876,7 @@ msgstr "Nouveau nom du dossier"
 msgid "New from_todo flag"
 msgstr "Nouvelle valeur de l’indicateur from_todo"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:438
+#: internal/pkg/rest/resources/workspaces/inputs.go:439
 msgid "New group name"
 msgstr "Nouveau nom du groupe"
 
@@ -8835,7 +9025,7 @@ msgstr ""
 "Nouveau numéro de sprint (tâches de premier niveau uniquement ; pas un "
 "sprint clôturé) ; null retire la tâche de son sprint"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:346
+#: internal/pkg/rest/resources/workspaces/inputs.go:347
 msgid ""
 "New state: active (everything allowed), read_only (members only read) or "
 "locked (members only leave with their data)"
@@ -8881,21 +9071,21 @@ msgstr "Nouvelle valeur sous forme de chaîne de caractères"
 msgid "New workspace description"
 msgstr "Nouvelle description de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:332
-#: internal/pkg/rest/resources/workspaces/inputs.go:342
+#: internal/pkg/rest/resources/workspaces/inputs.go:333
+#: internal/pkg/rest/resources/workspaces/inputs.go:343
 msgid "New workspace description; an empty string clears it"
 msgstr "Nouvelle description de l’espace de travail ; une chaîne vide l’efface"
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:42
-#: internal/pkg/rest/resources/workspaces/inputs.go:340
+#: internal/pkg/rest/resources/workspaces/inputs.go:341
 msgid "New workspace name"
 msgstr "Nouveau nom de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:331
+#: internal/pkg/rest/resources/workspaces/inputs.go:332
 msgid "New workspace name; cannot be blank"
 msgstr "Nouveau nom de l’espace de travail ; ne peut pas être vide"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:341
+#: internal/pkg/rest/resources/workspaces/inputs.go:342
 msgid "New workspace slug"
 msgstr "Nouveau slug de l’espace de travail"
 
@@ -8921,6 +9111,7 @@ msgstr ""
 "Pas de base documentaire, ou le quota de documents de l’offre est atteint"
 
 #: internal/pkg/rest/resources/calendars/route_calls.go:101
+#: internal/pkg/rest/resources/callbots/routes.go:108
 #: internal/pkg/rest/resources/chats/route_calls.go:176
 #: internal/pkg/rest/resources/chats/route_calls.go:203
 #: internal/pkg/rest/resources/guest/route_call.go:63
@@ -9178,7 +9369,7 @@ msgstr "Nombre d’administrateurs"
 msgid "Number of admins in the project"
 msgstr "Nombre d’administrateurs du projet"
 
-#: internal/pkg/rest/resources/chats/inputs.go:401
+#: internal/pkg/rest/resources/chats/inputs.go:430
 msgid "Number of calls, up to 100"
 msgstr "Nombre d’appels, jusqu’à 100"
 
@@ -9290,6 +9481,14 @@ msgstr "Nombre de tâches du sprint terminées ou archivées"
 msgid "Number of tasks planned in the sprint"
 msgstr "Nombre de tâches planifiées dans le sprint"
 
+#: internal/pkg/rest/callsrest/bots.go:55
+msgid ""
+"Number of the caller's last answer to this bot, to give with refuse_audio; 0 "
+"before any"
+msgstr ""
+"Numéro de la dernière réponse de l’appelant à ce bot, à donner avec "
+"refuse_audio ; 0 avant toute réponse"
+
 #: internal/pkg/rest/resources/chats/outputs.go:234
 msgid "Number of the change"
 msgstr "Numéro de la modification"
@@ -9362,7 +9561,7 @@ msgstr "Les plus anciennes d’abord"
 msgid "Oldest step kept: steps up to it are gone"
 msgstr "Plus ancienne étape conservée : les étapes jusqu'à elle ont disparu"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:394
+#: internal/pkg/rest/resources/workspaces/outputs.go:395
 msgid ""
 "On auth.allowed_email_domains, for workspace admins: how many active members "
 "(bots left out) have an email outside the domains, and can no longer sign in"
@@ -9389,6 +9588,10 @@ msgid ""
 msgstr ""
 "Un emoji Unicode, ou le :code: d’un emoji personnalisé de l’espace de "
 "travail, encodé pour l’URL"
+
+#: internal/pkg/rest/callsrest/bots.go:45
+msgid "One for each bot that joined; none for a bot only invited"
+msgstr "Un par bot venu ; aucun pour un bot seulement invité"
 
 #: internal/pkg/rest/resources/documents/route_tree.go:119
 msgid ""
@@ -9606,7 +9809,7 @@ msgstr ""
 msgid "Only the current members of this workspace"
 msgstr "Seulement les membres actuels de cet espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:478
+#: internal/pkg/rest/resources/workspaces/inputs.go:479
 msgid "Only the events after this moment (RFC 3339)"
 msgstr "Seulement les événements après ce moment (RFC 3339)"
 
@@ -9621,7 +9824,7 @@ msgstr ""
 msgid "Only the nodes of this kind: sfu or turn"
 msgstr "Seulement les nœuds de ce type : sfu ou turn"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:255
+#: internal/pkg/rest/resources/calendars/inputs.go:284
 msgid ""
 "Only the occurrences answered so, comma-separated: needs_action (not "
 "answered yet), accepted, tentative, declined; all when empty"
@@ -9651,7 +9854,7 @@ msgstr ""
 msgid "Only the unread ones"
 msgstr "Seulement celles non lues"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:213
+#: internal/pkg/rest/resources/workspaces/outputs.go:214
 msgid ""
 "Only when the instance has mailing disabled (no mail is sent then): the link "
 "to give the member to choose their password"
@@ -9659,7 +9862,7 @@ msgstr ""
 "Seulement quand l’instance a désactivé l’envoi de mails (aucun mail n’est "
 "alors envoyé) : le lien à transmettre au membre pour choisir son mot de passe"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:193
+#: internal/pkg/rest/resources/workspaces/outputs.go:194
 msgid ""
 "Only when the instance has mailing disabled and the member has no password "
 "yet: the link to give them to choose their password"
@@ -9688,7 +9891,7 @@ msgstr "Ouvrir un fil de commentaires"
 msgid "Open a comment thread on a task"
 msgstr "Ouvrir un fil de commentaires sur une tâche"
 
-#: internal/pkg/rest/resources/chats/route_post_chat.go:90
+#: internal/pkg/rest/resources/chats/route_post_chat.go:91
 msgid "Open a direct chat"
 msgstr "Ouvrir une discussion directe"
 
@@ -9911,7 +10114,7 @@ msgid "Original start of the occurrence"
 msgstr "Début d’origine de l’occurrence"
 
 #: internal/pkg/rest/resources/calendars/inputs.go:143
-#: internal/pkg/rest/resources/calendars/inputs.go:193
+#: internal/pkg/rest/resources/calendars/inputs.go:222
 msgid "Original start of the occurrence, for one or following"
 msgstr "Début d’origine de l’occurrence, pour one ou following"
 
@@ -9921,7 +10124,7 @@ msgstr ""
 "Début d’origine de l’occurrence : ce que désignent les modifications one et "
 "following"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:203
+#: internal/pkg/rest/resources/calendars/inputs.go:232
 msgid ""
 "Original start of the one occurrence of a series answered; absent: all of it"
 msgstr ""
@@ -10097,14 +10300,14 @@ msgstr ""
 "Correspondance partielle insensible à la casse sur le nom de la tâche ; un "
 "numéro de tâche (123 ou #123) correspond aussi à cette tâche"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:469
+#: internal/pkg/rest/resources/workspaces/inputs.go:470
 msgid ""
 "Partial, case-insensitive match on names; empty for the first of each kind"
 msgstr ""
 "Correspondance partielle sur les noms, sans tenir compte de la casse ; vide "
 "pour les premiers de chaque sorte"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:406
+#: internal/pkg/rest/resources/workspaces/inputs.go:407
 msgid "Partial, case-insensitive match on the group name"
 msgstr "Correspondance partielle, insensible à la casse, sur le nom du groupe"
 
@@ -10289,6 +10492,10 @@ msgstr ""
 "continu. Un nouveau parent enregistre une activité update détaillée parent, "
 "et l’ancien et le nouveau parent reçoivent un événement task.updated."
 
+#: internal/pkg/rest/callsrest/bots.go:62
+msgid "Plain text"
+msgstr "Texte brut"
+
 #: internal/pkg/rest/resources/saas/route_plans.go:61
 msgid "Plan as sent"
 msgstr "Forfait tel qu’envoyé"
@@ -10302,7 +10509,7 @@ msgstr "Forfait créé"
 msgid "Plan deleted, or there was none"
 msgstr "Forfait supprimé, ou inexistant"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:499
+#: internal/pkg/rest/resources/workspaces/outputs.go:500
 msgid "Plan description, null when none"
 msgstr "Description du forfait, null s'il n'en a pas"
 
@@ -10311,13 +10518,13 @@ msgstr "Description du forfait, null s'il n'en a pas"
 msgid "Plan does not exist"
 msgstr "Le forfait n'existe pas"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:389
+#: internal/pkg/rest/resources/workspaces/outputs.go:390
 msgid "Plan feature that gates the setting (see GET /workspaces/plan)"
 msgstr ""
 "Fonctionnalité de forfait qui conditionne le paramètre (voir GET /workspaces/"
 "plan)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:343
+#: internal/pkg/rest/resources/workspaces/inputs.go:344
 msgid "Plan identifier to assign"
 msgstr "Identifiant du forfait à attribuer"
 
@@ -10329,7 +10536,7 @@ msgstr "Identifiant du forfait à attribuer à l'espace de travail"
 msgid "Plan information"
 msgstr "Informations du forfait"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:498
+#: internal/pkg/rest/resources/workspaces/outputs.go:499
 #: internal/pkg/rest/resources/plans/inputs.go:30
 #: internal/pkg/rest/resources/plans/inputs.go:48
 #: internal/pkg/rest/resources/plans/outputs.go:15
@@ -10528,7 +10735,7 @@ msgstr ""
 "ProjectArchived : le projet est archivé ; Conflict : le commentaire a déjà "
 "50 emoji différents"
 
-#: internal/pkg/rest/resterrors/errors.go:183
+#: internal/pkg/rest/resterrors/errors.go:191
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
@@ -10538,7 +10745,7 @@ msgstr ""
 "TaskStatusManagedByGroup : le groupe de projets d’où viennent le membre, le "
 "droit d’administrateur, la catégorie d’étiquettes ou les statuts de tâche"
 
-#: internal/pkg/rest/resterrors/errors.go:182
+#: internal/pkg/rest/resterrors/errors.go:190
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 "ProjectMoveConflicts : chaque conflit d’étiquettes qui empêche le déplacement"
@@ -10558,7 +10765,7 @@ msgstr ""
 "Projets non archivés de l'espace de travail auxquels ajouter le membre "
 "(comme membre)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:601
+#: internal/pkg/rest/resources/workspaces/outputs.go:602
 msgid "Projects the caller can see, by name"
 msgstr "Projets visibles par l'appelant, par nom"
 
@@ -10673,7 +10880,7 @@ msgstr "Enregistrer un forfait du SaaS"
 msgid "Put a SaaS workspace"
 msgstr "Enregistrer un espace de travail du SaaS"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:520
+#: internal/pkg/rest/resources/workspaces/outputs.go:521
 msgid ""
 "Quota key: users, storage, messages, projects, documents, call_time or "
 "call_participants"
@@ -10715,7 +10922,7 @@ msgstr ""
 "dans les extensions x-ratelimit-anonymous / x-ratelimit-authenticated, les "
 "valeurs par défaut à la racine de la spécification."
 
-#: internal/pkg/rest/resterrors/errors.go:159
+#: internal/pkg/rest/resterrors/errors.go:167
 msgid ""
 "RateLimit, when asking for a guest's code or sending a member's invitation "
 "again: seconds to wait before trying again"
@@ -10756,6 +10963,10 @@ msgstr "Réaction retirée, ou absente"
 #: internal/pkg/rest/resources/chats/outputs.go:167
 msgid "Reactions, in the order the emoji were first used"
 msgstr "Réactions, dans l’ordre de première utilisation des emoji"
+
+#: internal/pkg/rest/resources/callbots/routes.go:87
+msgid "Read a bot's call"
+msgstr "Lire un appel d’un bot"
 
 #: internal/pkg/rest/resources/calendars/route_calendars.go:281
 msgid "Read a calendar"
@@ -10874,6 +11085,18 @@ msgstr "Lire les horaires de travail"
 msgid "Read what an invitation link opens"
 msgstr "Lire ce qu’ouvre un lien d’invitation"
 
+#: internal/pkg/rest/resources/chats/route_call_bots.go:104
+msgid "Read who a call's bots hear"
+msgstr "Lire qui les bots d’un appel entendent"
+
+#: internal/pkg/rest/resources/guest/route_call_bots.go:47
+msgid "Read who a call's bots hear, as a guest"
+msgstr "Lire qui les bots d’un appel entendent, en tant qu’invité"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:120
+msgid "Read who the bots of an event's call hear"
+msgstr "Lire qui les bots de l’appel d’un événement entendent"
+
 #: internal/pkg/rest/resources/calendars/route_calendars.go:283
 msgid "Reads a calendar, with what the caller may see and do"
 msgstr "Lit un calendrier, avec ce que l’appelant peut voir et faire"
@@ -10958,7 +11181,7 @@ msgstr ""
 "dans son fuseau horaire (du lundi au vendredi, de 8:00 à 20:00 tant qu’ils "
 "ne sont pas définis), ce qu’il refuse en dehors et les membres exemptés"
 
-#: internal/pkg/rest/resources/chats/inputs.go:414
+#: internal/pkg/rest/resources/chats/inputs.go:443
 msgid "Ready image file the caller registered with background: true"
 msgstr "Fichier image prêt que l’appelant a enregistré avec background: true"
 
@@ -11074,6 +11297,14 @@ msgstr "Rappels, par date"
 msgid "Reminders, by date and time"
 msgstr "Rappels, par date et heure"
 
+#: internal/pkg/rest/resources/chats/route_call_bots.go:90
+msgid "Remove a bot from a call"
+msgstr "Retirer un bot d’un appel"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:106
+msgid "Remove a bot from an event's call"
+msgstr "Retirer un bot de l’appel d’un événement"
+
 #: internal/pkg/rest/resources/chats/route_members.go:124
 msgid "Remove a chat member"
 msgstr "Retirer un membre d’une discussion"
@@ -11187,7 +11418,7 @@ msgstr "Retirer un membre du groupe de projets"
 msgid "Remove project member"
 msgstr "Retirer un membre du projet"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:344
+#: internal/pkg/rest/resources/workspaces/inputs.go:345
 msgid "Remove the assigned plan"
 msgstr "Retirer le forfait attribué"
 
@@ -11208,6 +11439,8 @@ msgstr "Retirer un membre de l'espace de travail"
 msgid "Remove workspace member (instance admin)"
 msgstr "Retirer un membre de l'espace de travail (administrateur d'instance)"
 
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:101
+#: internal/pkg/rest/resources/chats/route_call_bots.go:87
 #: internal/pkg/rest/resources/integrations/route_admin.go:290
 msgid "Removed"
 msgstr "Retirée"
@@ -11772,7 +12005,7 @@ msgstr ""
 "Renvoie la clé de sauvegarde de l’appelant, enveloppée par la clé de "
 "récupération et par le mot de passe maître, et la taille de la sauvegarde"
 
-#: internal/pkg/rest/resources/chats/route_post_chat.go:91
+#: internal/pkg/rest/resources/chats/route_post_chat.go:92
 msgid ""
 "Returns the caller's direct chat with another workspace member, creating it "
 "the first time; a hidden one shows again. Direct chats are end-to-end "
@@ -11781,7 +12014,8 @@ msgid ""
 "caller's client adds them to the MLS group. A direct chat with an "
 "integration's bot is not encrypted (closed visibility, both members active "
 "at once, plain messages, each one sent to the bot's integration): it needs "
-"neither. Two bots cannot have one (409)"
+"neither. An integration's bot opens one with a person so. Two bots cannot "
+"have one (409)"
 msgstr ""
 "Renvoie la discussion directe de l'appelant avec un autre membre de l'espace "
 "de travail, en la créant la première fois ; une discussion masquée "
@@ -11792,7 +12026,8 @@ msgstr ""
 "discussion directe avec le bot d'une intégration n'est pas chiffrée "
 "(visibilité fermée, les deux membres actifs d'emblée, messages en clair, "
 "chacun envoyé à l'intégration du bot) : elle ne nécessite ni l'un ni "
-"l'autre. Deux bots ne peuvent pas en avoir une (409)"
+"l'autre. Le bot d’une intégration en ouvre une avec une personne de la même "
+"façon. Deux bots ne peuvent pas en avoir une (409)"
 
 #: internal/pkg/rest/resources/projects/route_get_boards.go:57
 msgid ""
@@ -12219,7 +12454,7 @@ msgstr ""
 "Enveloppe à nouveau la clé de sauvegarde d’une version avec un nouveau mot "
 "de passe maître ; les fragments et la clé de récupération ne changent pas"
 
-#: internal/pkg/rest/callsrest/callsrest.go:50
+#: internal/pkg/rest/callsrest/callsrest.go:54
 msgid "Room token the media server checks"
 msgstr "Jeton de salle vérifié par le serveur média"
 
@@ -12262,7 +12497,8 @@ msgstr ""
 "Expression de licence SPDX : un identifiant, ou plusieurs reliés par AND ou "
 "OR"
 
-#: internal/pkg/rest/callsrest/callsrest.go:58
+#: internal/pkg/rest/callsrest/callsrest.go:63
+#: internal/pkg/rest/resources/callbots/outputs.go:21
 msgid "STUN and TURN servers; absent until configured"
 msgstr "Serveurs STUN et TURN ; absents tant qu’ils ne sont pas configurés"
 
@@ -12304,7 +12540,7 @@ msgstr ""
 "Recherche les membres actifs d’un projet, avec des filtres optionnels sur le "
 "nom, l’adresse email, l’utilisateur ou le rôle d’administrateur"
 
-#: internal/pkg/rest/resources/workspaces/route_get_members.go:93
+#: internal/pkg/rest/resources/workspaces/route_get_members.go:96
 msgid ""
 "Search active members of the session workspace, optionally filtered by name, "
 "email or admin role, leaving out the members of a group, a project or a "
@@ -12382,7 +12618,7 @@ msgstr ""
 "directes. Donne aussi le nombre de membres de l'espace de travail, pour "
 "« tout l'espace de travail »."
 
-#: internal/pkg/rest/resources/workspaces/route_get_members.go:91
+#: internal/pkg/rest/resources/workspaces/route_get_members.go:94
 msgid "Search workspace members"
 msgstr "Rechercher des membres de l’espace de travail"
 
@@ -12410,7 +12646,7 @@ msgstr ""
 "URL secrète à laquelle s'abonner, donnée seulement à la création du flux : "
 "elle n'est pas conservée"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:227
+#: internal/pkg/rest/resources/calendars/inputs.go:256
 msgid "Secret token of the feed, with or without .ics"
 msgstr "Jeton secret du flux, avec ou sans .ics"
 
@@ -12419,6 +12655,7 @@ msgstr "Jeton secret du flux, avec ou sans .ics"
 #: internal/pkg/rest/resources/guest/inputs.go:58
 #: internal/pkg/rest/resources/guest/inputs.go:67
 #: internal/pkg/rest/resources/guest/inputs.go:78
+#: internal/pkg/rest/resources/guest/inputs.go:87
 msgid "Secret token of the guest's session (POST /guest/session)"
 msgstr "Jeton secret de la session de l’invité (POST /guest/session)"
 
@@ -12430,6 +12667,7 @@ msgstr "Jeton secret de la session de l’invité (POST /guest/session)"
 #: internal/pkg/rest/resources/guest/inputs.go:57
 #: internal/pkg/rest/resources/guest/inputs.go:66
 #: internal/pkg/rest/resources/guest/inputs.go:77
+#: internal/pkg/rest/resources/guest/inputs.go:86
 msgid "Secret token of the link, from its fragment (#t=)"
 msgstr "Jeton secret du lien, tiré de son fragment (#t=)"
 
@@ -12480,7 +12718,7 @@ msgstr ""
 "La servir pour l'affichage dans le navigateur plutôt qu'en téléchargement "
 "(markdown en texte brut, html, pdf ; le docx est toujours un téléchargement)"
 
-#: internal/pkg/rest/callsrest/callsrest.go:42
+#: internal/pkg/rest/callsrest/callsrest.go:46
 msgid "Server addresses"
 msgstr "Adresses des serveurs"
 
@@ -12536,7 +12774,7 @@ msgstr "Session terminée"
 msgid "Session exists and is valid"
 msgstr "La session existe et est valide"
 
-#: internal/pkg/rest/resterrors/errors.go:166
+#: internal/pkg/rest/resterrors/errors.go:174
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -12680,12 +12918,12 @@ msgstr ""
 "horaire et les restrictions sont des réglages d’espace de travail (PATCH /"
 "workspaces/settings)."
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:377
+#: internal/pkg/rest/resources/workspaces/outputs.go:378
 #: internal/pkg/rest/resources/settings/outputs.go:18
 msgid "Setting description"
 msgstr "Description du réglage"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:374
+#: internal/pkg/rest/resources/workspaces/outputs.go:375
 msgid "Setting key"
 msgstr "Clé du paramètre"
 
@@ -12707,7 +12945,7 @@ msgstr "Les paramètres ne sont pas valides"
 msgid "Settings are valid"
 msgstr "Les paramètres sont valides"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:405
+#: internal/pkg/rest/resources/workspaces/outputs.go:406
 msgid "Settings of the workspace"
 msgstr "Paramètres de l’espace de travail"
 
@@ -12717,7 +12955,7 @@ msgstr ""
 "Paramètres que l’offre désactiverait ou abaisserait ; leurs valeurs sont "
 "conservées"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:369
+#: internal/pkg/rest/resources/workspaces/inputs.go:370
 msgid ""
 "Settings to change, by key: the new value as a string, or null to reset it "
 "to its default"
@@ -12729,11 +12967,11 @@ msgstr ""
 msgid "Share a call background"
 msgstr "Partager un fond d’appel"
 
-#: internal/pkg/rest/resources/chats/inputs.go:415
+#: internal/pkg/rest/resources/chats/inputs.go:444
 msgid "Share it with the workspace"
 msgstr "Le partager avec l’espace de travail"
 
-#: internal/pkg/rest/resources/chats/inputs.go:423
+#: internal/pkg/rest/resources/chats/inputs.go:452
 msgid "Share it with the workspace (true) or stop (false)"
 msgstr "Le partager avec l’espace de travail (true) ou arrêter (false)"
 
@@ -12793,16 +13031,16 @@ msgstr "Titre court de la catégorie"
 msgid "Short name shown where space is short; null when unset"
 msgstr "Nom court affiché quand la place manque ; null si absent"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:376
+#: internal/pkg/rest/resources/workspaces/outputs.go:377
 #: internal/pkg/rest/resources/settings/outputs.go:17
 msgid "Short setting title"
 msgstr "Titre court du réglage"
 
-#: internal/pkg/rest/callsrest/callsrest.go:44
+#: internal/pkg/rest/callsrest/callsrest.go:48
 msgid "Short-lived TURN credential"
 msgstr "Identifiant TURN de courte durée"
 
-#: internal/pkg/rest/callsrest/callsrest.go:43
+#: internal/pkg/rest/callsrest/callsrest.go:47
 msgid "Short-lived TURN username"
 msgstr "Nom d’utilisateur TURN de courte durée"
 
@@ -12818,7 +13056,7 @@ msgstr ""
 "Code de l’emoji, sans les deux-points : de 2 à 32 lettres minuscules, "
 "chiffres, _ ou -"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:149
+#: internal/pkg/rest/resources/workspaces/outputs.go:150
 msgid "Shortcode of the emoji, without colons: written :shortcode:"
 msgstr "Code de l’emoji, sans les deux-points : il s’écrit :code:"
 
@@ -12887,7 +13125,7 @@ msgstr ""
 "Déconnecter toutes les sessions de l’utilisateur (raison password_reset) ; "
 "false si absent"
 
-#: internal/pkg/rest/resterrors/errors.go:164
+#: internal/pkg/rest/resterrors/errors.go:172
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -13103,7 +13341,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:90
 #: internal/pkg/rest/resources/calendars/inputs.go:99
-#: internal/pkg/rest/resources/calendars/inputs.go:253
+#: internal/pkg/rest/resources/calendars/inputs.go:282
 msgid "Start of the range (RFC 3339)"
 msgstr "Début de la période (RFC 3339)"
 
@@ -13128,7 +13366,7 @@ msgstr "Début de la cible : la série, ou l’occurrence"
 msgid "Start with a table of contents (html, docx, pdf)"
 msgstr "Commencer par une table des matières (html, docx, pdf)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:381
+#: internal/pkg/rest/resources/workspaces/inputs.go:382
 msgid "Start, HH:MM"
 msgstr "Début, HH:MM"
 
@@ -13139,7 +13377,7 @@ msgstr ""
 "Début, de sa première occurrence pour une série ; null une fois l’événement "
 "supprimé"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:483
+#: internal/pkg/rest/resources/workspaces/outputs.go:484
 msgid "Starting or joining calls"
 msgstr "Lancer ou rejoindre des appels"
 
@@ -13358,7 +13596,7 @@ msgstr "Le stockage n'existe pas"
 msgid "Storage driver type"
 msgstr "Type de pilote de stockage"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:345
+#: internal/pkg/rest/resources/workspaces/inputs.go:346
 msgid ""
 "Storage identifier to assign. Allowed only when the workspace currently has "
 "no storage; sticky once set."
@@ -13469,7 +13707,7 @@ msgstr ""
 "qu’une fois et expire (réglage files.upload_url_duration). Le corps est "
 "envoyé tel quel, pas en JSON, et ne peut pas dépasser la taille déclarée."
 
-#: internal/pkg/rest/resterrors/errors.go:147
+#: internal/pkg/rest/resterrors/errors.go:155
 msgid "Structured values of some errors"
 msgstr "Valeurs structurées de certaines erreurs"
 
@@ -13533,6 +13771,26 @@ msgstr "Serveur TURN : ses relais ouverts, à load_at"
 #: internal/pkg/rest/resources/e2ee/route_links.go:130
 msgid "Take a device link's payload"
 msgstr "Récupérer le contenu d’une liaison d’appareil"
+
+#: internal/pkg/rest/resources/chats/route_call_bots.go:91
+msgid ""
+"Takes a bot out of a call at once, or cancels its invitation. For who "
+"started the call. Removing it again changes nothing."
+msgstr ""
+"Sort aussitôt un bot d’un appel, ou annule son invitation. Pour la personne "
+"qui a démarré l’appel. Le retirer à nouveau ne change rien."
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:107
+msgid ""
+"Takes a bot out of the call of an event at once, or cancels its invitation. "
+"For who started the call and the event's creator. The server does not invite "
+"it to the call of this occurrence again; they can. Removing it again changes "
+"nothing."
+msgstr ""
+"Sort aussitôt un bot de l’appel d’un événement, ou annule son invitation. "
+"Pour la personne qui a démarré l’appel et celle qui a créé l’événement. Le "
+"serveur ne l’invite plus à l’appel de cette occurrence ; elles le peuvent. "
+"Le retirer à nouveau ne change rien."
 
 #: internal/pkg/rest/resources/calendars/route_subscriptions.go:87
 msgid ""
@@ -13725,6 +13983,30 @@ msgstr ""
 "Indique ce qu’ouvre un lien et à qui il est destiné, avant tout code. "
 "N’envoie et n’enregistre rien."
 
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:137
+#: internal/pkg/rest/resources/chats/route_call_bots.go:122
+msgid ""
+"Tells whether the caller lets a bot get their audio, on all their devices, "
+"for this call. They may change their mind at any time. The bot is told; the "
+"other people see whose audio it gets, never who refused."
+msgstr ""
+"Indique si l’appelant laisse un bot recevoir son audio, sur tous ses "
+"appareils, pour cet appel. Il peut changer d’avis à tout moment. Le bot en "
+"est informé ; les autres personnes voient de qui il reçoit l’audio, jamais "
+"qui a refusé."
+
+#: internal/pkg/rest/resources/guest/route_call_bots.go:64
+msgid ""
+"Tells whether the guest lets a bot get their audio, on all their devices, "
+"for this call. They may change their mind at any time. 410 ConsentBotGone "
+"once the bot left, GuestCallEnded once the call ended: only the latter ends "
+"the visit."
+msgstr ""
+"Indique si l’invité laisse un bot recevoir son audio, sur tous ses "
+"appareils, pour cet appel. Il peut changer d’avis à tout moment. 410 "
+"ConsentBotGone une fois le bot parti, GuestCallEnded une fois l’appel "
+"terminé : seul ce dernier met fin à la visite."
+
 #: internal/pkg/rest/resources/documents/route_navigation.go:399
 msgid "Templates, by name"
 msgstr "Modèles, par nom"
@@ -13863,7 +14145,7 @@ msgstr "Le DN du compte de service qui trouve les utilisateurs"
 msgid "The HTTP status of the last answer; null without one"
 msgstr "Le statut HTTP de la dernière réponse ; null sans réponse"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:293
+#: internal/pkg/rest/resources/workspaces/outputs.go:294
 msgid "The ID token claim holding the email"
 msgstr "Le claim de l’ID token qui contient l’e-mail"
 
@@ -13997,7 +14279,7 @@ msgstr ""
 "L’URL des métadonnées du fournisseur d’identité, relue toutes les heures ; "
 "ou metadata_xml"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:299
+#: internal/pkg/rest/resources/workspaces/outputs.go:300
 msgid "The URL of the identity provider's metadata, when set"
 msgstr "L’URL des métadonnées du fournisseur d’identité, si elle est définie"
 
@@ -14075,6 +14357,12 @@ msgstr ""
 "tâche elle-même, une sous-tâche ou archivée, ou la tâche a des sous-tâches "
 "et est déplacée sous une tâche parente"
 
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:129
+#: internal/pkg/rest/resources/chats/route_call_bots.go:114
+#: internal/pkg/rest/resources/guest/route_call_bots.go:58
+msgid "The answer"
+msgstr "La réponse"
+
 #: internal/pkg/rest/resources/calendars/route_app_passwords.go:85
 msgid "The app password, with the password, user name and server address"
 msgstr ""
@@ -14130,7 +14418,7 @@ msgstr "Le stockage de l'archive est indisponible (NoStorage)"
 msgid "The archive, a ZIP file"
 msgstr "L'archive, un fichier ZIP"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:301
+#: internal/pkg/rest/resources/workspaces/outputs.go:302
 msgid "The assertion attribute holding the email, when set"
 msgstr "L’attribut de l’assertion qui contient l’e-mail, s’il est défini"
 
@@ -14142,7 +14430,7 @@ msgstr ""
 "L’attribut de l’assertion qui contient l’e-mail ; vide, cherche email, mail "
 "et le claim emailaddress, puis un NameID qui est un e-mail"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:316
+#: internal/pkg/rest/resources/workspaces/outputs.go:317
 msgid "The attribute holding a user's email"
 msgstr "L’attribut qui contient l’e-mail d’un utilisateur"
 
@@ -14191,6 +14479,76 @@ msgstr ""
 "conservée à 512 pixels au plus, avec des rendus avatar à 64, 128 et 256 "
 "pixels (GET /files/{id}/variants/avatar/{width}), et sa couleur dominante "
 "est calculée. La photo précédente est supprimée."
+
+#: internal/pkg/rest/resources/workspaces/outputs.go:131
+msgid ""
+"The bot can be invited to calls, and to events with one: it is active, "
+"integrations are on and it hears call.invited (calls:read)"
+msgstr ""
+"Le bot peut être invité à des appels, et à des événements qui en ont un : il "
+"est actif, les intégrations sont activées et il écoute call.invited "
+"(calls:read)"
+
+#: internal/pkg/rest/callsrest/bots.go:40
+msgid ""
+"The bot does not see the project of the invitation, which it is not told of"
+msgstr ""
+"Le bot ne voit pas le projet de l’invitation, qui ne lui est pas indiqué"
+
+#: internal/pkg/rest/resources/callbots/routes.go:86
+msgid "The bot left the call, or it ended"
+msgstr "Le bot a quitté l’appel, ou celui-ci est terminé"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:135
+#: internal/pkg/rest/resources/chats/route_call_bots.go:120
+msgid "The bot left, or the call ended (ConsentBotGone)"
+msgstr "Le bot est parti, ou l’appel est terminé (ConsentBotGone)"
+
+#: internal/pkg/rest/resources/callbots/routes.go:71
+msgid "The bot was not invited to this call"
+msgstr "Le bot n’a pas été invité à cet appel"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:27
+msgid ""
+"The bot's presence in the call: another when it is removed, then invited "
+"again"
+msgstr ""
+"La présence du bot dans l’appel : une autre quand il est retiré, puis invité "
+"à nouveau"
+
+#: internal/pkg/rest/resources/callbots/inputs.go:17
+#: internal/pkg/rest/resources/callbots/inputs.go:24
+msgid "The bot's presence in the call: the id of call.invited"
+msgstr "La présence du bot dans l’appel : l’id de call.invited"
+
+#: internal/pkg/rest/callsrest/bots.go:53
+msgid "The bot's privacy terms"
+msgstr "Les conditions de confidentialité du bot"
+
+#: internal/pkg/rest/callsrest/bots.go:19
+msgid "The bot, a member of the workspace"
+msgstr "Le bot, membre de l’espace de travail"
+
+#: internal/pkg/rest/resources/calendars/inputs.go:193
+#: internal/pkg/rest/resources/chats/inputs.go:392
+msgid "The bot, a member of the workspace whose bot.can_join_calls is true"
+msgstr ""
+"Le bot, un membre de l’espace de travail dont bot.can_join_calls est vrai"
+
+#: internal/pkg/rest/callsrest/bots.go:39
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:83
+#: internal/pkg/rest/resources/chats/route_call_bots.go:70
+msgid "The bot, invited"
+msgstr "Le bot, invité"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:115
+#: internal/pkg/rest/resources/chats/route_call_bots.go:99
+msgid "The bots that joined, and the caller's answers"
+msgstr "Les bots venus, et les réponses de l’appelant"
+
+#: internal/pkg/rest/resources/guest/route_call_bots.go:44
+msgid "The bots that joined, and the guest's answers"
+msgstr "Les bots venus, et les réponses de l’invité"
 
 #: internal/pkg/rest/resources/mfa/route_delete_trusted_browser.go:42
 msgid "The browser is no longer trusted"
@@ -14253,7 +14611,11 @@ msgstr "L’acheteur, nommé administrateur de l’espace de travail"
 msgid "The calendar"
 msgstr "Le calendrier"
 
-#: internal/pkg/rest/callsrest/callsrest.go:27
+#: internal/pkg/rest/resources/callbots/outputs.go:38
+msgid "The calendar event of the call"
+msgstr "L’événement du calendrier de l’appel"
+
+#: internal/pkg/rest/callsrest/callsrest.go:28
 msgid "The calendar event or series of the call"
 msgstr "L’événement ou la série d’agenda de l’appel"
 
@@ -14265,11 +14627,15 @@ msgstr "Le calendrier, au format iCalendar (text/calendar)"
 msgid "The calendars"
 msgstr "Les calendriers"
 
-#: internal/pkg/rest/callsrest/callsrest.go:56
+#: internal/pkg/rest/callsrest/bots.go:38
+#: internal/pkg/rest/callsrest/callsrest.go:61
+#: internal/pkg/rest/resources/callbots/outputs.go:28
+#: internal/pkg/rest/resources/callbots/routes.go:83
 #: internal/pkg/rest/resources/guest/route_call.go:50
 msgid "The call"
 msgstr "L’appel"
 
+#: internal/pkg/rest/resources/callbots/routes.go:97
 #: internal/pkg/rest/resources/chats/route_calls.go:174
 #: internal/pkg/rest/resources/chats/route_calls.go:201
 #: internal/pkg/rest/resources/guest/route_call.go:62
@@ -14280,9 +14646,32 @@ msgstr "L’appel et comment le rejoindre"
 msgid "The call and how to reach its media server"
 msgstr "L’appel et comment joindre son serveur média"
 
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:119
+#: internal/pkg/rest/resources/chats/route_call_bots.go:103
+msgid "The call ended (ConsentBotGone)"
+msgstr "L’appel est terminé (ConsentBotGone)"
+
 #: internal/pkg/rest/resources/calendars/outputs.go:81
 msgid "The call going on; null without one"
 msgstr "L’appel en cours ; null s’il n’y en a pas"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:88
+msgid ""
+"The call has a bot already (BotAlreadyInCall), or this member is not a bot "
+"that joins calls now (BotCannotJoinCalls)"
+msgstr ""
+"L’appel a déjà un bot (BotAlreadyInCall), ou ce membre n’est pas un bot qui "
+"rejoint les appels actuellement (BotCannotJoinCalls)"
+
+#: internal/pkg/rest/resources/chats/route_call_bots.go:73
+msgid ""
+"The call has a bot already (BotAlreadyInCall), takes none "
+"(BotNotAllowedInThisCall) or ended, or this member is not a bot that joins "
+"calls now (BotCannotJoinCalls)"
+msgstr ""
+"L’appel a déjà un bot (BotAlreadyInCall), n’en accepte pas "
+"(BotNotAllowedInThisCall) ou est terminé, ou ce membre n’est pas un bot qui "
+"rejoint les appels actuellement (BotCannotJoinCalls)"
 
 #: internal/pkg/rest/resources/calendars/route_calls.go:93
 msgid ""
@@ -14291,7 +14680,7 @@ msgstr ""
 "L’appel n’est pas encore ouvert (EventCallNotOpen, avec data.opens_at), ou "
 "est complet"
 
-#: internal/pkg/rest/callsrest/callsrest.go:36
+#: internal/pkg/rest/callsrest/callsrest.go:37
 msgid "The call message in the chat"
 msgstr "Le message d’appel dans la discussion"
 
@@ -14323,6 +14712,10 @@ msgstr ""
 msgid "The call takes nobody any more (EventCallOver)"
 msgstr "L’appel n’accueille plus personne (EventCallOver)"
 
+#: internal/pkg/rest/resources/callbots/outputs.go:19
+msgid "The call, as the bot reads it"
+msgstr "L’appel, tel que le bot le lit"
+
 #: internal/pkg/rest/resources/guest/outputs.go:49
 msgid ""
 "The call, without its chat, and who is in it now, with their names; null for "
@@ -14339,6 +14732,11 @@ msgstr "L'appelant ne peut pas le voir"
 #: internal/pkg/rest/resources/documents/outputs.go:252
 msgid "The caller cannot see its project"
 msgstr "L'appelant ne peut pas voir son projet"
+
+#: internal/pkg/rest/resources/chats/route_call_bots.go:72
+#: internal/pkg/rest/resources/chats/route_call_bots.go:89
+msgid "The caller did not start the call (NotAllowedToManageBot)"
+msgstr "L’appelant n’a pas démarré l’appel (NotAllowedToManageBot)"
 
 #: internal/pkg/rest/resources/chats/route_call_guests.go:77
 msgid ""
@@ -14365,6 +14763,20 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/outputs.go:307
 msgid "The caller does not read its chat"
 msgstr "L'appelant ne lit pas sa discussion"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:117
+#: internal/pkg/rest/resources/chats/route_call_bots.go:101
+msgid "The caller has no device in the call (ConsentNotInCall)"
+msgstr "L’appelant n’a aucun appareil dans l’appel (ConsentNotInCall)"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:130
+#: internal/pkg/rest/resources/chats/route_call_bots.go:115
+msgid ""
+"The caller has no device in the call (ConsentNotInCall), to accept, or never "
+"had one, to refuse"
+msgstr ""
+"L’appelant n’a aucun appareil dans l’appel (ConsentNotInCall), pour "
+"accepter, ou n’en a jamais eu, pour refuser"
 
 #: internal/pkg/rest/resources/calendars/outputs.go:29
 msgid "The caller hides it from their view"
@@ -14395,6 +14807,14 @@ msgstr ""
 "administrateur du groupe ou de l’espace de travail ; le quota de projets de "
 "l’espace de travail s’applique toujours"
 
+#: internal/pkg/rest/callsrest/callsrest.go:40
+msgid "The caller may invite a bot to it now"
+msgstr "L’appelant peut y inviter un bot maintenant"
+
+#: internal/pkg/rest/callsrest/callsrest.go:41
+msgid "The caller may remove its bot, or cancel its invitation"
+msgstr "L’appelant peut retirer son bot, ou annuler son invitation"
+
 #: internal/pkg/rest/resources/calendars/route_calls.go:89
 msgid ""
 "The caller neither created the event nor is invited to it, or chats are off "
@@ -14402,6 +14822,15 @@ msgid ""
 msgstr ""
 "L’appelant n’a pas créé l’événement et n’y est pas invité, ou les "
 "discussions sont désactivées dans l’espace de travail"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:84
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:102
+msgid ""
+"The caller neither started the call nor created the event "
+"(NotAllowedToManageBot), or is not invited to it"
+msgstr ""
+"L’appelant n’a ni démarré l’appel ni créé l’événement "
+"(NotAllowedToManageBot), ou n’y est pas invité"
 
 #: internal/pkg/rest/resources/documents/outputs.go:346
 msgid "The caller no longer reads it (a chat file, a call background)"
@@ -14556,6 +14985,14 @@ msgstr ""
 "Les rappels en retard de l'appelant, comme GET /documents/reminders/count?"
 "state=overdue"
 
+#: internal/pkg/rest/callsrest/bots.go:54
+msgid ""
+"The caller's own answer: accepted or refused; null before any. The bot gets "
+"no audio of theirs until they accept"
+msgstr ""
+"La réponse de l’appelant : accepted ou refused ; null avant toute réponse. "
+"Le bot ne reçoit pas son audio tant qu’il n’accepte pas"
+
 #: internal/pkg/rest/resources/calendars/outputs.go:32
 msgid "The caller's own color for it"
 msgstr "La couleur propre à l’appelant pour lui"
@@ -14596,6 +15033,10 @@ msgstr ""
 "Les notifications non lues de l'appelant, comme GET /notifications/"
 "unread_count"
 
+#: internal/pkg/rest/resources/callbots/routes.go:74
+msgid "The calls"
+msgstr "Les appels"
+
 #: internal/pkg/rest/resources/oauth/route_grants.go:68
 msgid ""
 "The calls (such as MCP tool calls) made with one of the caller's grants, "
@@ -14604,7 +15045,20 @@ msgstr ""
 "Les appels (comme les appels d’outils MCP) faits avec l’une des "
 "autorisations de l’appelant, les plus récents en premier."
 
-#: internal/pkg/rest/resterrors/errors.go:190
+#: internal/pkg/rest/resources/callbots/routes.go:76
+msgid ""
+"The calls an integration's bot is invited to or in now. To read when it "
+"starts, in case it missed call.invited."
+msgstr ""
+"Les appels auxquels le bot d’une intégration est invité, ou où il se trouve "
+"actuellement. À lire à son démarrage, au cas où il aurait manqué "
+"call.invited."
+
+#: internal/pkg/rest/resources/callbots/outputs.go:14
+msgid "The calls the bot is invited to or in now"
+msgstr "Les appels auxquels le bot est invité, ou où il se trouve actuellement"
+
+#: internal/pkg/rest/resterrors/errors.go:198
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr "Les catégories concernées, ou category::value pour value_missing"
@@ -14643,6 +15097,10 @@ msgstr ""
 "Le canal de l’appel qu’elle ouvre ; null pour une page, ou pour l’appel d’un "
 "événement"
 
+#: internal/pkg/rest/resources/callbots/outputs.go:36
+msgid "The channel or the topic of the call"
+msgstr "Le canal ou le sujet de l’appel"
+
 #: internal/pkg/rest/resources/documents/inputs.go:496
 msgid ""
 "The chat it is set from, which the caller reads; without it, the reminder "
@@ -14658,7 +15116,7 @@ msgstr ""
 "La discussion depuis laquelle il a été posé (/remindme) ; null pour celui "
 "d'une page, ou un rappel posé seul"
 
-#: internal/pkg/rest/callsrest/callsrest.go:26
+#: internal/pkg/rest/callsrest/callsrest.go:27
 msgid "The chat of the call; null for a guest, and for the call of an event"
 msgstr ""
 "La discussion de l’appel ; null pour un invité, et pour l’appel d’un "
@@ -14828,7 +15286,7 @@ msgstr ""
 msgid "The custom emoji of the workspace, by shortcode"
 msgstr "Les emoji personnalisés de l’espace de travail, par code"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:157
+#: internal/pkg/rest/resources/workspaces/outputs.go:158
 msgid "The custom emoji, by shortcode"
 msgstr "Les emoji personnalisés, par code"
 
@@ -14899,7 +15357,7 @@ msgstr ""
 "L’empreinte de la mise à jour approuvée par l’administrateur, telle "
 "qu’affichée"
 
-#: internal/pkg/rest/resources/chats/route_post_chat.go:89
+#: internal/pkg/rest/resources/chats/route_post_chat.go:90
 msgid "The direct chat"
 msgstr "La discussion directe"
 
@@ -14939,7 +15397,7 @@ msgstr "Le domaine est retiré"
 msgid "The domain name, e.g. example.com"
 msgstr "Le nom de domaine, par ex. example.com"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:255
+#: internal/pkg/rest/resources/workspaces/outputs.go:256
 msgid "The domain name, lowercase, IDN as punycode"
 msgstr "Le nom de domaine, en minuscules, IDN en punycode"
 
@@ -14955,7 +15413,7 @@ msgstr "Le domaine, vérifié"
 msgid "The domains of the workspace"
 msgstr "Les domaines de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:331
+#: internal/pkg/rest/resources/workspaces/outputs.go:332
 msgid "The email the directory holds"
 msgstr "L’e-mail que contient l’annuaire"
 
@@ -14967,7 +15425,7 @@ msgstr "L’e-mail donné par le fournisseur à la dernière connexion"
 msgid "The emoji added"
 msgstr "L’emoji ajouté"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:150
+#: internal/pkg/rest/resources/workspaces/outputs.go:151
 msgid "The emoji's image: GET /files/{id}/content, 128 pixels at most, square"
 msgstr ""
 "L’image de l’emoji : GET /files/{id}/content, 128 pixels au plus, carrée"
@@ -14977,7 +15435,7 @@ msgstr ""
 msgid "The enrollment, to confirm within ten minutes"
 msgstr "L’enrôlement, à confirmer dans les dix minutes"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:302
+#: internal/pkg/rest/resources/workspaces/outputs.go:303
 msgid "The entity ID (audience) to register at the identity provider"
 msgstr "L’entity ID (audience) à enregistrer chez le fournisseur d’identité"
 
@@ -14993,6 +15451,10 @@ msgstr ""
 #: internal/pkg/rest/resources/guest/route_event.go:67
 msgid "The event"
 msgstr "L’événement"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:71
+msgid "The event or series"
+msgstr "L’événement ou la série"
 
 #: internal/pkg/rest/resources/documents/outputs.go:324
 msgid "The event or the occurrence is cancelled"
@@ -15069,7 +15531,7 @@ msgstr ""
 "plus) : lue par la personne qui l’a téléversée, ou par l’espace de travail "
 "une fois partagée, et exclue de la liste des fichiers de l’espace de travail"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:315
+#: internal/pkg/rest/resources/workspaces/outputs.go:316
 msgid "The filter finding a user, {email} replaced by the escaped email"
 msgstr ""
 "Le filtre qui trouve un utilisateur, {email} remplacé par l’e-mail échappé"
@@ -15139,14 +15601,43 @@ msgstr "Les pages épinglées du groupe"
 msgid "The groups the caller is in, by name"
 msgstr "Les groupes dont l'appelant fait partie, par nom"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:195
+#: internal/pkg/rest/resources/workspaces/outputs.go:196
 msgid "The groups the member was added to"
 msgstr "Les groupes auxquels le membre a été ajouté"
+
+#: internal/pkg/rest/resources/guest/route_call_bots.go:46
+msgid "The guest has no device in the call (ConsentNotInCall)"
+msgstr "L’invité n’a aucun appareil dans l’appel (ConsentNotInCall)"
+
+#: internal/pkg/rest/resources/guest/route_call_bots.go:59
+msgid ""
+"The guest has no device in the call (ConsentNotInCall), to accept, or never "
+"had one, to refuse"
+msgstr ""
+"L’invité n’a aucun appareil dans l’appel (ConsentNotInCall), pour accepter, "
+"ou n’en a jamais eu, pour refuser"
 
 #: internal/pkg/rest/resources/integrations/inputs.go:26
 #: internal/pkg/rest/resources/integrations/inputs.go:33
 msgid "The https URL of the integration's manifest"
 msgstr "L’URL https du manifeste de l’intégration"
+
+#: internal/pkg/rest/resources/callbots/inputs.go:27
+msgid ""
+"The https address of the bot's privacy terms, by locale, en_US required; as "
+"reason"
+msgstr ""
+"L’adresse https des conditions de confidentialité du bot, par langue, en_US "
+"obligatoire ; comme reason"
+
+#: internal/pkg/rest/callsrest/bots.go:51
+#: internal/pkg/rest/resources/calendars/inputs.go:203
+#: internal/pkg/rest/resources/calendars/inputs.go:212
+#: internal/pkg/rest/resources/chats/inputs.go:402
+#: internal/pkg/rest/resources/chats/inputs.go:411
+#: internal/pkg/rest/resources/guest/inputs.go:88
+msgid "The id of the bot in the call's bots"
+msgstr "L’id du bot parmi les bots de l’appel"
 
 #: internal/pkg/rest/resources/identities/route_get.go:40
 msgid "The identities linked to the account, oldest first"
@@ -15237,9 +15728,25 @@ msgstr ""
 msgid "The integrations"
 msgstr "Les intégrations"
 
+#: internal/pkg/rest/callsrest/callsrest.go:39
+msgid ""
+"The integrations' bots invited to it or in it now, never among the "
+"participants"
+msgstr ""
+"Les bots d’intégrations qui y sont invités ou s’y trouvent actuellement, "
+"jamais parmi les participants"
+
 #: internal/pkg/rest/resources/guest/route_session.go:112
 msgid "The invitation"
 msgstr "L’invitation"
+
+#: internal/pkg/rest/resources/callbots/routes.go:103
+msgid ""
+"The invitation expired (BotInvitationExpired), or the bot left the call, or "
+"it ended (Gone)"
+msgstr ""
+"L’invitation a expiré (BotInvitationExpired), ou le bot a quitté l’appel, ou "
+"celui-ci est terminé (Gone)"
 
 #: internal/pkg/rest/resources/guest/route_session.go:79
 msgid ""
@@ -15296,6 +15803,18 @@ msgstr "Le nom du type, dans la langue de la requête"
 msgid "The kinds of factor users can add: totp, webauthn"
 msgstr ""
 "Les types de facteur que les utilisateurs peuvent ajouter : totp, webauthn"
+
+#: internal/pkg/rest/callsrest/bots.go:69
+msgid "The language it is for: the request's (X-BusyPeople-Locale), else en_US"
+msgstr ""
+"La langue à laquelle il est destiné : celle de la requête (X-BusyPeople-"
+"Locale), sinon en_US"
+
+#: internal/pkg/rest/callsrest/bots.go:63
+msgid "The language it is in: the request's (X-BusyPeople-Locale), else en_US"
+msgstr ""
+"La langue dans laquelle il est : celle de la requête (X-BusyPeople-Locale), "
+"sinon en_US"
 
 #: internal/pkg/rest/resources/realtime/inputs.go:18
 msgid ""
@@ -15381,12 +15900,23 @@ msgstr "Le manifeste, vérifié"
 msgid "The master password policy"
 msgstr "La politique du mot de passe maître"
 
-#: internal/pkg/rest/callsrest/callsrest.go:57
+#: internal/pkg/rest/callsrest/callsrest.go:62
 msgid ""
 "The media server and its token; absent while no media server is registered"
 msgstr ""
 "Le serveur média et son jeton ; absent tant qu’aucun serveur média n’est "
 "enregistré"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:20
+msgid ""
+"The media server and the bot's token: it receives audio, and sends nothing"
+msgstr ""
+"Le serveur média et le jeton du bot : il reçoit de l’audio, et n’envoie rien"
+
+#: internal/pkg/rest/resources/calendars/route_call_bots.go:93
+#: internal/pkg/rest/resources/chats/route_call_bots.go:78
+msgid "The media server of the call takes no bot (NoMediaServer)"
+msgstr "Le serveur média de l’appel n’accepte pas de bot (NoMediaServer)"
 
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.go:59
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.go:88
@@ -15499,6 +16029,10 @@ msgstr ""
 "Le fuseau horaire du profil du membre (nom IANA, comme Europe/Paris), celui "
 "que reçoit sa session ; null s'il n'en a jamais défini"
 
+#: internal/pkg/rest/resources/callbots/outputs.go:78
+msgid "The members invited, bots left out"
+msgstr "Les membres invités, sans les bots"
+
 #: internal/pkg/rest/resources/documents/outputs.go:538
 msgid "The message of the chat it is about; null when none, or deleted since"
 msgstr ""
@@ -15581,7 +16115,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/inputs.go:80
 #: internal/pkg/rest/resources/workspaces/inputs.go:92
-#: internal/pkg/rest/resources/workspaces/outputs.go:275
+#: internal/pkg/rest/resources/workspaces/outputs.go:276
 msgid "The name on the sign-in button"
 msgstr "Le nom sur le bouton de connexion"
 
@@ -15714,7 +16248,7 @@ msgstr ""
 msgid "The ongoing call"
 msgstr "L’appel en cours"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:392
+#: internal/pkg/rest/resources/workspaces/outputs.go:393
 msgid ""
 "The only values a string setting takes, with their labels; absent when it "
 "takes any"
@@ -15911,21 +16445,36 @@ msgstr ""
 "administrateurs. Les invitations expirées et révoquées restent jusqu’à la "
 "fin de la conservation de l’instance."
 
+#: internal/pkg/rest/callsrest/bots.go:57
+msgid ""
+"The people in the call now whose audio the bot gets, the caller included. "
+"The others are not told apart: they refused, or did not answer"
+msgstr ""
+"Les personnes dans l’appel actuellement dont le bot reçoit l’audio, "
+"l’appelant compris. Les autres ne sont pas distinguées : elles ont refusé, "
+"ou n’ont pas répondu"
+
 #: internal/pkg/rest/resources/chats/route_call_guests.go:58
 #: internal/pkg/rest/resources/documents/route_guests.go:61
 msgid "The people invited"
 msgstr "Les personnes invitées"
 
-#: internal/pkg/rest/callsrest/callsrest.go:15
+#: internal/pkg/rest/resources/callbots/outputs.go:40
+msgid "The people who take part in the call, or did"
+msgstr "Les personnes qui participent à l’appel, ou y ont participé"
+
+#: internal/pkg/rest/callsrest/bots.go:74
+#: internal/pkg/rest/callsrest/callsrest.go:16
+#: internal/pkg/rest/resources/callbots/outputs.go:89
 msgid "The person: a member, or a guest when external"
 msgstr "La personne : un membre, ou un invité quand external est true"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:172
+#: internal/pkg/rest/resources/workspaces/outputs.go:173
 msgid "The picture's dominant color (#rrggbb), to show while it loads"
 msgstr ""
 "La couleur dominante de la photo (#rrggbb), à afficher pendant son chargement"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:171
+#: internal/pkg/rest/resources/workspaces/outputs.go:172
 msgid ""
 "The picture's file: GET /files/{id}/content (512 pixels at most) or GET /"
 "files/{id}/variants/avatar/{width} (64, 128 or 256)"
@@ -15941,11 +16490,11 @@ msgstr "Le message épinglé"
 msgid "The pinned pages"
 msgstr "Les pages épinglées"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:515
+#: internal/pkg/rest/resources/workspaces/outputs.go:516
 msgid "The plan's limit; null when it sets none"
 msgstr "La limite du forfait ; null s'il n'en fixe pas"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:523
+#: internal/pkg/rest/resources/workspaces/outputs.go:524
 msgid "The plan's quota; null when unlimited"
 msgstr "Le quota du forfait ; null s'il est illimité"
 
@@ -16034,6 +16583,10 @@ msgstr "Le projet du dossier d’un projet"
 msgid "The project of a project's status; absent for a group's"
 msgstr "Le projet d’un statut de projet ; absent pour celui d’un groupe"
 
+#: internal/pkg/rest/resources/callbots/outputs.go:39
+msgid "The project of the task, else the one named in the invitation"
+msgstr "Le projet de la tâche, sinon celui indiqué dans l’invitation"
+
 #: internal/pkg/rest/resources/projects/route_post_move.go:64
 msgid "The project or the target project group does not exist"
 msgstr "Le projet ou le groupe de projets cible n’existe pas"
@@ -16074,7 +16627,7 @@ msgstr ""
 "Le projet, les membres que le déplacement change, et ce que deviennent les "
 "étiquettes qu’il utilise"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:634
+#: internal/pkg/rest/resources/workspaces/outputs.go:635
 msgid "The project; null outside projects"
 msgstr "Le projet ; null hors projets"
 
@@ -16082,7 +16635,7 @@ msgstr "Le projet ; null hors projets"
 msgid "The projects of the group the caller sees, by name"
 msgstr "Les projets du groupe que l’appelant voit, par nom"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:194
+#: internal/pkg/rest/resources/workspaces/outputs.go:195
 msgid "The projects the member was added to"
 msgstr "Les projets auxquels le membre a été ajouté"
 
@@ -16121,7 +16674,15 @@ msgid ""
 msgstr ""
 "L’objet publicKey de navigator.credentials.get (forme JSON W3C, base64url)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:279
+#: internal/pkg/rest/resources/callbots/routes.go:99
+msgid ""
+"The reason or the privacy link changed during the call, or it takes no bot "
+"any more (BotNotAllowedInThisCall)"
+msgstr ""
+"La raison ou le lien de confidentialité a changé pendant l’appel, ou celui-"
+"ci n’accepte plus de bot (BotNotAllowedInThisCall)"
+
+#: internal/pkg/rest/resources/workspaces/outputs.go:280
 msgid ""
 "The redirect URL to register at the identity provider; for SAML, the "
 "assertion consumer service (ACS) URL; empty for LDAP"
@@ -16388,6 +16949,10 @@ msgstr "La tâche (ou sous-tâche) sur laquelle il est"
 msgid "The task is closed: done without being completed"
 msgstr "La tâche est clôturée : faite sans être terminée"
 
+#: internal/pkg/rest/resources/callbots/outputs.go:37
+msgid "The task of the topic, whatever else the bot may read"
+msgstr "La tâche du sujet, quoi que le bot puisse lire par ailleurs"
+
 #: internal/pkg/rest/resources/projects/outputs.go:219
 msgid "The task's labels, by category priority then value position"
 msgstr ""
@@ -16413,7 +16978,7 @@ msgstr "Le statut de la tâche juste après le changement ; null : todo"
 msgid "The task's topic"
 msgstr "La discussion de la tâche"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:615
+#: internal/pkg/rest/resources/workspaces/outputs.go:616
 msgid "The task, milestone, page or member; null for a sprint"
 msgstr "La tâche, le jalon, la page ou le membre ; null pour un sprint"
 
@@ -16498,7 +17063,7 @@ msgstr "L’utilisateur n’a pas de clé de sécurité"
 msgid "The user has no such factor"
 msgstr "L’utilisateur n’a pas ce facteur"
 
-#: internal/pkg/rest/resources/workspaces/bots.go:116
+#: internal/pkg/rest/resources/workspaces/bots.go:117
 msgid ""
 "The user is an integration's bot, managed from its integration "
 "(ManagedByIntegration)"
@@ -16518,7 +17083,7 @@ msgstr ""
 "Le nom d'utilisateur pour se connecter (l'e-mail de l'appelant), donné avec "
 "le mot de passe"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:324
+#: internal/pkg/rest/resources/workspaces/outputs.go:325
 msgid "The user of email, when found"
 msgstr "L’utilisateur de cet e-mail, s’il est trouvé"
 
@@ -16571,7 +17136,7 @@ msgstr "Les seconds facteurs de l’utilisateur"
 msgid "The user's second factors are removed"
 msgstr "Les seconds facteurs de l’utilisateur sont retirés"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:330
+#: internal/pkg/rest/resources/workspaces/outputs.go:331
 msgid ""
 "The user's stable identifier: objectGUID, entryUUID, nsUniqueId, "
 "ipaUniqueID, or the DN"
@@ -16591,7 +17156,7 @@ msgstr ""
 msgid "The users' identities"
 msgstr "Les identités des utilisateurs"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:399
+#: internal/pkg/rest/resources/workspaces/outputs.go:400
 msgid "The value"
 msgstr "La valeur"
 
@@ -16675,7 +17240,7 @@ msgid ""
 msgstr ""
 "L’annuaire LDAP de l’espace de travail est injoignable (DirectoryUnavailable)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:598
+#: internal/pkg/rest/resources/workspaces/outputs.go:599
 msgid "The workspace's active members, for \"everyone in the workspace\""
 msgstr ""
 "Les membres actifs de l'espace de travail, pour « tout l'espace de travail »"
@@ -16738,7 +17303,7 @@ msgid "The workspace's plan, its features, limits and quotas"
 msgstr ""
 "Le forfait de l'espace de travail, ses fonctionnalités, limites et quotas"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:490
+#: internal/pkg/rest/resources/workspaces/outputs.go:491
 msgid ""
 "The workspace's plan; null without one: every feature is included and "
 "nothing is limited"
@@ -16752,7 +17317,7 @@ msgstr ""
 "Les fonds partagés dans l’espace de travail et ceux de l’appelant, des plus "
 "récents aux plus anciens"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:486
+#: internal/pkg/rest/resources/workspaces/inputs.go:487
 msgid "The workspace's slug, typed by the member to confirm"
 msgstr ""
 "L'identifiant de l'espace de travail, saisi par le membre pour confirmer"
@@ -16766,7 +17331,7 @@ msgstr "Sa réponse pour tout l’événement"
 msgid "Their decision on this version; null without one"
 msgstr "Sa décision sur cette version ; null s’il n’y en a pas"
 
-#: internal/pkg/rest/callsrest/callsrest.go:18
+#: internal/pkg/rest/callsrest/callsrest.go:19
 msgid "Their device"
 msgstr "Son appareil"
 
@@ -16779,6 +17344,10 @@ msgstr "Sa note"
 #: internal/pkg/rest/resources/guest/outputs.go:91
 msgid "Their note; null without one"
 msgstr "Sa note ; null s’il n’y en a pas"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:92
+msgid "They are in the call now"
+msgstr "Cette personne est dans l’appel actuellement"
 
 #: internal/pkg/rest/guestsrest/outputs.go:17
 msgid "They may approve the page"
@@ -16819,6 +17388,14 @@ msgstr "Cette instance ne dessine pas ce type (NoRenderer)"
 #: internal/pkg/rest/resources/users/outputs.go:58
 msgid "This is the session making the request"
 msgstr "C’est la session qui fait la requête"
+
+#: internal/pkg/rest/callsrest/bots.go:18
+msgid ""
+"This presence of the bot in the call: the same after a lost connection, a "
+"new one when it is removed then invited again"
+msgstr ""
+"Cette présence du bot dans l’appel : la même après une perte de connexion, "
+"une nouvelle quand il est retiré puis invité à nouveau"
 
 #: internal/pkg/rest/resources/callnodes/outputs.go:37
 msgid "Those the node reported"
@@ -16955,9 +17532,9 @@ msgstr "Nombre total de membres du projet (administrateurs inclus)"
 msgid "Totals of the instance, managed workspaces or not"
 msgstr "Totaux de l’instance, espaces de travail gérés ou non"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:414
-#: internal/pkg/rest/resources/workspaces/outputs.go:506
-#: internal/pkg/rest/resources/workspaces/outputs.go:514
+#: internal/pkg/rest/resources/workspaces/outputs.go:415
+#: internal/pkg/rest/resources/workspaces/outputs.go:507
+#: internal/pkg/rest/resources/workspaces/outputs.go:515
 msgid "Translated description"
 msgstr "Description traduite"
 
@@ -16965,20 +17542,20 @@ msgstr "Description traduite"
 msgid "Translated description, when there is one"
 msgstr "Description traduite, s'il y en a une"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:400
+#: internal/pkg/rest/resources/workspaces/outputs.go:401
 #: internal/pkg/rest/resources/settings/outputs.go:33
 msgid "Translated label of the value; absent when the value speaks for itself"
 msgstr ""
 "Libellé traduit de la valeur ; absent quand la valeur parle d’elle-même"
 
-#: internal/pkg/rest/resterrors/errors.go:143
+#: internal/pkg/rest/resterrors/errors.go:151
 msgid "Translated message describing the error"
 msgstr "Message traduit décrivant l'erreur"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:413
-#: internal/pkg/rest/resources/workspaces/outputs.go:505
-#: internal/pkg/rest/resources/workspaces/outputs.go:513
-#: internal/pkg/rest/resources/workspaces/outputs.go:521
+#: internal/pkg/rest/resources/workspaces/outputs.go:414
+#: internal/pkg/rest/resources/workspaces/outputs.go:506
+#: internal/pkg/rest/resources/workspaces/outputs.go:514
+#: internal/pkg/rest/resources/workspaces/outputs.go:522
 #: internal/pkg/rest/resources/plans/outputs.go:42
 msgid "Translated title"
 msgstr "Titre traduit"
@@ -17183,7 +17760,7 @@ msgstr ""
 "Active ou désactive son appel, pour toute la série (pas avec scope one) ; un "
 "événement d’une journée entière n’en a pas : envoyez false avec all_day"
 
-#: internal/pkg/rest/resterrors/errors.go:142
+#: internal/pkg/rest/resterrors/errors.go:150
 msgid "Type of the error"
 msgstr "Type de l'erreur"
 
@@ -17233,7 +17810,7 @@ msgstr "Clé unique de la catégorie"
 msgid "Unique key of the setting"
 msgstr "Clé unique du réglage"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:522
+#: internal/pkg/rest/resources/workspaces/outputs.go:523
 msgid "Unit of limit and used: count, bytes or seconds"
 msgstr "Unité de limit et used : count, bytes ou seconds"
 
@@ -17365,6 +17942,10 @@ msgid ""
 msgstr ""
 "Tant qu’il n’a pas accepté, le lien où le propriétaire choisit un mot de "
 "passe : redirigez-le vers ce lien"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:33
+msgid "Until when it may join, while it is invited"
+msgstr "Jusqu’à quand il peut rejoindre l’appel, tant qu’il est invité"
 
 #: internal/pkg/rest/resources/calendars/outputs.go:80
 msgid "Until when: 12 hours after the end"
@@ -17609,7 +18190,7 @@ msgstr "Fichier envoyé"
 msgid "Usage of the managed workspaces and of the instance"
 msgstr "Consommation des espaces de travail gérés et de l’instance"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:493
+#: internal/pkg/rest/resources/workspaces/outputs.go:494
 msgid "Usage quotas of the plan, with what the workspace uses"
 msgstr ""
 "Quotas d'utilisation du forfait, avec ce que l'espace de travail utilise"
@@ -17682,7 +18263,7 @@ msgstr ""
 msgid "User identifiers to add as project members"
 msgstr "Identifiants des utilisateurs à ajouter comme membres du projet"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:300
+#: internal/pkg/rest/resources/workspaces/inputs.go:301
 msgid "User ids to look up (repeat the param)"
 msgstr "Identifiants des utilisateurs à rechercher (répéter le paramètre)"
 
@@ -17777,11 +18358,11 @@ msgstr ""
 msgid "Validation response"
 msgstr "Réponse de validation"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:258
+#: internal/pkg/rest/resources/workspaces/outputs.go:259
 msgid "Value of the TXT record"
 msgstr "Valeur de l’enregistrement TXT"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:375
+#: internal/pkg/rest/resources/workspaces/outputs.go:376
 msgid "Value type"
 msgstr "Type de valeur"
 
@@ -17897,6 +18478,17 @@ msgid "What BusyPeople changed in the package, in English; empty when nothing"
 msgstr ""
 "Ce que BusyPeople a modifié dans le paquet, en anglais ; vide s’il n’y a rien"
 
+#: internal/pkg/rest/resources/callbots/routes.go:88
+msgid ""
+"What a call is about (the channel, the task of a topic with its project, or "
+"the calendar event) and who is in it, with whether each lets the bot get "
+"their audio. Whatever else the bot may read in the workspace."
+msgstr ""
+"Ce sur quoi porte un appel (le canal, la tâche d’un sujet avec son projet, "
+"ou l’événement du calendrier) et qui s’y trouve, en indiquant si chaque "
+"personne laisse le bot recevoir son audio. Quoi que le bot puisse lire par "
+"ailleurs dans l’espace de travail."
+
 #: internal/pkg/rest/resources/sessions/inputs.go:55
 msgid ""
 "What answers it: totp (a code of an authenticator app), webauthn (a security "
@@ -17925,7 +18517,7 @@ msgid "What happened, as <domain>.<what> (document.mention...)"
 msgstr ""
 "Ce qui s'est passé, sous la forme <domaine>.<quoi> (document.mention...)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:475
+#: internal/pkg/rest/resources/workspaces/outputs.go:476
 msgid ""
 "What is refused outside working hours (workspace settings "
 "workhours.restrict_*)"
@@ -17955,7 +18547,7 @@ msgstr "Ce qu’elle coûte ; null si son manifeste ne le précise pas"
 msgid "What it does, in the request's locale, else in English"
 msgstr "Ce qu’elle fait, dans la langue de la requête, sinon en anglais"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:239
+#: internal/pkg/rest/resources/calendars/inputs.go:268
 #: internal/pkg/rest/resources/calendars/outputs.go:172
 msgid "What it is for: the app or device"
 msgstr "Ce à quoi il sert : l'application ou l'appareil"
@@ -18144,7 +18736,7 @@ msgstr ""
 "Ce que l’espace de travail a au-delà de l’offre, à réduire pour qu’elle lui "
 "convienne"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:524
+#: internal/pkg/rest/resources/workspaces/outputs.go:525
 msgid ""
 "What the workspace uses (call time: this calendar month, UTC); null when it "
 "is not a usage (call_participants is per call)"
@@ -18186,7 +18778,7 @@ msgstr "Ce qui a été supprimé, et ignoré"
 msgid "When"
 msgstr "Quand"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:262
+#: internal/pkg/rest/resources/workspaces/outputs.go:263
 msgid "When a check last failed to find its record"
 msgstr ""
 "Quand une vérification n’a pas trouvé son enregistrement pour la dernière "
@@ -18203,7 +18795,7 @@ msgstr ""
 "Quand un appel early l’accueille ; null sinon, ou quand c’est trop lointain "
 "pour être indiqué"
 
-#: internal/pkg/rest/callsrest/callsrest.go:33
+#: internal/pkg/rest/callsrest/callsrest.go:34
 msgid "When it ended"
 msgstr "Date de fin"
 
@@ -18211,11 +18803,16 @@ msgstr "Date de fin"
 msgid "When it is, or was, sent"
 msgstr "Quand il est, ou a été, envoyé"
 
-#: internal/pkg/rest/callsrest/callsrest.go:19
+#: internal/pkg/rest/callsrest/callsrest.go:20
 msgid "When it joined"
 msgstr "Date d’arrivée"
 
-#: internal/pkg/rest/callsrest/callsrest.go:20
+#: internal/pkg/rest/callsrest/bots.go:27
+#: internal/pkg/rest/resources/callbots/outputs.go:34
+msgid "When it joined for the first time"
+msgstr "Quand il a rejoint l’appel pour la première fois"
+
+#: internal/pkg/rest/callsrest/callsrest.go:21
 msgid "When it left"
 msgstr "Date de départ"
 
@@ -18232,7 +18829,7 @@ msgstr ""
 "répète sans fin"
 
 #: internal/pkg/rest/resources/chats/outputs.go:518
-#: internal/pkg/rest/resources/workspaces/outputs.go:152
+#: internal/pkg/rest/resources/workspaces/outputs.go:153
 msgid "When it was added"
 msgstr "Date d’ajout"
 
@@ -18322,7 +18919,11 @@ msgstr "Date de mise à la corbeille"
 msgid "When its failures began; null while it answers"
 msgstr "Quand ses échecs ont commencé ; null tant qu’il répond"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:261
+#: internal/pkg/rest/callsrest/bots.go:26
+msgid "When its invitation ends, while it is invited"
+msgstr "Quand son invitation prend fin, tant qu’il est invité"
+
+#: internal/pkg/rest/resources/workspaces/outputs.go:262
 msgid "When its record was last checked"
 msgstr "Quand son enregistrement a été vérifié pour la dernière fois"
 
@@ -18341,6 +18942,10 @@ msgstr "Quand l’assertion expire"
 #: internal/pkg/rest/resources/sessions/outputs.go:57
 msgid "When the browser stops skipping the second factor"
 msgstr "Quand le navigateur cesse d’éviter le second facteur"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:29
+msgid "When the call started"
+msgstr "Quand l’appel a démarré"
 
 #: internal/pkg/rest/resources/documents/outputs.go:497
 msgid "When the caller last opened it"
@@ -18376,7 +18981,7 @@ msgstr ""
 "Quand part l'e-mail quotidien, au format HH:MM dans le fuseau horaire de "
 "l'appelant (sinon celui de l'espace de travail) ; 08:00 par défaut"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:260
+#: internal/pkg/rest/resources/workspaces/outputs.go:261
 msgid "When the domain was verified"
 msgstr "Quand le domaine a été vérifié"
 
@@ -18476,7 +19081,7 @@ msgstr "Quand la session s’est connectée"
 msgid "When the session was last refreshed"
 msgstr "Quand la session a été rafraîchie pour la dernière fois"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:384
+#: internal/pkg/rest/resources/workspaces/outputs.go:385
 msgid "When the setting was last changed"
 msgstr "Date de la dernière modification du paramètre"
 
@@ -18497,7 +19102,7 @@ msgstr ""
 msgid "When the ticket stops being valid"
 msgstr "Date à laquelle le ticket n’est plus valable"
 
-#: internal/pkg/rest/callsrest/callsrest.go:51
+#: internal/pkg/rest/callsrest/callsrest.go:55
 msgid "When the token expires"
 msgstr "Date d’expiration du jeton"
 
@@ -18533,7 +19138,7 @@ msgstr ""
 msgid "When they last changed; null when never set"
 msgstr "Date de dernière modification ; null si jamais définies"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:546
+#: internal/pkg/rest/resources/workspaces/outputs.go:547
 msgid "When they were added to the group"
 msgstr "Date de leur ajout au groupe"
 
@@ -18644,7 +19249,7 @@ msgstr "Où se trouve le nœud ; vide l’efface"
 msgid "Where the users are searched"
 msgstr "Où les utilisateurs sont cherchés"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:303
+#: internal/pkg/rest/resources/workspaces/outputs.go:304
 msgid ""
 "Where this connection's metadata is served, for the identity provider to "
 "import"
@@ -18688,7 +19293,7 @@ msgstr "Où la configurer à nouveau"
 msgid "Whether I follow it"
 msgstr "Si je la suis"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:292
+#: internal/pkg/rest/resources/workspaces/outputs.go:293
 msgid "Whether a client secret is set"
 msgstr "Si un secret client est défini"
 
@@ -18720,7 +19325,7 @@ msgstr ""
 "attente de purge), réservé par l’instance ou invalide. Un slug libre n’est "
 "pas retenu : il peut être déjà pris à la création de l’espace de travail."
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:311
+#: internal/pkg/rest/resources/workspaces/outputs.go:312
 msgid "Whether a private authority's certificate is set"
 msgstr "Si le certificat d’une autorité privée est défini"
 
@@ -18799,7 +19404,7 @@ msgstr "Si ses identifiants sont définis : il n’est proposé qu’avec les de
 msgid "Whether its switch (auth.methods.<provider>) is on"
 msgstr "Si son interrupteur (auth.methods.<provider>) est activé"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:276
+#: internal/pkg/rest/resources/workspaces/outputs.go:277
 msgid "Whether its switch is on"
 msgstr "Si son interrupteur est activé"
 
@@ -18812,7 +19417,7 @@ msgstr ""
 "l’instance ; sans elles, les clients interrogent régulièrement le serveur et "
 "les documents sont enregistrés en versions complètes"
 
-#: internal/pkg/rest/callsrest/callsrest.go:30
+#: internal/pkg/rest/callsrest/callsrest.go:31
 msgid ""
 "Whether members are rung (direct chats and groups); channels and topics have "
 "huddles"
@@ -18878,13 +19483,13 @@ msgstr "Indique si l’appelant est membre"
 msgid "Whether the caller turned it off"
 msgstr "Si l'appelant l'a désactivé"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:322
+#: internal/pkg/rest/resources/workspaces/outputs.go:323
 msgid "Whether the directory answered, and found the user of email when given"
 msgstr ""
 "Si l’annuaire a répondu, et a trouvé l’utilisateur de l’e-mail quand il est "
 "donné"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:300
+#: internal/pkg/rest/resources/workspaces/outputs.go:301
 msgid "Whether the identity provider's metadata was given whole"
 msgstr "Si les métadonnées du fournisseur d’identité ont été données entières"
 
@@ -18913,7 +19518,7 @@ msgstr "Indique si le propriétaire a choisi un mot de passe"
 msgid "Whether the page is a template"
 msgstr "Si la page est un modèle"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:277
+#: internal/pkg/rest/resources/workspaces/outputs.go:278
 msgid ""
 "Whether the plan and the instance allow it: members sign in with it when it "
 "is on and available"
@@ -18966,7 +19571,7 @@ msgid "Whether the resource can be used on this workspace now"
 msgstr ""
 "Si la ressource peut être utilisée sur cet espace de travail maintenant"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:313
+#: internal/pkg/rest/resources/workspaces/outputs.go:314
 msgid "Whether the service account's password is set"
 msgstr "Si le mot de passe du compte de service est défini"
 
@@ -18975,7 +19580,7 @@ msgid "Whether the session passed a second factor (or a trusted browser)"
 msgstr ""
 "Si la session a passé un second facteur (ou un navigateur de confiance)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:386
+#: internal/pkg/rest/resources/workspaces/outputs.go:387
 msgid ""
 "Whether the setting can be on: false when the workspace's plan does not "
 "include its feature, or the instance turned off what it depends on; it then "
@@ -19017,7 +19622,7 @@ msgstr "Si l’utilisateur peut l’ignorer (facteur skip)"
 msgid "Whether the whole workspace sees it"
 msgstr "Si tout l’espace de travail le voit"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:383
+#: internal/pkg/rest/resources/workspaces/outputs.go:384
 msgid "Whether the workspace changed the default value"
 msgstr "Indique si l’espace de travail a modifié la valeur par défaut"
 
@@ -19025,9 +19630,17 @@ msgstr "Indique si l’espace de travail a modifié la valeur par défaut"
 msgid "Whether the workspace set its value (false = the default one)"
 msgstr "Si l’espace de travail a défini sa valeur (false = celle par défaut)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:507
+#: internal/pkg/rest/resources/workspaces/outputs.go:508
 msgid "Whether the workspace's plan includes it (always without a plan)"
 msgstr "Si le forfait de l'espace de travail l'inclut (toujours sans forfait)"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:93
+msgid ""
+"Whether they let the bot get their audio; null before they answer, and it "
+"does not get it then"
+msgstr ""
+"Si cette personne laisse le bot recevoir son audio ; null tant qu’elle n’a "
+"pas répondu, et il ne le reçoit pas alors"
 
 #: internal/pkg/rest/resources/documents/outputs.go:632
 msgid "Whether this instance draws it; 501 NoRenderer otherwise"
@@ -19058,11 +19671,11 @@ msgstr "Si les votes sont terminés"
 msgid "Who added it"
 msgstr "Qui l’a ajouté"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:151
+#: internal/pkg/rest/resources/workspaces/outputs.go:152
 msgid "Who added it, null once they are gone"
 msgstr "Qui l’a ajouté, null une fois cette personne partie"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:632
+#: internal/pkg/rest/resources/workspaces/outputs.go:633
 msgid ""
 "Who approved a page from outside the workspace, instead of actor; null "
 "otherwise"
@@ -19099,17 +19712,25 @@ msgstr ""
 msgid "Who did it"
 msgstr "Qui l'a fait"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:631
+#: internal/pkg/rest/resources/workspaces/outputs.go:632
 msgid "Who did it; null when unknown, or for a guest"
 msgstr "Qui l’a fait ; null si inconnu, ou pour un invité"
 
-#: internal/pkg/rest/callsrest/callsrest.go:35
+#: internal/pkg/rest/callsrest/callsrest.go:36
 msgid ""
 "Who ended it: the last to leave, the initiator or the admin; none when the "
 "server ended it"
 msgstr ""
 "Qui l’a terminé : le dernier à partir, l’initiateur ou l’administrateur ; "
 "absent quand le serveur l’a terminé"
+
+#: internal/pkg/rest/callsrest/bots.go:24
+msgid "Who invited it; absent when they no longer exist"
+msgstr "Qui l’a invité ; absent quand cette personne n’existe plus"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:31
+msgid "Who invited the bot; absent when they no longer exist"
+msgstr "Qui a invité le bot ; absent quand cette personne n’existe plus"
 
 #: internal/pkg/rest/guestsrest/outputs.go:18
 msgid "Who invited them last; null once their data is erased"
@@ -19135,7 +19756,7 @@ msgstr ""
 msgid "Who it reminds: the caller, or the member they set it for"
 msgstr "Qui il rappelle : l'appelant, ou le membre pour qui il l'a créé"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:385
+#: internal/pkg/rest/resources/workspaces/outputs.go:386
 msgid "Who last changed the setting"
 msgstr "Auteur de la dernière modification du paramètre"
 
@@ -19193,7 +19814,7 @@ msgstr ""
 "Qui l'a posé, depuis une discussion ou seul : le membre rappelé, ou un autre "
 "membre (/remind @paul) ; null pour le rappel d'une page"
 
-#: internal/pkg/rest/callsrest/callsrest.go:31
+#: internal/pkg/rest/callsrest/callsrest.go:32
 msgid "Who started it"
 msgstr "Qui l’a lancé"
 
@@ -19205,7 +19826,7 @@ msgstr "Les personnes avec qui l'appelant travaille"
 msgid "Who wrote this state"
 msgstr "Auteur de cet état"
 
-#: internal/pkg/rest/callsrest/callsrest.go:34
+#: internal/pkg/rest/callsrest/callsrest.go:35
 msgid ""
 "Why it ended: empty (no one left in it), initiator (ended by who started "
 "it), admin (ended by a chat or workspace admin, or the creator of its event, "
@@ -19220,7 +19841,7 @@ msgstr ""
 "travail a épuisé ses heures d’appel du mois), missed (personne n’a répondu), "
 "declined, ou expired (il a duré trop longtemps)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:278
+#: internal/pkg/rest/resources/workspaces/outputs.go:279
 msgid ""
 "Why it is not available: plan (not in the workspace's plan) or instance "
 "(turned off on the instance)"
@@ -19242,7 +19863,7 @@ msgstr ""
 msgid "Why not, when available is false"
 msgstr "Pourquoi pas, quand available est faux"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:323
+#: internal/pkg/rest/resources/workspaces/outputs.go:324
 msgid ""
 "Why not: unreachable (the directory could not be reached over TLS), bind (it "
 "refused the service account), base_dn (it has no such base DN) or "
@@ -19251,6 +19872,21 @@ msgstr ""
 "Pourquoi l’échec : unreachable (l’annuaire est injoignable en TLS), bind (il "
 "a refusé le compte de service), base_dn (il n’a pas ce base DN) ou "
 "user_not_found (aucun utilisateur, ou plusieurs, n’a cet e-mail)"
+
+#: internal/pkg/rest/callsrest/bots.go:52
+msgid "Why the bot joined, in its own words"
+msgstr "Pourquoi le bot est venu, selon ses propres mots"
+
+#: internal/pkg/rest/resources/callbots/inputs.go:26
+msgid ""
+"Why the bot joins, by locale, shown to the people in the call before they "
+"let it hear them: plain text of up to 500 characters, en_US required. Only "
+"the first time: it may be left out once joined, and never changes"
+msgstr ""
+"Pourquoi le bot vient, par langue, montré aux personnes dans l’appel avant "
+"qu’elles le laissent les entendre : texte brut de 500 caractères au plus, "
+"en_US obligatoire. Seulement la première fois : peut être omis une fois "
+"l’appel rejoint, et ne change jamais"
 
 #: internal/pkg/rest/resources/oauth/outputs.go:73
 msgid "Why the call failed, when it did"
@@ -19266,7 +19902,7 @@ msgstr ""
 msgid "Why the last attempt failed"
 msgstr "Pourquoi la dernière tentative a échoué"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:387
+#: internal/pkg/rest/resources/workspaces/outputs.go:388
 msgid ""
 "Why the setting is not available: plan (the workspace's plan) or instance "
 "(turned off on the instance)"
@@ -19494,7 +20130,7 @@ msgstr ""
 "mail ou le surnom, sans tenir compte de la casse ni des accents ; au moins 3 "
 "caractères"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:390
+#: internal/pkg/rest/resources/workspaces/inputs.go:391
 msgid ""
 "Working ranges by week day (monday ... sunday); a day left out or empty is "
 "not worked"
@@ -19502,7 +20138,7 @@ msgstr ""
 "Plages de travail par jour de la semaine (monday ... sunday) ; un jour omis "
 "ou vide n’est pas travaillé"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:474
+#: internal/pkg/rest/resources/workspaces/outputs.go:475
 msgid "Working ranges by week day, every day present"
 msgstr "Plages de travail par jour de la semaine, tous les jours présents"
 
@@ -19773,11 +20409,11 @@ msgstr ""
 "Espace de travail dont le fragment concerne les discussions privées, le cas "
 "échéant"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:311
+#: internal/pkg/rest/resources/workspaces/inputs.go:312
 msgid "Workspace-scoped first name for the member (mandatory on PUT)"
 msgstr "Prénom du membre propre à l’espace de travail (obligatoire en PUT)"
 
-#: internal/pkg/rest/resources/workspaces/inputs.go:312
+#: internal/pkg/rest/resources/workspaces/inputs.go:313
 msgid "Workspace-scoped last name for the member (mandatory on PUT)"
 msgstr "Nom du membre propre à l’espace de travail (obligatoire en PUT)"
 
@@ -19822,7 +20458,7 @@ msgstr ""
 "Espaces de travail dont les fragments sont retenus : ils n’autorisent pas la "
 "restauration des discussions privées"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:484
+#: internal/pkg/rest/resources/workspaces/outputs.go:485
 msgid "Writing in chats"
 msgstr "Écrire dans les discussions"
 
@@ -19863,7 +20499,16 @@ msgid "Y coordinate of the status node in the visual editor; absent when unset"
 msgstr ""
 "Coordonnée Y du nœud de statut dans l’éditeur visuel ; absente si non définie"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:201
+#: internal/pkg/rest/resources/calendars/inputs.go:213
+#: internal/pkg/rest/resources/chats/inputs.go:412
+msgid "accepted (the bot gets the caller's audio) or refused"
+msgstr "accepted (le bot reçoit l’audio de l’appelant) ou refused"
+
+#: internal/pkg/rest/resources/guest/inputs.go:89
+msgid "accepted (the bot gets the guest's audio) or refused"
+msgstr "accepted (le bot reçoit l’audio de l’invité) ou refused"
+
+#: internal/pkg/rest/resources/calendars/inputs.go:230
 #: internal/pkg/rest/resources/guest/inputs.go:21
 msgid "accepted, tentative or declined"
 msgstr "accepted, tentative ou declined"
@@ -19912,7 +20557,7 @@ msgstr "approved (par défaut) ou changes_requested"
 msgid "approved or changes_requested"
 msgstr "approved ou changes_requested"
 
-#: internal/pkg/rest/callsrest/callsrest.go:29
+#: internal/pkg/rest/callsrest/callsrest.go:30
 #: internal/pkg/rest/resources/chats/inputs.go:356
 msgid "audio or video"
 msgstr "audio ou vidéo"
@@ -19921,7 +20566,7 @@ msgstr "audio ou vidéo"
 msgid "audio or video (default), when it starts"
 msgstr "audio ou video (par défaut), au lancement"
 
-#: internal/pkg/rest/resterrors/errors.go:189
+#: internal/pkg/rest/resterrors/errors.go:197
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr "category_name_used, short_name_used, value_missing ou single_value"
 
@@ -19950,6 +20595,12 @@ msgstr "ceremony de POST /users/me/mfa/webauthn/options"
 #: internal/pkg/rest/resources/sessions/inputs.go:54
 msgid "challenge of the sign-in's mfa answer"
 msgstr "challenge de la réponse mfa de la connexion"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:35
+msgid "channel (chat is set), topic (chat and task are) or event (event is)"
+msgstr ""
+"channel (chat est présent), topic (chat et task le sont) ou event (event "
+"l’est)"
 
 #: internal/pkg/rest/resources/chats/inputs.go:34
 msgid "channel or group"
@@ -20060,13 +20711,29 @@ msgstr ""
 "green : fonctionne ; yellow : ne fonctionne pas entièrement, le serveur "
 "traite toujours ses requêtes ; red : le serveur ne peut plus les traiter"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:590
+#: internal/pkg/rest/resources/workspaces/outputs.go:591
 msgid "group, channel or topic"
 msgstr "group (groupe), channel (canal) ou topic (sujet)"
 
 #: internal/pkg/rest/resources/calendars/outputs.go:48
 msgid "iCalendar UID, shared by a series and its changed occurrences"
 msgstr "UID iCalendar, commun à une série et à ses occurrences modifiées"
+
+#: internal/pkg/rest/resources/callbots/outputs.go:30
+msgid ""
+"invited (it has not joined yet), listening (it is connected) or disconnected "
+"(it may come back)"
+msgstr ""
+"invited (il n’est pas encore venu), listening (il est connecté) ou "
+"disconnected (il peut revenir)"
+
+#: internal/pkg/rest/callsrest/bots.go:23
+msgid ""
+"invited (it has not joined yet), listening (it is connected, even if it "
+"hears nobody) or disconnected (it lost its connection, and may come back)"
+msgstr ""
+"invited (il n’est pas encore venu), listening (il est connecté, même s’il "
+"n’entend personne) ou disconnected (il a perdu sa connexion, et peut revenir)"
 
 #: internal/pkg/rest/resources/documents/inputs.go:605
 msgid "light (dark ink, the default) or dark (light ink)"
@@ -20166,7 +20833,7 @@ msgstr ""
 "ou gone (déjà supprimé)"
 
 #: internal/pkg/rest/resources/workspaces/outputs.go:61
-#: internal/pkg/rest/resources/workspaces/outputs.go:274
+#: internal/pkg/rest/resources/workspaces/outputs.go:275
 msgid "oidc, saml or ldap"
 msgstr "oidc, saml ou ldap"
 
@@ -20247,7 +20914,7 @@ msgstr ""
 "ou parce que l’auteur de l’invitation a quitté l’espace de travail ou ne "
 "gère plus la page)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:256
+#: internal/pkg/rest/resources/workspaces/outputs.go:257
 msgid ""
 "pending (record not found yet), verified, or suspended (the last daily check "
 "did not find it)"
@@ -20338,7 +21005,7 @@ msgid "public or private"
 msgstr "public ou private"
 
 #: internal/pkg/rest/resources/chats/outputs.go:34
-#: internal/pkg/rest/resources/workspaces/outputs.go:591
+#: internal/pkg/rest/resources/workspaces/outputs.go:592
 #: internal/pkg/rest/resources/documents/outputs.go:300
 msgid "public, closed or private"
 msgstr "public, closed ou private"
@@ -20424,11 +21091,11 @@ msgstr ""
 "project_group (un déplacement entre groupes, la suppression d’un groupe, ou "
 "un changement de l’héritage de ses statuts : details est alors un objet JSON)"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:614
+#: internal/pkg/rest/resources/workspaces/outputs.go:615
 msgid "task, sprint, milestone, document or member"
 msgstr "task, sprint, milestone, document ou member"
 
-#: internal/pkg/rest/resources/workspaces/outputs.go:630
+#: internal/pkg/rest/resources/workspaces/outputs.go:631
 msgid ""
 "task.created, task.completed, task.closed, task.reopened, sprint.started, "
 "sprint.closed, milestone.completed, page.created, page.published or "
@@ -20518,7 +21185,7 @@ msgstr ""
 "view (lecture), comment (commentaire), edit (modification) ou manage "
 "(gestion)"
 
-#: internal/pkg/rest/resources/calendars/inputs.go:210
+#: internal/pkg/rest/resources/calendars/inputs.go:239
 msgid ""
 "week (7 days from start), month or year (the calendar month or year starting "
 "on start)"
@@ -20653,7 +21320,7 @@ msgctxt "response"
 msgid "Users list"
 msgstr "Liste des utilisateurs"
 
-#: internal/pkg/rest/resources/workspaces/route_get_members.go:89
+#: internal/pkg/rest/resources/workspaces/route_get_members.go:92
 msgctxt "response"
 msgid "Workspace members list"
 msgstr "Liste des membres de l’espace de travail"
@@ -20667,6 +21334,30 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid "Members invited; the caller is the organizer"
+#~ msgstr "Membres invités ; l’appelant est l’organisateur"
+
+#~ msgid ""
+#~ "Returns the caller's direct chat with another workspace member, creating "
+#~ "it the first time; a hidden one shows again. Direct chats are end-to-end "
+#~ "encrypted: creating one needs the caller's encryption identity and a "
+#~ "workspace allowing private chats, and the other person is pending until "
+#~ "the caller's client adds them to the MLS group. A direct chat with an "
+#~ "integration's bot is not encrypted (closed visibility, both members "
+#~ "active at once, plain messages, each one sent to the bot's integration): "
+#~ "it needs neither. Two bots cannot have one (409)"
+#~ msgstr ""
+#~ "Renvoie la discussion directe de l'appelant avec un autre membre de "
+#~ "l'espace de travail, en la créant la première fois ; une discussion "
+#~ "masquée réapparaît. Les discussions directes sont chiffrées de bout en "
+#~ "bout : en créer une nécessite l'identité de chiffrement de l'appelant et "
+#~ "un espace de travail autorisant les discussions privées, et l'autre "
+#~ "personne est en attente jusqu'à ce que le client de l'appelant l'ajoute "
+#~ "au groupe MLS. Une discussion directe avec le bot d'une intégration n'est "
+#~ "pas chiffrée (visibilité fermée, les deux membres actifs d'emblée, "
+#~ "messages en clair, chacun envoyé à l'intégration du bot) : elle ne "
+#~ "nécessite ni l'un ni l'autre. Deux bots ne peuvent pas en avoir une (409)"
 
 #~ msgid "The media server and its token; absent until one is configured"
 #~ msgstr ""

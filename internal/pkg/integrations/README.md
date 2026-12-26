@@ -70,13 +70,15 @@ The manifests of v0.9.0 had a plain text `description`, and could lack the field
 
 ## Scopes
 
-`tasks`, `chats`, `pages`, `calendars` and `files`, each with `:read` and `:write`; a write scope includes its read scope (`Grants`). Each event needs the read scope of its area (`task.*` needs `tasks:read`, `file.*` needs `files:read`); `bot.mentioned` needs any read scope in the manifest, and each mention the read scope of where it is (`chats:read` for a message, `tasks:read` for a task comment, `pages:read` for a page comment); the `installation.*` events need none.
+`tasks`, `chats`, `pages`, `calendars` and `files`, each with `:read` and `:write`, and `calls:read` (bots only listen to calls); a write scope includes its read scope (`Grants`). Each event needs the read scope of its area (`task.*` needs `tasks:read`, `file.*` needs `files:read`); `bot.mentioned` needs any read scope in the manifest, and each mention the read scope of where it is (`chats:read` for a message, `tasks:read` for a task comment, `pages:read` for a page comment); the `installation.*` events need none.
 
 ## Bots
 
 Adding an integration creates its bot: a [user](../users/README.md) of kind `bot`, active, without password, its email made up on `bots.invalid` (the [outbox](../mailing/README.md) never sends to it). The bot joins the workspace through [`AddBot`](../workspaces/README.md), which counts it in no quota, joins no channel and sends no welcome mail. Its name is the manifest's name; its handle, unique among the workspace's integrations, is made from it (`claude`, then `claude-2`, and so on).
 
 A bot has no inbox: [notifications](../notifications/README.md) and chat emails leave it out; what concerns it reaches its integration as events. People ask it something by mentioning it ([`bot.mentioned`](#mention)); `Mentionable` tells whether that reaches it (in place, set up, hearing `bot.mentioned`), and the member routes give it as `bot.mentionable` for mention suggestions.
+
+A bot takes part in [calls](../chats/README.md#bots-in-calls) when its manifest asks for `call.invited`, with `calls:read`. `CanJoinCalls` tells whether it may be invited (in place, set up), and the member routes give it as `bot.can_join_calls`. The [`Directory`](directory.go) (`DirectoryModule`) finds such bots among members (`CallBots`, `CallBot`), none while integrations are off: it is apart from `Instance` for the chats and the calendars, which `Instance` depends on.
 
 Admins cannot manage a bot as a person (admin rights, names, picture, invitation, removal): its integration does. A removed integration's bot leaves the workspace, and what it wrote stays its own, shown as a removed bot. Adding the same manifest URL again brings back the same integration and bot; when someone took its handle meanwhile, it gets a new one (mentions keep working: they store the id).
 
@@ -136,7 +138,7 @@ Each resource's README lists its routes open to integration tokens: [chats](../r
 | PUT    | `/projects/{id}/tasks/{task_id}/comments/{comment_id}/reactions/{emoji}` | `tasks:write` |
 | DELETE | `/projects/{id}/tasks/{task_id}/comments/{comment_id}/reactions/{emoji}` | `tasks:write` |
 
-Every other route refuses integration tokens: admin routes, settings, sessions, exports, erasure, plans, the instance, end-to-end encryption, presence, calls, notifications, and what only means something to a person (drafts, preferences, read markers, favorites). What a bot writes is authored by the bot.
+Every other route refuses integration tokens: admin routes, settings, sessions, exports, erasure, plans, the instance, end-to-end encryption, presence, calls (but those of a [bot in one](../rest/resources/callbots/README.md)), notifications, and what only means something to a person (drafts, preferences, read markers, favorites). What a bot writes is authored by the bot.
 
 ### Rate limit
 
@@ -185,7 +187,7 @@ An event is a change of the workspace an integration hears about. The areas publ
 2. asks for the event in its manifest, and holds the read scope it needs (`installation.*` events excepted: every integration gets them);
 3. works: the [three switches](#switches) are on (no event is stored meanwhile);
 4. did not make the change: a bot's own changes are not sent back to its integration;
-5. for `bot.mentioned`, is the integration of a bot mentioned (the members the content newly mentions; never through `@channel`, `@here` or a group);
+5. for `bot.mentioned`, is the integration of a bot mentioned (the members the content newly mentions; never through `@channel`, `@here` or a group); for the `call.*` events, is the integration of the bot invited to the call, or in it, whatever else that bot sees;
 6. sees what changed as a plain member would: a task of a public project or of a private one its bot is in (a member of the project, or of its [project group](../projects/README.md#inheritance): the effective members, `projects_members`), a chat its bot is a member of, a page it may view, a calendar event it may read unmasked, a file of the library. Never an encrypted (private) chat, nor an encrypted message.
 
 What changed and who sees it are read in the handler's transaction, on the primary (the queries of this package, and [botviews](botviews/README.md) for pages and calendar events), never on the read replica: a change the replica does not have yet is not missed.
@@ -211,6 +213,10 @@ What changed and who sees it are read in the handler's transaction, on the prima
 | `event.invited`        | `calendars:read`        | The bot invited to a calendar event                                                                                             | [Calendar event](#calendar-event) |
 | `file.created`         | `files:read`            | A file of the library uploaded (chat files, pictures and backgrounds are not)                                                   | [File](#file)                     |
 | `file.deleted`         | `files:read`            | A file of the library deleted                                                                                                   | [File](#file)                     |
+| `call.invited`         | `calls:read`            | The bot invited to a call: it has 1 minute to join                                                                              | [Call](#call)                     |
+| `call.consent_changed` | `calls:read`            | Someone in the call answered whether the bot gets their audio                                                                   | [Call](#call)                     |
+| `call.bot_removed`     | `calls:read`            | The bot no longer in the call, or its invitation over                                                                           | [Call](#call)                     |
+| `call.ended`           | `calls:read`            | The call ended, for the bot in it or invited                                                                                    | [Call](#call)                     |
 | `installation.updated` | none                    | The integration's scopes or events changed (an update applied or approved)                                                      | [Installation](#installation)     |
 | `installation.deleted` | none                    | The integration removed: its last event, sent once (best effort)                                                                | [Installation](#installation)     |
 | `bot.mentioned`        | see [Mention](#mention) | The bot mentioned in a message, a task comment or a page comment, or added by an edit                                           | [Mention](#mention)               |
@@ -266,6 +272,17 @@ The message as the chats' live events carry it: `{id, chat, seq, author, kind, b
 #### File
 
 `{id, name, mime_type, size_bytes, uploader, created_at}`.
+
+#### Call
+
+Each names the bot's presence in the call (`id`, for the [routes of the bot](../rest/resources/callbots/README.md)) and the `call`:
+
+| Event                  | Object                                                                                                                                                                                      |
+|------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `call.invited`         | What `GET /calls/bots/{bot}` returns: `{id, call, started_at, state, invited_by, invited_at, expires_at, kind, chat, task, event, project, participants}`, the task without its description |
+| `call.consent_changed` | `{id, call, user, name, external, answer}`: `answer` is `accepted` or `refused`, `external` tells a guest                                                                                   |
+| `call.bot_removed`     | `{id, call, reason}`: `removed`, `left` (the bot left by itself: not sent back to its integration), `expired` (it did not join in time) or `integration_off`                                |
+| `call.ended`           | `{id, call, duration_s, reason}`, `reason` being why the [call ended](../chats/README.md#calls)                                                                                             |
 
 #### Mention
 

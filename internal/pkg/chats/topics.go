@@ -441,26 +441,40 @@ func (i *Instance) visibleTask(
 	if err != nil {
 		return projects.Task{}, nil, fmt.Errorf("failed to load the task: %w", err)
 	}
-	p, err := i.projects.Get(ctx, t.Project)
+	p, err := i.visibleProject(ctx, workspace, t.Project, actor)
 	if errors.Is(err, projects.ErrNoSuchProject) {
 		return projects.Task{}, nil, ErrNoSuchTask
 	}
 	if err != nil {
-		return projects.Task{}, nil, fmt.Errorf("failed to load the project: %w", err)
+		return projects.Task{}, nil, err
+	}
+	return t, p, nil
+}
+
+// visibleProject loads a project of the workspace the actor can see:
+// [projects.ErrNoSuchProject] otherwise.
+func (i *Instance) visibleProject(
+	ctx context.Context,
+	workspace, id types.IDV7,
+	actor Actor,
+) (projects.Project, error) {
+	p, err := i.projects.Get(ctx, id)
+	if err != nil {
+		return nil, fmt.Errorf("failed to load the project: %w", err)
 	}
 	if p.Workspace() != workspace {
-		return projects.Task{}, nil, ErrNoSuchTask
+		return nil, projects.ErrNoSuchProject
 	}
 	if p.Private() && !actor.WorkspaceAdmin {
 		member, memberErr := p.IsMember(ctx, actor.User)
 		if memberErr != nil {
-			return projects.Task{}, nil, fmt.Errorf("failed to check project membership: %w", memberErr)
+			return nil, fmt.Errorf("failed to check project membership: %w", memberErr)
 		}
 		if !member {
-			return projects.Task{}, nil, ErrNoSuchTask
+			return nil, projects.ErrNoSuchProject
 		}
 	}
-	return t, p, nil
+	return p, nil
 }
 
 // lockByID loads and locks a chat by id, without an actor.

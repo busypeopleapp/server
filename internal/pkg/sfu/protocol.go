@@ -38,6 +38,7 @@ const (
 	ErrorKindNotAllowed     = "kind_not_allowed"
 	ErrorUnknownParticipant = "unknown_participant"
 	ErrorNotJoined          = "not_joined"
+	ErrorUnknownBot         = "unknown_bot"
 )
 
 // Frame types, both ways.
@@ -62,6 +63,9 @@ const (
 	FrameSpeaking          = "speaking"
 	FrameScreenTaken       = "screen_taken"
 	FrameError             = "error"
+	FrameBotsChanged       = "bots_changed"
+	FrameRefuseAudio       = "refuse_audio"
+	FrameAudioRefused      = "audio_refused"
 )
 
 // Peer connections, as candidate frames name them.
@@ -98,6 +102,10 @@ type InFrame struct {
 	User      types.IDV7               `json:"user,omitzero"`
 	Device    string                   `json:"device,omitempty"`
 	Quality   string                   `json:"quality,omitempty"`
+	// Bot is a presence of a bot in the call, and AnswerNumber the last
+	// answer to it the app knows (refuse_audio).
+	Bot          types.IDV7 `json:"bot,omitzero"`
+	AnswerNumber int64      `json:"answer_number,omitempty"`
 }
 
 // OutFrame is a frame the SFU sends: its type and the fields of every
@@ -119,6 +127,12 @@ type OutFrame struct {
 	Level     *int            `json:"level,omitempty"`
 	Code      string          `json:"code,omitempty"`
 	Message   string          `json:"message,omitempty"`
+	// Call, Bot and Reason (why it left) are of bots_changed, Bot and
+	// AnswerNumber of audio_refused.
+	Call         types.IDV7 `json:"call,omitzero"`
+	Bot          types.IDV7 `json:"bot,omitzero"`
+	Reason       string     `json:"reason,omitempty"`
+	AnswerNumber *int64     `json:"answer_number,omitempty"`
 }
 
 // ParticipantInfo is a device in a room, in joined frames.

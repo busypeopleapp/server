@@ -44,6 +44,12 @@ const (
 	EventInvited      = "event.invited"
 	FileCreated       = "file.created"
 	FileDeleted       = "file.deleted"
+	// CallInvited and the other changes of calls are for the bots among the
+	// users they are about.
+	CallInvited        = "call.invited"
+	CallConsentChanged = "call.consent_changed"
+	CallBotRemoved     = "call.bot_removed"
+	CallEnded          = "call.ended"
 	// BotMentioned is members mentioned in a message or a comment: the
 	// integrations whose bot is among them hear about it.
 	BotMentioned = "bot.mentioned"

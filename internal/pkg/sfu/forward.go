@@ -118,6 +118,11 @@ func (s *source) simulcast() bool {
 	return len(s.layers) > 1
 }
 
+// audio tells whether the source is a microphone.
+func (s *source) audio() bool {
+	return s.name == SourceAudio && s.kind == webrtc.RTPCodecTypeAudio
+}
+
 // live tells whether the source receives anything.
 func (s *source) live() bool {
 	s.mu.RLock()
@@ -376,6 +381,10 @@ type downTrack struct {
 	lastSeq   uint16
 	lastTS    uint32
 	lastAt    time.Time
+	// strict makes stop wait for the packet being sent, for none to follow
+	// it: a bot hears nothing after a refusal.
+	strict  bool
+	stopped bool
 
 	// bytesOut counts the payload bytes forwarded since the last metrics
 	// flush.
@@ -430,6 +439,10 @@ func (d *downTrack) setWant(rid string) {
 // before the switch, whose sequence numbers the previous layer took.
 func (d *downTrack) write(l *layer, pkt *rtp.Packet, ext uint64, fresh bool) {
 	d.mu.Lock()
+	if d.stopped {
+		d.mu.Unlock()
+		return
+	}
 	if l != d.cur {
 		if l.rid != d.want {
 			d.mu.Unlock()
@@ -452,10 +465,23 @@ func (d *downTrack) write(l *layer, pkt *rtp.Packet, ext uint64, fresh bool) {
 		d.lastSeq, d.lastTS = out.SequenceNumber, out.Timestamp
 	}
 	d.lastAt = time.Now()
-	d.mu.Unlock()
-	if d.local.WriteRTP(out) == nil {
+	if !d.strict {
+		d.mu.Unlock()
+	}
+	err := d.local.WriteRTP(out)
+	if d.strict {
+		d.mu.Unlock()
+	}
+	if err == nil {
 		d.bytesOut.Add(uint64(len(out.Payload)))
 	}
+}
+
+// stop ends the track: it sends nothing more.
+func (d *downTrack) stop() {
+	d.mu.Lock()
+	d.stopped = true
+	d.mu.Unlock()
 }
 
 // switchTo starts forwarding another layer, right after the last packet

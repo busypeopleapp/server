@@ -33,6 +33,9 @@ ENUM(
 	DocumentUpdated,					// A document has been updated
 	DocumentVersionCreated,				// A new document version has been created
 
+	CallAudioRefused,					// A person refused a bot their audio with a call's media server (the SFU)
+	CallBotChanged,						// A bot left a call, or people answered it: the SFU applies it (routed by workspace)
+	CallBotState,						// A bot reached a call's media server, or lost it (the SFU)
 	CallDeviceLeft,						// A device left a call's media server for good (the SFU)
 	CallEnded,							// The call of a calendar event ended: the SFU closes its room (routed by workspace)
 	CallGuestRemoved,					// A guest lost access to a call: the SFU closes their sessions (routed by workspace)

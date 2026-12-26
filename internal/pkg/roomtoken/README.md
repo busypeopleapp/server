@@ -14,21 +14,22 @@ A token is `<claims>.<signature>`, both in base64url without padding: the JSON c
 
 `Sign` writes the identifier of its key in the claims (`kid`). `Verify` refuses (`ErrInvalid`) a token that is malformed, signed with a key the SFU does not hold, changed, expired, or meant for another SFU (`node`).
 
-| Claim    | Description                                                                       |
-|----------|-----------------------------------------------------------------------------------|
-| `node`   | The only SFU that accepts the token                                               |
-| `kid`    | The key that signed it                                                            |
-| `ws`     | Workspace of the call                                                             |
-| `chat`   | Chat of the call; absent for the call of a calendar event                         |
-| `call`   | The call                                                                          |
-| `user`   | The user, or the guest                                                            |
-| `device` | Device of the user                                                                |
-| `kind`   | Kind of the call                                                                  |
-| `guest`  | The user is a guest, from outside the workspace                                   |
-| `iat`    | Guests only: when it was signed (Unix milliseconds), to refuse it once they left  |
-| `max`    | Most people in the room; absent: no limit                                         |
-| `ends`   | When the room ends (Unix seconds), with the workspace's call hours; absent: never |
-| `exp`    | When the token expires (Unix seconds)                                             |
+| Claim    | Description                                                                                                 |
+|----------|-------------------------------------------------------------------------------------------------------------|
+| `node`   | The only SFU that accepts the token                                                                         |
+| `kid`    | The key that signed it                                                                                      |
+| `ws`     | Workspace of the call                                                                                       |
+| `chat`   | Chat of the call; absent for the call of a calendar event                                                   |
+| `call`   | The call                                                                                                    |
+| `user`   | The user, or the guest                                                                                      |
+| `device` | Device of the user                                                                                          |
+| `kind`   | Kind of the call                                                                                            |
+| `guest`  | The user is a guest, from outside the workspace                                                             |
+| `bot`    | Bots only: the presence of the bot in the call. It receives the audio of who accepted it, and sends nothing |
+| `iat`    | Guests only: when it was signed (Unix milliseconds), to refuse it once they left                            |
+| `max`    | Most people in the room; absent: no limit                                                                   |
+| `ends`   | When the room ends (Unix seconds), with the workspace's call hours; absent: never                           |
+| `exp`    | When the token expires (Unix seconds)                                                                       |
 
 ## TURN credentials
 

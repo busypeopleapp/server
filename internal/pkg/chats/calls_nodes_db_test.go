@@ -31,8 +31,9 @@ func placeCalls(t *testing.T, m *mocks, tx pgx.Tx) types.IDV7 {
 		RunAndReturn(func(_ context.Context, _ types.IDV7, c roomtoken.Claims) (callnodes.RoomAccess, error) {
 			c.Node = node
 			token, tokenErr := json.Marshal(c)
-			return callnodes.RoomAccess{URL: "wss://sfu.test", Token: string(token)}, tokenErr
+			return callnodes.RoomAccess{URL: "wss://sfu.test", Token: string(token), Bots: true}, tokenErr
 		}).Maybe()
+	m.callNodes.EXPECT().TakesBots(mock.Anything, node).Return(true, nil).Maybe()
 	expectNoTURN(m)
 	return node
 }

@@ -142,7 +142,7 @@ func TestInstance_EndCallByInitiator(t *testing.T) {
 	group := testChat{ws: ws, id: types.NewIDV7Random(), kind: repository.ChatKindGroup,
 		visibility: repository.ChatVisibilityClosed}
 	i, m := getInstance(t)
-	call := testCall{ws: ws, id: types.NewIDV7Random(), chat: group.id, startedBy: me}
+	call := testCall{ws: ws, id: types.NewIDV7Random(), chat: group.id, startedBy: me, ring: true}
 	m.write.ExpectBegin()
 	expectLock(m, group, me, repository.ChatMemberRoleMember)
 	m.write.ExpectQuery("-- name: SelectChatCallForUpdate").WithArgs(ws, call.id).WillReturnRows(call.rows(m.write))

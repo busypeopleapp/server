@@ -279,6 +279,7 @@ type GetMembersInput struct {
 	NotInProjectGroup types.NullIDV7 `query:"not_in_project_group"                                  description:"Leaves out the members of this project group"`
 	NotInChat         types.NullIDV7 `query:"not_in_chat"                                           description:"Leaves out the participants of this chat"`
 	Kind              string         `query:"kind"                                                  description:"person keeps people only, bot integrations' bots only; both when left out. A bot's text search matches its handle, never an email"                                                                                                                                                        validate:"omitempty,oneof=person bot"`
+	CanJoinCalls      bool           `query:"can_join_calls"                                        description:"If true, only return the bots that can be invited to calls now (bot.can_join_calls)"`
 	Exclude           []types.IDV7   `query:"exclude"                                               description:"Leaves out these users (repeat the param: ?exclude=a&exclude=b), up to 100"                                                                                                                                                                                                               validate:"max=100"`
 }
 

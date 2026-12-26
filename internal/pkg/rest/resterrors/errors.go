@@ -49,6 +49,7 @@ MfaInvalid				// 401: This code is not valid
 MfaChallengeExpired		// 401: This sign-in took too long: sign in again
 SessionEnded			// 401: This session was signed out: sign in again
 Forbidden       		// 403: Forbidden action
+NotAllowedToManageBot	// 403: Only who started the call, or created its event, can manage its bot
 PlanQuota   			// 403: Plan quota exceeded
 PlanLimit   			// 403: Not included in the workspace's plan
 OutsideWorkHours		// 403: Not allowed outside the workspace's working hours
@@ -93,6 +94,10 @@ GuestCallWaiting			// 409: Nobody from the workspace is in the call yet
 GuestCallFull			// 409: The call is full
 EventCallNotOpen			// 409: The call of this event is not open yet
 EventClosed				// 409: The event no longer takes answers
+BotAlreadyInCall		// 409: This call already has a bot
+BotCannotJoinCalls		// 409: This member is not a bot that can join calls now
+BotNotAllowedInThisCall	// 409: This call does not take bots
+ConsentNotInCall		// 409: You are not in this call
 CallNodeInUse			// 409: This call server is in use: drain it first
 CallNodeNameUsed		// 409: Another call server has this name
 CallNodeEmbedded		// 409: The built-in call server cannot be changed
@@ -102,6 +107,8 @@ GuestInvitationExpired	// 410: This invitation has expired
 GuestInvitationRevoked	// 410: This invitation was cancelled
 EventCallOver			// 410: The call of this event is over
 GuestCallEnded			// 410: This call has ended
+BotInvitationExpired	// 410: The invitation to this call has expired
+ConsentBotGone			// 410: This bot is no longer in the call
 GuestCodeExpired		// 410: This code no longer works: ask for another one
 ExpiredOTT   			// 410: One time token is expired or already used
 Gone       				// 410: Resource is no longer available
@@ -111,6 +118,7 @@ RangeNotSatisfiable 	// 416: Requested range for pagination is not satisfiable
 UnparseableRequest 		// 422: Request body is unparseable (invalid JSON)
 InvalidRequest			// 422: Request parameters are invalid
 InvalidDocumentContent	// 422: The document content does not follow its schema
+EventBotLimit			// 422: An event can have only one bot that joins calls
 InvalidManifest			// 422: The integration's manifest is invalid
 ManifestUnreachable		// 422: The integration's manifest could not be fetched
 SelfExcluded			// 422: This change would lock you out of the workspace

@@ -6,6 +6,7 @@ import (
 	"math/rand/v2"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"go.uber.org/zap"
@@ -35,6 +36,8 @@ type Handler interface {
 	EndCall(e CallEnded)
 	RemoveGuest(r GuestRemoved)
 	RemoveDevice(r DeviceRemoved)
+	// ChangeBot applies what changed of a bot in a call.
+	ChangeBot(b BotChanged)
 	// Rooms gives the rooms open now, none for a TURN server.
 	Rooms() []Room
 	Load() Load
@@ -44,6 +47,7 @@ type Handler interface {
 type Identity struct {
 	Version   string
 	PublicIPs []string
+	Features  []string
 }
 
 // Timings are the delays of a node's end.
@@ -93,6 +97,9 @@ type Client struct {
 	bootID   types.IDV7
 	started  time.Time
 
+	// up tells the API answered hello on the current connection.
+	up atomic.Bool
+
 	mu     sync.Mutex
 	events []*event
 	wake   chan struct{}
@@ -123,6 +130,15 @@ func (c *Client) DeviceLeft(d DeviceLeft) { c.keep(TypeDeviceLeft, d, &d) }
 
 // QuotaReached tells the API that a call ran out of call hours.
 func (c *Client) QuotaReached(q QuotaReached) { c.keep(TypeQuotaReached, q, nil) }
+
+// BotState tells the API that a bot reached its room, or lost it.
+func (c *Client) BotState(b BotState) { c.keep(TypeBotState, b, nil) }
+
+// AudioRefused tells the API that a person refused a bot their audio.
+func (c *Client) AudioRefused(r AudioRefused) { c.keep(TypeAudioRefused, r, nil) }
+
+// Connected tells whether the API can be told now.
+func (c *Client) Connected() bool { return c.up.Load() }
 
 // DeviceBack forgets that a device left, when it comes back before the API
 // heard of it: a long cut must not remove someone who is in the call.
@@ -232,6 +248,7 @@ func (c *Client) connect(ctx context.Context) error {
 	done := make(chan struct{})
 	defer close(done)
 	defer ChannelConnected.Set(0)
+	defer c.up.Store(false)
 	c.mu.Lock()
 	for _, e := range c.events {
 		e.before, e.sent = e.before || e.sent, false
@@ -239,7 +256,7 @@ func (c *Client) connect(ctx context.Context) error {
 	c.mu.Unlock()
 	hello, err := NewMessage(TypeHello, Hello{
 		Version: c.identity.Version, BootID: c.bootID, StartedAt: c.started, Clock: time.Now(),
-		PublicIPs: c.identity.PublicIPs, Rooms: c.handler.Rooms(),
+		PublicIPs: c.identity.PublicIPs, Rooms: c.handler.Rooms(), Features: c.identity.Features,
 	})
 	if err != nil {
 		conn.Close(CloseNormal, "")
@@ -301,6 +318,7 @@ func (c *Client) exchange(ctx context.Context, conn Conn, in <-chan Received) er
 // connected starts the exchange once the API answered hello.
 func (c *Client) connected(conn Conn) error {
 	ChannelConnected.Set(1)
+	c.up.Store(true)
 	c.logger.Info("connected to the API")
 	if err := c.sendLoad(conn); err != nil {
 		return err
@@ -384,6 +402,10 @@ func (c *Client) handle(conn Conn, m Message) error {
 		if err := apply(m, c.handler.RemoveDevice); err != nil {
 			return err
 		}
+	case TypeBotChanged:
+		if err := apply(m, c.handler.ChangeBot); err != nil {
+			return err
+		}
 	default:
 		// A newer API may send more than this node knows.
 		c.logger.Warn("unknown control message, ignored", zap.String("type", string(m.Type)))
@@ -412,5 +434,8 @@ func (c *Client) welcome(w Welcome) {
 	}
 	for _, r := range w.RemovedDevices {
 		c.handler.RemoveDevice(r)
+	}
+	for _, b := range w.Bots {
+		c.handler.ChangeBot(b)
 	}
 }

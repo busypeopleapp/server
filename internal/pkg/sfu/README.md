@@ -13,10 +13,12 @@ The SFU (selective forwarding unit) of calls, run by [`cmd/sfu`](../../../cmd/sf
 | `participant` | `participant.go` | A device: its publish and subscribe connections, negotiation, ICE restarts, mute, layers.        |
 | `source`      | `forward.go`     | A published track (audio, video, screen) and its layers; outlives connections for reconnects.    |
 | `downTrack`   | `forward.go`     | A source forwarded to one device: layer choice, switches on keyframes, rewritten seq/timestamps. |
+| `consent`     | `bots.go`        | Who lets a bot of the call hear them.                                                            |
 
 - A room takes no more people than its token's `MaxPeople` (devices of people already in always get in): 4413.
 - A room ends at the newest token's `EndsAt` (from a `join` or a `refresh`), when the workspace runs out of its monthly call hours: its sockets close with 4410 and the reason `quota`, and the SFU sends `quota_reached` so the API ends the call. A room closed on `call_ended` gives the call's `end_reason` as the close reason.
 - On `guest_removed`, the sockets of a guest who lost access to a call close with 4403, and the room tokens signed for them before are refused (`Claims.IssuedAt`). When only a device of theirs left the call (`device_removed`), it is closed with 4401, unless it joined again since with a newer token.
+- A bot (a token with `Claims.Bot`) publishes nothing, does not count among the people nor keep the room open, and gets nothing of the videos, screens and answers. `takes` lets it have the audio of who accepted it only, on all their devices: nobody until the API tells their answer. A refusal (`refuse_audio`) applies at once, even with the control channel cut, is kept for as long as the call may last, and is undone only by a later answer. A bot that left is closed with 4403 and its tokens are refused.
 - A device whose socket drops keeps its sources for the grace period (10 s); past it, the SFU sends `device_left` so the API takes it out of the call. A new `join` of the same device takes over; others keep their forwarded tracks, which switch to the new connection's packets on its next keyframe.
 - One device shares its screen at a time: `takeScreen` mutes the screen of the device sharing until then, which gets `screen_taken`, when another's screen track arrives unmuted or is unmuted.
 - Header extensions are dropped when forwarding, since their ids are negotiated per connection. The publisher's audio level is read first, for `speaking`.
@@ -32,14 +34,14 @@ The SFU (selective forwarding unit) of calls, run by [`cmd/sfu`](../../../cmd/sf
 
 Each SFU serves its own metrics, declared in [metrics.go](metrics.go) (`bp_sfu_<category>_...`): add them up across SFUs. Media bytes are counted per packet in atomic counters, and added to the metrics once per speaking tick, and when a track, a forwarded track or a device goes: nothing but an atomic add is done in the forwarding path.
 
-| Metric               | Type    | Labels              | Description                                                                                                                                                   |
-|----------------------|---------|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `rooms_active`       | gauge   |                     | Call rooms open on this SFU                                                                                                                                   |
-| `rooms_participants` | gauge   |                     | Devices in the call rooms of this SFU                                                                                                                         |
-| `rooms_joins_total`  | counter |                     | Sessions that joined a room: new devices, and devices reconnecting                                                                                            |
-| `rooms_leaves_total` | counter | `reason`            | Devices that left a room: `left` (they said so), `timeout` (their session dropped and did not come back), `removed` (a guest who lost access) or `call_ended` |
-| `media_tracks`       | gauge   | `kind`              | Tracks published to this SFU: `audio`, `video` or `screen`                                                                                                    |
-| `media_bytes_total`  | counter | `direction`, `kind` | Media payload bytes: `in` (from publishers) or `out` (forwarded to subscribers), by `kind` (`audio`, `video` or `screen`)                                     |
+| Metric               | Type    | Labels              | Description                                                                                                                                                                                |
+|----------------------|---------|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `rooms_active`       | gauge   |                     | Call rooms open on this SFU                                                                                                                                                                |
+| `rooms_participants` | gauge   |                     | Devices in the call rooms of this SFU                                                                                                                                                      |
+| `rooms_joins_total`  | counter |                     | Sessions that joined a room: new devices, and devices reconnecting                                                                                                                         |
+| `rooms_leaves_total` | counter | `reason`            | Devices that left a room: `left` (they said so), `timeout` (their session dropped and did not come back), `removed` (a guest who lost access, or a bot that left the call) or `call_ended` |
+| `media_tracks`       | gauge   | `kind`              | Tracks published to this SFU: `audio`, `video` or `screen`                                                                                                                                 |
+| `media_bytes_total`  | counter | `direction`, `kind` | Media payload bytes: `in` (from publishers) or `out` (forwarded to subscribers), by `kind` (`audio`, `video` or `screen`)                                                                  |
 
 ## Dependencies
 

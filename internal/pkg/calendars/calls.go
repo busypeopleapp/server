@@ -90,7 +90,11 @@ func (i *Instance) EventCall(
 	if err != nil {
 		return EventCall{}, err
 	}
-	return c.read(calls, time.Now()), nil
+	out := c.read(calls, time.Now())
+	if out.Call != nil {
+		i.chats.SetEventCallRights(ctx, out.Call, actor.User, c.creator)
+	}
+	return out, nil
 }
 
 // StartCall starts the call of an event, or joins the one going on, with a
@@ -108,7 +112,11 @@ func (i *Instance) StartCall(
 	if err != nil {
 		return chats.CallAccess{}, err
 	}
-	return i.chats.StartEventCall(ctx, c.target, kind, device, actor.User)
+	access, err := i.chats.StartEventCall(ctx, c.target, kind, device, actor.User)
+	if err != nil {
+		return chats.CallAccess{}, err
+	}
+	return i.withRights(ctx, access, c, actor), nil
 }
 
 // JoinCall joins the call going on of an event, when [Instance.StartCall]
@@ -124,7 +132,11 @@ func (i *Instance) JoinCall(
 	if err != nil {
 		return chats.CallAccess{}, err
 	}
-	return i.chats.JoinEventCall(ctx, c.target, device, actor.User)
+	access, err := i.chats.JoinEventCall(ctx, c.target, device, actor.User)
+	if err != nil {
+		return chats.CallAccess{}, err
+	}
+	return i.withRights(ctx, access, c, actor), nil
 }
 
 // LeaveCall makes a device of the actor leave the call of an event.

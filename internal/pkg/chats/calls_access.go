@@ -41,6 +41,8 @@ type SFUAccess struct {
 	URL       string    `json:"url"`
 	Token     string    `json:"token"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// RefuseAudio tells the SFU takes the refuse_audio frame.
+	RefuseAudio bool `json:"refuse_audio,omitempty"`
 }
 
 // CallAccess is what a device needs to take part in a call: the SFU and
@@ -52,39 +54,39 @@ type CallAccess struct {
 	ICEServers []ICEServer `json:"ice_servers,omitempty"`
 }
 
+// roomDevice is a device let into a call.
+type roomDevice struct {
+	user   types.IDV7
+	device string
+	// guestSince is when a guest was let in, zero for a member.
+	guestSince time.Time
+	// bot is the presence of a bot in the call, zero for a person.
+	bot types.IDV7
+}
+
 // callAccess builds what a device needs to join a call: the SFU the call is
-// placed on, if any, the STUN servers of the settings and TURN servers.
-// `guestSince` is when a guest was let in, zero for a member.
+// placed on, if any, the STUN servers of the settings and TURN servers. A
+// bot only goes to an SFU that knows bots: another would send it everyone's
+// audio.
 func (i *Instance) callAccess(
 	ctx context.Context,
 	call Call,
 	node types.NullIDV7,
-	user types.IDV7,
-	device string,
-	guestSince time.Time,
+	d roomDevice,
 ) (CallAccess, error) {
 	out := CallAccess{Call: call}
-	guest := !guestSince.IsZero()
 	expires := time.Now().Add(CallAccessTTL)
-	if guest {
-		expires = guestSince.Add(GuestCallAccessTTL)
+	if !d.guestSince.IsZero() {
+		expires = d.guestSince.Add(GuestCallAccessTTL)
 	}
+	var err error
 	if node.Valid {
-		claims := roomtoken.Claims{User: user, Device: device, Guest: guest, ExpiresAt: expires.Unix()}
-		if guest {
-			claims.IssuedAt = guestSince.UnixMilli()
-		}
-		if err := i.limitRoom(ctx, call, &claims); err != nil {
+		if out.SFU, err = i.sfuAccess(ctx, call, node.IDV7, d, expires); err != nil {
 			return CallAccess{}, err
 		}
-		access, err := i.callNodes.Access(ctx, node.IDV7, claims)
-		if errors.Is(err, callnodes.ErrNoMediaServer) {
-			return CallAccess{}, ErrNoMediaServer
-		}
-		if err != nil {
-			return CallAccess{}, fmt.Errorf("failed to let a device into a room: %w", err)
-		}
-		out.SFU = &SFUAccess{URL: access.URL, Token: access.Token, ExpiresAt: expires}
+	}
+	if !d.bot.Zero() && (out.SFU == nil || !out.SFU.RefuseAudio) {
+		return CallAccess{}, ErrNoMediaServer
 	}
 	iceURLs, err := i.settings.GetString(ctx, SettingsCategory, SettingsCallICEURLs)
 	if err != nil {
@@ -94,7 +96,7 @@ func (i *Instance) callAccess(
 	if len(stun) > 0 {
 		out.ICEServers = append(out.ICEServers, ICEServer{URLs: stun})
 	}
-	relays, err := i.callNodes.TURNServers(ctx, user, expires, turn)
+	relays, err := i.callNodes.TURNServers(ctx, d.user, expires, turn)
 	if err != nil {
 		return CallAccess{}, fmt.Errorf("failed to let a device use the TURN servers: %w", err)
 	}
@@ -104,6 +106,33 @@ func (i *Instance) callAccess(
 		})
 	}
 	return out, nil
+}
+
+// sfuAccess lets a device into the room of a call on its SFU, until `expires`.
+func (i *Instance) sfuAccess(
+	ctx context.Context,
+	call Call,
+	node types.IDV7,
+	d roomDevice,
+	expires time.Time,
+) (*SFUAccess, error) {
+	claims := roomtoken.Claims{
+		User: d.user, Device: d.device, Guest: !d.guestSince.IsZero(), Bot: d.bot, ExpiresAt: expires.Unix(),
+	}
+	if claims.Guest {
+		claims.IssuedAt = d.guestSince.UnixMilli()
+	}
+	if err := i.limitRoom(ctx, call, &claims); err != nil {
+		return nil, err
+	}
+	access, err := i.callNodes.Access(ctx, node, claims)
+	if errors.Is(err, callnodes.ErrNoMediaServer) {
+		return nil, ErrNoMediaServer
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to let a device into a room: %w", err)
+	}
+	return &SFUAccess{URL: access.URL, Token: access.Token, ExpiresAt: expires, RefuseAudio: access.Bots}, nil
 }
 
 // limitRoom gives the claims of a room token their call, and the limits of

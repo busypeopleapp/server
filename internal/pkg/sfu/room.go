@@ -27,9 +27,11 @@ type room struct {
 	stopped bool
 
 	// The fields below belong to the loop.
-	parts  map[string]*participant
-	closed bool
-	timers []*time.Timer
+	parts map[string]*participant
+	// consents are who lets each bot hear them, by bot.
+	consents map[types.IDV7]*consent
+	closed   bool
+	timers   []*time.Timer
 	// endsAt is when the room ends as the workspace runs out of its monthly
 	// call hours (Unix seconds, 0: never), from the newest room token, and
 	// quota its timer.
@@ -45,6 +47,7 @@ func newRoom(i *Instance, c roomtoken.Claims) *room {
 		callID:    c.Call,
 		wake:      make(chan struct{}, 1),
 		parts:     map[string]*participant{},
+		consents:  map[types.IDV7]*consent{},
 	}
 	go r.loop()
 	r.timers = append(r.timers,
@@ -168,12 +171,18 @@ func (r *room) join(s *session, re *int64) int {
 	p.sess = s
 	p.issuedAt, p.keyID = s.claims.IssuedAt, s.claims.KeyID
 	p.gen++
-	r.instance.control.DeviceBack(r.callID, p.user, p.device)
+	if p.bot.Zero() {
+		r.instance.control.DeviceBack(r.callID, p.user, p.device)
+	}
 	s.send(OutFrame{Type: FrameJoined, Re: re, Session: s.id, Participants: r.others(p)})
 	RoomsJoinsTotal.Inc()
 	if fresh {
 		RoomsParticipants.Inc()
-		r.broadcast(p, OutFrame{Type: FrameParticipantJoined, User: p.user, Device: p.device})
+		if p.bot.Zero() {
+			r.broadcast(p, OutFrame{Type: FrameParticipantJoined, User: p.user, Device: p.device})
+		} else {
+			r.tellBotState(p, true)
+		}
 	}
 	if err := p.connect(s); err != nil {
 		r.instance.logger.Error("failed to set up the peer connections", zap.Error(err))
@@ -183,14 +192,16 @@ func (r *room) join(s *session, re *int64) int {
 }
 
 // full tells whether a person would exceed the room's size: devices of
-// people already in the room always get in.
+// people already in the room always get in, and bots, which do not count.
 func (r *room) full(c roomtoken.Claims) bool {
-	if c.MaxPeople <= 0 {
+	if c.MaxPeople <= 0 || !c.Bot.Zero() {
 		return false
 	}
 	people := map[types.IDV7]bool{}
 	for _, q := range r.parts {
-		people[q.user] = true
+		if q.bot.Zero() {
+			people[q.user] = true
+		}
 	}
 	return !people[c.User] && int64(len(people)) >= c.MaxPeople
 }
@@ -201,7 +212,15 @@ func (r *room) handle(s *session, f InFrame) {
 	if p == nil || p.sess != s {
 		return
 	}
+	if !p.bot.Zero() && f.Type != FrameSubscribeAnswer && f.Type != FrameCandidate {
+		if f.Type == FramePublishOffer {
+			s.fail(f, ErrorKindNotAllowed, "a bot only listens")
+		}
+		return
+	}
 	switch f.Type {
+	case FrameRefuseAudio:
+		r.refuseAudio(p, f)
 	case FramePublishOffer:
 		p.publishOffer(f)
 	case FrameSubscribeAnswer:
@@ -225,6 +244,9 @@ func (r *room) detach(s *session, leaving bool) {
 	p.sess = nil
 	if leaving {
 		r.remove(p, "left")
+		if !p.bot.Zero() {
+			r.tellBotState(p, false)
+		}
 		return
 	}
 	r.wait(p)
@@ -238,7 +260,11 @@ func (r *room) wait(p *participant) {
 		r.do(func() {
 			if r.parts[p.key] == p && p.sess == nil && p.grace == grace {
 				r.remove(p, "timeout")
-				r.instance.deviceGone(r, p)
+				if p.bot.Zero() {
+					r.instance.deviceGone(r, p)
+				} else {
+					r.tellBotState(p, false)
+				}
 			}
 		})
 	})
@@ -261,12 +287,18 @@ func (r *room) remove(p *participant, reason string) {
 			q.unsubscribe(src)
 		}
 	}
-	r.broadcast(nil, OutFrame{Type: FrameParticipantLeft, User: p.user, Device: p.device})
+	if p.bot.Zero() {
+		r.broadcast(nil, OutFrame{Type: FrameParticipantLeft, User: p.user, Device: p.device})
+	}
 	for _, q := range r.parts {
 		q.negotiate()
 	}
-	if len(r.parts) == 0 {
+	switch {
+	case len(r.parts) == 0:
 		r.finish()
+	case p.bot.Zero() && r.people() == 0:
+		// Only bots are left: the call is over.
+		r.end(CloseCallEnded, EndEnded)
 	}
 }
 
@@ -403,13 +435,19 @@ func (r *room) finish() {
 	}
 }
 
-// others are the devices in the room but p, with their tracks.
+// others are the devices of people in the room but p, with their tracks: the
+// audio ones only for a bot.
 func (r *room) others(p *participant) []ParticipantInfo {
 	out := []ParticipantInfo{}
 	for _, q := range r.parts {
-		if q != p {
-			out = append(out, ParticipantInfo{User: q.user, Device: q.device, Tracks: q.tracks()})
+		if q == p || !q.bot.Zero() {
+			continue
 		}
+		tracks := q.tracks()
+		if !p.bot.Zero() {
+			tracks = audioOnly(tracks)
+		}
+		out = append(out, ParticipantInfo{User: q.user, Device: q.device, Tracks: tracks})
 	}
 	return out
 }
@@ -418,7 +456,7 @@ func (r *room) others(p *participant) []ParticipantInfo {
 func (r *room) devices() []callcontrol.Device {
 	out := make([]callcontrol.Device, 0, len(r.parts))
 	for _, p := range r.parts {
-		out = append(out, callcontrol.Device{User: p.user, Device: p.device, Guest: p.guest})
+		out = append(out, callcontrol.Device{User: p.user, Device: p.device, Guest: p.guest, Bot: p.bot})
 	}
 	return out
 }
@@ -426,8 +464,11 @@ func (r *room) devices() []callcontrol.Device {
 // broadcast sends a frame to every connected device but `except`.
 func (r *room) broadcast(except *participant, f OutFrame) {
 	for _, q := range r.parts {
-		if q != except && q.sess != nil {
-			q.sess.send(f)
+		if q == except || q.sess == nil {
+			continue
+		}
+		if own, ok := q.frameFor(f); ok {
+			q.sess.send(own)
 		}
 	}
 }

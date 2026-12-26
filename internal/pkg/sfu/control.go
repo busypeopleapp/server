@@ -67,6 +67,11 @@ func (i *Instance) EndCall(e callcontrol.CallEnded) {
 		}
 	}
 	i.ended[e.Call] = now
+	for of := range i.refusals {
+		if of.call == e.Call {
+			delete(i.refusals, of)
+		}
+	}
 	r := i.rooms[e.Call]
 	i.mu.Unlock()
 	if r != nil {

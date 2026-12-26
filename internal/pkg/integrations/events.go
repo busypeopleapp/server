@@ -83,11 +83,22 @@ func (i *Instance) HandleSource(ctx context.Context, tx pgx.Tx, env *messages.En
 	return nil
 }
 
+// addressed tells whether an event is for the bots it names only: those
+// mentioned, or in a call.
+func (e Event) addressed() bool {
+	switch e { //nolint:exhaustive // every other event is for whoever asked for it
+	case EventBotMentioned, EventCallInvited, EventCallConsentChanged, EventCallBotRemoved, EventCallEnded:
+		return true
+	default:
+		return false
+	}
+}
+
 // listeners keeps the integrations that asked for an event: for
-// bot.mentioned, only those of the bots mentioned.
+// bot.mentioned and the events of calls, only those of the bots named.
 func listeners(list []Integration, ev Event, msg *messages.IntegrationSource) []Integration {
 	return slices.DeleteFunc(list, func(in Integration) bool {
-		if ev == EventBotMentioned {
+		if ev.addressed() {
 			return !in.wants(ev) || !slices.Contains(msg.Users, in.Bot)
 		}
 		return !in.wants(ev) && (!ev.isTask() || !in.wants(EventTaskAssigned))
@@ -191,6 +202,9 @@ func (i *Instance) objectFor(
 		return s.msg.Data, len(s.msg.Data) > 0, nil
 	case EventBotMentioned:
 		return i.mentionFor(ctx, q, in, s)
+	case EventCallInvited, EventCallConsentChanged, EventCallBotRemoved, EventCallEnded:
+		// Written for the bot it names, which is in the call or invited.
+		return s.msg.Data, len(s.msg.Data) > 0, nil
 	case EventTaskAssigned, EventInstallationUpdated, EventInstallationDeleted:
 		// Not changes of the workspace: task.assigned comes with a
 		// task's, the others from the integrations themselves.

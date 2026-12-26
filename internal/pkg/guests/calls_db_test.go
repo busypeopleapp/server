@@ -11,6 +11,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/chats"
 	"busypeople.tech/server/internal/pkg/db"
+	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/guests"
 	"busypeople.tech/server/internal/pkg/i18n"
@@ -108,6 +109,32 @@ func Test_Instance_Calls_SQL(t *testing.T) {
 		call.ID,
 		guest,
 	)
+
+	// The bots of the call hear them if they accept.
+	bot, accepted := types.NewIDV7Random(), repository.ChatCallBotAnswerAccepted
+	reader := chats.CallReader{User: guest, Guest: true, Locale: repository.LocaleFrFR}
+	m.chats.On("GuestCallConsents", mock.Anything, ws, call.ID, reader).
+		Return([]chats.CallConsent{{Bot: bot}}, nil).Once()
+	consents, err := i.CallConsents(ctx, token, session, repository.LocaleFrFR)
+	require.NoError(t, err)
+	assert.Equal(t, []chats.CallConsent{{Bot: bot}}, consents)
+	m.chats.On("AnswerGuestCallBot", mock.Anything, ws, call.ID, bot, accepted, reader).
+		Return(chats.CallConsent{Bot: bot, Answer: &accepted}, nil).Once()
+	consent, err := i.AnswerCallBot(ctx, token, session, bot, accepted, repository.LocaleFrFR)
+	require.NoError(t, err)
+	assert.Equal(t, accepted, *consent.Answer)
+	for _, c := range []struct{ got, want error }{
+		{chats.ErrNotInCall, chats.ErrNotInCall},
+		{chats.ErrBotGone, chats.ErrBotGone},
+		{chats.ErrCallEnded, guests.ErrCallEnded},
+	} {
+		m.chats.On("AnswerGuestCallBot", mock.Anything, ws, call.ID, bot, accepted, reader).
+			Return(chats.CallConsent{}, c.got).Once()
+		_, err = i.AnswerCallBot(ctx, token, session, bot, accepted, repository.LocaleFrFR)
+		require.ErrorIs(t, err, c.want)
+	}
+	_, err = i.CallConsents(ctx, token, "", repository.LocaleFrFR)
+	require.Error(t, err, "without a session")
 
 	// The check leaves them in, until the channel is not public any more.
 	m.chats.On("GuestCall", mock.Anything, ws, call.ID).Return(call, nil).Once()

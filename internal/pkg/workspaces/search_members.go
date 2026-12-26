@@ -45,6 +45,8 @@ type SearchMembersParams struct {
 	// Kind keeps people only (KindPerson) or bots only (KindBot); empty
 	// keeps both.
 	Kind MemberKind
+	// CallBots keeps the bots whose integration joins calls only.
+	CallBots bool
 
 	Limit  int32 // Max items returned.
 	Offset int32 // Items skipped.
@@ -145,6 +147,7 @@ func (i *Instance) SearchMembers(
 		NotInProjectGroup: types.NewNullIDV7FromIDV7(params.NotInProjectGroup),
 		NotInChat:         types.NewNullIDV7FromIDV7(params.NotInChat),
 		Exclude:           params.Exclude,
+		CallBots:          params.CallBots,
 	}
 	if params.Order != "" {
 		dbParams.OrderBy = string(params.Order)

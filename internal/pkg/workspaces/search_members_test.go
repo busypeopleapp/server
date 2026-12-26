@@ -85,7 +85,7 @@ func Test_Instance_SearchMembers(t *testing.T) {
 		memberRow{UserID: uid2, Email: "bob@example.com", Active: true, First: "Bob", Last: "Brown"}.addRow(mockRows, 2)
 
 		m.read.ExpectQuery("-- name: SearchWorkspaceMembers").
-			WithArgs(wsID, int32(20), int32(0), []string(nil), repository.NullUserKind{}, pgtype.Text{}, pgtype.Bool{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, []types.IDV7(nil), []string(nil), "name").
+			WithArgs(wsID, int32(20), int32(0), []string(nil), repository.NullUserKind{}, pgtype.Text{}, pgtype.Bool{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, false, []types.IDV7(nil), []string(nil), "name").
 			WillReturnRows(mockRows)
 
 		out, total, err := i.SearchMembers(t.Context(), workspaces.SearchMembersParams{
@@ -108,7 +108,7 @@ func Test_Instance_SearchMembers(t *testing.T) {
 		text := "  jul  c.rou "
 
 		m.read.ExpectQuery("-- name: SearchWorkspaceMembers").
-			WithArgs(wsID, int32(20), int32(0), []string{"jul", "c.rou"}, repository.NullUserKind{}, pgtype.Text{}, pgtype.Bool{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, []types.IDV7(nil), []string{"jul", `c\.rou`}, "name").
+			WithArgs(wsID, int32(20), int32(0), []string{"jul", "c.rou"}, repository.NullUserKind{}, pgtype.Text{}, pgtype.Bool{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, false, []types.IDV7(nil), []string{"jul", `c\.rou`}, "name").
 			WillReturnRows(m.read.NewRows(memberColumns))
 
 		_, _, err := i.SearchMembers(t.Context(), workspaces.SearchMembersParams{
@@ -135,7 +135,7 @@ func Test_Instance_SearchMembers(t *testing.T) {
 				repository.NullUserKind{},
 				db.FromString(email),
 				db.FromBool(true),
-				types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, []types.IDV7(nil),
+				types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, false, []types.IDV7(nil),
 				[]string(nil), // An explicit order wins over the ranking.
 				"joined",
 			).
@@ -158,7 +158,7 @@ func Test_Instance_SearchMembers(t *testing.T) {
 	t.Run("empty result returns total zero", func(t *testing.T) {
 		i, m := getInstance(t)
 		m.read.ExpectQuery("-- name: SearchWorkspaceMembers").
-			WithArgs(wsID, int32(20), int32(0), []string(nil), repository.NullUserKind{}, pgtype.Text{}, pgtype.Bool{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, []types.IDV7(nil), []string(nil), "name").
+			WithArgs(wsID, int32(20), int32(0), []string(nil), repository.NullUserKind{}, pgtype.Text{}, pgtype.Bool{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, false, []types.IDV7(nil), []string(nil), "name").
 			WillReturnRows(m.read.NewRows(memberColumns))
 
 		out, total, err := i.SearchMembers(t.Context(), workspaces.SearchMembersParams{
@@ -173,7 +173,7 @@ func Test_Instance_SearchMembers(t *testing.T) {
 	t.Run("db error maps to ErrDB", func(t *testing.T) {
 		i, m := getInstance(t)
 		m.read.ExpectQuery("-- name: SearchWorkspaceMembers").
-			WithArgs(wsID, int32(20), int32(0), []string(nil), repository.NullUserKind{}, pgtype.Text{}, pgtype.Bool{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, []types.IDV7(nil), []string(nil), "name").
+			WithArgs(wsID, int32(20), int32(0), []string(nil), repository.NullUserKind{}, pgtype.Text{}, pgtype.Bool{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, types.NullIDV7{}, false, []types.IDV7(nil), []string(nil), "name").
 			WillReturnError(assert.AnError)
 
 		_, _, err := i.SearchMembers(t.Context(), workspaces.SearchMembersParams{
@@ -192,7 +192,7 @@ func Test_Instance_SearchMembers(t *testing.T) {
 			WithArgs(wsID, int32(20), int32(0), []string(nil), repository.NullUserKind{}, pgtype.Text{}, pgtype.Bool{},
 				types.NewNullIDV7FromIDV7(&group), types.NewNullIDV7FromIDV7(&project),
 				types.NewNullIDV7FromIDV7(&projectGroup),
-				types.NewNullIDV7FromIDV7(&chat), []types.IDV7{user}, []string(nil), "name").
+				types.NewNullIDV7FromIDV7(&chat), false, []types.IDV7{user}, []string(nil), "name").
 			WillReturnRows(m.read.NewRows(memberColumns))
 
 		_, _, err := i.SearchMembers(t.Context(), workspaces.SearchMembersParams{
