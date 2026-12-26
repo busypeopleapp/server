@@ -15,7 +15,7 @@ The API server of BusyPeople, an open source workspace for teams that you can ho
 
 This repository is the Go backend: the REST API, the realtime events, the media servers of calls, and an [MCP server](internal/pkg/mcp/README.md) that lets AI apps work in a workspace. The web app is in [`busypeopleapp/web`](https://github.com/busypeopleapp/web).
 
-- **Run your own instance:** follow the [Docker Compose example](deployments/compose/README.md), then [deploy the web app](https://github.com/busypeopleapp/web/blob/main/apps/web/DEPLOYMENT.md).
+- **Run your own instance:** follow the [Docker Compose example](deployments/compose/README.md), which runs the server and the [web app](https://github.com/busypeopleapp/web).
 - **Develop:** start with the quick start below, then read [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Extend it:** write a bot with the [integration SDK](pkg/integration/README.md), or sell workspaces from [your own SaaS](internal/pkg/saas/README.md).
 
