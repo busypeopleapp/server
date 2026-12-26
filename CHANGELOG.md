@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### documentation
+- list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
+
+#### foundation
+- list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
+
+#### tooling
+- list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
+
+#### translations
+- list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
+
 ### Fix
 
 #### documentation
