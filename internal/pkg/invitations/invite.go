@@ -29,12 +29,13 @@ type Params struct {
 // is reused, so earlier invitations keep working.
 func (i *Instance) Invite(ctx context.Context, p Params, tx pgx.Tx) (string, error) {
 	if p.Mail {
-		zone, err := i.workHours.Location(ctx, p.Workspace.ID(), p.User.TimeZone())
+		inviter, inviterZone := i.inviter(ctx, p.Workspace, p.Inviter, tx)
+		zone, err := i.workHours.LocationOr(ctx, p.Workspace.ID(), p.User.TimeZone(), inviterZone)
 		if err != nil {
 			return "", fmt.Errorf("failed to read the time zone: %w", err)
 		}
 		msg, err := mails.WorkspaceInvitation(ctx, i.auth, p.User, p.Workspace, mails.Invitation{
-			Inviter: i.inviterName(ctx, p.Workspace, p.Inviter, tx), Projects: p.Projects, Zone: zone,
+			Inviter: inviter, Projects: p.Projects, Zone: zone,
 		}, tx)
 		if err != nil {
 			return "", fmt.Errorf("failed to build invitation mail: %w", err)
@@ -56,21 +57,27 @@ func (i *Instance) Invite(ctx context.Context, p Params, tx pgx.Tx) (string, err
 	return base + mails.ActivationPath(tok, p.User.Locale()), nil
 }
 
-// inviterName is how an invitation names who sent it: their name in the
+// inviter is how an invitation names who sent it: their name in the
 // workspace (their nickname only when the workspace uses them), else
-// their email; empty when they cannot be read.
-func (i *Instance) inviterName(ctx context.Context, ws workspaces.Workspace, inviter types.IDV7, tx pgx.Tx) string {
+// their email; with their profile's time zone, nil without one. Both are
+// empty when they cannot be read.
+func (i *Instance) inviter(
+	ctx context.Context,
+	ws workspaces.Workspace,
+	inviter types.IDV7,
+	tx pgx.Tx,
+) (string, *string) {
 	u, err := i.users.Get(ctx, inviter, tx)
 	if err != nil {
-		return ""
+		return "", nil
 	}
 	names, err := u.GetNames(ctx, ws.NullID(), tx)
 	if err != nil {
-		return u.Email()
+		return u.Email(), u.TimeZone()
 	}
 	nicknames, err := i.wsSettings.Bool(ctx, ws.ID(), workspacesettings.UseNicknames)
 	if err != nil {
 		nicknames = true
 	}
-	return names.DisplayName(u.Email(), nicknames)
+	return names.DisplayName(u.Email(), nicknames), u.TimeZone()
 }

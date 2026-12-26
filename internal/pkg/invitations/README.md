@@ -10,7 +10,7 @@ Invites people who have no password yet to a workspace: by email or, when the in
 
 The caller reads whether mailing is enabled and passes it as `Mail`: it also records the invitation sent (`AddMemberParams.Invited`, `MarkInvited`, see [workspaces](../workspaces/README.md)), which limits how often it is sent again.
 
-The email names who invites: their name in the workspace, with their nickname when the workspace uses them, else their email address.
+The email names who invites: their name in the workspace, with their nickname when the workspace uses them, else their email address. It tells until when it is valid in the time zone of the person invited, else the workspace's, else, when the workspace never set one, that of who invites, else UTC.
 
 ## Dependencies
 

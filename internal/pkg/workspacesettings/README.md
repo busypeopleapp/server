@@ -4,7 +4,7 @@ Typed settings that each workspace's admins can change (limits, feature switches
 
 ## Overview
 
-Settings are declared in code with `Register`, typically from the `init()` of the package that uses them, then read per workspace with the typed getters. Only values that differ from their default are stored, in `workspaces_settings`, so changing a default in code applies to every workspace that did not customize it.
+Settings are declared in code with `Register`, typically from the `init()` of the package that uses them, then read per workspace with the typed getters. Only values that differ from their default are stored, in `workspaces_settings`, so changing a default in code applies to every workspace that did not customize it. A setting registered with `KeepDefault` also stores a value equal to its default, for readers that tell a default chosen on purpose from one never set (`Customized`), such as the time zone; only a `nil` value resets it.
 
 There are three kinds:
 
@@ -105,16 +105,17 @@ The sign-in methods a workspace allows (`auth.methods.*`) are registered by [sig
 
 ## Handler
 
-| Method    | Description                                                                                                                     |
-|-----------|---------------------------------------------------------------------------------------------------------------------------------|
-| `Int`     | Effective value of an int setting: stored or default, clamped between its minimum and the instance cap (and plan limit)         |
-| `Bool`    | Effective value of a bool setting (`false` when the plan does not include its feature, or the instance turned its cap off)      |
-| `String`  | Effective value of a string setting                                                                                             |
-| `List`    | Every registered setting with its effective value, default, bounds and last change, in registration order                       |
-| `Set`     | Applies changes in one transaction after validating all of them; a value equal to the default, or `nil`, resets the setting     |
-| `SetTx`   | `Set` in the caller's transaction, returning no settings; call `Forget` once it is committed                                    |
-| `Preview` | Validates changes as `Set` does and returns them in their stored form (a value equal to the default as a reset), saving nothing |
-| `Forget`  | Drops the cached settings of a workspace                                                                                        |
+| Method       | Description                                                                                                                     |
+|--------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `Int`        | Effective value of an int setting: stored or default, clamped between its minimum and the instance cap (and plan limit)         |
+| `Bool`       | Effective value of a bool setting (`false` when the plan does not include its feature, or the instance turned its cap off)      |
+| `String`     | Effective value of a string setting                                                                                             |
+| `Customized` | Whether the workspace set the setting, rather than reading its default                                                          |
+| `List`       | Every registered setting with its effective value, default, bounds and last change, in registration order                       |
+| `Set`        | Applies changes in one transaction after validating all of them; a value equal to the default, or `nil`, resets the setting     |
+| `SetTx`      | `Set` in the caller's transaction, returning no settings; call `Forget` once it is committed                                    |
+| `Preview`    | Validates changes as `Set` does and returns them in their stored form (a value equal to the default as a reset), saving nothing |
+| `Forget`     | Drops the cached settings of a workspace                                                                                        |
 
 Each change made by `Set` or `SetTx` is written to the admin log (`update` on subject `workspace`, metadata `setting` and `value`, empty for a reset). The stored values of a workspace are cached for one minute; `Set` drops the cache entry. `SetTx` reads the plan only for a setting that depends on it, so it can set the others on a workspace created in the same transaction.
 

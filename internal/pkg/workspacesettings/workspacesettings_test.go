@@ -113,6 +113,34 @@ func TestInstance_Bool(t *testing.T) {
 	assert.False(t, v)
 }
 
+func TestInstance_Customized(t *testing.T) {
+	ws := types.NewIDV7Random()
+	i, m := getInstance(t)
+	for range 2 {
+		expectRows(t, m, pgxmock.NewRows(settingColumns).
+			AddRow(ws, string(keptKey), "true", time.Now(), types.NullIDV7{}))
+	}
+	set, err := i.Customized(t.Context(), ws, keptKey)
+	require.NoError(t, err)
+	assert.True(t, set, "set to its default on purpose")
+	set, err = i.Customized(t.Context(), ws, flagKey)
+	require.NoError(t, err)
+	assert.False(t, set)
+	_, err = i.Customized(t.Context(), ws, "test.unknown")
+	require.ErrorIs(t, err, workspacesettings.ErrUnknownSetting)
+}
+
+func TestInstance_Preview_KeepDefault(t *testing.T) {
+	i, _ := getInstance(t)
+	got, err := i.Preview(t.Context(), types.NewIDV7Random(), []workspacesettings.Change{
+		{Key: keptKey, Value: new("true")}, {Key: keptKey}, {Key: flagKey, Value: new("true")},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []workspacesettings.Change{
+		{Key: keptKey, Value: new("true")}, {Key: keptKey}, {Key: flagKey},
+	}, got, "only a null value resets a setting that keeps its default")
+}
+
 func TestInstance_InstanceCap(t *testing.T) {
 	ws, admin := types.NewIDV7Random(), types.NewIDV7Random()
 
@@ -231,7 +259,7 @@ func TestInstance_Set(t *testing.T) {
 			{Key: flagKey, Value: new("true")},
 		}, &admin)
 		require.NoError(t, err)
-		// Every setting registered, the six test ones among them (the
+		// Every setting registered, the seven test ones among them (the
 		// packages the test binary loads register theirs too).
 		tests := 0
 		for _, st := range list {
@@ -239,7 +267,7 @@ func TestInstance_Set(t *testing.T) {
 				tests++
 			}
 		}
-		assert.Equal(t, 6, tests)
+		assert.Equal(t, 7, tests)
 		limitChanged(1)
 		flagChanged(1)
 	})

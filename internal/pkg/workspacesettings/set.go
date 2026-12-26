@@ -46,7 +46,7 @@ type Change struct {
 // Set applies changes to a workspace's settings in one transaction, after
 // validating all of them: an int must be between its minimum and the
 // current instance cap, a bool must parse, a string pass its Normalize. A value equal to the default is
-// stored as a reset. Each change is written to the admin log with `actor`.
+// stored as a reset (but with [RegisterParams.KeepDefault]). Each change is written to the admin log with `actor`.
 // Returns the workspace's settings after the change.
 func (i *Instance) Set(
 	ctx context.Context,
@@ -108,7 +108,7 @@ func (i *Instance) Forget(ctx context.Context, workspace types.IDV7) {
 
 // Preview checks changes as [Instance.Set] does and returns them in their
 // stored form, without saving anything: a value equal to its default
-// comes back as a reset (nil).
+// comes back as a reset (nil), but with [RegisterParams.KeepDefault].
 func (i *Instance) Preview(ctx context.Context, workspace types.IDV7, changes []Change) ([]Change, error) {
 	return i.normalizeAll(ctx, workspace, changes)
 }
@@ -171,7 +171,8 @@ func (i *Instance) normalizeAll(ctx context.Context, workspace types.IDV7, chang
 }
 
 // normalize validates a change against the instance caps and the
-// workspace's plan, and turns a value equal to the default into a reset.
+// workspace's plan, and turns a value equal to the default into a reset
+// (but with [RegisterParams.KeepDefault]).
 // The plan is only read for a setting that depends on it: one of a
 // workspace whose creation is not committed yet would be cached as none.
 func (i *Instance) normalize(ctx context.Context, workspace types.IDV7, c Change) (Change, error) {
@@ -213,7 +214,7 @@ func (i *Instance) normalize(ctx context.Context, workspace types.IDV7, c Change
 		}
 		value = v
 	}
-	if value == s.defaultString() {
+	if value == s.defaultString() && !s.KeepDefault {
 		return Change{Key: c.Key}, nil
 	}
 	return Change{Key: c.Key, Value: &value}, nil

@@ -172,11 +172,11 @@ func (i *Instance) InviteToPage(
 	if err != nil {
 		return nil, fmt.Errorf("failed to load the workspace: %w", err)
 	}
-	zone, err := i.workHours.Location(ctx, workspace, nil)
+	inviter, l, inviterZone := i.inviter(ctx, w, viewer.User)
+	zone, err := i.workHours.LocationOr(ctx, workspace, nil, inviterZone)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read the time zone: %w", err)
 	}
-	inviter, l := i.inviter(ctx, w, viewer.User)
 	return i.send(ctx, workspace, viewer.User, addresses, nil, func(
 		q *repository.Queries, email, token string, hash []byte,
 	) (*repository.GuestsInvitation, *mailing.Message, error) {
@@ -354,14 +354,19 @@ func (i *Instance) send(
 	return out, nil
 }
 
-// inviter is the name of who invites, and the language of their mails; the
-// workspace's name when theirs cannot be read.
-func (i *Instance) inviter(ctx context.Context, w workspaces.Workspace, user types.IDV7) (string, i18n.Locale) {
+// inviter is the name of who invites, the language of their mails and
+// their profile's time zone, nil without one; the workspace's name when
+// theirs cannot be read.
+func (i *Instance) inviter(
+	ctx context.Context,
+	w workspaces.Workspace,
+	user types.IDV7,
+) (string, i18n.Locale, *string) {
 	u, err := i.users.Get(ctx, user)
 	if err != nil {
-		return w.Name(), i18n.DefaultLocale
+		return w.Name(), i18n.DefaultLocale, nil
 	}
-	return cmp.Or(i.nameOf(ctx, w, u, i.nicknames(ctx, w.ID())), w.Name()), u.Locale()
+	return cmp.Or(i.nameOf(ctx, w, u, i.nicknames(ctx, w.ID())), w.Name()), u.Locale(), u.TimeZone()
 }
 
 // nameOf is a member's name in a workspace; empty when they gave none, or
