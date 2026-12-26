@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fix
+
+#### documentation
+- tell when invitations expire in the inviter's time zone ([#55](https://github.com/busypeopleapp/server/issues/55)) ([6f214fa](https://github.com/busypeopleapp/server/commit/6f214fa2872dd890fccb0379f138dd666890c1a4))
+
+#### foundation
+- tell when invitations expire in the inviter's time zone ([#55](https://github.com/busypeopleapp/server/issues/55)) ([6f214fa](https://github.com/busypeopleapp/server/commit/6f214fa2872dd890fccb0379f138dd666890c1a4))
+
+
 <a name="v1.13.0"></a>
 
 ## [v1.13.0] - 2026-12-25
