@@ -281,6 +281,9 @@ func serverModules() []fx.Option {
 func initModules() []fx.Option {
 	return []fx.Option{
 		initialization.Module,
+		// The server sends the messages and handles them: init lacks some of
+		// its handlers (chats...), for which a message it consumed is lost.
+		broker.OutboxOnly(),
 		// The wizard prompts on the terminal: logs would bury its questions.
 		// Its errors still stop it, printed by main.
 		fx.Decorate(zap.NewNop),

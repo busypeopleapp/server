@@ -69,12 +69,14 @@ var Module = fx.Module("broker",
 	health.Register(newHealthCheck),
 )
 
-// ReceiveOnly makes the process consume only the given channels, for a
-// process that handles only some messages: consuming a shared
-// queue it has no handler for would requeue every message of it.
-func ReceiveOnly(channels ...Channel) fx.Option {
+// OutboxOnly makes the process save its messages to the outbox and nothing
+// else, for a short-lived process next to the servers (`init`): it does not
+// connect to the broker. The servers send its messages, as soon as they are
+// committed or once one starts. Consuming the shared queues without every
+// handler of the server would lose messages for the handlers it lacks.
+func OutboxOnly() fx.Option {
 	return fx.Decorate(func(cfg Config) Config {
-		cfg.Receive = channels
+		cfg.OutboxOnly = true
 		return cfg
 	})
 }
@@ -117,6 +119,9 @@ func newConfig() (Config, error) {
 
 // registerHooks wires the broker driver and outbox into the application lifecycle.
 func registerHooks(lc fx.Lifecycle, instance *Instance, cfg Config) {
+	if cfg.OutboxOnly {
+		return
+	}
 	lc.Append(fx.Hook{
 		OnStart: func(ctx context.Context) error {
 			var driver Driver
@@ -137,7 +142,7 @@ func registerHooks(lc fx.Lifecycle, instance *Instance, cfg Config) {
 			if err = instance.createSenders(ctx); err != nil {
 				return err
 			}
-			if err = instance.createReceivers(ctx, cfg.Receive); err != nil {
+			if err = instance.createReceivers(ctx); err != nil {
 				return err
 			}
 

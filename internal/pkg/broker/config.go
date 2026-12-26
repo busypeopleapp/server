@@ -6,9 +6,10 @@ type Config struct {
 	OutboxFrequency uint32 `env:"OUTBOX_FREQUENCY" envDefault:"10"       validate:"min=1,max=60"`
 	OutboxCount     uint32 `env:"OUTBOX_COUNT"     envDefault:"500"      validate:"min=1,max=5000"`
 	OutboxMaxRetry  uint8  `env:"OUTBOX_MAX_RETRY" envDefault:"3"        validate:"min=0,max=10"`
-	// Receive limits the channels this process consumes (all when empty).
-	// Not read from the environment: set with [ReceiveOnly].
-	Receive []Channel
+	// OutboxOnly keeps this process away from the broker: its messages wait
+	// in the outbox for a server to send them. Not read from the
+	// environment: set with [OutboxOnly].
+	OutboxOnly bool
 }
 
 /* https://www.rabbitmq.com/docs/uri-query-parameters */

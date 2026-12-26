@@ -19,12 +19,8 @@ type registeredHandler[T any] struct {
 	name    string
 }
 
-func (b *Instance) createReceivers(ctx context.Context, only []Channel) error {
-	channels := only
-	if len(channels) == 0 {
-		channels = ChannelValues()
-	}
-	for _, channel := range channels {
+func (b *Instance) createReceivers(ctx context.Context) error {
+	for _, channel := range ChannelValues() {
 		ch, err := b.driver.MakeReceiver(ctx, channel)
 		if err != nil {
 			return fmt.Errorf("failed to create receiver for channel %s: %w", channel, err)

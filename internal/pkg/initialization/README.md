@@ -11,6 +11,8 @@ The `initialization` package runs as an fx module on application start, then shu
 
 Running it again is safe in both modes: what exists is kept.
 
+It may run before the server's first start or while the server runs. It never connects to the message broker: the messages of its changes wait in the [broker](../broker/README.md)'s outbox, for the server to send and handle.
+
 ## Unattended
 
 `RunUnattended` runs without prompts, for deployments (a Kubernetes job, a container started by a SaaS):
