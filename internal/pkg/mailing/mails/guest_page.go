@@ -19,8 +19,8 @@ type GuestPage struct {
 	// CanApprove tells they may approve the page.
 	CanApprove bool
 	ExpiresAt  time.Time
-	// Zone is the time zone ExpiresAt is told in: the workspace's, theirs is
-	// not known.
+	// Zone is the time zone ExpiresAt is told in: the workspace's, else
+	// that of who invites: theirs is not known.
 	Zone *time.Location
 }
 

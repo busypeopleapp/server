@@ -47,7 +47,7 @@ func Test_Instance_Invite(t *testing.T) {
 		if mail {
 			paris, err := time.LoadLocation("Europe/Paris")
 			require.NoError(t, err)
-			m.hours.On("Location", mock.Anything, wsID, (*string)(nil)).Return(paris, nil).Once()
+			m.hours.On("LocationOr", mock.Anything, wsID, (*string)(nil), new("Europe/Paris")).Return(paris, nil).Once()
 		}
 		usr.On("GetNames", mock.Anything, mock.Anything).Return(users.Names{}, nil).Maybe()
 		return invitations.New(m.auth, m.mailing, m.users, m.settings, m.hours), m, invitations.Params{
@@ -62,6 +62,7 @@ func Test_Instance_Invite(t *testing.T) {
 		t.Helper()
 		inviter := usersMocks.NewUser(t)
 		inviter.On("Email").Return("lea@example.com").Maybe()
+		inviter.On("TimeZone").Return(new("Europe/Paris")).Once()
 		inviter.On("GetNames", mock.Anything, mock.Anything, mock.Anything).Return(users.Names{
 			FirstName: new("Léa"), LastName: new("Martin"), NickName: new("Lee"),
 		}, err).Once()

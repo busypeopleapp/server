@@ -101,6 +101,7 @@ func Test_Resource_HandlePostMember(t *testing.T) {
 			Return("tok", time.Now().Add(time.Hour), nil).Once()
 		inviter := usersMocks.NewUser(t)
 		inviter.On("Email").Return("lea@example.com").Maybe()
+		inviter.On("TimeZone").Return((*string)(nil)).Once()
 		inviter.On("GetNames", mock.Anything, mock.Anything, mock.Anything).
 			Return(usersPkg.Names{FirstName: new("Léa"), LastName: new("Martin")}, nil).Once()
 		m.users.On("Get", mock.Anything, in.Session.User, mock.Anything).Return(inviter, nil).Once()

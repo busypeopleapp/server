@@ -13,6 +13,7 @@ import (
 // WorkspaceSettings reads the time zone and the restrictions.
 type WorkspaceSettings interface {
 	Bool(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (bool, error)
+	Customized(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (bool, error)
 	String(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (string, error)
 }
 

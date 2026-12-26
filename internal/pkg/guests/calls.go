@@ -92,7 +92,7 @@ func (i *Instance) InviteToCall(
 	if err != nil {
 		return nil, fmt.Errorf("failed to load the workspace: %w", err)
 	}
-	inviter, l := i.inviter(ctx, w, actor.User)
+	inviter, l, _ := i.inviter(ctx, w, actor.User)
 	expires := c.StartedAt.Add(chats.CallMaxDuration)
 	return i.send(ctx, workspace, actor.User, addresses, func(q *repository.Queries) error {
 		return i.checkCallGuests(ctx, q, workspace, call, addresses)

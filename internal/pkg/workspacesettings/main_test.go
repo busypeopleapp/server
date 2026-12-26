@@ -26,6 +26,7 @@ const (
 	plannedKey workspacesettings.Key = "test.planned"
 	steppedKey workspacesettings.Key = "test.stepped"
 	cappedKey  workspacesettings.Key = "test.capped"
+	keptKey    workspacesettings.Key = "test.kept"
 
 	planFeature plans.Feature  = "test_ws_feature"
 	planLimit   plans.LimitKey = "test_ws_limit"
@@ -64,6 +65,7 @@ func init() {
 		workspacesettings.RegisterParams{
 			Key: cappedKey, Default: true, CapCategory: capCategory, CapKey: flagCapKey, Title: "Capped",
 		},
+		workspacesettings.RegisterParams{Key: keptKey, Default: true, KeepDefault: true, Title: "Kept"},
 	); err != nil {
 		panic(err)
 	}

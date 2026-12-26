@@ -113,7 +113,7 @@ func (m *mocks) inviting(t testing.TB, ws, user types.IDV7) {
 	m.workspaces.On("Get", mock.Anything, ws).Return(testhelpers.GetTestWorkspace(t), nil).Maybe()
 	paris, err := time.LoadLocation("Europe/Paris")
 	require.NoError(t, err)
-	m.workHours.On("Location", mock.Anything, ws, (*string)(nil)).Return(paris, nil).Maybe()
+	m.workHours.On("LocationOr", mock.Anything, ws, (*string)(nil), mock.Anything).Return(paris, nil).Maybe()
 	m.workspaces.On("ActiveMembersByEmail", mock.Anything, ws, mock.Anything).
 		Return(func(_ context.Context, _ types.IDV7, emails []string, _ ...pgx.Tx) (map[string]types.IDV7, error) {
 			out := map[string]types.IDV7{}

@@ -11,7 +11,8 @@ import (
 // Workspace settings of working hours.
 const (
 	// WorkspaceTimeZone is the IANA time zone of the workspace: the one its
-	// working hours are in.
+	// working hours are in. UTC chosen on purpose is stored, unlike the
+	// default ([Instance.LocationOr] tells them apart).
 	WorkspaceTimeZone workspacesettings.Key = workspacesettings.GeneralCategory + ".time_zone"
 	// WorkspaceRestrictCalendar refuses calendar events outside working
 	// hours (but events over several days).
@@ -49,11 +50,12 @@ func init() {
 	}
 	if err := workspacesettings.Register(
 		workspacesettings.RegisterParams{
-			Key:       WorkspaceTimeZone,
-			Default:   "UTC",
-			Normalize: normalizeTimeZone,
-			Format:    workspacesettings.FormatTimeZone,
-			Title:     i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Time zone"),
+			Key:         WorkspaceTimeZone,
+			Default:     "UTC",
+			KeepDefault: true,
+			Normalize:   normalizeTimeZone,
+			Format:      workspacesettings.FormatTimeZone,
+			Title:       i18n.DefaultLocale.GetC(settings.SETTING_TITLE_CONTEXT, "Time zone"),
 			Description: i18n.DefaultLocale.GetC(
 				settings.SETTING_DESCRIPTION_CONTEXT,
 				"IANA time zone of the workspace, its working hours are in (e.g. Europe/Paris)",

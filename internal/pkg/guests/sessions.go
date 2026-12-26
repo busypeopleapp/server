@@ -201,7 +201,7 @@ func (i *Instance) Inviter(ctx context.Context, link Link) string {
 	if link.Invitation.InvitedBy == nil {
 		return link.Workspace.Name()
 	}
-	name, _ := i.inviter(ctx, link.Workspace, *link.Invitation.InvitedBy)
+	name, _, _ := i.inviter(ctx, link.Workspace, *link.Invitation.InvitedBy)
 	return name
 }
 

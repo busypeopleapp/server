@@ -146,6 +146,20 @@ func (i *Instance) String(ctx context.Context, workspace types.IDV7, key Key) (s
 	return effectiveString(s, rows[key]), nil
 }
 
+// Customized tells whether a workspace set a setting, rather than reading
+// its default. A value equal to the default only counts for a setting with
+// [RegisterParams.KeepDefault].
+func (i *Instance) Customized(ctx context.Context, workspace types.IDV7, key Key) (bool, error) {
+	if _, ok := getSpec(key); !ok {
+		return false, fmt.Errorf("%w: %s", ErrUnknownSetting, key)
+	}
+	rows, err := i.rows(ctx, workspace)
+	if err != nil {
+		return false, err
+	}
+	return rows[key] != nil, nil
+}
+
 // List returns every registered setting with its effective value for a
 // workspace, in registration order.
 func (i *Instance) List(ctx context.Context, workspace types.IDV7) ([]Setting, error) {

@@ -21,7 +21,7 @@ Holidays and days off are not handled yet.
 
 ## Time zones and days
 
-`Location` is a member's time zone: their profile's, else the workspace's (`workspace.time_zone`), else UTC. `Day` and `Week` give the start of a moment's day (or week, from a first day) in a time zone, and of the next one; a day lasts 23 or 25 hours across a change of time.
+`Location` is a member's time zone: their profile's, else the workspace's (`workspace.time_zone`), else UTC. `LocationOr` also takes a fallback, for someone who may have no time zone yet, such as a person invited: it replaces the default when the workspace never set its time zone, while UTC chosen by the workspace stays UTC (the setting is registered with `KeepDefault`, so that choice is stored). `Day` and `Week` give the start of a moment's day (or week, from a first day) in a time zone, and of the next one; a day lasts 23 or 25 hours across a change of time.
 
 ## Restrictions
 

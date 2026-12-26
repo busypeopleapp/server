@@ -77,6 +77,10 @@ type RegisterParams struct {
 	// Format tells clients how to edit a string setting's value
 	// ([FormatDomains], [FormatTimeZone]); empty for plain text.
 	Format string
+	// KeepDefault stores a value equal to the default instead of taking it
+	// as a reset, for a setting whose readers tell a default chosen on
+	// purpose from one never set ([Instance.Customized]).
+	KeepDefault bool
 	// Feature is the plan feature a bool setting needs (registered with
 	// plans.RegisterFeature): when the workspace's plan does not include
 	// it, the setting reads as false and cannot be turned on.

@@ -99,9 +99,9 @@ type Users interface {
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (users.User, error)
 }
 
-// WorkHours gives the time zone of a workspace.
+// WorkHours gives the time zone of a workspace, else of who invites.
 type WorkHours interface {
-	Location(ctx context.Context, workspace types.IDV7, zone *string) (*time.Location, error)
+	LocationOr(ctx context.Context, workspace types.IDV7, zone, fallback *string) (*time.Location, error)
 }
 
 // Workspaces reads the workspaces and their members.
