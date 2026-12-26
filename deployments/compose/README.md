@@ -35,7 +35,7 @@ Caddy makes a certificate for each address the first time someone opens it, afte
 
 ## The images
 
-A pushed release tag (`v1.2.3`) runs the `Publish` workflow (see [`.github/workflows/publish.yml`](../../.github/workflows/publish.yml)). It publishes three public images on GitHub's container registry, all built from [`deployments/Dockerfile`](../Dockerfile), one target each:
+A pushed release tag (`v1.2.3`) runs the `Publish` workflow (see [`.github/workflows/publish.yml`](../../.github/workflows/publish.yml)). It publishes three public images on GitHub's container registry, for amd64 and arm64 (Docker pulls the host's), all built from [`deployments/Dockerfile`](../Dockerfile), one target each:
 
 | Image                               | Target             | Holds                                                                                                |
 |-------------------------------------|--------------------|------------------------------------------------------------------------------------------------------|
@@ -47,12 +47,13 @@ A pushed release tag (`v1.2.3`) runs the `Publish` workflow (see [`.github/workf
 |------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
 | `tag-on-main`    | Refuses a tag that isn't on `main`                                                                                                            |
 | `generate`       | Generates the code (sqlc, enums, inputs, mocks)                                                                                               |
-| `image-binaries` | Compiles the static server, SFU, TURN server and goose (`make image-binaries`)                                                                 |
-| `image`          | For each image: builds it from those binaries, pushes it by commit, runs it (its user, and a binary that stops on its missing configuration, plus the migrations and goose for the server), then tags it `v1.2.3` and `latest` |
-| `binaries`       | One job per platform but linux/amd64, whose binaries come from the images (`make linux/arm64`, ...)                                          |
+| `image-binaries` | Compiles the static server, SFU, TURN server and goose for amd64 and arm64 (`make image-binaries`)                                            |
+| `image`          | For each image and platform, on a runner of that platform: builds it from those binaries, runs it (its user, and a binary that stops on its missing configuration, plus the migrations and goose for the server), then pushes it as `<commit>-amd64` or `<commit>-arm64` |
+| `tag`            | Once every image is checked: joins the two platforms of each under `v1.2.3`, `latest` and the commit                                           |
+| `binaries`       | One job per platform but the Linux ones, whose binaries come from the images (`make darwin/arm64`, ...)                                        |
 | `release`        | Once every image is published: makes the tag's GitHub release, with the binaries and the release notes (`make release-notes`)                |
 
-A pull request changing `deployments/Dockerfile`, `deployments/licenses/` or `.dockerignore` builds every image without pushing, to catch a broken image before a release. To build them yourself, from the repository root:
+A pull request changing `deployments/Dockerfile`, `deployments/licenses/`, `.dockerignore` or the image workflows builds every image for both platforms without pushing, to catch a broken image before a release. To build them yourself for your machine's platform, from the repository root (`make image-binaries IMAGE_ARCHS=arm64` compiles for one platform only):
 
 ```sh
 make generate image-binaries VERSION=v1.2.3

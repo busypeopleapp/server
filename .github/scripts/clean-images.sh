@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Deletes the old images of next (staging-<first 7 characters of a commit>,
 # made by the Staging image workflow) from GitHub's registry: in each package,
-# all but the KEEP newest. By default it only lists them: DELETE=true deletes.
+# all but the KEEP newest, with the image of each platform (the same tag, then
+# -amd64 or -arm64). By default it only lists them: DELETE=true deletes.
 #
 # Never touched: a version with any other tag (v1.2.3, latest, a commit) and
 # one without a tag. Everything is listed before the first deletion. A deleted
@@ -25,14 +26,17 @@ for package in "$@"; do
 		echo "${package}: its versions can't be listed" >&2
 		exit 1
 	}
-	# Only versions whose every tag is an image of next, newest first.
+	# Only versions whose every tag is an image of next, or one platform of it.
+	# Grouped by commit, the newest first: "<rank> <id> <tags> <created>".
 	images=$(jq -r '
 		[.[] | {id, created_at, tags: .metadata.container.tags}
-		 | select((.tags | length) > 0 and all(.tags[]; test("^staging-[0-9a-f]{7}$")))]
-		| sort_by(.created_at) | reverse[]
-		| "\(.id) \(.tags | join(",")) \(.created_at)"' <<<"$versions")
-	old=$(tail -n "+$((keep + 1))" <<<"$images")
-	echo "${package}: $(grep -c . <<<"$images" || true) images of next, $(grep -c . <<<"$old" || true) to delete"
+		 | select((.tags | length) > 0 and all(.tags[]; test("^staging-[0-9a-f]{7}(-(amd64|arm64))?$")))
+		 | .commit = .tags[0][0:15]]
+		| group_by(.commit) | sort_by(map(.created_at) | max) | reverse
+		| to_entries[] | .key as $rank | .value | sort_by(.tags[0])[]
+		| "\($rank) \(.id) \(.tags | join(",")) \(.created_at)"' <<<"$versions")
+	old=$(awk -v keep="$keep" '$1 != "" && $1 >= keep' <<<"$images" | cut -d' ' -f2-)
+	echo "${package}: $(cut -d' ' -f1 <<<"$images" | sort -u | grep -c . || true) images of next, $(cut -d' ' -f2 <<<"$old" | cut -c1-15 | sort -u | grep -c . || true) to delete"
 	while read -r id tags created; do
 		[ -n "$id" ] || continue
 		echo "  ${tags} (${created})"

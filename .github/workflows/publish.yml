@@ -2,8 +2,8 @@
 # image binaries compile the server, the SFU, the TURN server and goose, and
 # three images are built, checked, and published on GitHub's container
 # registry: ghcr.io/busypeopleapp/server, …/server/sfu and …/server/turn,
-# each pushed by commit, checked, then tagged like the git tag and latest, by
-# images.yml (deployments/compose/README.md runs the server's with Docker
+# each for amd64 and arm64, checked, then tagged by commit, like the git tag
+# and latest, by images.yml (deployments/compose/README.md runs the server's with Docker
 # Compose). When the Staging image workflow already built the same code, the
 # images are those, with the version set (.github/scripts/release-from-next.sh).
 # Next to them, the binaries of the other platforms are built, one job
@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        platform: [linux/arm64, darwin/amd64, darwin/arm64, windows/amd64, windows/arm64]
+        platform: [darwin/amd64, darwin/arm64, windows/amd64, windows/arm64]
     env:
       CGO_ENABLED: '0'
     steps:
@@ -90,7 +90,7 @@ jobs:
             dist/turn-*
 
   # The tag's GitHub release: the binaries of every platform (the images'
-  # linux/amd64 ones included) and the tag's changelog section as notes.
+  # Linux ones included) and the tag's changelog section as notes.
   release:
     needs: [images, binaries]
     runs-on: ubuntu-24.04
@@ -113,9 +113,9 @@ jobs:
           name: image-binaries
           path: dist/image/
       - run: |
-          cp dist/image/server dist/server-linux-amd64
-          cp dist/image/sfu dist/sfu-linux-amd64
-          cp dist/image/turn dist/turn-linux-amd64
+          for arch in amd64 arm64; do
+            for cmd in server sfu turn; do cp "dist/image/$arch/$cmd" "dist/$cmd-linux-$arch"; done
+          done
           make -s release-notes TAG="$VERSION" > dist/RELEASE_NOTES.md
           test -s dist/RELEASE_NOTES.md
       - env:

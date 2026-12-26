@@ -4,6 +4,8 @@ GO                 := $(shell command -v go 2> /dev/null)
 VERSION            := $(shell git describe --tags --abbrev=0 --match 'v[0-9]*' 2> /dev/null || echo "0.0.0")
 BUILD              := $(shell git rev-parse HEAD 2> /dev/null)
 IMAGE_BIN_DIR      ?= dist/image
+# The platforms of the images, all Linux.
+IMAGE_ARCHS        ?= amd64 arm64
 # No 32-bit platform: rabbitmq-amqp-go-client does not build on one (it
 # passes a 64-bit constant as an int).
 PLATFORMS          := $(shell go tool dist list | grep -E 'linux|window|darwin' | grep -E 'amd64|arm64')
@@ -272,16 +274,19 @@ go-build-platforms: $(PLATFORMS)
 # Same as go-build-platforms.
 go-build: go-build-platforms $(PLATFORMS)
 
-# Static binaries of the images, into IMAGE_BIN_DIR: the RELEASED commands
-# and goose, with the license texts the images carry. The generated code must already be there (no generate step).
+# Static Linux binaries of the images, into IMAGE_BIN_DIR/<arch> for each of
+# IMAGE_ARCHS: the RELEASED commands and goose, and the license texts the images carry into
+# IMAGE_BIN_DIR/licenses. The generated code must already be there (no generate step).
 # Without git (the image's build context), pass the version on the command
 # line: make image-binaries VERSION=v1.2.3 BUILD=<commit sha>
 image-binaries: go-check
 	@echo ">> Building the image binaries ($(VERSION)) into $(IMAGE_BIN_DIR)"
-	@for cmd in $(RELEASED); do \
-		CGO_ENABLED=0 go build -trimpath -ldflags "-s -w $(LDFLAGS)" -o "$(IMAGE_BIN_DIR)/$$cmd" "./cmd/$$cmd" || exit 1; \
+	@export CGO_ENABLED=0 GOOS=linux; for arch in $(IMAGE_ARCHS); do \
+		for cmd in $(RELEASED); do \
+			GOARCH=$$arch go build -trimpath -ldflags "-s -w $(LDFLAGS)" -o "$(IMAGE_BIN_DIR)/$$arch/$$cmd" "./cmd/$$cmd" || exit 1; \
+		done; \
+		GOARCH=$$arch go build -trimpath -ldflags "-s -w" -o "$(IMAGE_BIN_DIR)/$$arch/goose" github.com/pressly/goose/v3/cmd/goose || exit 1; \
 	done
-	@CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o '$(IMAGE_BIN_DIR)/goose' github.com/pressly/goose/v3/cmd/goose
 	@GOOS= GOARCH= $(GO) run ./cmd/licences -image '$(IMAGE_BIN_DIR)/licenses'
 
 # Applies the pending migrations to GOOSE_DBSTRING (configs/goose.env).
