@@ -107,6 +107,54 @@ func Test_Instance_SearchMembers_SQL(t *testing.T) {
 	})
 }
 
+func Test_Instance_SearchCallBots_SQL(t *testing.T) {
+	tx := testhelpers.RealDBTx(t, membersSearchMigration, positionMigration, picturesMigration)
+	const asks = `{"name": "Bot", "scopes": ["calls:read"], "events": ["call.invited"]}`
+	bots := []struct {
+		email, state, secret, manifest string
+		removed                        bool
+	}{
+		{"joins@bot.test", "active", "s", asks, false},
+		{"removed@bot.test", "active", "s", asks, true},
+		{"pending@bot.test", "setup_pending", "", asks, false},
+		{"deaf@bot.test", "active", "s", `{"name": "Bot", "scopes": ["calls:read"], "events": []}`, false},
+		{"unscoped@bot.test", "active", "s", `{"name": "Bot", "scopes": ["tasks:read"], "events": ["call.invited"]}`,
+			false},
+	}
+	members := []seededMember{{email: "ada@busy.test", first: "Ada"}}
+	for _, b := range bots {
+		members = append(members, seededMember{email: b.email})
+	}
+	ws, users := seedMembers(t, tx, members...)
+	for _, b := range bots {
+		_, err := tx.Exec(t.Context(), `UPDATE users SET kind = 'bot' WHERE id = $1`, users[b.email])
+		require.NoError(t, err)
+		_, err = tx.Exec(
+			t.Context(),
+			`INSERT INTO integrations (workspace, bot, manifest_url, handle, manifest,
+			manifest_digest, state, secret_hash, removed_at)
+			VALUES ($1, $2, $3, $4, $5, 'x', $6, NULLIF($7::TEXT, '')::BYTEA, CASE WHEN $8 THEN NOW() END)`,
+			ws,
+			users[b.email],
+			"https://bot.example.com/"+b.email,
+			b.email[:4],
+			b.manifest,
+			b.state,
+			b.secret,
+			b.removed,
+		)
+		require.NoError(t, err, b.email)
+	}
+	i, _ := getInstance(t)
+	out, total, err := i.SearchMembers(t.Context(), workspaces.SearchMembersParams{
+		Workspace: ws, CallBots: true, Limit: 20,
+	}, tx)
+	require.NoError(t, err)
+	require.Len(t, out, 1)
+	assert.Equal(t, int64(1), total)
+	assert.Equal(t, users["joins@bot.test"], out[0].UserID)
+}
+
 func Test_Instance_MemberPosition_SQL(t *testing.T) {
 	tx := testhelpers.RealDBTx(t, membersSearchMigration, positionMigration, picturesMigration)
 	ws, users := seedMembers(t, tx,

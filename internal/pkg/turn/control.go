@@ -44,6 +44,9 @@ func (*Instance) RemoveGuest(callcontrol.GuestRemoved) {}
 // RemoveDevice implements [callcontrol.Handler]: see [Instance.EndCall].
 func (*Instance) RemoveDevice(callcontrol.DeviceRemoved) {}
 
+// ChangeBot implements [callcontrol.Handler]: there are none here.
+func (*Instance) ChangeBot(callcontrol.BotChanged) {}
+
 // Rooms implements [callcontrol.Handler]: see [Instance.EndCall].
 func (*Instance) Rooms() []callcontrol.Room { return nil }
 

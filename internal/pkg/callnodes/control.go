@@ -42,6 +42,7 @@ const (
 	handlerChatEvent    = "callnodes_chat_event"
 	handlerCallEnded    = "callnodes_call_ended"
 	handlerGuestRemoved = "callnodes_guest_removed"
+	handlerBotChanged   = "callnodes_bot_changed"
 )
 
 // ControlTimings are the delays of the API's end of the control protocol.
@@ -230,6 +231,7 @@ func (c *Control) handlers() []handler {
 		{handlerChatEvent, broker.ChannelChat, messages.TypeChatEvent, c.handleChatEvent},
 		{handlerCallEnded, broker.ChannelChat, messages.TypeCallEnded, c.handleCallEnded},
 		{handlerGuestRemoved, broker.ChannelChat, messages.TypeCallGuestRemoved, c.handleGuestRemoved},
+		{handlerBotChanged, broker.ChannelChat, messages.TypeCallBotChanged, c.handleBotChanged},
 	}
 }
 
@@ -303,6 +305,16 @@ func (c *Control) handleGuestRemoved(_ context.Context, _ pgx.Tx, env *messages.
 	c.tell(msg.CallID, callcontrol.TypeDeviceRemoved, callcontrol.DeviceRemoved{
 		Call: msg.CallID, Guest: msg.GuestID, Device: msg.Device, IssuedBefore: msg.LeftAt,
 	})
+	return nil
+}
+
+// handleBotChanged tells the node of a call what changed of a bot there.
+func (c *Control) handleBotChanged(_ context.Context, _ pgx.Tx, env *messages.Envelope) error {
+	msg, err := messages.FromEnvelope[*messages.CallBotChanged](env)
+	if err != nil {
+		return err
+	}
+	c.tell(msg.Change.Call, callcontrol.TypeBotChanged, msg.Change)
 	return nil
 }
 

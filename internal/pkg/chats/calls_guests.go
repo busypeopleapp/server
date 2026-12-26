@@ -140,11 +140,14 @@ func (i *Instance) JoinCallAsGuest(
 		if err = i.tellCall(ctx, o, calls[0], EventCallUpdated); err != nil {
 			return CallAccess{}, err
 		}
+		if err = i.tellHeard(ctx, o, calls[0], callPerson{guest.ID, true}, true); err != nil {
+			return CallAccess{}, err
+		}
 	}
 	if err = o.commit(ctx); err != nil {
 		return CallAccess{}, err
 	}
-	return i.callAccess(ctx, calls[0], row.Node, guest.ID, device, now)
+	return i.callAccess(ctx, calls[0], row.Node, roomDevice{user: guest.ID, device: device, guestSince: now})
 }
 
 // LeaveCallAsGuest makes a device of a guest leave a call, which goes on.
@@ -190,7 +193,7 @@ func (i *Instance) guestLeaves(
 		return db.Error(err)
 	}
 	if left > 0 {
-		if err = i.announceCall(ctx, o, row, EventCallUpdated); err != nil {
+		if err = i.announceLeft(ctx, o, row, callPerson{guest, true}); err != nil {
 			return err
 		}
 	}

@@ -62,6 +62,7 @@ The creator of an event is its organizer (`CreatedBy`). They invite members of t
 - **Answers.** An attendee answers with `Answer`: `accepted`, `tentative` or `declined` (`ErrInvalidAnswer` otherwise), with a comment of up to 500 characters, for all of the event or for one occurrence of a series (`occurrence`, its original start). Until they answer, it is `needs_action`. `RemoveInvitation` takes it out of their calendar, declining it; answering shows it again. Answering an event one is not invited to is `ErrNotInvited`.
 - **Listing them.** `Invitations` lists the occurrences of the events the actor is invited to in a range, by start, with the whole event and their answer to each (theirs to the occurrence, else to all of it), optionally only those answered one of some answers (`ErrInvalidAnswer` for an unknown one). Cancelled events are left out; removed invitations are declined ones.
 - **In their calendar.** An invitation shows in the attendee's default calendar, as the organizer's event, not a copy: `Events` on a default calendar adds the events its owner is invited to (but removed and cancelled ones), marked `Invitation`, with the owner's `Answer` to each occurrence (theirs to the occurrence, else to all of it). Only `accepted` and `tentative` make it busy.
+- **Bots.** The bot of an integration that joins calls (`integrations.Directory.CallBots`) may be invited too, one at most (`ErrTooManyBots`), beside the 100 people. The server accepts for it at once, also after a change of the times, without mail nor notification; its integration hears `event.invited`. It is invited to [the calls of the event](#bots).
 - **Who sees what.** Attendees read the whole event (`Event`), even on a private calendar, and the attendees with every answer (`Attendees`, `OccurrenceAnswers`); so do the organizer and who manages the calendar. Others reading an attendee's calendar get busy slots only of their invitations.
 - **On the primary.** `EventInTx` reads an event as `Event` does, in a transaction on the primary, for a caller reacting to a change in its transaction (the [integrations](../integrations/README.md) events), which the read replica may not have yet.
 - **Changes.** A change of the times or the rule asks every attendee again (`needs_action`): of the whole event, of the occurrence changed, or of the new series a `following` change starts (which takes the attendees). A change of the title, place, description or status keeps the answers.
@@ -113,6 +114,10 @@ An event with `CallEnabled` has a call, held by [chats](../chats/README.md#calls
 | `EndCall`   | ends it for everyone: who started it and the event's creator                                                             |
 
 Turning the call off, cancelling or deleting the event (or the occurrence) ends its calls going on, in the same transaction. A change of this occurrence and the following ones takes theirs to the new series. Moving an event leaves the people in its call where they are.
+
+### Bots
+
+A [bot](../chats/README.md#bots-in-calls) among the attendees is invited by the server when a call of the event starts, in the name of the event's creator. The creator, even when they are not in the call, and who started it invite a bot by hand (`InviteBot`) and remove it (`RemoveBot`): a bot removed is not invited by itself again to the calls of that occurrence. `CallConsents` and `AnswerCallBot` are for each person in the call. The rules are those of the chats ([bots.go](bots.go)).
 
 ### Who joins among the people invited by email
 
@@ -225,6 +230,7 @@ Every change publishes a [`CalendarEvent`](../broker/messages/calendar_event.go)
 | `ErrInvalidOccurrence`        | No occurrence of the series at that start, or a scope other than `one` and `following`                                                                     |
 | `ErrInvalidRange`             | An empty range, or longer than 366 days                                                                                                                    |
 | `ErrInvalidAttendees`         | Attendees who are not active members, more than 100 with the people invited by email, or changed by someone else than the organizer or with one occurrence |
+| `ErrTooManyBots`              | More than one bot that joins calls among the attendees                                                                                                     |
 | `guests.ErrNoMailing`         | Inviting someone by email while mailing is off                                                                                                             |
 | `guests.AddressesError`       | Inviting by email what is not an address; lists them                                                                                                       |
 | `guests.MembersError`         | Inviting by email the address of an active member; lists them                                                                                              |
@@ -279,6 +285,7 @@ Declared in [metrics.go](metrics.go) (`bp_calendars_<category>_...`). Changes ar
 | `Plans`             | [`plans`](../plans/README.md)                          | Why calendar sync is off: the workspace's plan does not include `calendars_sync` (`Entitlements`)                                                                                                            |
 | `Guests`            | [`guests`](../guests/README.md)                        | Daily limits of the people invited by email and of the mails they get, and their access to calls                                                                                                             |
 | `Chats`             | [`chats`](../chats/README.md#calls-of-calendar-events) | The calls of events                                                                                                                                                                                          |
+| `CallBots`          | [`integrations`](../integrations/README.md#bots)       | Which attendees are bots that join calls (its `Directory`)                                                                                                                                                   |
 | `db.Handler`        | [`db`](../db/README.md)                                | `calendars`, `calendars_events`, `calendars_prefs`, `calendars_attendees`, `calendars_external_attendees`, `calendars_external_links`, `calendars_feeds`, `calendars_app_passwords`, `calendars_sync_states` |
 | `cachestore.Storer` | [`cachestore`](../cachestore/README.md)                | Guests waiting in calls, not looked at again for 5 minutes                                                                                                                                                   |
 

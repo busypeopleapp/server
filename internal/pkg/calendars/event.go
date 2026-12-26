@@ -393,7 +393,7 @@ func (i *Instance) DeleteEvent(
 		return err
 	}
 	told := invitees(attendees[series.ID], actor.User)
-	if err = i.notify(ctx, o.tx, series, mails.CalendarCancelled, told, t.occurrence, false); err != nil {
+	if err = i.notify(ctx, o, series, mails.CalendarCancelled, told, t.occurrence, false); err != nil {
 		return err
 	}
 	if err = i.chats.EndEventCalls(ctx, o.tx, callTarget(series, t.occurrence), t.scope == ScopeFollowing,
@@ -470,13 +470,13 @@ func (i *Instance) invite(ctx context.Context, o *op, e Event, invited []types.I
 	if len(invited) == 0 {
 		return nil
 	}
-	if _, _, err := i.setAttendees(ctx, o.q, e, invited); err != nil {
+	if _, _, err := i.setAttendees(ctx, o, e, invited); err != nil {
 		return err
 	}
-	if err := i.notify(ctx, o.tx, e, mails.CalendarInvited, invited, nil, false); err != nil {
+	if err := i.notify(ctx, o, e, mails.CalendarInvited, invited, nil, false); err != nil {
 		return err
 	}
-	return i.notifyInvited(ctx, o.tx, e, invited, actor)
+	return i.notifyInvited(ctx, o, e, invited, actor)
 }
 
 // target is what a change of an event applies to: the event itself, or

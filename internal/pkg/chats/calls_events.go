@@ -41,6 +41,8 @@ type eventCallData struct {
 	Event      types.IDV7 `json:"event"`
 	Occurrence *time.Time `json:"occurrence,omitempty"`
 	Call       types.IDV7 `json:"call"`
+	// BotLeft is the bot whose leaving the event tells.
+	BotLeft *CallBotLeft `json:"bot_left,omitempty"`
 }
 
 // StartEventCall starts the call of an event, or joins the one going on,
@@ -232,6 +234,9 @@ func (i *Instance) eventCall(
 		return CallAccess{}, err
 	}
 	call, err := i.joinCall(ctx, o, row, device, user, !started)
+	if err == nil && started {
+		call, err = i.inviteAttendees(ctx, o, row, call)
+	}
 	if err != nil {
 		return CallAccess{}, err
 	}
@@ -241,7 +246,7 @@ func (i *Instance) eventCall(
 	if started {
 		CallsStartedTotal.Inc()
 	}
-	return i.callAccess(ctx, call, row.Node, user, device, time.Time{})
+	return i.callAccess(ctx, call, row.Node, roomDevice{user: user, device: device})
 }
 
 // lockEventCall loads and locks the call going on of an event.
@@ -310,6 +315,7 @@ func (i *Instance) tellEventCall(ctx context.Context, o *op, call Call, eventTyp
 	}
 	data, err := json.Marshal(eventCallData{
 		Calendar: calendar, Event: *call.Event, Occurrence: call.Occurrence, Call: call.ID,
+		BotLeft: call.BotLeft,
 	})
 	if err != nil {
 		return fmt.Errorf("failed to encode a live calendar event: %w", err)

@@ -16,6 +16,7 @@ import (
 	"busypeople.tech/server/internal/pkg/guests"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/rest"
+	"busypeople.tech/server/internal/pkg/rest/callsrest"
 	"busypeople.tech/server/internal/pkg/rest/guestsrest"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
@@ -60,6 +61,7 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterGetPageFileRoute(server)
 	r.RegisterPutPageApprovalRoute(server)
 	r.RegisterCallRoutes(server)
+	r.RegisterCallBotsRoutes(server)
 }
 
 // handleErr maps the errors of the links to REST errors; others are
@@ -153,6 +155,9 @@ func callError(ctx context.Context, err error) error {
 		invalid := resterrors.NewInvalidRequest()
 		invalid.FieldError("device", locale.Get(ctx).Get("give a device identifier of up to 64 characters"))
 		return invalid
+	}
+	if restErr := callsrest.ConsentError(ctx, err); restErr != nil {
+		return restErr
 	}
 	return nil
 }

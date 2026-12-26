@@ -27,7 +27,7 @@ func TestInstance_HandleCallDeviceLeft(t *testing.T) {
 
 	t.Run("the lost device leaves, in the handler's transaction", func(t *testing.T) {
 		i, m := getInstance(t)
-		call := testCall{ws: ws, id: types.NewIDV7Random(), chat: group.id, startedBy: me}
+		call := testCall{ws: ws, id: types.NewIDV7Random(), chat: group.id, startedBy: me, ring: true}
 		m.write.ExpectBegin()
 		tx, err := m.write.Begin(t.Context())
 		require.NoError(t, err)

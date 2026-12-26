@@ -72,6 +72,7 @@ Who started a call of a public channel invites people to it while it goes on (`I
 - `JoinCall` lets a device in, once they gave their name (`ErrInvalidName`), a member is in (`chats.ErrNobodyInCall`) and there is room (`chats.ErrCallFull`). A read-only workspace takes none (`ErrCannotJoinCall`). Working hours do not apply to guests.
 - The access lasts `chats.GuestCallAccessTTL` (10 min): the next one takes joining again, and so passing every check again.
 - A guest is in a call with `chats.MaxGuestDevices` (3) devices at most.
+- `CallConsents` tells which [bots](../chats/README.md#bots-in-calls) are in the call they are in, and `AnswerCallBot` whether they let one get their audio: they are asked as members are. Their answers are deleted with them.
 - `LeaveCall` makes a device leave: the media server closes its connection, and its token opens the call no more.
 
 Revoking an invitation takes the guest out of the call at once. What is lost otherwise (a switch turned off, the inviter gone, the workspace locked or read-only, the channel no longer public) is looked for every 30 seconds (`CheckCallsOnce`, on one server at a time), also for those who left while a token of theirs may still work. What happens in the call is in [`chats`](../chats/README.md#guests-in-calls).

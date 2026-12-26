@@ -40,6 +40,18 @@ type Guests interface {
 	Call(ctx context.Context, token, session string) (guests.Call, error)
 	JoinCall(ctx context.Context, token, session, device string) (chats.CallAccess, error)
 	LeaveCall(ctx context.Context, token, session, device string) error
+	CallConsents(
+		ctx context.Context,
+		token, session string,
+		locale repository.Locale,
+	) ([]chats.CallConsent, error)
+	AnswerCallBot(
+		ctx context.Context,
+		token, session string,
+		bot types.IDV7,
+		answer repository.ChatCallBotAnswer,
+		locale repository.Locale,
+	) (chats.CallConsent, error)
 	Inviter(ctx context.Context, link guests.Link) string
 	NewSession(ctx context.Context, token, code string, device guests.Device) (string, guests.Session, error)
 	OpenLink(ctx context.Context, token string) (guests.Link, error)

@@ -47,6 +47,22 @@ func (t LocalizedText) Resolve(locale repository.Locale) string {
 	return t[string(repository.LocaleEnUS)]
 }
 
+// Checked is the text trimmed, without the locales BusyPeople does not have
+// yet, and what is wrong with it: en_US missing, a key that is no locale, or
+// more than maxLength characters in one.
+func (t LocalizedText) Checked(field string, maxLength int) (LocalizedText, []string) {
+	n := t.normalized()
+	return n, n.check(field, true, maxLength)
+}
+
+// Shown is the text in a locale, else in en_US, and the locale it is in.
+func (t LocalizedText) Shown(locale repository.Locale) (string, repository.Locale) {
+	if s, ok := t[string(locale)]; ok {
+		return s, locale
+	}
+	return t[string(repository.LocaleEnUS)], repository.LocaleEnUS
+}
+
 // Publisher is who publishes an integration.
 type Publisher struct {
 	Name  string `json:"name"`

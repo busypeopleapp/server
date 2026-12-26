@@ -15,6 +15,7 @@ import (
 	"busypeople.tech/server/internal/pkg/chats"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/rest"
+	"busypeople.tech/server/internal/pkg/rest/callsrest"
 	"busypeople.tech/server/internal/pkg/rest/guestsrest"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
@@ -77,6 +78,7 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterPatchEventRoute(server)
 	r.RegisterDeleteEventRoute(server)
 	r.RegisterEventCallRoutes(server)
+	r.RegisterEventCallBotsRoutes(server)
 	r.RegisterPutAnswerRoute(server)
 	r.RegisterDeleteAnswerRoute(server)
 	r.RegisterGetCalendarRoute(server)
@@ -125,6 +127,7 @@ func calendarError(ctx context.Context, err error) *resterrors.Error {
 		exportError(ctx, err),
 		freeSlotError(ctx, err),
 		callError(ctx, err),
+		callsrest.BotError(ctx, err),
 		guestsrest.Error(ctx, err, "external_attendees"),
 	); restErr != nil {
 		return restErr
@@ -210,6 +213,10 @@ func callError(ctx context.Context, err error) *resterrors.Error {
 		return e
 	}
 	switch {
+	case errors.Is(err, module.ErrTooManyBots):
+		e := resterrors.NewEventBotLimit()
+		e.FieldError("attendees", loc.Get("invite only one bot that joins calls"))
+		return e
 	case errors.Is(err, module.ErrAllDayCall):
 		return field("call_enabled", loc.Get("an all-day event has no call"))
 	case errors.Is(err, module.ErrOccurrenceCall):
@@ -222,6 +229,8 @@ func callError(ctx context.Context, err error) *resterrors.Error {
 		return resterrors.NewEventCallOver()
 	case errors.Is(err, chats.ErrNoSuchCall):
 		return resterrors.NewNotFound(loc.Get("call does not exist"))
+	case errors.Is(err, chats.ErrCallEnded):
+		return resterrors.NewConflict(loc.Get("this call has ended"))
 	case errors.Is(err, chats.ErrDisabled):
 		return resterrors.NewForbidden(loc.Get("chats are disabled in this workspace"))
 	case errors.Is(err, chats.ErrCallQuota):

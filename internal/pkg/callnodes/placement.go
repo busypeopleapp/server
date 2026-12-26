@@ -39,6 +39,8 @@ type RoomAccess struct {
 	// URL is the signaling address of the SFU.
 	URL   string
 	Token string
+	// Bots tells the SFU takes bots, hence the refuse_audio frame.
+	Bots bool
 }
 
 // Place chooses the SFU of a call, for the transaction that saves it: until
@@ -99,7 +101,29 @@ func (i *Instance) Access(ctx context.Context, node types.IDV7, claims roomtoken
 	if err != nil {
 		return RoomAccess{}, err
 	}
-	return RoomAccess{URL: db.ToString(row.Url), Token: token}, nil
+	status, err := statusOf(row)
+	if err != nil {
+		return RoomAccess{}, err
+	}
+	return RoomAccess{URL: db.ToString(row.Url), Token: token, Bots: status.takesBots()}, nil
+}
+
+// TakesBots tells whether an SFU lets bots into its rooms: an older one does
+// not know them, and would send them everyone's audio.
+func (i *Instance) TakesBots(ctx context.Context, node types.IDV7) (bool, error) {
+	row, err := i.db.Write().GetRepository().SelectCallNode(ctx, node)
+	if db.IsErrNotFound(err) {
+		return false, nil
+	}
+	if err != nil {
+		i.logger.Warn("failed to read the SFU of a call", zap.Error(err))
+		return false, db.Error(err)
+	}
+	status, err := statusOf(row)
+	if err != nil {
+		return false, err
+	}
+	return status.takesBots(), nil
 }
 
 // TURNServers gives a user TURN servers and credentials for them: the

@@ -81,6 +81,11 @@ type Instance struct {
 	// removed remembers when guests lost access to a call, to refuse the
 	// tokens signed before.
 	removed map[callGuest]removal
+	// gone remembers the bots that left a call, to refuse their tokens.
+	gone map[types.IDV7]time.Time
+	// refusals are those given to this SFU that the API recorded nothing
+	// newer than.
+	refusals map[refusal]refused
 }
 
 // callGuest is a guest in a call, on a device, or on all without one.
@@ -116,10 +121,14 @@ func New(dial callcontrol.Dialer, m Metrics, cfg Config, logger *zap.Logger) (*I
 		rooms:      map[types.IDV7]*room{},
 		ended:      map[types.IDV7]time.Time{},
 		removed:    map[callGuest]removal{},
+		gone:       map[types.IDV7]time.Time{},
+		refusals:   map[refusal]refused{},
 	}
 	i.meter = callcontrol.NewMeter(i.sent.Load)
 	i.control = callcontrol.NewClient(dial, i,
-		callcontrol.Identity{Version: version.Semver(), PublicIPs: cfg.PublicIPs}, cfg.Timings.Control, logger)
+		callcontrol.Identity{
+			Version: version.Semver(), PublicIPs: cfg.PublicIPs, Features: []string{callcontrol.FeatureBots},
+		}, cfg.Timings.Control, logger)
 	return i, nil
 }
 
@@ -227,18 +236,24 @@ func (i *Instance) serveHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 // refused tells whether a room token is no longer good: signed with a key
-// dropped since, or, for a guest, before they lost access to the call or
+// dropped since, of a bot that left the call, or, for a guest, before they lost access to the call or
 // their device left it. Gives the code to close its socket with, 0 when it
 // is good. After a device left, the API gives another token.
 func (i *Instance) refused(c roomtoken.Claims) (int, string) {
 	if !i.setup.Load().holds(c.KeyID) {
 		return CloseUnauthorized, invalidTokenReason
 	}
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	if !c.Bot.Zero() {
+		if _, ok := i.gone[c.Bot]; ok {
+			return CloseRemoved, removedReason
+		}
+		return 0, ""
+	}
 	if !c.Guest {
 		return 0, ""
 	}
-	i.mu.Lock()
-	defer i.mu.Unlock()
 	if r, ok := i.removed[callGuest{c.Call, c.User, ""}]; ok && c.IssuedAt <= r.issuedBefore {
 		return CloseRemoved, removedReason
 	}

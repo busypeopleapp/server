@@ -201,23 +201,28 @@ func registerDescribers(i *Instance) {
 }
 
 // notifyInvited notifies members invited to an event, in the transaction
-// of the change; one invited again has their notification refreshed.
-func (i *Instance) notifyInvited(ctx context.Context, tx pgx.Tx, e Event, users []types.IDV7, actor Actor) error {
+// of the change; one invited again has their notification refreshed. A bot
+// that joins calls has none: its integration is told.
+func (i *Instance) notifyInvited(ctx context.Context, o *op, e Event, users []types.IDV7, actor Actor) error {
 	if len(users) == 0 {
 		return nil
 	}
-	if err := i.integrations.Publish(ctx, tx, integrationevents.Change{
+	if err := i.integrations.Publish(ctx, o.tx, integrationevents.Change{
 		Workspace: e.Workspace, Type: integrationevents.EventInvited, Actor: &actor.User,
 		Scope: &e.Calendar, Object: e.ID, Users: users,
 	}); err != nil {
+		return err
+	}
+	people, _, err := i.splitBots(ctx, o, e.Workspace, users)
+	if err != nil || len(people) == 0 {
 		return err
 	}
 	data, err := json.Marshal(invitationData{Event: e.ID, Calendar: e.Calendar})
 	if err != nil {
 		return err
 	}
-	if _, err = i.notifications.Notify(ctx, tx, notifications.NotifyParams{
-		Workspace: e.Workspace, Users: users, Kind: NotificationInvitation, Data: data,
+	if _, err = i.notifications.Notify(ctx, o.tx, notifications.NotifyParams{
+		Workspace: e.Workspace, Users: people, Kind: NotificationInvitation, Data: data,
 		Key: fmt.Sprintf("%s:%s", NotificationInvitation, e.ID), Actor: &actor.User, Refresh: true,
 	}); err != nil {
 		return fmt.Errorf("failed to notify an invitation: %w", err)

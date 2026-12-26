@@ -16,11 +16,14 @@ import (
 	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/callnodes"
 	"busypeople.tech/server/internal/pkg/db"
+	"busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/files"
 	"busypeople.tech/server/internal/pkg/integrationevents"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/mailing"
 	"busypeople.tech/server/internal/pkg/metrics"
+	"busypeople.tech/server/internal/pkg/notifications"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/internal/pkg/realtime"
@@ -51,6 +54,9 @@ var Module = fx.Module("chats",
 			new(*workhours.Instance),
 			new(*integrationevents.Instance),
 			new(*callnodes.Instance),
+			new(*integrations.Directory),
+			new(*notifications.Instance),
+			new(*documents.Instance),
 		),
 	)),
 	fx.Invoke(func(*Instance) {}),
@@ -60,6 +66,9 @@ var Module = fx.Module("chats",
 type Instance struct {
 	workHours         WorkHours
 	callNodes         CallNodes
+	callBots          CallBots
+	notifications     Notifications
+	documents         Documents
 	adminLogs         AdminLogs
 	integrations      IntegrationEvents
 	broker            Broker
@@ -103,6 +112,9 @@ func New(
 	wh WorkHours,
 	ie IntegrationEvents,
 	cn CallNodes,
+	cb CallBots,
+	nt Notifications,
+	dc Documents,
 	handler db.Handler,
 	logger *zap.Logger,
 ) *Instance {
@@ -112,6 +124,9 @@ func New(
 		users:             us,
 		workHours:         wh,
 		callNodes:         cn,
+		callBots:          cb,
+		notifications:     nt,
+		documents:         dc,
 		files:             f,
 		projects:          pr,
 		plans:             q,
@@ -159,11 +174,21 @@ func (i *Instance) Start() error {
 		i.HandleCallNodeLost); err != nil {
 		return err
 	}
+	if err := i.broker.RegisterHandler(handlerCallBotState, broker.ChannelNormal, messages.TypeCallBotState,
+		i.HandleCallBotState); err != nil {
+		return err
+	}
+	if err := i.broker.RegisterHandler(handlerCallAudioRefused, broker.ChannelNormal, messages.TypeCallAudioRefused,
+		i.HandleCallAudioRefused); err != nil {
+		return err
+	}
+	i.notifications.RegisterDescriber(NotificationBotNotJoined, i.DescribeBotNotJoined)
 	i.realtime.HandleClientFrames(realtime.FrameTyping, i.handleTyping)
 	i.realtime.SetWatchChecker(i.CheckWatch)
 	go i.runPartitionsJob()
 	go i.runEmailsJob()
 	go i.runCallsJob()
+	go i.runCallBotsJob()
 	return nil
 }
 
@@ -179,6 +204,8 @@ func (i *Instance) Stop() {
 	i.broker.UnregisterHandler(handlerCallDeviceLeft, broker.ChannelNormal, messages.TypeCallDeviceLeft)
 	i.broker.UnregisterHandler(handlerCallQuotaReached, broker.ChannelNormal, messages.TypeCallQuotaReached)
 	i.broker.UnregisterHandler(handlerCallNodeLost, broker.ChannelNormal, messages.TypeCallNodeLost)
+	i.broker.UnregisterHandler(handlerCallBotState, broker.ChannelNormal, messages.TypeCallBotState)
+	i.broker.UnregisterHandler(handlerCallAudioRefused, broker.ChannelNormal, messages.TypeCallAudioRefused)
 }
 
 // newWithHooks builds the instance and registers its hooks. Bridged
@@ -198,11 +225,14 @@ func newWithHooks(
 	wh WorkHours,
 	ie IntegrationEvents,
 	cn CallNodes,
+	cb CallBots,
+	nt Notifications,
+	dc Documents,
 	lc fx.Lifecycle,
 	handler db.Handler,
 	logger *zap.Logger,
 ) *Instance {
-	i := New(s, ws, w, b, rt, al, q, f, pr, ml, us, wh, ie, cn, handler, logger)
+	i := New(s, ws, w, b, rt, al, q, f, pr, ml, us, wh, ie, cn, cb, nt, dc, handler, logger)
 	lc.Append(fx.Hook{
 		OnStart: func(ctx context.Context) error {
 			if n, err := i.RestartStuckGroups(ctx); err != nil {

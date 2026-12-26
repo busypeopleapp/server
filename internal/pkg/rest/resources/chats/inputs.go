@@ -383,6 +383,35 @@ type CallGuestInput struct {
 	Invitation types.IDV7 `path:"invitation" description:"Identifier of the invitation"`
 }
 
+// PostCallBotInput invites a bot to a call.
+type PostCallBotInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID      types.IDV7  `path:"id"      description:"Identifier of the chat"`
+	CallID  types.IDV7  `path:"call_id" description:"Identifier of the call"`
+	Bot     types.IDV7  `               description:"The bot, a member of the workspace whose bot.can_join_calls is true"                                             json:"bot"               validate:"required"`
+	Project *types.IDV7 `               description:"A project the call is about, told to the bot when it sees it (project_hidden otherwise); the caller must see it" json:"project,omitempty"`
+}
+
+// CallBotInput designates a bot in a call.
+type CallBotInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id"      description:"Identifier of the chat"`
+	CallID types.IDV7 `path:"call_id" description:"Identifier of the call"`
+	Bot    types.IDV7 `path:"bot"     description:"The id of the bot in the call's bots"`
+}
+
+// PutCallConsentInput answers a bot of a call.
+type PutCallConsentInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID     types.IDV7 `path:"id"      description:"Identifier of the chat"`
+	CallID types.IDV7 `path:"call_id" description:"Identifier of the call"`
+	Bot    types.IDV7 `path:"bot"     description:"The id of the bot in the call's bots"`
+	Answer string     `               description:"accepted (the bot gets the caller's audio) or refused" json:"answer" validate:"required,oneof=accepted refused"`
+}
+
 // CallDeviceInput designates a device of the caller in a call.
 type CallDeviceInput struct {
 	workspace.AuthenticatedWorkspaceUser

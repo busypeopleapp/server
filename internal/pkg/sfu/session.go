@@ -165,7 +165,8 @@ func (s *session) read() bool {
 		case FrameJoin:
 			s.close(CloseBadRequest, "already joined")
 			return false
-		case FramePublishOffer, FrameSubscribeAnswer, FrameCandidate, FrameMute, FrameLayer:
+		case FramePublishOffer, FrameSubscribeAnswer, FrameCandidate, FrameMute, FrameLayer,
+			FrameRefuseAudio:
 			s.room.call(func() { s.room.handle(s, f) })
 		}
 	}
@@ -198,7 +199,7 @@ func (s *session) refresh(f InFrame) bool {
 	current := s.i.setup.Load()
 	c, err := roomtoken.Verify(current.keys, current.node, f.Token, time.Now())
 	if err != nil || c.Workspace != s.claims.Workspace || c.Chat != s.claims.Chat || c.Call != s.claims.Call ||
-		c.User != s.claims.User || c.Device != s.claims.Device {
+		c.User != s.claims.User || c.Device != s.claims.Device || c.Bot != s.claims.Bot {
 		s.close(CloseUnauthorized, invalidTokenReason)
 		return false
 	}

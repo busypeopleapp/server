@@ -270,6 +270,24 @@ type Chats interface {
 	) error
 	DeclineCall(ctx context.Context, workspace, chat, id types.IDV7, actor module.Actor, tx ...pgx.Tx) error
 	EndCall(ctx context.Context, workspace, chat, id types.IDV7, actor module.Actor, tx ...pgx.Tx) error
+	InviteBot(
+		ctx context.Context,
+		workspace, chat, id types.IDV7,
+		params module.InviteBotParams,
+		actor module.Actor,
+	) (module.BotInvitation, error)
+	RemoveBot(ctx context.Context, workspace, chat, id, bot types.IDV7, actor module.Actor) error
+	CallConsents(
+		ctx context.Context,
+		workspace, chat, id types.IDV7,
+		reader module.CallReader,
+	) ([]module.CallConsent, error)
+	AnswerCallBot(
+		ctx context.Context,
+		workspace, chat, id, bot types.IDV7,
+		answer repository.ChatCallBotAnswer,
+		reader module.CallReader,
+	) (module.CallConsent, error)
 	OngoingCall(ctx context.Context, workspace, chat types.IDV7, actor module.Actor) (module.Call, error)
 	Calls(
 		ctx context.Context,

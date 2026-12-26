@@ -2,10 +2,12 @@ package workspaces
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 
 	"busypeople.tech/server/internal/pkg/i18n"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/route"
 	wsPkg "busypeople.tech/server/internal/pkg/workspaces"
@@ -32,6 +34,7 @@ func (r *Resources) HandleGetMembers(ctx context.Context, in GetMembersInput) (r
 		Limit:     in.Limit(),
 		Offset:    in.Offset(),
 		Kind:      wsPkg.MemberKind(in.Kind),
+		CallBots:  in.CanJoinCalls,
 	}
 	if in.Text != "" {
 		params.Text = &in.Text
@@ -52,9 +55,9 @@ func (r *Resources) HandleGetMembers(ctx context.Context, in GetMembersInput) (r
 		params.NotInChat = &in.NotInChat.IDV7
 	}
 
-	res, total, err := r.ws.SearchMembers(ctx, params)
+	res, total, err := r.searchMembers(ctx, params)
 	if err != nil {
-		return route.Response{}, fmt.Errorf("failed to search workspace members: %w", err)
+		return route.Response{}, err
 	}
 
 	list, err := r.withBots(ctx, in.WorkspaceID, slicesteroid.Map(res, NewWorkspaceMemberOutput))
@@ -97,4 +100,26 @@ func (r *Resources) RegisterGetMembersRoute(s *rest.Server) {
 		),
 		route.WithAnyIntegration(),
 	)
+}
+
+// searchMembers searches the members of a workspace: no bot joins calls
+// while integrations are off.
+func (r *Resources) searchMembers(
+	ctx context.Context,
+	params wsPkg.SearchMembersParams,
+) ([]wsPkg.WorkspaceMember, int64, error) {
+	if params.CallBots {
+		err := r.integrations.Availability(ctx, params.Workspace)
+		if errors.Is(err, integrations.ErrUnavailable) {
+			return nil, 0, nil
+		}
+		if err != nil {
+			return nil, 0, fmt.Errorf("failed to read whether integrations are on: %w", err)
+		}
+	}
+	res, total, err := r.ws.SearchMembers(ctx, params)
+	if err != nil {
+		return nil, 0, fmt.Errorf("failed to search workspace members: %w", err)
+	}
+	return res, total, nil
 }

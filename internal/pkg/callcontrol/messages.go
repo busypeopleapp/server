@@ -37,6 +37,21 @@ const (
 	closeAbnormal = 1006 // No close frame came.
 )
 
+// FeatureBots is what an SFU that takes bots tells in its hello: it knows
+// their room tokens, forwards them only the audio of those who accepted, and
+// takes refusals from the apps. The API gives no token of a bot for an SFU
+// without it, which would send the bot everything.
+const FeatureBots = "bots"
+
+// Who is told of a change of a bot, in [BotChanged].
+const (
+	// NotifyRoom is everyone in the call.
+	NotifyRoom = "room"
+	// NotifyPerson is the person of the answers it carries, on all their
+	// devices.
+	NotifyPerson = "person"
+)
+
 // ErrInvalidMessage is returned for what is not a message of the protocol.
 var ErrInvalidMessage = errors.New("invalid control message")
 
@@ -51,6 +66,8 @@ const (
 	TypeDeviceLeft   Type = "device_left"
 	TypeQuotaReached Type = "quota_reached"
 	TypeRooms        Type = "rooms"
+	TypeBotState     Type = "bot_state"
+	TypeAudioRefused Type = "audio_refused"
 	TypeLoad         Type = "load"
 )
 
@@ -62,6 +79,7 @@ const (
 	TypeGuestRemoved  Type = "guest_removed"
 	TypeDeviceRemoved Type = "device_removed"
 	TypeListRooms     Type = "list_rooms"
+	TypeBotChanged    Type = "bot_changed"
 )
 
 // TypeAck acknowledges the message whose id it carries, in both directions.
@@ -114,6 +132,9 @@ type Hello struct {
 	Clock     time.Time  `json:"clock"`
 	PublicIPs []string   `json:"public_ips,omitempty"`
 	Rooms     []Room     `json:"rooms,omitempty"`
+	// Features are what the node can do that older ones cannot
+	// ([FeatureBots]).
+	Features []string `json:"features,omitempty"`
 }
 
 // Room is the room of a call, with its devices.
@@ -128,6 +149,8 @@ type Device struct {
 	User   types.IDV7 `json:"user"`
 	Device string     `json:"device"`
 	Guest  bool       `json:"guest,omitempty"`
+	// Bot is the presence of a bot in the call; none for a person.
+	Bot types.IDV7 `json:"bot,omitzero"`
 }
 
 // RoomRef names a room that opened or closed.
@@ -155,6 +178,30 @@ type QuotaReached struct {
 	Call      types.IDV7 `json:"call"`
 }
 
+// BotState tells that a bot reached its room, or lost it: it may come back.
+type BotState struct {
+	Workspace types.IDV7 `json:"workspace"`
+	Call      types.IDV7 `json:"call"`
+	Bot       types.IDV7 `json:"bot"`
+	Connected bool       `json:"connected"`
+	// At is when, a Unix time in microseconds on the SFU's clock: of two
+	// states, the later one counts.
+	At int64 `json:"at"`
+}
+
+// AudioRefused tells that a person refused a bot their audio with the SFU,
+// which cut it.
+type AudioRefused struct {
+	Workspace types.IDV7 `json:"workspace"`
+	Call      types.IDV7 `json:"call"`
+	Bot       types.IDV7 `json:"bot"`
+	User      types.IDV7 `json:"user"`
+	Guest     bool       `json:"guest,omitempty"`
+	// Number is the last answer of theirs the SFU knew: a later one undoes
+	// the refusal.
+	Number int64 `json:"number"`
+}
+
 // Rooms answers list_rooms.
 type Rooms struct {
 	Rooms []Room `json:"rooms,omitempty"`
@@ -176,7 +223,9 @@ type Welcome struct {
 	Config         Config          `json:"config"`
 	EndedCalls     []CallEnded     `json:"ended_calls,omitempty"`
 	RemovedDevices []DeviceRemoved `json:"removed_devices,omitempty"`
-	Clock          time.Time       `json:"clock"`
+	// Bots are those of the calls of the rooms told, that left included.
+	Bots  []BotChanged `json:"bots,omitempty"`
+	Clock time.Time    `json:"clock"`
 }
 
 // Config is the whole configuration of a node. An SFU gets URL, RoomKeys and
@@ -239,4 +288,28 @@ type DeviceRemoved struct {
 	Guest        types.IDV7 `json:"guest"`
 	Device       string     `json:"device"`
 	IssuedBefore int64      `json:"issued_before"`
+}
+
+// BotChanged tells what an SFU must know of a bot in a call. Messages may
+// come twice, or out of order: answers are told apart by their number, and a
+// bot that left never comes back under the same id.
+type BotChanged struct {
+	Call types.IDV7 `json:"call"`
+	Bot  types.IDV7 `json:"bot"`
+	// Left is why the bot left; empty while it is in the call, or invited.
+	Left string `json:"left,omitempty"`
+	// Answers are the answers of people, all of them or those that changed.
+	Answers []BotAnswer `json:"answers,omitempty"`
+	// Notify is who to tell ([NotifyRoom], [NotifyPerson]); empty for nobody.
+	Notify string `json:"notify,omitempty"`
+}
+
+// BotAnswer is what a person answered to a bot that asks for their audio.
+// Who has none is not heard.
+type BotAnswer struct {
+	User  types.IDV7 `json:"user"`
+	Guest bool       `json:"guest,omitempty"`
+	// Number grows with each answer of the person to the bot.
+	Number   int64 `json:"number"`
+	Accepted bool  `json:"accepted,omitempty"`
 }

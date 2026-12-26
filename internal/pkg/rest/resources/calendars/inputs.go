@@ -105,20 +105,20 @@ type PostEventInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
 	ID                types.IDV7              `path:"id" description:"Identifier of the calendar"`
-	Title             string                  `          description:"Title"                                                                                               json:"title"                        validate:"required,max=200"`
-	Description       string                  `          description:"Description"                                                                                         json:"description,omitempty"        validate:"max=10000"`
-	Location          string                  `          description:"Place"                                                                                               json:"location,omitempty"           validate:"max=500"`
-	Start             *time.Time              `          description:"Start (RFC 3339); midnight UTC of its first day for an all-day event"                                json:"start"                        validate:"required"`
-	End               *time.Time              `          description:"End, excluded; midnight UTC of the day after its last for an all-day event"                          json:"end"                          validate:"required"`
-	TimeZone          string                  `          description:"IANA time zone a series repeats in (UTC by default)"                                                 json:"time_zone,omitempty"          validate:"max=64"`
-	AllDay            bool                    `          description:"An all-day event"                                                                                    json:"all_day,omitempty"`
-	Busy              *bool                   `          description:"Makes the calendar busy; true by default, false for all-day events"                                  json:"busy,omitempty"`
-	Private           bool                    `          description:"Shows it as a busy slot only, to anyone but who manages the calendar"                                json:"private,omitempty"`
-	Status            string                  `          description:"confirmed (default), tentative or cancelled"                                                         json:"status,omitempty"             validate:"omitempty,oneof=confirmed tentative cancelled"`
-	Recurrence        string                  `          description:"RFC 5545 repeat rule (RRULE), e.g. FREQ=WEEKLY;BYDAY=MO,WE: makes it a series"                       json:"recurrence,omitempty"         validate:"max=1000"`
-	CallEnabled       bool                    `          description:"Gives it a call, for the whole series; not for an all-day event, nor without chats in the workspace" json:"call_enabled,omitempty"`
-	Attendees         []types.IDV7            `          description:"Members invited; the caller is the organizer"                                                        json:"attendees,omitempty"          validate:"max=100"`
-	ExternalAttendees []ExternalAttendeeInput `          description:"People invited by email, without an account in the workspace; with attendees, at most 100 in all"    json:"external_attendees,omitempty" validate:"max=100"`
+	Title             string                  `          description:"Title"                                                                                                                                   json:"title"                        validate:"required,max=200"`
+	Description       string                  `          description:"Description"                                                                                                                             json:"description,omitempty"        validate:"max=10000"`
+	Location          string                  `          description:"Place"                                                                                                                                   json:"location,omitempty"           validate:"max=500"`
+	Start             *time.Time              `          description:"Start (RFC 3339); midnight UTC of its first day for an all-day event"                                                                    json:"start"                        validate:"required"`
+	End               *time.Time              `          description:"End, excluded; midnight UTC of the day after its last for an all-day event"                                                              json:"end"                          validate:"required"`
+	TimeZone          string                  `          description:"IANA time zone a series repeats in (UTC by default)"                                                                                     json:"time_zone,omitempty"          validate:"max=64"`
+	AllDay            bool                    `          description:"An all-day event"                                                                                                                        json:"all_day,omitempty"`
+	Busy              *bool                   `          description:"Makes the calendar busy; true by default, false for all-day events"                                                                      json:"busy,omitempty"`
+	Private           bool                    `          description:"Shows it as a busy slot only, to anyone but who manages the calendar"                                                                    json:"private,omitempty"`
+	Status            string                  `          description:"confirmed (default), tentative or cancelled"                                                                                             json:"status,omitempty"             validate:"omitempty,oneof=confirmed tentative cancelled"`
+	Recurrence        string                  `          description:"RFC 5545 repeat rule (RRULE), e.g. FREQ=WEEKLY;BYDAY=MO,WE: makes it a series"                                                           json:"recurrence,omitempty"         validate:"max=1000"`
+	CallEnabled       bool                    `          description:"Gives it a call, for the whole series; not for an all-day event, nor without chats in the workspace"                                     json:"call_enabled,omitempty"`
+	Attendees         []types.IDV7            `          description:"Members invited; the caller is the organizer. A bot with can_join_calls, one at most, does not count among the 100, and accepts at once" json:"attendees,omitempty"          validate:"max=101"`
+	ExternalAttendees []ExternalAttendeeInput `          description:"People invited by email, without an account in the workspace; with attendees, at most 100 in all"                                        json:"external_attendees,omitempty" validate:"max=100"`
 }
 
 // ExternalAttendeeInput is someone invited by email.
@@ -153,7 +153,7 @@ type PatchEventInput struct {
 	Status            *string                  `          description:"confirmed, tentative or cancelled"                                                                                                          validate:"omitempty,oneof=confirmed tentative cancelled" json:"status,omitempty"`
 	Recurrence        *string                  `          description:"RFC 5545 repeat rule; empty makes a series a single event"                                                                                  validate:"omitempty,max=1000"                            json:"recurrence,omitempty"`
 	CallEnabled       *bool                    `          description:"Turns its call on or off, for the whole series (not with scope one); an all-day event has none: send false with all_day"                                                                             json:"call_enabled,omitempty"`
-	Attendees         *[]types.IDV7            `          description:"Replaces who is invited: the organizer only, for the whole event (scope all)"                                                               validate:"omitempty,max=100"                             json:"attendees,omitempty"`
+	Attendees         *[]types.IDV7            `          description:"Replaces who is invited: the organizer only, for the whole event (scope all)"                                                               validate:"omitempty,max=101"                             json:"attendees,omitempty"`
 	ExternalAttendees *[]ExternalAttendeeInput `          description:"Replaces who is invited by email: the organizer only, for the whole event (scope all); absent: nothing changes"                             validate:"omitempty,max=100"                             json:"external_attendees,omitempty"`
 }
 
@@ -182,6 +182,35 @@ type EventCallDeviceInput struct {
 	ID         types.IDV7 `path:"id" description:"Identifier of the event, series or changed occurrence"`
 	Occurrence *time.Time `          description:"For a series: original start of the occurrence"        query:"occurrence"`
 	Device     string     `          description:"Identifier of the caller's device"                                        json:"device" validate:"required,max=64"`
+}
+
+// PostEventCallBotInput invites a bot to the call of an event.
+type PostEventCallBotInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7  `path:"id" description:"Identifier of the event, series or changed occurrence"`
+	Occurrence *time.Time  `          description:"For a series: original start of the occurrence"                                                                  query:"occurrence"`
+	Bot        types.IDV7  `          description:"The bot, a member of the workspace whose bot.can_join_calls is true"                                                                json:"bot"               validate:"required"`
+	Project    *types.IDV7 `          description:"A project the call is about, told to the bot when it sees it (project_hidden otherwise); the caller must see it"                    json:"project,omitempty"`
+}
+
+// EventCallBotInput designates a bot in the call of an event.
+type EventCallBotInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7 `path:"id"  description:"Identifier of the event, series or changed occurrence"`
+	Occurrence *time.Time `           description:"For a series: original start of the occurrence"        query:"occurrence"`
+	Bot        types.IDV7 `path:"bot" description:"The id of the bot in the call's bots"`
+}
+
+// PutEventCallConsentInput answers a bot of the call of an event.
+type PutEventCallConsentInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7 `path:"id"  description:"Identifier of the event, series or changed occurrence"`
+	Occurrence *time.Time `           description:"For a series: original start of the occurrence"        query:"occurrence"`
+	Bot        types.IDV7 `path:"bot" description:"The id of the bot in the call's bots"`
+	Answer     string     `           description:"accepted (the bot gets the caller's audio) or refused"                    json:"answer" validate:"required,oneof=accepted refused"`
 }
 
 // DeleteEventInput deletes an event, a series or some of its occurrences.

@@ -69,7 +69,9 @@ type connection struct {
 	// missing are the devices of the calls that the node did not have at the
 	// last comparison.
 	missing map[callDevice]struct{}
-	recheck *time.Timer
+	// missingBots are the bots said connected that it did not have either.
+	missingBots map[types.IDV7]struct{}
+	recheck     *time.Timer
 }
 
 func newConnection(c *Control, conn callcontrol.Conn, node types.IDV7, keyHash []byte) *connection {
@@ -234,7 +236,7 @@ func (n *connection) welcome(ctx context.Context, hello callcontrol.Hello) error
 	n.kind = row.Kind
 	answer := callcontrol.Welcome{}
 	if n.kind == repository.CallNodeKindSfu {
-		if answer.EndedCalls, answer.RemovedDevices, err = n.resync(ctx, hello.Rooms); err != nil {
+		if err = n.resync(ctx, hello.Rooms, &answer); err != nil {
 			return err
 		}
 	} else if len(hello.Rooms) > 0 {
@@ -282,7 +284,7 @@ func (n *connection) save(ctx context.Context, hello callcontrol.Hello) (*reposi
 			params.PreviousBootID = row.BootID
 			status.Load = nil
 		}
-		status.Version, status.PublicIPs = &hello.Version, hello.PublicIPs
+		status.Version, status.PublicIPs, status.Features = &hello.Version, hello.PublicIPs, hello.Features
 		if params.Status, err = json.Marshal(status); err != nil {
 			return fmt.Errorf("failed to encode the status of a node: %w", err)
 		}
@@ -400,7 +402,7 @@ func (n *connection) handle(ctx context.Context, m callcontrol.Message) error {
 	switch m.Type { //nolint:exhaustive // any other is refused
 	case callcontrol.TypeAck, callcontrol.TypeLoad:
 	case callcontrol.TypeRoomOpened, callcontrol.TypeRoomClosed, callcontrol.TypeDeviceLeft,
-		callcontrol.TypeQuotaReached, callcontrol.TypeRooms:
+		callcontrol.TypeQuotaReached, callcontrol.TypeRooms, callcontrol.TypeBotState, callcontrol.TypeAudioRefused:
 		if n.kind != repository.CallNodeKindSfu {
 			return invalid("a TURN server has no calls")
 		}
@@ -430,6 +432,10 @@ func (n *connection) dispatch(ctx context.Context, m callcontrol.Message) error 
 		return decoded(ctx, m, n.deviceLeft)
 	case callcontrol.TypeQuotaReached:
 		return decoded(ctx, m, n.quotaReached)
+	case callcontrol.TypeBotState:
+		return decoded(ctx, m, n.botState)
+	case callcontrol.TypeAudioRefused:
+		return decoded(ctx, m, n.audioRefused)
 	default:
 		return decoded(ctx, m, n.compareAgain)
 	}
@@ -485,7 +491,7 @@ func (n *connection) load(ctx context.Context, l callcontrol.Load) error {
 }
 
 // roomOpened starts sending the events of a call to the node, or tells it
-// that the call is over.
+// that the call is over. The node learns of the bots of the call.
 func (n *connection) roomOpened(ctx context.Context, r callcontrol.RoomRef) error {
 	if err := n.open(ctx, r); err != nil {
 		return err
@@ -496,7 +502,7 @@ func (n *connection) roomOpened(ctx context.Context, r callcontrol.RoomRef) erro
 		return err
 	}
 	if call != nil && !call.EndedAt.Valid {
-		return nil
+		return n.sendBots(ctx, r.Call)
 	}
 	ended := callcontrol.CallEnded{Call: r.Call, Reason: endedReason}
 	if call != nil && call.EndReason.Valid {
@@ -583,6 +589,45 @@ func (n *connection) quotaReached(ctx context.Context, q callcontrol.QuotaReache
 		return err
 	}
 	return n.publish(ctx, messages.NewCallQuotaReached(call.Workspace, call.Chat.IDV7, call.ID))
+}
+
+// sendBots tells the node about the bots of a call.
+func (n *connection) sendBots(ctx context.Context, call types.IDV7) error {
+	bots, err := n.bots(ctx, []types.IDV7{call})
+	if err != nil {
+		return err
+	}
+	changes, err := n.botChanges(ctx, []types.IDV7{call}, bots)
+	if err != nil {
+		return err
+	}
+	for _, c := range changes {
+		if err = n.send(callcontrol.TypeBotChanged, c); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// botState saves whether the node has a bot.
+func (n *connection) botState(ctx context.Context, b callcontrol.BotState) error {
+	call, err := n.call(ctx, b.Workspace, b.Call)
+	if err != nil || call == nil || call.EndedAt.Valid {
+		return err
+	}
+	return n.publish(ctx, messages.NewCallBotState(call.Workspace, call.ID, b.Bot, b.Connected, b.At))
+}
+
+// audioRefused records what a person refused with the node.
+func (n *connection) audioRefused(ctx context.Context, r callcontrol.AudioRefused) error {
+	call, err := n.call(ctx, r.Workspace, r.Call)
+	if err != nil || call == nil || call.EndedAt.Valid {
+		return err
+	}
+	return n.publish(
+		ctx,
+		messages.NewCallAudioRefused(call.Workspace, call.ID, r.Bot, r.User, r.Guest, r.Number),
+	)
 }
 
 // publish saves a message in the outbox: once done, the node may forget it.

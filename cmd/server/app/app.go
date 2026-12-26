@@ -66,6 +66,7 @@ import (
 	saasMiddleware "busypeople.tech/server/internal/pkg/rest/middlewares/saas"
 	wsMiddleware "busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
 	calendarsResource "busypeople.tech/server/internal/pkg/rest/resources/calendars"
+	callBotsResource "busypeople.tech/server/internal/pkg/rest/resources/callbots"
 	callNodesResource "busypeople.tech/server/internal/pkg/rest/resources/callnodes"
 	chatsResource "busypeople.tech/server/internal/pkg/rest/resources/chats"
 	documentsResource "busypeople.tech/server/internal/pkg/rest/resources/documents"
@@ -226,6 +227,7 @@ func serverModules() []fx.Option {
 		erasures.Module,
 		exports.Module,
 		guests.Module,
+		integrations.DirectoryModule,
 		integrations.Module,
 		signin.Module,
 
@@ -241,6 +243,7 @@ func serverModules() []fx.Option {
 		// Resources (CalDAV, MCP and the OAuth endpoints are served by the REST server too)
 		caldav.Module,
 		calendarsResource.Module,
+		callBotsResource.Module,
 		callNodesResource.Module,
 		chatsResource.Module,
 		documentsResource.Module,

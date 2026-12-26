@@ -85,12 +85,13 @@ func (r *Resources) RegisterPostChatRoute(s *rest.Server) {
 func (r *Resources) RegisterPostDirectRoute(s *rest.Server) {
 	loc := i18n.DefaultLocale
 	rest.AddRoute(s, ResourceID, http.MethodPost, "/direct", gate(r, r.HandlePostDirect),
+		route.WithScope("chats:write"),
 		route.WithDecodeBody(),
 		route.WithResponse(http.StatusOK, &ChatOutput{}, loc.GetD(route.SPECS_DOC_DOMAIN, "The direct chat")),
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Open a direct chat")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. Two bots cannot have one (409)",
+			"Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)",
 		)),
 	)
 }

@@ -30,6 +30,7 @@ func TestClient_Hello(t *testing.T) {
 	conn, hello := a.accept()
 	assert.Equal(t, "1.2.3", hello.Version)
 	assert.Equal(t, []string{"192.0.2.1"}, hello.PublicIPs)
+	assert.Equal(t, []string{callcontrol.FeatureBots}, hello.Features)
 	assert.Equal(t, []callcontrol.Room{room}, hello.Rooms)
 	assert.WithinDuration(t, time.Now(), hello.Clock, patience)
 	conn.Close(callcontrol.CloseFailure, "")
@@ -110,6 +111,51 @@ func TestClient_KeepsEventsUntilAcknowledged(t *testing.T) {
 	assert.Equal(t, callcontrol.TypeRoomClosed, read(t, conn).Type)
 	c.QuotaReached(callcontrol.QuotaReached{Workspace: room.Workspace, Call: room.Call})
 	assert.Equal(t, callcontrol.TypeQuotaReached, read(t, conn).Type)
+}
+
+func TestClient_Bots(t *testing.T) {
+	n := &node{}
+	c, a := connect(t, n, timings())
+	assert.False(t, c.Connected())
+	gone := callcontrol.BotChanged{Call: types.NewIDV7Random(), Bot: types.NewIDV7Random(), Left: "removed"}
+	conn := a.welcome(callcontrol.Welcome{Bots: []callcontrol.BotChanged{gone}})
+	assert.True(t, c.Connected())
+
+	answered := callcontrol.BotChanged{
+		Call: types.NewIDV7Random(), Bot: types.NewIDV7Random(), Notify: callcontrol.NotifyPerson,
+		Answers: []callcontrol.BotAnswer{{User: types.NewIDV7Random(), Guest: true, Number: 2, Accepted: true}},
+	}
+	id := write(t, conn, callcontrol.TypeBotChanged, answered)
+	assert.Equal(t, callcontrol.Ack(id), read(t, conn))
+	n.do(func() { assert.Equal(t, []callcontrol.BotChanged{gone, answered}, n.bots) })
+
+	state := callcontrol.BotState{
+		Workspace: types.NewIDV7Random(), Call: answered.Call, Bot: answered.Bot, Connected: true, At: 7,
+	}
+	c.BotState(state)
+	m := read(t, conn)
+	require.Equal(t, callcontrol.TypeBotState, m.Type)
+	gotState, err := callcontrol.Decode[callcontrol.BotState](m)
+	require.NoError(t, err)
+	assert.Equal(t, state, gotState)
+
+	// A refusal waits for the API when it is away.
+	conn.Close(callcontrol.CloseFailure, "")
+	assert.Eventually(t, func() bool { return !c.Connected() }, patience, time.Millisecond)
+	refused := callcontrol.AudioRefused{
+		Workspace: state.Workspace, Call: answered.Call, Bot: answered.Bot, User: types.NewIDV7Random(), Number: 3,
+	}
+	c.AudioRefused(refused)
+	conn = a.welcome(callcontrol.Welcome{})
+	for {
+		if m = read(t, conn); m.Type == callcontrol.TypeAudioRefused {
+			break
+		}
+		require.Equal(t, callcontrol.TypeBotState, m.Type, "not acknowledged: told again")
+	}
+	gotRefused, err := callcontrol.Decode[callcontrol.AudioRefused](m)
+	require.NoError(t, err)
+	assert.Equal(t, refused, gotRefused)
 }
 
 func TestClient_DeviceBack(t *testing.T) {

@@ -30,27 +30,38 @@ The SFU embedded in the API server uses `Pipe`, a connection within the process,
 
 `{"id": "<uuidv7>", "type": "device_left", "data": {...}}`, acknowledged with `{"type": "ack", "id": "<the same id>"}`.
 
-| From | Type             | Data                                                                     |
-|------|------------------|--------------------------------------------------------------------------|
-| Node | `hello`          | Version, boot id, start time, clock, public IPs, rooms and their devices |
-| SFU  | `room_opened`    | Workspace, call                                                          |
-| SFU  | `room_closed`    | Workspace, call                                                          |
-| SFU  | `device_left`    | Workspace, chat, call, user, device, whether it is a guest               |
-| SFU  | `quota_reached`  | Workspace, chat, call                                                    |
-| SFU  | `rooms`          | Rooms and their devices, the answer to `list_rooms`                      |
-| Node | `load`           | Every 10 s: rooms and devices, or relays; bandwidth out; CPU             |
-| API  | `welcome`        | Configuration, ended calls, removed devices, clock                       |
-| API  | `config`         | The whole configuration, which replaces the previous one                 |
-| API  | `call_ended`     | Call, reason                                                             |
-| API  | `guest_removed`  | Call, guest, `issued_before`                                             |
-| API  | `device_removed` | Call, guest, device, `issued_before`                                     |
-| API  | `list_rooms`     | None                                                                     |
+| From | Type             | Data                                                                                          |
+|------|------------------|-----------------------------------------------------------------------------------------------|
+| Node | `hello`          | Version, boot id, start time, clock, public IPs, features, rooms and their devices            |
+| SFU  | `room_opened`    | Workspace, call                                                                               |
+| SFU  | `room_closed`    | Workspace, call                                                                               |
+| SFU  | `device_left`    | Workspace, chat, call, user, device, whether it is a guest                                    |
+| SFU  | `quota_reached`  | Workspace, chat, call                                                                         |
+| SFU  | `bot_state`      | Workspace, call, bot, whether it is connected, `at`                                           |
+| SFU  | `audio_refused`  | Workspace, call, bot, user, whether it is a guest, number of the last answer known            |
+| SFU  | `rooms`          | Rooms and their devices, the answer to `list_rooms`                                           |
+| Node | `load`           | Every 10 s: rooms and devices, or relays; bandwidth out; CPU                                  |
+| API  | `welcome`        | Configuration, ended calls, removed devices, bots of the rooms, clock                         |
+| API  | `config`         | The whole configuration, which replaces the previous one                                      |
+| API  | `call_ended`     | Call, reason                                                                                  |
+| API  | `guest_removed`  | Call, guest, `issued_before`                                                                  |
+| API  | `device_removed` | Call, guest, device, `issued_before`                                                          |
+| API  | `bot_changed`    | Call, bot, why it left, answers of people (number, accepted), whom to tell (`room`, `person`) |
+| API  | `list_rooms`     | None                                                                                          |
 
 `issued_before` is a Unix time in milliseconds, on the API's clock: the SFU refuses the room tokens signed until then. In a configuration, the current key comes first.
 
+### Bots
+
+A `bot` is one presence of an integration's bot in a call (see [chats](../chats/README.md#bots-in-calls)). A node that takes bots says so with the feature `bots` (`FeatureBots`): the API lets no bot into the room of an SFU without it, which would send the bot everyone's audio.
+
+- Answers are numbered per person and bot: an older one never replaces a newer one, and a refusal wins over an acceptance of the same number.
+- A bot that left never comes back under the same id.
+- `at` is a Unix time in microseconds, on the SFU's clock: of two states of a bot, the later one counts.
+
 ## Delivery
 
-- The node keeps `room_opened`, `room_closed`, `device_left` and `quota_reached` until they are acknowledged, and sends them again, in order, after a reconnection. It keeps 4,096 of them, then drops the oldest: the comparison of the rooms at the next connection makes up for it.
+- The node keeps `room_opened`, `room_closed`, `device_left`, `quota_reached`, `bot_state` and `audio_refused` until they are acknowledged, and sends them again, in order, after a reconnection. It keeps 4,096 of them, then drops the oldest: the comparison of the rooms at the next connection makes up for it.
 - `DeviceBack` drops the `device_left` of a device that came back, so that a long cut does not remove someone who is in the call.
 - The API sends nothing again: at each connection, it compares the rooms with the calls.
 - A message may come twice: a `Handler` must accept it.

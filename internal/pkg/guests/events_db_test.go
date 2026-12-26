@@ -143,6 +143,19 @@ func Test_Instance_EventGuests_SQL(t *testing.T) {
 	insert(t, tx, `INSERT INTO chats_calls_guests (workspace, "call", guest, name, device)
 		VALUES ($1, $2, $3, 'Cleo', 'web')`, ws, call.ID, link.Guest)
 	i.CheckCallsOnce()
+
+	// Of the calls going on of a series, theirs is the one that knows them.
+	otherCall, reader := types.NewIDV7Random(), chats.CallReader{User: link.Guest, Guest: true, Locale: "en_US"}
+	calls.call.Ongoing = []types.IDV7{otherCall, call.ID}
+	m.chats.On("GuestCallConsents", mock.Anything, ws, otherCall, reader).Return(nil, chats.ErrNotInCall)
+	m.chats.On("GuestCallConsents", mock.Anything, ws, call.ID, reader).Return([]chats.CallConsent{{}}, nil).Once()
+	consents, err := i.CallConsents(ctx, token, session, "en_US")
+	require.NoError(t, err)
+	assert.Len(t, consents, 1)
+	m.chats.On("GuestCallConsents", mock.Anything, ws, call.ID, reader).Return(nil, chats.ErrCallEnded).Once()
+	_, err = i.CallConsents(ctx, token, session, "en_US")
+	require.ErrorIs(t, err, chats.ErrNotInCall)
+	calls.call.Ongoing = []types.IDV7{call.ID}
 	m.chats.On("LeaveCallAsGuest", mock.Anything, ws, call.ID, link.Guest, "web").Return(nil).Once()
 	require.NoError(t, i.LeaveCall(ctx, token, session, "web"))
 

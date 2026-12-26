@@ -100,6 +100,36 @@ type Calendars interface {
 		actor module.Actor,
 	) error
 	EndCall(ctx context.Context, workspace, id types.IDV7, occurrence *time.Time, actor module.Actor) error
+	InviteBot(
+		ctx context.Context,
+		workspace, id types.IDV7,
+		occurrence *time.Time,
+		params chats.InviteBotParams,
+		actor module.Actor,
+	) (chats.BotInvitation, error)
+	RemoveBot(
+		ctx context.Context,
+		workspace, id types.IDV7,
+		occurrence *time.Time,
+		bot types.IDV7,
+		actor module.Actor,
+	) error
+	CallConsents(
+		ctx context.Context,
+		workspace, id types.IDV7,
+		occurrence *time.Time,
+		locale repository.Locale,
+		actor module.Actor,
+	) ([]chats.CallConsent, error)
+	AnswerCallBot(
+		ctx context.Context,
+		workspace, id types.IDV7,
+		occurrence *time.Time,
+		bot types.IDV7,
+		answer repository.ChatCallBotAnswer,
+		locale repository.Locale,
+		actor module.Actor,
+	) (chats.CallConsent, error)
 	Answer(
 		ctx context.Context,
 		workspace, id types.IDV7,

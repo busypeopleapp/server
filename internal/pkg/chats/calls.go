@@ -96,6 +96,17 @@ type Call struct {
 	EndedBy      *types.IDV7       `json:"ended_by,omitempty"`
 	Message      *types.IDV7       `json:"message,omitempty"`
 	Participants []CallParticipant `json:"participants"`
+	// Bots are the integrations' bots invited to the call or in it now,
+	// apart from the people; never nil.
+	Bots []CallBot `json:"bots"`
+	// BotLeft is the bot whose leaving an event tells.
+	BotLeft *CallBotLeft `json:"bot_left,omitempty"`
+	// CanInviteBot and CanRemoveBot are what its reader may do: events,
+	// which everyone gets, do not say.
+	CanInviteBot bool `json:"-"`
+	CanRemoveBot bool `json:"-"`
+
+	node types.NullIDV7
 }
 
 // callPayload is the payload of a call message: the call's state, kept up
@@ -108,8 +119,10 @@ type callPayload struct {
 	People   []types.IDV7 `json:"people,omitempty"`
 	// Guests is how many people from outside the workspace took part: they
 	// are not named, the message outliving what is kept of them.
-	Guests    int         `json:"guests,omitempty"`
-	StartedBy *types.IDV7 `json:"started_by,omitempty"`
+	Guests int `json:"guests,omitempty"`
+	// Bots are the bots that took part.
+	Bots      []types.IDV7 `json:"bots,omitempty"`
+	StartedBy *types.IDV7  `json:"started_by,omitempty"`
 }
 
 // callDeclinedData is the data of a call.declined event.
@@ -177,7 +190,8 @@ func (i *Instance) StartCall(
 	if started {
 		CallsStartedTotal.Inc()
 	}
-	return i.callAccess(ctx, call, row.Node, actor.User, device, time.Time{})
+	i.setBotRights(ctx, &call, c, actor.User, false)
+	return i.callAccess(ctx, call, row.Node, roomDevice{user: actor.User, device: device})
 }
 
 // JoinCall joins an ongoing call of a chat with a device of the actor.
@@ -197,7 +211,7 @@ func (i *Instance) JoinCall(
 	if err := i.checkCallQuota(ctx, workspace); err != nil {
 		return CallAccess{}, err
 	}
-	o, _, row, err := i.beginOnCall(ctx, workspace, chat, id, actor, tx)
+	o, c, row, err := i.beginOnCall(ctx, workspace, chat, id, actor, tx)
 	if err != nil {
 		return CallAccess{}, err
 	}
@@ -213,7 +227,8 @@ func (i *Instance) JoinCall(
 	if err = o.commit(ctx); err != nil {
 		return CallAccess{}, err
 	}
-	return i.callAccess(ctx, call, row.Node, actor.User, device, time.Time{})
+	i.setBotRights(ctx, &call, c, actor.User, false)
+	return i.callAccess(ctx, call, row.Node, roomDevice{user: actor.User, device: device})
 }
 
 // LeaveCall makes a device of the actor leave a call; the call ends when
@@ -266,7 +281,7 @@ func (i *Instance) leaveCall(
 	if remaining == 0 {
 		return i.endCall(ctx, o, row, repository.ChatCallEndEmpty, &user)
 	}
-	return i.announceCall(ctx, o, row, EventCallUpdated)
+	return i.announceLeft(ctx, o, row, callPerson{user, false})
 }
 
 // DeclineCall tells the members that the actor declines a ringing call.
@@ -335,12 +350,14 @@ func (i *Instance) EndCall(ctx context.Context, workspace, chat, id types.IDV7, 
 }
 
 // OngoingCall returns the call going on in a chat, for its readers
-// (members, anyone for a public channel).
+// (members, anyone for a public channel), read on the primary: apps read it
+// as soon as they hear that it changed.
 func (i *Instance) OngoingCall(ctx context.Context, workspace, chat types.IDV7, actor Actor) (Call, error) {
-	if _, err := i.requireReader(ctx, workspace, chat, actor); err != nil {
+	c, err := i.requireReader(ctx, workspace, chat, actor)
+	if err != nil {
 		return Call{}, err
 	}
-	q := i.db.Read().GetRepository()
+	q := i.db.Write().GetRepository()
 	row, err := q.SelectOngoingChatCall(ctx, &repository.SelectOngoingChatCallParams{Workspace: workspace, Chat: chat})
 	if db.IsErrNotFound(err) {
 		return Call{}, ErrNoSuchCall
@@ -353,6 +370,7 @@ func (i *Instance) OngoingCall(ctx context.Context, workspace, chat types.IDV7, 
 	if err != nil {
 		return Call{}, err
 	}
+	i.setBotRights(ctx, &calls[0], &c.Chat, actor.User, false)
 	return calls[0], nil
 }
 
@@ -506,6 +524,9 @@ func (i *Instance) joinCall(
 		if err = i.tellCall(ctx, o, calls[0], event); err != nil {
 			return Call{}, err
 		}
+		if err = i.tellHeard(ctx, o, calls[0], callPerson{user, false}, true); err != nil {
+			return Call{}, err
+		}
 	}
 	return calls[0], nil
 }
@@ -539,7 +560,8 @@ func (i *Instance) checkCallSize(ctx context.Context, o *op, row *repository.Cha
 	return nil
 }
 
-// endCall ends a call, updates its call message and tells the members.
+// endCall ends a call, updates its call message and tells the members and
+// its bots.
 func (i *Instance) endCall(
 	ctx context.Context,
 	o *op,
@@ -568,8 +590,12 @@ func (i *Instance) endCall(
 		return err
 	}
 	call := calls[0]
+	bots, err := i.endedBots(ctx, o, &call)
+	if err != nil {
+		return err
+	}
 	if call.Message != nil {
-		if err = i.finishCallMessage(ctx, o, &call); err != nil {
+		if err = i.finishCallMessage(ctx, o, &call, bots); err != nil {
 			return err
 		}
 	}
@@ -577,8 +603,8 @@ func (i *Instance) endCall(
 }
 
 // finishCallMessage records how a call went in its call message: its end,
-// duration and who took part.
-func (i *Instance) finishCallMessage(ctx context.Context, o *op, call *Call) error {
+// duration and who took part, the bots apart.
+func (i *Instance) finishCallMessage(ctx context.Context, o *op, call *Call, bots []types.IDV7) error {
 	var people, guests []types.IDV7
 	for _, p := range call.Participants {
 		list := &people
@@ -591,7 +617,7 @@ func (i *Instance) finishCallMessage(ctx context.Context, o *op, call *Call) err
 	}
 	payload := callPayload{
 		Call: call.ID, Kind: string(call.Kind), State: call.EndReason, People: people, StartedBy: call.StartedBy,
-		Guests: len(guests),
+		Guests: len(guests), Bots: bots,
 	}
 	if call.EndedAt != nil {
 		payload.Duration = int64(call.EndedAt.Sub(call.StartedAt).Seconds())
@@ -622,13 +648,16 @@ func (i *Instance) tellCall(ctx context.Context, o *op, call Call, eventType str
 	return o.appendEvent(ctx, call.Workspace, call.Chat, eventType, call, nil, nil)
 }
 
-// announceCall tells the members about a call's new state.
-func (i *Instance) announceCall(ctx context.Context, o *op, row *repository.ChatsCall, eventType string) error {
+// announceLeft tells the members that someone left a call with a device.
+func (i *Instance) announceLeft(ctx context.Context, o *op, row *repository.ChatsCall, who callPerson) error {
 	calls, err := i.withParticipants(ctx, o.q, row.Workspace, []*repository.ChatsCall{row})
 	if err != nil {
 		return err
 	}
-	return i.tellCall(ctx, o, calls[0], eventType)
+	if err = i.tellCall(ctx, o, calls[0], EventCallUpdated); err != nil {
+		return err
+	}
+	return i.tellHeard(ctx, o, calls[0], who, false)
 }
 
 // endCallBySystem ends a call nobody in it ended: stale, or out of call
@@ -743,7 +772,8 @@ func (i *Instance) lockCallByID(
 	return row, nil
 }
 
-// withParticipants builds calls with their participants.
+// withParticipants builds calls with their participants, and the bots of
+// those going on.
 func (i *Instance) withParticipants(
 	ctx context.Context,
 	q repository.TXQuerier,
@@ -754,8 +784,12 @@ func (i *Instance) withParticipants(
 		return []Call{}, nil
 	}
 	ids := make([]types.IDV7, 0, len(rows))
+	var withBots []types.IDV7
 	for _, r := range rows {
 		ids = append(ids, r.ID)
+		if !r.EndedAt.Valid && !r.Ring {
+			withBots = append(withBots, r.ID)
+		}
 	}
 	parts, err := q.SelectChatCallsParticipants(ctx, &repository.SelectChatCallsParticipantsParams{
 		Workspace: workspace, Calls: ids,
@@ -771,9 +805,15 @@ func (i *Instance) withParticipants(
 			LeftAt: db.ToTimePTR(p.LeftAt),
 		})
 	}
+	bots, err := i.presentBots(ctx, q, workspace, withBots)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]Call, 0, len(rows))
 	for _, r := range rows {
-		out = append(out, callFromDB(r, byCall[r.ID]))
+		call := callFromDB(r, byCall[r.ID])
+		call.Bots = nonNil(bots[r.ID])
+		out = append(out, call)
 	}
 	return out, nil
 }
@@ -796,6 +836,8 @@ func callFromDB(r *repository.ChatsCall, participants []CallParticipant) Call {
 		EndedBy:      idPTR(r.EndedBy),
 		Message:      idPTR(r.Message),
 		Participants: participants,
+		Bots:         []CallBot{},
+		node:         r.Node,
 	}
 	if r.EndReason.Valid {
 		call.EndReason = string(r.EndReason.ChatCallEnd)

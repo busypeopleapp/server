@@ -45,16 +45,21 @@ type api struct {
 	lost  chan callcontrol.DeviceLeft
 	quota chan callcontrol.QuotaReached
 	rooms chan callcontrol.Type
+	// bots are the bots that came and went, refusals what people refused.
+	bots     chan callcontrol.BotState
+	refusals chan callcontrol.AudioRefused
 }
 
 func newAPI(cfg callcontrol.Config) *api {
 	return &api{
-		welcome: callcontrol.Welcome{Config: cfg},
-		acked:   map[types.IDV7]bool{},
-		hellos:  make(chan callcontrol.Hello, 16),
-		lost:    make(chan callcontrol.DeviceLeft, 16),
-		quota:   make(chan callcontrol.QuotaReached, 16),
-		rooms:   make(chan callcontrol.Type, 64),
+		welcome:  callcontrol.Welcome{Config: cfg},
+		acked:    map[types.IDV7]bool{},
+		hellos:   make(chan callcontrol.Hello, 16),
+		lost:     make(chan callcontrol.DeviceLeft, 16),
+		quota:    make(chan callcontrol.QuotaReached, 16),
+		rooms:    make(chan callcontrol.Type, 64),
+		bots:     make(chan callcontrol.BotState, 16),
+		refusals: make(chan callcontrol.AudioRefused, 16),
 	}
 }
 
@@ -99,6 +104,12 @@ func (a *api) serve(conn callcontrol.Conn) {
 			a.quota <- reached
 		case callcontrol.TypeRoomOpened, callcontrol.TypeRoomClosed:
 			a.rooms <- m.Type
+		case callcontrol.TypeBotState:
+			state, _ := callcontrol.Decode[callcontrol.BotState](m)
+			a.bots <- state
+		case callcontrol.TypeAudioRefused:
+			refused, _ := callcontrol.Decode[callcontrol.AudioRefused](m)
+			a.refusals <- refused
 		}
 		_ = conn.Write(callcontrol.Ack(m.ID))
 	}

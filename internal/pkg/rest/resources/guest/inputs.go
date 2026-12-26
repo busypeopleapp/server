@@ -78,3 +78,13 @@ type CallDeviceInput struct {
 	GuestSession string `header:"X-BusyPeople-Guest-Session" validate:"max=80"          description:"Secret token of the guest's session (POST /guest/session)"`
 	Device       string `                                    validate:"required,max=64" description:"Identifier of the guest's device, telling their devices apart" json:"device"`
 }
+
+// PutCallConsentInput answers a bot of the call a guest is in.
+type PutCallConsentInput struct {
+	auth.MaybeAuthenticatedUser
+
+	Link         string     `header:"X-BusyPeople-Guest-Link"    validate:"required,max=80"                 description:"Secret token of the link, from its fragment (#t=)"`
+	GuestSession string     `header:"X-BusyPeople-Guest-Session" validate:"max=80"                          description:"Secret token of the guest's session (POST /guest/session)"`
+	Bot          types.IDV7 `                                                                               description:"The id of the bot in the call's bots"                      path:"bot"`
+	Answer       string     `                                    validate:"required,oneof=accepted refused" description:"accepted (the bot gets the guest's audio) or refused"                 json:"answer"`
+}

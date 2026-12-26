@@ -248,6 +248,7 @@ WHERE workspace = $1
 --   @not_in_project_group: leaves out the members of this project group.
 --   @not_in_chat:    leaves out the participants of this chat.
 --   @exclude:        leaves out these users.
+--   @call_bots:      only the bots of integrations that join calls.
 --   @project: when set, restrict to users that are members of this project.
 --             The project must belong to `$1` (workspace) or no rows match —
 --             prevents leaking project membership across workspaces even if
@@ -310,6 +311,10 @@ WHERE
     AND (sqlc.narg('not_in_chat')::UUID IS NULL OR NOT EXISTS (
         SELECT 1 FROM chats_members cm
         WHERE cm.workspace = $1 AND cm.chat = sqlc.narg('not_in_chat')::UUID AND cm."user" = u.id))
+    AND (NOT sqlc.arg('call_bots')::BOOLEAN OR (
+        i.removed_at IS NULL AND i.state = 'active' AND octet_length(i.secret_hash) > 0
+        AND i.manifest -> 'events' @> '["call.invited"]'::JSONB
+        AND i.manifest -> 'scopes' @> '["calls:read"]'::JSONB))
     AND (COALESCE(cardinality(sqlc.narg('exclude')::UUID[]), 0) = 0
          OR NOT (u.id = ANY(sqlc.narg('exclude')::UUID[])))
 ORDER BY

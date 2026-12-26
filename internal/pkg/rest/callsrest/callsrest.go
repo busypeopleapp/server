@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/pkg/slicesteroid"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -35,6 +36,9 @@ type CallOutput struct {
 	EndedBy      *types.IDV7             `json:"ended_by,omitempty"                                         description:"Who ended it: the last to leave, the initiator or the admin; none when the server ended it"`
 	Message      *types.IDV7             `json:"message,omitempty"                                          description:"The call message in the chat"`
 	Participants []CallParticipantOutput `json:"participants"         validate:"required"                   description:"Devices that took part, by arrival"`
+	Bots         []CallBotOutput         `json:"bots"                 validate:"required"                   description:"The integrations' bots invited to it or in it now, never among the participants"`
+	CanInviteBot bool                    `json:"can_invite_bot"                                             description:"The caller may invite a bot to it now"`
+	CanRemoveBot bool                    `json:"can_remove_bot"                                             description:"The caller may remove its bot, or cancel its invitation"`
 }
 
 // ICEServerOutput is a STUN or TURN server, as WebRTC's RTCIceServer.
@@ -46,9 +50,10 @@ type ICEServerOutput struct {
 
 // SFUOutput lets a device into a call on the media server.
 type SFUOutput struct {
-	URL       string    `json:"url"        description:"Address of the SFU media server"    validate:"required"`
-	Token     string    `json:"token"      description:"Room token the media server checks" validate:"required"`
-	ExpiresAt time.Time `json:"expires_at" description:"When the token expires"             validate:"required"`
+	URL         string    `json:"url"                    description:"Address of the SFU media server"                                                                           validate:"required"`
+	Token       string    `json:"token"                  description:"Room token the media server checks"                                                                        validate:"required"`
+	ExpiresAt   time.Time `json:"expires_at"             description:"When the token expires"                                                                                    validate:"required"`
+	RefuseAudio bool      `json:"refuse_audio,omitempty" description:"It takes the refuse_audio frame, which stops the caller's audio to a bot at once; absent when it does not"`
 }
 
 // CallAccessOutput is what a device needs to take part in a call.
@@ -73,6 +78,9 @@ func NewCallOutput(c chats.Call) CallOutput {
 		EndedBy:      c.EndedBy,
 		Message:      c.Message,
 		Participants: make([]CallParticipantOutput, 0, len(c.Participants)),
+		Bots:         slicesteroid.Map(c.Bots, newCallBotOutput),
+		CanInviteBot: c.CanInviteBot,
+		CanRemoveBot: c.CanRemoveBot,
 	}
 	if !c.Chat.Zero() {
 		out.Chat = &c.Chat
@@ -90,7 +98,12 @@ func NewCallOutput(c chats.Call) CallOutput {
 func NewCallAccessOutput(a chats.CallAccess) CallAccessOutput {
 	out := CallAccessOutput{Call: NewCallOutput(a.Call)}
 	if a.SFU != nil {
-		out.SFU = &SFUOutput{URL: a.SFU.URL, Token: a.SFU.Token, ExpiresAt: a.SFU.ExpiresAt}
+		out.SFU = &SFUOutput{
+			URL:         a.SFU.URL,
+			Token:       a.SFU.Token,
+			ExpiresAt:   a.SFU.ExpiresAt,
+			RefuseAudio: a.SFU.RefuseAudio,
+		}
 	}
 	for _, s := range a.ICEServers {
 		out.ICEServers = append(

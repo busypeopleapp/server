@@ -44,6 +44,10 @@ type Claims struct {
 	Kind   string     `json:"kind"`
 	// Guest tells User is a guest, from outside the workspace.
 	Guest bool `json:"guest,omitempty"`
+	// Bot is the presence of an integration's bot in the call, whose User it
+	// is; none for a person. The SFU sends a bot the audio of those who
+	// accepted it, and takes nothing from it.
+	Bot types.IDV7 `json:"bot,omitzero"`
 	// IssuedAt is when a guest's token was signed, a Unix time in
 	// milliseconds: one signed before they left or lost access is refused.
 	IssuedAt int64 `json:"iat,omitempty"`

@@ -857,6 +857,158 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
+    /calendars/events/{id}/call/bots:
+        post:
+            tags:
+                - calendars
+            summary: Invite a bot to an event's call
+            description: 'Invites an integration''s bot (can_join_calls) to the call going on of an event: one per call. For who started the call and the event''s creator, even when they are not in it. A bot among the attendees is invited by the server when the call starts. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.'
+            operationId: calendars-events-id-call-bots-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/EventSeriesOrChangedOccurrenceIdPath'
+                - $ref: '#/components/parameters/OccurrenceQuery'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/calendarsPostEventCallBotInput'
+                required: true
+            responses:
+                "201":
+                    description: The bot, invited
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callsrestBotInvitationOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: The call has a bot already (BotAlreadyInCall), or this member is not a bot that joins calls now (BotCannotJoinCalls)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503TheMediaServerOfTheCallTakesNoBotNoMediaServer'
+    /calendars/events/{id}/call/bots/{bot}:
+        delete:
+            tags:
+                - calendars
+            summary: Remove a bot from an event's call
+            description: Takes a bot out of the call of an event at once, or cancels its invitation. For who started the call and the event's creator. The server does not invite it to the call of this occurrence again; they can. Removing it again changes nothing.
+            operationId: calendars-events-id-call-bots-bot-delete
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/EventSeriesOrChangedOccurrenceIdPath'
+                - $ref: '#/components/parameters/OccurrenceQuery'
+                - $ref: '#/components/parameters/BotPath'
+            responses:
+                "204":
+                    description: Removed
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+    /calendars/events/{id}/call/consent:
+        get:
+            tags:
+                - calendars
+            summary: Read who the bots of an event's call hear
+            description: 'For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller''s own answer, and the people whose audio it gets. Read it again on the media server''s bots_changed frame, and after joining.'
+            operationId: calendars-events-id-call-consent-get
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/EventSeriesOrChangedOccurrenceIdPath'
+                - $ref: '#/components/parameters/OccurrenceQuery'
+            responses:
+                "200":
+                    description: The bots that joined, and the caller's answers
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callsrestConsentsOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    $ref: '#/components/responses/error409TheCallerHasNoDeviceInTheCallConsentNotInCall'
+                "410":
+                    $ref: '#/components/responses/error410TheCallEndedConsentBotGone'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+    /calendars/events/{id}/call/bots/{bot}/consent:
+        put:
+            tags:
+                - calendars
+            summary: Let a bot of an event's call hear you, or not
+            description: Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+            operationId: calendars-events-id-call-bots-bot-consent-put
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/EventSeriesOrChangedOccurrenceIdPath'
+                - $ref: '#/components/parameters/OccurrenceQuery'
+                - $ref: '#/components/parameters/BotPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/calendarsPutEventCallConsentInput'
+                required: true
+            responses:
+                "200":
+                    description: The answer
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callsrestConsentOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    $ref: '#/components/responses/error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse'
+                "410":
+                    $ref: '#/components/responses/error410TheBotLeftOrTheCallEndedConsentBotGone'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
     /calendars/events/{id}/answer:
         put:
             tags:
@@ -1309,6 +1461,171 @@ paths:
                 "503":
                     $ref: '#/components/responses/error503'
             x-integration-scope: calendars:write
+    /calls/bots:
+        get:
+            tags:
+                - calls
+            summary: List a bot's calls
+            description: |-
+                The calls an integration's bot is invited to or in now. To read when it starts, in case it missed call.invited.
+
+                Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+            operationId: calls-bots-get
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+            responses:
+                "200":
+                    description: The calls
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callbotsListOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            x-integration-scope: calls:read
+    /calls/bots/{bot}:
+        get:
+            tags:
+                - calls
+            summary: Read a bot's call
+            description: |-
+                What a call is about (the channel, the task of a topic with its project, or the calendar event) and who is in it, with whether each lets the bot get their audio. Whatever else the bot may read in the workspace.
+
+                Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+            operationId: calls-bots-bot-get
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/TheBotSPresenceInTheCallTheIdOfCallInvitedPath'
+            responses:
+                "200":
+                    description: The call
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callbotsCallOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    $ref: '#/components/responses/error404TheBotWasNotInvitedToThisCall'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "410":
+                    description: The bot left the call, or it ended
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            x-integration-scope: calls:read
+    /calls/bots/{bot}/join:
+        post:
+            tags:
+                - calls
+            summary: Join a call as a bot
+            description: |-
+                Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay.
+
+                Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+            operationId: calls-bots-bot-join-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/TheBotSPresenceInTheCallTheIdOfCallInvitedPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/callbotsJoinInput'
+                required: true
+            responses:
+                "200":
+                    description: The call and how to join it
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callbotsAccessOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    $ref: '#/components/responses/error404TheBotWasNotInvitedToThisCall'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: The reason or the privacy link changed during the call, or it takes no bot any more (BotNotAllowedInThisCall)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "410":
+                    description: The invitation expired (BotInvitationExpired), or the bot left the call, or it ended (Gone)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503NoMediaServerCanCarryTheCallForNowNoMediaServer'
+            x-integration-scope: calls:read
+    /calls/bots/{bot}/leave:
+        post:
+            tags:
+                - calls
+            summary: Leave a call as a bot
+            description: |-
+                Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+
+                Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+            operationId: calls-bots-bot-leave-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/TheBotSPresenceInTheCallTheIdOfCallInvitedPath'
+            responses:
+                "204":
+                    description: Left
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    $ref: '#/components/responses/error404TheBotWasNotInvitedToThisCall'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            x-integration-scope: calls:read
     /calls/keys:
         get:
             tags:
@@ -2181,7 +2498,10 @@ paths:
             tags:
                 - chats
             summary: Open a direct chat
-            description: 'Returns the caller''s direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller''s encryption identity and a workspace allowing private chats, and the other person is pending until the caller''s client adds them to the MLS group. A direct chat with an integration''s bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot''s integration): it needs neither. Two bots cannot have one (409)'
+            description: |-
+                Returns the caller's direct chat with another workspace member, creating it the first time; a hidden one shows again. Direct chats are end-to-end encrypted: creating one needs the caller's encryption identity and a workspace allowing private chats, and the other person is pending until the caller's client adds them to the MLS group. A direct chat with an integration's bot is not encrypted (closed visibility, both members active at once, plain messages, each one sent to the bot's integration): it needs neither. An integration's bot opens one with a person so. Two bots cannot have one (409)
+
+                Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
             operationId: chats-direct-post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -2212,6 +2532,7 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
+            x-integration-scope: chats:write
     /chats/topics:
         post:
             tags:
@@ -3740,6 +4061,158 @@ paths:
                     $ref: '#/components/responses/error403'
                 "408":
                     $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+    /chats/{id}/calls/{call_id}/bots:
+        post:
+            tags:
+                - chats
+            summary: Invite a bot to a call
+            description: 'Invites an integration''s bot (can_join_calls) to a call going on of a public or closed channel, or of a topic: one per call. For who started the call, even once they left it. The bot needs not be in the channel. It has 1 minute to join, else who invited it gets a notification. It gets the audio of the people who accept only, each asked at every call.'
+            operationId: chats-id-calls-call_id-bots-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/ChatIdPath'
+                - $ref: '#/components/parameters/CallIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/chatsPostCallBotInput'
+                required: true
+            responses:
+                "201":
+                    description: The bot, invited
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callsrestBotInvitationOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403TheCallerDidNotStartTheCallNotAllowedToManageBot'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: The call has a bot already (BotAlreadyInCall), takes none (BotNotAllowedInThisCall) or ended, or this member is not a bot that joins calls now (BotCannotJoinCalls)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503TheMediaServerOfTheCallTakesNoBotNoMediaServer'
+    /chats/{id}/calls/{call_id}/bots/{bot}:
+        delete:
+            tags:
+                - chats
+            summary: Remove a bot from a call
+            description: Takes a bot out of a call at once, or cancels its invitation. For who started the call. Removing it again changes nothing.
+            operationId: chats-id-calls-call_id-bots-bot-delete
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/ChatIdPath'
+                - $ref: '#/components/parameters/CallIdPath'
+                - $ref: '#/components/parameters/BotPath'
+            responses:
+                "204":
+                    description: Removed
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403TheCallerDidNotStartTheCallNotAllowedToManageBot'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+    /chats/{id}/calls/{call_id}/consent:
+        get:
+            tags:
+                - chats
+            summary: Read who a call's bots hear
+            description: 'For each bot that joined a call the caller is in: why it joined, its privacy terms, the caller''s own answer, and the people whose audio it gets. Read it again on the media server''s bots_changed frame, and after joining.'
+            operationId: chats-id-calls-call_id-consent-get
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/ChatIdPath'
+                - $ref: '#/components/parameters/CallIdPath'
+            responses:
+                "200":
+                    description: The bots that joined, and the caller's answers
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callsrestConsentsOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    $ref: '#/components/responses/error409TheCallerHasNoDeviceInTheCallConsentNotInCall'
+                "410":
+                    $ref: '#/components/responses/error410TheCallEndedConsentBotGone'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+    /chats/{id}/calls/{call_id}/bots/{bot}/consent:
+        put:
+            tags:
+                - chats
+            summary: Let a bot hear you, or not
+            description: Tells whether the caller lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. The bot is told; the other people see whose audio it gets, never who refused.
+            operationId: chats-id-calls-call_id-bots-bot-consent-put
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/ChatIdPath'
+                - $ref: '#/components/parameters/CallIdPath'
+                - $ref: '#/components/parameters/BotPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/chatsPutCallConsentInput'
+                required: true
+            responses:
+                "200":
+                    description: The answer
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callsrestConsentOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    $ref: '#/components/responses/error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse'
+                "410":
+                    $ref: '#/components/responses/error410TheBotLeftOrTheCallEndedConsentBotGone'
                 "422":
                     $ref: '#/components/responses/error422'
                 "426":
@@ -9431,6 +9904,101 @@ paths:
                     $ref: '#/components/responses/error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid'
                 "408":
                     $ref: '#/components/responses/error408'
+                "410":
+                    $ref: '#/components/responses/error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security: []
+    /guest/call/consent:
+        get:
+            tags:
+                - guest
+            summary: Read who a call's bots hear, as a guest
+            description: 'For each bot that joined the call the guest is in: why it joined, its privacy terms, the guest''s own answer, and the people whose audio it gets. Read it again on the media server''s bots_changed frame, and after joining. 410 GuestCallEnded once the call ended.'
+            operationId: guest-call-consent-get
+            parameters:
+                - $ref: '#/components/parameters/GuestLinkHeader'
+                - $ref: '#/components/parameters/GuestSessionHeader'
+            responses:
+                "200":
+                    description: The bots that joined, and the guest's answers
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callsrestConsentsOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "401":
+                    $ref: '#/components/responses/error401TheSessionIsOverUnknownOrOfAnotherGuestACodeIsNeededGuestSessionInvalid'
+                "403":
+                    $ref: '#/components/responses/error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable'
+                "404":
+                    $ref: '#/components/responses/error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: The guest has no device in the call (ConsentNotInCall)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "410":
+                    $ref: '#/components/responses/error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security: []
+    /guest/call/bots/{bot}/consent:
+        put:
+            tags:
+                - guest
+            summary: Let a bot hear you, or not, as a guest
+            description: 'Tells whether the guest lets a bot get their audio, on all their devices, for this call. They may change their mind at any time. 410 ConsentBotGone once the bot left, GuestCallEnded once the call ended: only the latter ends the visit.'
+            operationId: guest-call-bots-bot-consent-put
+            parameters:
+                - $ref: '#/components/parameters/GuestLinkHeader'
+                - $ref: '#/components/parameters/GuestSessionHeader'
+                - $ref: '#/components/parameters/BotPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/guestPutCallConsentInput'
+                required: true
+            responses:
+                "200":
+                    description: The answer
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/callsrestConsentOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "401":
+                    $ref: '#/components/responses/error401TheSessionIsOverUnknownOrOfAnotherGuestACodeIsNeededGuestSessionInvalid'
+                "403":
+                    $ref: '#/components/responses/error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable'
+                "404":
+                    $ref: '#/components/responses/error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: The guest has no device in the call (ConsentNotInCall), to accept, or never had one, to refuse
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
                 "410":
                     $ref: '#/components/responses/error410TheInvitationIsOverGuestInvitationExpiredGuestInvitationRevokedOrItsCallEndedGuestCallEnded'
                 "422":
@@ -18390,6 +18958,12 @@ paths:
                     enum:
                         - person
                         - bot
+                - name: can_join_calls
+                  in: query
+                  description: If true, only return the bots that can be invited to calls now (bot.can_join_calls)
+                  required: false
+                  schema:
+                    type: boolean
                 - name: exclude
                   in: query
                   description: 'Leaves out these users (repeat the param: ?exclude=a&exclude=b), up to 100'
@@ -19949,6 +20523,7 @@ components:
                         - MfaChallengeExpired
                         - SessionEnded
                         - Forbidden
+                        - NotAllowedToManageBot
                         - PlanQuota
                         - PlanLimit
                         - OutsideWorkHours
@@ -19993,6 +20568,10 @@ components:
                         - GuestCallFull
                         - EventCallNotOpen
                         - EventClosed
+                        - BotAlreadyInCall
+                        - BotCannotJoinCalls
+                        - BotNotAllowedInThisCall
+                        - ConsentNotInCall
                         - CallNodeInUse
                         - CallNodeNameUsed
                         - CallNodeEmbedded
@@ -20002,6 +20581,8 @@ components:
                         - GuestInvitationRevoked
                         - EventCallOver
                         - GuestCallEnded
+                        - BotInvitationExpired
+                        - ConsentBotGone
                         - GuestCodeExpired
                         - ExpiredOTT
                         - Gone
@@ -20011,6 +20592,7 @@ components:
                         - UnparseableRequest
                         - InvalidRequest
                         - InvalidDocumentContent
+                        - EventBotLimit
                         - InvalidManifest
                         - ManifestUnreachable
                         - SelfExcluded
@@ -21006,7 +21588,7 @@ components:
                     items:
                         type: string
                         format: uuid
-                    maxItems: 100
+                    maxItems: 101
                     description: 'Replaces who is invited: the organizer only, for the whole event (scope all)'
                     nullable: true
                 external_attendees:
@@ -21046,6 +21628,67 @@ components:
                 - external
                 - device
                 - joined_at
+        callsrestCallBotOutput:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                    description: 'This presence of the bot in the call: the same after a lost connection, a new one when it is removed then invited again'
+                user:
+                    type: string
+                    format: uuid
+                    description: The bot, a member of the workspace
+                integration:
+                    type: string
+                    format: uuid
+                    description: Its integration
+                name:
+                    type: string
+                    description: Name of the integration
+                logo_url:
+                    type: string
+                    description: Logo of the integration; absent without one
+                state:
+                    type: string
+                    enum:
+                        - invited
+                        - listening
+                        - disconnected
+                    description: invited (it has not joined yet), listening (it is connected, even if it hears nobody) or disconnected (it lost its connection, and may come back)
+                invited_by:
+                    type: object
+                    properties:
+                        user:
+                            type: string
+                            format: uuid
+                        name:
+                            type: string
+                    required:
+                        - user
+                        - name
+                    description: Who invited it; absent when they no longer exist
+                    nullable: true
+                invited_at:
+                    type: string
+                    format: date-time
+                expires_at:
+                    type: string
+                    format: date-time
+                    description: When its invitation ends, while it is invited
+                    nullable: true
+                joined_at:
+                    type: string
+                    format: date-time
+                    description: When it joined for the first time
+                    nullable: true
+            required:
+                - id
+                - user
+                - integration
+                - name
+                - state
+                - invited_at
         calendarsEventCallOutput:
             type: object
             properties:
@@ -21126,6 +21769,17 @@ components:
                             items:
                                 $ref: '#/components/schemas/callsrestCallParticipantOutput'
                             description: Devices that took part, by arrival
+                        bots:
+                            type: array
+                            items:
+                                $ref: '#/components/schemas/callsrestCallBotOutput'
+                            description: The integrations' bots invited to it or in it now, never among the participants
+                        can_invite_bot:
+                            type: boolean
+                            description: The caller may invite a bot to it now
+                        can_remove_bot:
+                            type: boolean
+                            description: The caller may remove its bot, or cancel its invitation
                     required:
                         - id
                         - chat
@@ -21133,6 +21787,9 @@ components:
                         - ring
                         - started_at
                         - participants
+                        - bots
+                        - can_invite_bot
+                        - can_remove_bot
                     description: The call going on; null without one
                     nullable: true
             required:
@@ -21235,6 +21892,17 @@ components:
                             items:
                                 $ref: '#/components/schemas/callsrestCallParticipantOutput'
                             description: Devices that took part, by arrival
+                        bots:
+                            type: array
+                            items:
+                                $ref: '#/components/schemas/callsrestCallBotOutput'
+                            description: The integrations' bots invited to it or in it now, never among the participants
+                        can_invite_bot:
+                            type: boolean
+                            description: The caller may invite a bot to it now
+                        can_remove_bot:
+                            type: boolean
+                            description: The caller may remove its bot, or cancel its invitation
                     required:
                         - id
                         - chat
@@ -21242,6 +21910,9 @@ components:
                         - ring
                         - started_at
                         - participants
+                        - bots
+                        - can_invite_bot
+                        - can_remove_bot
                     description: The call
                 sfu:
                     type: object
@@ -21256,6 +21927,9 @@ components:
                             type: string
                             format: date-time
                             description: When the token expires
+                        refuse_audio:
+                            type: boolean
+                            description: It takes the refuse_audio frame, which stops the caller's audio to a bot at once; absent when it does not
                     required:
                         - url
                         - token
@@ -21278,6 +21952,271 @@ components:
                     description: Identifier of the caller's device
             required:
                 - device
+        calendarsPostEventCallBotInput:
+            type: object
+            properties:
+                bot:
+                    type: string
+                    format: uuid
+                    description: The bot, a member of the workspace whose bot.can_join_calls is true
+                project:
+                    type: string
+                    format: uuid
+                    description: A project the call is about, told to the bot when it sees it (project_hidden otherwise); the caller must see it
+                    nullable: true
+            required:
+                - bot
+        callsrestBotInvitationOutput:
+            type: object
+            properties:
+                call:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        chat:
+                            type: string
+                            format: uuid
+                            description: The chat of the call; null for a guest, and for the call of an event
+                            nullable: true
+                        event:
+                            type: string
+                            format: uuid
+                            description: The calendar event or series of the call
+                            nullable: true
+                        occurrence:
+                            type: string
+                            format: date-time
+                            description: 'For a series: original start of the occurrence of the call'
+                            nullable: true
+                        kind:
+                            type: string
+                            enum:
+                                - audio
+                                - video
+                            description: audio or video
+                        ring:
+                            type: boolean
+                            description: Whether members are rung (direct chats and groups); channels and topics have huddles
+                        started_by:
+                            type: string
+                            format: uuid
+                            description: Who started it
+                            nullable: true
+                        started_at:
+                            type: string
+                            format: date-time
+                        ended_at:
+                            type: string
+                            format: date-time
+                            description: When it ended
+                            nullable: true
+                        end_reason:
+                            type: string
+                            description: 'Why it ended: empty (no one left in it), initiator (ended by who started it), admin (ended by a chat or workspace admin, or the creator of its event, or with the event, in ended_by), quota (the workspace used up its monthly call hours), missed (nobody answered), declined, or expired (went on too long)'
+                        ended_by:
+                            type: string
+                            format: uuid
+                            description: 'Who ended it: the last to leave, the initiator or the admin; none when the server ended it'
+                            nullable: true
+                        message:
+                            type: string
+                            format: uuid
+                            description: The call message in the chat
+                            nullable: true
+                        participants:
+                            type: array
+                            items:
+                                $ref: '#/components/schemas/callsrestCallParticipantOutput'
+                            description: Devices that took part, by arrival
+                        bots:
+                            type: array
+                            items:
+                                $ref: '#/components/schemas/callsrestCallBotOutput'
+                            description: The integrations' bots invited to it or in it now, never among the participants
+                        can_invite_bot:
+                            type: boolean
+                            description: The caller may invite a bot to it now
+                        can_remove_bot:
+                            type: boolean
+                            description: The caller may remove its bot, or cancel its invitation
+                    required:
+                        - id
+                        - chat
+                        - kind
+                        - ring
+                        - started_at
+                        - participants
+                        - bots
+                        - can_invite_bot
+                        - can_remove_bot
+                    description: The call
+                bot:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                            description: 'This presence of the bot in the call: the same after a lost connection, a new one when it is removed then invited again'
+                        user:
+                            type: string
+                            format: uuid
+                            description: The bot, a member of the workspace
+                        integration:
+                            type: string
+                            format: uuid
+                            description: Its integration
+                        name:
+                            type: string
+                            description: Name of the integration
+                        logo_url:
+                            type: string
+                            description: Logo of the integration; absent without one
+                        state:
+                            type: string
+                            enum:
+                                - invited
+                                - listening
+                                - disconnected
+                            description: invited (it has not joined yet), listening (it is connected, even if it hears nobody) or disconnected (it lost its connection, and may come back)
+                        invited_by:
+                            type: object
+                            properties:
+                                user:
+                                    type: string
+                                    format: uuid
+                                name:
+                                    type: string
+                            required:
+                                - user
+                                - name
+                            description: Who invited it; absent when they no longer exist
+                            nullable: true
+                        invited_at:
+                            type: string
+                            format: date-time
+                        expires_at:
+                            type: string
+                            format: date-time
+                            description: When its invitation ends, while it is invited
+                            nullable: true
+                        joined_at:
+                            type: string
+                            format: date-time
+                            description: When it joined for the first time
+                            nullable: true
+                    required:
+                        - id
+                        - user
+                        - integration
+                        - name
+                        - state
+                        - invited_at
+                    description: The bot, invited
+                project_hidden:
+                    type: boolean
+                    description: The bot does not see the project of the invitation, which it is not told of
+            required:
+                - call
+                - bot
+                - project_hidden
+        callsrestHeardPersonOutput:
+            type: object
+            properties:
+                user:
+                    type: string
+                    format: uuid
+                    description: 'The person: a member, or a guest when external'
+                external:
+                    type: boolean
+                    description: A guest, from outside the workspace
+            required:
+                - user
+                - external
+        callsrestConsentOutput:
+            type: object
+            properties:
+                bot:
+                    type: string
+                    format: uuid
+                    description: The id of the bot in the call's bots
+                reason:
+                    type: object
+                    properties:
+                        text:
+                            type: string
+                            description: Plain text
+                        locale:
+                            type: string
+                            description: 'The language it is in: the request''s (X-BusyPeople-Locale), else en_US'
+                    required:
+                        - text
+                        - locale
+                    description: Why the bot joined, in its own words
+                privacy_url:
+                    type: object
+                    properties:
+                        url:
+                            type: string
+                            description: An https address
+                        locale:
+                            type: string
+                            description: 'The language it is for: the request''s (X-BusyPeople-Locale), else en_US'
+                    required:
+                        - url
+                        - locale
+                    description: The bot's privacy terms
+                answer:
+                    type: string
+                    enum:
+                        - accepted
+                        - refused
+                    description: 'The caller''s own answer: accepted or refused; null before any. The bot gets no audio of theirs until they accept'
+                    nullable: true
+                answer_number:
+                    type: integer
+                    maximum: 9223372036854776000
+                    minimum: -9223372036854776000
+                    format: int64
+                    description: Number of the caller's last answer to this bot, to give with refuse_audio; 0 before any
+                answered_at:
+                    type: string
+                    format: date-time
+                    nullable: true
+                heard:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/callsrestHeardPersonOutput'
+                    description: 'The people in the call now whose audio the bot gets, the caller included. The others are not told apart: they refused, or did not answer'
+            required:
+                - bot
+                - reason
+                - privacy_url
+                - answer
+                - answer_number
+                - heard
+        callsrestConsentsOutput:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/callsrestConsentOutput'
+                    description: One for each bot that joined; none for a bot only invited
+            required:
+                - list
+        calendarsPutEventCallConsentInput:
+            type: object
+            properties:
+                answer:
+                    type: string
+                    enum:
+                        - accepted
+                        - refused
+                    description: accepted (the bot gets the caller's audio) or refused
+            required:
+                - answer
         calendarsPutAnswerInput:
             type: object
             properties:
@@ -21402,8 +22341,8 @@ components:
                     items:
                         type: string
                         format: uuid
-                    maxItems: 100
-                    description: Members invited; the caller is the organizer
+                    maxItems: 101
+                    description: Members invited; the caller is the organizer. A bot with can_join_calls, one at most, does not count among the 100, and accepts at once
                 external_attendees:
                     type: array
                     items:
@@ -21414,6 +22353,474 @@ components:
                 - title
                 - start
                 - end
+        callbotsAttendeeOutput:
+            type: object
+            properties:
+                user:
+                    type: string
+                    format: uuid
+                name:
+                    type: string
+            required:
+                - user
+                - name
+        callbotsPersonOutput:
+            type: object
+            properties:
+                user:
+                    type: string
+                    format: uuid
+                    description: 'The person: a member, or a guest when external'
+                name:
+                    type: string
+                external:
+                    type: boolean
+                    description: A guest, from outside the workspace
+                present:
+                    type: boolean
+                    description: They are in the call now
+                answer:
+                    type: string
+                    enum:
+                        - accepted
+                        - refused
+                    description: Whether they let the bot get their audio; null before they answer, and it does not get it then
+                    nullable: true
+            required:
+                - user
+                - name
+                - external
+                - present
+                - answer
+        callbotsCallOutput:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                    description: 'The bot''s presence in the call: another when it is removed, then invited again'
+                call:
+                    type: string
+                    format: uuid
+                    description: The call
+                started_at:
+                    type: string
+                    format: date-time
+                    description: When the call started
+                state:
+                    type: string
+                    enum:
+                        - invited
+                        - listening
+                        - disconnected
+                    description: invited (it has not joined yet), listening (it is connected) or disconnected (it may come back)
+                invited_by:
+                    type: object
+                    properties:
+                        user:
+                            type: string
+                            format: uuid
+                        name:
+                            type: string
+                    required:
+                        - user
+                        - name
+                    description: Who invited the bot; absent when they no longer exist
+                    nullable: true
+                invited_at:
+                    type: string
+                    format: date-time
+                expires_at:
+                    type: string
+                    format: date-time
+                    description: Until when it may join, while it is invited
+                    nullable: true
+                joined_at:
+                    type: string
+                    format: date-time
+                    description: When it joined for the first time
+                    nullable: true
+                kind:
+                    type: string
+                    enum:
+                        - channel
+                        - topic
+                        - event
+                    description: channel (chat is set), topic (chat and task are) or event (event is)
+                chat:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        name:
+                            type: string
+                        description:
+                            type: string
+                    required:
+                        - id
+                        - name
+                    description: The channel or the topic of the call
+                    nullable: true
+                task:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        number:
+                            type: integer
+                            maximum: 9223372036854776000
+                            minimum: -9223372036854776000
+                            format: int64
+                        name:
+                            type: string
+                        description:
+                            type: string
+                            description: In Markdown; left out of call.invited
+                        status:
+                            type: string
+                            description: Name of its status
+                        assignee:
+                            type: object
+                            properties:
+                                user:
+                                    type: string
+                                    format: uuid
+                                name:
+                                    type: string
+                            required:
+                                - user
+                                - name
+                            nullable: true
+                        due_date:
+                            type: string
+                            format: date-time
+                            nullable: true
+                        completed_at:
+                            type: string
+                            format: date-time
+                            nullable: true
+                        url:
+                            type: string
+                            description: Its address, for people
+                    required:
+                        - id
+                        - number
+                        - name
+                        - url
+                    description: The task of the topic, whatever else the bot may read
+                    nullable: true
+                event:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                            description: The event or series
+                        occurrence:
+                            type: string
+                            format: date-time
+                            description: 'For a series: original start of the occurrence'
+                            nullable: true
+                        title:
+                            type: string
+                        description:
+                            type: string
+                        location:
+                            type: string
+                        start:
+                            type: string
+                            format: date-time
+                        end:
+                            type: string
+                            format: date-time
+                        attendees:
+                            type: array
+                            items:
+                                $ref: '#/components/schemas/callbotsAttendeeOutput'
+                            description: The members invited, bots left out
+                    required:
+                        - id
+                        - title
+                        - start
+                        - end
+                        - attendees
+                    description: The calendar event of the call
+                    nullable: true
+                project:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        name:
+                            type: string
+                    required:
+                        - id
+                        - name
+                    description: The project of the task, else the one named in the invitation
+                    nullable: true
+                participants:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/callbotsPersonOutput'
+                    description: The people who take part in the call, or did
+            required:
+                - id
+                - call
+                - started_at
+                - state
+                - invited_at
+                - kind
+                - participants
+        callbotsListOutput:
+            type: object
+            properties:
+                list:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/callbotsCallOutput'
+                    description: The calls the bot is invited to or in now
+            required:
+                - list
+        callbotsJoinInput:
+            type: object
+            properties:
+                device:
+                    type: string
+                    maxLength: 64
+                    description: 'Identifier of the bot''s connection: a new one takes the place of the last'
+                reason:
+                    type: object
+                    maxProperties: 100
+                    additionalProperties:
+                        type: string
+                    description: 'Why the bot joins, by locale, shown to the people in the call before they let it hear them: plain text of up to 500 characters, en_US required. Only the first time: it may be left out once joined, and never changes'
+                privacy_url:
+                    type: object
+                    maxProperties: 100
+                    additionalProperties:
+                        type: string
+                    description: The https address of the bot's privacy terms, by locale, en_US required; as reason
+            required:
+                - device
+        callbotsAccessOutput:
+            type: object
+            properties:
+                call:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                            description: 'The bot''s presence in the call: another when it is removed, then invited again'
+                        call:
+                            type: string
+                            format: uuid
+                            description: The call
+                        started_at:
+                            type: string
+                            format: date-time
+                            description: When the call started
+                        state:
+                            type: string
+                            enum:
+                                - invited
+                                - listening
+                                - disconnected
+                            description: invited (it has not joined yet), listening (it is connected) or disconnected (it may come back)
+                        invited_by:
+                            type: object
+                            properties:
+                                user:
+                                    type: string
+                                    format: uuid
+                                name:
+                                    type: string
+                            required:
+                                - user
+                                - name
+                            description: Who invited the bot; absent when they no longer exist
+                            nullable: true
+                        invited_at:
+                            type: string
+                            format: date-time
+                        expires_at:
+                            type: string
+                            format: date-time
+                            description: Until when it may join, while it is invited
+                            nullable: true
+                        joined_at:
+                            type: string
+                            format: date-time
+                            description: When it joined for the first time
+                            nullable: true
+                        kind:
+                            type: string
+                            enum:
+                                - channel
+                                - topic
+                                - event
+                            description: channel (chat is set), topic (chat and task are) or event (event is)
+                        chat:
+                            type: object
+                            properties:
+                                id:
+                                    type: string
+                                    format: uuid
+                                name:
+                                    type: string
+                                description:
+                                    type: string
+                            required:
+                                - id
+                                - name
+                            description: The channel or the topic of the call
+                            nullable: true
+                        task:
+                            type: object
+                            properties:
+                                id:
+                                    type: string
+                                    format: uuid
+                                number:
+                                    type: integer
+                                    maximum: 9223372036854776000
+                                    minimum: -9223372036854776000
+                                    format: int64
+                                name:
+                                    type: string
+                                description:
+                                    type: string
+                                    description: In Markdown; left out of call.invited
+                                status:
+                                    type: string
+                                    description: Name of its status
+                                assignee:
+                                    type: object
+                                    properties:
+                                        user:
+                                            type: string
+                                            format: uuid
+                                        name:
+                                            type: string
+                                    required:
+                                        - user
+                                        - name
+                                    nullable: true
+                                due_date:
+                                    type: string
+                                    format: date-time
+                                    nullable: true
+                                completed_at:
+                                    type: string
+                                    format: date-time
+                                    nullable: true
+                                url:
+                                    type: string
+                                    description: Its address, for people
+                            required:
+                                - id
+                                - number
+                                - name
+                                - url
+                            description: The task of the topic, whatever else the bot may read
+                            nullable: true
+                        event:
+                            type: object
+                            properties:
+                                id:
+                                    type: string
+                                    format: uuid
+                                    description: The event or series
+                                occurrence:
+                                    type: string
+                                    format: date-time
+                                    description: 'For a series: original start of the occurrence'
+                                    nullable: true
+                                title:
+                                    type: string
+                                description:
+                                    type: string
+                                location:
+                                    type: string
+                                start:
+                                    type: string
+                                    format: date-time
+                                end:
+                                    type: string
+                                    format: date-time
+                                attendees:
+                                    type: array
+                                    items:
+                                        $ref: '#/components/schemas/callbotsAttendeeOutput'
+                                    description: The members invited, bots left out
+                            required:
+                                - id
+                                - title
+                                - start
+                                - end
+                                - attendees
+                            description: The calendar event of the call
+                            nullable: true
+                        project:
+                            type: object
+                            properties:
+                                id:
+                                    type: string
+                                    format: uuid
+                                name:
+                                    type: string
+                            required:
+                                - id
+                                - name
+                            description: The project of the task, else the one named in the invitation
+                            nullable: true
+                        participants:
+                            type: array
+                            items:
+                                $ref: '#/components/schemas/callbotsPersonOutput'
+                            description: The people who take part in the call, or did
+                    required:
+                        - id
+                        - call
+                        - started_at
+                        - state
+                        - invited_at
+                        - kind
+                        - participants
+                    description: The call, as the bot reads it
+                sfu:
+                    type: object
+                    properties:
+                        url:
+                            type: string
+                            description: Address of the SFU media server
+                        token:
+                            type: string
+                            description: Room token the media server checks
+                        expires_at:
+                            type: string
+                            format: date-time
+                            description: When the token expires
+                        refuse_audio:
+                            type: boolean
+                            description: It takes the refuse_audio frame, which stops the caller's audio to a bot at once; absent when it does not
+                    required:
+                        - url
+                        - token
+                        - expires_at
+                    description: 'The media server and the bot''s token: it receives audio, and sends nothing'
+                    nullable: true
+                ice_servers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/callsrestICEServerOutput'
+                    description: STUN and TURN servers; absent until configured
+            required:
+                - call
+                - sfu
         callnodesWaitingNodeOutput:
             type: object
             properties:
@@ -24130,6 +25537,17 @@ components:
                     items:
                         $ref: '#/components/schemas/callsrestCallParticipantOutput'
                     description: Devices that took part, by arrival
+                bots:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/callsrestCallBotOutput'
+                    description: The integrations' bots invited to it or in it now, never among the participants
+                can_invite_bot:
+                    type: boolean
+                    description: The caller may invite a bot to it now
+                can_remove_bot:
+                    type: boolean
+                    description: The caller may remove its bot, or cancel its invitation
             required:
                 - id
                 - chat
@@ -24137,6 +25555,9 @@ components:
                 - ring
                 - started_at
                 - participants
+                - bots
+                - can_invite_bot
+                - can_remove_bot
         chatsCallsOutput:
             type: object
             properties:
@@ -24250,6 +25671,31 @@ components:
                     description: Email addresses of people who are not members of the workspace, ignoring case; 5 at most in the call
             required:
                 - emails
+        chatsPostCallBotInput:
+            type: object
+            properties:
+                bot:
+                    type: string
+                    format: uuid
+                    description: The bot, a member of the workspace whose bot.can_join_calls is true
+                project:
+                    type: string
+                    format: uuid
+                    description: A project the call is about, told to the bot when it sees it (project_hidden otherwise); the caller must see it
+                    nullable: true
+            required:
+                - bot
+        chatsPutCallConsentInput:
+            type: object
+            properties:
+                answer:
+                    type: string
+                    enum:
+                        - accepted
+                        - refused
+                    description: accepted (the bot gets the caller's audio) or refused
+            required:
+                - answer
         chatsWelcomeInput:
             type: object
             properties:
@@ -28592,6 +30038,17 @@ components:
                             items:
                                 $ref: '#/components/schemas/callsrestCallParticipantOutput'
                             description: Devices that took part, by arrival
+                        bots:
+                            type: array
+                            items:
+                                $ref: '#/components/schemas/callsrestCallBotOutput'
+                            description: The integrations' bots invited to it or in it now, never among the participants
+                        can_invite_bot:
+                            type: boolean
+                            description: The caller may invite a bot to it now
+                        can_remove_bot:
+                            type: boolean
+                            description: The caller may remove its bot, or cancel its invitation
                     required:
                         - id
                         - chat
@@ -28599,6 +30056,9 @@ components:
                         - ring
                         - started_at
                         - participants
+                        - bots
+                        - can_invite_bot
+                        - can_remove_bot
                     description: The call, without its chat, and who is in it now, with their names; null for the call of an event nobody started
                     nullable: true
             required:
@@ -28614,6 +30074,17 @@ components:
                     description: Identifier of the guest's device, telling their devices apart
             required:
                 - device
+        guestPutCallConsentInput:
+            type: object
+            properties:
+                answer:
+                    type: string
+                    enum:
+                        - accepted
+                        - refused
+                    description: accepted (the bot gets the guest's audio) or refused
+            required:
+                - answer
         guestsInvitationOutput:
             type: object
             properties:
@@ -28999,6 +30470,9 @@ components:
                         mentionable:
                             type: boolean
                             description: 'Mentioning the bot asks it something: it is active, integrations are on and it hears bot.mentioned. Mention suggestions offer these bots only'
+                        can_join_calls:
+                            type: boolean
+                            description: 'The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)'
                     required:
                         - integration
                         - handle
@@ -29016,6 +30490,7 @@ components:
                         - removed
                         - can_message
                         - mentionable
+                        - can_join_calls
                     description: 'Only for a bot: the integration behind it'
                     nullable: true
             required:
@@ -37131,6 +38606,9 @@ components:
                         mentionable:
                             type: boolean
                             description: 'Mentioning the bot asks it something: it is active, integrations are on and it hears bot.mentioned. Mention suggestions offer these bots only'
+                        can_join_calls:
+                            type: boolean
+                            description: 'The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)'
                     required:
                         - integration
                         - handle
@@ -37148,6 +38626,7 @@ components:
                         - removed
                         - can_message
                         - mentionable
+                        - can_join_calls
                     description: 'Only for a bot: the integration behind it'
                     nullable: true
                 added_on:
@@ -38215,6 +39694,9 @@ components:
                         mentionable:
                             type: boolean
                             description: 'Mentioning the bot asks it something: it is active, integrations are on and it hears bot.mentioned. Mention suggestions offer these bots only'
+                        can_join_calls:
+                            type: boolean
+                            description: 'The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)'
                     required:
                         - integration
                         - handle
@@ -38232,6 +39714,7 @@ components:
                         - removed
                         - can_message
                         - mentionable
+                        - can_join_calls
                     description: 'Only for a bot: the integration behind it'
                     nullable: true
                 activation_link:
@@ -38440,6 +39923,12 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/resterrorsError'
+        error403TheCallerDidNotStartTheCallNotAllowedToManageBot:
+            description: The caller did not start the call (NotAllowedToManageBot)
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
         error403TheCallerDoesNotManageItOrTheWorkspaceHasNoDocumentsBase:
             description: The caller does not manage it, or the workspace has no documents base
             content:
@@ -38448,6 +39937,12 @@ components:
                         $ref: '#/components/schemas/resterrorsError'
         error403TheCallerNeitherCreatedTheEventNorIsInvitedToItOrChatsAreOffInTheWorkspace:
             description: The caller neither created the event nor is invited to it, or chats are off in the workspace
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
+        error403TheCallerNeitherStartedTheCallNorCreatedTheEventNotAllowedToManageBotOrIsNotInvitedToIt:
+            description: The caller neither started the call nor created the event (NotAllowedToManageBot), or is not invited to it
             content:
                 application/json:
                     schema:
@@ -38588,6 +40083,12 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/resterrorsError'
+        error404TheBotWasNotInvitedToThisCall:
+            description: The bot was not invited to this call
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
         error404TheLinkIsUnknownOrWasReplacedGuestLinkInvalid:
             description: The link is unknown, or was replaced (GuestLinkInvalid)
             content:
@@ -38654,6 +40155,18 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/resterrorsError'
+        error409TheCallerHasNoDeviceInTheCallConsentNotInCall:
+            description: The caller has no device in the call (ConsentNotInCall)
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
+        error409TheCallerHasNoDeviceInTheCallConsentNotInCallToAcceptOrNeverHadOneToRefuse:
+            description: The caller has no device in the call (ConsentNotInCall), to accept, or never had one, to refuse
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
         error409TheMemberAlreadyChoseAPasswordConflictOrIsAnIntegrationSBotManagedByIntegration:
             description: The member already chose a password (Conflict), or is an integration's bot (ManagedByIntegration)
             content:
@@ -38680,6 +40193,18 @@ components:
                         $ref: '#/components/schemas/resterrorsError'
         error409TheUserIsAnIntegrationSBotManagedFromItsIntegrationManagedByIntegration:
             description: The user is an integration's bot, managed from its integration (ManagedByIntegration)
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
+        error410TheBotLeftOrTheCallEndedConsentBotGone:
+            description: The bot left, or the call ended (ConsentBotGone)
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
+        error410TheCallEndedConsentBotGone:
+            description: The call ended (ConsentBotGone)
             content:
                 application/json:
                     schema:
@@ -38836,6 +40361,12 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/resterrorsError'
+        error503TheMediaServerOfTheCallTakesNoBotNoMediaServer:
+            description: The media server of the call takes no bot (NoMediaServer)
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
     parameters:
         AllQuery:
             name: all
@@ -38875,6 +40406,14 @@ components:
             name: board_id
             in: path
             description: Identifier of the board
+            required: true
+            schema:
+                type: string
+                format: uuid
+        BotPath:
+            name: bot
+            in: path
+            description: The id of the bot in the call's bots
             required: true
             schema:
                 type: string
@@ -39342,6 +40881,14 @@ components:
             name: task_id
             in: path
             description: Identifier of the task
+            required: true
+            schema:
+                type: string
+                format: uuid
+        TheBotSPresenceInTheCallTheIdOfCallInvitedPath:
+            name: bot
+            in: path
+            description: 'The bot''s presence in the call: the id of call.invited'
             required: true
             schema:
                 type: string

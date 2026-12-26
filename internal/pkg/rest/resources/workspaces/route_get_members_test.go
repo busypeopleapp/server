@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"busypeople.tech/server/internal/pkg/db"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/rest/resources/workspaces"
 	wsPkg "busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/pkg/types"
@@ -103,6 +104,28 @@ func Test_Resource_HandleGetMembers(t *testing.T) {
 
 		_, err := r.HandleGetMembers(t.Context(), in)
 		require.NoError(t, err)
+	})
+
+	t.Run("the bots that join calls, none while integrations are off", func(t *testing.T) {
+		r, m := getInstance(t)
+		in := workspaces.GetMembersInput{WorkspaceID: wsID, CanJoinCalls: true}
+		m.integrations.On("Availability", mock.Anything, wsID).Return(nil).Once()
+		m.ws.On("SearchMembers", mock.Anything, mock.MatchedBy(func(p wsPkg.SearchMembersParams) bool {
+			return p.CallBots
+		})).Return([]wsPkg.WorkspaceMember{}, int64(0), nil).Once()
+		_, err := r.HandleGetMembers(t.Context(), in)
+		require.NoError(t, err)
+
+		m.integrations.On("Availability", mock.Anything, wsID).Return(&integrations.UnavailableError{}).Once()
+		resp, err := r.HandleGetMembers(t.Context(), in)
+		require.NoError(t, err)
+		out, ok := resp.Response.(workspaces.WorkspaceMembersOutput)
+		require.True(t, ok)
+		assert.Empty(t, out.List)
+
+		m.integrations.On("Availability", mock.Anything, wsID).Return(db.ErrDB).Once()
+		_, err = r.HandleGetMembers(t.Context(), in)
+		require.ErrorIs(t, err, db.ErrDB)
 	})
 
 	t.Run("domain error bubbles wrapped", func(t *testing.T) {

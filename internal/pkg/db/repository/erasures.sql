@@ -183,6 +183,10 @@ WITH reactions AS (
     DELETE FROM chats_calls_participants
     WHERE workspace = sqlc.arg(workspace)::UUID AND "user" = sqlc.arg(user_id)::UUID
     RETURNING 1
+), bots_answers AS (
+    DELETE FROM chats_calls_bots_answers
+    WHERE workspace = sqlc.arg(workspace)::UUID AND "user" = sqlc.arg(user_id)::UUID
+    RETURNING 1
 ), backgrounds AS (
     DELETE FROM chats_call_backgrounds
     WHERE workspace = sqlc.arg(workspace)::UUID AND "owner" = sqlc.arg(user_id)::UUID
@@ -198,7 +202,7 @@ WITH reactions AS (
 )
 SELECT ((SELECT COUNT(1) FROM reactions) + (SELECT COUNT(1) FROM votes) + (SELECT COUNT(1) FROM members)
     + (SELECT COUNT(1) FROM bans) + (SELECT COUNT(1) FROM follows) + (SELECT COUNT(1) FROM calls)
-    + (SELECT COUNT(1) FROM backgrounds) + (SELECT COUNT(1) FROM prefs) + (SELECT COUNT(1) FROM welcomes))::BIGINT AS changed;
+    + (SELECT COUNT(1) FROM bots_answers) + (SELECT COUNT(1) FROM backgrounds) + (SELECT COUNT(1) FROM prefs) + (SELECT COUNT(1) FROM welcomes))::BIGINT AS changed;
 
 -- name: AnonymizeChats :one
 --
@@ -221,6 +225,10 @@ WITH chats_created AS (
     WHERE workspace = sqlc.arg(workspace)::UUID
       AND (started_by = sqlc.arg(user_id)::UUID OR ended_by = sqlc.arg(user_id)::UUID)
     RETURNING 1
+), bots AS (
+    UPDATE chats_calls_bots SET invited_by = NULL
+    WHERE workspace = sqlc.arg(workspace)::UUID AND invited_by = sqlc.arg(user_id)::UUID
+    RETURNING 1
 ), pins AS (
     UPDATE chats_pins SET pinned_by = NULL
     WHERE workspace = sqlc.arg(workspace)::UUID AND pinned_by = sqlc.arg(user_id)::UUID
@@ -239,7 +247,7 @@ WITH chats_created AS (
     RETURNING 1
 )
 SELECT ((SELECT COUNT(1) FROM chats_created) + (SELECT COUNT(1) FROM bans) + (SELECT COUNT(1) FROM calls)
-    + (SELECT COUNT(1) FROM pins) + (SELECT COUNT(1) FROM polls) + (SELECT COUNT(1) FROM commits)
+    + (SELECT COUNT(1) FROM bots) + (SELECT COUNT(1) FROM pins) + (SELECT COUNT(1) FROM polls) + (SELECT COUNT(1) FROM commits)
     + (SELECT COUNT(1) FROM events))::BIGINT AS changed;
 
 -- ----------------------------------------------------------------------------

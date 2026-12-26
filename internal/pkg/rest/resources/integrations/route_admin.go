@@ -371,7 +371,7 @@ func scopeDescription(loc i18n.Locale, s module.Scope) string {
 	case module.ScopeChatsRead:
 		return loc.Get("Read the channels and messages of the chats its bot is in")
 	case module.ScopeChatsWrite:
-		return loc.Get("Post and reply, react, edit or delete its own messages")
+		return loc.Get("Post and reply, react, edit or delete its own messages, and open a direct chat with a person")
 	case module.ScopePagesRead:
 		return loc.Get("Read pages and folders, their versions and comments")
 	case module.ScopePagesWrite:
@@ -384,6 +384,8 @@ func scopeDescription(loc i18n.Locale, s module.Scope) string {
 		return loc.Get("Read the workspace's files")
 	case module.ScopeFilesWrite:
 		return loc.Get("Upload files and delete the ones it uploaded")
+	case module.ScopeCallsRead:
+		return loc.Get("Join the calls its bot is invited to, and get the audio of the people who accept")
 	default:
 		return string(s)
 	}
