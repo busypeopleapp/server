@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:26+0100\n"
+"POT-Creation-Date: 2026-12-26 20:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -11563,7 +11563,7 @@ msgid "The number of the version being written"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:201
-msgid "The number of the version the content was written on, which the last save returned; 0 for a page without one. 409 (PageChanged) when someone saved another since"
+msgid "The number of the version the content was written on, which the last save returned; before the first one, the latest of GET /documents/{document_id}/versions (a new page has version 1). 409 (PageChanged) when someone saved another since"
 msgstr ""
 
 #: internal/pkg/rest/resources/settings/outputs.go:63

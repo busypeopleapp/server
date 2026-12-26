@@ -16,6 +16,7 @@ import (
 	"busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
+	wsMocks "busypeople.tech/server/testhelpers/mocks/internals/workspaces"
 )
 
 // liveWritingMigration creates the live writings.
@@ -54,6 +55,9 @@ func newLiveScene(t *testing.T) *liveScene {
 	m.broker.On("Publish", mock.Anything, mock.Anything, mock.Anything, mock.Anything).
 		Run(func(args mock.Arguments) { s.published(args.Get(2)) }).Return(types.NewIDV7Random(), nil).Maybe()
 	m.wsSettings.On("GetSetting", mock.Anything, mock.Anything, mock.Anything).Return(nil, nil).Maybe()
+	w := wsMocks.NewWorkspace(t)
+	w.On("Plan").Return(types.NullIDV7{}).Maybe()
+	m.workspaces.On("Get", mock.Anything, mock.Anything, mock.Anything).Return(w, nil).Maybe()
 	m.realtime.On("RoomMembers", mock.Anything, mock.Anything).Return([]types.IDV7{s.person}, nil).Maybe()
 	m.realtime.On("Relay", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(nil).Maybe()
 	s.exec = func(sql string, args ...any) {
@@ -145,6 +149,25 @@ func (s *liveScene) events() []string {
 	out := s.liveEvents
 	s.liveEvents = nil
 	return out
+}
+
+// Test_SaveLive_NewPage_SQL writes live a page just created: it has a version
+// already, which integrations start from.
+func Test_SaveLive_NewPage_SQL(t *testing.T) {
+	s := newLiveScene(t)
+	page, err := s.i.Create(t.Context(), documents.CreateParams{Workspace: s.ws, Name: "Minutes", Actor: &s.bot})
+	require.NoError(t, err)
+	s.page = page.ID
+	versions, total, err := s.i.ListVersions(t.Context(), documents.ListVersionsParams{Document: page.ID, Limit: 1})
+	require.NoError(t, err)
+	require.EqualValues(t, 1, total)
+	require.EqualValues(t, 1, versions[0].Version)
+
+	_, err = s.save(s.bot, 0, s.paragraph(types.NullIDV7{}, "Hello"))
+	require.ErrorIs(t, err, documents.ErrVersionConflict)
+	first := s.saved(versions[0].Version, s.paragraph(types.NullIDV7{}, "Hello"))
+	assert.EqualValues(t, 2, first.Version)
+	assert.EqualValues(t, 2, s.saved(first.Version, s.paragraph(types.NullIDV7{}, "Hello all")).Version)
 }
 
 func Test_SaveLive_SQL(t *testing.T) {

@@ -142,6 +142,7 @@ Each `Client` gets its access tokens from the installation's `token_url` (`grant
 | `CreateFolder`, `CreatePage`                    | `POST /documents/folders`, `POST /documents`                                                       | `pages:write` |
 | `PageAccess`, `SetPageAccess`                   | `GET`, `PUT /documents/{id}/access`                                                                | `pages:write` |
 | `FolderAccess`, `SetFolderAccess`               | `GET`, `PUT /documents/folders/{id}/access`                                                        | `pages:write` |
+| `LatestPageVersion`                             | `GET /documents/{id}/versions` (the first one)                                                     | `pages:read`  |
 | `SavePageLive`, `SavePage`                      | `PUT /documents/{id}/live`, `POST /documents/{id}/versions` (see [Pages](#pages))                  | `pages:write` |
 | `ListCalls`, `GetCall`, `JoinCall`, `LeaveCall` | `GET /calls/bots`, `GET /calls/bots/{id}`, `POST .../join`, `POST .../leave` (see [Calls](#calls)) | `calls:read`  |
 | `GetTask`                                       | `GET /projects/{id}/tasks/{task}`                                                                  | `tasks:read`  |
@@ -259,12 +260,13 @@ _, err = client.PostMessage(ctx, chat.ID, integration.NewMessage{Body: "Here it 
 A page updated every few seconds, such as a transcript, is written live: the saves replace one version instead of filling the history, and people with the page open see it being written.
 
 ```go
-live := client.WriteLive(page.ID, 0) // 0: the page has no version yet.
-err = live.Save(ctx, markdown)   // As often as needed.
-err = live.Finish(ctx, markdown) // The last content.
+live := client.WriteLive(page.ID, 0) // 0: from its latest version.
+err = live.Save(ctx, markdown)       // As often as needed.
+err = live.Finish(ctx, markdown)     // The last content.
 ```
 
 - **Give read access only while writing live** (`LevelView` or `LevelComment`): when a member edits the page, the next save is refused (`ErrPageLiveEdited`, then `ErrPageChanged`). Give `LevelEdit` once finished.
+- **Versions start at 1**: a page just created has an empty one, and a page made from a template more. `SavePageLive`, which `WriteLive` calls, takes the number of the last one: what the last save returned, or `LatestPageVersion` before the first.
 - **End a live writing** with `Finish`, a normal save: the page stops showing as written live, and its followers are told of the new version.
 - The page shows as written live for 1 minute after each save. With nothing new to write, save the same content again before.
 

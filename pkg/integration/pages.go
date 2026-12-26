@@ -3,6 +3,7 @@ package integration
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 	"time"
@@ -110,7 +111,8 @@ type PageVersion struct {
 	ID string `json:"id"`
 	// Page is the page's id.
 	Page string `json:"document"`
-	// Version is its number, from 1.
+	// Version is its number, from 1: the empty version a page is created
+	// with.
 	Version   int32     `json:"version"`
 	CreatedAt time.Time `json:"created_at"`
 	// Live is set on a version being written live.
@@ -148,8 +150,9 @@ type PageGuest struct {
 // LivePage writes a page live: it keeps the number of the version each
 // save starts from. Use it from one goroutine at a time.
 type LivePage struct {
-	client  *Client
-	page    string
+	client *Client
+	page   string
+	// version is 0 until the latest is read.
 	version int32
 }
 
@@ -212,8 +215,10 @@ func (c *Client) SetFolderAccess(ctx context.Context, folder string, a NewPageAc
 }
 
 // SavePageLive saves a page the integration updates every few seconds
-// (pages:write), on top of the version base (0 for a page without one).
-// The first save creates a version, the next ones replace its content.
+// (pages:write), on top of the version base: the one the last save
+// returned, or [Client.LatestPageVersion] before the first one, since a page
+// just created has a version already. The first save creates a version, the
+// next ones replace its content.
 // The page shows as written live for 1 minute after each save, or until
 // [Client.SavePage]. It is [ErrPageChanged] when someone saved another
 // version since base, and [ErrPageLiveEdited] while members edit it.
@@ -250,8 +255,25 @@ func (c *Client) SavePage(ctx context.Context, page string, content PageContent,
 	return out, nil
 }
 
-// WriteLive writes a page live, from the version base (0 for a page just
-// created).
+// LatestPageVersion reads the latest version of a page, without its content
+// (pages:read).
+func (c *Client) LatestPageVersion(ctx context.Context, page string) (*PageVersion, error) {
+	var out struct {
+		List []PageVersion `json:"list"`
+	}
+	// Newest first.
+	header := http.Header{"Range": {"items=0-0"}}
+	if err := c.do(ctx, http.MethodGet, pagePath(page)+"/versions", header, nil, &out); err != nil {
+		return nil, err
+	}
+	if len(out.List) == 0 {
+		return nil, errors.New("the page has no version")
+	}
+	return &out.List[0], nil
+}
+
+// WriteLive writes a page live, from the version base: 0 for the latest when
+// the first save is made, as for a page just created.
 func (c *Client) WriteLive(page string, base int32) *LivePage {
 	return &LivePage{client: c, page: page, version: base}
 }
@@ -269,6 +291,13 @@ func (c *Client) PageURL(page string) string {
 // Save again within a minute, even unchanged, for the page to keep
 // showing as written live.
 func (l *LivePage) Save(ctx context.Context, markdown string) error {
+	if l.version == 0 {
+		latest, err := l.client.LatestPageVersion(ctx, l.page)
+		if err != nil {
+			return err
+		}
+		l.version = latest.Version
+	}
 	v, err := l.client.SavePageLive(ctx, l.page, PageContent{Markdown: markdown}, l.version)
 	if err != nil {
 		return err
@@ -288,7 +317,8 @@ func (l *LivePage) Finish(ctx context.Context, markdown string) error {
 	return nil
 }
 
-// Version is the number of the last version saved.
+// Version is the number of the last version saved, or of the one the first
+// save starts from; 0 when it is not read yet.
 func (l *LivePage) Version() int32 {
 	return l.version
 }

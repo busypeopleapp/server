@@ -61,20 +61,24 @@ func TestLivePage(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Live saves keep one version; the last save makes another.
+	// A new page has a version, empty. Live saves keep one more; the last
+	// save makes another.
+	if v, errLatest := c.LatestPageVersion(ctx, page.ID); errLatest != nil || v.Version != 1 || v.Page != page.ID {
+		t.Fatalf("LatestPageVersion answered %+v, %v", v, errLatest)
+	}
 	live := c.WriteLive(page.ID, 0)
 	for _, text := range []string{"One", "One, two"} {
 		if err = live.Save(ctx, text); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if p := fake.Pages()[0]; !p.Live || p.Version != 1 || p.Markdown != "One, two" {
+	if p := fake.Pages()[0]; !p.Live || p.Version != 2 || p.Markdown != "One, two" {
 		t.Errorf("unexpected live page %+v", p)
 	}
 	if err = live.Finish(ctx, "One, two."); err != nil {
 		t.Fatal(err)
 	}
-	if p := fake.Pages()[0]; p.Live || p.Version != 2 || p.Markdown != "One, two." || live.Version() != 2 {
+	if p := fake.Pages()[0]; p.Live || p.Version != 3 || p.Markdown != "One, two." || live.Version() != 3 {
 		t.Errorf("unexpected page %+v", p)
 	}
 
@@ -84,8 +88,46 @@ func TestLivePage(t *testing.T) {
 		t.Errorf("Save answered %v after an edit", err)
 	}
 	fake.SetPageEdited(page.ID, true)
-	if err = c.WriteLive(page.ID, 3).Save(ctx, "More"); !errors.Is(err, integration.ErrPageLiveEdited) {
+	if err = c.WriteLive(page.ID, 4).Save(ctx, "More"); !errors.Is(err, integration.ErrPageLiveEdited) {
 		t.Errorf("Save answered %v during an edit", err)
+	}
+}
+
+// TestLivePageFromLatest writes live pages that already have a content.
+func TestLivePageFromLatest(t *testing.T) {
+	fake := integrationtest.NewServer()
+	defer fake.Close()
+	in := fake.AddInstallation("Minutes", []string{"pages:write"}, nil)
+	c := integration.NewClient(exchange(t, fake, in.ID), integration.WithHTTPClient(fake.Client()))
+	ctx := t.Context()
+	template, err := c.CreatePage(ctx, integration.NewPage{Name: "Template"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = c.SavePage(ctx, template.ID, integration.PageContent{Markdown: "Agenda"}, 0); err != nil {
+		t.Fatal(err)
+	}
+	page, err := c.CreatePage(ctx, integration.NewPage{Name: "Weekly", Template: template.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	live := c.WriteLive(page.ID, 0)
+	fake.EditPage(page.ID, "Mine")
+	if err = live.Save(ctx, "One"); err != nil || live.Version() != 4 {
+		t.Fatalf("Save answered %v, version %d", err, live.Version())
+	}
+
+	// The latest version is read once: a later edit is not written over.
+	fake.EditPage(page.ID, "Mine again")
+	for range 2 {
+		if err = live.Save(ctx, "Two"); !errors.Is(err, integration.ErrPageChanged) {
+			t.Errorf("Save answered %v after an edit", err)
+		}
+	}
+
+	missing := c.WriteLive(integrationtest.NewID(), 0)
+	if err = missing.Save(ctx, "One"); !errors.Is(err, integration.ErrNotFound) || missing.Version() != 0 {
+		t.Errorf("Save answered %v for an unknown page", err)
 	}
 }
 
