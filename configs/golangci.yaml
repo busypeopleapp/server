@@ -12,6 +12,11 @@
 
 version: "2"
 
+run:
+  # Wait for another golangci-lint instead of failing: the pre-commit hook
+  # runs go-lint and sdk-lint at the same time.
+  allow-serial-runners: true
+
 issues:
   # Maximum count of issues with the same text.
   # Set to 0 to disable.
