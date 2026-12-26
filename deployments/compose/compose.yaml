@@ -1,6 +1,6 @@
-# Example stack: the API server (SFU embedded) behind Caddy, with Valkey,
-# RabbitMQ, RustFS (S3) and Gotenberg. PostgreSQL runs on the host (apt), reached
-# at host.docker.internal. Secrets and the image tag live in .env, next to
+# Example stack: the API server (SFU embedded) and the web app behind Caddy,
+# with Valkey, RabbitMQ, RustFS (S3) and Gotenberg. PostgreSQL runs on the host (apt), reached
+# at host.docker.internal. Secrets and the image tags live in .env, next to
 # this file (see env.dist). See README.md for the setup and deploys.
 name: busypeople
 
@@ -29,14 +29,32 @@ services:
     <<: *server
     restart: unless-stopped
     depends_on: [valkey, rabbitmq, rustfs]
+    environment:
+      - REST_PUBLIC_URL=https://api.${DOMAIN}
+      # The web app's addresses: the domain, admin and the workspaces.
+      - CORS_ORIGINS=https://${DOMAIN},https://*.${DOMAIN}
     ports:
       # Media of calls (embedded SFU): SFU_UDP_PORT_MIN to SFU_UDP_PORT_MAX.
       - "${SFU_UDP_PORT_MIN}-${SFU_UDP_PORT_MAX}:${SFU_UDP_PORT_MIN}-${SFU_UDP_PORT_MAX}/udp"
 
+  # The web app: static files and its configuration, on port 8080.
+  web:
+    image: ${WEB_IMAGE}:${WEB_TAG}
+    restart: unless-stopped
+    environment:
+      - BUSYPEOPLE_API_URL=https://api.${DOMAIN}
+      - BUSYPEOPLE_APP_DOMAIN=${DOMAIN}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [internal]
+
+  # The only service on ports 80 and 443: it serves the API and the web app.
   caddy:
     image: caddy:2
     restart: unless-stopped
-    depends_on: [server]
+    depends_on: [server, web]
     environment:
       - DOMAIN=${DOMAIN}
       - ACME_EMAIL=${ACME_EMAIL}

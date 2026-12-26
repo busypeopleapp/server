@@ -1,10 +1,44 @@
-# TLS with Let's Encrypt for DOMAIN, proxied to the server
-# (REST, realtime and SFU WebSockets alike).
+# TLS with Let's Encrypt for DOMAIN and its subdomains, proxied to the server
+# (api: REST, realtime and SFU WebSockets alike) and to the web app (the rest).
+#
+# Each workspace has its own address, whose certificate is made the first time
+# someone opens it: no wildcard certificate, so no DNS provider's module.
 {
 	email {$ACME_EMAIL}
+	on_demand_tls {
+		ask http://127.0.0.1:9180/
+	}
 }
 
-{$DOMAIN} {
+# Allows a certificate for admin, api and a workspace that exists, nothing
+# else: nobody can make Caddy request certificates for made-up names.
+http://127.0.0.1:9180 {
+	@fixed vars {query.domain} admin.{$DOMAIN} api.{$DOMAIN}
+	handle @fixed {
+		respond 200
+	}
+	@workspace vars_regexp slug {query.domain} ^([a-z0-9-]+)\.{$DOMAIN}$
+	handle @workspace {
+		rewrite * /workspaces/by_slug/{re.slug.1}
+		reverse_proxy server:8000
+	}
+	handle {
+		respond 403
+	}
+}
+
+api.{$DOMAIN} {
 	encode zstd gzip
 	reverse_proxy server:8000
+}
+
+{$DOMAIN}, admin.{$DOMAIN} {
+	reverse_proxy web:8080
+}
+
+*.{$DOMAIN} {
+	tls {
+		on_demand
+	}
+	reverse_proxy web:8080
 }
