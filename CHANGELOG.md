@@ -30,6 +30,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - let integrations keep pages in their own folder and write them live ([#64](https://github.com/busypeopleapp/server/issues/64)) ([d28d569](https://github.com/busypeopleapp/server/commit/d28d56998d11511af5c0ff698946d619d2c6500a))
 - let the bots of integrations listen to calls ([#63](https://github.com/busypeopleapp/server/issues/63)) ([026ac3b](https://github.com/busypeopleapp/server/commit/026ac3b77c74abf76b075b8ddd41b086f348fef9))
 
+### Fix
+
+#### documentation
+- start the SDK's live writing from the page's latest version ([#66](https://github.com/busypeopleapp/server/issues/66)) ([8798520](https://github.com/busypeopleapp/server/commit/8798520f15646dd825b67f5fa45500f866f24fe9))
+
+#### foundation
+- start the SDK's live writing from the page's latest version ([#66](https://github.com/busypeopleapp/server/issues/66)) ([8798520](https://github.com/busypeopleapp/server/commit/8798520f15646dd825b67f5fa45500f866f24fe9))
+
+#### translations
+- start the SDK's live writing from the page's latest version ([#66](https://github.com/busypeopleapp/server/issues/66)) ([8798520](https://github.com/busypeopleapp/server/commit/8798520f15646dd825b67f5fa45500f866f24fe9))
+
 ### Test
 
 #### documentation
