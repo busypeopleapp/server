@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Test
+
+#### documentation
+- fix a flaky metric check and the lint of the pre-commit hook ([#61](https://github.com/busypeopleapp/server/issues/61)) ([2028884](https://github.com/busypeopleapp/server/commit/202888485975ad3dcfae49cd2952db0bdb486adc))
+
+#### tooling
+- fix a flaky metric check and the lint of the pre-commit hook ([#61](https://github.com/busypeopleapp/server/issues/61)) ([2028884](https://github.com/busypeopleapp/server/commit/202888485975ad3dcfae49cd2952db0bdb486adc))
+
+
 <a name="v1.14.0"></a>
 
 ## [v1.14.0] - 2026-12-26
