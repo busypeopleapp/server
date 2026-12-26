@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:43+0100\n"
+"POT-Creation-Date: 2026-12-26 10:01+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -33,10 +33,20 @@ msgstr[1] ""
 msgid "%d tasks were assigned to you in %s"
 msgstr ""
 
+#: cmd/licences/modules.go:205
+#, go-format
+msgid "%q is not an SPDX expression: %w"
+msgstr ""
+
 #: internal/pkg/settings/numbers.go:108 internal/pkg/settings/numbers.go:118
 #: internal/pkg/settings/numbers.go:128
 #, go-format
 msgid "%q: invalid value: %w"
+msgstr ""
+
+#: cmd/licences/main.go:62
+#, go-format
+msgid "%q: no name or version"
 msgstr ""
 
 #: internal/pkg/calendars/notifications.go:77
@@ -81,6 +91,11 @@ msgstr ""
 
 #: internal/pkg/customemoji/emoji.go:316
 msgid "%s deleted your emoji :%s:"
+msgstr ""
+
+#: cmd/licences/assets.go:110
+#, go-format
+msgid "%s does not tell its version of emojibase-data"
 msgstr ""
 
 #: internal/pkg/calendars/notifications.go:53
@@ -168,6 +183,11 @@ msgstr ""
 msgid "%s is a member of the workspace: invite them as a member"
 msgstr ""
 
+#: cmd/licences/npm.go:146
+#, go-format
+msgid "%s is bundled, but not in the lock file of Swagger UI"
+msgstr ""
+
 #: internal/pkg/documents/reviews.go:131
 msgid "%s is due for review"
 msgstr ""
@@ -198,6 +218,11 @@ msgstr ""
 
 #: internal/pkg/metrics/exportersettings/settings.go:54
 msgid "%s is not an IP range (CIDR)"
+msgstr ""
+
+#: cmd/licences/assets.go:74
+#, go-format
+msgid "%s is of Swagger UI %s, not %s: run ./scripts/update_swagger_ui --force"
 msgstr ""
 
 #: internal/pkg/documents/mentions.go:252
@@ -243,6 +268,8 @@ msgstr ""
 msgid "%s was waiting in the call of %s"
 msgstr ""
 
+#: cmd/licences/main.go:69 cmd/licences/main.go:72 cmd/licences/modules.go:104
+#: cmd/licences/modules.go:107 cmd/licences/modules.go:115
 #: internal/pkg/settings/list.go:148 internal/pkg/settings/list.go:181
 #: internal/pkg/settings/list.go:186 internal/pkg/settings/list.go:190
 #: internal/pkg/settings/list.go:230 internal/pkg/settings/list.go:234
@@ -274,9 +301,29 @@ msgstr ""
 msgid "%s: file has no X-BusyPeople-Domain"
 msgstr ""
 
-#: cmd/server/main.go:40
+#: cmd/licences/main.go:65
+#, go-format
+msgid "%s: listed twice"
+msgstr ""
+
+#: cmd/licences/reviewed.go:64
+#, go-format
+msgid "%s: no longer shipped, remove it from cmd/licences/reviewed.go"
+msgstr ""
+
+#: cmd/licences/modules.go:93
+#, go-format
+msgid "%s: replaced by %s: tell what changed in it"
+msgstr ""
+
+#: cmd/server/main.go:43
 #, go-format
 msgid "%s: unknown mode"
+msgstr ""
+
+#: cmd/licences/npm.go:71
+#, go-format
+msgid "%s@%s: %w"
 msgstr ""
 
 #: internal/pkg/oauth/resources.go:199
@@ -341,7 +388,8 @@ msgstr ""
 #: internal/pkg/workspacesettings/get.go:113
 #: internal/pkg/workspacesettings/get.go:116
 #: internal/pkg/workspacesettings/get.go:137
-#: internal/pkg/workspacesettings/get.go:140 internal/pkg/labels/match.go:104
+#: internal/pkg/workspacesettings/get.go:140
+#: internal/pkg/workspacesettings/get.go:154 internal/pkg/labels/match.go:104
 #: internal/pkg/labels/match.go:361 internal/pkg/projects/create.go:434
 #: internal/pkg/projects/group_member.go:291
 #: internal/pkg/projects/member.go:574 internal/pkg/projects/task.go:1644
@@ -353,7 +401,7 @@ msgstr ""
 msgid "%w: %s"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:119
+#: internal/pkg/workspacesettings/registry.go:123
 #, go-format
 msgid "%w: %s already registered"
 msgstr ""
@@ -363,22 +411,22 @@ msgstr ""
 msgid "%w: %s declared twice"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:237
+#: internal/pkg/workspacesettings/registry.go:241
 #, go-format
 msgid "%w: %s default is not a multiple of its step"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:148
+#: internal/pkg/workspacesettings/registry.go:152
 #, go-format
 msgid "%w: %s default is not valid"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:234
+#: internal/pkg/workspacesettings/registry.go:238
 #, go-format
 msgid "%w: %s default is out of its bounds"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:152
+#: internal/pkg/workspacesettings/registry.go:156
 #, go-format
 msgid "%w: %s default must be an int64, a bool or a string"
 msgstr ""
@@ -408,12 +456,12 @@ msgstr ""
 msgid "%w: %s needs %s"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:145
+#: internal/pkg/workspacesettings/registry.go:149
 #, go-format
 msgid "%w: %s needs a Normalize or Values"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:231
+#: internal/pkg/workspacesettings/registry.go:235
 #, go-format
 msgid "%w: %s needs an instance cap or a maximum"
 msgstr ""
@@ -448,27 +496,27 @@ msgstr ""
 msgid "%w: %s: %w"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:158
+#: internal/pkg/workspacesettings/registry.go:162
 #, go-format
 msgid "%w: %s: a feature is for bool settings, and registered first"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:162
+#: internal/pkg/workspacesettings/registry.go:166
 #, go-format
 msgid "%w: %s: a plan limit is for int settings, and registered first"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:115
+#: internal/pkg/workspacesettings/registry.go:119
 #, go-format
 msgid "%w: %s: its category %q is not registered"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:155
+#: internal/pkg/workspacesettings/registry.go:159
 #, go-format
 msgid "%w: %s: values are for string settings"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:209
+#: internal/pkg/workspacesettings/registry.go:213
 #, go-format
 msgid "%w: %s: values must be strings"
 msgstr ""
@@ -835,7 +883,7 @@ msgstr ""
 msgid "%w: issuer %q is not the one of its tenant"
 msgstr ""
 
-#: internal/pkg/workspacesettings/registry.go:129
+#: internal/pkg/workspacesettings/registry.go:133
 #, go-format
 msgid "%w: key and title are required"
 msgstr ""
@@ -2189,7 +2237,7 @@ msgstr ""
 msgid "broker is not started"
 msgstr ""
 
-#: internal/pkg/broker/module.go:134
+#: internal/pkg/broker/module.go:154
 msgid "broker is stopping"
 msgstr ""
 
@@ -2849,7 +2897,7 @@ msgstr ""
 msgid "failed to begin transaction: %w"
 msgstr ""
 
-#: internal/pkg/invitations/invite.go:40
+#: internal/pkg/invitations/invite.go:41
 #, go-format
 msgid "failed to build invitation mail: %w"
 msgstr ""
@@ -3157,17 +3205,17 @@ msgstr ""
 msgid "failed to check whether the SaaS manages the workspace: %w"
 msgstr ""
 
-#: internal/pkg/guests/invitations.go:536
+#: internal/pkg/guests/invitations.go:541
 #, go-format
 msgid "failed to check who invited is a member: %w"
 msgstr ""
 
-#: internal/pkg/guests/invitations.go:543
+#: internal/pkg/guests/invitations.go:548
 #, go-format
 msgid "failed to check who invited is an admin: %w"
 msgstr ""
 
-#: internal/pkg/guests/invitations.go:561
+#: internal/pkg/guests/invitations.go:566
 #, go-format
 msgid "failed to check who invited manages the page: %w"
 msgstr ""
@@ -3284,6 +3332,14 @@ msgstr ""
 #: internal/pkg/auth/classic.go:52
 #, go-format
 msgid "failed to compare the password: %w"
+msgstr ""
+
+#: internal/pkg/licences/licences.go:63 internal/pkg/licences/licences.go:69
+#: internal/pkg/rest/resources/licences/module.go:48
+#: internal/pkg/rest/resources/licences/module.go:51
+#: internal/pkg/rest/resources/licences/module.go:54
+#, go-format
+msgid "failed to compress the licences: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/mfa/factor_added.go:27
@@ -3432,7 +3488,7 @@ msgstr ""
 msgid "failed to create board: %w"
 msgstr ""
 
-#: internal/pkg/broker/module.go:113
+#: internal/pkg/broker/module.go:133
 #, go-format
 msgid "failed to create broker driver: %w"
 msgstr ""
@@ -3611,6 +3667,11 @@ msgstr ""
 msgid "failed to decode the configuration of connection %s: %w"
 msgstr ""
 
+#: internal/pkg/licences/licences.go:82
+#, go-format
+msgid "failed to decode the licences: %w"
+msgstr ""
+
 #: internal/pkg/callnodes/connection.go:275 internal/pkg/callnodes/node.go:165
 #, go-format
 msgid "failed to decode the status of call node %s: %w"
@@ -3699,6 +3760,16 @@ msgstr ""
 #: internal/pkg/connections/methods.go:35
 #, go-format
 msgid "failed to discover %s: %w"
+msgstr ""
+
+#: cmd/licences/npm.go:249
+#, go-format
+msgid "failed to download %s: %s"
+msgstr ""
+
+#: cmd/licences/npm.go:241 cmd/licences/npm.go:245 cmd/licences/npm.go:253
+#, go-format
+msgid "failed to download %s: %w"
 msgstr ""
 
 #: internal/pkg/renders/module.go:207
@@ -3949,9 +4020,20 @@ msgstr ""
 msgid "failed to encode the credential: %w"
 msgstr ""
 
+#: internal/pkg/licences/licences.go:66
+#: internal/pkg/rest/resources/licences/module.go:43
+#, go-format
+msgid "failed to encode the licences: %w"
+msgstr ""
+
 #: internal/pkg/callnodes/connection.go:471
 #, go-format
 msgid "failed to encode the load of a node: %w"
+msgstr ""
+
+#: cmd/licences/npm.go:86
+#, go-format
+msgid "failed to encode the packages: %w"
 msgstr ""
 
 #: internal/pkg/mermaid/placeholder.go:42
@@ -4072,6 +4154,11 @@ msgstr ""
 #: cmd/inputs/main.go:58
 #, go-format
 msgid "failed to find module info: %w"
+msgstr ""
+
+#: cmd/licences/modules.go:134
+#, go-format
+msgid "failed to find the licence files: %w"
 msgstr ""
 
 #: internal/pkg/mcp/tools_calendars.go:558
@@ -4309,7 +4396,7 @@ msgstr ""
 msgid "failed to get a custom emoji's image: %w"
 msgstr ""
 
-#: internal/pkg/invitations/invite.go:50
+#: internal/pkg/invitations/invite.go:51
 #, go-format
 msgid "failed to get activation token: %w"
 msgstr ""
@@ -4633,7 +4720,7 @@ msgstr ""
 msgid "failed to get user: %w"
 msgstr ""
 
-#: internal/pkg/invitations/invite.go:54
+#: internal/pkg/invitations/invite.go:55
 #, go-format
 msgid "failed to get workspace URL: %w"
 msgstr ""
@@ -4700,7 +4787,7 @@ msgstr ""
 msgid "failed to hash password: %w"
 msgstr ""
 
-#: internal/pkg/rest/server.go:26
+#: internal/pkg/rest/server.go:35
 #, go-format
 msgid "failed to initialize a stdlib logger: %w"
 msgstr ""
@@ -5125,7 +5212,7 @@ msgstr ""
 msgid "failed to list workspace settings: %w"
 msgstr ""
 
-#: internal/pkg/sfu/module.go:163
+#: internal/pkg/rest/server.go:39 internal/pkg/sfu/module.go:175
 #, go-format
 msgid "failed to listen on %s: %w"
 msgstr ""
@@ -5163,6 +5250,11 @@ msgstr ""
 #: internal/pkg/i18n/load.go:50
 #, go-format
 msgid "failed to load locale %q: %w"
+msgstr ""
+
+#: cmd/licences/modules.go:60
+#, go-format
+msgid "failed to load the known licences: %w"
 msgstr ""
 
 #: internal/pkg/mermaid/placeholder.go:23
@@ -5214,7 +5306,7 @@ msgstr ""
 msgid "failed to load the workspace: %w"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:227
+#: internal/pkg/workspacesettings/get.go:241
 #, go-format
 msgid "failed to load workspace settings: %w"
 msgstr ""
@@ -5304,6 +5396,11 @@ msgstr ""
 #: internal/pkg/rest/resources/projects/route_put_task_position.go:69
 #, go-format
 msgid "failed to move task: %w"
+msgstr ""
+
+#: cmd/licences/modules.go:174
+#, go-format
+msgid "failed to name a licence: %w"
 msgstr ""
 
 #: internal/pkg/documents/comments.go:484
@@ -5761,6 +5858,7 @@ msgstr ""
 #: internal/pkg/rest/resources/integrations/route_deliveries.gen.go:73
 #: internal/pkg/rest/resources/integrations/route_public.gen.go:33
 #: internal/pkg/rest/resources/integrations/route_public.gen.go:70
+#: internal/pkg/rest/resources/licences/route_get.gen.go:33
 #: internal/pkg/rest/resources/mfa/route_delete_factor.gen.go:38
 #: internal/pkg/rest/resources/mfa/route_delete_reset.gen.go:38
 #: internal/pkg/rest/resources/mfa/route_delete_trusted_browser.gen.go:38
@@ -6315,8 +6413,8 @@ msgstr ""
 msgid "failed to reach the API: %w"
 msgstr ""
 
-#: cmd/locales-update/main.go:45 internal/pkg/connections/saml.go:112
-#: internal/pkg/signin/settings.go:73
+#: cmd/licences/assets.go:71 cmd/locales-update/main.go:45
+#: internal/pkg/connections/saml.go:112 internal/pkg/signin/settings.go:73
 #, go-format
 msgid "failed to read %s: %w"
 msgstr ""
@@ -6352,6 +6450,11 @@ msgstr ""
 msgid "failed to read a documents setting: %w"
 msgstr ""
 
+#: cmd/licences/modules.go:147 cmd/licences/modules.go:169
+#, go-format
+msgid "failed to read a licence: %w"
+msgstr ""
+
 #: internal/pkg/oauth/logoimage.go:73 internal/pkg/oauth/logoimage.go:80
 #, go-format
 msgid "failed to read a logo: %w"
@@ -6377,6 +6480,11 @@ msgstr ""
 msgid "failed to read a restriction: %w"
 msgstr ""
 
+#: cmd/licences/reviewed.go:40
+#, go-format
+msgid "failed to read a reviewed licence: %w"
+msgstr ""
+
 #: internal/pkg/realtime/rooms.go:57
 #, go-format
 msgid "failed to read a room: %w"
@@ -6390,6 +6498,11 @@ msgstr ""
 #: internal/pkg/integrations/manifest.go:138
 #, go-format
 msgid "failed to read a stored manifest: %w"
+msgstr ""
+
+#: cmd/licences/assets.go:126
+#, go-format
+msgid "failed to read a third-party file: %w"
 msgstr ""
 
 #: internal/pkg/documents/import_busypeople.go:761
@@ -6660,8 +6773,8 @@ msgstr ""
 msgid "failed to read the calls per minute: %w"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:262
-#: internal/pkg/workspacesettings/get.go:295
+#: internal/pkg/workspacesettings/get.go:276
+#: internal/pkg/workspacesettings/get.go:309
 #, go-format
 msgid "failed to read the cap of %s: %w"
 msgstr ""
@@ -6835,6 +6948,11 @@ msgstr ""
 msgid "failed to read the latest version: %w"
 msgstr ""
 
+#: internal/pkg/licences/licences.go:78
+#, go-format
+msgid "failed to read the licences: %w"
+msgstr ""
+
 #: internal/pkg/mcp/tools_documents.go:283
 #: internal/pkg/mcp/tools_documents.go:434
 #: internal/pkg/mcp/tools_documents.go:465
@@ -6854,6 +6972,11 @@ msgstr ""
 #: internal/pkg/realtime/changes/replay.go:122
 #, go-format
 msgid "failed to read the live changes: %w"
+msgstr ""
+
+#: cmd/licences/npm.go:129
+#, go-format
+msgid "failed to read the lock file of Swagger UI: %w"
 msgstr ""
 
 #: internal/pkg/chats/private.go:148
@@ -6902,6 +7025,17 @@ msgstr ""
 #: internal/pkg/saas/owner.go:65
 #, go-format
 msgid "failed to read the owner's membership: %w"
+msgstr ""
+
+#: cmd/licences/npm.go:166 cmd/licences/npm.go:189 cmd/licences/npm.go:198
+#: cmd/licences/npm.go:207
+#, go-format
+msgid "failed to read the package: %w"
+msgstr ""
+
+#: cmd/licences/modules.go:231
+#, go-format
+msgid "failed to read the packages compiled: %w"
 msgstr ""
 
 #: cmd/seed/notifications.go:151
@@ -6991,9 +7125,9 @@ msgstr ""
 msgid "failed to read the team: %w"
 msgstr ""
 
-#: internal/pkg/workhours/location.go:21 internal/pkg/workhours/module.go:107
-#: internal/pkg/workhours/module.go:255 internal/pkg/guests/invitations.go:177
-#: internal/pkg/invitations/invite.go:34
+#: internal/pkg/workhours/location.go:19 internal/pkg/workhours/module.go:107
+#: internal/pkg/workhours/module.go:255 internal/pkg/guests/invitations.go:178
+#: internal/pkg/invitations/invite.go:35
 #: internal/pkg/rest/resources/workspaces/route_post_invitation.go:178
 #: internal/pkg/rest/resources/users/route_recover_post.go:138
 #, go-format
@@ -7089,8 +7223,8 @@ msgstr ""
 msgid "failed to read the workspace's password switch: %w"
 msgstr ""
 
-#: internal/pkg/workspacesettings/get.go:158
-#: internal/pkg/workspacesettings/get.go:244
+#: internal/pkg/workspacesettings/get.go:172
+#: internal/pkg/workspacesettings/get.go:258
 #: internal/pkg/guests/availability.go:55 internal/pkg/calendars/module.go:217
 #: internal/pkg/oauth/resources.go:173
 #: internal/pkg/integrations/integration.go:141
@@ -7196,6 +7330,11 @@ msgstr ""
 #: internal/pkg/rest/resources/workspaces/route_connections.go:219
 #, go-format
 msgid "failed to read whether the identity provider is available: %w"
+msgstr ""
+
+#: internal/pkg/workhours/location.go:42
+#, go-format
+msgid "failed to read whether the time zone is set: %w"
 msgstr ""
 
 #: internal/pkg/guests/availability.go:62
@@ -7625,7 +7764,7 @@ msgstr ""
 msgid "failed to send a %s message: %w"
 msgstr ""
 
-#: internal/pkg/invitations/invite.go:43
+#: internal/pkg/invitations/invite.go:44
 #, go-format
 msgid "failed to send invitation mail: %w"
 msgstr ""
@@ -7783,9 +7922,19 @@ msgstr ""
 msgid "failed to start the sign-in: %w"
 msgstr ""
 
+#: internal/pkg/runner/runner.go:91
+#, go-format
+msgid "failed to start: %w"
+msgstr ""
+
 #: cmd/locales-update/main.go:97
 #, go-format
 msgid "failed to stat %s: %w"
+msgstr ""
+
+#: internal/pkg/runner/runner.go:56
+#, go-format
+msgid "failed to stop: %w"
 msgstr ""
 
 #: internal/pkg/realtime/changes/record.go:57
@@ -7858,7 +8007,7 @@ msgstr ""
 msgid "failed to sum file bytes in workspace: %w"
 msgstr ""
 
-#: internal/pkg/guests/invitations.go:463
+#: internal/pkg/guests/invitations.go:468
 #, go-format
 msgid "failed to take a guest out of a call: %w"
 msgstr ""
@@ -9313,6 +9462,11 @@ msgstr ""
 msgid "give up to 8 addresses that start with turn: or turns:"
 msgstr ""
 
+#: cmd/licences/modules.go:283
+#, go-format
+msgid "go %s failed: %w: %s"
+msgstr ""
+
 #: cmd/inputs/main.go:437
 msgid "go.mod not found"
 msgstr ""
@@ -10501,6 +10655,11 @@ msgstr ""
 msgid "message too long"
 msgstr ""
 
+#: internal/pkg/broker/receiver.go:197
+#, go-format
+msgid "messages are still being handled: %w"
+msgstr ""
+
 #: internal/pkg/rest/resources/documents/errors.go:49
 msgid "messages of private chats cannot be quoted in documents"
 msgstr ""
@@ -10698,6 +10857,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/e2ee/module.go:120
 msgid "no key backup yet"
+msgstr ""
+
+#: internal/pkg/licences/licences.go:18
+msgid "no licences embedded (missing make generate?)"
 msgstr ""
 
 #: internal/pkg/oauth/oauth.go:99
@@ -11431,6 +11594,10 @@ msgstr ""
 msgid "oauth is stopping"
 msgstr ""
 
+#: cmd/licences/main.go:83
+msgid "one of -check, -o and -swagger is required"
+msgstr ""
+
 #: internal/pkg/rest/resources/projects/module.go:532
 #: internal/pkg/rest/resources/projects/route_post.go:85
 msgid "one or more users are not members of this workspace"
@@ -11799,7 +11966,7 @@ msgstr ""
 msgid "realtime is disabled"
 msgstr ""
 
-#: internal/pkg/realtime/module.go:146
+#: internal/pkg/realtime/module.go:147
 msgid "realtime is stopping"
 msgstr ""
 
@@ -11824,6 +11991,11 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_reminders.go:290
 #: internal/pkg/rest/resources/documents/route_reminders.go:291
 msgid "reminders of private chats take no note"
+msgstr ""
+
+#: internal/pkg/runner/runner.go:72
+#, go-format
+msgid "requests in progress were cut: %w"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_patch.go:30
@@ -11902,10 +12074,6 @@ msgstr ""
 #: internal/pkg/broker/sender.go:159
 #, go-format
 msgid "sender for channel %s already registered"
-msgstr ""
-
-#: internal/pkg/rest/server.go:112
-msgid "server did not stop in time"
 msgstr ""
 
 #: internal/pkg/cachestore/cachestore.go:51
@@ -12114,6 +12282,10 @@ msgstr ""
 msgid "steps are not based on the latest version"
 msgstr ""
 
+#: internal/pkg/runner/runner.go:23
+msgid "stopped by a second signal"
+msgstr ""
+
 #: internal/pkg/storage/storer/driver.go:63
 #, go-format
 msgid "storage %q: %w"
@@ -12236,6 +12408,11 @@ msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_domains.go:66
 msgid "the DNS did not answer"
+msgstr ""
+
+#: cmd/licences/modules.go:274
+#, go-format
+msgid "the Go standard library: %w"
 msgstr ""
 
 #: internal/pkg/gotenberg/module.go:39
@@ -12449,6 +12626,10 @@ msgstr ""
 msgid "the owner's email address is not in a domain the workspace allows"
 msgstr ""
 
+#: cmd/licences/npm.go:178
+msgid "the package does not match its published integrity"
+msgstr ""
+
 #: internal/pkg/documents/links.go:21
 #: internal/pkg/rest/resources/documents/access.go:217
 msgid "the page already lives in this folder"
@@ -12496,6 +12677,10 @@ msgstr ""
 
 #: internal/pkg/signin/settings.go:26
 msgid "the provider's credentials are missing"
+msgstr ""
+
+#: cmd/licences/npm.go:140
+msgid "the release no longer tells what its bundles include: check its files"
 msgstr ""
 
 #: internal/pkg/documents/reminders_list.go:69
@@ -12980,6 +13165,11 @@ msgstr ""
 msgid "unhandled setting type"
 msgstr ""
 
+#: cmd/licences/modules.go:208
+#, go-format
+msgid "unknown SPDX licences %q"
+msgstr ""
+
 #: internal/pkg/signin/app.go:113
 #, go-format
 msgid "unknown app intent %q"
@@ -12990,7 +13180,7 @@ msgstr ""
 msgid "unknown bit size"
 msgstr ""
 
-#: internal/pkg/broker/module.go:110
+#: internal/pkg/broker/module.go:130
 #, go-format
 msgid "unknown broker driver: %s"
 msgstr ""
@@ -14438,7 +14628,7 @@ msgctxt "setting category description"
 msgid "What happens to the workspaces deleted on this instance"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:42
+#: internal/pkg/workhours/settings.go:43
 msgctxt "setting category description"
 msgid "What members cannot do outside the workspace's working hours"
 msgstr ""
@@ -14571,7 +14761,7 @@ msgctxt "setting category title"
 msgid "Sign-in"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:41
+#: internal/pkg/workhours/settings.go:42
 msgctxt "setting category title"
 msgid "Working hours"
 msgstr ""
@@ -14962,7 +15152,7 @@ msgid ""
 "Empty, no contact is given"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:57
+#: internal/pkg/workhours/settings.go:59
 msgctxt "setting description"
 msgid ""
 "IANA time zone of the workspace, its working hours are in (e.g. Europe/Paris)"
@@ -15402,21 +15592,21 @@ msgctxt "setting description"
 msgid "Personal, shared and project calendars and invitations"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:69
+#: internal/pkg/workhours/settings.go:71
 msgctxt "setting description"
 msgid ""
 "Refuse calendar events outside working hours, but those over several days "
 "and all-day ones, except for the exempt members"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:78
+#: internal/pkg/workhours/settings.go:80
 msgctxt "setting description"
 msgid ""
 "Refuse starting or joining calls outside working hours, except for the "
 "exempt members; calls going on are not ended"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:90
+#: internal/pkg/workhours/settings.go:92
 msgctxt "setting description"
 msgid ""
 "Refuse writing in chats outside working hours (messages, edits, deletions, "
@@ -15761,17 +15951,17 @@ msgctxt "setting title"
 msgid "Authenticator apps"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:65
+#: internal/pkg/workhours/settings.go:67
 msgctxt "setting title"
 msgid "Block calendar events outside working hours"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:77
+#: internal/pkg/workhours/settings.go:79
 msgctxt "setting title"
 msgid "Block calls outside working hours"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:86
+#: internal/pkg/workhours/settings.go:88
 msgctxt "setting title"
 msgid "Block chat messages outside working hours"
 msgstr ""
@@ -16440,7 +16630,7 @@ msgctxt "setting title"
 msgid "Thumbnail widths"
 msgstr ""
 
-#: internal/pkg/workhours/settings.go:56
+#: internal/pkg/workhours/settings.go:58
 msgctxt "setting title"
 msgid "Time zone"
 msgstr ""

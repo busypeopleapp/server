@@ -10276,6 +10276,40 @@ paths:
                     $ref: '#/components/responses/error503'
             security:
                 - authentifiedWorkspaceAdmin: []
+    /licences:
+        get:
+            tags:
+                - licences
+            summary: List third-party licences
+            description: 'Lists the third-party packages the server, the SFU and the TURN server ship, each with the full text of its licence. The list only changes with the version of the server: the response has an ETag'
+            operationId: licences--get
+            parameters:
+                - name: If-None-Match
+                  in: header
+                  description: 'ETag of the list the client has: 304 while it is still the same'
+                  required: false
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: Third-party packages the server ships
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/licencesListOutput'
+                "304":
+                    description: The list is still the one of If-None-Match
+                "400":
+                    $ref: '#/components/responses/error400'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security: []
     /users/me/mfa:
         get:
             tags:
@@ -30052,6 +30086,48 @@ components:
                         $ref: '#/components/schemas/integrationsCallOutput'
             required:
                 - list
+        licencesLicenceOutput:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: Name of the package
+                    example: github.com/example/module
+                version:
+                    type: string
+                    description: Version shipped
+                    example: v1.2.3
+                licence:
+                    type: string
+                    description: 'SPDX licence expression: an identifier, or several joined with AND or OR'
+                    example: MIT
+                source:
+                    type: string
+                    description: URL of the source of this version; empty when unknown
+                    example: https://github.com/example/module/tree/v1.2.3
+                modification:
+                    type: string
+                    description: What BusyPeople changed in the package, in English; empty when nothing
+                text:
+                    type: string
+                    description: Full text of the licences, then of the NOTICE files when there are some, in plain text
+            required:
+                - name
+                - version
+                - licence
+                - source
+                - modification
+                - text
+        licencesListOutput:
+            type: object
+            properties:
+                licences:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/licencesLicenceOutput'
+                    description: Third-party packages shipped, sorted by name
+            required:
+                - licences
         mfaFactorOutput:
             type: object
             properties:
@@ -39434,6 +39510,7 @@ tags:
     - name: guests
     - name: home
     - name: integrations
+    - name: licences
     - name: monitoring
     - name: notifications
     - name: oauth

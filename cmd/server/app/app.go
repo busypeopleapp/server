@@ -77,6 +77,7 @@ import (
 	homeResource "busypeople.tech/server/internal/pkg/rest/resources/home"
 	identitiesResource "busypeople.tech/server/internal/pkg/rest/resources/identities"
 	integrationsResource "busypeople.tech/server/internal/pkg/rest/resources/integrations"
+	licencesResource "busypeople.tech/server/internal/pkg/rest/resources/licences"
 	mfaResource "busypeople.tech/server/internal/pkg/rest/resources/mfa"
 	"busypeople.tech/server/internal/pkg/rest/resources/monitoring"
 	notificationsResource "busypeople.tech/server/internal/pkg/rest/resources/notifications"
@@ -251,6 +252,7 @@ func serverModules() []fx.Option {
 		homeResource.Module,
 		identitiesResource.Module,
 		integrationsResource.Module,
+		licencesResource.Module,
 		mcp.Module,
 		mfaResource.Module,
 		monitoring.Module,

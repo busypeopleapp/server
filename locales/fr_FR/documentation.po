@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 20:00+0100\n"
+"POT-Creation-Date: 2026-12-26 09:52+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -3017,6 +3017,11 @@ msgstr "Durée en millisecondes, jusqu’à 15 minutes"
 msgid "ETag of the copy the browser has"
 msgstr "ETag de la copie qu’a le navigateur"
 
+#: internal/pkg/rest/resources/licences/inputs.go:11
+msgid "ETag of the list the client has: 304 while it is still the same"
+msgstr ""
+"ETag de la liste que possède le client : 304 tant qu’elle n’a pas changé"
+
 #: internal/pkg/rest/resources/e2ee/outputs.go:25
 msgid "Ed25519 public key (base64)"
 msgstr "Clé publique Ed25519 (base64)"
@@ -3905,6 +3910,14 @@ msgstr "De 0 (affichée en premier) à 5 (en dernier)"
 msgid "From when it takes people: 15 minutes before the start"
 msgstr ""
 "À partir de quand il accueille des personnes : 15 minutes avant le début"
+
+#: internal/pkg/rest/resources/licences/outputs.go:19
+msgid ""
+"Full text of the licences, then of the NOTICE files when there are some, in "
+"plain text"
+msgstr ""
+"Texte intégral des licences, puis des fichiers NOTICE s’il y en a, en texte "
+"brut"
 
 #: internal/pkg/rest/resources/chats/outputs.go:49
 msgid ""
@@ -7114,6 +7127,10 @@ msgstr "Lister la corbeille"
 msgid "List the workspace's guests"
 msgstr "Lister les invités de l’espace de travail"
 
+#: internal/pkg/rest/resources/licences/route_get.go:40
+msgid "List third-party licences"
+msgstr "Lister les licences tierces"
+
 #: internal/pkg/rest/resources/documents/route_start_here_teams.go:205
 msgid "List what I read first"
 msgstr "Lister ce que je lis en premier"
@@ -7537,6 +7554,16 @@ msgstr ""
 "moment ; sprint=current celles du sprint en cours de leur projet. Chaque "
 "tâche est donnée comme les autres listes de tâches, sauf project : son id, "
 "son nom et son slug."
+
+#: internal/pkg/rest/resources/licences/route_get.go:42
+msgid ""
+"Lists the third-party packages the server, the SFU and the TURN server ship, "
+"each with the full text of its licence. The list only changes with the "
+"version of the server: the response has an ETag"
+msgstr ""
+"Liste les paquets tiers distribués avec le serveur, le SFU et le serveur "
+"TURN, chacun avec le texte intégral de sa licence. La liste ne change "
+"qu’avec la version du serveur : la réponse a un ETag"
 
 #: internal/pkg/rest/resources/documents/route_navigation.go:211
 msgid ""
@@ -8457,6 +8484,10 @@ msgstr "Nom du nœud, unique"
 #: internal/pkg/rest/resources/guest/outputs.go:21
 msgid "Name of the organizer"
 msgstr "Nom de l’organisateur"
+
+#: internal/pkg/rest/resources/licences/outputs.go:14
+msgid "Name of the package"
+msgstr "Nom du paquet"
 
 #: internal/pkg/rest/resources/projects/outputs.go:227
 msgid "Name of the page"
@@ -12224,6 +12255,13 @@ msgstr "SFU : ses appels en cours"
 msgid "SFU: the devices in its calls"
 msgstr "SFU : les appareils dans ses appels"
 
+#: internal/pkg/rest/resources/licences/outputs.go:16
+msgid ""
+"SPDX licence expression: an identifier, or several joined with AND or OR"
+msgstr ""
+"Expression de licence SPDX : un identifiant, ou plusieurs reliés par AND ou "
+"OR"
+
 #: internal/pkg/rest/callsrest/callsrest.go:58
 msgid "STUN and TURN servers; absent until configured"
 msgstr "Serveurs STUN et TURN ; absents tant qu’ils ne sont pas configurés"
@@ -15271,6 +15309,10 @@ msgstr ""
 msgid "The link is unknown, or was replaced (GuestLinkInvalid)"
 msgstr "Le lien est inconnu, ou a été remplacé (GuestLinkInvalid)"
 
+#: internal/pkg/rest/resources/licences/route_get.go:38
+msgid "The list is still the one of If-None-Match"
+msgstr "La liste est toujours celle de If-None-Match"
+
 #: internal/pkg/rest/resources/documents/outputs.go:605
 msgid "The lists the page comes from, in list order"
 msgstr "Les listes d'où vient la page, dans l'ordre des listes"
@@ -16758,6 +16800,14 @@ msgstr ""
 msgid "They removed the invitation from their calendar (declining it)"
 msgstr "Il a retiré l’invitation de son calendrier (en la refusant)"
 
+#: internal/pkg/rest/resources/licences/outputs.go:9
+msgid "Third-party packages shipped, sorted by name"
+msgstr "Paquets tiers distribués, triés par nom"
+
+#: internal/pkg/rest/resources/licences/route_get.go:33
+msgid "Third-party packages the server ships"
+msgstr "Paquets tiers distribués avec le serveur"
+
 #: internal/pkg/rest/resources/exports/route_exports.go:81
 msgid "This data was exported less than an hour ago (RateLimit)"
 msgstr "Ces données ont été exportées il y a moins d'une heure (RateLimit)"
@@ -17140,6 +17190,10 @@ msgstr "Type de l'erreur"
 #: internal/pkg/rest/resources/realtime/outputs.go:34
 msgid "Type of the frame, such as project.event"
 msgstr "Type de la trame, par exemple project.event"
+
+#: internal/pkg/rest/resources/licences/outputs.go:17
+msgid "URL of the source of this version; empty when unknown"
+msgstr "URL des sources de cette version ; vide si elle est inconnue"
 
 #: internal/pkg/rest/resources/projects/outputs.go:243
 msgid "URL-friendly identifier of the project"
@@ -17796,6 +17850,10 @@ msgstr "Version de la clé de sauvegarde ; une nouvelle clé vide la sauvegarde"
 msgid "Version of the server"
 msgstr "Version du serveur"
 
+#: internal/pkg/rest/resources/licences/outputs.go:15
+msgid "Version shipped"
+msgstr "Version distribuée"
+
 #: internal/pkg/rest/resources/documents/route_versions.go:122
 msgid "Versions, newest first"
 msgstr "Versions, les plus récentes d’abord"
@@ -17833,6 +17891,11 @@ msgstr ""
 #: internal/pkg/rest/resources/chats/outputs.go:478
 msgid "Welcomes, oldest first"
 msgstr "Welcomes, du plus ancien au plus récent"
+
+#: internal/pkg/rest/resources/licences/outputs.go:18
+msgid "What BusyPeople changed in the package, in English; empty when nothing"
+msgstr ""
+"Ce que BusyPeople a modifié dans le paquet, en anglais ; vide s’il n’y a rien"
 
 #: internal/pkg/rest/resources/sessions/inputs.go:55
 msgid ""

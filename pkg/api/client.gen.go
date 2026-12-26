@@ -10323,6 +10323,41 @@ type LabelsrestValuePatchBody struct {
 	Short *string `json:"short"`
 }
 
+// LicencesLicenceOutput defines model for licencesLicenceOutput.
+type LicencesLicenceOutput struct {
+	// Licence SPDX licence expression: an identifier, or several joined with AND or OR
+	//
+	// Example: MIT
+	Licence string `json:"licence"`
+
+	// Modification What BusyPeople changed in the package, in English; empty when nothing
+	Modification string `json:"modification"`
+
+	// Name Name of the package
+	//
+	// Example: github.com/example/module
+	Name string `json:"name"`
+
+	// Source URL of the source of this version; empty when unknown
+	//
+	// Example: https://github.com/example/module/tree/v1.2.3
+	Source string `json:"source"`
+
+	// Text Full text of the licences, then of the NOTICE files when there are some, in plain text
+	Text string `json:"text"`
+
+	// Version Version shipped
+	//
+	// Example: v1.2.3
+	Version string `json:"version"`
+}
+
+// LicencesListOutput defines model for licencesListOutput.
+type LicencesListOutput struct {
+	// Licences Third-party packages shipped, sorted by name
+	Licences []LicencesLicenceOutput `json:"licences"`
+}
+
 // MfaConfirmOutput defines model for mfaConfirmOutput.
 type MfaConfirmOutput struct {
 	Factor struct {
@@ -17678,6 +17713,12 @@ type IntegrationsIdWebhooksResumePostParams struct {
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
+// LicencesGetParams defines parameters for LicencesGet.
+type LicencesGetParams struct {
+	// IfNoneMatch ETag of the list the client has: 304 while it is still the same
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
 // NotificationsGetParams defines parameters for NotificationsGet.
 type NotificationsGetParams struct {
 	// Unread Only the unread ones
@@ -22596,6 +22637,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /integrations/{id}/webhooks/resume (the `IntegrationsIdWebhooksResumePost` operationId).
 	IntegrationsIdWebhooksResumePost(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdWebhooksResumePostParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LicencesGet List third-party licences
+	//
+	// Lists the third-party packages the server, the SFU and the TURN server ship, each with the full text of its licence. The list only changes with the version of the server: the response has an ETag
+	//
+	// Corresponds with GET /licences (the `LicencesGet` operationId).
+	LicencesGet(ctx context.Context, params *LicencesGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// MonitoringVersionGet Tells the version of the server
 	//
@@ -31633,6 +31681,23 @@ func (c *Client) IntegrationsIdSetupPost(ctx context.Context, id IntegrationIdPa
 // Corresponds with POST /integrations/{id}/webhooks/resume (the `IntegrationsIdWebhooksResumePost` operationId).
 func (c *Client) IntegrationsIdWebhooksResumePost(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdWebhooksResumePostParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewIntegrationsIdWebhooksResumePostRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// LicencesGet List third-party licences
+//
+// Lists the third-party packages the server, the SFU and the TURN server ship, each with the full text of its licence. The list only changes with the version of the server: the response has an ETag
+//
+// Corresponds with GET /licences (the `LicencesGet` operationId).
+func (c *Client) LicencesGet(ctx context.Context, params *LicencesGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLicencesGetRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -52426,6 +52491,48 @@ func NewIntegrationsIdWebhooksResumePostRequest(server string, id IntegrationIdP
 	return req, nil
 }
 
+// NewLicencesGetRequest constructs an http.Request for the LicencesGet method
+func NewLicencesGetRequest(server string, params *LicencesGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/licences"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfNoneMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewMonitoringVersionGetRequest constructs an http.Request for the MonitoringVersionGet method
 func NewMonitoringVersionGetRequest(server string) (*http.Request, error) {
 	var err error
@@ -69057,6 +69164,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /integrations/{id}/webhooks/resume (the `IntegrationsIdWebhooksResumePost` operationId).
 	IntegrationsIdWebhooksResumePostWithResponse(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdWebhooksResumePostParams, reqEditors ...RequestEditorFn) (*IntegrationsIdWebhooksResumePostResponse, error)
+
+	// LicencesGetWithResponse List third-party licences
+	//
+	// Lists the third-party packages the server, the SFU and the TURN server ship, each with the full text of its licence. The list only changes with the version of the server: the response has an ETag
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /licences (the `LicencesGet` operationId).
+	LicencesGetWithResponse(ctx context.Context, params *LicencesGetParams, reqEditors ...RequestEditorFn) (*LicencesGetResponse, error)
 
 	// MonitoringVersionGetWithResponse Tells the version of the server
 	//
@@ -97319,6 +97435,82 @@ func (r IntegrationsIdWebhooksResumePostResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r IntegrationsIdWebhooksResumePostResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type LicencesGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *LicencesListOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r LicencesGetResponse) GetJSON200() *LicencesListOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r LicencesGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r LicencesGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r LicencesGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r LicencesGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r LicencesGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r LicencesGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r LicencesGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LicencesGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r LicencesGetResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -126190,6 +126382,21 @@ func (c *ClientWithResponses) IntegrationsIdWebhooksResumePostWithResponse(ctx c
 	return ParseIntegrationsIdWebhooksResumePostResponse(rsp)
 }
 
+// LicencesGetWithResponse List third-party licences
+//
+// Lists the third-party packages the server, the SFU and the TURN server ship, each with the full text of its licence. The list only changes with the version of the server: the response has an ETag
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /licences (the `LicencesGet` operationId).
+func (c *ClientWithResponses) LicencesGetWithResponse(ctx context.Context, params *LicencesGetParams, reqEditors ...RequestEditorFn) (*LicencesGetResponse, error) {
+	rsp, err := c.LicencesGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLicencesGetResponse(rsp)
+}
+
 // MonitoringVersionGetWithResponse Tells the version of the server
 //
 // Returns the version of the server, a semantic version (v1.2.3): a client checks with it that it speaks the same API, the same major version, with no route it does not know of.
@@ -153473,6 +153680,70 @@ func ParseIntegrationsIdWebhooksResumePostResponse(rsp *http.Response) (*Integra
 			return nil, err
 		}
 		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLicencesGetResponse parses an HTTP response from a LicencesGetWithResponse call
+func ParseLicencesGetResponse(rsp *http.Response) (*LicencesGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LicencesGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LicencesListOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 304:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error500

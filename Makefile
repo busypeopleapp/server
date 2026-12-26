@@ -26,7 +26,7 @@ LDFLAGS            := -X busypeople.tech/server/pkg/version.semver=$(VERSION) \
 
 .PHONY: install-hooks check-generated license-check licenses clean-bin go-clean go-check go-deps go-generate \
         go-format go-lint verify-modules go-test go-doc go-cover sql-lint sql-generate sdk-lint sdk-test \
-        mocks api-client api-client-check i18n-update go-build-platforms go-build image-binaries $(PLATFORMS) \
+        licences-generate mocks api-client api-client-check i18n-update go-build-platforms go-build image-binaries $(PLATFORMS) \
         db-migrate db-reset db-next db-prev changelog release-notes swagger-ui-update \
         build checks clean deps generate lint prepare test ci
 
@@ -80,15 +80,26 @@ api-client-check: api-client
 		exit 1; \
 	fi
 
+# Lists the third-party packages the released binaries ship, with their
+# license texts (cmd/licences), in internal/pkg/licences/licences.gen.go,
+# which GET /licences serves. Needs the code go-generate and sql-generate
+# write: it lists what the binaries import.
+licences-generate: go-check
+	@echo ">> Listing the third-party licences"
+	@$(GO) run ./cmd/licences -o internal/pkg/licences/licences.gen.go
+
 # Licenses of the modules compiled into the server and the SFU. Forbidden, restricted
 # (GPL, AGPL) and unknown licenses fail; reciprocal ones (MPL) are allowed.
 # github.com/segmentio/asm (through the MCP SDK) is under MIT No Attribution, which
 # go-licenses does not recognize: checked by hand, ignored here and its license copied
-# by hand in licenses.
+# by hand in licenses. Then cmd/licences fails when a package shipped, embedded assets
+# included, has no license text.
 license-check: go-check
 	@echo ">> Checking third-party licenses"
 	@go tool go-licenses check ./cmd/server ./cmd/sfu ./cmd/turn --disallowed_types=forbidden,restricted,unknown \
 		--ignore github.com/segmentio/asm --logtostderr=false --stderrthreshold=ERROR
+	@echo ">> Checking that no third-party license text is missing"
+	@$(GO) run ./cmd/licences -check
 
 # License texts, NOTICE files and reciprocal sources of the modules
 # compiled into the server, the SFU and the TURN server, shipped next to the binaries.
@@ -317,8 +328,8 @@ checks: go-check
 clean: clean-bin go-clean
 # Downloads the Go modules.
 deps: go-deps
-# Generates all the code: go generate, sqlc, formatting, mocks.
-generate: go-generate sql-generate go-format mocks api-client
+# Generates all the code: go generate, sqlc, licences, formatting, mocks.
+generate: go-generate sql-generate licences-generate go-format mocks api-client
 # All the checks of CI's lint job: generated files, the committed API
 # client, SQL, Go, the SDK, licenses.
 lint: check-generated api-client-check sql-lint go-lint sdk-lint license-check
