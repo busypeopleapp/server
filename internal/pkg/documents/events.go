@@ -42,6 +42,11 @@ const (
 	EventCommentsChanged   = "comments.changed"
 	EventApprovalsChanged  = "approvals.changed"
 	EventTemplatesChanged  = "templates.changed"
+	// EventLiveSaved is told at each live save of a page (see
+	// [Instance.SaveLive]): its latest version may have the same number, with
+	// new content. EventLiveEnded once it is no longer written live.
+	EventLiveSaved = "live.saved"
+	EventLiveEnded = "live.ended"
 	// EventRemindersChanged is told only to the members whose reminders
 	// changed state (set, sent, turned off, their to-do done or not).
 	EventRemindersChanged = "reminders.changed"

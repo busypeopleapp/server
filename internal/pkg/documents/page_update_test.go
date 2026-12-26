@@ -139,6 +139,7 @@ func Test_Instance_UpdatePage(t *testing.T) {
 		expectLatestBlocks(m, doc, 2)
 		expectReferences(m, doc)
 		expectVersionRows(m, doc, 3, &captureArg{})
+		expectNotLive(m)
 		m.broker.On("Publish", mock.Anything, broker.ChannelNormal,
 			mock.AnythingOfType("*messages.DocumentVersionCreated"), mock.Anything).
 			Return(types.NewIDV7Random(), nil).Once()
@@ -179,6 +180,7 @@ func Test_Instance_UpdatePage(t *testing.T) {
 		expectReferences(m, doc)
 		expectVersionRows(m, doc, 2, &captureArg{}, heading)
 		// Announced, its commit is the update's.
+		expectNotLive(m)
 		m.broker.On("Publish", mock.Anything, broker.ChannelNormal,
 			mock.AnythingOfType("*messages.DocumentVersionCreated"), mock.Anything).
 			Return(types.NewIDV7Random(), nil).Once()

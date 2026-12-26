@@ -117,6 +117,7 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterAccessRoutes(server)
 	r.RegisterGuestRoutes(server)
 	r.RegisterVersionRoutes(server)
+	r.RegisterLiveRoutes(server)
 	r.RegisterCollabRoutes(server)
 	r.RegisterCommentRoutes(server)
 	r.RegisterHistoryRoutes(server)

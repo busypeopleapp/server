@@ -17,8 +17,10 @@ type Calendars interface {
 }
 
 // Documents is the subset of the documents handler used by botviews: a
-// document a viewer may access, read in a transaction.
+// document a viewer may access, read in a transaction, and the folders of
+// the integrations.
 type Documents interface {
+	SyncIntegrationFolder(ctx context.Context, f documents.IntegrationFolder, tx ...pgx.Tx) error
 	AccessDocumentInTx(
 		ctx context.Context,
 		tx pgx.Tx,

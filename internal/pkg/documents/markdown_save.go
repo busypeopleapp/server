@@ -89,26 +89,7 @@ func ProseMirrorMarkdown(content json.RawMessage, links LinkBase) string {
 // id and the threads on it included; threads whose block or marked text
 // the new version no longer holds become threads on the whole page.
 func (i *Instance) SaveMarkdown(ctx context.Context, params SaveMarkdownParams) (Version, error) {
-	number, current, err := i.PageVersion(ctx, params.Document, params.Version)
-	if err != nil {
-		return Version{}, err
-	}
-	// The Markdown was read with the linked to-dos' live state.
-	if current, err = i.WithTaskStates(ctx, params.Workspace, current); err != nil {
-		return Version{}, err
-	}
-	links, err := i.MarkdownLinks(ctx, params.Workspace)
-	if err != nil {
-		return Version{}, err
-	}
-	blocks, err := ReplacePage(
-		current,
-		params.Markdown,
-		func(content json.RawMessage) string { return BlockMarkdownLinks(content, links) },
-		func(markdown string) ([]NewBlock, error) {
-			return i.convertMarkdown(ctx, params.Workspace, links, markdown)
-		},
-	)
+	number, blocks, err := i.markdownOn(ctx, params.Workspace, params.Document, params.Version, params.Markdown)
 	if err != nil {
 		return Version{}, err
 	}
@@ -122,6 +103,38 @@ func (i *Instance) SaveMarkdown(ctx context.Context, params SaveMarkdownParams) 
 		return errLock
 	})
 	return out, err
+}
+
+// markdownOn converts Markdown written on a version of a document, the
+// latest when version is 0, into its new blocks: those it writes as they
+// were are kept. Returns the version's number.
+func (i *Instance) markdownOn(
+	ctx context.Context,
+	workspace, document types.IDV7,
+	version int32,
+	markdown string,
+) (int32, []NewBlock, error) {
+	number, current, err := i.PageVersion(ctx, document, version)
+	if err != nil {
+		return 0, nil, err
+	}
+	// The Markdown was read with the linked to-dos' live state.
+	if current, err = i.WithTaskStates(ctx, workspace, current); err != nil {
+		return 0, nil, err
+	}
+	links, err := i.MarkdownLinks(ctx, workspace)
+	if err != nil {
+		return 0, nil, err
+	}
+	blocks, err := ReplacePage(
+		current,
+		markdown,
+		func(content json.RawMessage) string { return BlockMarkdownLinks(content, links) },
+		func(markdown string) ([]NewBlock, error) {
+			return i.convertMarkdown(ctx, workspace, links, markdown)
+		},
+	)
+	return number, blocks, err
 }
 
 // convertMarkdown converts Markdown written in a workspace, under links

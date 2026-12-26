@@ -8135,6 +8135,19 @@ type DocumentsDocumentDetailsOutput struct {
 	Folders []openapi_types.UUID `json:"folders"`
 	Id      openapi_types.UUID   `json:"id"`
 
+	// Live Set while an integration writes the page live: its latest version changes, under the same number, at each live.saved event, until live.ended
+	Live *struct {
+		// ExpiresAt When it ends without another save
+		ExpiresAt time.Time `json:"expires_at"`
+		StartedAt time.Time `json:"started_at"`
+
+		// Version The number of the version being written
+		Version int32 `json:"version"`
+
+		// Writer The integration's bot
+		Writer openapi_types.UUID `json:"writer"`
+	} `json:"live"`
+
 	// Name A page's name; empty for descriptions and comments
 	Name string `json:"name"`
 
@@ -8253,7 +8266,10 @@ type DocumentsFolderOutput struct {
 	HasChildren *bool              `json:"has_children,omitempty"`
 	Id          openapi_types.UUID `json:"id"`
 
-	// Name Folder name; for the projects folder, translate it on display
+	// Integration The integration of an integration's folder, which stays when it is removed
+	Integration *openapi_types.UUID `json:"integration"`
+
+	// Name Folder name; for the projects and integrations folders, translate it on display
 	Name string `json:"name"`
 
 	// Parent Parent folder, null at the root
@@ -8268,7 +8284,7 @@ type DocumentsFolderOutput struct {
 	// Restricted It does not inherit its parent folder's access
 	Restricted bool `json:"restricted"`
 
-	// System projects for /projects, project for a project's folder: they cannot be renamed, moved or trashed
+	// System projects for /projects, project for a project's folder, integrations for /integrations (workspace admins only), integration for an integration's folder: they cannot be renamed, moved or trashed
 	System *string `json:"system,omitempty"`
 
 	// TrashedAt When it went to the trash
@@ -8391,6 +8407,41 @@ type DocumentsImportInputFormat string
 // DocumentsListOutput defines model for documentsListOutput.
 type DocumentsListOutput struct {
 	List []DocumentsDocumentOutput `json:"list"`
+}
+
+// DocumentsLiveVersionOutput defines model for documentsLiveVersionOutput.
+type DocumentsLiveVersionOutput struct {
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreatedBy The member who saved it, themselves or through the AI app; null for versions saved before it was recorded, and once they are deleted or erased
+	CreatedBy *openapi_types.UUID `json:"created_by"`
+	Diff      map[string]any      `json:"diff"`
+	Document  openapi_types.UUID  `json:"document"`
+	Id        openapi_types.UUID  `json:"id"`
+	Live      struct {
+		// ExpiresAt When it ends without another save
+		ExpiresAt time.Time `json:"expires_at"`
+		StartedAt time.Time `json:"started_at"`
+
+		// Version The number of the version being written
+		Version int32 `json:"version"`
+
+		// Writer The integration's bot
+		Writer openapi_types.UUID `json:"writer"`
+	} `json:"live"`
+	Version int64 `json:"version"`
+
+	// ViaApp The AI app the version was written with, through MCP; null when a member saved it in BusyPeople
+	ViaApp *struct {
+		// Id The app's OAuth client; null once the app is gone from the server
+		Id *openapi_types.UUID `json:"id"`
+
+		// LogoUri The app's logo, served by the API (GET /oauth/clients/{id}/logo, its v parameter changing with the logo); null when it has no usable logo
+		LogoUri *string `json:"logo_uri"`
+
+		// Name The app's name when the content was written
+		Name string `json:"name"`
+	} `json:"via_app"`
 }
 
 // DocumentsMoveDocumentInput defines model for documentsMoveDocumentInput.
@@ -8666,6 +8717,18 @@ type DocumentsPutFolderAccessInput struct {
 
 	// Restricted Whether it stops inheriting its parent folder's access; a project's folder stays restricted
 	Restricted bool `json:"restricted"`
+}
+
+// DocumentsPutLiveInput defines model for documentsPutLiveInput.
+type DocumentsPutLiveInput struct {
+	// BaseVersion The number of the version the content was written on, which the last save returned; 0 for a page without one. 409 (PageChanged) when someone saved another since
+	BaseVersion *int32 `json:"base_version"`
+
+	// Content The whole content, as a ProseMirror doc, like the one POST /documents/{document_id}/versions takes
+	Content *map[string]any `json:"content,omitempty"`
+
+	// Markdown Instead of content: the whole content in Markdown. 1 MiB at most
+	Markdown *string `json:"markdown,omitempty"`
 }
 
 // DocumentsPutPropertiesInput defines model for documentsPutPropertiesInput.
@@ -16619,8 +16682,8 @@ type Error408 = ResterrorsError
 // Error409AProjectWithThisNameAlreadyExistsInTheWorkspace defines model for error409AProjectWithThisNameAlreadyExistsInTheWorkspace.
 type Error409AProjectWithThisNameAlreadyExistsInTheWorkspace = ResterrorsError
 
-// Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep defines model for error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep.
-type Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep = ResterrorsError
+// Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep defines model for error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep.
+type Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep = ResterrorsError
 
 // Error409AStorageWithThisNameAlreadyExists defines model for error409AStorageWithThisNameAlreadyExists.
 type Error409AStorageWithThisNameAlreadyExists = ResterrorsError
@@ -17714,6 +17777,12 @@ type DocumentsImportPostParams struct {
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
+// DocumentsIntegrationFolderGetParams defines parameters for DocumentsIntegrationFolderGet.
+type DocumentsIntegrationFolderGetParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
 // DocumentsLabelsGetParams defines parameters for DocumentsLabelsGet.
 type DocumentsLabelsGetParams struct {
 	// Counts Add, for facets, how many pages the caller sees have each value and leave each category unset
@@ -18094,6 +18163,12 @@ type DocumentsDocumentIdGuestsPostParams struct {
 
 // DocumentsDocumentIdGuestsIdDeleteParams defines parameters for DocumentsDocumentIdGuestsIdDelete.
 type DocumentsDocumentIdGuestsIdDeleteParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// DocumentsDocumentIdLivePutParams defines parameters for DocumentsDocumentIdLivePut.
+type DocumentsDocumentIdLivePutParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -20253,6 +20328,9 @@ type DocumentsDocumentIdFoldersFolderIdMovePostJSONRequestBody = DocumentsMoveLi
 // DocumentsDocumentIdGuestsPostJSONRequestBody defines body for DocumentsDocumentIdGuestsPost for application/json ContentType.
 type DocumentsDocumentIdGuestsPostJSONRequestBody = DocumentsPostGuestsInput
 
+// DocumentsDocumentIdLivePutJSONRequestBody defines body for DocumentsDocumentIdLivePut for application/json ContentType.
+type DocumentsDocumentIdLivePutJSONRequestBody = DocumentsPutLiveInput
+
 // DocumentsDocumentIdMovePostJSONRequestBody defines body for DocumentsDocumentIdMovePost for application/json ContentType.
 type DocumentsDocumentIdMovePostJSONRequestBody = DocumentsMoveDocumentInput
 
@@ -22076,7 +22154,9 @@ type ClientInterface interface {
 
 	// DocumentsFoldersPostWithBody Create folder
 	//
-	// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.
+	// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22085,7 +22165,9 @@ type ClientInterface interface {
 
 	// DocumentsFoldersPost Create folder
 	//
-	// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.
+	// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22122,14 +22204,18 @@ type ClientInterface interface {
 
 	// DocumentsFoldersFolderIdAccessGet Get folder access
 	//
-	// The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller's level. The /projects folder has none: the members of any project view it.
+	// The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller's level. The /projects folder has none: the members of any project view it; nor has /integrations, for the workspace admins only. An integration needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Corresponds with GET /documents/folders/{folder_id}/access (the `DocumentsFoldersFolderIdAccessGet` operationId).
 	DocumentsFoldersFolderIdAccessGet(ctx context.Context, folderId FolderIdPath, params *DocumentsFoldersFolderIdAccessGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DocumentsFoldersFolderIdAccessPutWithBody Set folder access
 	//
-	// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. Needs the manage level.
+	// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. So does an integration's folder, which its bot manages. Needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22138,7 +22224,9 @@ type ClientInterface interface {
 
 	// DocumentsFoldersFolderIdAccessPut Set folder access
 	//
-	// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. Needs the manage level.
+	// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. So does an integration's folder, which its bot manages. Needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22194,6 +22282,15 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /documents/import (the `DocumentsImportPost` operationId).
 	DocumentsImportPost(ctx context.Context, params *DocumentsImportPostParams, body DocumentsImportPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DocumentsIntegrationFolderGet Get an integration's own folder
+	//
+	// The folder of the integration calling, made for its pages once it has the scope pages:write. Only its bot and the workspace admins see what it holds, until the bot shares it. The bot may create pages and folders in it.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Corresponds with GET /documents/integration-folder (the `DocumentsIntegrationFolderGet` operationId).
+	DocumentsIntegrationFolderGet(ctx context.Context, params *DocumentsIntegrationFolderGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DocumentsLabelsGet List page label categories
 	//
@@ -22502,7 +22599,9 @@ type ClientInterface interface {
 
 	// DocumentsDocumentIdAccessGet Get page access
 	//
-	// The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say.
+	// The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say. An integration needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Corresponds with GET /documents/{document_id}/access (the `DocumentsDocumentIdAccessGet` operationId).
 	DocumentsDocumentIdAccessGet(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdAccessGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -22510,6 +22609,8 @@ type ClientInterface interface {
 	// DocumentsDocumentIdAccessPutWithBody Set page access
 	//
 	// Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22519,6 +22620,8 @@ type ClientInterface interface {
 	// DocumentsDocumentIdAccessPut Set page access
 	//
 	// Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22716,6 +22819,28 @@ type ClientInterface interface {
 	//
 	// Corresponds with DELETE /documents/{document_id}/guests/{id} (the `DocumentsDocumentIdGuestsIdDelete` operationId).
 	DocumentsDocumentIdGuestsIdDelete(ctx context.Context, documentId PageIdPath, id InvitationIdPath, params *DocumentsDocumentIdGuestsIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DocumentsDocumentIdLivePutWithBody Save a page written live
+	//
+	// For integrations that update a page every few seconds, such as a live transcript. The first save creates a version; the next ones replace its content, so that the history stays readable, until someone saves another version. The page shows as written live for one minute after each save: send the same content again to keep it so. End with a plain save (POST /documents/{document_id}/versions).
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /documents/{document_id}/live (the `DocumentsDocumentIdLivePut` operationId).
+	DocumentsDocumentIdLivePutWithBody(ctx context.Context, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DocumentsDocumentIdLivePut Save a page written live
+	//
+	// For integrations that update a page every few seconds, such as a live transcript. The first save creates a version; the next ones replace its content, so that the history stays readable, until someone saves another version. The page shows as written live for one minute after each save: send the same content again to keep it so. End with a plain save (POST /documents/{document_id}/versions).
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /documents/{document_id}/live (the `DocumentsDocumentIdLivePut` operationId).
+	DocumentsDocumentIdLivePut(ctx context.Context, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, body DocumentsDocumentIdLivePutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DocumentsDocumentIdMovePostWithBody Move page
 	//
@@ -29387,7 +29512,9 @@ func (c *Client) DocumentsFavoritesGet(ctx context.Context, params *DocumentsFav
 
 // DocumentsFoldersPostWithBody Create folder
 //
-// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.
+// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type.
 //
@@ -29406,7 +29533,9 @@ func (c *Client) DocumentsFoldersPostWithBody(ctx context.Context, params *Docum
 
 // DocumentsFoldersPost Create folder
 //
-// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.
+// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -29493,7 +29622,9 @@ func (c *Client) DocumentsFoldersFolderIdPatch(ctx context.Context, folderId Fol
 
 // DocumentsFoldersFolderIdAccessGet Get folder access
 //
-// The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller's level. The /projects folder has none: the members of any project view it.
+// The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller's level. The /projects folder has none: the members of any project view it; nor has /integrations, for the workspace admins only. An integration needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Corresponds with GET /documents/folders/{folder_id}/access (the `DocumentsFoldersFolderIdAccessGet` operationId).
 func (c *Client) DocumentsFoldersFolderIdAccessGet(ctx context.Context, folderId FolderIdPath, params *DocumentsFoldersFolderIdAccessGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -29510,7 +29641,9 @@ func (c *Client) DocumentsFoldersFolderIdAccessGet(ctx context.Context, folderId
 
 // DocumentsFoldersFolderIdAccessPutWithBody Set folder access
 //
-// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. Needs the manage level.
+// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. So does an integration's folder, which its bot manages. Needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type.
 //
@@ -29529,7 +29662,9 @@ func (c *Client) DocumentsFoldersFolderIdAccessPutWithBody(ctx context.Context, 
 
 // DocumentsFoldersFolderIdAccessPut Set folder access
 //
-// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. Needs the manage level.
+// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. So does an integration's folder, which its bot manages. Needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -29646,6 +29781,25 @@ func (c *Client) DocumentsImportPostWithBody(ctx context.Context, params *Docume
 // Corresponds with POST /documents/import (the `DocumentsImportPost` operationId).
 func (c *Client) DocumentsImportPost(ctx context.Context, params *DocumentsImportPostParams, body DocumentsImportPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDocumentsImportPostRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DocumentsIntegrationFolderGet Get an integration's own folder
+//
+// The folder of the integration calling, made for its pages once it has the scope pages:write. Only its bot and the workspace admins see what it holds, until the bot shares it. The bot may create pages and folders in it.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Corresponds with GET /documents/integration-folder (the `DocumentsIntegrationFolderGet` operationId).
+func (c *Client) DocumentsIntegrationFolderGet(ctx context.Context, params *DocumentsIntegrationFolderGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsIntegrationFolderGetRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -30353,7 +30507,9 @@ func (c *Client) DocumentsDocumentIdPatch(ctx context.Context, documentId Docume
 
 // DocumentsDocumentIdAccessGet Get page access
 //
-// The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say.
+// The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say. An integration needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Corresponds with GET /documents/{document_id}/access (the `DocumentsDocumentIdAccessGet` operationId).
 func (c *Client) DocumentsDocumentIdAccessGet(ctx context.Context, documentId DocumentIdPath, params *DocumentsDocumentIdAccessGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -30371,6 +30527,8 @@ func (c *Client) DocumentsDocumentIdAccessGet(ctx context.Context, documentId Do
 // DocumentsDocumentIdAccessPutWithBody Set page access
 //
 // Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type.
 //
@@ -30390,6 +30548,8 @@ func (c *Client) DocumentsDocumentIdAccessPutWithBody(ctx context.Context, docum
 // DocumentsDocumentIdAccessPut Set page access
 //
 // Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -30848,6 +31008,48 @@ func (c *Client) DocumentsDocumentIdGuestsPost(ctx context.Context, documentId P
 // Corresponds with DELETE /documents/{document_id}/guests/{id} (the `DocumentsDocumentIdGuestsIdDelete` operationId).
 func (c *Client) DocumentsDocumentIdGuestsIdDelete(ctx context.Context, documentId PageIdPath, id InvitationIdPath, params *DocumentsDocumentIdGuestsIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDocumentsDocumentIdGuestsIdDeleteRequest(c.Server, documentId, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DocumentsDocumentIdLivePutWithBody Save a page written live
+//
+// For integrations that update a page every few seconds, such as a live transcript. The first save creates a version; the next ones replace its content, so that the history stays readable, until someone saves another version. The page shows as written live for one minute after each save: send the same content again to keep it so. End with a plain save (POST /documents/{document_id}/versions).
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /documents/{document_id}/live (the `DocumentsDocumentIdLivePut` operationId).
+func (c *Client) DocumentsDocumentIdLivePutWithBody(ctx context.Context, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsDocumentIdLivePutRequestWithBody(c.Server, documentId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DocumentsDocumentIdLivePut Save a page written live
+//
+// For integrations that update a page every few seconds, such as a live transcript. The first save creates a version; the next ones replace its content, so that the history stays readable, until someone saves another version. The page shows as written live for one minute after each save: send the same content again to keep it so. End with a plain save (POST /documents/{document_id}/versions).
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /documents/{document_id}/live (the `DocumentsDocumentIdLivePut` operationId).
+func (c *Client) DocumentsDocumentIdLivePut(ctx context.Context, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, body DocumentsDocumentIdLivePutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsDocumentIdLivePutRequest(c.Server, documentId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -46982,6 +47184,46 @@ func NewDocumentsImportPostRequestWithBody(server string, params *DocumentsImpor
 	return req, nil
 }
 
+// NewDocumentsIntegrationFolderGetRequest constructs an http.Request for the DocumentsIntegrationFolderGet method
+func NewDocumentsIntegrationFolderGetRequest(server string, params *DocumentsIntegrationFolderGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/documents/integration-folder"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewDocumentsLabelsGetRequest constructs an http.Request for the DocumentsLabelsGet method
 func NewDocumentsLabelsGetRequest(server string, params *DocumentsLabelsGetParams) (*http.Request, error) {
 	var err error
@@ -49929,6 +50171,66 @@ func NewDocumentsDocumentIdGuestsIdDeleteRequest(server string, documentId PageI
 	if err != nil {
 		return nil, err
 	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewDocumentsDocumentIdLivePutRequest calls the generic DocumentsDocumentIdLivePut builder with application/json body
+func NewDocumentsDocumentIdLivePutRequest(server string, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, body DocumentsDocumentIdLivePutJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDocumentsDocumentIdLivePutRequestWithBody(server, documentId, params, "application/json", bodyReader)
+}
+
+// NewDocumentsDocumentIdLivePutRequestWithBody constructs an http.Request for the DocumentsDocumentIdLivePut method, with any body, and a specified content type
+func NewDocumentsDocumentIdLivePutRequestWithBody(server string, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "document_id", documentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/documents/" + pathParam0 + "/live"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -69875,7 +70177,9 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsFoldersPostWithBodyWithResponse Create folder
 	//
-	// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.
+	// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69884,7 +70188,9 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsFoldersPostWithResponse Create folder
 	//
-	// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.
+	// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69925,7 +70231,9 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsFoldersFolderIdAccessGetWithResponse Get folder access
 	//
-	// The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller's level. The /projects folder has none: the members of any project view it.
+	// The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller's level. The /projects folder has none: the members of any project view it; nor has /integrations, for the workspace admins only. An integration needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -69934,7 +70242,9 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsFoldersFolderIdAccessPutWithBodyWithResponse Set folder access
 	//
-	// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. Needs the manage level.
+	// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. So does an integration's folder, which its bot manages. Needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69943,7 +70253,9 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsFoldersFolderIdAccessPutWithResponse Set folder access
 	//
-	// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. Needs the manage level.
+	// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. So does an integration's folder, which its bot manages. Needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70003,6 +70315,17 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /documents/import (the `DocumentsImportPost` operationId).
 	DocumentsImportPostWithResponse(ctx context.Context, params *DocumentsImportPostParams, body DocumentsImportPostJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsImportPostResponse, error)
+
+	// DocumentsIntegrationFolderGetWithResponse Get an integration's own folder
+	//
+	// The folder of the integration calling, made for its pages once it has the scope pages:write. Only its bot and the workspace admins see what it holds, until the bot shares it. The bot may create pages and folders in it.
+	//
+	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /documents/integration-folder (the `DocumentsIntegrationFolderGet` operationId).
+	DocumentsIntegrationFolderGetWithResponse(ctx context.Context, params *DocumentsIntegrationFolderGetParams, reqEditors ...RequestEditorFn) (*DocumentsIntegrationFolderGetResponse, error)
 
 	// DocumentsLabelsGetWithResponse List page label categories
 	//
@@ -70345,7 +70668,9 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsDocumentIdAccessGetWithResponse Get page access
 	//
-	// The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say.
+	// The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say. An integration needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -70356,6 +70681,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
 	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /documents/{document_id}/access (the `DocumentsDocumentIdAccessPut` operationId).
@@ -70364,6 +70691,8 @@ type ClientWithResponsesInterface interface {
 	// DocumentsDocumentIdAccessPutWithResponse Set page access
 	//
 	// Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70597,6 +70926,28 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with DELETE /documents/{document_id}/guests/{id} (the `DocumentsDocumentIdGuestsIdDelete` operationId).
 	DocumentsDocumentIdGuestsIdDeleteWithResponse(ctx context.Context, documentId PageIdPath, id InvitationIdPath, params *DocumentsDocumentIdGuestsIdDeleteParams, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdGuestsIdDeleteResponse, error)
+
+	// DocumentsDocumentIdLivePutWithBodyWithResponse Save a page written live
+	//
+	// For integrations that update a page every few seconds, such as a live transcript. The first save creates a version; the next ones replace its content, so that the history stays readable, until someone saves another version. The page shows as written live for one minute after each save: send the same content again to keep it so. End with a plain save (POST /documents/{document_id}/versions).
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /documents/{document_id}/live (the `DocumentsDocumentIdLivePut` operationId).
+	DocumentsDocumentIdLivePutWithBodyWithResponse(ctx context.Context, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdLivePutResponse, error)
+
+	// DocumentsDocumentIdLivePutWithResponse Save a page written live
+	//
+	// For integrations that update a page every few seconds, such as a live transcript. The first save creates a version; the next ones replace its content, so that the history stays readable, until someone saves another version. The page shows as written live for one minute after each save: send the same content again to keep it so. End with a plain save (POST /documents/{document_id}/versions).
+	//
+	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /documents/{document_id}/live (the `DocumentsDocumentIdLivePut` operationId).
+	DocumentsDocumentIdLivePutWithResponse(ctx context.Context, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, body DocumentsDocumentIdLivePutJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdLivePutResponse, error)
 
 	// DocumentsDocumentIdMovePostWithBodyWithResponse Move page
 	//
@@ -85985,7 +86336,7 @@ type DocumentsFoldersPostResponse struct {
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
 	// JSON426 the response for an HTTP 426 `application/json` response
@@ -86017,7 +86368,7 @@ func (r DocumentsFoldersPostResponse) GetJSON408() *Error408 {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r DocumentsFoldersPostResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep {
+func (r DocumentsFoldersPostResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep {
 	return r.JSON409
 }
 
@@ -86080,7 +86431,7 @@ type DocumentsFoldersFolderIdDeleteResponse struct {
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
 	// JSON426 the response for an HTTP 426 `application/json` response
@@ -86107,7 +86458,7 @@ func (r DocumentsFoldersFolderIdDeleteResponse) GetJSON408() *Error408 {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r DocumentsFoldersFolderIdDeleteResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep {
+func (r DocumentsFoldersFolderIdDeleteResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep {
 	return r.JSON409
 }
 
@@ -86262,7 +86613,7 @@ type DocumentsFoldersFolderIdPatchResponse struct {
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
 	// JSON426 the response for an HTTP 426 `application/json` response
@@ -86294,7 +86645,7 @@ func (r DocumentsFoldersFolderIdPatchResponse) GetJSON408() *Error408 {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r DocumentsFoldersFolderIdPatchResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep {
+func (r DocumentsFoldersFolderIdPatchResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep {
 	return r.JSON409
 }
 
@@ -86546,7 +86897,7 @@ type DocumentsFoldersFolderIdMovePostResponse struct {
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
 	// JSON426 the response for an HTTP 426 `application/json` response
@@ -86578,7 +86929,7 @@ func (r DocumentsFoldersFolderIdMovePostResponse) GetJSON408() *Error408 {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r DocumentsFoldersFolderIdMovePostResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep {
+func (r DocumentsFoldersFolderIdMovePostResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep {
 	return r.JSON409
 }
 
@@ -86733,7 +87084,7 @@ type DocumentsFoldersFolderIdRestorePostResponse struct {
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON409 the response for an HTTP 409 `application/json` response
-	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+	JSON409 *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *Error422
 	// JSON426 the response for an HTTP 426 `application/json` response
@@ -86765,7 +87116,7 @@ func (r DocumentsFoldersFolderIdRestorePostResponse) GetJSON408() *Error408 {
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r DocumentsFoldersFolderIdRestorePostResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep {
+func (r DocumentsFoldersFolderIdRestorePostResponse) GetJSON409() *Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep {
 	return r.JSON409
 }
 
@@ -86902,6 +87253,103 @@ func (r DocumentsImportPostResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DocumentsImportPostResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DocumentsIntegrationFolderGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DocumentsFolderOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ResterrorsError
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DocumentsIntegrationFolderGetResponse) GetJSON200() *DocumentsFolderOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DocumentsIntegrationFolderGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DocumentsIntegrationFolderGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DocumentsIntegrationFolderGetResponse) GetJSON404() *ResterrorsError {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r DocumentsIntegrationFolderGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DocumentsIntegrationFolderGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsIntegrationFolderGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DocumentsIntegrationFolderGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DocumentsIntegrationFolderGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DocumentsIntegrationFolderGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DocumentsIntegrationFolderGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DocumentsIntegrationFolderGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DocumentsIntegrationFolderGetResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -91764,6 +92212,103 @@ func (r DocumentsDocumentIdGuestsIdDeleteResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DocumentsDocumentIdGuestsIdDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DocumentsDocumentIdLivePutResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DocumentsLiveVersionOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DocumentsDocumentIdLivePutResponse) GetJSON200() *DocumentsLiveVersionOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DocumentsDocumentIdLivePutResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DocumentsDocumentIdLivePutResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r DocumentsDocumentIdLivePutResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DocumentsDocumentIdLivePutResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DocumentsDocumentIdLivePutResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsDocumentIdLivePutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DocumentsDocumentIdLivePutResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DocumentsDocumentIdLivePutResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DocumentsDocumentIdLivePutResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DocumentsDocumentIdLivePutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DocumentsDocumentIdLivePutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DocumentsDocumentIdLivePutResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -127541,7 +128086,9 @@ func (c *ClientWithResponses) DocumentsFavoritesGetWithResponse(ctx context.Cont
 
 // DocumentsFoldersPostWithBodyWithResponse Create folder
 //
-// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.
+// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -127556,7 +128103,9 @@ func (c *ClientWithResponses) DocumentsFoldersPostWithBodyWithResponse(ctx conte
 
 // DocumentsFoldersPostWithResponse Create folder
 //
-// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.
+// Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -127627,7 +128176,9 @@ func (c *ClientWithResponses) DocumentsFoldersFolderIdPatchWithResponse(ctx cont
 
 // DocumentsFoldersFolderIdAccessGetWithResponse Get folder access
 //
-// The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller's level. The /projects folder has none: the members of any project view it.
+// The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller's level. The /projects folder has none: the members of any project view it; nor has /integrations, for the workspace admins only. An integration needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -127642,7 +128193,9 @@ func (c *ClientWithResponses) DocumentsFoldersFolderIdAccessGetWithResponse(ctx 
 
 // DocumentsFoldersFolderIdAccessPutWithBodyWithResponse Set folder access
 //
-// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. Needs the manage level.
+// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. So does an integration's folder, which its bot manages. Needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -127657,7 +128210,9 @@ func (c *ClientWithResponses) DocumentsFoldersFolderIdAccessPutWithBodyWithRespo
 
 // DocumentsFoldersFolderIdAccessPutWithResponse Set folder access
 //
-// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. Needs the manage level.
+// Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. So does an integration's folder, which its bot manages. Needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -127758,6 +128313,23 @@ func (c *ClientWithResponses) DocumentsImportPostWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseDocumentsImportPostResponse(rsp)
+}
+
+// DocumentsIntegrationFolderGetWithResponse Get an integration's own folder
+//
+// The folder of the integration calling, made for its pages once it has the scope pages:write. Only its bot and the workspace admins see what it holds, until the bot shares it. The bot may create pages and folders in it.
+//
+// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /documents/integration-folder (the `DocumentsIntegrationFolderGet` operationId).
+func (c *ClientWithResponses) DocumentsIntegrationFolderGetWithResponse(ctx context.Context, params *DocumentsIntegrationFolderGetParams, reqEditors ...RequestEditorFn) (*DocumentsIntegrationFolderGetResponse, error) {
+	rsp, err := c.DocumentsIntegrationFolderGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsIntegrationFolderGetResponse(rsp)
 }
 
 // DocumentsLabelsGetWithResponse List page label categories
@@ -128335,7 +128907,9 @@ func (c *ClientWithResponses) DocumentsDocumentIdPatchWithResponse(ctx context.C
 
 // DocumentsDocumentIdAccessGetWithResponse Get page access
 //
-// The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say.
+// The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say. An integration needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -128352,6 +128926,8 @@ func (c *ClientWithResponses) DocumentsDocumentIdAccessGetWithResponse(ctx conte
 //
 // Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
 //
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /documents/{document_id}/access (the `DocumentsDocumentIdAccessPut` operationId).
@@ -128366,6 +128942,8 @@ func (c *ClientWithResponses) DocumentsDocumentIdAccessPutWithBodyWithResponse(c
 // DocumentsDocumentIdAccessPutWithResponse Set page access
 //
 // Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -128760,6 +129338,40 @@ func (c *ClientWithResponses) DocumentsDocumentIdGuestsIdDeleteWithResponse(ctx 
 		return nil, err
 	}
 	return ParseDocumentsDocumentIdGuestsIdDeleteResponse(rsp)
+}
+
+// DocumentsDocumentIdLivePutWithBodyWithResponse Save a page written live
+//
+// For integrations that update a page every few seconds, such as a live transcript. The first save creates a version; the next ones replace its content, so that the history stays readable, until someone saves another version. The page shows as written live for one minute after each save: send the same content again to keep it so. End with a plain save (POST /documents/{document_id}/versions).
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /documents/{document_id}/live (the `DocumentsDocumentIdLivePut` operationId).
+func (c *ClientWithResponses) DocumentsDocumentIdLivePutWithBodyWithResponse(ctx context.Context, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdLivePutResponse, error) {
+	rsp, err := c.DocumentsDocumentIdLivePutWithBody(ctx, documentId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsDocumentIdLivePutResponse(rsp)
+}
+
+// DocumentsDocumentIdLivePutWithResponse Save a page written live
+//
+// For integrations that update a page every few seconds, such as a live transcript. The first save creates a version; the next ones replace its content, so that the history stays readable, until someone saves another version. The page shows as written live for one minute after each save: send the same content again to keep it so. End with a plain save (POST /documents/{document_id}/versions).
+//
+// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /documents/{document_id}/live (the `DocumentsDocumentIdLivePut` operationId).
+func (c *ClientWithResponses) DocumentsDocumentIdLivePutWithResponse(ctx context.Context, documentId PageIdPath, params *DocumentsDocumentIdLivePutParams, body DocumentsDocumentIdLivePutJSONRequestBody, reqEditors ...RequestEditorFn) (*DocumentsDocumentIdLivePutResponse, error) {
+	rsp, err := c.DocumentsDocumentIdLivePut(ctx, documentId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsDocumentIdLivePutResponse(rsp)
 }
 
 // DocumentsDocumentIdMovePostWithBodyWithResponse Move page
@@ -145580,7 +146192,7 @@ func ParseDocumentsFoldersPostResponse(rsp *http.Response) (*DocumentsFoldersPos
 		response.JSON408 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+		var dest Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -145658,7 +146270,7 @@ func ParseDocumentsFoldersFolderIdDeleteResponse(rsp *http.Response) (*Documents
 		response.JSON408 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+		var dest Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -145815,7 +146427,7 @@ func ParseDocumentsFoldersFolderIdPatchResponse(rsp *http.Response) (*DocumentsF
 		response.JSON408 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+		var dest Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -146054,7 +146666,7 @@ func ParseDocumentsFoldersFolderIdMovePostResponse(rsp *http.Response) (*Documen
 		response.JSON408 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+		var dest Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -146211,7 +146823,7 @@ func ParseDocumentsFoldersFolderIdRestorePostResponse(rsp *http.Response) (*Docu
 		response.JSON408 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest Error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep
+		var dest Error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -146284,6 +146896,88 @@ func ParseDocumentsImportPostResponse(rsp *http.Response) (*DocumentsImportPostR
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDocumentsIntegrationFolderGetResponse parses an HTTP response from a DocumentsIntegrationFolderGetWithResponse call
+func ParseDocumentsIntegrationFolderGetResponse(rsp *http.Response) (*DocumentsIntegrationFolderGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DocumentsIntegrationFolderGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DocumentsFolderOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
 		var dest Error408
@@ -150595,6 +151289,88 @@ func ParseDocumentsDocumentIdGuestsIdDeleteResponse(rsp *http.Response) (*Docume
 			return nil, err
 		}
 		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDocumentsDocumentIdLivePutResponse parses an HTTP response from a DocumentsDocumentIdLivePutWithResponse call
+func ParseDocumentsDocumentIdLivePutResponse(rsp *http.Response) (*DocumentsDocumentIdLivePutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DocumentsDocumentIdLivePutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DocumentsLiveVersionOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest Error422

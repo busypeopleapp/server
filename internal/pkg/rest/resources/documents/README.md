@@ -50,6 +50,7 @@ The Level column is the caller's level each route needs (see [Access](#access));
 | GET    | `/documents/render`                                                | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | —                                       | `200`  | The kinds of content drawn as images, and whether this instance draws each                                                                                                                                              |
 | POST   | `/documents/render`                                                | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | —                                       | `200`  | Draw a Mermaid diagram or a LaTeX formula as a PNG image (see [Rendering](#rendering))                                                                                                                                  |
 | POST   | `/documents/folders`                                               | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | edit on the parent                      | `201`  | Create a folder, last of its parent                                                                                                                                                                                     |
+| GET    | `/documents/integration-folder`                                    | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | integrations only                       | `200`  | The folder of the integration calling                                                                                                                                                                                   |
 | GET    | `/documents/folders/{folder_id}`                                   | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | view                                    | `200`  | Get a folder                                                                                                                                                                                                            |
 | PATCH  | `/documents/folders/{folder_id}`                                   | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | edit                                    | `200`  | Rename a folder                                                                                                                                                                                                         |
 | POST   | `/documents/folders/{folder_id}/move`                              | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | manage, edit on the new parent          | `200`  | Move a folder, at a position                                                                                                                                                                                            |
@@ -94,6 +95,7 @@ The Level column is the caller's level each route needs (see [Access](#access));
 | GET    | `/documents/{document_id}/versions`                                | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | view                                    | `200`  | Versions of a document, newest first, with who saved each (`created_by`) and the AI app it came through (`via_app`)                                                                                                     |
 | GET    | `/documents/{document_id}/versions/{version_id}`                   | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | view                                    | `200`  | A version with its ProseMirror content, and its Markdown with `markdown=true`                                                                                                                                           |
 | POST   | `/documents/{document_id}/versions`                                | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | edit                                    | `201`  | Save a new version from a ProseMirror doc or Markdown                                                                                                                                                                   |
+| PUT    | `/documents/{document_id}/live`                                    | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | edit, integrations only                 | `200`  | Save a page written live (see [Live writing](#live-writing))                                                                                                                                                            |
 | POST   | `/documents/{document_id}/versions/{version_id}/restore`           | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | edit                                    | `201`  | Save an earlier version as the new one                                                                                                                                                                                  |
 | GET    | `/documents/{document_id}/blocks/{block_id}/history`               | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | view                                    | `200`  | A block and the states it replaced, newest first                                                                                                                                                                        |
 | GET    | `/documents/{document_id}/approvals?version=`                      | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | view                                    | `200`  | Decisions on a version (the latest by default): of members (`user`) and of guests (`guest`, with their email)                                                                                                           |
@@ -120,7 +122,7 @@ Folders and pages carry access entries: a principal (`user`, `group`, `project_m
 - An item inherits its parent folder's access unless it is `restricted`. `/projects` is viewed by the members of any project; a project's folder is edited by its members and managed by its admins.
 - Folders and pages carry the caller's level in `access`. Listings (`tree`, `path`, `GET /documents`) leave out what the caller cannot view.
 - Without `view`, an item answers `404`; with too low a level, `403`.
-- `PUT /access` replaces the `direct` entries (at most 100, each principal once, of the workspace: `422` otherwise) and `restricted`. `system` and `project_link` entries stay. A project's folder stays restricted (`409`); `/projects` cannot change (`409`).
+- `PUT /access` replaces the `direct` entries (at most 100, each principal once, of the workspace: `422` otherwise) and `restricted`. `system` and `project_link` entries stay. The folder of a project or an integration stays restricted (`409`); `/projects` and `/integrations` cannot change (`409`).
 - Defaults: a folder or page created at the root is viewed by the workspace members; a folder's creator manages it; a page's creator owns it. Linking a page to a project lets the project's members view it, until unlinked.
 
 ## Guests
@@ -147,6 +149,7 @@ Moves take `after` and/or `before`, the siblings (folders, pages, linked pages) 
 
 - A page has one home folder (`folder`, null at the root) and can be linked into other folders. In `GET /tree`, a linked page has `is_link` set.
 - `/projects` (`system: "projects"`) holds one folder per project (`system: "project"`, with its `project`). They cannot be renamed, moved or trashed, nor can anything be created directly in `/projects` (`409`). Linking a page to a project shows it in the project's folder.
+- `/integrations` (`system: "integrations"`, workspace admins only) holds one folder per integration that writes pages (`system: "integration"`, with its `integration`), under the same rules. The integration finds its own with `GET /integration-folder`; its bot manages it, and nobody else but the workspace admins sees what it holds until the bot shares it.
 - The folder of an archived project and what is homed in it are read-only (`read_only`; `409 ProjectArchived`).
 - Folder names are unique among their siblings, whatever their case (`409`); folders nest at most 10 deep (`409`).
 - Deleting a folder or page moves it to the trash (with, for a folder, its subfolders and the pages homed in them); `restore` brings it back.
@@ -186,6 +189,14 @@ A version's content shows linked to-dos (`taskItem` with a `task`) checked or no
 
 `POST /versions` takes the full ProseMirror doc (`{type: "doc", content: [...]}`); invalid content answers `422`, naming the block at fault. See [documents](../../../documents/README.md) for block ids and file blocks.
 
+## Live writing
+
+An integration that updates a page every few seconds sends the whole content to `PUT /documents/{document_id}/live`, as ProseMirror (`content`) or `markdown`, with the `base_version` it was written on: the version number the last save returned. The first save creates a version, the next ones replace its content. The answer is the version, with `live`: the version's number, the `writer`, `started_at` and `expires_at`, one minute after the save. `GET /documents/{document_id}` has the same `live`, null when nobody writes the page live. The integration ends with a plain `POST /versions`.
+
+It answers `409 PageChanged` when someone saved another version since: read the page again; and `409 PageLiveEdited` while members' co-editing steps wait for a snapshot, or another integration writes the page live. People get `403`. See [documents](../../../documents/README.md#live-writing).
+
+Clients read the latest version again on `live.saved` (its number may not have changed), and the page on `live.ended`.
+
 ## Markdown
 
 The rich text routes take Markdown instead of ProseMirror JSON, for command line apps and scripts: `markdown` instead of `content` for a version, a thread's first comment, a reply and a comment's edit, and `description_markdown` instead of `description` when a task or a milestone is created (projects resource). Markdown is BusyPeople's (see [documents](../../../documents/README.md#page-edits)), 1 MiB at most; a comment of Markdown that shows nothing is a `422`. `RichText` reads either form and `MarkdownError` maps the Markdown errors, for the projects resource too.
@@ -196,7 +207,7 @@ The rich text routes take Markdown instead of ProseMirror JSON, for command line
 
 ## Integrations
 
-Integration tokens reach these routes only, as the integration's bot (see [Integration scopes](../../route/README.md#integration-scopes)); every other route refuses them (`403 IntegrationScope`). `POST /documents/resolve` resolves for a bot only what its scopes read: messages need `chats:read`, events `calendars:read`, projects and tasks `tasks:read`, files the scope of the files routes; the rest is `restricted`.
+Integration tokens reach these routes only, as the integration's bot (see [Integration scopes](../../route/README.md#integration-scopes)); every other route refuses them (`403 IntegrationScope`). `POST /documents/resolve` resolves for a bot only what its scopes read: messages need `chats:read`, events `calendars:read`, projects and tasks `tasks:read`, files the scope of the files routes; the rest is `restricted`. The access routes answer an integration only on the pages and folders its bot manages (`403` otherwise), even to read them.
 
 | Method | Path                                                               | Scope         |
 |--------|--------------------------------------------------------------------|---------------|
@@ -207,6 +218,7 @@ Integration tokens reach these routes only, as the integration's bot (see [Integ
 | GET    | `/documents/folders/{folder_id}/path`                              | `pages:read`  |
 | GET    | `/documents/{document_id}/path`                                    | `pages:read`  |
 | GET    | `/documents/tree`                                                  | `pages:read`  |
+| GET    | `/documents/integration-folder`                                    | `pages:read`  |
 | GET    | `/documents/search`                                                | `pages:read`  |
 | GET    | `/documents/{document_id}/versions`                                | `pages:read`  |
 | GET    | `/documents/{document_id}/versions/{version_id}`                   | `pages:read`  |
@@ -217,7 +229,13 @@ Integration tokens reach these routes only, as the integration's bot (see [Integ
 | POST   | `/documents/resolve`                                               | `pages:read`  |
 | POST   | `/documents`                                                       | `pages:write` |
 | PATCH  | `/documents/{document_id}`                                         | `pages:write` |
+| POST   | `/documents/folders`                                               | `pages:write` |
+| GET    | `/documents/{document_id}/access`                                  | `pages:write` |
+| PUT    | `/documents/{document_id}/access`                                  | `pages:write` |
+| GET    | `/documents/folders/{folder_id}/access`                            | `pages:write` |
+| PUT    | `/documents/folders/{folder_id}/access`                            | `pages:write` |
 | POST   | `/documents/{document_id}/versions`                                | `pages:write` |
+| PUT    | `/documents/{document_id}/live`                                    | `pages:write` |
 | POST   | `/documents/{document_id}/threads`                                 | `pages:write` |
 | POST   | `/documents/{document_id}/threads/{thread_id}/comments`            | `pages:write` |
 | POST   | `/documents/{document_id}/threads/{thread_id}/resolve`             | `pages:write` |

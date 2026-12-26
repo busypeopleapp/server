@@ -99,6 +99,12 @@ func (i *Instance) changed(ctx context.Context, tx pgx.Tx, in Integration, remov
 		if err := i.workspaces.TouchBot(ctx, in.Workspace, in.Bot, tx); err != nil {
 			return fmt.Errorf("failed to tell about an integration's bot: %w", err)
 		}
+		if err := i.pages.SyncFolder(ctx, tx, PagesFolder{
+			Workspace: in.Workspace, Integration: in.ID, Bot: in.Bot, Name: in.Manifest.Name,
+			Writes: Grants(in.Manifest.Scopes, ScopePagesWrite),
+		}); err != nil {
+			return fmt.Errorf("failed to keep an integration's folder: %w", err)
+		}
 	}
 	admins, err := i.db.Write().GetRepository().WithTx(tx).SelectWorkspaceAdmins(ctx, in.Workspace)
 	if err != nil {

@@ -51,6 +51,7 @@ type MarkdownConverter interface {
 // Documents is the subset of the documents handler used by the resource.
 type Documents interface {
 	MarkdownConverter
+	BotFolder(ctx context.Context, workspace, bot types.IDV7) (docsModule.Folder, error)
 	StartHere(ctx context.Context, workspace types.IDV7, viewer docsModule.Viewer) ([]docsModule.StartHerePage, error)
 	PinStartHere(ctx context.Context, workspace, document, actor types.IDV7) error
 	UnpinStartHere(ctx context.Context, workspace, document types.IDV7) error
@@ -260,6 +261,8 @@ type Documents interface {
 	RemoveOwner(ctx context.Context, workspace, id, user types.IDV7, tx ...pgx.Tx) error
 
 	CreateVersion(ctx context.Context, params docsModule.CreateVersionParams, tx ...pgx.Tx) (docsModule.Version, error)
+	SaveLive(ctx context.Context, params docsModule.SaveLiveParams) (docsModule.Version, docsModule.LiveWriting, error)
+	LiveWriting(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (*docsModule.LiveWriting, error)
 	GetVersion(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (docsModule.Version, error)
 	GetVersionBlocks(ctx context.Context, versionID types.IDV7, tx ...pgx.Tx) ([]docsModule.Block, error)
 	ListVersions(

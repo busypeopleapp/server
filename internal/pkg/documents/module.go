@@ -165,6 +165,7 @@ func registerHooks(lc fx.Lifecycle, i *Instance) {
 			go i.runReviewsJob()
 			go i.runRemindersJob()
 			go i.runTrashJob()
+			go i.runLiveWritingJob()
 			i.registerEditorFrames()
 			return nil
 		},

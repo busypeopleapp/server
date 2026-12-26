@@ -105,6 +105,7 @@ func Test_Instance_SaveMarkdown(t *testing.T) {
 		expectLatestBlocks(m, doc, 1, previous...)
 		expectReferences(m, doc)
 		expectVersionRows(m, doc, 2, &captureArg{}, heading)
+		expectNotLive(m)
 		m.broker.On("Publish", mock.Anything, broker.ChannelNormal,
 			mock.AnythingOfType("*messages.DocumentVersionCreated"), mock.Anything).
 			Return(types.NewIDV7Random(), nil).Once()

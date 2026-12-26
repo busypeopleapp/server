@@ -1,5 +1,6 @@
 // Package botviews reads pages and calendar events as an integration's bot
-// sees them, for the integrations' events. It keeps the integrations
+// sees them, for the integrations' events, and keeps the folders of their
+// pages. It keeps the integrations
 // package from importing documents and calendars, which register their
 // settings: everything importing integrations (the REST authentication
 // does) would register them too. See README.md.
@@ -40,6 +41,14 @@ type Instance struct {
 // annotation maps them positionally.
 func New(docs Documents, cals Calendars) *Instance {
 	return &Instance{documents: docs, calendars: cals}
+}
+
+// SyncFolder keeps the folder of an integration's pages, in tx: created
+// once it writes pages, renamed after it.
+func (i *Instance) SyncFolder(ctx context.Context, tx pgx.Tx, f integrations.PagesFolder) error {
+	return i.documents.SyncIntegrationFolder(ctx, documents.IntegrationFolder{
+		Workspace: f.Workspace, Integration: f.Integration, Bot: f.Bot, Name: f.Name, Create: f.Writes,
+	}, tx)
 }
 
 // PageForBot reads a page as a bot sees it, in tx (on the primary): false

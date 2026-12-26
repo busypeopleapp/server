@@ -45,9 +45,10 @@ type CalendarEvents interface {
 }
 
 // Pages reads a page as a bot sees it, in tx (on the primary): its
-// object, and whether the bot may view it. See
-// [botviews](../integrations/botviews/README.md).
+// object, and whether the bot may view it; and keeps the folder of an
+// integration's pages. See [botviews](../integrations/botviews/README.md).
 type Pages interface {
+	SyncFolder(ctx context.Context, tx pgx.Tx, folder PagesFolder) error
 	PageForBot(ctx context.Context, tx pgx.Tx, workspace, bot, id types.IDV7) (PageObject, bool, error)
 }
 

@@ -12,7 +12,7 @@ A document belongs to a workspace and has a **profile**: `page` (the documents b
 A document's content lives in three related tables:
 
 - `documents_versions` — append-only snapshots. Each save materializes a new row, with the member who saved it (`created_by`, the actor of `CreateVersion` or of the page's creation; null for the versions saved before it was recorded, once the member is deleted, or erased from the workspace by `AnonymizeDocumentsVersions`) and the AI app it came through (`via_app`).
-- `documents_blocks` — immutable block rows (paragraph, heading, blockquote, ...). Once written, a block is never updated.
+- `documents_blocks` — immutable block rows (paragraph, heading, blockquote, ...). Once written, a block is never updated, but while a page is [written live](#live-writing).
 - `documents_versions_blocks` — link table tying ordered blocks to a specific version.
 
 This split mirrors ProseMirror's flat top-level model: each top-level node (`paragraph`, `heading`, `codeBlock`, ...) is one block row; inline content (text marks, links, etc.) lives inside the block's `content` JSONB column. Editing a document never mutates a previous version's blocks — every save creates fresh block rows and a new version that references them. Old versions stay readable forever (until the document itself is deleted).
@@ -38,10 +38,12 @@ This split mirrors ProseMirror's flat top-level model: each top-level node (`par
 | `TrashFolder` / `RestoreFolder`                              | Move a folder, its subfolders and the pages homed in them to the trash, or bring them back                                                                                                                   |
 | `Children` / `Path`                                          | One level of the tree (folders, pages homed in or linked into it); a folder's ancestors                                                                                                                      |
 | `SyncProjectFolder` / `DropProjectFolder`                    | Keep the project folders in sync (see [Project folders](#project-folders))                                                                                                                                   |
+| `SyncIntegrationFolder` / `BotFolder`                        | Keep an integration's folder in sync; the folder of the integration a bot is (see [Integration folders](#integration-folders))                                                                               |
 | `CreateVersion`                                              | Append a new immutable snapshot and mark the document updated (`updated_at`). Inserts blocks, the version row, and the join rows in one transaction. Emits `DocumentVersionCreated` and an `update` activity |
 | `GetVersion` / `GetVersionBlocks` / `ListVersions`           | Versions and their blocks                                                                                                                                                                                    |
 | `PageVersion` / `UpdatePage`                                 | A page's latest version and blocks; rename it and save new content on the version a change was made on, in one transaction (see [Page edits](#page-edits))                                                   |
 | `MarkdownBlocks` / `SaveMarkdown` / `ContentMarkdown`        | Markdown of the API: convert it, save a page or description version from it, render blocks in it (see [Page edits](#page-edits))                                                                             |
+| `SaveLive` / `LiveWriting` / `EndExpiredLiveWritings`        | Save a page an integration writes every few seconds, tell whether one is, end those left (see [Live writing](#live-writing))                                                                                 |
 | `CleanupBlocksOnce`                                          | One-shot sweep of orphaned block rows. Run by the in-package cleaner ticker on `OnStart`; exported so tests / ops can drive a single sweep without the ticker                                                |
 | `FolderLevels` / `DocumentLevels`                            | A viewer's level on folders and documents (see [Access](#access))                                                                                                                                            |
 | `AccessDocument` / `AccessFolder`                            | A document or folder the viewer may act on at a level, with that level (see [Access checks](#access-checks))                                                                                                 |
@@ -70,20 +72,27 @@ Every workspace has a `/projects` folder (system `projects`) holding one folder 
 
 Linking a page to a project links it into the project's folder; a page created there is linked to the project. A page's link to its own home folder is never kept: the home holds it.
 
+## Integration folders
+
+A workspace with an integration that writes pages (scope `pages:write`) has an `/integrations` folder (system `integrations`, last at the root when created), holding one folder per such integration (system `integration`, with its `integration`). Users cannot rename, move or trash them, nor create anything directly in `/integrations`; the bot and the workspace admins create pages and folders in an integration's folder. The names of integrations' folders may repeat, and a workspace may have an "integrations" folder of its own at the root.
+
+[integrations](../integrations/README.md) calls `SyncIntegrationFolder` in the transaction of each change of an integration: the folder is created when it gets the scope, and renamed after the integration. It stays when the integration is removed, with its pages, and is found back when it is added again. `BotFolder` returns the folder of a bot (`ErrNoIntegrationFolder` without one).
+
 ## Access
 
 Folders and pages carry access entries (`documents_acl`): a **principal** and a **level**.
 
 - Principals: a user, a group, a project's members or admins, a chat's participants, the workspace's members or admins. A user, group, project or chat that goes away takes its entries with it.
 - Levels, each including the ones before: `view`, `comment`, `edit` (content, name, adding to a folder), `manage` (moving, trashing, restoring, links to projects, owners, access).
-- Sources: `direct` (set by users, replaced by `SetDocumentAccess` / `SetFolderAccess`, at most `MaxAccessEntries`), `system` (a project folder's, which stay) and `project_link` (from a link to a project, which go with it).
+- Sources: `direct` (set by users, replaced by `SetDocumentAccess` / `SetFolderAccess`, at most `MaxAccessEntries`), `system` (a project's or an integration's folder's, which stay) and `project_link` (from a link to a project, which go with it).
 
 A viewer's level (`FolderLevels`, `DocumentLevels`, the `Viewer` filter of `List`):
 
 1. A workspace admin manages everything; so do a page's owners.
 2. Otherwise, the highest level among the item's entries that match the viewer and, unless it is `restricted`, its parent's level (a page's home folder; a page at the root inherits nothing).
 3. `/projects` is restricted, with no entries: the members of any project view it. A project's folder is restricted too, with two system entries: its members edit it, its admins manage it. Project admins add entries to it, but it stays restricted.
-4. A task or milestone description follows its project: its members edit it, every member views it unless the project is private.
+4. `/integrations` is restricted, with no entries: the workspace admins only. An integration's folder is restricted too, with one system entry: its bot manages it. Entries may be added to it, but it stays restricted; the bot shares its pages and subfolders like anyone who manages them.
+5. A task or milestone description follows its project: its members edit it, every member views it unless the project is private.
 
 Defaults: a folder at the root gets "workspace members: view", and its creator "manage" (any folder); a page at the root gets "workspace members: view"; one created in a folder inherits. Linking a page to a project adds "project members: view"; unlinking removes it. A link into a folder grants nothing.
 
@@ -139,6 +148,8 @@ Versions are numbered with a per-document `INTEGER` starting at 1. `CreateVersio
 Blocks are append-only by design — editing a document creates new block rows, never `UPDATE`s existing ones. Old versions remain reconstructible bit-for-bit because their block rows are still there, referenced by `documents_versions_blocks` even after subsequent saves materialize new rows.
 
 Unchanged blocks across versions ARE shared: when `CreateVersion` sees that a supplied block id matches a previous-version block id and the block is unchanged, it links the existing row to the new version rather than inserting a fresh one. Only edits / additions cost a new row.
+
+The one exception is a page [written live](#live-writing): the blocks only the version being written holds change in place.
 
 A block is unchanged only when both its Markdown rendition and its JSON content are equal to the previous row's. The JSON comparison is canonical: key order and whitespace do not matter (stored content comes back from JSONB, which reorders keys), and `attrs.busypeople.id` is ignored. Checking the JSON as well as the Markdown means an edit to an attr the Markdown does not render, such as an image's `displayWidth` or a paragraph's alignment, is stored like any other edit.
 
@@ -258,7 +269,8 @@ Writes made with an AI app through MCP (see [viaapp](../viaapp/README.md)) are m
 | `ErrInvalidBlock`                  | A `NewBlock` in `CreateVersionParams.Blocks` violates a structural invariant (invalid type, empty `Content`, too many blocks) or a file block references an unusable file. Mapped to a 422. |
 | `ErrInvalidContent`                | `ParseProseMirror` got something else than a doc of known blocks: a `*ContentError` with the problem and the block                                                                          |
 | `ErrNoSuchFolder`                  | The folder is not in the workspace                                                                                                                                                          |
-| `ErrSystemFolder`                  | Changing `/projects` or a project's folder, or creating something directly in `/projects`                                                                                                   |
+| `ErrSystemFolder`                  | Changing `/projects`, `/integrations` or the folder of a project or an integration, or creating something directly in `/projects` or `/integrations`                                        |
+| `ErrNoIntegrationFolder`           | The caller is not an integration's bot, or its integration has no folder                                                                                                                    |
 | `ErrUsedFolderName`                | A sibling folder has the name, whatever its case                                                                                                                                            |
 | `ErrTooDeep`                       | A folder would be deeper than `MaxFolderDepth`                                                                                                                                              |
 | `ErrInvalidMove`                   | Moving a folder into itself or one of its subfolders                                                                                                                                        |
@@ -278,18 +290,18 @@ Writes made with an AI app through MCP (see [viaapp](../viaapp/README.md)) are m
 | `ErrInvalidThreadActivity`         | A task thread opened on an activity that is not the actor's own status change of the task, or that has a thread                                                                             |
 | `ErrInvalidEmoji`                  | A reaction that is neither one emoji nor `:shortcode:` of a custom emoji of the workspace, not deleted                                                                                      |
 | `ErrVersionConflict`               | A page changed since the version a change was made on                                                                                                                                       |
-| `ErrLiveEditing`                   | New content for a page whose co-editing steps wait for a snapshot, and are not abandoned                                                                                                    |
+| `ErrLiveEditing`                   | New content for a page whose co-editing steps wait for a snapshot, and are not abandoned; or a live save while another integration writes the page live                                     |
 | `ErrInvalidEdit`                   | A page edit that cannot apply: an `*EditError` with its position and why                                                                                                                    |
 | `ErrTooManyReactions`              | A new emoji on a comment that has `emoji.MaxReactions` (50) distinct ones                                                                                                                   |
 
 ## Broker events
 
-| Event                    | Emitted by                           | Payload                                            |
-|--------------------------|--------------------------------------|----------------------------------------------------|
-| `DocumentCreated`        | `Create`, `CreateDescription`        | `{document_id, workspace_id}`                      |
-| `DocumentUpdated`        | `Update`, `Move`, `Trash`, `Restore` | `{document_id, workspace_id}`                      |
-| `DocumentDeleted`        | `Delete`                             | `{document_id, workspace_id}`                      |
-| `DocumentVersionCreated` | `CreateVersion`                      | `{version_id, document_id, workspace_id, version}` |
+| Event                    | Emitted by                                | Payload                                            |
+|--------------------------|-------------------------------------------|----------------------------------------------------|
+| `DocumentCreated`        | `Create`, `CreateDescription`             | `{document_id, workspace_id}`                      |
+| `DocumentUpdated`        | `Update`, `Move`, `Trash`, `Restore`      | `{document_id, workspace_id}`                      |
+| `DocumentDeleted`        | `Delete`                                  | `{document_id, workspace_id}`                      |
+| `DocumentVersionCreated` | `CreateVersion`, `EndExpiredLiveWritings` | `{version_id, document_id, workspace_id, version}` |
 
 All events are published with `broker.ChannelNormal` and ride the same transaction as the SQL write — consumers see the event only after the row is committed.
 
@@ -417,6 +429,18 @@ A section is a heading and what follows it, up to the next heading of the same o
 
 The REST routes read and write Markdown under `MarkdownLinks` (the workspace's links, with image widths). `MarkdownBlocks` converts the Markdown of a comment, a description or a page (`ConvertMarkdown` with the import's resolver: to-dos linking the workspace's tasks, quotes of its public chats' messages, its live custom emoji; the files are checked when the blocks are saved); it has no block for Markdown that shows nothing and refuses more than `MaxImportSize` (`ErrInvalidImport`). `ContentMarkdown` renders blocks the way they read back. `SaveMarkdown` saves a new version of a page or a description (not a comment's body) from Markdown written on its latest version: `ReplacePage` over that version's blocks, the linked to-dos with their live state, then saved like `UpdatePage` new content (`ErrVersionConflict`, `ErrLiveEditing`, detached threads), so a block written as it was keeps its id and the threads on it.
 
+## Live writing
+
+An integration that updates a page every few seconds, such as a live transcript, saves it with `SaveLive` (pages only, ProseMirror blocks or Markdown), on the version its content was written on:
+
+- **The first save** creates a version, like any save: `version.created`, the followers' notification, the activity.
+- **The next ones** replace the content of that version, as long as it is the latest: no version is added, so an hour of updates leaves one version, and the numbers have no gap. Its diff stays the one with the version before it. A block only that version holds changes in place and keeps its id; a block of the version before is replaced, as in any save. Threads, mentions, reminders and references follow as in any save. The decisions on the version are dropped (`approvals.changed`): its content changed. They tell neither the followers, the integrations nor the activity feed. The same content changes nothing.
+- **Each save** starts co-editing again (see [Co-editing](#co-editing)), though the version keeps its number: whoever has an older text open gets `ErrCollabReset`. `live.saved` tells clients to read the version again.
+
+`documents_live` marks the page (`LiveWriting`: the version, the writer, since when, until when), for `LiveWritingExpiry` (1 minute) after each save. A writer with nothing new saves the same content again before. The mark goes, with `live.ended`, when any other version is saved (the writer ends with a plain save), or when it expires: a job (`runLiveWritingJob`, every 10 seconds, one server at a time) then announces the version left as if it was saved then.
+
+Refused with `ErrVersionConflict` when someone saved a version since, and with `ErrLiveEditing` while co-editing steps wait for a snapshot or another integration writes the page live. Give people read access while a page is written live: those who edit it make the next saves fail, or lose what they had not pushed.
+
 ## Templates and following
 
 A page can be flagged as a template (`SetTemplate`, `documents_templates`, `templates.changed` live event); `Templates` lists them. `CreateFromTemplate` creates a page whose first saved version is a template's content (any page works), its blocks as new ones.
@@ -487,8 +511,8 @@ Every change of the tree, of an access, or of a page's content writes a [`Docume
 
 | Type                                                       | Emitted by                                                                                                                                   | Data                                       |
 |------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| `folder.created`                                           | `CreateFolder`, `SyncProjectFolder` (a project's folder, `/projects`)                                                                        | `folder`, its parent's level               |
-| `folder.renamed`                                           | `RenameFolder`, `SyncProjectFolder` (a renamed project)                                                                                      | `folder`, its parent's level               |
+| `folder.created`                                           | `CreateFolder`, `SyncProjectFolder` (a project's folder, `/projects`), `SyncIntegrationFolder`                                               | `folder`, its parent's level               |
+| `folder.renamed`                                           | `RenameFolder`, `SyncProjectFolder` (a renamed project), `SyncIntegrationFolder`                                                             | `folder`, its parent's level               |
 | `folder.moved`                                             | `MoveFolder`                                                                                                                                 | `folder`, its old and new parents' levels  |
 | `folder.trashed`, `folder.restored`                        | `TrashFolder`, `RestoreFolder` (with what is under it)                                                                                       | `folder`, its parent's level               |
 | `folder.deleted`                                           | `DropProjectFolder` (a deleted project)                                                                                                      | `folder`, its parent's level               |
@@ -503,9 +527,11 @@ Every change of the tree, of an access, or of a page's content writes a [`Docume
 | `properties.changed`                                       | `SetProperties`                                                                                                                              | `document`                                 |
 | `labels.changed`                                           | a page label category or value created, updated, moved or deleted                                                                            | nothing: reload the label categories       |
 | `comments.changed`                                         | `CreateThread`, `Reply`, `EditComment`, `DeleteComment`, `ResolveThread`, a page comment's reactions                                         | `document`                                 |
-| `approvals.changed`                                        | `Approve`, `ApproveAsGuest`                                                                                                                  | `document`                                 |
+| `approvals.changed`                                        | `Approve`, `ApproveAsGuest`, `SaveLive` (decisions dropped)                                                                                  | `document`                                 |
 | `templates.changed`                                        | `SetTemplate`                                                                                                                                | `document`                                 |
-| `version.created`                                          | `CreateVersion` (descriptions too)                                                                                                           | `document`                                 |
+| `version.created`                                          | `CreateVersion` (descriptions too), `EndExpiredLiveWritings`                                                                                 | `document`                                 |
+| `live.saved`                                               | `SaveLive`, when it changes the page                                                                                                         | `document`                                 |
+| `live.ended`                                               | `CreateVersion` on a page written live, `EndExpiredLiveWritings`                                                                             | `document`                                 |
 | `reminders.changed` (only to the members concerned)        | `CreateVersion`, `SendReminders`, `SetReminderDisabled`, `SetReminderDone`, `CreateReminder`, `CancelReminder`, a task completed or reopened | `{}`                                       |
 
 ## Metrics

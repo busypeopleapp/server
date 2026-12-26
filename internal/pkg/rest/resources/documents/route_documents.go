@@ -327,6 +327,11 @@ func (r *Resources) details(
 		out.Folders = nonNil(links.Folders)
 		out.Projects = nonNil(links.Projects)
 		out.Tasks = nonNil(links.Tasks)
+		live, err := r.documents.LiveWriting(ctx, d.ID)
+		if err != nil {
+			return route.Response{}, fmt.Errorf("failed to read the live writing: %w", err)
+		}
+		out.Live = getLiveOutput(live)
 	}
 	return route.Response{StatusCode: status, Response: out}, nil
 }

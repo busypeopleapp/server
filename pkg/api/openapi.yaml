@@ -4659,7 +4659,10 @@ paths:
             tags:
                 - documents
             summary: Create folder
-            description: Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.
+            description: |-
+                Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.
+
+                Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
             operationId: documents-folders-post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -4683,7 +4686,7 @@ paths:
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
-                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep'
+                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep'
                 "422":
                     $ref: '#/components/responses/error422'
                 "426":
@@ -4692,6 +4695,47 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
+            x-integration-scope: pages:write
+    /documents/integration-folder:
+        get:
+            tags:
+                - documents
+            summary: Get an integration's own folder
+            description: |-
+                The folder of the integration calling, made for its pages once it has the scope pages:write. Only its bot and the workspace admins see what it holds, until the bot shares it. The bot may create pages and folders in it.
+
+                Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
+            operationId: documents-integration-folder-get
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+            responses:
+                "200":
+                    description: The folder
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/documentsFolderOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    description: The caller is not an integration, or it has no folder
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            x-integration-scope: pages:read
     /documents/folders/{folder_id}:
         get:
             tags:
@@ -4743,7 +4787,7 @@ paths:
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
-                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep'
+                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep'
                 "422":
                     $ref: '#/components/responses/error422'
                 "426":
@@ -4780,7 +4824,7 @@ paths:
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
-                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep'
+                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep'
                 "422":
                     $ref: '#/components/responses/error422'
                 "426":
@@ -4819,7 +4863,7 @@ paths:
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
-                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep'
+                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep'
                 "422":
                     $ref: '#/components/responses/error422'
                 "426":
@@ -4852,7 +4896,7 @@ paths:
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
-                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep'
+                    $ref: '#/components/responses/error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep'
                 "422":
                     $ref: '#/components/responses/error422'
                 "426":
@@ -5440,7 +5484,10 @@ paths:
             tags:
                 - documents
             summary: Get page access
-            description: The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say.
+            description: |-
+                The access entries of a page, those it inherits from its folders unless it is restricted, and the caller's level. Owners and workspace admins manage it whatever the entries say. An integration needs the manage level.
+
+                Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
             operationId: documents-document_id-access-get
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -5466,11 +5513,15 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
+            x-integration-scope: pages:write
         put:
             tags:
                 - documents
             summary: Set page access
-            description: Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
+            description: |-
+                Replace the entries set by users on a page, and whether it is restricted (it then stops inheriting its home folder's access). Entries from a project link stay. Needs the manage level.
+
+                Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
             operationId: documents-document_id-access-put
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -5508,12 +5559,16 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
+            x-integration-scope: pages:write
     /documents/folders/{folder_id}/access:
         get:
             tags:
                 - documents
             summary: Get folder access
-            description: 'The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller''s level. The /projects folder has none: the members of any project view it.'
+            description: |-
+                The access entries of a folder, those it inherits from its parents unless it is restricted, and the caller's level. The /projects folder has none: the members of any project view it; nor has /integrations, for the workspace admins only. An integration needs the manage level.
+
+                Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
             operationId: documents-folders-folder_id-access-get
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -5539,11 +5594,15 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
+            x-integration-scope: pages:write
         put:
             tags:
                 - documents
             summary: Set folder access
-            description: 'Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent''s access). A project''s folder stays restricted and keeps its system entries: its members edit it, its admins manage it. Needs the manage level.'
+            description: |-
+                Replace the entries set by users on a folder, and whether it is restricted (it then stops inheriting its parent's access). A project's folder stays restricted and keeps its system entries: its members edit it, its admins manage it. So does an integration's folder, which its bot manages. Needs the manage level.
+
+                Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
             operationId: documents-folders-folder_id-access-put
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -5568,7 +5627,7 @@ paths:
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
-                    description: The folder is /projects, in the trash or in an archived project, or a project's folder made unrestricted
+                    description: The folder is /projects or /integrations, in the trash or in an archived project, or a project's or an integration's folder made unrestricted
                     content:
                         application/json:
                             schema:
@@ -5581,6 +5640,7 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
+            x-integration-scope: pages:write
     /documents/{document_id}/guests:
         get:
             tags:
@@ -5811,6 +5871,53 @@ paths:
                 "503":
                     $ref: '#/components/responses/error503'
             x-integration-scope: pages:read
+    /documents/{document_id}/live:
+        put:
+            tags:
+                - documents
+            summary: Save a page written live
+            description: |-
+                For integrations that update a page every few seconds, such as a live transcript. The first save creates a version; the next ones replace its content, so that the history stays readable, until someone saves another version. The page shows as written live for one minute after each save: send the same content again to keep it so. End with a plain save (POST /documents/{document_id}/versions).
+
+                Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
+            operationId: documents-document_id-live-put
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/PageIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/documentsPutLiveInput'
+                required: true
+            responses:
+                "200":
+                    description: The version being written
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/documentsLiveVersionOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: The page is in the trash; it changed since base_version (PageChanged); or members edit it, or another integration writes it live (PageLiveEdited)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            x-integration-scope: pages:write
     /documents/{document_id}/collab:
         get:
             tags:
@@ -25864,7 +25971,7 @@ components:
                     format: uuid
                 name:
                     type: string
-                    description: Folder name; for the projects folder, translate it on display
+                    description: Folder name; for the projects and integrations folders, translate it on display
                 parent:
                     type: string
                     format: uuid
@@ -25872,11 +25979,16 @@ components:
                     nullable: true
                 system:
                     type: string
-                    description: 'projects for /projects, project for a project''s folder: they cannot be renamed, moved or trashed'
+                    description: 'projects for /projects, project for a project''s folder, integrations for /integrations (workspace admins only), integration for an integration''s folder: they cannot be renamed, moved or trashed'
                 project:
                     type: string
                     format: uuid
                     description: The project of a project's folder
+                    nullable: true
+                integration:
+                    type: string
+                    format: uuid
+                    description: The integration of an integration's folder, which stays when it is removed
                     nullable: true
                 read_only:
                     type: boolean
@@ -27420,6 +27532,106 @@ components:
                     format: int32
                     description: 'For a co-editing snapshot: the step version the content holds'
                     nullable: true
+        documentsPutLiveInput:
+            type: object
+            properties:
+                content:
+                    type: object
+                    additionalProperties: true
+                    description: The whole content, as a ProseMirror doc, like the one POST /documents/{document_id}/versions takes
+                markdown:
+                    type: string
+                    maxLength: 1048576
+                    description: 'Instead of content: the whole content in Markdown. 1 MiB at most'
+                base_version:
+                    type: integer
+                    maximum: 2147483647
+                    minimum: 0
+                    format: int32
+                    description: The number of the version the content was written on, which the last save returned; 0 for a page without one. 409 (PageChanged) when someone saved another since
+                    nullable: true
+            required:
+                - base_version
+        documentsLiveVersionOutput:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                document:
+                    type: string
+                    format: uuid
+                version:
+                    type: integer
+                    maximum: 4294967295
+                    minimum: 0
+                    format: int64
+                diff:
+                    type: object
+                    additionalProperties: true
+                via_app:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                            description: The app's OAuth client; null once the app is gone from the server
+                            nullable: true
+                        name:
+                            type: string
+                            description: The app's name when the content was written
+                        logo_uri:
+                            type: string
+                            description: The app's logo, served by the API (GET /oauth/clients/{id}/logo, its v parameter changing with the logo); null when it has no usable logo
+                            nullable: true
+                    required:
+                        - id
+                        - name
+                        - logo_uri
+                    description: The AI app the version was written with, through MCP; null when a member saved it in BusyPeople
+                    nullable: true
+                created_by:
+                    type: string
+                    format: uuid
+                    description: The member who saved it, themselves or through the AI app; null for versions saved before it was recorded, and once they are deleted or erased
+                    nullable: true
+                created_at:
+                    type: string
+                    format: date-time
+                live:
+                    type: object
+                    properties:
+                        version:
+                            type: integer
+                            maximum: 2147483647
+                            minimum: -2147483648
+                            format: int32
+                            description: The number of the version being written
+                        writer:
+                            type: string
+                            format: uuid
+                            description: The integration's bot
+                        started_at:
+                            type: string
+                            format: date-time
+                        expires_at:
+                            type: string
+                            format: date-time
+                            description: When it ends without another save
+                    required:
+                        - version
+                        - writer
+                        - started_at
+                        - expires_at
+            required:
+                - id
+                - document
+                - version
+                - diff
+                - via_app
+                - created_by
+                - created_at
+                - live
         documentsCollabOutput:
             type: object
             properties:
@@ -28421,6 +28633,33 @@ components:
                         type: string
                         format: uuid
                     description: Tasks a page is linked to
+                live:
+                    type: object
+                    properties:
+                        version:
+                            type: integer
+                            maximum: 2147483647
+                            minimum: -2147483648
+                            format: int32
+                            description: The number of the version being written
+                        writer:
+                            type: string
+                            format: uuid
+                            description: The integration's bot
+                        started_at:
+                            type: string
+                            format: date-time
+                        expires_at:
+                            type: string
+                            format: date-time
+                            description: When it ends without another save
+                    required:
+                        - version
+                        - writer
+                        - started_at
+                        - expires_at
+                    description: 'Set while an integration writes the page live: its latest version changes, under the same number, at each live.saved event, until live.ended'
+                    nullable: true
             required:
                 - id
                 - name
@@ -28436,6 +28675,7 @@ components:
                 - folders
                 - projects
                 - tasks
+                - live
         documentsReminderOutput:
             type: object
             properties:
@@ -40125,8 +40365,8 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/resterrorsError'
-        error409ASiblingFolderHasTheNameTheFolderIsAProjectsFolderInTheTrashOrTooDeep:
-            description: A sibling folder has the name, the folder is a projects folder, in the trash, or too deep
+        error409ASiblingFolderHasTheNameTheFolderIsOneOfAProjectOrAnIntegrationInTheTrashOrTooDeep:
+            description: A sibling folder has the name, the folder is one of a project or an integration, in the trash, or too deep
             content:
                 application/json:
                     schema:

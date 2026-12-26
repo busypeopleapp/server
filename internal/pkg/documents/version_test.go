@@ -132,6 +132,7 @@ func Test_Instance_CreateVersion(t *testing.T) {
 			WithArgs(newVerID, block2ID, int32(1)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		expectTouch(m, docID)
+		expectNotLive(m)
 		m.broker.On("Publish",
 			mock.Anything, broker.ChannelNormal,
 			mock.MatchedBy(func(msg *messages.DocumentVersionCreated) bool {
@@ -354,6 +355,7 @@ func Test_Instance_CreateVersion(t *testing.T) {
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		expectTouch(m, docID)
 		expectLineage(m)
+		expectNotLive(m)
 		m.broker.On("Publish", mock.Anything, broker.ChannelNormal,
 			mock.AnythingOfType("*messages.DocumentVersionCreated"),
 			mock.Anything).Return(types.NewIDV7Random(), nil).Once()
@@ -764,11 +766,18 @@ func expectTouch(m mocks, docID types.IDV7) {
 
 // expectVersionDone expects a stored version to be announced and committed.
 func expectVersionDone(m mocks) {
+	expectNotLive(m)
 	m.broker.On("Publish", mock.Anything, broker.ChannelNormal,
 		mock.AnythingOfType("*messages.DocumentVersionCreated"),
 		mock.Anything).Return(types.NewIDV7Random(), nil).Once()
 	expectLive(m, documents.EventVersionCreated)
 	m.write.ExpectCommit()
+}
+
+// expectNotLive expects a page saved not to be written live.
+func expectNotLive(m mocks) {
+	m.write.ExpectExec("-- name: DeleteLiveWriting").WithArgs(pgxmock.AnyArg()).
+		WillReturnResult(pgxmock.NewResult("DELETE", 0))
 }
 
 // versionDiff is the decoded shape of a version diff.

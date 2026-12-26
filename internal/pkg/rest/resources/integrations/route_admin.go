@@ -375,7 +375,9 @@ func scopeDescription(loc i18n.Locale, s module.Scope) string {
 	case module.ScopePagesRead:
 		return loc.Get("Read pages and folders, their versions and comments")
 	case module.ScopePagesWrite:
-		return loc.Get("Create pages, save new versions and comment")
+		return loc.Get(
+			"Create pages and folders, save new versions, comment, and choose who has access to the pages and folders it manages",
+		)
 	case module.ScopeCalendarsRead:
 		return loc.Get("Read calendars and their events")
 	case module.ScopeCalendarsWrite:
