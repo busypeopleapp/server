@@ -88,6 +88,33 @@ func (b *Bot) OnPageCommented(fn func(ctx context.Context, e *PageCommentedEvent
 	on(b, EventPageCommented, decodePageCommentedEvent, fn)
 }
 
+// OnPageApproved adds a handler of page.approved.
+func (b *Bot) OnPageApproved(fn func(ctx context.Context, e *PageApprovedEvent) error) {
+	on(b, EventPageApproved, decodePageApprovedEvent, fn)
+}
+
+// OnCallInvited adds a handler of call.invited: the bot is invited to a
+// call, one going on or the call of a meeting it attends. It has 1
+// minute to join. Package call joins by itself (call.Attend).
+func (b *Bot) OnCallInvited(fn func(ctx context.Context, e *CallInvitedEvent) error) {
+	on(b, EventCallInvited, decodeCallInvitedEvent, fn)
+}
+
+// OnCallConsentChanged adds a handler of call.consent_changed.
+func (b *Bot) OnCallConsentChanged(fn func(ctx context.Context, e *CallConsentEvent) error) {
+	on(b, EventCallConsentChanged, decodeCallConsentEvent, fn)
+}
+
+// OnCallBotRemoved adds a handler of call.bot_removed.
+func (b *Bot) OnCallBotRemoved(fn func(ctx context.Context, e *CallBotRemovedEvent) error) {
+	on(b, EventCallBotRemoved, decodeCallBotRemovedEvent, fn)
+}
+
+// OnCallEnded adds a handler of call.ended.
+func (b *Bot) OnCallEnded(fn func(ctx context.Context, e *CallEndedEvent) error) {
+	on(b, EventCallEnded, decodeCallEndedEvent, fn)
+}
+
 // OnCalendarEventCreated adds a handler of event.created.
 func (b *Bot) OnCalendarEventCreated(fn func(ctx context.Context, e *CalendarEventEvent) error) {
 	on(b, EventCalendarEventCreated, decodeCalendarEventEvent, fn)

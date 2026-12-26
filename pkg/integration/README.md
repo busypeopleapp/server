@@ -1,6 +1,6 @@
 # integration
 
-The Go SDK of BusyPeople [integrations](../../internal/pkg/integrations/README.md): services run outside BusyPeople that join workspaces as bots. It is a Go module of its own, `busypeople.tech/server/pkg/integration`, tagged `pkg/integration/vX.Y.Z`: importing it pulls none of the server's dependencies, only the standard library and `github.com/gorilla/websocket`.
+The Go SDK of BusyPeople [integrations](../../internal/pkg/integrations/README.md): services run outside BusyPeople that join workspaces as bots. It is a Go module of its own, `busypeople.tech/server/pkg/integration`, tagged `pkg/integration/vX.Y.Z`: importing it compiles none of the server's dependencies, only the standard library and `github.com/gorilla/websocket`. A bot that takes part in [calls](#calls) imports `pkg/integration/call`, which compiles a WebRTC library ([pion](https://github.com/pion/webrtc)) too.
 
 ```sh
 go get busypeople.tech/server/pkg/integration
@@ -15,6 +15,8 @@ go get busypeople.tech/server/pkg/integration
 | [Webhooks](#webhooks) | Checks the signature and the timestamp, runs the handlers then answers, drops duplicates                               |
 | [Stream](#websocket)  | The realtime WebSocket per installation: tickets, pings, reconnection with backoff, catch-up from the last event, gaps |
 | [Mentions](#mentions) | `bot.mentioned` with its author read, the request without the bot's own mention, and a reply in the right place        |
+| [Pages](#pages)       | The integration's folder, pages and who reads them, and pages written live                                             |
+| [Calls](#calls)       | Package `call`: joins the calls the bot is invited to, and gives the audio of each person who accepts                  |
 | [Fake server](#tests) | `integrationtest`: the server's endpoints in memory, to test an integration without a server                           |
 
 ## A bot
@@ -130,30 +132,40 @@ Each `Client` gets its access tokens from the installation's `token_url` (`grant
 
 `bot.Client(ctx, installation)`, or `e.Client()` in a handler, calls the API as the installation's bot. `Do(ctx, method, path, in, out)` calls any route open to integrations (the server's OpenAPI spec gives each one's `x-integration-scope`), with `in` as the JSON body and the answer decoded into `out`. The typed calls cover the common ones:
 
-| Method           | Route                                                                  | Scope         |
-|------------------|------------------------------------------------------------------------|---------------|
-| `PostMessage`    | `POST /chats/{id}/messages` (makes the message's UUIDv7 id when empty) | `chats:write` |
-| `CommentTask`    | `POST /projects/{id}/tasks/{task}/threads[/{thread}/comments]`         | `tasks:write` |
-| `CommentPage`    | `POST /documents/{id}/threads[/{thread}/comments]`                     | `pages:write` |
-| `GetTask`        | `GET /projects/{id}/tasks/{task}`                                      | `tasks:read`  |
-| `GetMember`      | `GET /workspaces/members/{user}`                                       | none          |
-| `GetMembers`     | `GET /workspaces/members_batch` (50 at most)                           | none          |
-| `ListMembers`    | `GET /workspaces/members` (`text`, `kind`, `Range`)                    | none          |
-| `Me`             | The bot's own member                                                   | none          |
-| `RealtimeTicket` | `POST /realtime/tickets`                                               | none          |
+| Method                                          | Route                                                                                              | Scope         |
+|-------------------------------------------------|----------------------------------------------------------------------------------------------------|---------------|
+| `PostMessage`                                   | `POST /chats/{id}/messages` (makes the message's UUIDv7 id when empty)                             | `chats:write` |
+| `OpenDirectChat`                                | `POST /chats/direct` (creates the chat the first time)                                             | `chats:write` |
+| `CommentTask`                                   | `POST /projects/{id}/tasks/{task}/threads[/{thread}/comments]`                                     | `tasks:write` |
+| `CommentPage`                                   | `POST /documents/{id}/threads[/{thread}/comments]`                                                 | `pages:write` |
+| `IntegrationFolder`                             | `GET /documents/integration-folder`                                                                | `pages:read`  |
+| `CreateFolder`, `CreatePage`                    | `POST /documents/folders`, `POST /documents`                                                       | `pages:write` |
+| `PageAccess`, `SetPageAccess`                   | `GET`, `PUT /documents/{id}/access`                                                                | `pages:write` |
+| `FolderAccess`, `SetFolderAccess`               | `GET`, `PUT /documents/folders/{id}/access`                                                        | `pages:write` |
+| `SavePageLive`, `SavePage`                      | `PUT /documents/{id}/live`, `POST /documents/{id}/versions` (see [Pages](#pages))                  | `pages:write` |
+| `ListCalls`, `GetCall`, `JoinCall`, `LeaveCall` | `GET /calls/bots`, `GET /calls/bots/{id}`, `POST .../join`, `POST .../leave` (see [Calls](#calls)) | `calls:read`  |
+| `GetTask`                                       | `GET /projects/{id}/tasks/{task}`                                                                  | `tasks:read`  |
+| `GetMember`                                     | `GET /workspaces/members/{user}`                                                                   | none          |
+| `GetMembers`                                    | `GET /workspaces/members_batch` (50 at most)                                                       | none          |
+| `ListMembers`                                   | `GET /workspaces/members` (`text`, `kind`, `Range`)                                                | none          |
+| `Me`                                            | The bot's own member                                                                               | none          |
+| `RealtimeTicket`                                | `POST /realtime/tickets`                                                                           | none          |
 
 Comments are ProseMirror documents: `CommentDoc` makes one from plain text (paragraphs, line breaks, `<@user id>` mentions), as `CommentTask` and `CommentPage` do. Messages take Markdown.
 
 An error answer is an `*APIError` (`Status`, `Type`, `Message`, `Details`, `Fields`, `RetryAfter`), matching with `errors.Is`:
 
-| Answer                  | Matches           | Notes                                                                     |
-|-------------------------|-------------------|---------------------------------------------------------------------------|
-| `403 IntegrationScope`  | `ErrScope`        | `MissingScope()` names the scope; none for a route closed to integrations |
-| `403 IntegrationsOff`   | `ErrUnavailable`  | A switch is off (instance, plan or workspace): nothing is lost meanwhile  |
-| `429 RateLimit`         | `ErrRateLimited`  | `RetryAfter`; `WithRateLimitRetries(n, maxWait)` waits and tries again    |
-| `401 BadAuthentication` | `ErrUnauthorized` | After the renewed token was refused too                                   |
-| `404`                   | `ErrNotFound`     | Nothing there, or nothing the bot sees                                    |
-| `501 NoRealtime`        | `ErrNoRealtime`   | The server has no WebSocket (no cache store)                              |
+| Answer                     | Matches                | Notes                                                                     |
+|----------------------------|------------------------|---------------------------------------------------------------------------|
+| `403 IntegrationScope`     | `ErrScope`             | `MissingScope()` names the scope; none for a route closed to integrations |
+| `403 IntegrationsOff`      | `ErrUnavailable`       | A switch is off (instance, plan or workspace): nothing is lost meanwhile  |
+| `429 RateLimit`            | `ErrRateLimited`       | `RetryAfter`; `WithRateLimitRetries(n, maxWait)` waits and tries again    |
+| `401 BadAuthentication`    | `ErrUnauthorized`      | After the renewed token was refused too                                   |
+| `404`                      | `ErrNotFound`          | Nothing there, or nothing the bot sees                                    |
+| `501 NoRealtime`           | `ErrNoRealtime`        | The server has no WebSocket (no cache store)                              |
+| `409 PageChanged`          | `ErrPageChanged`       | Someone saved another version of the page since                           |
+| `409 PageLiveEdited`       | `ErrPageLiveEdited`    | Members edit the page, or another integration writes it live              |
+| `410 BotInvitationExpired` | `ErrInvitationExpired` | The bot joined a call over 1 minute after its invitation                  |
 
 The typed subset is written by hand rather than generated from the OpenAPI spec: a generated client of every route open to integrations would bring a code generator's runtime and thousands of lines for routes most integrations never call, while `Do` reaches all of them.
 
@@ -199,19 +211,24 @@ Delays vary by 20%, and start over once a socket stayed open a minute. `installa
 
 Each `On...` method adds its event to the manifest and receives it typed; `On(type, fn)` receives any event raw (`Event.Object`, `Event.Decode`), for types the SDK does not know yet. Every event has its `ID`, `Type`, `Time`, `Integration`, `Workspace`, `Actor` (`person` or `bot`, nil for the system), `Changes` and `Client()`. The objects are described in the [integrations README](../../internal/pkg/integrations/README.md#events).
 
-| Event                                                   | Handler                                                                      | Typed as             | Object                                |
-|---------------------------------------------------------|------------------------------------------------------------------------------|----------------------|---------------------------------------|
-| `bot.mentioned`                                         | `OnMention`                                                                  | `Mention`            | See [Mentions](#mentions)             |
-| `task.created`, `task.updated`, `task.assigned`         | `OnTaskCreated`, `OnTaskUpdated`, `OnTaskAssigned`                           | `TaskEvent`          | `Task`                                |
-| `task.deleted`                                          | `OnTaskDeleted`                                                              | `TaskDeletedEvent`   | `TaskRef` (`id`, `project`)           |
-| `task.commented`                                        | `OnTaskCommented`                                                            | `TaskCommentedEvent` | `Task`, `Thread`                      |
-| `message.created`, `message.updated`, `message.deleted` | `OnMessageCreated`, `OnMessageUpdated`, `OnMessageDeleted`                   | `MessageEvent`       | `Message`                             |
-| `chat.member_added`, `chat.member_removed`              | `OnChatMemberAdded`, `OnChatMemberRemoved`                                   | `ChatMembersEvent`   | `Chat`, `Users`                       |
-| `page.created`, `page.updated`                          | `OnPageCreated`, `OnPageUpdated`                                             | `PageEvent`          | `Page`                                |
-| `page.commented`                                        | `OnPageCommented`                                                            | `PageCommentedEvent` | `Page`, `Thread`, `Comment`           |
-| `event.created`, `event.updated`, `event.invited`       | `OnCalendarEventCreated`, `OnCalendarEventUpdated`, `OnCalendarEventInvited` | `CalendarEventEvent` | `CalendarEvent`                       |
-| `file.created`, `file.deleted`                          | `OnFileCreated`, `OnFileDeleted`                                             | `FileEvent`          | `File`                                |
-| `installation.updated`, `installation.deleted`          | `OnInstallationUpdated`, `OnInstallationDeleted`                             | `InstallationEvent`  | `InstallationObject` (scopes, events) |
+| Event                                                   | Handler                                                                      | Typed as              | Object                                                                                     |
+|---------------------------------------------------------|------------------------------------------------------------------------------|-----------------------|--------------------------------------------------------------------------------------------|
+| `bot.mentioned`                                         | `OnMention`                                                                  | `Mention`             | See [Mentions](#mentions)                                                                  |
+| `task.created`, `task.updated`, `task.assigned`         | `OnTaskCreated`, `OnTaskUpdated`, `OnTaskAssigned`                           | `TaskEvent`           | `Task`                                                                                     |
+| `task.deleted`                                          | `OnTaskDeleted`                                                              | `TaskDeletedEvent`    | `TaskRef` (`id`, `project`)                                                                |
+| `task.commented`                                        | `OnTaskCommented`                                                            | `TaskCommentedEvent`  | `Task`, `Thread`                                                                           |
+| `message.created`, `message.updated`, `message.deleted` | `OnMessageCreated`, `OnMessageUpdated`, `OnMessageDeleted`                   | `MessageEvent`        | `Message`                                                                                  |
+| `chat.member_added`, `chat.member_removed`              | `OnChatMemberAdded`, `OnChatMemberRemoved`                                   | `ChatMembersEvent`    | `Chat`, `Users`                                                                            |
+| `page.created`, `page.updated`                          | `OnPageCreated`, `OnPageUpdated`                                             | `PageEvent`           | `Page`                                                                                     |
+| `page.commented`                                        | `OnPageCommented`                                                            | `PageCommentedEvent`  | `Page`, `Thread`, `Comment`                                                                |
+| `page.approved`                                         | `OnPageApproved`                                                             | `PageApprovedEvent`   | `Page`, `Approval` (its `Guest`, and no `Actor`, when approved from outside the workspace) |
+| `event.created`, `event.updated`, `event.invited`       | `OnCalendarEventCreated`, `OnCalendarEventUpdated`, `OnCalendarEventInvited` | `CalendarEventEvent`  | `CalendarEvent`                                                                            |
+| `file.created`, `file.deleted`                          | `OnFileCreated`, `OnFileDeleted`                                             | `FileEvent`           | `File`                                                                                     |
+| `call.invited`                                          | `OnCallInvited`                                                              | `CallInvitedEvent`    | `CallInfo` (its task without the description)                                              |
+| `call.consent_changed`                                  | `OnCallConsentChanged`                                                       | `CallConsentEvent`    | `ID`, `Call`, `Participant` (who, and their `Answer`)                                      |
+| `call.bot_removed`                                      | `OnCallBotRemoved`                                                           | `CallBotRemovedEvent` | `ID`, `Call`, `Reason`                                                                     |
+| `call.ended`                                            | `OnCallEnded`                                                                | `CallEndedEvent`      | `ID`, `Call`, `Duration`, `Reason`                                                         |
+| `installation.updated`, `installation.deleted`          | `OnInstallationUpdated`, `OnInstallationDeleted`                             | `InstallationEvent`   | `InstallationObject` (scopes, events)                                                      |
 
 The SDK keeps an `installation.updated`'s scopes and events in the store, and deletes the installation on `installation.deleted`, after the handlers.
 
@@ -222,9 +239,103 @@ The SDK keeps an `installation.updated`'s scopes and events in the store, and de
 - `Request()` is the text without the bot's own mentions: what is asked.
 - `Reply(ctx, text)` answers where it was asked: a message in `ThreadRoot`'s thread, or a comment in the task's or page's thread.
 
+## Pages
+
+An integration with `pages:write` has a folder of its own, which only its bot and the workspace admins see. It creates its pages there, and decides who reads each:
+
+```go
+folder, err := client.IntegrationFolder(ctx)
+page, err := client.CreatePage(ctx, integration.NewPage{Name: "Minutes", Folder: folder.ID})
+_, err = client.SetPageAccess(ctx, page.ID, integration.NewPageAccess{Entries: []integration.PageAccessEntry{
+	{Principal: integration.PrincipalUser, PrincipalID: user, Level: integration.LevelView},
+}})
+_, err = client.PostMessage(ctx, chat.ID, integration.NewMessage{Body: "Here it is: " + client.PageURL(page.ID)})
+```
+
+`SetPageAccess` replaces the entries set before. `PageURL` needs the workspace's web address, which the setup keeps (`Installation.WebURL`): it is empty for an installation set up before the SDK kept it, until its setup runs again.
+
+### Writing a page live
+
+A page updated every few seconds, such as a transcript, is written live: the saves replace one version instead of filling the history, and people with the page open see it being written.
+
+```go
+live := client.WriteLive(page.ID, 0) // 0: the page has no version yet.
+err = live.Save(ctx, markdown)   // As often as needed.
+err = live.Finish(ctx, markdown) // The last content.
+```
+
+- **Give read access only while writing live** (`LevelView` or `LevelComment`): when a member edits the page, the next save is refused (`ErrPageLiveEdited`, then `ErrPageChanged`). Give `LevelEdit` once finished.
+- **End a live writing** with `Finish`, a normal save: the page stops showing as written live, and its followers are told of the new version.
+- The page shows as written live for 1 minute after each save. With nothing new to write, save the same content again before.
+
+## Calls
+
+A bot whose manifest has `calls:read` can be invited to calls, in a channel, a task's topic or a meeting. It only listens, and only to the people who accept it: each reads why it joins and the link to its privacy terms, then answers, and may change their mind. The rules are in the server's [chats README](../../internal/pkg/chats/README.md#bots-in-calls).
+
+```go
+calls := call.Attend(bot, call.Options{
+	Reason:     map[string]string{"en_US": "I write the minutes of this call.", "fr_FR": "J'écris le compte rendu de cet appel."},
+	PrivacyURL: map[string]string{"en_US": "https://bot.example.com/privacy"},
+}, func(ctx context.Context, c *call.Call) {
+	for s := range c.Speakers() { // Until the call is over.
+		go func() {
+			for f := range s.Frames() {
+				transcribe(s.Name, f.At, f.Opus)
+			}
+		}()
+	}
+})
+err := calls.Resume(ctx) // Comes back to the calls of a previous run.
+```
+
+`Attend` handles the calls' events, whether someone invites the bot during a call or it attends a meeting (it is then invited when the call starts, at each occurrence). `Reason` and `PrivacyURL` are required in English (`en_US`), other languages are optional. A call is a `Call`:
+
+| Method                      | Gives                                                                                                                                                           |
+|-----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Info()`, `Refresh(ctx)`    | What the call is about (chat, task, event, project), who invited the bot, and each participant with their `Answer`                                              |
+| `Speakers()`                | Each person heard, once, from their first audio, until the call is over                                                                                         |
+| `Start()`                   | When the bot joined: the position 0 of the audio                                                                                                                |
+| `Done()`, `Wait()`, `Err()` | The end: no error when the call ended or the bot left it, `ErrRemoved`, `ErrReplaced` (the same bot joined from another process), or why it could not come back |
+| `Leave(ctx)`, `Close()`     | Leaves the call; or stops without leaving it, for the next process to `Resume`                                                                                  |
+
+**Join within 1 minute of the invitation.** Past it, the invitation expires and who invited the bot is told. `Attend` joins at once; a bot that calls `Join` itself, from `OnCallInvited`, must not wait. Over the WebSocket, a handler that takes long also delays the events after it.
+
+### The audio
+
+`Speaker.Frames()` gives the Opus packets people's devices send, not decoded, mostly 20 ms each, about 0.2 s after they speak. `Speaker.WriteOgg(w)` writes them as an Ogg Opus file, until the end of the call.
+
+- Each frame has its place in the call (`At`), the same clock for all the speakers. Holes are filled with silence (`Silence`): packets lost, a device that sends nothing in a pause, someone gone or who changed their mind, the bot's own reconnections. The files of `WriteOgg` all start with the call, so they line up.
+- A speaker is a person on a device: someone who joins on two devices is two speakers. `External` tells a guest.
+- Read all the speakers at the same time. A minute of audio waits for a slow reader, then the oldest is lost.
+
+### What the package does by itself
+
+| Event                                | What happens                                                                                                          |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| The connection is lost               | It joins again after 0.5 s, doubling up to 30 s, without a new invitation nor asking people again. The speakers go on |
+| The access ends (an hour)            | It is renewed 5 minutes before, on the same connection                                                                |
+| Someone changes their mind           | Their audio stops or starts again, by the media server; `OnAnswer` is called                                          |
+| The call ends, or the bot is removed | The speakers' frames end, then `Done`                                                                                 |
+
+The bot must reach the media server: a WebSocket to its address, and UDP, or the TURN servers the instance has.
+
+[examples/recorder](examples/recorder/main.go) records the calls it is invited to, one file per person who accepts, says so on a page written live, and sends the page to who invited it.
+
 ## Tests
 
-Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `AddMember`, `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `AddMember`, `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+
+Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio on the loopback address. It is a package of its own, to compile the WebRTC library only where it is needed:
+
+```go
+fake := integrationtest.NewServer()
+media := calltest.NewServer(fake)
+presence, _ := fake.InviteToCall(installation, alice, nil)
+voice := media.Speak(presence, alice, "laptop")
+fake.AnswerCall(presence, alice, "accepted")
+voice.Play(packets...) // Also Pause, Lose, Leave; media.Drop cuts the bot's connection.
+fake.EndCall(presence, "initiator")
+```
 
 ## Options
 
@@ -256,7 +367,8 @@ The module is checked from the repository's root: `make sdk-lint` (`go mod tidy`
 
 ## Dependencies
 
-| Dependency                     | Description                         |
-|--------------------------------|-------------------------------------|
-| Standard library               | HTTP, JSON, HMAC, logs (`log/slog`) |
-| `github.com/gorilla/websocket` | The realtime WebSocket client       |
+| Dependency                                        | Description                                                                |
+|---------------------------------------------------|----------------------------------------------------------------------------|
+| Standard library                                  | HTTP, JSON, HMAC, logs (`log/slog`)                                        |
+| `github.com/gorilla/websocket`                    | The realtime WebSocket client, and the signaling of calls                  |
+| `github.com/pion/webrtc/v4`, `interceptor`, `rtp` | The audio of calls, compiled by `call` and `integrationtest/calltest` only |

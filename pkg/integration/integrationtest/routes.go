@@ -149,6 +149,32 @@ func (s *Server) servePost(kind string) http.HandlerFunc {
 	}
 }
 
+// serveDirect opens the bot's direct chat with a member.
+func (s *Server) serveDirect(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		User string `json:"user"`
+	}
+	_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&in)
+	s.mtx.Lock()
+	member := s.members[in.User]
+	key := caller(r).ID + " " + in.User
+	if member != nil && s.directs[key] == "" {
+		s.directs[key] = NewID()
+	}
+	id := s.directs[key]
+	s.mtx.Unlock()
+	switch {
+	case member == nil:
+		writeError(w, http.StatusNotFound, "NotFound")
+	case member["kind"] == "bot":
+		writeError(w, http.StatusConflict, "Conflict")
+	default:
+		writeJSON(w, http.StatusOK, map[string]any{
+			"id": id, "kind": "direct", "visibility": "closed", "state": "open", "created_at": time.Now().UTC(),
+		})
+	}
+}
+
 // serveThread records a comment opening a thread, and answers the
 // thread.
 func (s *Server) serveThread(kind string) http.HandlerFunc {
