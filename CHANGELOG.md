@@ -17,11 +17,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### documentation
 - let integrations keep pages in their own folder and write them live ([#64](https://github.com/busypeopleapp/server/issues/64)) ([d28d569](https://github.com/busypeopleapp/server/commit/d28d56998d11511af5c0ff698946d619d2c6500a))
 - let the bots of integrations listen to calls ([#63](https://github.com/busypeopleapp/server/issues/63)) ([026ac3b](https://github.com/busypeopleapp/server/commit/026ac3b77c74abf76b075b8ddd41b086f348fef9))
+- let integrations written with the Go SDK join calls and write pages ([#65](https://github.com/busypeopleapp/server/issues/65)) ([0bbd72e](https://github.com/busypeopleapp/server/commit/0bbd72eb0620c9421469748536ac8a49d0fd7605))
 - apply the migrations with server migrate ([#62](https://github.com/busypeopleapp/server/issues/62)) ([1c256e3](https://github.com/busypeopleapp/server/commit/1c256e30388379eb35365193ab48c1d071440957))
 
 #### foundation
 - let integrations keep pages in their own folder and write them live ([#64](https://github.com/busypeopleapp/server/issues/64)) ([d28d569](https://github.com/busypeopleapp/server/commit/d28d56998d11511af5c0ff698946d619d2c6500a))
 - let the bots of integrations listen to calls ([#63](https://github.com/busypeopleapp/server/issues/63)) ([026ac3b](https://github.com/busypeopleapp/server/commit/026ac3b77c74abf76b075b8ddd41b086f348fef9))
+- let integrations written with the Go SDK join calls and write pages ([#65](https://github.com/busypeopleapp/server/issues/65)) ([0bbd72e](https://github.com/busypeopleapp/server/commit/0bbd72eb0620c9421469748536ac8a49d0fd7605))
 - apply the migrations with server migrate ([#62](https://github.com/busypeopleapp/server/issues/62)) ([1c256e3](https://github.com/busypeopleapp/server/commit/1c256e30388379eb35365193ab48c1d071440957))
 
 #### translations
