@@ -34,6 +34,7 @@ LABEL org.opencontainers.image.title="BusyPeople SFU" \
       org.opencontainers.image.revision="${REVISION}"
 
 COPY dist/image/sfu /app/
+COPY dist/image/licenses/third-party.txt /usr/share/licenses/busypeople/
 
 USER busypeople
 # Signaling (SFU_LISTEN). Media also needs the UDP range SFU_UDP_PORT_MIN to
@@ -51,6 +52,7 @@ LABEL org.opencontainers.image.title="BusyPeople TURN" \
       org.opencontainers.image.revision="${REVISION}"
 
 COPY dist/image/turn /app/
+COPY dist/image/licenses/third-party.txt /usr/share/licenses/busypeople/
 
 USER busypeople
 # STUN and TURN on UDP and TCP (TURN_LISTEN), TURN over TLS (TURN_TLS_LISTEN,
@@ -62,14 +64,17 @@ ENTRYPOINT ["/app/turn"]
 
 # mermaid-cli, installed with the Node.js it runs on (Debian's is too old
 # for it). Puppeteer doesn't download its browser: the server image has
-# Debian's Chromium.
+# Debian's Chromium. The licence files stay (deployments/licenses/README.md).
 FROM node:24-trixie-slim AS mermaid
 
 ARG MERMAID_CLI_VERSION=12.2.0
 ENV PUPPETEER_SKIP_DOWNLOAD=true
 RUN npm install --global --omit=dev --prefix /opt/mermaid "@mermaid-js/mermaid-cli@${MERMAID_CLI_VERSION}" \
  && npm cache clean --force \
- && find /opt/mermaid \( -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.md' \) -type f -delete
+ && find /opt/mermaid \( -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.md' \) -type f \
+      ! -iname 'licen[cs]e*' ! -iname 'copying*' ! -iname 'notice*' -delete
+COPY deployments/licenses /tmp/licenses
+RUN /tmp/licenses/add_npm_licenses /opt/mermaid /tmp/licenses/npm
 
 FROM base AS server
 
@@ -82,6 +87,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends chromium fonts-liberation fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=mermaid /usr/local/bin/node /usr/local/bin/node
+COPY --from=mermaid /usr/local/LICENSE /usr/share/licenses/busypeople/node.txt
 COPY --from=mermaid /opt/mermaid /opt/mermaid
 RUN mkdir -p /etc/mermaid \
  && printf '%s\n' '{"executablePath": "/usr/bin/chromium", "args": ["--no-sandbox", "--disable-dev-shm-usage"]}' \
@@ -100,6 +106,7 @@ LABEL org.opencontainers.image.title="BusyPeople server" \
       org.opencontainers.image.revision="${REVISION}"
 
 COPY dist/image/server dist/image/goose /app/
+COPY dist/image/licenses /usr/share/licenses/busypeople
 COPY db/migrations /app/migrations
 
 USER busypeople

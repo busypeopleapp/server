@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 10:01+0100\n"
+"POT-Creation-Date: 2026-12-26 10:21+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -44,7 +44,7 @@ msgstr "%q n’est pas une expression SPDX : %w"
 msgid "%q: invalid value: %w"
 msgstr "%q : valeur invalide : %w"
 
-#: cmd/licences/main.go:62
+#: cmd/licences/main.go:63
 #, go-format
 msgid "%q: no name or version"
 msgstr "%q : nom ou version manquant"
@@ -272,7 +272,7 @@ msgstr "%s a été modifiée"
 msgid "%s was waiting in the call of %s"
 msgstr "%s attendait dans l’appel de %s"
 
-#: cmd/licences/main.go:69 cmd/licences/main.go:72 cmd/licences/modules.go:104
+#: cmd/licences/main.go:70 cmd/licences/main.go:73 cmd/licences/modules.go:104
 #: cmd/licences/modules.go:107 cmd/licences/modules.go:115
 #: internal/pkg/settings/list.go:148 internal/pkg/settings/list.go:181
 #: internal/pkg/settings/list.go:186 internal/pkg/settings/list.go:190
@@ -305,7 +305,7 @@ msgstr "%s : impossible d'ouvrir le fichier embarqué : %w"
 msgid "%s: file has no X-BusyPeople-Domain"
 msgstr "%s : le fichier n'a pas de X-BusyPeople-Domain"
 
-#: cmd/licences/main.go:65
+#: cmd/licences/main.go:66
 #, go-format
 msgid "%s: listed twice"
 msgstr "%s : présent deux fois dans la liste"
@@ -11842,9 +11842,9 @@ msgstr "rien à importer"
 msgid "oauth is stopping"
 msgstr "oauth s’arrête"
 
-#: cmd/licences/main.go:83
-msgid "one of -check, -o and -swagger is required"
-msgstr "-check, -o ou -swagger est requis"
+#: cmd/licences/main.go:84
+msgid "one of -check, -image, -o and -swagger is required"
+msgstr "-check, -image, -o ou -swagger est requis"
 
 #: internal/pkg/rest/resources/projects/module.go:532
 #: internal/pkg/rest/resources/projects/route_post.go:85
@@ -17587,6 +17587,9 @@ msgid "value must have at most %d character"
 msgid_plural "value must have at most %d characters"
 msgstr[0] "la valeur doit avoir au plus %d caractère"
 msgstr[1] "la valeur doit avoir au plus %d caractères"
+
+#~ msgid "one of -check, -o and -swagger is required"
+#~ msgstr "-check, -o ou -swagger est requis"
 
 #~ msgid "server did not stop in time"
 #~ msgstr "le serveur ne s'est pas arrêté à temps"

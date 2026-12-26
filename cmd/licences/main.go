@@ -20,12 +20,13 @@ import (
 func main() {
 	check := flag.Bool("check", false, "only check that every package shipped has a licence text")
 	out := flag.String("o", "", "the Go file to write the list to")
+	image := flag.String("image", "", "the directory to write the text files of the container images to")
 	swagger := flag.String("swagger", "",
 		"an extracted swagger-ui-dist release: record what its bundles include in "+swaggerPackagesFile)
 	flag.Parse()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	err := run(ctx, *check, *out, *swagger)
+	err := run(ctx, *check, *out, *image, *swagger)
 	stop()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "licences: %s\n", err)
@@ -40,7 +41,7 @@ func Collect(ctx context.Context, root string) ([]licences.Licence, error) {
 	if err != nil {
 		return nil, err
 	}
-	modules, errModules := Modules(ctx, root, reviewed)
+	modules, errModules := Modules(ctx, root, binaries, reviewed)
 	assets, errAssets := Assets(root, reviewed)
 	list := slices.Concat(modules, assets)
 	licences.Sort(list)
@@ -75,15 +76,21 @@ func Validate(list []licences.Licence) error {
 	return errors.Join(errs...)
 }
 
-func run(ctx context.Context, check bool, out, swagger string) error {
+func run(ctx context.Context, check bool, out, image, swagger string) error {
 	if swagger != "" {
 		return UpdateSwaggerPackages(ctx, ".", swagger)
 	}
-	if !check && out == "" {
-		return errors.New("one of -check, -o and -swagger is required")
+	if !check && out == "" && image == "" {
+		return errors.New("one of -check, -image, -o and -swagger is required")
 	}
 	list, err := Collect(ctx, ".")
-	if err != nil || check {
+	if check || image != "" {
+		goose, errGoose := CollectGoose(ctx, ".")
+		if err = errors.Join(err, errGoose); err == nil && image != "" {
+			err = writeImage(image, list, goose)
+		}
+	}
+	if err != nil || out == "" {
 		return err
 	}
 	encoded, err := licences.Encode(list)

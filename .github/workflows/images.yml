@@ -148,7 +148,10 @@ jobs:
             test "$(id -u)" = 10001
             test -f /etc/ssl/certs/ca-certificates.crt
             test -d /usr/share/zoneinfo/Europe
+            test -s /usr/share/licenses/busypeople/third-party.txt
             if [ "$BINARY" = server ]; then
+              test -s /usr/share/licenses/busypeople/goose.txt
+              test -s /usr/share/licenses/busypeople/node.txt
               ls /app/migrations/*.sql >/dev/null
               /app/goose -version
               printf "graph TD\n  A --> B\n" > /tmp/diagram.mmd

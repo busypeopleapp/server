@@ -52,14 +52,14 @@ type Module struct {
 	Packages []string `json:"-"`
 }
 
-// Modules lists the modules compiled in the released binaries, on any
-// platform, and the Go standard library.
-func Modules(ctx context.Context, root string, reviewed *Reviewed) ([]licences.Licence, error) {
+// Modules lists the modules compiled in commands, on any platform, and the
+// Go standard library.
+func Modules(ctx context.Context, root string, commands []string, reviewed *Reviewed) ([]licences.Licence, error) {
 	classifier, err := licenses.NewClassifier()
 	if err != nil {
 		return nil, fmt.Errorf("failed to load the known licences: %w", err)
 	}
-	modules, err := compiled(ctx, root)
+	modules, err := compiled(ctx, root, commands)
 	if err != nil {
 		return nil, err
 	}
@@ -210,12 +210,12 @@ func checkSPDX(licence string) error {
 	return nil
 }
 
-// compiled lists the modules compiled in the binaries, by path.
-func compiled(ctx context.Context, root string) (map[string]*Module, error) {
+// compiled lists the modules compiled in commands, by path.
+func compiled(ctx context.Context, root string, commands []string) (map[string]*Module, error) {
 	out := map[string]*Module{}
 	for _, platform := range platforms {
 		goos, goarch, _ := strings.Cut(platform, "/")
-		args := append([]string{"list", "-deps", "-json=Dir,Module"}, binaries...)
+		args := append([]string{"list", "-deps", "-json=Dir,Module"}, commands...)
 		raw, err := goCommand(ctx, root, []string{"GOOS=" + goos, "GOARCH=" + goarch, "CGO_ENABLED=0"}, args...)
 		if err != nil {
 			return nil, err
