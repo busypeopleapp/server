@@ -25,9 +25,9 @@ const MaxFolderDepth = 10
 var (
 	// ErrNoSuchFolder is returned for a folder that is not in the workspace.
 	ErrNoSuchFolder = errors.New("no such folder")
-	// ErrSystemFolder is returned when renaming, moving or trashing the
-	// `/projects` folder or a project's folder, or creating something
-	// directly in `/projects`.
+	// ErrSystemFolder is returned when renaming, moving or trashing a
+	// system folder (see [FolderSystem]), or creating something directly in
+	// `/projects` or `/integrations`.
 	ErrSystemFolder = errors.New("system folders cannot be changed")
 	// ErrUsedFolderName is returned when a sibling folder has the name,
 	// whatever its case.
@@ -51,6 +51,11 @@ const (
 	FolderProjects FolderSystem = "projects"
 	// FolderProject is the folder of a project, in `/projects`.
 	FolderProject FolderSystem = "project"
+	// FolderIntegrations is the `/integrations` folder of a workspace.
+	FolderIntegrations FolderSystem = "integrations"
+	// FolderIntegration is the folder of an integration, in
+	// `/integrations`.
+	FolderIntegration FolderSystem = "integration"
 )
 
 // Folder is a folder of the documents tree.
@@ -65,6 +70,8 @@ type Folder struct {
 	System FolderSystem
 	// Project is the project of a project folder.
 	Project types.NullIDV7
+	// Integration is the integration of an integration's folder.
+	Integration types.NullIDV7
 	// ProjectArchived tells the folder's project is archived: the folder
 	// and the documents homed in it are read-only.
 	ProjectArchived bool
@@ -352,7 +359,7 @@ func (i *Instance) Path(ctx context.Context, workspace, id types.IDV7, tx ...pgx
 	for _, r := range slices.Backward(rows) {
 		out = append(out, Folder{
 			ID: r.ID, Workspace: r.Workspace, Parent: r.Parent, Name: r.Name, Restricted: r.Restricted,
-			System: FolderSystem(r.System.DocumentsFolderSystem), Project: r.Project,
+			System: FolderSystem(r.System.DocumentsFolderSystem), Project: r.Project, Integration: r.Integration,
 			ProjectArchived: r.ProjectArchivedAt.Valid, TrashedAt: db.ToTimePTR(r.TrashedAt),
 		})
 	}
@@ -426,7 +433,7 @@ func (i *Instance) insertFolderEntries(
 
 // writableDepth checks things can be created in or moved into a folder
 // (null: the root): it exists in the workspace, is not trashed, is not
-// `/projects`, and no project above it is archived. Returns its depth.
+// `/projects` nor `/integrations`, and no project above it is archived. Returns its depth.
 func (i *Instance) writableDepth(
 	ctx context.Context,
 	q repository.TXQuerier,
@@ -447,7 +454,7 @@ func (i *Instance) writableDepth(
 	if rows[0].TrashedAt.Valid {
 		return 0, ErrTrashed
 	}
-	if rows[0].System.DocumentsFolderSystem == repository.DocumentsFolderSystemProjects {
+	if FolderSystem(rows[0].System.DocumentsFolderSystem).holdsSystem() {
 		return 0, ErrSystemFolder
 	}
 	if slices.ContainsFunc(
@@ -457,6 +464,12 @@ func (i *Instance) writableDepth(
 		return 0, projects.ErrProjectArchived
 	}
 	return len(rows), nil
+}
+
+// holdsSystem tells whether the folder only holds system folders:
+// `/projects` and `/integrations`.
+func (s FolderSystem) holdsSystem() bool {
+	return s == FolderProjects || s == FolderIntegrations
 }
 
 // writableFolder is [Instance.writableDepth] returning the folder itself
@@ -600,6 +613,7 @@ func folderFromDB(r *repository.DocumentsFolder, projectArchived bool) Folder {
 		Restricted:      r.Restricted,
 		System:          FolderSystem(r.System.DocumentsFolderSystem),
 		Project:         r.Project,
+		Integration:     r.Integration,
 		ProjectArchived: projectArchived,
 		CreatedBy:       r.CreatedBy,
 		CreatedAt:       r.CreatedAt,

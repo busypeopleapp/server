@@ -90,7 +90,7 @@ type Viewer struct {
 // Otherwise a folder or a page gets the highest level among its entries
 // that match the viewer and, unless it is restricted, its parent folder's
 // level (a page's home folder). `/projects` is viewed by the members of any
-// project. Descriptions follow their project: its members edit them, and
+// project, `/integrations` by the workspace admins only. Descriptions follow their project: its members edit them, and
 // every member views those of a project that is not private.
 type access struct {
 	i         *Instance

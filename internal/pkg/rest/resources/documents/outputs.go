@@ -20,10 +20,11 @@ import (
 // FolderOutput is a folder of the documents tree.
 type FolderOutput struct {
 	ID          types.IDV7     `json:"id"                     validate:"required"`
-	Name        string         `json:"name"                   validate:"required"                                description:"Folder name; for the projects folder, translate it on display"`
+	Name        string         `json:"name"                   validate:"required"                                description:"Folder name; for the projects and integrations folders, translate it on display"`
 	Parent      types.NullIDV7 `json:"parent"                                                                    description:"Parent folder, null at the root"`
-	System      string         `json:"system,omitempty"                                                          description:"projects for /projects, project for a project's folder: they cannot be renamed, moved or trashed"`
+	System      string         `json:"system,omitempty"                                                          description:"projects for /projects, project for a project's folder, integrations for /integrations (workspace admins only), integration for an integration's folder: they cannot be renamed, moved or trashed"`
 	Project     types.NullIDV7 `json:"project,omitzero"                                                          description:"The project of a project's folder"`
+	Integration types.NullIDV7 `json:"integration,omitzero"                                                      description:"The integration of an integration's folder, which stays when it is removed"`
 	ReadOnly    bool           `json:"read_only"                                                                 description:"In an archived project's folder: nothing in it can change"`
 	Restricted  bool           `json:"restricted"                                                                description:"It does not inherit its parent folder's access"`
 	Access      string         `json:"access"                 validate:"required,oneof=view comment edit manage" description:"The caller's level: view, comment, edit (rename, add pages and folders) or manage (move, trash, restore, share)"`
@@ -59,6 +60,22 @@ type DocumentDetailsOutput struct {
 	Folders  []types.IDV7 `json:"folders"  validate:"required" description:"Folders a page is linked into, besides its home"`
 	Projects []types.IDV7 `json:"projects" validate:"required" description:"Projects a page is linked to"`
 	Tasks    []types.IDV7 `json:"tasks"    validate:"required" description:"Tasks a page is linked to"`
+	Live     *LiveOutput  `json:"live"                         description:"Set while an integration writes the page live: its latest version changes, under the same number, at each live.saved event, until live.ended"`
+}
+
+// LiveOutput tells that an integration writes a page live.
+type LiveOutput struct {
+	Version   int32      `json:"version"    description:"The number of the version being written"`
+	Writer    types.IDV7 `json:"writer"     description:"The integration's bot"`
+	StartedAt time.Time  `json:"started_at"`
+	ExpiresAt time.Time  `json:"expires_at" description:"When it ends without another save"`
+}
+
+// LiveVersionOutput is the version an integration writes live.
+type LiveVersionOutput struct {
+	VersionMetaOutput
+
+	Live LiveOutput `json:"live"`
 }
 
 // ListOutput is a page of documents.
@@ -144,6 +161,7 @@ func getFolderOutput(f docsModule.Folder, level docsModule.Level) FolderOutput {
 		Parent:      f.Parent,
 		System:      string(f.System),
 		Project:     f.Project,
+		Integration: f.Integration,
 		ReadOnly:    f.ProjectArchived,
 		Restricted:  f.Restricted,
 		Access:      level.String(),
@@ -173,6 +191,13 @@ func (r *Resources) versionOutputs(ctx context.Context, versions ...docsModule.V
 		out[k].ViaApp = apps[k]
 	}
 	return out
+}
+
+func getLiveOutput(l *docsModule.LiveWriting) *LiveOutput {
+	if l == nil {
+		return nil
+	}
+	return &LiveOutput{Version: l.Version, Writer: l.Writer, StartedAt: l.StartedAt, ExpiresAt: l.ExpiresAt}
 }
 
 func getDocumentOutput(d docsModule.Document, level docsModule.Level) DocumentOutput {

@@ -152,10 +152,9 @@ func (i *Instance) lockContent(
 	return row, nil
 }
 
-// savePageContent saves a page's or a description's new content on its
-// latest version, unless co-editing steps wait for a snapshot and are not
-// abandoned, and detaches the threads it no longer holds. Returns the new
-// version.
+// savePageContent saves a page's or a description's new content as a new
+// version, on its latest one (see [Instance.replaceContent]). Returns the
+// new version.
 func (i *Instance) savePageContent(
 	ctx context.Context,
 	q repository.TXQuerier,
@@ -165,16 +164,37 @@ func (i *Instance) savePageContent(
 	blocks []NewBlock,
 	actor *types.IDV7,
 ) (Version, error) {
+	var out Version
+	err := i.replaceContent(ctx, q, tx, doc, latest, func() error {
+		var err error
+		out, err = i.CreateVersion(ctx, CreateVersionParams{Document: doc.ID, Blocks: blocks, Actor: actor}, tx)
+		return err
+	})
+	return out, err
+}
+
+// replaceContent runs save, which replaces the content of a page or a
+// description whose latest version is latest, unless co-editing steps wait
+// for a snapshot and are not abandoned, and detaches the threads it no
+// longer holds.
+func (i *Instance) replaceContent(
+	ctx context.Context,
+	q repository.TXQuerier,
+	tx pgx.Tx,
+	doc *repository.Document,
+	latest int32,
+	save func() error,
+) error {
 	collab, err := i.lockCollab(ctx, q, doc.ID)
 	if err != nil {
-		return Version{}, err
+		return err
 	}
 	if collab.SnapshotVersion.Valid && collab.SnapshotVersion.Int32 == latest &&
 		collab.Version > collab.SnapshotSteps {
 		if !i.stepsAbandoned(ctx, collab) {
-			return Version{}, ErrLiveEditing
+			return ErrLiveEditing
 		}
-		// The save resets co-editing (CreateVersion): the steps go.
+		// The save resets co-editing: the steps go.
 		i.logger.Warn("dropping co-editing steps abandoned without a snapshot",
 			zap.Stringer("document", doc.ID),
 			zap.Int32("steps", collab.Version-collab.SnapshotSteps),
@@ -183,16 +203,12 @@ func (i *Instance) savePageContent(
 	}
 	before, err := i.latestMarks(ctx, q, doc.ID)
 	if err != nil {
-		return Version{}, err
+		return err
 	}
-	v, err := i.CreateVersion(ctx, CreateVersionParams{Document: doc.ID, Blocks: blocks, Actor: actor}, tx)
-	if err != nil {
-		return Version{}, err
+	if err = save(); err != nil {
+		return err
 	}
-	if err = i.detachThreads(ctx, q, tx, doc, before); err != nil {
-		return Version{}, err
-	}
-	return v, nil
+	return i.detachThreads(ctx, q, tx, doc, before)
 }
 
 // detachThreads makes the threads of a page whose marked text or block

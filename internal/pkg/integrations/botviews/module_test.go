@@ -11,6 +11,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/calendars"
 	"busypeople.tech/server/internal/pkg/documents"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/integrations/botviews"
 	"busypeople.tech/server/pkg/types"
 	botviewsMocks "busypeople.tech/server/testhelpers/mocks/internals/integrations/botviews"
@@ -20,6 +21,18 @@ func getInstance(t *testing.T) (*botviews.Instance, *botviewsMocks.Documents, *b
 	t.Helper()
 	docs, cals := botviewsMocks.NewDocuments(t), botviewsMocks.NewCalendars(t)
 	return botviews.New(docs, cals), docs, cals
+}
+
+func Test_Instance_SyncFolder(t *testing.T) {
+	i, docs, _ := getInstance(t)
+	var tx pgx.Tx
+	ws, integration, bot := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+	docs.On("SyncIntegrationFolder", t.Context(), documents.IntegrationFolder{
+		Workspace: ws, Integration: integration, Bot: bot, Name: "Notes", Create: true,
+	}, tx).Return(nil).Once()
+	require.NoError(t, i.SyncFolder(t.Context(), tx, integrations.PagesFolder{
+		Workspace: ws, Integration: integration, Bot: bot, Name: "Notes", Writes: true,
+	}))
 }
 
 func Test_Instance_PageForBot(t *testing.T) {

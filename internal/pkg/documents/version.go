@@ -172,6 +172,9 @@ func (i *Instance) CreateVersion(
 		return Version{}, err
 	}
 
+	if err = i.endLiveWriting(ctx, q, tx[0], docRow); err != nil {
+		return Version{}, err
+	}
 	v := versionFromDB(versionRow)
 	if err = i.announceVersion(ctx, tx[0], docRow, v, params.Actor); err != nil {
 		return Version{}, err

@@ -28,6 +28,18 @@ func (r *Resources) HandlePostFolder(ctx context.Context, in PostFolderInput) (r
 	return r.folderResponse(ctx, in.AuthenticatedWorkspaceUser, f, http.StatusCreated)
 }
 
+// HandleGetIntegrationFolder returns the folder of the integration calling.
+func (r *Resources) HandleGetIntegrationFolder(ctx context.Context, in IntegrationFolderInput) (route.Response, error) {
+	if err := r.requireBase(ctx, in.AuthenticatedWorkspaceUser); err != nil {
+		return route.Response{}, err
+	}
+	f, err := r.documents.BotFolder(ctx, in.WorkspaceID, in.Session.User)
+	if err != nil {
+		return route.Response{}, documentError(ctx, err)
+	}
+	return route.Response{StatusCode: http.StatusOK, Response: getFolderOutput(f, docsModule.LevelManage)}, nil
+}
+
 // HandleGetFolder returns a folder.
 func (r *Resources) HandleGetFolder(ctx context.Context, in FolderInput) (route.Response, error) {
 	level, err := r.requireFolder(
@@ -124,7 +136,7 @@ func (r *Resources) HandleRestoreFolder(ctx context.Context, in FolderInput) (ro
 func (r *Resources) RegisterFolderRoutes(s *rest.Server) {
 	loc := i18n.DefaultLocale
 	conflict := route.WithResponse(http.StatusConflict, &resterrors.Error{}, loc.GetD(route.SPECS_DOC_DOMAIN,
-		"A sibling folder has the name, the folder is a projects folder, in the trash, or too deep"))
+		"A sibling folder has the name, the folder is one of a project or an integration, in the trash, or too deep"))
 	rest.AddRoute(s, ResourceID, http.MethodPost, "/folders", r.HandlePostFolder,
 		route.WithDecodeBody(),
 		route.WithResponse(http.StatusCreated, &FolderOutput{}, loc.GetD(route.SPECS_DOC_DOMAIN, "Created folder")),
@@ -132,8 +144,20 @@ func (r *Resources) RegisterFolderRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Create folder")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects folder.",
+			"Create a folder in another (or at the root), last of it. Its name is unique among its siblings, whatever its case. Folders nest at most 10 deep; nothing can be created directly in the projects and integrations folders.",
 		)),
+		route.WithScope("pages:write"),
+	)
+	rest.AddRoute(s, ResourceID, http.MethodGet, "/integration-folder", r.HandleGetIntegrationFolder,
+		route.WithResponse(http.StatusOK, &FolderOutput{}, loc.GetD(route.SPECS_DOC_DOMAIN, "The folder")),
+		route.WithResponse(http.StatusNotFound, resterrors.NewNotFound(),
+			loc.GetD(route.SPECS_DOC_DOMAIN, "The caller is not an integration, or it has no folder")),
+		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Get an integration's own folder")),
+		route.WithDescription(loc.GetD(
+			route.SPECS_DOC_DOMAIN,
+			"The folder of the integration calling, made for its pages once it has the scope pages:write. Only its bot and the workspace admins see what it holds, until the bot shares it. The bot may create pages and folders in it.",
+		)),
+		route.WithScope("pages:read"),
 	)
 	rest.AddRoute(s, ResourceID, http.MethodGet, "/folders/{folder_id}", r.HandleGetFolder,
 		route.WithResponse(http.StatusOK, &FolderOutput{}, loc.GetD(route.SPECS_DOC_DOMAIN, "The folder")),

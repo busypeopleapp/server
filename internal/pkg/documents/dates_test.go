@@ -74,6 +74,7 @@ func Test_Instance_TodoDueDates(t *testing.T) {
 				pgtype.Text{}, validBlock{}, repository.DocumentReminderSourceTodo, types.NewNullIDV7FromIDV7(&task)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		expectLiveReminders(m, actor)
+		expectNotLive(m)
 		m.broker.On("Publish", mock.Anything, broker.ChannelNormal,
 			mock.AnythingOfType("*messages.DocumentVersionCreated"), mock.Anything).
 			Return(types.NewIDV7Random(), nil).Once()

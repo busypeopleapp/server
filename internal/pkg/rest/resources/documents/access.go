@@ -204,7 +204,7 @@ func documentError(ctx context.Context, err error) error {
 		restErr.FieldError("name", loc.Get("a folder of this name already exists here"))
 		return restErr
 	case errors.Is(err, docsModule.ErrSystemFolder):
-		return resterrors.NewConflict(loc.Get("the projects folders cannot be changed"))
+		return resterrors.NewConflict(loc.Get("the folders of projects and integrations cannot be changed"))
 	case errors.Is(err, docsModule.ErrTooDeep):
 		return resterrors.NewConflict(loc.Get("folders cannot be nested deeper"))
 	case errors.Is(err, docsModule.ErrInvalidMove):
@@ -245,6 +245,8 @@ func contentError(ctx context.Context, err error) error {
 func accessError(ctx context.Context, err error) error {
 	loc := locale.Get(ctx)
 	switch {
+	case errors.Is(err, docsModule.ErrNoIntegrationFolder):
+		return resterrors.NewNotFound(loc.Get("this integration has no folder"))
 	case errors.Is(err, docsModule.ErrForbidden):
 		return resterrors.NewForbidden(loc.Get("your access to it does not allow this"))
 	case errors.Is(err, docsModule.ErrTooManyEntries):

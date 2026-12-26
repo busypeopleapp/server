@@ -183,6 +183,9 @@ func Test_Instance_Add(t *testing.T) {
 		assert.Equal(t, "notes-bot-2", in.Handle)
 		assert.False(t, in.SetUp)
 		m.workspaces.AssertCalled(t, "TouchBot", mock.Anything, ws, bot, mock.Anything)
+		m.pages.AssertCalled(t, "SyncFolder", mock.Anything, mock.Anything, integrations.PagesFolder{
+			Workspace: ws, Integration: r.id, Bot: bot, Name: "Notes bot",
+		})
 	})
 
 	t.Run("brings a removed one back, with its bot", func(t *testing.T) {

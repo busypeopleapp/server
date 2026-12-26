@@ -280,6 +280,40 @@ SELECT * FROM documents_folders WHERE workspace = $1 AND system = 'projects';
 -- name: SelectProjectFolder :one
 SELECT * FROM documents_folders WHERE project = sqlc.arg(project)::UUID AND system = 'project';
 
+-- name: UpsertIntegrationsFolder :one
+--
+-- The `/integrations` folder of a workspace, created when missing at the
+-- rank given; `created` tells it was.
+--
+INSERT INTO documents_folders AS f (workspace, name, "rank", restricted, system)
+VALUES (sqlc.arg(workspace)::UUID, 'integrations', sqlc.arg(rank)::TEXT, TRUE, 'integrations')
+ON CONFLICT (workspace) WHERE system = 'integrations' DO UPDATE SET updated_at = f.updated_at
+RETURNING f.id, (f.xmax = 0)::BOOLEAN AS created;
+
+-- name: InsertIntegrationFolder :one
+INSERT INTO documents_folders (workspace, parent, name, "rank", restricted, system, integration)
+VALUES (
+    sqlc.arg(workspace)::UUID,
+    sqlc.arg(parent)::UUID,
+    sqlc.arg(name)::TEXT,
+    sqlc.arg(rank)::TEXT,
+    TRUE,
+    'integration',
+    sqlc.arg(integration)::UUID
+)
+RETURNING *;
+
+-- name: SelectIntegrationFolder :one
+SELECT * FROM documents_folders WHERE integration = sqlc.arg(integration)::UUID AND system = 'integration';
+
+-- name: SelectBotFolder :one
+--
+-- The folder of the integration a bot is.
+--
+SELECT f.* FROM documents_folders f
+JOIN integrations i ON i.id = f.integration
+WHERE i.workspace = sqlc.arg(workspace)::UUID AND i.bot = sqlc.arg(bot)::UUID AND i.removed_at IS NULL;
+
 -- name: RenameFolder :one
 UPDATE documents_folders SET name = $3, updated_at = NOW()
 WHERE id = $1 AND workspace = $2
@@ -303,7 +337,7 @@ WITH RECURSIVE up AS (
     UNION ALL
     SELECT f.*, up.depth + 1 FROM documents_folders f JOIN up ON f.id = up.parent
 )
-SELECT up.id, up.workspace, up.parent, up.name, up.system, up.project, up.restricted, up.trashed_at,
+SELECT up.id, up.workspace, up.parent, up.name, up.system, up.project, up.integration, up.restricted, up.trashed_at,
        up.depth, p.archived_at AS project_archived_at
 FROM up
 LEFT JOIN projects p ON p.id = up.project

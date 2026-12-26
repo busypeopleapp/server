@@ -135,6 +135,8 @@ func Test_Resource_Documents(t *testing.T) {
 		m.documents.On("Links", mock.Anything, id).
 			Return(docsModule.DocumentLinks{Projects: []types.IDV7{project}}, nil).
 			Once()
+		live := docsModule.LiveWriting{Version: 4, Writer: types.NewIDV7Random(), ExpiresAt: time.Now()}
+		m.documents.On("LiveWriting", mock.Anything, id).Return(&live, nil).Once()
 
 		in := documents.DocumentInput{DocumentID: id, WorkspaceID: wsID, Workspace: ws}
 		in.Session.User = user
@@ -144,6 +146,7 @@ func Test_Resource_Documents(t *testing.T) {
 		require.True(t, ok)
 		assert.Equal(t, []types.IDV7{user}, out.Owners)
 		assert.Equal(t, []types.IDV7{project}, out.Projects)
+		assert.Equal(t, &documents.LiveOutput{Version: 4, Writer: live.Writer, ExpiresAt: live.ExpiresAt}, out.Live)
 		assert.Empty(t, out.Folders)
 		assert.Equal(t, "view", out.Access)
 	})
@@ -284,6 +287,7 @@ func Test_Resource_Documents(t *testing.T) {
 		})).Return(docsModule.Document{ID: id, Workspace: wsID, Profile: docsModule.ProfilePage, Name: "Spec"}, nil).Once()
 		m.documents.On("Owners", mock.Anything, id).Return([]types.IDV7{user}, nil).Once()
 		m.documents.On("Links", mock.Anything, id).Return(docsModule.DocumentLinks{}, nil).Once()
+		m.documents.On("LiveWriting", mock.Anything, id).Return(nil, nil).Once()
 
 		in := documents.PostDocumentInput{Name: "Spec", WorkspaceID: wsID, Workspace: ws}
 		in.Session.User = user

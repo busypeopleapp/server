@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 16:33+0100\n"
+"POT-Creation-Date: 2026-12-26 17:26+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1379,10 +1379,12 @@ msgid "Create and update tasks, comment, react, move and assign"
 msgstr ""
 
 #: internal/pkg/rest/resources/integrations/route_admin.go:378
-msgid "Create pages, save new versions and comment"
+msgid ""
+"Create pages and folders, save new versions, comment, and choose who has "
+"access to the pages and folders it manages"
 msgstr ""
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:382
+#: internal/pkg/rest/resources/integrations/route_admin.go:384
 msgid "Create, update and answer events"
 msgstr ""
 
@@ -1456,7 +1458,7 @@ msgstr ""
 msgid "JWT secret must be at least 32 characters long (256 bits)"
 msgstr ""
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:388
+#: internal/pkg/rest/resources/integrations/route_admin.go:390
 msgid ""
 "Join the calls its bot is invited to, and get the audio of the people who "
 "accept"
@@ -1553,7 +1555,7 @@ msgstr ""
 msgid "Quote"
 msgstr ""
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:380
+#: internal/pkg/rest/resources/integrations/route_admin.go:382
 msgid "Read calendars and their events"
 msgstr ""
 
@@ -1570,7 +1572,7 @@ msgstr ""
 msgid "Read the channels and messages of the chats its bot is in"
 msgstr ""
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:384
+#: internal/pkg/rest/resources/integrations/route_admin.go:386
 msgid "Read the workspace's files"
 msgstr ""
 
@@ -1669,7 +1671,7 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:386
+#: internal/pkg/rest/resources/integrations/route_admin.go:388
 msgid "Upload files and delete the ones it uploaded"
 msgstr ""
 
@@ -1793,7 +1795,7 @@ msgstr ""
 msgid "a comment"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:171
+#: internal/pkg/rest/resources/calendars/module.go:167
 msgid "a default calendar cannot be deleted"
 msgstr ""
 
@@ -2120,7 +2122,7 @@ msgstr ""
 msgid "answer accepted or refused"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:162
+#: internal/pkg/rest/resources/calendars/module.go:158
 #: internal/pkg/rest/resources/guest/route_event.go:38
 msgid ""
 "answer accepted, tentative or declined, with a comment of up to 500 "
@@ -2162,7 +2164,7 @@ msgstr ""
 msgid "at most 1 MiB"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/access.go:252
+#: internal/pkg/rest/resources/documents/access.go:254
 msgid "at most 100 entries"
 msgstr ""
 
@@ -2588,7 +2590,7 @@ msgstr ""
 msgid "domains is stopping"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/access.go:258
+#: internal/pkg/rest/resources/documents/access.go:260
 msgid ""
 "each principal once, with an id exactly for users, groups, projects and chats"
 msgstr ""
@@ -3876,7 +3878,7 @@ msgstr ""
 msgid "failed to encode a live calendar event: %w"
 msgstr ""
 
-#: internal/pkg/documents/events.go:93
+#: internal/pkg/documents/events.go:98
 #, go-format
 msgid "failed to encode a live document event: %w"
 msgstr ""
@@ -3955,7 +3957,7 @@ msgstr ""
 msgid "failed to encode an import: %w"
 msgstr ""
 
-#: internal/pkg/integrationevents/module.go:199
+#: internal/pkg/integrationevents/module.go:200
 #, go-format
 msgid "failed to encode an integration change: %w"
 msgstr ""
@@ -3996,6 +3998,7 @@ msgid "failed to encode chat event: %w"
 msgstr ""
 
 #: internal/pkg/documents/block.go:198
+#: internal/pkg/documents/live_writing.go:438
 #, go-format
 msgid "failed to encode document diff: %w"
 msgstr ""
@@ -4914,6 +4917,11 @@ msgstr ""
 msgid "failed to keep a setup code: %w"
 msgstr ""
 
+#: internal/pkg/integrations/changes.go:106
+#, go-format
+msgid "failed to keep an integration's folder: %w"
+msgstr ""
+
 #: internal/pkg/oauth/authorize.go:212
 #, go-format
 msgid "failed to keep the authorization code: %w"
@@ -4954,12 +4962,12 @@ msgstr ""
 msgid "failed to leave a room: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_access.go:98
+#: internal/pkg/chats/calls_access.go:133
 #, go-format
 msgid "failed to let a device into a room: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_access.go:117
+#: internal/pkg/chats/calls_access.go:101
 #, go-format
 msgid "failed to let a device use the TURN servers: %w"
 msgstr ""
@@ -5548,7 +5556,7 @@ msgstr ""
 msgid "failed to notify that a bot did not join: %w"
 msgstr ""
 
-#: internal/pkg/integrations/changes.go:134
+#: internal/pkg/integrations/changes.go:140
 #, go-format
 msgid "failed to notify the admins about an integration: %w"
 msgstr ""
@@ -5802,11 +5810,12 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_documents.gen.go:315
 #: internal/pkg/rest/resources/documents/route_export.gen.go:72
 #: internal/pkg/rest/resources/documents/route_folders.gen.go:38
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:72
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:105
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:139
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:172
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:205
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:65
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:98
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:131
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:165
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:198
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:231
 #: internal/pkg/rest/resources/documents/route_guests.gen.go:44
 #: internal/pkg/rest/resources/documents/route_guests.gen.go:77
 #: internal/pkg/rest/resources/documents/route_guests.gen.go:117
@@ -5830,6 +5839,7 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_links.gen.go:291
 #: internal/pkg/rest/resources/documents/route_links.gen.go:331
 #: internal/pkg/rest/resources/documents/route_links.gen.go:371
+#: internal/pkg/rest/resources/documents/route_live.gen.go:44
 #: internal/pkg/rest/resources/documents/route_navigation.gen.go:38
 #: internal/pkg/rest/resources/documents/route_navigation.gen.go:71
 #: internal/pkg/rest/resources/documents/route_navigation.gen.go:104
@@ -6197,7 +6207,7 @@ msgstr ""
 msgid "failed to parse token"
 msgstr ""
 
-#: internal/pkg/chats/calls_access.go:157
+#: internal/pkg/chats/calls_access.go:168
 #, go-format
 msgid "failed to place a call: %w"
 msgstr ""
@@ -6222,7 +6232,7 @@ msgstr ""
 msgid "failed to publish a live calendar event: %w"
 msgstr ""
 
-#: internal/pkg/documents/events.go:100
+#: internal/pkg/documents/events.go:105
 #, go-format
 msgid "failed to publish a live document event: %w"
 msgstr ""
@@ -6232,7 +6242,7 @@ msgstr ""
 msgid "failed to publish a live notification: %w"
 msgstr ""
 
-#: internal/pkg/documents/events.go:124
+#: internal/pkg/documents/events.go:129
 #, go-format
 msgid "failed to publish a live reminders event: %w"
 msgstr ""
@@ -6242,8 +6252,8 @@ msgstr ""
 msgid "failed to publish an emoji change: %w"
 msgstr ""
 
-#: internal/pkg/integrationevents/module.go:208
-#: internal/pkg/integrations/changes.go:110
+#: internal/pkg/integrationevents/module.go:209
+#: internal/pkg/integrations/changes.go:116
 #, go-format
 msgid "failed to publish an integration change: %w"
 msgstr ""
@@ -6253,7 +6263,7 @@ msgstr ""
 msgid "failed to publish chat event: %w"
 msgstr ""
 
-#: internal/pkg/documents/version.go:551
+#: internal/pkg/documents/version.go:554
 #, go-format
 msgid "failed to publish document version created message: %w"
 msgstr ""
@@ -6489,7 +6499,7 @@ msgstr ""
 msgid "failed to quote message: %w"
 msgstr ""
 
-#: internal/pkg/documents/folders.go:588
+#: internal/pkg/documents/folders.go:601
 #, go-format
 msgid "failed to rank among siblings: %w"
 msgstr ""
@@ -6510,7 +6520,7 @@ msgstr ""
 msgid "failed to read %s: %w"
 msgstr ""
 
-#: internal/pkg/integrations/botviews/module.go:88
+#: internal/pkg/integrations/botviews/module.go:97
 #, go-format
 msgid "failed to read a calendar event for an integration: %w"
 msgstr ""
@@ -6556,7 +6566,7 @@ msgstr ""
 msgid "failed to read a page for a guest: %w"
 msgstr ""
 
-#: internal/pkg/integrations/botviews/module.go:59
+#: internal/pkg/integrations/botviews/module.go:68
 #, go-format
 msgid "failed to read a page for an integration: %w"
 msgstr ""
@@ -6786,7 +6796,7 @@ msgstr ""
 msgid "failed to read the STUN servers: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_access.go:109
+#: internal/pkg/chats/calls_access.go:93
 #, go-format
 msgid "failed to read the STUN/TURN servers: %w"
 msgstr ""
@@ -7083,6 +7093,11 @@ msgstr ""
 #: internal/pkg/realtime/changes/replay.go:122
 #, go-format
 msgid "failed to read the live changes: %w"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_documents.go:332
+#, go-format
+msgid "failed to read the live writing: %w"
 msgstr ""
 
 #: cmd/licences/npm.go:129
@@ -7785,7 +7800,7 @@ msgstr ""
 msgid "failed to save the identity provider: %w"
 msgstr ""
 
-#: internal/pkg/integrations/changes.go:204
+#: internal/pkg/integrations/changes.go:210
 #, go-format
 msgid "failed to scale an integration's logo: %w"
 msgstr ""
@@ -8336,7 +8351,7 @@ msgstr ""
 msgid "failed to write a page: %w"
 msgstr ""
 
-#: internal/pkg/integrations/changes.go:160
+#: internal/pkg/integrations/changes.go:166
 #, go-format
 msgid "failed to write an admin log entry: %w"
 msgstr ""
@@ -8609,6 +8624,7 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_links.gen.go:266
 #: internal/pkg/rest/resources/documents/route_links.gen.go:306
 #: internal/pkg/rest/resources/documents/route_links.gen.go:346
+#: internal/pkg/rest/resources/documents/route_live.gen.go:26
 #: internal/pkg/rest/resources/documents/route_navigation.gen.go:53
 #: internal/pkg/rest/resources/documents/route_navigation.gen.go:86
 #: internal/pkg/rest/resources/documents/route_navigation.gen.go:119
@@ -8684,11 +8700,11 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_access.gen.go:92
 #: internal/pkg/rest/resources/documents/route_access.gen.go:125
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:54
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:87
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:121
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:154
-#: internal/pkg/rest/resources/documents/route_folders.gen.go:187
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:80
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:113
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:147
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:180
+#: internal/pkg/rest/resources/documents/route_folders.gen.go:213
 #: internal/pkg/rest/resources/documents/route_links.gen.go:33
 #: internal/pkg/rest/resources/documents/route_links.gen.go:73
 #: internal/pkg/rest/resources/documents/route_links.gen.go:113
@@ -9493,7 +9509,7 @@ msgid ""
 "bytes"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:167
+#: internal/pkg/rest/resources/calendars/module.go:163
 msgid "give a known IANA time zone"
 msgstr ""
 
@@ -9509,7 +9525,7 @@ msgstr ""
 msgid "give a name of up to 100 characters"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:181
+#: internal/pkg/rest/resources/calendars/module.go:177
 msgid ""
 "give a name of up to 100 characters, a #rrggbb color and a description of up "
 "to 1000 characters; only shared calendars have members_can_edit and "
@@ -9524,7 +9540,7 @@ msgstr ""
 msgid "give a port from 1 to 65535"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:193
+#: internal/pkg/rest/resources/calendars/module.go:189
 msgid "give a range of up to 366 days, ending after it starts"
 msgstr ""
 
@@ -9544,7 +9560,7 @@ msgstr ""
 msgid "give a supported locale, like en_US or fr_FR"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:197
+#: internal/pkg/rest/resources/calendars/module.go:193
 msgid ""
 "give a title of up to 200 characters, a known time zone, and an end after "
 "the start, at midnight UTC for all-day events"
@@ -9558,7 +9574,7 @@ msgstr ""
 msgid "give a version, such as 1.2.3, or nothing for no minimum"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:186
+#: internal/pkg/rest/resources/calendars/module.go:182
 msgid "give an RFC 5545 repeat rule, at most hourly, for a series"
 msgstr ""
 
@@ -9608,12 +9624,12 @@ msgid ""
 "or hello"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:165
+#: internal/pkg/rest/resources/calendars/module.go:161
 msgid ""
 "give the first day of the period: the 1st for a month, 1 January for a year"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:190
+#: internal/pkg/rest/resources/calendars/module.go:186
 msgid ""
 "give the start of an occurrence of the series, and a scope of one or "
 "following"
@@ -9680,7 +9696,7 @@ msgstr ""
 msgid "integration already added"
 msgstr ""
 
-#: internal/pkg/integrationevents/module.go:168
+#: internal/pkg/integrationevents/module.go:169
 #, go-format
 msgid "integration change %s without workspace"
 msgstr ""
@@ -9799,8 +9815,8 @@ msgid "invalid UUID version"
 msgstr ""
 
 #: internal/pkg/documents/acl.go:25
-#: internal/pkg/rest/resources/documents/access.go:255
-#: internal/pkg/rest/resources/documents/access.go:262
+#: internal/pkg/rest/resources/documents/access.go:257
+#: internal/pkg/rest/resources/documents/access.go:264
 msgid "invalid access entry"
 msgstr ""
 
@@ -10618,7 +10634,7 @@ msgstr ""
 msgid "invite 1 to 20 people at once"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:157
+#: internal/pkg/rest/resources/calendars/module.go:218
 msgid "invite only one bot that joins calls"
 msgstr ""
 
@@ -11023,6 +11039,10 @@ msgstr ""
 #: internal/pkg/rest/router.go:339
 #, go-format
 msgid "no input parser registered for route %s (missing go:generate?)"
+msgstr ""
+
+#: internal/pkg/documents/integrations_sync.go:17
+msgid "no integration folder"
 msgstr ""
 
 #: internal/pkg/e2ee/backups.go:20
@@ -11824,6 +11844,10 @@ msgstr ""
 #: internal/pkg/rest/resources/users/route_onboarding.go:99
 #: internal/pkg/rest/resources/users/route_onboarding.go:100
 msgid "only calls and palette are reported done"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_live.go:22
+msgid "only integrations write pages live"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_comments.go:104
@@ -12759,6 +12783,10 @@ msgstr ""
 msgid "the export is larger than the workspace allows"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/access.go:207
+msgid "the folders of projects and integrations cannot be changed"
+msgstr ""
+
 #: internal/pkg/guests/pages.go:23
 msgid "the guest cannot approve this page"
 msgstr ""
@@ -12873,10 +12901,6 @@ msgstr ""
 
 #: internal/pkg/projects/group_move.go:68
 msgid "the project's labels conflict with the target group's"
-msgstr ""
-
-#: internal/pkg/rest/resources/documents/access.go:207
-msgid "the projects folders cannot be changed"
 msgstr ""
 
 #: internal/pkg/signin/oauth.go:23
@@ -13024,11 +13048,11 @@ msgstr ""
 msgid "this bot is not in the call"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:175
+#: internal/pkg/rest/resources/calendars/module.go:171
 msgid "this calendar already has 50000 events"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:177
+#: internal/pkg/rest/resources/calendars/module.go:173
 msgid "this calendar already has a busy event at that time"
 msgstr ""
 
@@ -13092,6 +13116,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/e2ee/module.go:109
 msgid "this identity changed; compare the safety codes again"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/access.go:249
+msgid "this integration has no folder"
 msgstr ""
 
 #: internal/pkg/rest/resources/integrations/route_public.go:72
@@ -13227,7 +13255,7 @@ msgid "token is not valid"
 msgstr ""
 
 #: internal/pkg/documents/acl.go:31
-#: internal/pkg/rest/resources/documents/access.go:251
+#: internal/pkg/rest/resources/documents/access.go:253
 msgid "too many access entries"
 msgstr ""
 
@@ -13255,7 +13283,7 @@ msgstr ""
 msgid "too many calendars"
 msgstr ""
 
-#: internal/pkg/rest/resources/calendars/module.go:173
+#: internal/pkg/rest/resources/calendars/module.go:169
 msgid "too many calendars: 10 per person, 100 shared per workspace"
 msgstr ""
 
@@ -13720,72 +13748,72 @@ msgstr ""
 msgid "unsupported scan type for DocumentsAclSource: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:1795
+#: internal/pkg/db/repository/models.gen.go:1797
 #, go-format
 msgid "unsupported scan type for DocumentsFolderSystem: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:1858
+#: internal/pkg/db/repository/models.gen.go:1864
 #, go-format
 msgid "unsupported scan type for DocumentsPrincipal: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:1931
+#: internal/pkg/db/repository/models.gen.go:1937
 #, go-format
 msgid "unsupported scan type for DocumentsReferenceKind: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2000
+#: internal/pkg/db/repository/models.gen.go:2006
 #, go-format
 msgid "unsupported scan type for ExportStatus: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2060
+#: internal/pkg/db/repository/models.gen.go:2066
 #, go-format
 msgid "unsupported scan type for FileStatus: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2118
+#: internal/pkg/db/repository/models.gen.go:2124
 #, go-format
 msgid "unsupported scan type for FileVariantKind: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2176
+#: internal/pkg/db/repository/models.gen.go:2182
 #, go-format
 msgid "unsupported scan type for Locale: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2235
+#: internal/pkg/db/repository/models.gen.go:2241
 #, go-format
 msgid "unsupported scan type for NotificationEmailMode: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2300
+#: internal/pkg/db/repository/models.gen.go:2306
 #, go-format
 msgid "unsupported scan type for ProjectActivityAction: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2375
+#: internal/pkg/db/repository/models.gen.go:2381
 #, go-format
 msgid "unsupported scan type for ProjectActivitySubject: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2461
+#: internal/pkg/db/repository/models.gen.go:2467
 #, go-format
 msgid "unsupported scan type for SettingType: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2548
+#: internal/pkg/db/repository/models.gen.go:2554
 #, go-format
 msgid "unsupported scan type for StorageType: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2608
+#: internal/pkg/db/repository/models.gen.go:2614
 #, go-format
 msgid "unsupported scan type for UserKind: %T"
 msgstr ""
 
-#: internal/pkg/db/repository/models.gen.go:2667
+#: internal/pkg/db/repository/models.gen.go:2673
 #, go-format
 msgid "unsupported scan type for WorkspaceState: %T"
 msgstr ""
@@ -13879,7 +13907,7 @@ msgstr ""
 msgid "users are not members of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/access.go:263
+#: internal/pkg/rest/resources/documents/access.go:265
 msgid "users, groups, projects and chats are of the workspace"
 msgstr ""
 
@@ -13919,7 +13947,7 @@ msgstr ""
 msgid "verification record not found"
 msgstr ""
 
-#: internal/pkg/documents/version.go:329
+#: internal/pkg/documents/version.go:332
 #, go-format
 msgid "version %d already exists for document %s"
 msgstr ""
@@ -14050,7 +14078,7 @@ msgid ""
 "this action"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/access.go:249
+#: internal/pkg/rest/resources/documents/access.go:251
 msgid "your access to it does not allow this"
 msgstr ""
 

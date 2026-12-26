@@ -81,6 +81,17 @@ type ChatMembersObject struct {
 	Users []types.IDV7 `json:"users"`
 }
 
+// PagesFolder is what the folder of an integration's pages follows.
+type PagesFolder struct {
+	Workspace   types.IDV7
+	Integration types.IDV7
+	Bot         types.IDV7
+	Name        string
+	// Writes tells the integration writes pages: it gets a folder, which it
+	// keeps when it no longer does.
+	Writes bool
+}
+
 // PageObject is a page, as page.* events carry it.
 type PageObject struct {
 	ID        types.IDV7     `json:"id"`

@@ -57,7 +57,8 @@ type EntrySource string
 const (
 	// SourceDirect entries are set by users.
 	SourceDirect EntrySource = "direct"
-	// SourceSystem entries come with a project's folder; they stay.
+	// SourceSystem entries come with a project's or an integration's
+	// folder; they stay.
 	SourceSystem EntrySource = "system"
 	// SourceProjectLink entries come with a link to a project, and go
 	// with it.
@@ -173,8 +174,9 @@ func (i *Instance) SetDocumentAccess(
 }
 
 // SetFolderAccess replaces the entries users set on a folder, and whether
-// it is restricted. `/projects` cannot change, and a project's folder
-// stays restricted, keeping its system entries.
+// it is restricted. `/projects` and `/integrations` cannot change, and a
+// project's or an integration's folder stays restricted, keeping its system
+// entries.
 func (i *Instance) SetFolderAccess(
 	ctx context.Context,
 	workspace, id types.IDV7,
@@ -198,7 +200,7 @@ func (i *Instance) SetFolderAccess(
 	if err != nil {
 		return err
 	}
-	if f.System == FolderProjects || (f.System == FolderProject && !restricted) {
+	if f.System.holdsSystem() || (f.System != "" && !restricted) {
 		return ErrSystemFolder
 	}
 	if err = i.replaceEntries(ctx, q, workspace, types.NullIDV7{}, target, entries, actor); err != nil {

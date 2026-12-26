@@ -17,6 +17,11 @@ type TreeInput struct {
 	Folder types.NullIDV7 `query:"folder" description:"Folder to list; omitted for the root"`
 }
 
+// IntegrationFolderInput asks for the folder of the integration calling.
+type IntegrationFolderInput struct {
+	workspace.AuthenticatedWorkspaceUser
+}
+
 // FolderInput names a folder.
 type FolderInput struct {
 	workspace.AuthenticatedWorkspaceUser
@@ -184,6 +189,16 @@ type PostVersionInput struct {
 	Markdown     string          `                   description:"Instead of content: the new content in Markdown, as GET /documents/{document_id}/versions/{version_id}?markdown=true reads it. A block it writes as it was is kept as it was, with its id and the comment threads on it; the threads whose block or commented text it no longer holds become threads on the whole page. 1 MiB at most"                                                                                                                                                                                                        json:"markdown,omitempty"      validate:"required_without=Content,max=1048576"`
 	BaseVersion  int32           `                   description:"With markdown: the number of the version the Markdown was written on, 409 (PageChanged) when the document changed since; the latest when absent"                                                                                                                                                                                                                                                                                                                                                                                              json:"base_version,omitempty"  validate:"omitempty,min=1,excluded_without=Markdown"`
 	StepsVersion *int32          `                   description:"For a co-editing snapshot: the step version the content holds"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                json:"steps_version,omitempty" validate:"omitempty,min=0,excluded_with=Markdown"`
+}
+
+// PutLiveInput saves the content of a page written live.
+type PutLiveInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	DocumentID  types.IDV7      `path:"document_id" description:"Identifier of the page"`
+	Content     json.RawMessage `                   description:"The whole content, as a ProseMirror doc, like the one POST /documents/{document_id}/versions takes"                                                               json:"content,omitempty"  validate:"required_without=Markdown,excluded_with=Markdown"`
+	Markdown    string          `                   description:"Instead of content: the whole content in Markdown. 1 MiB at most"                                                                                                 json:"markdown,omitempty" validate:"required_without=Content,max=1048576"`
+	BaseVersion *int32          `                   description:"The number of the version the content was written on, which the last save returned; 0 for a page without one. 409 (PageChanged) when someone saved another since" json:"base_version"       validate:"required,min=0"`
 }
 
 // AccessEntryInput is an access entry to set.

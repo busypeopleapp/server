@@ -28,7 +28,7 @@ type ancestor struct {
 // expectAncestors stages a folder's ancestors, the folder first.
 func expectAncestors(q pgxmock.PgxConnIface, folder, ws types.IDV7, chain ...ancestor) {
 	rows := pgxmock.NewRows([]string{
-		"id", "workspace", "parent", "name", "system", "project", "restricted", "trashed_at", "depth",
+		"id", "workspace", "parent", "name", "system", "project", "integration", "restricted", "trashed_at", "depth",
 		"project_archived_at",
 	})
 	if len(chain) == 0 {
@@ -57,7 +57,8 @@ func expectAncestors(q pgxmock.PgxConnIface, folder, ws types.IDV7, chain ...anc
 		if a.trashed {
 			trashed = db.FromTime(time.Now())
 		}
-		rows.AddRow(id, ws, types.NullIDV7{}, "F", system, project, false, trashed, int32(depth), archived)
+		rows.AddRow(id, ws, types.NullIDV7{}, "F", system, project, types.NullIDV7{}, false, trashed, int32(depth),
+			archived)
 	}
 	q.ExpectQuery("-- name: SelectFolderAncestors").WithArgs(folder).WillReturnRows(rows)
 }
@@ -72,7 +73,7 @@ type folderRow struct {
 
 var folderColumns = []string{
 	"id", "workspace", "parent", "name", "rank", "restricted", "system", "project", "created_by",
-	"created_at", "updated_at", "trashed_at", "trashed_by",
+	"created_at", "updated_at", "trashed_at", "trashed_by", "integration",
 }
 
 func (f folderRow) values(id, ws types.IDV7) []any {
@@ -102,6 +103,7 @@ func (f folderRow) values(id, ws types.IDV7) []any {
 		now,
 		now,
 		trashed,
+		types.NullIDV7{},
 		types.NullIDV7{},
 	}
 }

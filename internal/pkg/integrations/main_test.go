@@ -104,10 +104,11 @@ func (m *mocks) expectAvailable(ws types.IDV7) {
 	m.workspaceSettings.On("Bool", mock.Anything, ws, integrations.WorkspaceEnabled).Return(true, nil).Once()
 }
 
-// expectChanged expects an integration change published to the admins,
-// and its bot told about (not for a removal).
+// expectChanged expects an integration change published to the admins, its
+// bot told about and the folder of its pages kept (not for a removal).
 func (m *mocks) expectChanged(admins ...types.IDV7) {
 	m.workspaces.On("TouchBot", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(nil).Maybe()
+	m.pages.On("SyncFolder", mock.Anything, mock.Anything, mock.Anything).Return(nil).Maybe()
 	rows := pgxmock.NewRows([]string{"user"})
 	for _, a := range admins {
 		rows.AddRow(a)

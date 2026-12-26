@@ -169,6 +169,7 @@ func Test_Instance_CreateVersion_FileBlocks(t *testing.T) {
 			WithArgs(verID, docRowID, int32(1)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		expectTouch(m, docID)
+		expectNotLive(m)
 		m.broker.On("Publish", mock.Anything, broker.ChannelNormal, mock.Anything, mock.Anything).
 			Return(types.NewIDV7Random(), nil).Once()
 		expectLive(m, documents.EventVersionCreated)
