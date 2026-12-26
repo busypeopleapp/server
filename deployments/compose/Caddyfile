@@ -27,12 +27,16 @@ http://127.0.0.1:9180 {
 	}
 }
 
+# force_automate: api and admin get certificates of their own at start. Without
+# it, Caddy leaves them to the *.{$DOMAIN} block, which makes none for them.
 api.{$DOMAIN} {
+	tls force_automate
 	encode zstd gzip
 	reverse_proxy server:8000
 }
 
 {$DOMAIN}, admin.{$DOMAIN} {
+	tls force_automate
 	reverse_proxy web:8080
 }
 
