@@ -10,11 +10,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Feat
 
+#### database
+- let the bots of integrations listen to calls ([#63](https://github.com/busypeopleapp/server/issues/63)) ([026ac3b](https://github.com/busypeopleapp/server/commit/026ac3b77c74abf76b075b8ddd41b086f348fef9))
+
 #### documentation
+- let the bots of integrations listen to calls ([#63](https://github.com/busypeopleapp/server/issues/63)) ([026ac3b](https://github.com/busypeopleapp/server/commit/026ac3b77c74abf76b075b8ddd41b086f348fef9))
 - apply the migrations with server migrate ([#62](https://github.com/busypeopleapp/server/issues/62)) ([1c256e3](https://github.com/busypeopleapp/server/commit/1c256e30388379eb35365193ab48c1d071440957))
 
 #### foundation
+- let the bots of integrations listen to calls ([#63](https://github.com/busypeopleapp/server/issues/63)) ([026ac3b](https://github.com/busypeopleapp/server/commit/026ac3b77c74abf76b075b8ddd41b086f348fef9))
 - apply the migrations with server migrate ([#62](https://github.com/busypeopleapp/server/issues/62)) ([1c256e3](https://github.com/busypeopleapp/server/commit/1c256e30388379eb35365193ab48c1d071440957))
+
+#### translations
+- let the bots of integrations listen to calls ([#63](https://github.com/busypeopleapp/server/issues/63)) ([026ac3b](https://github.com/busypeopleapp/server/commit/026ac3b77c74abf76b075b8ddd41b086f348fef9))
 
 ### Test
 
