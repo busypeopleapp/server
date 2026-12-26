@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### documentation
 - list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
+- publish the images for arm64 too ([#60](https://github.com/busypeopleapp/server/issues/60)) ([27358c8](https://github.com/busypeopleapp/server/commit/27358c8fce5953d8e6e6ff23cb7b55293bff6e1a))
 - run the web app in the Docker Compose example ([#59](https://github.com/busypeopleapp/server/issues/59)) ([96d8e39](https://github.com/busypeopleapp/server/commit/96d8e391176d988cf1ee7ec0a4b3111bbc9a9c34))
 
 #### foundation
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### tooling
 - list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
+- publish the images for arm64 too ([#60](https://github.com/busypeopleapp/server/issues/60)) ([27358c8](https://github.com/busypeopleapp/server/commit/27358c8fce5953d8e6e6ff23cb7b55293bff6e1a))
 - run the web app in the Docker Compose example ([#59](https://github.com/busypeopleapp/server/issues/59)) ([96d8e39](https://github.com/busypeopleapp/server/commit/96d8e391176d988cf1ee7ec0a4b3111bbc9a9c34))
 
 #### translations
@@ -27,10 +29,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Fix
 
 #### documentation
+- leave the messages of init to the server ([#58](https://github.com/busypeopleapp/server/issues/58)) ([5adc0f3](https://github.com/busypeopleapp/server/commit/5adc0f361034506a4d52cd53455f9097ce35095f))
 - tell when invitations expire in the inviter's time zone ([#55](https://github.com/busypeopleapp/server/issues/55)) ([6f214fa](https://github.com/busypeopleapp/server/commit/6f214fa2872dd890fccb0379f138dd666890c1a4))
 - carry the third-party licence texts in the container images ([#57](https://github.com/busypeopleapp/server/issues/57)) ([7a998b7](https://github.com/busypeopleapp/server/commit/7a998b77678cf9dc83fae1d8c000e8c602ebaad8))
 
 #### foundation
+- leave the messages of init to the server ([#58](https://github.com/busypeopleapp/server/issues/58)) ([5adc0f3](https://github.com/busypeopleapp/server/commit/5adc0f361034506a4d52cd53455f9097ce35095f))
 - tell when invitations expire in the inviter's time zone ([#55](https://github.com/busypeopleapp/server/issues/55)) ([6f214fa](https://github.com/busypeopleapp/server/commit/6f214fa2872dd890fccb0379f138dd666890c1a4))
 
 #### tooling
