@@ -7,8 +7,9 @@
 # - sfu: the standalone SFU (cmd/sfu/README.md, "Standalone");
 # - turn: the STUN/TURN server (cmd/turn/README.md).
 #
-# Built from the binaries `make image-binaries` writes to dist/image (the
-# CI's image-binaries job): static, with the version they were built with.
+# Built from the binaries `make image-binaries` writes to dist/image/<arch>
+# (the CI's image-binaries job), for linux/amd64 and linux/arm64: static, with
+# the version they were built with. TARGETARCH is the platform being built.
 # The build args only label the images. Build from the repository root:
 #
 #   make generate image-binaries VERSION=v1.2.3
@@ -33,7 +34,8 @@ LABEL org.opencontainers.image.title="BusyPeople SFU" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 
-COPY dist/image/sfu /app/
+ARG TARGETARCH
+COPY dist/image/${TARGETARCH}/sfu /app/
 COPY dist/image/licenses/third-party.txt /usr/share/licenses/busypeople/
 
 USER busypeople
@@ -51,7 +53,8 @@ LABEL org.opencontainers.image.title="BusyPeople TURN" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 
-COPY dist/image/turn /app/
+ARG TARGETARCH
+COPY dist/image/${TARGETARCH}/turn /app/
 COPY dist/image/licenses/third-party.txt /usr/share/licenses/busypeople/
 
 USER busypeople
@@ -105,7 +108,8 @@ LABEL org.opencontainers.image.title="BusyPeople server" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 
-COPY dist/image/server dist/image/goose /app/
+ARG TARGETARCH
+COPY dist/image/${TARGETARCH}/server dist/image/${TARGETARCH}/goose /app/
 COPY dist/image/licenses /usr/share/licenses/busypeople
 COPY db/migrations /app/migrations
 

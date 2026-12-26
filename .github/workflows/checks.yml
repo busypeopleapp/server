@@ -39,7 +39,7 @@ jobs:
           files=$(git diff --name-only "$BASE"...HEAD)
           printf '%s\n' "$files"
           code='\.(go|sql|golden|tpl)$|(^|/)testdata/|^go\.(mod|sum)$|^pkg/integration/go\.(mod|sum)$|^pkg/api/openapi\.(yaml|json)$|^Makefile$|^configs/(golangci|mockery|sqlc|oapi-codegen)\.yaml$|^locales/|^internal/pkg/mailing/templates/|^thirdparty/|^cmd/licences/'
-          image='^deployments/Dockerfile$|^deployments/licenses/|^\.dockerignore$'
+          image='^deployments/Dockerfile$|^deployments/licenses/|^\.dockerignore$|^\.github/workflows/(checks|images)\.yml$'
           echo "code=$(printf '%s\n' "$files" | grep -qE "$code" && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "image=$(printf '%s\n' "$files" | grep -qE "$image" && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
@@ -111,12 +111,15 @@ jobs:
             report.xml
             report-sdk-*.xml
 
-  # A pull request changing the images' files builds them, to catch a broken
+  # A pull request changing the images' files builds them for each platform, to catch a broken
   # Dockerfile before a release. Nothing is pushed.
   images:
     needs: [changes, generate]
     if: needs.changes.outputs.image == 'true'
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -125,10 +128,10 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: generated
-      - run: make image-binaries VERSION="pr-${{ github.event.pull_request.number }}" BUILD="${{ github.sha }}"
+      - run: make image-binaries IMAGE_ARCHS="${{ matrix.arch }}" VERSION="pr-${{ github.event.pull_request.number }}" BUILD="${{ github.sha }}"
       - run: |
           for target in server sfu turn; do
-            docker build --platform linux/amd64 --file deployments/Dockerfile --target "$target" \
+            docker build --platform "linux/${{ matrix.arch }}" --file deployments/Dockerfile --target "$target" \
               --build-arg VERSION="pr-${{ github.event.pull_request.number }}" \
               --build-arg REVISION="${{ github.sha }}" .
           done

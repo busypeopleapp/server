@@ -1,6 +1,6 @@
 # Reusable: generates the code of a commit, compiles the image binaries (the
 # server, the SFU, the TURN server and goose), then builds, checks and
-# publishes the three images on GitHub's container registry:
+# publishes the three images, for amd64 and arm64, on GitHub's container registry:
 # ghcr.io/busypeopleapp/server, …/server/sfu and …/server/turn. Called by the
 # publish workflow (a release) and the staging image workflow (a commit of
 # next). The `generated` and `image-binaries` artifacts stay for the caller's
@@ -23,7 +23,7 @@ on:
         required: true
         type: string
       by-commit:
-        description: Also push the image under its commit's SHA, before it's checked
+        description: Also tag the image with its commit's SHA
         type: boolean
         default: false
       from-next:
@@ -79,16 +79,19 @@ jobs:
           retention-days: 7
           path: dist/image/
 
-  # Builds one image from the binaries, checks it, then tags it.
+  # Builds one image for one platform from the binaries, on a runner of that
+  # platform, checks it, then pushes it.
   image:
     needs: image-binaries
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     permissions:
       contents: read
       packages: write
       actions: read
     strategy:
       matrix:
+        target: [server, sfu, turn]
+        arch: [amd64, arm64]
         include:
           - target: server
             name: ''
@@ -103,6 +106,7 @@ jobs:
             binary: turn
             fatal: 'FATAL|Configuration error|Error running the TURN server'
     env:
+      ARCH: ${{ matrix.arch }}
       REF: ghcr.io/busypeopleapp/server${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,7 +117,7 @@ jobs:
         with:
           name: image-binaries
           path: dist/image/
-      - run: chmod +x dist/image/*
+      - run: chmod +x dist/image/*64/*
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -131,13 +135,10 @@ jobs:
             # 3: there is no such image.
             [ "$rc" = 3 ] || exit "$rc"
           fi
-          docker build --platform linux/amd64 --file deployments/Dockerfile --target "${{ matrix.target }}" \
+          docker build --platform "linux/${ARCH}" --provenance=false --file deployments/Dockerfile --target "${{ matrix.target }}" \
             --build-arg VERSION="$VERSION" --build-arg REVISION="$COMMIT" \
             --label org.opencontainers.image.source="https://github.com/${GITHUB_REPOSITORY}" \
             --tag "${REF}:${COMMIT}" .
-      - name: Push by commit
-        if: inputs.by-commit
-        run: docker push "${REF}:${COMMIT}"
       - name: Check the image
         env:
           BINARY: ${{ matrix.binary }}
@@ -164,21 +165,64 @@ jobs:
             cat /tmp/run.log
             grep -qE "$FATAL" /tmp/run.log
             echo "image OK"'
-      - name: Tag and push
+      # Its own tag keeps it apart from the untagged versions; the digest is
+      # what the tag job uses.
+      - name: Push
         env:
-          TAGS: ${{ inputs.tags }}
+          TAGS: ${{ inputs.by-commit && inputs.commit || inputs.tags }}
         run: |
-          for tag in $TAGS; do
-            docker tag "${REF}:${COMMIT}" "${REF}:${tag}"
-            docker push "${REF}:${tag}"
-          done
+          docker tag "${REF}:${COMMIT}" "${REF}:${TAGS%% *}-${ARCH}"
+          docker push "${REF}:${TAGS%% *}-${ARCH}"
+          docker image inspect --format '{{index .RepoDigests 0}}' "${REF}:${TAGS%% *}-${ARCH}" | sed 's/.*@//' > "$ARCH"
+          grep -Eqx 'sha256:[0-9a-f]{64}' "$ARCH"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: platform-${{ matrix.target }}-${{ matrix.arch }}
+          retention-days: 7
+          path: ${{ matrix.arch }}
+
+  # Once every image passed the check: joins the two platforms of each under the tags,
+  # from the digests checked.
+  tag:
+    needs: image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - target: server
+            name: ''
+          - target: sfu
+            name: /sfu
+          - target: turn
+            name: /turn
+    env:
+      REF: ghcr.io/busypeopleapp/server${{ matrix.name }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: platform-${{ matrix.target }}-*
+          path: platforms/
+          merge-multiple: true
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag
+        env:
+          TAGS: ${{ inputs.tags }} ${{ inputs.by-commit && inputs.commit || '' }}
+        run: |
+          args=()
+          for tag in $TAGS; do args+=(--tag "${REF}:${tag}"); done
+          docker buildx imagetools create "${args[@]}" \
+            "${REF}@$(cat platforms/amd64)" "${REF}@$(cat platforms/arm64)"
+          docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${REF}:${TAGS%% *}" > digest
+          grep -Eqx 'sha256:[0-9a-f]{64}' digest
       # What a release made from this image looks for
       # (.github/scripts/release-from-next.sh).
-      - name: Digest
-        if: ${{ !inputs.from-next }}
-        run: |
-          docker image inspect --format '{{index .RepoDigests 0}}' "${REF}:${COMMIT}" | sed 's/.*@//' > digest
-          grep -Eqx 'sha256:[0-9a-f]{64}' digest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !inputs.from-next }}
         with:

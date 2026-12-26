@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the image of a release, <image>:<COMMIT>, from the one the Staging
+# Builds the image of a release for one platform, <image>:<COMMIT>, from the one the Staging
 # image workflow built of the same code, when there is one: only the version
 # is set, everything else is what was tried. Exits 3, having built nothing,
 # when there is none: the caller then builds the image as usual.
@@ -16,13 +16,13 @@
 # the release. That workflow only builds commits of next.
 #
 # usage: release-from-next.sh <image> <name>   (ghcr.io/owner/name, server, sfu or turn)
-# needs: COMMIT, VERSION, GITHUB_REPOSITORY; a checkout of COMMIT with its
+# needs: ARCH (amd64 or arm64), COMMIT, VERSION, GITHUB_REPOSITORY; a checkout of COMMIT with its
 # whole history; gh with GH_TOKEN (actions: read); jq; docker
 set -euo pipefail
 
 image=$1
 name=$2
-: "${COMMIT:?}" "${VERSION:?}" "${GITHUB_REPOSITORY:?}"
+: "${ARCH:?}" "${COMMIT:?}" "${VERSION:?}" "${GITHUB_REPOSITORY:?}"
 release_files=(CHANGELOG.md pkg/api/version.go pkg/api/openapi.yaml pkg/api/openapi.json pkg/e2ee/version.go)
 
 # Prints the digest of the image built from commit $1, if a run to trust did.
@@ -59,16 +59,18 @@ for commit in $(git rev-list --first-parent --max-count=20 "$COMMIT"); do
 	done
 	[ -z "$changed" ] || break
 	digest=$(built_digest "$commit")
-	if [ -n "$digest" ] && docker pull --quiet --platform linux/amd64 "${image}@${digest}" >/dev/null; then
+	# An image of next may lack this platform (built before arm64 was).
+	if [ -n "$digest" ] && docker pull --quiet --platform "linux/${ARCH}" "${image}@${digest}" >/dev/null &&
+		[ "$(docker image inspect --format '{{.Architecture}}' "${image}@${digest}")" = "$ARCH" ]; then
 		from=${image}@${digest}
 		break
 	fi
 done
 if [ -z "$from" ]; then
-	echo "no image of next has the code of ${COMMIT}: building it"
+	echo "no image of next has the code of ${COMMIT} for ${ARCH}: building it"
 	exit 3
 fi
 echo "using ${from}, built from ${commit}"
 
-docker build --platform linux/amd64 --tag "${image}:${COMMIT}" \
+docker build --platform "linux/${ARCH}" --provenance=false --tag "${image}:${COMMIT}" \
 	--build-arg FROM="$from" --build-arg VERSION="$VERSION" --build-arg REVISION="$COMMIT" - <deployments/Dockerfile.release
