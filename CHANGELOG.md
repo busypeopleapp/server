@@ -12,12 +12,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### documentation
 - list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
+- run the web app in the Docker Compose example ([#59](https://github.com/busypeopleapp/server/issues/59)) ([96d8e39](https://github.com/busypeopleapp/server/commit/96d8e391176d988cf1ee7ec0a4b3111bbc9a9c34))
 
 #### foundation
 - list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
 
 #### tooling
 - list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
+- run the web app in the Docker Compose example ([#59](https://github.com/busypeopleapp/server/issues/59)) ([96d8e39](https://github.com/busypeopleapp/server/commit/96d8e391176d988cf1ee7ec0a4b3111bbc9a9c34))
 
 #### translations
 - list the third-party licences on GET /licences ([#56](https://github.com/busypeopleapp/server/issues/56)) ([1b50c78](https://github.com/busypeopleapp/server/commit/1b50c7804a43d40e4b1fef00f9eca0605bb0758a))
