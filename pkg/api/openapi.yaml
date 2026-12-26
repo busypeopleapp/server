@@ -27548,7 +27548,7 @@ components:
                     maximum: 2147483647
                     minimum: 0
                     format: int32
-                    description: The number of the version the content was written on, which the last save returned; 0 for a page without one. 409 (PageChanged) when someone saved another since
+                    description: The number of the version the content was written on, which the last save returned; before the first one, the latest of GET /documents/{document_id}/versions (a new page has version 1). 409 (PageChanged) when someone saved another since
                     nullable: true
             required:
                 - base_version

@@ -35,7 +35,7 @@ type Page struct {
 	// ProseMirror document.
 	Markdown string
 	Content  json.RawMessage
-	// Version is the number of its last version, 0 without one.
+	// Version is the number of its last version: 1, empty, once created.
 	Version int
 	// Live tells it is written live.
 	Live bool
@@ -110,6 +110,7 @@ func (s *Server) routePages(mux *http.ServeMux) {
 	mux.Handle("PUT /documents/{id}/access", s.api("pages:write", s.serveAccess(s.pageAccess)))
 	mux.Handle("GET /documents/folders/{id}/access", s.api("pages:write", s.serveAccess(s.folderAccess)))
 	mux.Handle("PUT /documents/folders/{id}/access", s.api("pages:write", s.serveAccess(s.folderAccess)))
+	mux.Handle("GET /documents/{id}/versions", s.api("pages:read", s.serveVersions))
 	mux.Handle("PUT /documents/{id}/live", s.api("pages:write", s.serveSave(true)))
 	mux.Handle("POST /documents/{id}/versions", s.api("pages:write", s.serveSave(false)))
 }
@@ -150,11 +151,13 @@ func (s *Server) servePostFolder(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, f.output())
 }
 
-// servePostPage creates a page.
+// servePostPage creates a page: its version 1 is empty, and the content of
+// its template makes another.
 func (s *Server) servePostPage(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		Folder string `json:"folder"`
-		Name   string `json:"name"`
+		Folder   string `json:"folder"`
+		Name     string `json:"name"`
+		Template string `json:"template"`
 	}
 	_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&in)
 	s.mtx.Lock()
@@ -164,7 +167,15 @@ func (s *Server) servePostPage(w http.ResponseWriter, r *http.Request) {
 	}
 	p := &fakePage{
 		ID: NewID(), Name: in.Name, Folder: in.Folder, Access: PageAccess{Entries: []PageAccessEntry{}},
-		owner: caller(r).ID, createdAt: time.Now().UTC(),
+		Version: 1, owner: caller(r).ID, createdAt: time.Now().UTC(),
+	}
+	if in.Template != "" {
+		t := s.pages[in.Template]
+		if t == nil || t.owner != p.owner {
+			writeError(w, http.StatusNotFound, "NotFound")
+			return
+		}
+		p.save(t.Markdown, t.Content, false)
 	}
 	s.pages[p.ID] = p
 	writeJSON(w, http.StatusCreated, map[string]any{
@@ -225,6 +236,21 @@ func (s *Server) folderAccess(r *http.Request) *PageAccess {
 		return &f.access
 	}
 	return nil
+}
+
+// serveVersions lists the last version of a page: the older ones are not
+// kept.
+func (s *Server) serveVersions(w http.ResponseWriter, r *http.Request) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	p := s.pages[r.PathValue("id")]
+	if p == nil || p.owner != caller(r).ID {
+		writeError(w, http.StatusNotFound, "NotFound")
+		return
+	}
+	v := p.version()
+	delete(v, "live") // Only the saves tell it.
+	writeJSON(w, http.StatusOK, map[string]any{"list": []any{v}})
 }
 
 // serveSave saves the content of a page, live or not.

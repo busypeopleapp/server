@@ -48,8 +48,8 @@ type SaveLiveParams struct {
 	Workspace types.IDV7
 	Document  types.IDV7
 	// Version is the version the content was written on, which the last
-	// live save returned: the latest, else [ErrVersionConflict]; 0 for a
-	// page without one.
+	// live save returned: the latest, else [ErrVersionConflict]. A page just
+	// created has version 1.
 	Version int32
 	// Blocks are the content, or Markdown when it is set.
 	Blocks   []NewBlock

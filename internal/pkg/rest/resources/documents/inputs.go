@@ -196,9 +196,9 @@ type PutLiveInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
 	DocumentID  types.IDV7      `path:"document_id" description:"Identifier of the page"`
-	Content     json.RawMessage `                   description:"The whole content, as a ProseMirror doc, like the one POST /documents/{document_id}/versions takes"                                                               json:"content,omitempty"  validate:"required_without=Markdown,excluded_with=Markdown"`
-	Markdown    string          `                   description:"Instead of content: the whole content in Markdown. 1 MiB at most"                                                                                                 json:"markdown,omitempty" validate:"required_without=Content,max=1048576"`
-	BaseVersion *int32          `                   description:"The number of the version the content was written on, which the last save returned; 0 for a page without one. 409 (PageChanged) when someone saved another since" json:"base_version"       validate:"required,min=0"`
+	Content     json.RawMessage `                   description:"The whole content, as a ProseMirror doc, like the one POST /documents/{document_id}/versions takes"                                                                                                                                           json:"content,omitempty"  validate:"required_without=Markdown,excluded_with=Markdown"`
+	Markdown    string          `                   description:"Instead of content: the whole content in Markdown. 1 MiB at most"                                                                                                                                                                             json:"markdown,omitempty" validate:"required_without=Content,max=1048576"`
+	BaseVersion *int32          `                   description:"The number of the version the content was written on, which the last save returned; before the first one, the latest of GET /documents/{document_id}/versions (a new page has version 1). 409 (PageChanged) when someone saved another since" json:"base_version"       validate:"required,min=0"`
 }
 
 // AccessEntryInput is an access entry to set.

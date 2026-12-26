@@ -8721,7 +8721,7 @@ type DocumentsPutFolderAccessInput struct {
 
 // DocumentsPutLiveInput defines model for documentsPutLiveInput.
 type DocumentsPutLiveInput struct {
-	// BaseVersion The number of the version the content was written on, which the last save returned; 0 for a page without one. 409 (PageChanged) when someone saved another since
+	// BaseVersion The number of the version the content was written on, which the last save returned; before the first one, the latest of GET /documents/{document_id}/versions (a new page has version 1). 409 (PageChanged) when someone saved another since
 	BaseVersion *int32 `json:"base_version"`
 
 	// Content The whole content, as a ProseMirror doc, like the one POST /documents/{document_id}/versions takes
