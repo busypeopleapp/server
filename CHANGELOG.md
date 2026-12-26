@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.14.0"></a>
+
+## [v1.14.0] - 2026-12-26
+
 ### Feat
 
 #### documentation
@@ -42,7 +46,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### translations
 - carry the third-party licence texts in the container images ([#57](https://github.com/busypeopleapp/server/issues/57)) ([7a998b7](https://github.com/busypeopleapp/server/commit/7a998b77678cf9dc83fae1d8c000e8c602ebaad8))
-
 
 <a name="v1.13.0"></a>
 
@@ -498,7 +501,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.14.0...HEAD
+[v1.14.0]: https://github.com/busypeopleapp/server/compare/v1.13.0...v1.14.0
 [v1.13.0]: https://github.com/busypeopleapp/server/compare/v1.12.0...v1.13.0
 [v1.12.0]: https://github.com/busypeopleapp/server/compare/v1.11.0...v1.12.0
 [v1.11.0]: https://github.com/busypeopleapp/server/compare/v1.10.1...v1.11.0
