@@ -36,6 +36,13 @@ type CallJoin struct {
 	PrivacyURL map[string]string `json:"privacy_url"`
 }
 
+// CallICEServer is a STUN or TURN server the bots are given.
+type CallICEServer struct {
+	URLs       []string `json:"urls"`
+	Username   string   `json:"username,omitempty"`
+	Credential string   `json:"credential,omitempty"`
+}
+
 // fakeCall is a bot's presence in a call.
 type fakeCall struct {
 	installation string
@@ -55,6 +62,14 @@ func (s *Server) SetCallMedia(m CallMedia) {
 	s.mtx.Lock()
 	defer s.mtx.Unlock()
 	s.media = m
+}
+
+// SetCallICEServers sets the STUN and TURN servers given to the bots that
+// join the next calls: none by default.
+func (s *Server) SetCallICEServers(servers ...CallICEServer) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	s.iceServers = servers
 }
 
 // InviteToCall makes a member invite an installation's bot to a call, and
@@ -224,6 +239,7 @@ func (s *Server) serveJoin(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"call": c.output(), "sfu": map[string]any{"url": url, "token": token, "expires_at": expiresAt.UTC()},
+		"ice_servers": s.iceServers,
 	})
 }
 

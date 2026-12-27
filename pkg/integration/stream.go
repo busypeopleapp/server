@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+
+	"busypeople.tech/server/pkg/integration/internal/connect"
 )
 
 // The realtime WebSocket's frames and close codes an integration's socket
@@ -263,10 +265,7 @@ func (b *Bot) connect(ctx context.Context, c *Client) (closeInfo, error) {
 	if err != nil {
 		return closeInfo{}, err
 	}
-	dialer := websocket.Dialer{HandshakeTimeout: handshakeTimeout, Proxy: http.ProxyFromEnvironment}
-	if t, ok := b.opts.http.Transport.(*http.Transport); ok && t.TLSClientConfig != nil {
-		dialer.TLSClientConfig = t.TLSClientConfig.Clone()
-	}
+	dialer := connect.WebSocket(b.opts.http, b.opts.checkAddress, handshakeTimeout)
 	conn, resp, err := dialer.DialContext(ctx, u, nil)
 	if resp != nil && resp.Body != nil {
 		defer func() { _ = resp.Body.Close() }()
@@ -465,7 +464,8 @@ func socketURL(apiURL, ticket, lastEventID string) (string, error) {
 func retryPolicy(code int, err error) [2]time.Duration {
 	switch {
 	case code == CloseIntegrationsOff, code == CloseTooManySockets,
-		errors.Is(err, ErrUnavailable), errors.Is(err, ErrNoRealtime), errors.Is(err, ErrScope):
+		errors.Is(err, ErrUnavailable), errors.Is(err, ErrNoRealtime), errors.Is(err, ErrScope),
+		errors.Is(err, ErrAddressRefused):
 		return longBackoff
 	}
 	return shortBackoff

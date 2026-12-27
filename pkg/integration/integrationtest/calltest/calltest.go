@@ -1,7 +1,8 @@
 // Package calltest is the media server of the fake server's calls
-// (integrationtest): it sends real audio, over WebRTC on the loopback
-// address, to the bots of integrations under test. It compiles a WebRTC
-// library: import it only to test a bot that listens to calls.
+// (integrationtest): it sends real audio over WebRTC to the bots of
+// integrations under test, from the machine's own addresses (its WebSocket is
+// on the loopback one). It compiles a WebRTC library: import it only to test a
+// bot that listens to calls.
 //
 //	fake := integrationtest.NewServer()
 //	media := calltest.NewServer(fake)
@@ -46,6 +47,8 @@ type Server struct {
 	tokens    map[string]grant
 	calls     map[string]*room
 	refreshed int
+	// candidates are given to the bots besides the server's own.
+	candidates []string
 }
 
 // Voice is someone speaking in a call, from a device.
@@ -103,6 +106,15 @@ func (s *Server) SetTokenLifetime(d time.Duration) {
 	s.mtx.Lock()
 	defer s.mtx.Unlock()
 	s.lifetime = d
+}
+
+// SetCandidates sets ICE candidates given to the next bots that connect,
+// besides the server's own: addresses that lead elsewhere, such as
+// "candidate:1 1 udp 2130706431 192.0.2.1 3478 typ host".
+func (s *Server) SetCandidates(candidates ...string) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	s.candidates = candidates
 }
 
 // Refreshed is how many accesses the bots renewed without reconnecting.

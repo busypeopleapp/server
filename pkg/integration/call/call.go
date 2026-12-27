@@ -42,6 +42,9 @@ const (
 	// stableAfter is how long a connection must last for the backoff to
 	// start over.
 	stableAfter = 10 * time.Second
+	// leaveTimeout is how long leaving a call may take, when the bot gives
+	// up on it.
+	leaveTimeout = 10 * time.Second
 )
 
 // reconnection is the first and the longest delay before joining again.
@@ -152,6 +155,12 @@ type Call struct {
 	// changed is closed, and replaced, when a speaker is added.
 	changed chan struct{}
 	ended   bool
+
+	// reached tells the audio was connected once, and blocked how many
+	// connections in a row could not be, with addresses refused: only run
+	// uses them.
+	reached bool
+	blocked int
 }
 
 // Join joins the call whose invitation is id ([integration.CallInfo.ID]),
@@ -249,8 +258,10 @@ func (c *Call) Wait() error {
 }
 
 // Err tells why the call is over for the bot: nil while it goes on, once
-// it ended, or once the bot left it; [ErrRemoved]; [ErrReplaced]; else why
-// it could not come back.
+// it ended, or once the bot left it; [ErrRemoved]; [ErrReplaced]; an error
+// matching [integration.ErrAddressRefused] when the media server is only at
+// addresses the bot refuses ([integration.WithAddressCheck]), and it left the
+// call; else why it could not come back.
 func (c *Call) Err() error {
 	select {
 	case <-c.done:
@@ -318,6 +329,10 @@ func (c *Call) run(access *integration.CallAccess) {
 		if c.ctx.Err() != nil {
 			return
 		}
+		if errors.Is(err, integration.ErrAddressRefused) {
+			c.giveUp(err)
+			return
+		}
 		if time.Since(opened) >= stableAfter {
 			attempt = 0
 		}
@@ -332,13 +347,22 @@ func (c *Call) run(access *integration.CallAccess) {
 			}
 			access, err = c.client.JoinCall(c.ctx, c.id, integration.CallJoin{Device: c.opts.Device})
 			if err != nil && !temporary(err) {
-				if apiErr, ok := errors.AsType[*integration.APIError](err); ok && gone(apiErr) {
-					err = errStopped
-				}
-				c.stop(err)
+				c.stop(cmp.Or(unlessGone(err), errStopped))
 				return
 			}
 		}
+	}
+}
+
+// giveUp ends the call when the media server's address is refused, and leaves
+// it: nobody should think the bot listens.
+func (c *Call) giveUp(err error) {
+	c.log.WarnContext(c.ctx, "the media server's address is refused: leaving the call", slog.Any("error", err))
+	c.stop(err)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(c.ctx), leaveTimeout)
+	defer cancel()
+	if err = unlessGone(c.client.LeaveCall(ctx, c.id)); err != nil {
+		c.log.WarnContext(ctx, "failed to leave the call", slog.Any("error", err))
 	}
 }
 
@@ -444,8 +468,8 @@ func join(
 	}
 }
 
-// unlessGone is the error of leaving or refusing a call: none when the bot
-// is no longer in it.
+// unlessGone is the error of joining again, leaving or refusing a call: none
+// when the bot is no longer in it.
 func unlessGone(err error) error {
 	if apiErr, ok := errors.AsType[*integration.APIError](err); ok && gone(apiErr) {
 		return nil
@@ -455,6 +479,9 @@ func unlessGone(err error) error {
 
 // temporary tells an error of the API may not last: trying again helps.
 func temporary(err error) bool {
+	if errors.Is(err, integration.ErrAddressRefused) {
+		return false
+	}
 	if apiErr, ok := errors.AsType[*integration.APIError](err); ok {
 		return apiErr.Status == http.StatusTooManyRequests || apiErr.Status >= http.StatusInternalServerError
 	}

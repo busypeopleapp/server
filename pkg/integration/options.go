@@ -6,9 +6,12 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"os"
 	"time"
+
+	"busypeople.tech/server/pkg/integration/internal/connect"
 )
 
 // Defaults of the options.
@@ -74,6 +77,29 @@ func WithAPIURLCheck(check func(apiURL string) error) Option {
 	return func(o *options) { o.checkAPIURL = check }
 }
 
+// WithAddressCheck sets what accepts the addresses the SDK connects to: an
+// error refuses one. An integration anyone can add from a server of their own
+// needs it, or that server makes it connect to its own private network:
+// [PublicAddress] accepts the public addresses only. Without it, every
+// address is accepted.
+//
+// check gets the address itself, once the name is resolved and right before
+// the connection, for each address tried and each redirect: an IPv4 one in
+// its plain form, without a zone. It must be safe for concurrent use, and
+// quick. It applies to the setup and settings exchanges, the tokens, the REST
+// API, the realtime WebSocket and, in package call, the media server's
+// WebSocket, the STUN and TURN servers and the addresses the media server
+// gives for the audio. The errors of a refusal match [ErrAddressRefused].
+//
+// The SDK then connects by itself, never through a proxy, which would resolve
+// the names in its place: neither the environment's nor the one of
+// [WithHTTPClient]. That client's timeout, TLS configuration and other
+// settings are kept, on a copy, but not its dialer. A client whose Transport
+// is not an [*http.Transport] cannot be checked: all its calls are refused.
+func WithAddressCheck(check func(addr netip.Addr) error) Option {
+	return func(o *options) { o.checkAddress = check }
+}
+
 // WithOnInstall sets a function called once an installation's setup
 // exchange succeeded and its credentials are saved, before the admin's
 // browser is sent back. An error shows the admin a failed setup.
@@ -113,6 +139,7 @@ type options struct {
 	maxRetryWait     time.Duration
 	deduper          Deduper
 	checkAPIURL      func(string) error
+	checkAddress     func(netip.Addr) error
 	onInstall        func(context.Context, Installation) error
 	onSettings       func(http.ResponseWriter, *http.Request, Settings)
 	onError          func(context.Context, *Event, error)
@@ -134,6 +161,10 @@ func newOptions(opts []Option) *options {
 	}
 	if o.http == nil {
 		o.http = &http.Client{Timeout: defaultHTTPTimeout}
+	}
+	if o.checkAddress != nil {
+		o.checkAddress = addressCheck(o.checkAddress)
+		o.http = connect.Client(o.http, o.checkAddress, refuseAddress)
 	}
 	if o.logger == nil {
 		o.logger = slog.New(slog.NewTextHandler(os.Stderr, nil))

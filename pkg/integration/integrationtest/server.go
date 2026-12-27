@@ -85,6 +85,7 @@ type Server struct {
 	directs       map[string]string
 	calls         map[string]*fakeCall
 	media         CallMedia
+	iceServers    []CallICEServer
 }
 
 // installation is an installation, with its events and sockets.

@@ -109,7 +109,31 @@ log.Fatal(bot.Stream(context.Background()))
 3. The answer is the `Installation`: its id (the OAuth `client_id`), `client_secret`, `signing_secret`, `token_url`, `api_url`, workspace, bot, scopes and events. It is refused when it names another installation than the one asked, another API, or a token URL outside the API; and when the store already holds that installation id for another API (`ErrOtherServer`), so a forged setup cannot replace a real installation's credentials.
 4. The store saves it, `WithOnInstall` runs, the stream opens its socket, and the browser goes back to `return_url`.
 
-A rotated secret runs the same flow again: the new credentials replace the old ones. The setup page is public: an integration serving known servers only should restrict `WithAPIURLCheck` to them.
+A rotated secret runs the same flow again: the new credentials replace the old ones. The setup page is public: an integration serving known servers only should restrict `WithAPIURLCheck` to them. One that anyone may add from a server of their own should [check the addresses](#addresses) it connects to.
+
+### Addresses
+
+The server chooses where the SDK connects: its API's URL, its redirects, its media server. An integration open to servers it does not know refuses the addresses of its own network, or a malicious server could reach them through it:
+
+```go
+bot := integration.New(manifest, store, integration.WithAddressCheck(integration.PublicAddress))
+```
+
+`WithAddressCheck` takes any `func(netip.Addr) error`; an error refuses the address, and nothing is sent to it. Without the option, every address is accepted: a server on a private network works.
+
+| Connection                               | What is checked                                                                                                  |
+|------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| Setup and settings, tokens, REST API     | Each address connected to, redirects included                                                                    |
+| Realtime WebSocket, media server's       | Each address connected to                                                                                        |
+| STUN and TURN servers (UDP, TCP and TLS) | The address their name resolves to                                                                               |
+| Audio of a call                          | Each address the media server gives, or sends from. Names in `.local` are ignored: finding them asks the network |
+
+- **The check gets the address, never the name**, once resolved and right before the connection: a name cannot lead to a refused address. IPv4-mapped addresses come as IPv4, and without a zone.
+- **`PublicAddress`** refuses private, loopback, link-local, shared (`100.64.0.0/10`), multicast, documentation and reserved addresses, and the IPv6 ranges that embed an IPv4 one (IPv4-mapped, NAT64, 6to4, Teredo). On a network that reaches IPv4 only through NAT64, it refuses every IPv4 server.
+- **No proxy is used** with a check, neither the environment's (`HTTPS_PROXY`) nor the HTTP client's: a proxy resolves the names itself, so the check would only see the proxy. Where a proxy is the only way out, leave the option out and have the proxy refuse the addresses.
+- **With `WithHTTPClient`**, the SDK uses a copy of the client: its timeout, TLS configuration and other settings are kept, but not its proxy nor its dialer (`DialContext`, `DialTLSContext`). When its `Transport` is not an `*http.Transport`, nothing can be checked, so every call is refused.
+- **Errors match `ErrAddressRefused`**, and the check's own error. The realtime WebSocket tries again, less and less often, up to every 10 minutes. A call ends: see [below](#what-the-package-does-by-itself).
+- `Client.AddressCheck()` and `Client.HTTPClient()` give the check and the checked client, for the connections your code makes to the server.
 
 ### Stores
 
@@ -375,13 +399,21 @@ call.Options{
 
 The bot must reach the media server: a WebSocket to its address, and UDP, or the TURN servers the instance has.
 
+With an [address check](#addresses), a refused address only matters when nothing else works: a media server often gives a private address next to its public one. The bot leaves the call and `Err()` matches `ErrAddressRefused`:
+
+| Refused                                               | The bot leaves                          |
+|-------------------------------------------------------|-----------------------------------------|
+| The media server's WebSocket                          | At once                                 |
+| Audio or TURN addresses, and the audio cannot connect | When connecting fails, after about 30 s |
+| The same, in a call whose audio was connected before  | After 3 attempts in a row               |
+
 [examples/recorder](examples/recorder/main.go) records the calls it is invited to, one file per person who accepts, says so on a page written live, and sends the page to who invited it.
 
 ## Tests
 
-Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`, `SetCallICEServers` (the STUN and TURN servers of the next calls). Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
 
-Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio on the loopback address. It is a package of its own, to compile the WebRTC library only where it is needed:
+Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio: its WebSocket is on the loopback address, the audio on the machine's own addresses, so a bot with an [address check](#addresses) must accept both. `SetCandidates` gives the bots other addresses for the audio. It is a package of its own, to compile the WebRTC library only where it is needed:
 
 ```go
 fake := integrationtest.NewServer()
@@ -402,6 +434,7 @@ fake.EndCall(presence, "initiator")
 | `WithRateLimitRetries(n, maxWait)` | No retry                   | Waits a `429`'s `Retry-After` (at most `maxWait`) `n` times |
 | `WithDeduper(d)`                   | 10,000 ids in memory       | Drops the events already handled                            |
 | `WithAPIURLCheck(fn)`              | https, or http on loopback | Accepts the `api_url` of a setup                            |
+| `WithAddressCheck(fn)`             | Every address              | Accepts the [addresses](#addresses) the SDK connects to     |
 | `WithOnInstall(fn)`                | None                       | Runs after a setup saved the credentials                    |
 | `WithSettings(fn)`                 | None                       | Gives the integration a [settings page](#settings)          |
 | `WithErrorHandler(fn)`             | Logs                       | Receives the handlers' errors                               |
@@ -424,8 +457,8 @@ The module is checked from the repository's root: `make sdk-lint` (`go mod tidy`
 
 ## Dependencies
 
-| Dependency                                        | Description                                                                |
-|---------------------------------------------------|----------------------------------------------------------------------------|
-| Standard library                                  | HTTP, JSON, HMAC, logs (`log/slog`)                                        |
-| `github.com/gorilla/websocket`                    | The realtime WebSocket client, and the signaling of calls                  |
-| `github.com/pion/webrtc/v4`, `interceptor`, `rtp` | The audio of calls, compiled by `call` and `integrationtest/calltest` only |
+| Dependency                                                                  | Description                                                                |
+|-----------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| Standard library                                                            | HTTP, JSON, HMAC, logs (`log/slog`)                                        |
+| `github.com/gorilla/websocket`                                              | The realtime WebSocket client, and the signaling of calls                  |
+| `github.com/pion/webrtc/v4`, `ice/v4`, `interceptor`, `rtp`, `transport/v5` | The audio of calls, compiled by `call` and `integrationtest/calltest` only |

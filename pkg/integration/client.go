@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"strings"
 	"time"
@@ -51,9 +52,17 @@ func (c *Client) Installation() Installation {
 }
 
 // HTTPClient is the HTTP client the calls go through
-// ([WithHTTPClient]).
+// ([WithHTTPClient]); with [WithAddressCheck], the copy that checks the
+// addresses.
 func (c *Client) HTTPClient() *http.Client {
 	return c.opts.http
+}
+
+// AddressCheck is the check of [WithAddressCheck], for connections the
+// client does not make: its errors match [ErrAddressRefused]. Nil without
+// one.
+func (c *Client) AddressCheck() func(addr netip.Addr) error {
+	return c.opts.checkAddress
 }
 
 // Logger is where the client logs ([WithLogger]).
