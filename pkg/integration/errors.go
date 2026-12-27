@@ -27,6 +27,9 @@ var (
 	// ErrUnauthorized tells the server refused the access token, even
 	// renewed.
 	ErrUnauthorized = errors.New("the access token was refused")
+	// ErrAddressRefused tells the check of [WithAddressCheck] refused an
+	// address: nothing was sent to it. The error also matches the check's.
+	ErrAddressRefused = errors.New("the address is refused")
 	// ErrNotFound is a 404: nothing there, or nothing the bot can see.
 	ErrNotFound = errors.New("not found")
 	// ErrNoRealtime tells the server has no realtime WebSocket (no cache

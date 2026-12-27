@@ -7,9 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -18,6 +18,7 @@ import (
 
 	"busypeople.tech/server/pkg/integration"
 	"busypeople.tech/server/pkg/integration/call/internal/timeline"
+	"busypeople.tech/server/pkg/integration/internal/connect"
 )
 
 // The media server's protocol (cmd/sfu/README.md), as a bot uses it.
@@ -74,6 +75,11 @@ type connection struct {
 	// waiting are the candidates received before the first offer.
 	waiting []webrtc.ICECandidateInit
 	wg      sync.WaitGroup
+	// guard checks the addresses of the audio, nil without a check.
+	guard *guard
+	// connected tells the audio was connected once; blocked, that it could
+	// not be, and that addresses were refused.
+	connected, blocked atomic.Bool
 }
 
 // inFrame is a frame the server sends.
@@ -106,16 +112,20 @@ type candidateFrame struct {
 func (c *Call) connect(access *integration.CallAccess) error {
 	ctx, cancel := context.WithCancel(c.ctx)
 	defer cancel()
-	ws, err := dial(ctx, c.client.HTTPClient(), access.SFU.URL)
+	ws, err := dial(ctx, c.client, access.SFU.URL)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = ws.Close() }()
-	pc, err := newPeerConnection(access.ICEServers)
+	guard, err := newGuard(c.client.AddressCheck())
 	if err != nil {
 		return err
 	}
-	conn := &connection{call: c, ctx: ctx, ws: ws, pc: pc}
+	pc, err := newPeerConnection(access.ICEServers, guard)
+	if err != nil {
+		return err
+	}
+	conn := &connection{call: c, ctx: ctx, ws: ws, pc: pc, guard: guard}
 	conn.listen()
 	conn.wg.Go(func() { conn.ping() })
 	conn.wg.Go(func() { conn.renew(access.SFU.ExpiresAt) })
@@ -136,17 +146,13 @@ func (c *Call) connect(access *integration.CallAccess) error {
 			c.stop(ErrReplaced)
 		}
 	}
-	return err
+	return conn.lost(err)
 }
 
-// dial opens the socket, with the TLS configuration of the client.
-func dial(ctx context.Context, client *http.Client, url string) (*websocket.Conn, error) {
-	d := websocket.Dialer{
-		Subprotocols: []string{subprotocol}, HandshakeTimeout: handshakeTimeout, Proxy: http.ProxyFromEnvironment,
-	}
-	if t, ok := client.Transport.(*http.Transport); ok && t.TLSClientConfig != nil {
-		d.TLSClientConfig = t.TLSClientConfig.Clone()
-	}
+// dial opens the socket, with the TLS configuration and the address check of
+// the client.
+func dial(ctx context.Context, client *integration.Client, url string) (*websocket.Conn, error) {
+	d := connect.WebSocket(client.HTTPClient(), client.AddressCheck(), handshakeTimeout, subprotocol)
 	ws, resp, err := d.DialContext(ctx, url, nil)
 	if resp != nil && resp.Body != nil {
 		_ = resp.Body.Close()
@@ -158,8 +164,9 @@ func dial(ctx context.Context, client *http.Client, url string) (*websocket.Conn
 	return ws, nil
 }
 
-// newPeerConnection creates a connection that takes Opus only.
-func newPeerConnection(servers []integration.CallICEServer) (*webrtc.PeerConnection, error) {
+// newPeerConnection creates a connection that takes Opus only, to the
+// addresses guard accepts when not nil.
+func newPeerConnection(servers []integration.CallICEServer, guard *guard) (*webrtc.PeerConnection, error) {
 	m := &webrtc.MediaEngine{}
 	if err := m.RegisterCodec(webrtc.RTPCodecParameters{
 		MimeType: webrtc.MimeTypeOpus, ClockRate: timeline.Rate, Channels: 2,
@@ -179,8 +186,12 @@ func newPeerConnection(servers []integration.CallICEServer) (*webrtc.PeerConnect
 		}
 		config.ICEServers = append(config.ICEServers, ice)
 	}
-	pc, err := webrtc.NewAPI(webrtc.WithMediaEngine(m), webrtc.WithInterceptorRegistry(registry)).
-		NewPeerConnection(config)
+	settings := webrtc.SettingEngine{}
+	if guard != nil {
+		guard.set(&settings)
+	}
+	pc, err := webrtc.NewAPI(webrtc.WithMediaEngine(m), webrtc.WithInterceptorRegistry(registry),
+		webrtc.WithSettingEngine(settings)).NewPeerConnection(config)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create the peer connection: %w", err)
 	}
@@ -198,7 +209,15 @@ func (n *connection) listen() {
 	})
 	n.pc.OnTrack(func(t *webrtc.TrackRemote, _ *webrtc.RTPReceiver) { n.receive(t) })
 	n.pc.OnConnectionStateChange(func(s webrtc.PeerConnectionState) {
+		if s == webrtc.PeerConnectionStateConnected {
+			n.connected.Store(true)
+		}
 		if s != webrtc.PeerConnectionStateFailed {
+			return
+		}
+		if !n.connected.Load() && n.guard.refusal() != nil {
+			n.blocked.Store(true)
+			_ = n.ws.Close()
 			return
 		}
 		time.AfterFunc(failedAfter, func() {
@@ -207,6 +226,24 @@ func (n *connection) listen() {
 			}
 		})
 	})
+}
+
+// lost is why the connection was lost: err, or the address refused once it
+// is no use joining again. A server may well give addresses that are refused
+// next to one that works, so a refusal alone tells nothing: the bot gives up
+// when the audio never connected, or no longer does.
+func (n *connection) lost(err error) error {
+	c := n.call
+	switch {
+	case n.connected.Load():
+		c.reached, c.blocked = true, 0
+	case n.blocked.Load():
+		c.blocked++
+		if !c.reached || c.blocked >= joinTries {
+			return fmt.Errorf("failed to connect the audio to the media server: %w", n.guard.refusal())
+		}
+	}
+	return err
 }
 
 // receive puts a track on its speaker's timeline, until it ends. The

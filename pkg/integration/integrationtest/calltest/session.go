@@ -80,6 +80,7 @@ func (n *session) run() {
 	r := n.server.room(n.grant.presence)
 	old := r.session
 	r.session = n
+	candidates := n.server.candidates
 	n.server.mtx.Unlock()
 	if old != nil {
 		old.close(closeReplaced, "replaced")
@@ -92,6 +93,9 @@ func (n *session) run() {
 		n.server.mtx.Unlock()
 	}()
 	n.send(map[string]any{"type": "joined", "re": f.ID, "session": n.grant.device, "participants": []any{}})
+	for _, c := range candidates {
+		n.send(frame{Type: "candidate", PC: "subscribe", Candidate: &webrtc.ICECandidateInit{Candidate: c}})
+	}
 	n.negotiate()
 	n.read()
 }
