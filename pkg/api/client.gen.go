@@ -15257,6 +15257,12 @@ type WorkspacesGroupMemberOutput struct {
 		TermsUrl string `json:"terms_url"`
 	} `json:"bot"`
 
+	// EffectiveLocale Only for an integration's token: the language to write to the member in, theirs, else the workspace's default (workspace.default_locale), else en_US
+	EffectiveLocale *string `json:"effective_locale,omitempty"`
+
+	// EffectiveTimeZone Only for an integration's token: the time zone (IANA name) that applies to the member, theirs, else the workspace's (workspace.time_zone), else UTC
+	EffectiveTimeZone *string `json:"effective_time_zone,omitempty"`
+
 	// Email The member's email; empty for a bot
 	Email     string  `json:"email"`
 	FirstName *string `json:"first_name,omitempty"`
@@ -15807,6 +15813,12 @@ type WorkspacesPostMemberOutput struct {
 		TermsUrl string `json:"terms_url"`
 	} `json:"bot"`
 
+	// EffectiveLocale Only for an integration's token: the language to write to the member in, theirs, else the workspace's default (workspace.default_locale), else en_US
+	EffectiveLocale *string `json:"effective_locale,omitempty"`
+
+	// EffectiveTimeZone Only for an integration's token: the time zone (IANA name) that applies to the member, theirs, else the workspace's (workspace.time_zone), else UTC
+	EffectiveTimeZone *string `json:"effective_time_zone,omitempty"`
+
 	// Email The member's email; empty for a bot
 	Email     string  `json:"email"`
 	FirstName *string `json:"first_name,omitempty"`
@@ -16104,6 +16116,12 @@ type WorkspacesWorkspaceMemberOutput struct {
 		// TermsUrl The integration's terms of service, empty for one added before manifests had to name them
 		TermsUrl string `json:"terms_url"`
 	} `json:"bot"`
+
+	// EffectiveLocale Only for an integration's token: the language to write to the member in, theirs, else the workspace's default (workspace.default_locale), else en_US
+	EffectiveLocale *string `json:"effective_locale,omitempty"`
+
+	// EffectiveTimeZone Only for an integration's token: the time zone (IANA name) that applies to the member, theirs, else the workspace's (workspace.time_zone), else UTC
+	EffectiveTimeZone *string `json:"effective_time_zone,omitempty"`
 
 	// Email The member's email; empty for a bot
 	Email     string  `json:"email"`

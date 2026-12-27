@@ -251,6 +251,7 @@ Returns a paginated list of active members of the workspace identified by the `x
 Supports pagination via the `Range` header. Removed members are left out. Each result reports the user identity, their workspace admin flag, the date they joined, the effective names (`title`, `first_name`, `middle_name`, `last_name`, `nickname`: workspace-specific overrides instance-level, empty strings indicate no value), `time_zone`, `position`, `account` and `removed`:
 
 - `time_zone` is the member's profile time zone (IANA name, such as `Europe/Paris`), the one their session gets; null when they never set one.
+- `effective_locale` and `effective_time_zone` are only there for an [integration's token](#integrations).
 - `position` is the member's position in the workspace ("Designer"), null without one. The search text matches it too.
 
 - `account` is about the instance account: `active`, `pending` (invited, never set a password: cannot sign in yet) or `disabled` (an instance admin disabled it: cannot sign in).
@@ -454,6 +455,11 @@ Integration tokens reach these routes only, with any scope, as the integration's
 | GET    | `/workspaces/members`           | `*`   |
 | GET    | `/workspaces/members_batch`     | `*`   |
 | GET    | `/workspaces/members/{user_id}` | `*`   |
+
+For an integration's token only, these routes also tell how to write to each member. Like their name and `time_zone`, it needs no scope:
+
+- `effective_locale` is their language, else the workspace's default (`workspace.default_locale`), else `en_US`.
+- `effective_time_zone` is the time zone of their profile, else the workspace's (`workspace.time_zone`), else `UTC` ([`Location`](../../../workhours/README.md)). `time_zone` stays the profile's alone.
 
 ## Dependencies
 

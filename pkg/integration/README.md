@@ -153,6 +153,8 @@ Each `Client` gets its access tokens from the installation's `token_url` (`grant
 | `Me`                                            | The bot's own member                                                                               | none          |
 | `RealtimeTicket`                                | `POST /realtime/tickets`                                                                           | none          |
 
+A `Member` tells how to write to them, without any scope: `EffectiveLocale` is their language (`fr_FR`), else the workspace's default, else `en_US`; `EffectiveTimeZone` is the time zone of their profile (`Europe/Paris`), else the workspace's, else `UTC`. `TimeZone` is their profile's alone, `nil` when they never set one. Both effective fields are empty from a server too old to send them: write in English then, with `TimeZone`, else UTC.
+
 Comments are ProseMirror documents: `CommentDoc` makes one from plain text (paragraphs, line breaks, `<@user id>` mentions), as `CommentTask` and `CommentPage` do. Messages take Markdown.
 
 An error answer is an `*APIError` (`Status`, `Type`, `Message`, `Details`, `Fields`, `RetryAfter`), matching with `errors.Is`:
@@ -356,7 +358,7 @@ The bot must reach the media server: a WebSocket to its address, and UDP, or the
 
 ## Tests
 
-Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `AddMember`, `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
 
 Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio on the loopback address. It is a package of its own, to compile the WebRTC library only where it is needed:
 

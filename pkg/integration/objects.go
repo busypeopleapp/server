@@ -17,9 +17,20 @@ type Member struct {
 	LastName   string `json:"last_name,omitempty"`
 	Nickname   string `json:"nickname,omitempty"`
 	// Removed tells the member left the workspace.
-	Removed  bool    `json:"removed"`
+	Removed bool `json:"removed"`
+	// TimeZone is the time zone of the member's profile (an IANA name);
+	// nil when they never set one. EffectiveTimeZone is the one to use.
 	TimeZone *string `json:"time_zone"`
-	Position *string `json:"position"`
+	// EffectiveLocale is the language to write to the member in, such as
+	// fr_FR: theirs, else the workspace's default, else en_US. It is empty
+	// from a server too old to send it: write in English then.
+	EffectiveLocale string `json:"effective_locale,omitempty"`
+	// EffectiveTimeZone is the time zone to give the member times in, an
+	// IANA name such as Europe/Paris: theirs, else the workspace's, else
+	// UTC. It is empty from a server too old to send it: use TimeZone then,
+	// else UTC.
+	EffectiveTimeZone string  `json:"effective_time_zone,omitempty"`
+	Position          *string `json:"position"`
 	// Bot is the integration behind a bot; nil for a person.
 	Bot *MemberBot `json:"bot,omitempty"`
 	// Name is how to call the member: their first and last names, else
