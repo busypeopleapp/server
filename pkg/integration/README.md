@@ -74,7 +74,7 @@ The server refuses a manifest without the fields it requires: `Validate` tells w
 | `Screenshots`                           | no               | 5 at most: a `URL` and a `Caption` per locale                                                                        |
 | `Pricing`                               | no               | `PricingFree`, `PricingFreemium` or `PricingPaid`                                                                    |
 | `DataLocations`                         | no               | The countries it keeps its data in, ISO 3166-1 alpha-2 codes (`FR`, `US`)                                            |
-| `LogoURL`                               | no               | The bot's picture                                                                                                    |
+| `LogoURL`                               | no               | The bot's picture: PNG, JPEG, WebP, GIF or ICO (not SVG), 256 KiB and 4 megapixels at most, else ignored             |
 | `BaseURL`, `Scopes`                     | yes              | Where the bot is reached, and what it may read and write                                                             |
 
 When a new manifest changes `TermsURL`, `PrivacyURL`, `License` or `Publisher`, the server tells the workspace admins.

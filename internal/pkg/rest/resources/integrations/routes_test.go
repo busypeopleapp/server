@@ -212,6 +212,22 @@ func Test_Resources_HandlePostPreview(t *testing.T) {
 		assert.Equal(t, "Notes bot", out.Name)
 		assert.Equal(t, "d", out.ManifestDigest)
 		assert.Equal(t, []string{"tasks:read"}, out.Scopes)
+		assert.Nil(t, out.Logo)
+	})
+
+	t.Run("its logo", func(t *testing.T) {
+		r, m := getInstance(t)
+		manifest := testIntegration(ws).Manifest
+		manifest.LogoURL = "https://bot.example/logo.png"
+		m.On("Preview", mock.Anything, ws, "https://bot.example/m").
+			Return(module.Preview{Manifest: manifest, Digest: "d", Logo: []byte("PNG")}, nil).Once()
+		resp, err := r.HandlePostPreview(t.Context(), input)
+		require.NoError(t, err)
+		out, ok := resp.Response.(integrations.PreviewOutput)
+		require.True(t, ok)
+		require.NotNil(t, out.Logo)
+		assert.Equal(t, "data:image/png;base64,UE5H", *out.Logo)
+		assert.Equal(t, "https://bot.example/logo.png", out.LogoURL)
 	})
 
 	t.Run("a manifest from before the listing fields", func(t *testing.T) {

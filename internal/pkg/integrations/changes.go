@@ -178,14 +178,8 @@ func (i *Instance) refreshLogo(ctx context.Context, in Integration, logoURL, sto
 	}
 	params := &repository.SetIntegrationLogoParams{ID: id}
 	if logoURL != "" {
-		asset, err := i.fetcher.FetchAsset(ctx, logoURL, i.allowLocal(ctx))
-		if err != nil {
-			i.logger.Debug("failed to fetch an integration's logo", zap.Error(err))
-			return
-		}
-		logo, err := oauth.NormalizeLogo(asset.Body)
-		if err != nil {
-			i.logger.Debug("an integration's logo is not a usable image", zap.Error(err))
+		logo := i.fetchLogo(ctx, logoURL)
+		if logo == nil {
 			return
 		}
 		sum := sha256.Sum256(logo)
@@ -203,7 +197,23 @@ func (i *Instance) refreshLogo(ctx context.Context, in Integration, logoURL, sto
 	}
 }
 
-// scaleLogo scales a stored logo down to size pixels at most.
+// fetchLogo fetches the logo at a manifest's logo URL, as a PNG; nil when it
+// cannot be fetched or is not a usable image.
+func (i *Instance) fetchLogo(ctx context.Context, logoURL string) []byte {
+	asset, err := i.fetcher.FetchAsset(ctx, logoURL, i.allowLocal(ctx))
+	if err != nil {
+		i.logger.Debug("failed to fetch an integration's logo", zap.Error(err))
+		return nil
+	}
+	logo, err := oauth.NormalizeLogo(asset.Body)
+	if err != nil {
+		i.logger.Debug("an integration's logo is not a usable image", zap.Error(err))
+		return nil
+	}
+	return logo
+}
+
+// scaleLogo scales a normalized logo down to size pixels at most.
 func scaleLogo(b []byte, size int) ([]byte, error) {
 	out, err := oauth.ScaleLogo(b, size)
 	if err != nil {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:26+0100\n"
+"POT-Creation-Date: 2026-12-27 11:08+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -549,7 +549,7 @@ msgstr "%w : %s : les valeurs doivent être des chaînes"
 #: internal/pkg/oauth/authorize.go:123 internal/pkg/oauth/authorize.go:247
 #: internal/pkg/oauth/clients.go:197 internal/pkg/oauth/logoimage.go:108
 #: internal/pkg/oauth/logoimage.go:115 internal/pkg/oauth/tokens.go:218
-#: internal/pkg/integrations/add.go:235 internal/pkg/integrations/sockets.go:41
+#: internal/pkg/integrations/add.go:268 internal/pkg/integrations/sockets.go:41
 #: internal/pkg/connections/ldap.go:110 internal/pkg/connections/ldap.go:146
 #: internal/pkg/connections/ldap.go:156 internal/pkg/connections/ldap.go:160
 #: internal/pkg/connections/ldap.go:174 internal/pkg/connections/ldap.go:197
@@ -2891,12 +2891,12 @@ msgstr "échec de l'ajout de %s à l'archive : %w"
 msgid "failed to add admin to workspace: %w"
 msgstr "impossible d'ajouter l'administrateur à l'espace de travail : %w"
 
-#: internal/pkg/integrations/add.go:188
+#: internal/pkg/integrations/add.go:221
 #, go-format
 msgid "failed to add an integration's bot back to the workspace: %w"
 msgstr "échec du retour du bot d’une intégration dans l’espace de travail : %w"
 
-#: internal/pkg/integrations/add.go:152
+#: internal/pkg/integrations/add.go:185
 #, go-format
 msgid "failed to add an integration's bot to the workspace: %w"
 msgstr "échec de l’ajout du bot d’une intégration à l’espace de travail : %w"
@@ -3639,7 +3639,7 @@ msgstr "impossible de créer l'entrée dans le journal d'administration : %w"
 msgid "failed to create administrator: %w"
 msgstr "impossible de créer l'administrateur : %w"
 
-#: internal/pkg/integrations/add.go:127
+#: internal/pkg/integrations/add.go:160
 #, go-format
 msgid "failed to create an integration's bot: %w"
 msgstr "échec de la création du bot d’une intégration : %w"
@@ -7977,7 +7977,7 @@ msgstr "échec de l’enregistrement de la description : %w"
 msgid "failed to save the identity provider: %w"
 msgstr "impossible d’enregistrer le fournisseur d’identité : %w"
 
-#: internal/pkg/integrations/changes.go:210
+#: internal/pkg/integrations/changes.go:220
 #, go-format
 msgid "failed to scale an integration's logo: %w"
 msgstr "échec du redimensionnement du logo d’une intégration : %w"

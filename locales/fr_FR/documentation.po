@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 20:16+0100\n"
+"POT-Creation-Date: 2026-12-27 11:08+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -136,7 +136,7 @@ msgstr ""
 "Le slogan d’une ligne de l’intégration, dans la langue de la requête, sinon "
 "en anglais ; vide sans slogan"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:60
+#: internal/pkg/rest/resources/integrations/outputs.go:61
 msgid "A one-line tagline, in the request's locale, else in English"
 msgstr "Son slogan d’une ligne, dans la langue de la requête, sinon en anglais"
 
@@ -2816,12 +2816,12 @@ msgstr ""
 "Le supprimer répondrait 409. Un nœud à draining peut être arrêté une fois à "
 "faux"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:118
+#: internal/pkg/rest/resources/integrations/outputs.go:119
 msgid "Deliveries dropped past its backlog, over the last 7 days"
 msgstr ""
 "Envois abandonnés au-delà de sa file d’attente, sur les 7 derniers jours"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:117
+#: internal/pkg/rest/resources/integrations/outputs.go:118
 msgid "Deliveries waiting"
 msgstr "Envois en attente"
 
@@ -3543,12 +3543,13 @@ msgstr "Récupérer un flux de calendrier"
 #: internal/pkg/rest/resources/integrations/route_admin.go:171
 msgid ""
 "Fetches and checks an integration's manifest, adding nothing, for an admin "
-"to approve: its name, description, scopes and events, and its digest, to "
-"send back when adding it."
+"to approve: its name, logo, description, scopes and events, and its digest, "
+"to send back when adding it."
 msgstr ""
 "Récupère et vérifie le manifeste d’une intégration, sans rien ajouter, pour "
-"qu’un administrateur l’approuve : son nom, sa description, ses portées et "
-"ses événements, ainsi que son empreinte, à renvoyer lors de l’ajout."
+"qu’un administrateur l’approuve : son nom, son logo, sa description, ses "
+"portées et ses événements, ainsi que son empreinte, à renvoyer lors de "
+"l’ajout."
 
 #: internal/pkg/rest/resources/files/route_put_content.go:80
 #: internal/pkg/rest/resources/files/route_put_upload.go:67
@@ -4570,11 +4571,11 @@ msgstr ""
 "est verrouillé, la page dans la corbeille ou le canal de l’appel n’est plus "
 "public (GuestLinkUnavailable)"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:211
+#: internal/pkg/rest/resources/integrations/outputs.go:213
 msgid "HTTP method"
 msgstr "Méthode HTTP"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:214
+#: internal/pkg/rest/resources/integrations/outputs.go:216
 msgid "HTTP status answered"
 msgstr "Statut HTTP répondu"
 
@@ -4650,14 +4651,14 @@ msgstr "Comment les appareils dérivent le mot de passe maître"
 msgid "How devices derive the master password: argon2id"
 msgstr "Comment les appareils dérivent le mot de passe maître : argon2id"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:47
+#: internal/pkg/rest/resources/integrations/outputs.go:48
 msgid ""
 "How it gets its events: webhook when its manifest names one, else websocket"
 msgstr ""
 "Comment elle reçoit ses événements : webhook si son manifeste en indique un, "
 "sinon websocket"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:49
+#: internal/pkg/rest/resources/integrations/outputs.go:50
 msgid "How its webhook fares; null when it gets its events over the WebSocket"
 msgstr ""
 "L’état de son webhook ; null quand elle reçoit ses événements par le "
@@ -4687,7 +4688,7 @@ msgstr ""
 "Pendant combien de jours la confiance accordée à ce navigateur évite le "
 "second facteur ; 0 masque ce choix"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:145
+#: internal/pkg/rest/resources/integrations/outputs.go:146
 msgid ""
 "How many it may have: the lower of its setting and its plan's limit; adding "
 "is refused past it, the ones already added stay"
@@ -4717,11 +4718,11 @@ msgstr "Combien de rappels"
 msgid "How many sessions ended"
 msgstr "Nombre de sessions terminées"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:144
+#: internal/pkg/rest/resources/integrations/outputs.go:145
 msgid "How many the workspace has"
 msgstr "Combien l’espace de travail en a"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:40
+#: internal/pkg/rest/resources/integrations/outputs.go:41
 msgid "How people mention its bot, without the @"
 msgstr "Comment mentionner son bot, sans le @"
 
@@ -5190,7 +5191,7 @@ msgstr "Identifiant du jalon"
 msgid "Identifier of the node"
 msgstr "Identifiant du nœud"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:205
+#: internal/pkg/rest/resources/integrations/outputs.go:207
 msgid "Identifier of the object"
 msgstr "Identifiant de l’objet"
 
@@ -5698,7 +5699,7 @@ msgstr ""
 "Dans la liste de l'appelant par son choix (toujours pour ses propres "
 "calendriers) ; les calendriers partagés qu'il gère y figurent sans abonnement"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:92
+#: internal/pkg/rest/resources/integrations/outputs.go:93
 msgid "In the request's locale, else in English"
 msgstr "Dans la langue de la requête, sinon en anglais"
 
@@ -6177,7 +6178,7 @@ msgstr "Éléments ignorés, et pourquoi"
 msgid "Its LDAP configuration"
 msgstr "Sa configuration LDAP"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:180
+#: internal/pkg/rest/resources/integrations/outputs.go:182
 msgid "Its OAuth client_secret, for the client_credentials grant at token_url"
 msgstr ""
 "Son client_secret OAuth, pour l’autorisation client_credentials sur token_url"
@@ -6190,7 +6191,7 @@ msgstr "Sa configuration OpenID Connect"
 msgid "Its SAML configuration"
 msgstr "Sa configuration SAML"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:65
+#: internal/pkg/rest/resources/integrations/outputs.go:66
 msgid ""
 "Its SPDX license expression (MIT, MIT OR Apache-2.0); null when it is not "
 "open source"
@@ -6246,7 +6247,7 @@ msgstr ""
 "L'identifiant actuel de son bloc, puis ceux qu'il avait avant (100 au "
 "plus) : utilisez celui que l'éditeur connaît"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:41
+#: internal/pkg/rest/resources/integrations/outputs.go:42
 msgid "Its bot, a member of the workspace"
 msgstr "Son bot, membre de l’espace de travail"
 
@@ -6263,7 +6264,7 @@ msgstr "Son jour, AAAA-MM-JJ"
 msgid "Its integration"
 msgstr "Son intégration"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:37
+#: internal/pkg/rest/resources/integrations/outputs.go:38
 msgid ""
 "Its logo, served by the API (GET /integrations/{id}/logo, its v parameter "
 "changing with the logo), never the URL of the manifest; null without a "
@@ -6277,7 +6278,7 @@ msgstr ""
 msgid "Its name, empty once removed"
 msgstr "Son nom, vide une fois supprimé"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:35
+#: internal/pkg/rest/resources/integrations/outputs.go:36
 msgid "Its name, its bot's display name"
 msgstr "Son nom, le nom d’affichage de son bot"
 
@@ -6307,7 +6308,7 @@ msgstr "Le nom de sa page"
 msgid "Its page; null for a reminder set from a chat or alone"
 msgstr "Sa page ; null pour un rappel posé depuis une discussion ou seul"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:64
+#: internal/pkg/rest/resources/integrations/outputs.go:65
 msgid "Its privacy policy"
 msgstr "Sa politique de confidentialité"
 
@@ -6316,7 +6317,7 @@ msgid "Its renditions, fetched with GET /files/{id}/variants/{kind}/{width}"
 msgstr ""
 "Ses déclinaisons, à récupérer avec GET /files/{id}/variants/{kind}/{width}"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:66
+#: internal/pkg/rest/resources/integrations/outputs.go:67
 msgid "Its source code, given with a license"
 msgstr "Son code source, donné avec une licence"
 
@@ -6334,7 +6335,7 @@ msgstr "Ses tâches"
 msgid "Its tasks completed or archived"
 msgstr "Ses tâches terminées ou archivées"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:63
+#: internal/pkg/rest/resources/integrations/outputs.go:64
 msgid "Its terms of service"
 msgstr "Ses conditions d’utilisation"
 
@@ -6509,7 +6510,7 @@ msgstr ""
 "Type d’objet, tel que la ressource le nomme (pour MCP : task, project, "
 "project_group, document, event, calendar, channel, message ou notification)"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:204
+#: internal/pkg/rest/resources/integrations/outputs.go:206
 msgid ""
 "Kind of object: the path parameter's name without _id (task for {task_id}), "
 "or the route's resource for a plain {id} (projects, chats, documents, "
@@ -9583,7 +9584,7 @@ msgstr ""
 "D'une discussion privée (chiffrée de bout en bout) : les documents ne les "
 "citent jamais, rien n'en est donc renvoyé"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:143
+#: internal/pkg/rest/resources/integrations/outputs.go:144
 msgid "Oldest first"
 msgstr "Les plus anciennes d’abord"
 
@@ -14185,7 +14186,7 @@ msgstr "L'adresse du serveur CalDAV, donnée avec le mot de passe"
 msgid "The DN of the service account that finds the users"
 msgstr "Le DN du compte de service qui trouve les utilisateurs"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:129
+#: internal/pkg/rest/resources/integrations/outputs.go:130
 msgid "The HTTP status of the last answer; null without one"
 msgstr "Le statut HTTP de la dernière réponse ; null sans réponse"
 
@@ -14386,7 +14387,7 @@ msgid "The admin right comes from the project group (ProjectAdminInherited)"
 msgstr ""
 "Le droit d’administrateur vient du groupe de projets (ProjectAdminInherited)"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:51
+#: internal/pkg/rest/resources/integrations/outputs.go:52
 msgid "The admin who added it, null once their account is gone"
 msgstr "L’administrateur qui l’a ajoutée, null une fois son compte supprimé"
 
@@ -15282,7 +15283,7 @@ msgstr "Les commits"
 msgid "The confirmation is not the workspace's slug"
 msgstr "La confirmation n'est pas l'identifiant de l'espace de travail"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:72
+#: internal/pkg/rest/resources/integrations/outputs.go:73
 msgid ""
 "The countries it keeps its data in (ISO 3166-1 alpha-2 codes); empty when "
 "its manifest does not tell"
@@ -15522,7 +15523,7 @@ msgstr ""
 msgid "The event's call"
 msgstr "L’appel de l’événement"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:123
+#: internal/pkg/rest/resources/integrations/outputs.go:124
 msgid "The event's id, its X-BusyPeople-Event-Id"
 msgstr "L’identifiant de l’événement, son X-BusyPeople-Event-Id"
 
@@ -15534,7 +15535,7 @@ msgstr "Le calendrier propre à l’événement"
 msgid "The event's revision, as it was read"
 msgstr "La révision de l’événement, telle qu’elle a été lue"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:124
+#: internal/pkg/rest/resources/integrations/outputs.go:125
 msgid "The event's type"
 msgstr "Le type de l’événement"
 
@@ -15546,11 +15547,11 @@ msgstr "L’événement : la série, ou l’occurrence modifiée seule"
 msgid "The events"
 msgstr "Les événements"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:45
+#: internal/pkg/rest/resources/integrations/outputs.go:46
 msgid "The events approved"
 msgstr "Les événements approuvés"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:102
+#: internal/pkg/rest/resources/integrations/outputs.go:103
 msgid "The events it asks for beyond the approved ones"
 msgstr "Les événements qu’elle demande en plus de ceux approuvés"
 
@@ -15742,7 +15743,7 @@ msgid ""
 msgstr ""
 "L’intégration du dossier d’une intégration, qui reste quand elle est retirée"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:213
+#: internal/pkg/rest/resources/integrations/outputs.go:215
 msgid ""
 "The integration scope the route declares, * for any integration; null for a "
 "route closed to integrations"
@@ -15758,7 +15759,7 @@ msgstr "Le bot de l’intégration"
 msgid "The integration's credentials, given once"
 msgstr "Les identifiants de l’intégration, donnés une seule fois"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:179
+#: internal/pkg/rest/resources/integrations/outputs.go:181
 msgid "The integration's id in this workspace: its OAuth client_id"
 msgstr ""
 "L’identifiant de l’intégration dans cet espace de travail : son client_id "
@@ -15776,8 +15777,8 @@ msgstr ""
 "La politique de confidentialité de l’intégration, vide pour une intégration "
 "ajoutée avant que les manifestes doivent l’indiquer"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:167
-#: internal/pkg/rest/resources/integrations/outputs.go:173
+#: internal/pkg/rest/resources/integrations/outputs.go:169
+#: internal/pkg/rest/resources/integrations/outputs.go:175
 msgid ""
 "The integration's setup_url with a single-use code (5 minutes), "
 "installation, api_url and return_url: open it in the same tab"
@@ -15909,13 +15910,12 @@ msgstr "La liste est toujours celle de If-None-Match"
 msgid "The lists the page comes from, in list order"
 msgstr "Les listes d'où vient la page, dans l'ordre des listes"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:154
+#: internal/pkg/rest/resources/integrations/outputs.go:155
 msgid ""
-"The logo URL of the manifest: the API only fetches it once the integration "
-"is added"
+"The logo URL of the manifest, on the integration's server: show logo instead"
 msgstr ""
-"L’URL du logo du manifeste : l’API ne le récupère qu’une fois l’intégration "
-"ajoutée"
+"L’URL du logo du manifeste, sur le serveur de l’intégration : affichez "
+"plutôt logo"
 
 #: internal/pkg/rest/resources/oauth/route_clients.go:75
 msgid ""
@@ -15964,6 +15964,17 @@ msgid ""
 msgstr ""
 "Le manifeste n’a pas pu être récupéré (ManifestUnreachable) ou est invalide "
 "(InvalidManifest, ses détails indiquant les problèmes)"
+
+#: internal/pkg/rest/resources/integrations/outputs.go:156
+msgid ""
+"The manifest's logo, fetched for the preview: a data URL (data:image/"
+"png;base64,...) of a PNG of 128 pixels at most; null without one, or when it "
+"could not be fetched in time or is not a usable image"
+msgstr ""
+"Le logo du manifeste, récupéré pour l’aperçu : une URL de données (data:"
+"image/png;base64,...) d’un PNG de 128 pixels au plus ; null s’il n’y en a "
+"pas, ou s’il n’a pas pu être récupéré à temps ou n’est pas une image "
+"utilisable"
 
 #: internal/pkg/rest/resources/integrations/route_admin.go:158
 msgid "The manifest, checked"
@@ -16600,7 +16611,7 @@ msgstr "Le quota du forfait ; null s'il est illimité"
 msgid "The private chat it joins"
 msgstr "La discussion privée qu’il rejoint"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:50
+#: internal/pkg/rest/resources/integrations/outputs.go:51
 msgid ""
 "The problem with the latest fetch of its manifest (unreachable, invalid): "
 "the approved one stays; null when it went well"
@@ -16828,7 +16839,7 @@ msgstr "La demande a déjà été traitée"
 msgid "The room key, then the TURN one"
 msgstr "La clé de salle, puis celle de TURN"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:212
+#: internal/pkg/rest/resources/integrations/outputs.go:214
 msgid ""
 "The route's template (/projects/{id}/tasks), not the path called; unmatched "
 "when none matched"
@@ -16850,11 +16861,11 @@ msgstr ""
 "chacune permet, traduit : une lecture et une écriture par domaine, une "
 "portée d’écriture incluant sa portée de lecture."
 
-#: internal/pkg/rest/resources/integrations/outputs.go:44
+#: internal/pkg/rest/resources/integrations/outputs.go:45
 msgid "The scopes approved"
 msgstr "Les portées approuvées"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:101
+#: internal/pkg/rest/resources/integrations/outputs.go:102
 msgid "The scopes it asks for beyond the approved ones"
 msgstr "Les portées qu’elle demande en plus de celles approuvées"
 
@@ -16866,7 +16877,7 @@ msgstr ""
 "Le second facteur à donner sur POST /sessions/mfa ; null quand la session "
 "est ouverte"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:181
+#: internal/pkg/rest/resources/integrations/outputs.go:183
 msgid "The secret signing the webhooks sent to it"
 msgstr "Le secret qui signe les webhooks qui lui sont envoyés"
 
@@ -17021,7 +17032,7 @@ msgstr ""
 msgid "The statuses, ordered by position"
 msgstr "Les statuts, triés par position"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:43
+#: internal/pkg/rest/resources/integrations/outputs.go:44
 msgid ""
 "The switch that is off: instance, plan or workspace; null while integrations "
 "are on"
@@ -17104,7 +17115,7 @@ msgstr "La corbeille"
 msgid "The update applies"
 msgstr "La mise à jour s’applique"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:46
+#: internal/pkg/rest/resources/integrations/outputs.go:47
 msgid "The update waiting for approval; null without one"
 msgstr "La mise à jour en attente d’approbation ; null s’il n’y en a pas"
 
@@ -17566,11 +17577,11 @@ msgstr ""
 "Pour rejoindre la coédition, chargez document_version, puis lisez les étapes "
 "après snapshot_steps."
 
-#: internal/pkg/rest/resources/integrations/outputs.go:160
+#: internal/pkg/rest/resources/integrations/outputs.go:162
 msgid "To send back when adding it: the admin adds what they saw"
 msgstr "À renvoyer lors de l’ajout : l’administrateur ajoute ce qu’il a vu"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:103
+#: internal/pkg/rest/resources/integrations/outputs.go:104
 msgid "To send back when approving it"
 msgstr "À renvoyer lors de l’approbation"
 
@@ -18648,12 +18659,12 @@ msgstr ""
 msgid "What it concerns, as identifiers; resolve them through the API"
 msgstr "Ce qu'elle concerne, sous forme d'identifiants ; à résoudre via l'API"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:71
+#: internal/pkg/rest/resources/integrations/outputs.go:72
 msgid "What it costs; null when its manifest does not tell"
 msgstr "Ce qu’elle coûte ; null si son manifeste ne le précise pas"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:36
-#: internal/pkg/rest/resources/integrations/outputs.go:153
+#: internal/pkg/rest/resources/integrations/outputs.go:37
+#: internal/pkg/rest/resources/integrations/outputs.go:154
 msgid "What it does, in the request's locale, else in English"
 msgstr "Ce qu’elle fait, dans la langue de la requête, sinon en anglais"
 
@@ -18806,7 +18817,7 @@ msgstr ""
 "quitte son groupe pour aucun en utilisant ceux du groupe ; replaced quand il "
 "rejoint un groupe ; null quand ils ne changent pas"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:216
+#: internal/pkg/rest/resources/integrations/outputs.go:218
 msgid "What the path named, if anything"
 msgstr "Ce que nommait le chemin, le cas échéant"
 
@@ -18894,7 +18905,7 @@ msgstr ""
 "Quand une vérification n’a pas trouvé son enregistrement pour la dernière "
 "fois"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:127
+#: internal/pkg/rest/resources/integrations/outputs.go:128
 msgid "When a pending one is tried again"
 msgstr "Quand un envoi en attente est retenté"
 
@@ -18996,7 +19007,7 @@ msgstr "Date de dernière modification"
 msgid "When it was opened"
 msgstr "Date d'ouverture"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:116
+#: internal/pkg/rest/resources/integrations/outputs.go:117
 msgid "When it was paused; null while active"
 msgstr "Quand il a été mis en pause ; null tant qu’il est actif"
 
@@ -19029,7 +19040,7 @@ msgstr "Date d'écriture"
 msgid "When it went to the trash"
 msgstr "Date de mise à la corbeille"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:115
+#: internal/pkg/rest/resources/integrations/outputs.go:116
 msgid "When its failures began; null while it answers"
 msgstr "Quand ses échecs ont commencé ; null tant qu’il répond"
 
@@ -19379,7 +19390,7 @@ msgstr ""
 "Où obtenir de l’aide sur l’intégration ; null pour une intégration ajoutée "
 "avant que les manifestes doivent l’indiquer"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:68
+#: internal/pkg/rest/resources/integrations/outputs.go:69
 msgid ""
 "Where to get help; null for an integration added before manifests had to "
 "name one"
@@ -19891,7 +19902,7 @@ msgstr "Qui l’a épinglé"
 msgid "Who posted it"
 msgstr "Qui l’a publié"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:67
+#: internal/pkg/rest/resources/integrations/outputs.go:68
 msgid ""
 "Who publishes it; null for an integration added before manifests had to name "
 "one"
@@ -19963,7 +19974,7 @@ msgstr ""
 "Pourquoi il n’est pas disponible : plan (pas dans le forfait de l’espace de "
 "travail) ou instance (désactivé sur l’instance)"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:131
+#: internal/pkg/rest/resources/integrations/outputs.go:132
 msgid ""
 "Why it was given up: backlog (past the integration's webhook backlog), "
 "expired (failing for a day), removed (with the integration) or no_webhook "
@@ -20012,7 +20023,7 @@ msgstr ""
 "Raison pour laquelle la vérification n’est pas green ; administrateurs de "
 "l’instance uniquement"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:130
+#: internal/pkg/rest/resources/integrations/outputs.go:131
 msgid "Why the last attempt failed"
 msgstr "Pourquoi la dernière tentative a échoué"
 
@@ -20951,7 +20962,7 @@ msgstr ""
 msgid "oidc, saml or ldap"
 msgstr "oidc, saml ou ldap"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:215
+#: internal/pkg/rest/resources/integrations/outputs.go:217
 msgid ""
 "ok (below 400), denied (the token does not allow it: IntegrationScope, or "
 "another workspace), rate_limited (429), client_error (other 4xx) or "
@@ -21004,7 +21015,7 @@ msgstr ""
 "page, task_description, milestone_description ou comment : ce que le contenu "
 "peut contenir"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:114
+#: internal/pkg/rest/resources/integrations/outputs.go:115
 msgid ""
 "paused after failing for a day: its events wait until an admin resumes it "
 "(POST /integrations/{id}/webhooks/resume) or it answers a probe, every 15 "
@@ -21175,7 +21186,7 @@ msgstr "rechercher les espaces de travail par nom"
 msgid "search workspaces by slug"
 msgstr "rechercher les espaces de travail par slug"
 
-#: internal/pkg/rest/resources/integrations/outputs.go:42
+#: internal/pkg/rest/resources/integrations/outputs.go:43
 msgid ""
 "setup_pending until it exchanged its setup code; stopped while a switch is "
 "off (stopped_by); webhooks_paused while its webhook is paused; "
