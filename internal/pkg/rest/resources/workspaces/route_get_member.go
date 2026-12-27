@@ -34,11 +34,11 @@ func (r *Resources) HandleGetMember(ctx context.Context, in GetMemberInput) (rou
 		return route.Response{}, fmt.Errorf("failed to get workspace member: %w", err)
 	}
 
-	out, err := r.withBot(ctx, in.WorkspaceID, NewWorkspaceMemberOutput(m))
+	out, err := r.memberOutputs(ctx, in.WorkspaceID, []wsPkg.WorkspaceMember{m})
 	if err != nil {
 		return route.Response{}, err
 	}
-	return route.Response{StatusCode: http.StatusOK, Response: out}, nil
+	return route.Response{StatusCode: http.StatusOK, Response: out[0]}, nil
 }
 
 // RegisterGetMemberRoute registers GET /members/{id}.

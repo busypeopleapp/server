@@ -12,6 +12,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -26,6 +27,14 @@ const (
 	TokenLifetime = time.Hour
 	// WorkspaceSlug is the slug of the fake's workspace.
 	WorkspaceSlug = "acme"
+)
+
+// The language and time zone of the fake's members, and their fields.
+const (
+	defaultLocale        = "en_US"
+	defaultTimeZone      = "UTC"
+	keyEffectiveLocale   = "effective_locale"
+	keyEffectiveTimeZone = "effective_time_zone"
 )
 
 // Installation is an installation of the fake server.
@@ -163,6 +172,7 @@ func (s *Server) AddInstallation(name string, scopes, events []string) Installat
 	}
 	s.members[in.BotID] = map[string]any{
 		"user_id": in.BotID, "kind": "bot", "first_name": name, "removed": false,
+		keyEffectiveLocale: defaultLocale, keyEffectiveTimeZone: defaultTimeZone,
 		"bot": map[string]any{"integration": in.ID, "handle": strings.ToLower(name), "removed": false},
 	}
 	return in.Installation
@@ -196,15 +206,32 @@ func (s *Server) Credentials(installation string) Installation {
 	return Installation{}
 }
 
-// AddMember adds a person to the workspace; it returns their id.
+// AddMember adds a person to the workspace, who reads English and whose time
+// zone is UTC, neither set by them; it returns their id. See
+// [Server.SetMemberLocale] and [Server.SetMemberTimeZone].
 func (s *Server) AddMember(firstName, lastName string) string {
 	id := NewID()
 	s.mtx.Lock()
 	defer s.mtx.Unlock()
 	s.members[id] = map[string]any{
 		"user_id": id, "kind": "person", "first_name": firstName, "last_name": lastName, "removed": false,
+		keyEffectiveLocale: defaultLocale, keyEffectiveTimeZone: defaultTimeZone,
 	}
 	return id
+}
+
+// SetMemberLocale sets the language to write to a member in, such as
+// fr_FR (their EffectiveLocale). Empty, it is left out of the answers, as
+// by an older server.
+func (s *Server) SetMemberLocale(user, locale string) {
+	s.setMember(user, map[string]any{keyEffectiveLocale: locale})
+}
+
+// SetMemberTimeZone sets the time zone of a member's profile, an IANA name
+// (their TimeZone and EffectiveTimeZone). Empty, both are left out of the
+// answers, as by an older server for a member who never set one.
+func (s *Server) SetMemberTimeZone(user, zone string) {
+	s.setMember(user, map[string]any{"time_zone": zone, keyEffectiveTimeZone: zone})
 }
 
 // AddTask adds a task to a project; it returns the task.
@@ -311,4 +338,23 @@ func randomToken() string {
 	var b [24]byte
 	_, _ = rand.Read(b[:])
 	return hex.EncodeToString(b[:])
+}
+
+// setMember changes fields of a member, on a copy: an answer may be reading
+// the member. An empty field is removed.
+func (s *Server) setMember(user string, fields map[string]any) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	if s.members[user] == nil {
+		return
+	}
+	m := maps.Clone(s.members[user])
+	for k, v := range fields {
+		if v == "" {
+			delete(m, k)
+			continue
+		}
+		m[k] = v
+	}
+	s.members[user] = m
 }

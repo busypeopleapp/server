@@ -51,19 +51,6 @@ func (r *Resources) withBots(
 	return members, nil
 }
 
-// withBot fills the bot block of a member, when a bot.
-func (r *Resources) withBot(
-	ctx context.Context,
-	workspace types.IDV7,
-	member WorkspaceMemberOutput,
-) (WorkspaceMemberOutput, error) {
-	out, err := r.withBots(ctx, workspace, []WorkspaceMemberOutput{member})
-	if err != nil {
-		return WorkspaceMemberOutput{}, err
-	}
-	return out[0], nil
-}
-
 // memberBotOutput is the integration behind a bot, on telling whether
 // integrations are on in the workspace, its texts in loc.
 func (r *Resources) memberBotOutput(in integrations.Integration, on bool, loc repository.Locale) *MemberBotOutput {

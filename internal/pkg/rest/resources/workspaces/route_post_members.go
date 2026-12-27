@@ -20,7 +20,6 @@ import (
 	"busypeople.tech/server/internal/pkg/rest/route"
 	usersPkg "busypeople.tech/server/internal/pkg/users"
 	module "busypeople.tech/server/internal/pkg/workspaces"
-	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -202,11 +201,7 @@ func (r *Resources) newUserLocale(ctx context.Context, in PostMemberInput) (repo
 	if in.Locale != nil {
 		return *in.Locale, nil
 	}
-	v, err := r.wsSettings.String(ctx, in.WorkspaceID, workspacesettings.DefaultLocale)
-	if err != nil {
-		return "", fmt.Errorf("failed to read the workspace default locale: %w", err)
-	}
-	return repository.Locale(v), nil
+	return r.defaultLocale(ctx, in.WorkspaceID)
 }
 
 // emailDomainError is the REST error of adding a person whose email is

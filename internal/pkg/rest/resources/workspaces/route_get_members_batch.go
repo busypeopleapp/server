@@ -9,7 +9,6 @@ import (
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
 	"busypeople.tech/server/internal/pkg/rest/route"
-	"busypeople.tech/server/pkg/slicesteroid"
 )
 
 //go:generate bptool inputs -in $GOFILE
@@ -30,7 +29,7 @@ func (r *Resources) HandleGetMembersBatch(ctx context.Context, in GetMembersBatc
 		return route.Response{}, fmt.Errorf("failed to get workspace members batch: %w", err)
 	}
 
-	list, err := r.withBots(ctx, in.WorkspaceID, slicesteroid.Map(members, NewWorkspaceMemberOutput))
+	list, err := r.memberOutputs(ctx, in.WorkspaceID, members)
 	if err != nil {
 		return route.Response{}, err
 	}

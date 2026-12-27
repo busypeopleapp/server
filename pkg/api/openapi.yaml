@@ -30781,6 +30781,12 @@ components:
                         - can_join_calls
                     description: 'Only for a bot: the integration behind it'
                     nullable: true
+                effective_locale:
+                    type: string
+                    description: 'Only for an integration''s token: the language to write to the member in, theirs, else the workspace''s default (workspace.default_locale), else en_US'
+                effective_time_zone:
+                    type: string
+                    description: 'Only for an integration''s token: the time zone (IANA name) that applies to the member, theirs, else the workspace''s (workspace.time_zone), else UTC'
             required:
                 - user_id
                 - kind
@@ -38922,6 +38928,12 @@ components:
                         - can_join_calls
                     description: 'Only for a bot: the integration behind it'
                     nullable: true
+                effective_locale:
+                    type: string
+                    description: 'Only for an integration''s token: the language to write to the member in, theirs, else the workspace''s default (workspace.default_locale), else en_US'
+                effective_time_zone:
+                    type: string
+                    description: 'Only for an integration''s token: the time zone (IANA name) that applies to the member, theirs, else the workspace''s (workspace.time_zone), else UTC'
                 added_on:
                     type: string
                     format: date-time
@@ -40010,6 +40022,12 @@ components:
                         - can_join_calls
                     description: 'Only for a bot: the integration behind it'
                     nullable: true
+                effective_locale:
+                    type: string
+                    description: 'Only for an integration''s token: the language to write to the member in, theirs, else the workspace''s default (workspace.default_locale), else en_US'
+                effective_time_zone:
+                    type: string
+                    description: 'Only for an integration''s token: the time zone (IANA name) that applies to the member, theirs, else the workspace''s (workspace.time_zone), else UTC'
                 activation_link:
                     type: string
                     description: 'Only when the instance has mailing disabled and the member has no password yet: the link to give them to choose their password'

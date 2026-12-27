@@ -108,6 +108,9 @@ type WorkspaceMemberOutput struct {
 	Position   *string              `json:"position"              description:"The member's position in the workspace (\"Designer\"), null without one"`
 	Picture    *MemberPictureOutput `json:"picture"               description:"The member's profile picture in the workspace, null without one or when the workspace does not use them (workspace.member_pictures)"`
 	Bot        *MemberBotOutput     `json:"bot,omitempty"         description:"Only for a bot: the integration behind it"`
+
+	EffectiveLocale   string `json:"effective_locale,omitempty"    description:"Only for an integration's token: the language to write to the member in, theirs, else the workspace's default (workspace.default_locale), else en_US"`
+	EffectiveTimeZone string `json:"effective_time_zone,omitempty" description:"Only for an integration's token: the time zone (IANA name) that applies to the member, theirs, else the workspace's (workspace.time_zone), else UTC"`
 }
 
 // MemberBotOutput is the integration behind a bot member.

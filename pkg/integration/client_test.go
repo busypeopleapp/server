@@ -134,3 +134,41 @@ func TestClientMembers(t *testing.T) {
 		t.Fatal("Do called another host")
 	}
 }
+
+func TestClientMemberLocale(t *testing.T) {
+	fake := integrationtest.NewServer()
+	defer fake.Close()
+	c, in := newClient(t, fake, []string{"chats:read"})
+	alice := fake.AddMember("Alice", "Martin")
+
+	check := func(user, locale, zone string, profile *string) {
+		t.Helper()
+		one, err := c.GetMember(t.Context(), user)
+		if err != nil {
+			t.Fatal(err)
+		}
+		batch, err := c.GetMembers(t.Context(), user)
+		if err != nil || len(batch) != 1 {
+			t.Fatalf("GetMembers answered %+v, %v", batch, err)
+		}
+		for _, m := range []integration.Member{*one, batch[0]} {
+			if m.EffectiveLocale != locale || m.EffectiveTimeZone != zone {
+				t.Errorf("the member is %q, %q; want %q, %q", m.EffectiveLocale, m.EffectiveTimeZone, locale, zone)
+			}
+			if (m.TimeZone == nil) != (profile == nil) || profile != nil && *m.TimeZone != *profile {
+				t.Errorf("the profile's time zone is %v", m.TimeZone)
+			}
+		}
+	}
+	check(alice, "en_US", "UTC", nil)
+	check(in.BotID, "en_US", "UTC", nil)
+
+	fake.SetMemberLocale(alice, "fr_FR")
+	fake.SetMemberTimeZone(alice, "Europe/Paris")
+	check(alice, "fr_FR", "Europe/Paris", new("Europe/Paris"))
+
+	// As an older server.
+	fake.SetMemberLocale(alice, "")
+	fake.SetMemberTimeZone(alice, "")
+	check(alice, "", "", nil)
+}
