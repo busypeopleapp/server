@@ -179,13 +179,14 @@ func Test_ParseManifest(t *testing.T) {
 			},
 			"screenshots: at most 5",
 		},
-		"an unknown pricing": {func(m map[string]any) { m["pricing"] = "cheap" }, `pricing: unknown pricing "cheap"`},
-		"an unknown country": {func(m map[string]any) { m["data_location"] = []string{"XX"} }, `data_location: "XX" is not an ISO 3166-1 alpha-2 country code`},
-		"a numeric country":  {func(m map[string]any) { m["data_location"] = []string{"250"} }, `data_location: "250" is not an ISO 3166-1 alpha-2 country code`},
-		"a continent":        {func(m map[string]any) { m["data_location"] = []string{"EU"} }, `data_location: "EU" is not an ISO 3166-1 alpha-2 country code`},
-		"no setup URL":       {func(m map[string]any) { delete(m, "setup_url") }, "setup_url: required"},
-		"an http setup URL":  {func(m map[string]any) { m["setup_url"] = "http://bot.example/setup" }, "setup_url: must be an https URL"},
-		"a relative URL":     {func(m map[string]any) { m["homepage_url"] = "/home" }, "homepage_url: must be an https URL"},
+		"an unknown pricing":   {func(m map[string]any) { m["pricing"] = "cheap" }, `pricing: unknown pricing "cheap"`},
+		"an unknown country":   {func(m map[string]any) { m["data_location"] = []string{"XX"} }, `data_location: "XX" is not an ISO 3166-1 alpha-2 country code`},
+		"a numeric country":    {func(m map[string]any) { m["data_location"] = []string{"250"} }, `data_location: "250" is not an ISO 3166-1 alpha-2 country code`},
+		"a continent":          {func(m map[string]any) { m["data_location"] = []string{"EU"} }, `data_location: "EU" is not an ISO 3166-1 alpha-2 country code`},
+		"no setup URL":         {func(m map[string]any) { delete(m, "setup_url") }, "setup_url: required"},
+		"an http settings URL": {func(m map[string]any) { m["settings_url"] = "http://bot.example/settings" }, "settings_url: must be an https URL"},
+		"an http setup URL":    {func(m map[string]any) { m["setup_url"] = "http://bot.example/setup" }, "setup_url: must be an https URL"},
+		"a relative URL":       {func(m map[string]any) { m["homepage_url"] = "/home" }, "homepage_url: must be an https URL"},
 		"a URL with credentials": {
 			func(m map[string]any) { m["webhook_url"] = "https://user:pass@bot.example/hook" },
 			"webhook_url: must not hold credentials",
@@ -278,6 +279,13 @@ func Test_Manifest_Digest(t *testing.T) {
 	again, err := integrations.ParseManifest(a.JSON())
 	require.NoError(t, err)
 	assert.Equal(t, a.Digest(), again.Digest(), "stable through its stored JSON")
+
+	// Computed before settings_url existed: a server's upgrade changes no
+	// digest, so no admin has anything to approve again.
+	assert.Equal(t, "9892dad91ee49d4b3c16f1840e759230c7f95913286d884a67097a49c2f44b62", testManifest().Digest())
+	withSettings := testManifest()
+	withSettings.SettingsURL = "https://bot.example/settings"
+	assert.NotEqual(t, testManifest().Digest(), withSettings.Digest())
 }
 
 func Test_LocalizedText_Resolve(t *testing.T) {

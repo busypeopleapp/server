@@ -13,6 +13,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/broker"
 	"busypeople.tech/server/internal/pkg/broker/messages"
+	"busypeople.tech/server/internal/pkg/cachestore"
 	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/pkg/types"
@@ -36,6 +37,7 @@ type mocks struct {
 	users             *integrationsMocks.Users
 	workspaces        *integrationsMocks.Workspaces
 	workspaceSettings *integrationsMocks.WorkspaceSettings
+	workHours         *integrationsMocks.WorkHours
 	fetcher           *integrationsMocks.Fetcher
 	pages             *integrationsMocks.Pages
 	calendarEvents    *integrationsMocks.CalendarEvents
@@ -50,6 +52,13 @@ func getInstance(t testing.TB) (*integrations.Instance, *mocks) {
 // getInstanceAt is getInstance with the API reached at apiURL.
 func getInstanceAt(t testing.TB, apiURL string) (*integrations.Instance, *mocks) {
 	t.Helper()
+	return getInstanceWith(t, apiURL, nil)
+}
+
+// getInstanceWith is getInstanceAt keeping its values in store, the mock
+// cache when nil.
+func getInstanceWith(t testing.TB, apiURL string, store cachestore.Storer) (*integrations.Instance, *mocks) {
+	t.Helper()
 	handler, read, write := testhelpers.GetTestDB(t)
 	m := &mocks{
 		read:              read,
@@ -63,6 +72,7 @@ func getInstanceAt(t testing.TB, apiURL string) (*integrations.Instance, *mocks)
 		users:             integrationsMocks.NewUsers(t),
 		workspaces:        integrationsMocks.NewWorkspaces(t),
 		workspaceSettings: integrationsMocks.NewWorkspaceSettings(t),
+		workHours:         integrationsMocks.NewWorkHours(t),
 		fetcher:           integrationsMocks.NewFetcher(t),
 		pages:             integrationsMocks.NewPages(t),
 		calendarEvents:    integrationsMocks.NewCalendarEvents(t),
@@ -74,6 +84,9 @@ func getInstanceAt(t testing.TB, apiURL string) (*integrations.Instance, *mocks)
 	// Local integrations are off unless a test says otherwise.
 	m.settings.On("GetBool", mock.Anything, integrations.SettingsCategory, integrations.SettingsAllowLocal).
 		Return(false, nil).Maybe()
+	if store == nil {
+		store = m.cache
+	}
 	i := integrations.New(
 		m.adminLogs,
 		m.broker,
@@ -83,13 +96,14 @@ func getInstanceAt(t testing.TB, apiURL string) (*integrations.Instance, *mocks)
 		m.users,
 		m.workspaces,
 		m.workspaceSettings,
+		m.workHours,
 		m.pages,
 		m.calendarEvents,
 		m.fetcher,
 		m.sender,
 		[]byte("sensitive key"),
 		integrations.PublicURL(apiURL),
-		m.cache,
+		store,
 		handler,
 		zap.NewNop(),
 	)

@@ -38,6 +38,23 @@ func (i *Instance) MemberPicturesUsed(ctx context.Context, workspace types.IDV7)
 	return i.Bool(ctx, workspace, UseMemberPictures)
 }
 
+// MemberLocale is the language to write to a member of a workspace in:
+// theirs (locale, empty when they have none), else the workspace's
+// ([DefaultLocale]), else the server's.
+func (i *Instance) MemberLocale(ctx context.Context, workspace types.IDV7, locale string) (repository.Locale, error) {
+	if l := repository.Locale(locale); l.Valid() {
+		return l, nil
+	}
+	v, err := i.String(ctx, workspace, DefaultLocale)
+	if err != nil {
+		return "", err
+	}
+	if l := repository.Locale(v); l.Valid() {
+		return l, nil
+	}
+	return i18n.DefaultLocale.Code(), nil
+}
+
 // DisabledNameField returns the JSON name of a member name the workspace
 // does not use, among those being set (a civility, a nickname; nil or
 // blank sets nothing), or "" when they all are in use.

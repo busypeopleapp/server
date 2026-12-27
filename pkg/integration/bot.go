@@ -16,8 +16,8 @@ import (
 // ([WithErrorHandler]).
 type HandlerFunc func(ctx context.Context, e *Event) error
 
-// Bot is an integration: it serves its manifest, its setup page and its
-// webhook (an [http.Handler]), keeps its installations in a [Store],
+// Bot is an integration: it serves its manifest, its setup and
+// settings pages and its webhook (an [http.Handler]), keeps its installations in a [Store],
 // receives their events by webhook or over the WebSocket ([Bot.Stream])
 // and dispatches them to its handlers. Register the handlers before
 // serving.
@@ -58,6 +58,9 @@ func New(m Manifest, store Store, opts ...Option) *Bot {
 	}
 	b.mux.HandleFunc(b.prefix+ManifestPath, b.serveManifest)
 	b.mux.HandleFunc(b.prefix+SetupPath, b.serveSetup)
+	if o.onSettings != nil {
+		b.mux.HandleFunc(b.prefix+SettingsPath, b.serveSettings)
+	}
 	if m.Delivery == Webhook {
 		b.mux.HandleFunc(b.prefix+EventsPath, b.serveEvents)
 	}
@@ -65,7 +68,7 @@ func New(m Manifest, store Store, opts ...Option) *Bot {
 }
 
 // ServeHTTP serves the manifest ([ManifestPath]), the setup page
-// ([SetupPath]) and, with [Webhook] delivery, the webhook
+// ([SetupPath]), the settings page ([SettingsPath], with [WithSettings]) and, with [Webhook] delivery, the webhook
 // ([EventsPath]), under the path of the manifest's BaseURL.
 func (b *Bot) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	b.mux.ServeHTTP(w, r)
@@ -81,6 +84,13 @@ func (b *Bot) ManifestHandler() http.Handler {
 // them, then sends the admin back to the workspace.
 func (b *Bot) SetupHandler() http.Handler {
 	return http.HandlerFunc(b.serveSetup)
+}
+
+// SettingsHandler serves the settings page, wherever it is mounted: it
+// exchanges the settings code for the admin who opened it, then calls the
+// function of [WithSettings]; 404 without one.
+func (b *Bot) SettingsHandler() http.Handler {
+	return http.HandlerFunc(b.serveSettings)
 }
 
 // WebhookHandler serves the webhook, wherever it is mounted: it checks

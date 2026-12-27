@@ -10440,7 +10440,51 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/resterrorsError'
                 "403":
-                    description: Integrations are off (IntegrationsOff)
+                    $ref: '#/components/responses/error403IntegrationsAreOffIntegrationsOff'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security: []
+    /integrations/settings/exchange:
+        post:
+            tags:
+                - integrations
+            summary: Exchange a settings code
+            description: |-
+                An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.
+
+                Integrations: open to every integration token, whatever its scopes.
+            operationId: integrations-settings-exchange-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/integrationsSettingsExchangeInput'
+                required: true
+            responses:
+                "200":
+                    description: The admin who opened the settings
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/integrationsSettingsAdminOutput'
+                "400":
+                    description: The code is invalid, expired (after 5 minutes), already used or of another integration, or its admin no longer is one
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "403":
+                    description: Integrations are off (IntegrationsOff), or the caller is not an integration
                     content:
                         application/json:
                             schema:
@@ -10455,7 +10499,7 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
-            security: []
+            x-integration-scope: '*'
     /integrations/{id}/logo:
         get:
             tags:
@@ -10831,6 +10875,47 @@ paths:
                     $ref: '#/components/responses/error404NoSuchIntegrationInTheWorkspace'
                 "408":
                     $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - authentifiedWorkspaceAdmin: []
+    /integrations/{id}/settings:
+        post:
+            tags:
+                - integrations
+            summary: Open an integration's settings
+            description: 'Where the admin changes the integration''s own settings, on its site: its settings_url with a single-use code that tells the integration who they are. Nothing else changes: its secret, tokens and state stay.'
+            operationId: integrations-id-settings-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/IntegrationIdPath'
+            responses:
+                "200":
+                    description: Where to change its settings
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/integrationsSettingsRedirectOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403IntegrationsAreOffIntegrationsOff'
+                "404":
+                    $ref: '#/components/responses/error404NoSuchIntegrationInTheWorkspace'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "409":
+                    description: Its manifest has no settings_url, or it is not set up yet
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
                 "422":
                     $ref: '#/components/responses/error422'
                 "426":
@@ -30986,6 +31071,39 @@ components:
                 - bot_id
                 - scopes
                 - events
+        integrationsSettingsExchangeInput:
+            type: object
+            properties:
+                code:
+                    type: string
+                    maxLength: 128
+                    description: The single-use code the admin's browser brought to the settings page
+            required:
+                - code
+        integrationsSettingsAdminOutput:
+            type: object
+            properties:
+                user_id:
+                    type: string
+                    format: uuid
+                name:
+                    type: string
+                    description: Their first and last names, else their nickname, else their email
+                effective_locale:
+                    type: string
+                    description: 'The language to write to them in: theirs, else the workspace''s default, else en_US'
+                effective_time_zone:
+                    type: string
+                    description: 'The time zone (IANA name) that applies to them: theirs, else the workspace''s, else UTC'
+                return_url:
+                    type: string
+                    description: 'Where to send them back: the integration''s page in the web app. Use it rather than the return_url of the query, which anyone may write'
+            required:
+                - user_id
+                - name
+                - effective_locale
+                - effective_time_zone
+                - return_url
         integrationsScopeOutput:
             type: object
             properties:
@@ -31115,6 +31233,9 @@ components:
                     type: string
                 setup_url:
                     type: string
+                settings_url:
+                    type: string
+                    description: Where admins change its own settings, on its site; left out without any
                 webhook_url:
                     type: string
                 scopes:
@@ -31236,6 +31357,12 @@ components:
                     type: string
                 setup_url:
                     type: string
+                settings_url:
+                    type: string
+                    description: Where admins change its own settings, on its site; left out without any. Open it through POST /integrations/{id}/settings
+                can_open_settings:
+                    type: boolean
+                    description: 'POST /integrations/{id}/settings answers: its manifest has a settings_url, it is set up and integrations are on'
                 handle:
                     type: string
                     description: How people mention its bot, without the @
@@ -31382,6 +31509,7 @@ components:
                 - name
                 - logo_url
                 - setup_url
+                - can_open_settings
                 - handle
                 - bot
                 - state
@@ -31529,6 +31657,12 @@ components:
                             type: string
                         setup_url:
                             type: string
+                        settings_url:
+                            type: string
+                            description: Where admins change its own settings, on its site; left out without any. Open it through POST /integrations/{id}/settings
+                        can_open_settings:
+                            type: boolean
+                            description: 'POST /integrations/{id}/settings answers: its manifest has a settings_url, it is set up and integrations are on'
                         handle:
                             type: string
                             description: How people mention its bot, without the @
@@ -31675,6 +31809,7 @@ components:
                         - name
                         - logo_url
                         - setup_url
+                        - can_open_settings
                         - handle
                         - bot
                         - state
@@ -31710,6 +31845,14 @@ components:
                     description: 'The integration''s setup_url with a single-use code (5 minutes), installation, api_url and return_url: open it in the same tab'
             required:
                 - setup_redirect
+        integrationsSettingsRedirectOutput:
+            type: object
+            properties:
+                settings_redirect:
+                    type: string
+                    description: 'The integration''s settings_url with a single-use code (5 minutes), installation, api_url and return_url: open it in a new tab'
+            required:
+                - settings_redirect
         integrationsDeliveryOutput:
             type: object
             properties:
@@ -40188,6 +40331,12 @@ components:
                         $ref: '#/components/schemas/resterrorsError'
         ? error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable
         :   description: Guest access is off (GuestAccessDisabled), or the workspace is locked, the page in the trash or the channel of the call not public any more (GuestLinkUnavailable)
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
+        error403IntegrationsAreOffIntegrationsOff:
+            description: Integrations are off (IntegrationsOff)
             content:
                 application/json:
                     schema:

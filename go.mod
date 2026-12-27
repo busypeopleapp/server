@@ -27,6 +27,7 @@ tool (
 )
 
 require (
+	busypeople.tech/server/pkg/integration v0.0.0
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.0
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.15.0
 	github.com/Azure/azure-sdk-for-go/sdk/messaging/azservicebus v1.11.0
@@ -540,3 +541,5 @@ require (
 	mvdan.cc/unparam v0.0.0-20261102141913-394cd0a56cd5 // indirect
 	rsc.io/markdown v0.0.0-20241212154241-6bf72452917f // indirect
 )
+
+replace busypeople.tech/server/pkg/integration => ./pkg/integration

@@ -49,6 +49,14 @@ type ExchangeInput struct {
 	Code string `description:"The single-use code the admin's browser brought to the setup page" json:"code" validate:"required,max=128"`
 }
 
+// SettingsExchangeInput is the exchange of a settings code, that an
+// integration calls with its access token.
+type SettingsExchangeInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Code string `description:"The single-use code the admin's browser brought to the settings page" json:"code" validate:"required,max=128"`
+}
+
 // LogoInput reads an integration's logo. It is public: an `<img>` sends
 // no credentials.
 type LogoInput struct {

@@ -14,9 +14,10 @@ import (
 	"strings"
 )
 
-// The query parameters the admin's browser brings to the setup page.
+// The query parameters the admin's browser brings to the setup and settings
+// pages.
 const (
-	// ParamCode is the single-use setup code, valid 5 minutes.
+	// ParamCode is the single-use code, valid 5 minutes.
 	ParamCode = "code"
 	// ParamInstallation is the installation's id.
 	ParamInstallation = "installation"
@@ -100,7 +101,7 @@ func (b *Bot) serveSetup(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		b.opts.logger.WarnContext(ctx, "integration setup failed",
 			slog.String("installation", q.Get(ParamInstallation)), slog.Any("error", err))
-		writeSetupPage(w, status, "The setup of "+b.manifest.Name+" failed: "+setupMessage(err))
+		writePage(w, status, setupTitle, "The setup of "+b.manifest.Name+" failed: "+setupMessage(err))
 		return
 	}
 	b.opts.logger.InfoContext(ctx, "integration set up",
@@ -110,7 +111,7 @@ func (b *Bot) serveSetup(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, back, http.StatusFound) //nolint:gosec // G710: see above
 		return
 	}
-	writeSetupPage(w, http.StatusOK, b.manifest.Name+" is set up: you may close this page.")
+	writePage(w, http.StatusOK, setupTitle, b.manifest.Name+" is set up: you may close this page.")
 }
 
 // setup exchanges a code and saves the credentials; on failure, the
@@ -189,12 +190,15 @@ func setupMessage(err error) string {
 	return "try again from the workspace."
 }
 
-// writeSetupPage answers the setup page with a message.
-func writeSetupPage(w http.ResponseWriter, status int, message string) {
+// setupTitle is the title of the setup page.
+const setupTitle = "Setup"
+
+// writePage answers a page of the integration with a message.
+func writePage(w http.ResponseWriter, status int, title, message string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'")
 	w.WriteHeader(status)
-	_, _ = io.WriteString(w, "<!DOCTYPE html><meta charset=\"utf-8\"><title>Setup</title><p>"+
+	_, _ = io.WriteString(w, "<!DOCTYPE html><meta charset=\"utf-8\"><title>"+html.EscapeString(title)+"</title><p>"+
 		html.EscapeString(message)+"</p>")
 }

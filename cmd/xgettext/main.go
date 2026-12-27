@@ -88,7 +88,7 @@ func findLocaleCalls() error {
 		Dir:  directory,
 	}
 
-	pkgs, err := packages.Load(cfg, "busypeople.tech/server/...")
+	pkgs, err := packages.Load(cfg, "./...")
 	if err != nil {
 		return err
 	}

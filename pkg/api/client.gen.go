@@ -10492,9 +10492,12 @@ type IntegrationsAddOutput struct {
 		AddedBy *openapi_types.UUID `json:"added_by"`
 
 		// Bot Its bot, a member of the workspace
-		Bot          openapi_types.UUID                           `json:"bot"`
-		Categories   []IntegrationsAddOutputIntegrationCategories `json:"categories"`
-		ChangelogUrl *string                                      `json:"changelog_url,omitempty"`
+		Bot openapi_types.UUID `json:"bot"`
+
+		// CanOpenSettings POST /integrations/{id}/settings answers: its manifest has a settings_url, it is set up and integrations are on
+		CanOpenSettings bool                                         `json:"can_open_settings"`
+		Categories      []IntegrationsAddOutputIntegrationCategories `json:"categories"`
+		ChangelogUrl    *string                                      `json:"changelog_url,omitempty"`
 
 		// DataLocation The countries it keeps its data in (ISO 3166-1 alpha-2 codes); empty when its manifest does not tell
 		DataLocation []string `json:"data_location"`
@@ -10546,7 +10549,10 @@ type IntegrationsAddOutput struct {
 		// Scopes The scopes approved
 		Scopes      []string                       `json:"scopes"`
 		Screenshots []IntegrationsScreenshotOutput `json:"screenshots"`
-		SetupUrl    string                         `json:"setup_url"`
+
+		// SettingsUrl Where admins change its own settings, on its site; left out without any. Open it through POST /integrations/{id}/settings
+		SettingsUrl *string `json:"settings_url,omitempty"`
+		SetupUrl    string  `json:"setup_url"`
 
 		// SourceUrl Its source code, given with a license
 		SourceUrl *string `json:"source_url,omitempty"`
@@ -10740,9 +10746,12 @@ type IntegrationsIntegrationOutput struct {
 	AddedBy *openapi_types.UUID `json:"added_by"`
 
 	// Bot Its bot, a member of the workspace
-	Bot          openapi_types.UUID                        `json:"bot"`
-	Categories   []IntegrationsIntegrationOutputCategories `json:"categories"`
-	ChangelogUrl *string                                   `json:"changelog_url,omitempty"`
+	Bot openapi_types.UUID `json:"bot"`
+
+	// CanOpenSettings POST /integrations/{id}/settings answers: its manifest has a settings_url, it is set up and integrations are on
+	CanOpenSettings bool                                      `json:"can_open_settings"`
+	Categories      []IntegrationsIntegrationOutputCategories `json:"categories"`
+	ChangelogUrl    *string                                   `json:"changelog_url,omitempty"`
 
 	// DataLocation The countries it keeps its data in (ISO 3166-1 alpha-2 codes); empty when its manifest does not tell
 	DataLocation []string `json:"data_location"`
@@ -10794,7 +10803,10 @@ type IntegrationsIntegrationOutput struct {
 	// Scopes The scopes approved
 	Scopes      []string                       `json:"scopes"`
 	Screenshots []IntegrationsScreenshotOutput `json:"screenshots"`
-	SetupUrl    string                         `json:"setup_url"`
+
+	// SettingsUrl Where admins change its own settings, on its site; left out without any. Open it through POST /integrations/{id}/settings
+	SettingsUrl *string `json:"settings_url,omitempty"`
+	SetupUrl    string  `json:"setup_url"`
 
 	// SourceUrl Its source code, given with a license
 	SourceUrl *string `json:"source_url,omitempty"`
@@ -10926,7 +10938,10 @@ type IntegrationsPreviewOutput struct {
 	} `json:"publisher"`
 	Scopes      []string                       `json:"scopes"`
 	Screenshots []IntegrationsScreenshotOutput `json:"screenshots"`
-	SetupUrl    string                         `json:"setup_url"`
+
+	// SettingsUrl Where admins change its own settings, on its site; left out without any
+	SettingsUrl *string `json:"settings_url,omitempty"`
+	SetupUrl    string  `json:"setup_url"`
 
 	// SourceUrl Its source code, given with a license
 	SourceUrl *string `json:"source_url,omitempty"`
@@ -10967,6 +10982,34 @@ type IntegrationsScreenshotOutput struct {
 	// Caption In the request's locale, else in English
 	Caption *string `json:"caption,omitempty"`
 	Url     string  `json:"url"`
+}
+
+// IntegrationsSettingsAdminOutput defines model for integrationsSettingsAdminOutput.
+type IntegrationsSettingsAdminOutput struct {
+	// EffectiveLocale The language to write to them in: theirs, else the workspace's default, else en_US
+	EffectiveLocale string `json:"effective_locale"`
+
+	// EffectiveTimeZone The time zone (IANA name) that applies to them: theirs, else the workspace's, else UTC
+	EffectiveTimeZone string `json:"effective_time_zone"`
+
+	// Name Their first and last names, else their nickname, else their email
+	Name string `json:"name"`
+
+	// ReturnUrl Where to send them back: the integration's page in the web app. Use it rather than the return_url of the query, which anyone may write
+	ReturnUrl string             `json:"return_url"`
+	UserId    openapi_types.UUID `json:"user_id"`
+}
+
+// IntegrationsSettingsExchangeInput defines model for integrationsSettingsExchangeInput.
+type IntegrationsSettingsExchangeInput struct {
+	// Code The single-use code the admin's browser brought to the settings page
+	Code string `json:"code"`
+}
+
+// IntegrationsSettingsRedirectOutput defines model for integrationsSettingsRedirectOutput.
+type IntegrationsSettingsRedirectOutput struct {
+	// SettingsRedirect The integration's settings_url with a single-use code (5 minutes), installation, api_url and return_url: open it in a new tab
+	SettingsRedirect string `json:"settings_redirect"`
 }
 
 // IntegrationsSetupRedirectOutput defines model for integrationsSetupRedirectOutput.
@@ -16592,6 +16635,9 @@ type Error403CallerIsNeitherAProjectAdminNorAWorkspaceAdmin = ResterrorsError
 // Error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable defines model for error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable.
 type Error403GuestAccessIsOffGuestAccessDisabledOrTheWorkspaceIsLockedThePageInTheTrashOrTheChannelOfTheCallNotPublicAnyMoreGuestLinkUnavailable = ResterrorsError
 
+// Error403IntegrationsAreOffIntegrationsOff defines model for error403IntegrationsAreOffIntegrationsOff.
+type Error403IntegrationsAreOffIntegrationsOff = ResterrorsError
+
 // Error403IntegrationsAreOffIntegrationsOffItsDetailNamingTheSwitchInstancePlanOrWorkspaceOrTheWorkspaceHasAsManyAsItMayPlanQuota defines model for error403IntegrationsAreOffIntegrationsOffItsDetailNamingTheSwitchInstancePlanOrWorkspaceOrTheWorkspaceHasAsManyAsItMayPlanQuota.
 type Error403IntegrationsAreOffIntegrationsOffItsDetailNamingTheSwitchInstancePlanOrWorkspaceOrTheWorkspaceHasAsManyAsItMayPlanQuota = ResterrorsError
 
@@ -18668,6 +18714,12 @@ type IntegrationsScopesGetParams struct {
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
+// IntegrationsSettingsExchangePostParams defines parameters for IntegrationsSettingsExchangePost.
+type IntegrationsSettingsExchangePostParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
 // IntegrationsIdDeleteParams defines parameters for IntegrationsIdDelete.
 type IntegrationsIdDeleteParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
@@ -18718,6 +18770,12 @@ type IntegrationsIdLogoGetParamsSize int64
 
 // IntegrationsIdSecretPostParams defines parameters for IntegrationsIdSecretPost.
 type IntegrationsIdSecretPostParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// IntegrationsIdSettingsPostParams defines parameters for IntegrationsIdSettingsPost.
+type IntegrationsIdSettingsPostParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -20453,6 +20511,9 @@ type IntegrationsExchangePostJSONRequestBody = IntegrationsExchangeInput
 
 // IntegrationsPreviewPostJSONRequestBody defines body for IntegrationsPreviewPost for application/json ContentType.
 type IntegrationsPreviewPostJSONRequestBody = IntegrationsPreviewInput
+
+// IntegrationsSettingsExchangePostJSONRequestBody defines body for IntegrationsSettingsExchangePost for application/json ContentType.
+type IntegrationsSettingsExchangePostJSONRequestBody = IntegrationsSettingsExchangeInput
 
 // IntegrationsIdApprovePostJSONRequestBody defines body for IntegrationsIdApprovePost for application/json ContentType.
 type IntegrationsIdApprovePostJSONRequestBody = IntegrationsApproveInput
@@ -23859,6 +23920,28 @@ type ClientInterface interface {
 	// Corresponds with GET /integrations/scopes (the `IntegrationsScopesGet` operationId).
 	IntegrationsScopesGet(ctx context.Context, params *IntegrationsScopesGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// IntegrationsSettingsExchangePostWithBody Exchange a settings code
+	//
+	// An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.
+	//
+	// Integrations: open to every integration token, whatever its scopes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /integrations/settings/exchange (the `IntegrationsSettingsExchangePost` operationId).
+	IntegrationsSettingsExchangePostWithBody(ctx context.Context, params *IntegrationsSettingsExchangePostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IntegrationsSettingsExchangePost Exchange a settings code
+	//
+	// An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.
+	//
+	// Integrations: open to every integration token, whatever its scopes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /integrations/settings/exchange (the `IntegrationsSettingsExchangePost` operationId).
+	IntegrationsSettingsExchangePost(ctx context.Context, params *IntegrationsSettingsExchangePostParams, body IntegrationsSettingsExchangePostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// IntegrationsIdDelete Remove an integration
 	//
 	// Removes an integration: its secret and tokens stop working at once and its bot leaves the workspace; what the bot wrote stays its, shown as a removed bot. Adding its manifest URL again brings both back.
@@ -23918,6 +24001,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /integrations/{id}/secret (the `IntegrationsIdSecretPost` operationId).
 	IntegrationsIdSecretPost(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdSecretPostParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IntegrationsIdSettingsPost Open an integration's settings
+	//
+	// Where the admin changes the integration's own settings, on its site: its settings_url with a single-use code that tells the integration who they are. Nothing else changes: its secret, tokens and state stay.
+	//
+	// Corresponds with POST /integrations/{id}/settings (the `IntegrationsIdSettingsPost` operationId).
+	IntegrationsIdSettingsPost(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdSettingsPostParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// IntegrationsIdSetupPost Set an integration up
 	//
@@ -33309,6 +33399,48 @@ func (c *Client) IntegrationsScopesGet(ctx context.Context, params *Integrations
 	return c.Client.Do(req)
 }
 
+// IntegrationsSettingsExchangePostWithBody Exchange a settings code
+//
+// An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.
+//
+// Integrations: open to every integration token, whatever its scopes.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /integrations/settings/exchange (the `IntegrationsSettingsExchangePost` operationId).
+func (c *Client) IntegrationsSettingsExchangePostWithBody(ctx context.Context, params *IntegrationsSettingsExchangePostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIntegrationsSettingsExchangePostRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// IntegrationsSettingsExchangePost Exchange a settings code
+//
+// An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.
+//
+// Integrations: open to every integration token, whatever its scopes.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /integrations/settings/exchange (the `IntegrationsSettingsExchangePost` operationId).
+func (c *Client) IntegrationsSettingsExchangePost(ctx context.Context, params *IntegrationsSettingsExchangePostParams, body IntegrationsSettingsExchangePostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIntegrationsSettingsExchangePostRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // IntegrationsIdDelete Remove an integration
 //
 // Removes an integration: its secret and tokens stop working at once and its bot leaves the workspace; what the bot wrote stays its, shown as a removed bot. Adding its manifest URL again brings both back.
@@ -33439,6 +33571,23 @@ func (c *Client) IntegrationsIdLogoGet(ctx context.Context, id openapi_types.UUI
 // Corresponds with POST /integrations/{id}/secret (the `IntegrationsIdSecretPost` operationId).
 func (c *Client) IntegrationsIdSecretPost(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdSecretPostParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewIntegrationsIdSecretPostRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// IntegrationsIdSettingsPost Open an integration's settings
+//
+// Where the admin changes the integration's own settings, on its site: its settings_url with a single-use code that tells the integration who they are. Nothing else changes: its secret, tokens and state stay.
+//
+// Corresponds with POST /integrations/{id}/settings (the `IntegrationsIdSettingsPost` operationId).
+func (c *Client) IntegrationsIdSettingsPost(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdSettingsPostParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIntegrationsIdSettingsPostRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -54864,6 +55013,59 @@ func NewIntegrationsScopesGetRequest(server string, params *IntegrationsScopesGe
 	return req, nil
 }
 
+// NewIntegrationsSettingsExchangePostRequest calls the generic IntegrationsSettingsExchangePost builder with application/json body
+func NewIntegrationsSettingsExchangePostRequest(server string, params *IntegrationsSettingsExchangePostParams, body IntegrationsSettingsExchangePostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewIntegrationsSettingsExchangePostRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewIntegrationsSettingsExchangePostRequestWithBody constructs an http.Request for the IntegrationsSettingsExchangePost method, with any body, and a specified content type
+func NewIntegrationsSettingsExchangePostRequestWithBody(server string, params *IntegrationsSettingsExchangePostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/integrations/settings/exchange"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewIntegrationsIdDeleteRequest constructs an http.Request for the IntegrationsIdDelete method
 func NewIntegrationsIdDeleteRequest(server string, id IntegrationIdPath, params *IntegrationsIdDeleteParams) (*http.Request, error) {
 	var err error
@@ -55227,6 +55429,53 @@ func NewIntegrationsIdSecretPostRequest(server string, id IntegrationIdPath, par
 	}
 
 	operationPath := "/integrations/" + pathParam0 + "/secret"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewIntegrationsIdSettingsPostRequest constructs an http.Request for the IntegrationsIdSettingsPost method
+func NewIntegrationsIdSettingsPostRequest(server string, id IntegrationIdPath, params *IntegrationsIdSettingsPostParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/integrations/" + pathParam0 + "/settings"
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -72212,6 +72461,28 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /integrations/scopes (the `IntegrationsScopesGet` operationId).
 	IntegrationsScopesGetWithResponse(ctx context.Context, params *IntegrationsScopesGetParams, reqEditors ...RequestEditorFn) (*IntegrationsScopesGetResponse, error)
 
+	// IntegrationsSettingsExchangePostWithBodyWithResponse Exchange a settings code
+	//
+	// An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.
+	//
+	// Integrations: open to every integration token, whatever its scopes.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/settings/exchange (the `IntegrationsSettingsExchangePost` operationId).
+	IntegrationsSettingsExchangePostWithBodyWithResponse(ctx context.Context, params *IntegrationsSettingsExchangePostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*IntegrationsSettingsExchangePostResponse, error)
+
+	// IntegrationsSettingsExchangePostWithResponse Exchange a settings code
+	//
+	// An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.
+	//
+	// Integrations: open to every integration token, whatever its scopes.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/settings/exchange (the `IntegrationsSettingsExchangePost` operationId).
+	IntegrationsSettingsExchangePostWithResponse(ctx context.Context, params *IntegrationsSettingsExchangePostParams, body IntegrationsSettingsExchangePostJSONRequestBody, reqEditors ...RequestEditorFn) (*IntegrationsSettingsExchangePostResponse, error)
+
 	// IntegrationsIdDeleteWithResponse Remove an integration
 	//
 	// Removes an integration: its secret and tokens stop working at once and its bot leaves the workspace; what the bot wrote stays its, shown as a removed bot. Adding its manifest URL again brings both back.
@@ -72283,6 +72554,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /integrations/{id}/secret (the `IntegrationsIdSecretPost` operationId).
 	IntegrationsIdSecretPostWithResponse(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdSecretPostParams, reqEditors ...RequestEditorFn) (*IntegrationsIdSecretPostResponse, error)
+
+	// IntegrationsIdSettingsPostWithResponse Open an integration's settings
+	//
+	// Where the admin changes the integration's own settings, on its site: its settings_url with a single-use code that tells the integration who they are. Nothing else changes: its secret, tokens and state stay.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /integrations/{id}/settings (the `IntegrationsIdSettingsPost` operationId).
+	IntegrationsIdSettingsPostWithResponse(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdSettingsPostParams, reqEditors ...RequestEditorFn) (*IntegrationsIdSettingsPostResponse, error)
 
 	// IntegrationsIdSetupPostWithResponse Set an integration up
 	//
@@ -100978,7 +101258,7 @@ type IntegrationsExchangePostResponse struct {
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *ResterrorsError
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ResterrorsError
+	JSON403 *Error403IntegrationsAreOffIntegrationsOff
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
@@ -101002,7 +101282,7 @@ func (r IntegrationsExchangePostResponse) GetJSON400() *ResterrorsError {
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r IntegrationsExchangePostResponse) GetJSON403() *ResterrorsError {
+func (r IntegrationsExchangePostResponse) GetJSON403() *Error403IntegrationsAreOffIntegrationsOff {
 	return r.JSON403
 }
 
@@ -101241,6 +101521,96 @@ func (r IntegrationsScopesGetResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r IntegrationsScopesGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type IntegrationsSettingsExchangePostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IntegrationsSettingsAdminOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ResterrorsError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ResterrorsError
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r IntegrationsSettingsExchangePostResponse) GetJSON200() *IntegrationsSettingsAdminOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r IntegrationsSettingsExchangePostResponse) GetJSON400() *ResterrorsError {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r IntegrationsSettingsExchangePostResponse) GetJSON403() *ResterrorsError {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r IntegrationsSettingsExchangePostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r IntegrationsSettingsExchangePostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsSettingsExchangePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r IntegrationsSettingsExchangePostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r IntegrationsSettingsExchangePostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r IntegrationsSettingsExchangePostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r IntegrationsSettingsExchangePostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IntegrationsSettingsExchangePostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r IntegrationsSettingsExchangePostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -102062,6 +102432,110 @@ func (r IntegrationsIdSecretPostResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r IntegrationsIdSecretPostResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type IntegrationsIdSettingsPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IntegrationsSettingsRedirectOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403IntegrationsAreOffIntegrationsOff
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404NoSuchIntegrationInTheWorkspace
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ResterrorsError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON200() *IntegrationsSettingsRedirectOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON403() *Error403IntegrationsAreOffIntegrationsOff {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON404() *Error404NoSuchIntegrationInTheWorkspace {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON409() *ResterrorsError {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r IntegrationsIdSettingsPostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r IntegrationsIdSettingsPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r IntegrationsIdSettingsPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IntegrationsIdSettingsPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r IntegrationsIdSettingsPostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -131475,6 +131949,40 @@ func (c *ClientWithResponses) IntegrationsScopesGetWithResponse(ctx context.Cont
 	return ParseIntegrationsScopesGetResponse(rsp)
 }
 
+// IntegrationsSettingsExchangePostWithBodyWithResponse Exchange a settings code
+//
+// An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.
+//
+// Integrations: open to every integration token, whatever its scopes.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/settings/exchange (the `IntegrationsSettingsExchangePost` operationId).
+func (c *ClientWithResponses) IntegrationsSettingsExchangePostWithBodyWithResponse(ctx context.Context, params *IntegrationsSettingsExchangePostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*IntegrationsSettingsExchangePostResponse, error) {
+	rsp, err := c.IntegrationsSettingsExchangePostWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIntegrationsSettingsExchangePostResponse(rsp)
+}
+
+// IntegrationsSettingsExchangePostWithResponse Exchange a settings code
+//
+// An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.
+//
+// Integrations: open to every integration token, whatever its scopes.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/settings/exchange (the `IntegrationsSettingsExchangePost` operationId).
+func (c *ClientWithResponses) IntegrationsSettingsExchangePostWithResponse(ctx context.Context, params *IntegrationsSettingsExchangePostParams, body IntegrationsSettingsExchangePostJSONRequestBody, reqEditors ...RequestEditorFn) (*IntegrationsSettingsExchangePostResponse, error) {
+	rsp, err := c.IntegrationsSettingsExchangePost(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIntegrationsSettingsExchangePostResponse(rsp)
+}
+
 // IntegrationsIdDeleteWithResponse Remove an integration
 //
 // Removes an integration: its secret and tokens stop working at once and its bot leaves the workspace; what the bot wrote stays its, shown as a removed bot. Adding its manifest URL again brings both back.
@@ -131593,6 +132101,21 @@ func (c *ClientWithResponses) IntegrationsIdSecretPostWithResponse(ctx context.C
 		return nil, err
 	}
 	return ParseIntegrationsIdSecretPostResponse(rsp)
+}
+
+// IntegrationsIdSettingsPostWithResponse Open an integration's settings
+//
+// Where the admin changes the integration's own settings, on its site: its settings_url with a single-use code that tells the integration who they are. Nothing else changes: its secret, tokens and state stay.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /integrations/{id}/settings (the `IntegrationsIdSettingsPost` operationId).
+func (c *ClientWithResponses) IntegrationsIdSettingsPostWithResponse(ctx context.Context, id IntegrationIdPath, params *IntegrationsIdSettingsPostParams, reqEditors ...RequestEditorFn) (*IntegrationsIdSettingsPostResponse, error) {
+	rsp, err := c.IntegrationsIdSettingsPost(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIntegrationsIdSettingsPostResponse(rsp)
 }
 
 // IntegrationsIdSetupPostWithResponse Set an integration up
@@ -159145,7 +159668,7 @@ func ParseIntegrationsExchangePostResponse(rsp *http.Response) (*IntegrationsExc
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ResterrorsError
+		var dest Error403IntegrationsAreOffIntegrationsOff
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -159303,6 +159826,81 @@ func ParseIntegrationsScopesGetResponse(rsp *http.Response) (*IntegrationsScopes
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
 		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseIntegrationsSettingsExchangePostResponse parses an HTTP response from a IntegrationsSettingsExchangePostWithResponse call
+func ParseIntegrationsSettingsExchangePostResponse(rsp *http.Response) (*IntegrationsSettingsExchangePostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IntegrationsSettingsExchangePostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationsSettingsAdminOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ResterrorsError
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -160186,6 +160784,95 @@ func ParseIntegrationsIdSecretPostResponse(rsp *http.Response) (*IntegrationsIdS
 			return nil, err
 		}
 		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseIntegrationsIdSettingsPostResponse parses an HTTP response from a IntegrationsIdSettingsPostWithResponse call
+func ParseIntegrationsIdSettingsPostResponse(rsp *http.Response) (*IntegrationsIdSettingsPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IntegrationsIdSettingsPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IntegrationsSettingsRedirectOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403IntegrationsAreOffIntegrationsOff
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404NoSuchIntegrationInTheWorkspace
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest Error422

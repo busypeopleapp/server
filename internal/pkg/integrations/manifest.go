@@ -74,9 +74,13 @@ type Manifest struct {
 	Pricing       Pricing      `json:"pricing,omitempty"`
 	DataLocations []string     `json:"data_location,omitempty"`
 	SetupURL      string       `json:"setup_url"`
-	WebhookURL    string       `json:"webhook_url,omitempty"`
-	Scopes        []Scope      `json:"scopes"`
-	Events        []Event      `json:"events,omitempty"`
+	// SettingsURL is where admins change the integration's own settings,
+	// empty without any. Left out of the JSON then, so that the digest of a
+	// manifest without it is the one from before the field.
+	SettingsURL string  `json:"settings_url,omitempty"`
+	WebhookURL  string  `json:"webhook_url,omitempty"`
+	Scopes      []Scope `json:"scopes"`
+	Events      []Event `json:"events,omitempty"`
 }
 
 // ParseManifest reads and checks a manifest: texts are trimmed, locales
@@ -148,7 +152,7 @@ func (m Manifest) normalized() Manifest {
 	m.Description = m.Description.normalized()
 	for _, u := range []*string{
 		&m.LogoURL, &m.HomepageURL, &m.DocumentationURL, &m.ChangelogURL, &m.TermsURL, &m.PrivacyURL,
-		&m.License, &m.SourceURL, &m.SetupURL, &m.WebhookURL,
+		&m.License, &m.SourceURL, &m.SetupURL, &m.SettingsURL, &m.WebhookURL,
 	} {
 		*u = strings.TrimSpace(*u)
 	}
@@ -208,6 +212,7 @@ func (m Manifest) check(local bool) []string {
 		{"privacy_url", m.PrivacyURL, true},
 		{"source_url", m.SourceURL, false},
 		{"setup_url", m.SetupURL, true},
+		{"settings_url", m.SettingsURL, false},
 		{"webhook_url", m.WebhookURL, false},
 	} {
 		if p := checkURL(f.value, f.required, local); p != "" {

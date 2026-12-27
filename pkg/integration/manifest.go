@@ -15,6 +15,10 @@ const (
 	// SetupPath is the manifest's setup_url: the admin's browser lands
 	// there with the single-use setup code.
 	SetupPath = "/setup"
+	// SettingsPath is the manifest's settings_url, with [WithSettings]: a
+	// workspace admin's browser lands there with a single-use code telling
+	// who they are.
+	SettingsPath = "/settings"
 	// EventsPath is the manifest's webhook_url, with [Webhook] delivery.
 	EventsPath = "/events"
 )
@@ -34,7 +38,8 @@ const (
 
 // Manifest describes an integration. The [Bot] serves it as JSON at
 // BaseURL + [ManifestPath], with its setup_url and, for [Webhook]
-// delivery, its webhook_url derived from BaseURL. [Manifest.Validate]
+// delivery, its webhook_url derived from BaseURL, as its settings_url is
+// with [WithSettings]. [Manifest.Validate]
 // checks the fields the server requires.
 type Manifest struct {
 	// Name is the bot's display name (1 to 64 characters); its mention
@@ -198,13 +203,15 @@ type manifestDocument struct {
 	Pricing          Pricing           `json:"pricing,omitempty"`
 	DataLocations    []string          `json:"data_location,omitempty"`
 	SetupURL         string            `json:"setup_url"`
+	SettingsURL      string            `json:"settings_url,omitempty"`
 	WebhookURL       string            `json:"webhook_url,omitempty"`
 	Scopes           []Scope           `json:"scopes"`
 	Events           []EventType       `json:"events,omitempty"`
 }
 
-// document is the manifest as JSON, with the events of the handlers.
-func (m *Manifest) document(handled []EventType) manifestDocument {
+// document is the manifest as JSON, with the events of the handlers, and a
+// settings_url when the integration has settings.
+func (m *Manifest) document(handled []EventType, settings bool) manifestDocument {
 	base := strings.TrimSuffix(m.BaseURL, "/")
 	events := slices.Concat(m.Events, handled)
 	slices.Sort(events)
@@ -234,6 +241,9 @@ func (m *Manifest) document(handled []EventType) manifestDocument {
 	if m.Support != (Support{}) {
 		d.Support = &m.Support
 	}
+	if settings {
+		d.SettingsURL = base + SettingsPath
+	}
 	if m.Delivery == Webhook {
 		d.WebhookURL = base + EventsPath
 	}
@@ -247,7 +257,7 @@ func (b *Bot) serveManifest(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	body, err := json.Marshal(b.manifest.document(b.handledEvents()))
+	body, err := json.Marshal(b.manifest.document(b.handledEvents(), b.opts.onSettings != nil))
 	if err != nil {
 		http.Error(w, "failed to encode the manifest", http.StatusInternalServerError)
 		return

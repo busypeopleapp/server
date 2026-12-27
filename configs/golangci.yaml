@@ -435,6 +435,13 @@ linters:
       exclusions:
         - "*.UnmarshalHeaders"
 
+    gomoddirectives:
+      # Allow local `replace` directives: for a folder of this repository, such
+      # as the Go SDK that a test runs against the server's own routes.
+      # .github/scripts/check-dependencies.sh refuses any other folder.
+      # Default: false
+      replace-local: true
+
     gosec:
       excludes:
         - G115

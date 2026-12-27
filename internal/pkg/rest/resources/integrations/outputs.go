@@ -31,26 +31,28 @@ const (
 type IntegrationOutput struct {
 	ListingOutput
 
-	ID          types.IDV7             `json:"id"                     validate:"required"`
-	ManifestURL string                 `json:"manifest_url"           validate:"required"`
-	Name        string                 `json:"name"                   validate:"required"                                                                   description:"Its name, its bot's display name"`
-	Description string                 `json:"description,omitempty"                                                                                        description:"What it does, in the request's locale, else in English"`
-	LogoURL     *string                `json:"logo_url"                                                                                                     description:"Its logo, served by the API (GET /integrations/{id}/logo, its v parameter changing with the logo), never the URL of the manifest; null without a usable one"`
-	HomepageURL string                 `json:"homepage_url,omitempty"`
-	SetupURL    string                 `json:"setup_url"              validate:"required"`
-	Handle      string                 `json:"handle"                 validate:"required"                                                                   description:"How people mention its bot, without the @"`
-	Bot         types.IDV7             `json:"bot"                    validate:"required"                                                                   description:"Its bot, a member of the workspace"`
-	State       string                 `json:"state"                  validate:"required,oneof=setup_pending active update_pending webhooks_paused stopped" description:"setup_pending until it exchanged its setup code; stopped while a switch is off (stopped_by); webhooks_paused while its webhook is paused; update_pending while an update waits for approval; else active"`
-	StoppedBy   *string                `json:"stopped_by"                                                                                                   description:"The switch that is off: instance, plan or workspace; null while integrations are on"`
-	Scopes      []string               `json:"scopes"                 validate:"required"                                                                   description:"The scopes approved"`
-	Events      []string               `json:"events"                 validate:"required"                                                                   description:"The events approved"`
-	Update      *UpdateOutput          `json:"update"                                                                                                       description:"The update waiting for approval; null without one"`
-	Delivery    string                 `json:"delivery"               validate:"required,oneof=webhook websocket"                                           description:"How it gets its events: webhook when its manifest names one, else websocket"`
-	WebhookURL  string                 `json:"webhook_url,omitempty"`
-	Webhook     *WebhookOutput         `json:"webhook"                                                                                                      description:"How its webhook fares; null when it gets its events over the WebSocket"`
-	Warning     *ManifestWarningOutput `json:"manifest_warning"                                                                                             description:"The problem with the latest fetch of its manifest (unreachable, invalid): the approved one stays; null when it went well"`
-	AddedBy     *types.IDV7            `json:"added_by"                                                                                                     description:"The admin who added it, null once their account is gone"`
-	AddedAt     time.Time              `json:"added_at"               validate:"required"`
+	ID              types.IDV7             `json:"id"                     validate:"required"`
+	ManifestURL     string                 `json:"manifest_url"           validate:"required"`
+	Name            string                 `json:"name"                   validate:"required"                                                                   description:"Its name, its bot's display name"`
+	Description     string                 `json:"description,omitempty"                                                                                        description:"What it does, in the request's locale, else in English"`
+	LogoURL         *string                `json:"logo_url"                                                                                                     description:"Its logo, served by the API (GET /integrations/{id}/logo, its v parameter changing with the logo), never the URL of the manifest; null without a usable one"`
+	HomepageURL     string                 `json:"homepage_url,omitempty"`
+	SetupURL        string                 `json:"setup_url"              validate:"required"`
+	SettingsURL     string                 `json:"settings_url,omitempty"                                                                                       description:"Where admins change its own settings, on its site; left out without any. Open it through POST /integrations/{id}/settings"`
+	CanOpenSettings bool                   `json:"can_open_settings"                                                                                            description:"POST /integrations/{id}/settings answers: its manifest has a settings_url, it is set up and integrations are on"`
+	Handle          string                 `json:"handle"                 validate:"required"                                                                   description:"How people mention its bot, without the @"`
+	Bot             types.IDV7             `json:"bot"                    validate:"required"                                                                   description:"Its bot, a member of the workspace"`
+	State           string                 `json:"state"                  validate:"required,oneof=setup_pending active update_pending webhooks_paused stopped" description:"setup_pending until it exchanged its setup code; stopped while a switch is off (stopped_by); webhooks_paused while its webhook is paused; update_pending while an update waits for approval; else active"`
+	StoppedBy       *string                `json:"stopped_by"                                                                                                   description:"The switch that is off: instance, plan or workspace; null while integrations are on"`
+	Scopes          []string               `json:"scopes"                 validate:"required"                                                                   description:"The scopes approved"`
+	Events          []string               `json:"events"                 validate:"required"                                                                   description:"The events approved"`
+	Update          *UpdateOutput          `json:"update"                                                                                                       description:"The update waiting for approval; null without one"`
+	Delivery        string                 `json:"delivery"               validate:"required,oneof=webhook websocket"                                           description:"How it gets its events: webhook when its manifest names one, else websocket"`
+	WebhookURL      string                 `json:"webhook_url,omitempty"`
+	Webhook         *WebhookOutput         `json:"webhook"                                                                                                      description:"How its webhook fares; null when it gets its events over the WebSocket"`
+	Warning         *ManifestWarningOutput `json:"manifest_warning"                                                                                             description:"The problem with the latest fetch of its manifest (unreachable, invalid): the approved one stays; null when it went well"`
+	AddedBy         *types.IDV7            `json:"added_by"                                                                                                     description:"The admin who added it, null once their account is gone"`
+	AddedAt         time.Time              `json:"added_at"               validate:"required"`
 }
 
 // ListingOutput is what an integration's manifest tells about it besides
@@ -156,6 +158,7 @@ type PreviewOutput struct {
 	Logo           *string  `json:"logo"                                       description:"The manifest's logo, fetched for the preview: a data URL (data:image/png;base64,...) of a PNG of 128 pixels at most; null without one, or when it could not be fetched in time or is not a usable image"`
 	HomepageURL    string   `json:"homepage_url,omitempty"`
 	SetupURL       string   `json:"setup_url"              validate:"required"`
+	SettingsURL    string   `json:"settings_url,omitempty"                     description:"Where admins change its own settings, on its site; left out without any"`
 	WebhookURL     string   `json:"webhook_url,omitempty"`
 	Scopes         []string `json:"scopes"                 validate:"required"`
 	Events         []string `json:"events"                 validate:"required"`
@@ -173,6 +176,21 @@ type AddOutput struct {
 // integration up.
 type SetupRedirectOutput struct {
 	SetupRedirect string `json:"setup_redirect" validate:"required" description:"The integration's setup_url with a single-use code (5 minutes), installation, api_url and return_url: open it in the same tab"`
+}
+
+// SettingsRedirectOutput is where to send the admin's browser to change an
+// integration's own settings.
+type SettingsRedirectOutput struct {
+	SettingsRedirect string `json:"settings_redirect" validate:"required" description:"The integration's settings_url with a single-use code (5 minutes), installation, api_url and return_url: open it in a new tab"`
+}
+
+// SettingsAdminOutput is the admin who opened an integration's settings.
+type SettingsAdminOutput struct {
+	UserID            types.IDV7 `json:"user_id"             validate:"required"`
+	Name              string     `json:"name"                validate:"required" description:"Their first and last names, else their nickname, else their email"`
+	EffectiveLocale   string     `json:"effective_locale"    validate:"required" description:"The language to write to them in: theirs, else the workspace's default, else en_US"`
+	EffectiveTimeZone string     `json:"effective_time_zone" validate:"required" description:"The time zone (IANA name) that applies to them: theirs, else the workspace's, else UTC"`
+	ReturnURL         string     `json:"return_url"          validate:"required" description:"Where to send them back: the integration's page in the web app. Use it rather than the return_url of the query, which anyone may write"`
 }
 
 // CredentialsOutput is what an integration gets from the setup exchange.
@@ -242,6 +260,7 @@ func getIntegrationOutput(
 		Description:   in.Manifest.Description.Resolve(locale),
 		HomepageURL:   in.Manifest.HomepageURL,
 		SetupURL:      in.Manifest.SetupURL,
+		SettingsURL:   in.Manifest.SettingsURL,
 		Handle:        in.Handle,
 		Bot:           in.Bot,
 		Scopes:        scopeStrings(in.Manifest.Scopes),
@@ -280,6 +299,7 @@ func getIntegrationOutput(
 	if in.Warning != nil && in.WarningSince != nil {
 		out.Warning = &ManifestWarningOutput{Message: *in.Warning, Since: *in.WarningSince}
 	}
+	out.CanOpenSettings = availability == nil && in.CanOpenSettings()
 	var unavailable *module.UnavailableError
 	switch {
 	case errors.As(availability, &unavailable):
@@ -322,6 +342,7 @@ func getPreviewOutput(p module.Preview, locale repository.Locale) PreviewOutput 
 		LogoURL:        p.Manifest.LogoURL,
 		HomepageURL:    p.Manifest.HomepageURL,
 		SetupURL:       p.Manifest.SetupURL,
+		SettingsURL:    p.Manifest.SettingsURL,
 		WebhookURL:     p.Manifest.WebhookURL,
 		Scopes:         scopeStrings(p.Manifest.Scopes),
 		Events:         eventStrings(p.Manifest.Events),

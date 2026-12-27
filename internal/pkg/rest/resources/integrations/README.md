@@ -13,12 +13,14 @@ REST endpoints of the [integrations](../../../integrations/README.md): the admin
 | GET    | `/integrations/{id}`                 | [`AuthenticatedWorkspaceAdmin`](../../middlewares/workspace/README.md) | `200`        | An integration                                                                                                            |
 | POST   | `/integrations/{id}/approve`         | [`AuthenticatedWorkspaceAdmin`](../../middlewares/workspace/README.md) | `200`        | Approve the update waiting (`manifest_digest`, as shown)                                                                  |
 | POST   | `/integrations/{id}/setup`           | [`AuthenticatedWorkspaceAdmin`](../../middlewares/workspace/README.md) | `200`        | A new `setup_redirect`, to finish the setup or run it again                                                               |
+| POST   | `/integrations/{id}/settings`        | [`AuthenticatedWorkspaceAdmin`](../../middlewares/workspace/README.md) | `200`        | A `settings_redirect` to its own settings, to open in a new tab; `409` without a `settings_url` or before its setup       |
 | POST   | `/integrations/{id}/secret`          | [`AuthenticatedWorkspaceAdmin`](../../middlewares/workspace/README.md) | `200`        | Rotate the secret: the integration stops until set up again, through the `setup_redirect` given                           |
 | GET    | `/integrations/{id}/calls`           | [`AuthenticatedWorkspaceAdmin`](../../middlewares/workspace/README.md) | `200`, `206` | The integration's API calls, newest first, paginated (`Range: items=...`); see [Calls](#calls)                            |
 | GET    | `/integrations/{id}/deliveries`      | [`AuthenticatedWorkspaceAdmin`](../../middlewares/workspace/README.md) | `200`, `206` | The delivery log of its webhook, newest event first, kept 7 days, paginated (`Range: items=...`); see [Webhook](#webhook) |
 | POST   | `/integrations/{id}/webhooks/resume` | [`AuthenticatedWorkspaceAdmin`](../../middlewares/workspace/README.md) | `200`        | Resume its paused webhook: its events waiting are sent again at once; gives the integration                               |
 | DELETE | `/integrations/{id}`                 | [`AuthenticatedWorkspaceAdmin`](../../middlewares/workspace/README.md) | `204`        | Remove it: its secret and tokens stop at once, its bot leaves the workspace                                               |
 | POST   | `/integrations/exchange`             | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md)           | `200`        | The integration's server trades its setup `code` for its credentials, given once                                          |
+| POST   | `/integrations/settings/exchange`    | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md)  | `200`        | An integration's token only, without any scope: trades a settings `code` for the admin who opened them                    |
 | GET    | `/integrations/{id}/logo`            | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md)           | `200`        | An integration's logo, public (an `<img>` sends no credentials); optional `size` 64, 128 or 256                           |
 
 ## States
@@ -85,6 +87,20 @@ Each call of the history (kept `integrations.calls_retention_days` days, 30 by d
 ## Setup exchange
 
 The browser comes to the integration's `setup_url` with `code`, `installation`, `api_url` and `return_url`. The integration's server posts `{"code": ...}` to `/integrations/exchange` and gets `installation_id` (its OAuth `client_id`), `client_secret`, `signing_secret`, `token_url`, `api_url`, `workspace_id`, `workspace_slug`, `bot_id`, `scopes` and `events`. It then sends the browser back to `return_url`.
+
+## Settings
+
+An integration whose manifest has a `settings_url` answers it, with `can_open_settings`: whether `POST /integrations/{id}/settings` answers now (set up, integrations on). The browser opens the `settings_redirect`: the `settings_url` with `code`, `installation`, `api_url` and `return_url`. The integration's server posts `{"code": ...}` to `/integrations/settings/exchange` with its access token, and gets:
+
+| Field                 | What                                                                                                       |
+|-----------------------|------------------------------------------------------------------------------------------------------------|
+| `user_id`             | The admin who opened the settings                                                                          |
+| `name`                | Their first and last names, else their nickname, else their email                                          |
+| `effective_locale`    | Their language, else the workspace's default, else `en_US`                                                 |
+| `effective_time_zone` | Their time zone, else the workspace's, else `UTC`                                                          |
+| `return_url`          | The integration's page in the web app: to use rather than the query's `return_url`, which anyone may write |
+
+A code that cannot be exchanged answers `400` (see [the module](../../../integrations/README.md#settings)). `Test_Settings_SDK_SQL` runs a bot of the [Go SDK](../../../../../pkg/integration/README.md) against these routes, on a real database (`BP_TEST_DATABASE_URL`).
 
 ## Logos
 

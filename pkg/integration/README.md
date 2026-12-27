@@ -10,6 +10,7 @@ go get busypeople.tech/server/pkg/integration
 |-----------------------|------------------------------------------------------------------------------------------------------------------------|
 | [Bot](#a-bot)         | An `http.Handler` serving the manifest, the setup page and the webhook; dispatches the events to its handlers          |
 | [Setup](#setup)       | Exchanges the setup code for the installation's credentials, keeps them in a `Store`, sends the admin back             |
+| [Settings](#settings) | Tells which workspace admin opens the integration's own settings page                                                  |
 | [Tokens](#tokens)     | Gets the access tokens (OAuth `client_credentials`), renews them before they expire and once when refused              |
 | [REST](#rest-client)  | `Client.Do` for any route open to integrations, typed calls for the common ones, typed errors                          |
 | [Webhooks](#webhooks) | Checks the signature and the timestamp, runs the handlers then answers, drops duplicates                               |
@@ -47,13 +48,14 @@ bot.OnMention(func(ctx context.Context, m *integration.Mention) error {
 log.Fatal(http.ListenAndServe(":8080", bot))
 ```
 
-The bot serves three paths under `BaseURL` (which may have a path of its own):
+The bot serves these paths under `BaseURL` (which may have a path of its own):
 
-| Path             | Serves                                                                                                     |
-|------------------|------------------------------------------------------------------------------------------------------------|
-| `/manifest.json` | The manifest: `Manifest`'s fields, `setup_url`, `webhook_url` (webhook delivery), and the handlers' events |
-| `/setup`         | The `setup_url`: exchanges the code, saves the credentials in the store, sends the admin back              |
-| `/events`        | The `webhook_url`, with webhook delivery only: checks the signature and calls the handlers                 |
+| Path             | Serves                                                                                                                                           |
+|------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| `/manifest.json` | The manifest: `Manifest`'s fields, `setup_url`, `settings_url` (with `WithSettings`), `webhook_url` (webhook delivery), and the handlers' events |
+| `/setup`         | The `setup_url`: exchanges the code, saves the credentials in the store, sends the admin back                                                    |
+| `/settings`      | The `settings_url`, with `WithSettings` only: exchanges the code, then calls your function with the admin                                        |
+| `/events`        | The `webhook_url`, with webhook delivery only: checks the signature and calls the handlers                                                       |
 
 ### The manifest
 
@@ -79,7 +81,7 @@ The server refuses a manifest without the fields it requires: `Validate` tells w
 
 When a new manifest changes `TermsURL`, `PrivacyURL`, `License` or `Publisher`, the server tells the workspace admins.
 
-`ManifestHandler`, `SetupHandler` and `WebhookHandler` give each alone, to mount them in another router. To try it, run it behind https, then a workspace admin adds `https://hello.example.com/manifest.json` and anyone writes "@hello" in a channel the bot was added to.
+`ManifestHandler`, `SetupHandler`, `SettingsHandler` and `WebhookHandler` give each alone, to mount them in another router. To try it, run it behind https, then a workspace admin adds `https://hello.example.com/manifest.json` and anyone writes "@hello" in a channel the bot was added to.
 
 ### The same bot over the WebSocket
 
@@ -119,6 +121,24 @@ A rotated secret runs the same flow again: the new credentials replace the old o
 
 The credentials let anyone act as the bot: a store writing them anywhere should encrypt them.
 
+## Settings
+
+With `WithSettings`, workspace admins open your settings page from the integration's page in BusyPeople, and you know who they are without a sign-in of your own:
+
+```go
+bot := integration.New(manifest, store, integration.WithSettings(
+	func(w http.ResponseWriter, r *http.Request, s integration.Settings) {
+		openSession(w, s.Installation.ID, s.Admin.UserID, s.ReturnURL) // A session of yours, in a cookie.
+		http.Redirect(w, r, "/preferences", http.StatusSeeOther)
+	}))
+```
+
+1. The manifest gets a `settings_url`: `BaseURL` and `SettingsPath`. The server sends the admin's browser there with `code` (single use, 5 minutes), `installation`, `api_url` and `return_url`.
+2. The page finds the installation in the store, refuses an `api_url` other than the stored one, and exchanges the code with the installation's access token (`Client.ExchangeSettings`, also usable alone): the token only ever goes to the stored API URL.
+3. Your function gets `Settings`: the `Installation`, the `Admin` (`UserID`, `Name`, `EffectiveLocale`, `EffectiveTimeZone`) and the `ReturnURL`, back to the integration's page, which the server gives with the exchange.
+
+The code works once, so answer with a redirect to a page of your own: reloading the first one fails. Check in your session which installation it is for: an admin of one workspace is not one of the others. They were an admin when they opened the page: keep the session short. A code that is invalid, expired, used or of another installation is `ErrInvalidSettingsCode`; the page then tells the admin to open the settings from BusyPeople again. Its answers carry `Cache-Control: no-store` and `Referrer-Policy: no-referrer`, and the SDK never logs the code: keep the query out of your access logs too.
+
 ## Tokens
 
 Each `Client` gets its access tokens from the installation's `token_url` (`grant_type=client_credentials`, the id and secret in HTTP Basic), keeps the current one, and asks for a new one 5 minutes before it expires (tokens last an hour). Concurrent calls share one request. A call answered `401` renews the token and is made once more.
@@ -151,6 +171,7 @@ Each `Client` gets its access tokens from the installation's `token_url` (`grant
 | `GetMembers`                                    | `GET /workspaces/members_batch` (50 at most)                                                       | none          |
 | `ListMembers`                                   | `GET /workspaces/members` (`text`, `kind`, `Range`)                                                | none          |
 | `Me`                                            | The bot's own member                                                                               | none          |
+| `ExchangeSettings`                              | `POST /integrations/settings/exchange` (see [Settings](#settings))                                 | none          |
 | `RealtimeTicket`                                | `POST /realtime/tickets`                                                                           | none          |
 
 A `Member` tells how to write to them, without any scope: `EffectiveLocale` is their language (`fr_FR`), else the workspace's default, else `en_US`; `EffectiveTimeZone` is the time zone of their profile (`Europe/Paris`), else the workspace's, else `UTC`. `TimeZone` is their profile's alone, `nil` when they never set one. Both effective fields are empty from a server too old to send them: write in English then, with `TimeZone`, else UTC.
@@ -358,7 +379,7 @@ The bot must reach the media server: a WebSocket to its address, and UDP, or the
 
 ## Tests
 
-Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
 
 Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio on the loopback address. It is a package of its own, to compile the WebRTC library only where it is needed:
 
@@ -382,6 +403,7 @@ fake.EndCall(presence, "initiator")
 | `WithDeduper(d)`                   | 10,000 ids in memory       | Drops the events already handled                            |
 | `WithAPIURLCheck(fn)`              | https, or http on loopback | Accepts the `api_url` of a setup                            |
 | `WithOnInstall(fn)`                | None                       | Runs after a setup saved the credentials                    |
+| `WithSettings(fn)`                 | None                       | Gives the integration a [settings page](#settings)          |
 | `WithErrorHandler(fn)`             | Logs                       | Receives the handlers' errors                               |
 | `WithWebhookConcurrency(n)`        | 16                         | Webhook events handled at once; the others wait             |
 
@@ -398,7 +420,7 @@ With [`WebSocket`](#websocket) delivery, nothing has to reach your bot but the b
 
 ## Development
 
-The module is checked from the repository's root: `make sdk-lint` (`go mod tidy`, golangci-lint with the root's configuration, funclayout, licenses) and `make sdk-test` (tests with the race detector), both part of `make lint` and `make test`, so of CI. Releases are tagged `pkg/integration/vX.Y.Z`; the server's own pipeline and version ignore those tags.
+The module is checked from the repository's root: `make sdk-lint` (`go mod tidy`, golangci-lint with the root's configuration, funclayout, licenses) and `make sdk-test` (tests with the race detector), both part of `make lint` and `make test`, so of CI. The server's `Test_Settings_SDK_SQL` runs a bot of this package against the server's own routes, on a real database. Releases are tagged `pkg/integration/vX.Y.Z`; the server's own pipeline and version ignore those tags.
 
 ## Dependencies
 

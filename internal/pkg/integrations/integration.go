@@ -39,9 +39,15 @@ var (
 	// ErrNoPendingUpdate is returned when approving an integration with no
 	// update waiting.
 	ErrNoPendingUpdate = errors.New("no update waiting for approval")
-	// ErrInvalidCode is returned for a setup code unknown, expired or
-	// already used.
-	ErrInvalidCode = errors.New("invalid setup code")
+	// ErrInvalidCode is returned for a setup or settings code unknown,
+	// expired or already used.
+	ErrInvalidCode = errors.New("invalid code")
+	// ErrNoSettings is returned when opening the settings of an integration
+	// whose manifest has no settings_url.
+	ErrNoSettings = errors.New("the integration has no settings page")
+	// ErrNotSetUp is returned when opening the settings of an integration
+	// that waits for its setup.
+	ErrNotSetUp = errors.New("the integration is not set up")
 	// ErrInvalidClient is returned when an integration fails to
 	// authenticate: unknown, wrong secret, removed or not set up.
 	ErrInvalidClient = errors.New("invalid client")
@@ -131,6 +137,14 @@ func (in Integration) Mentionable() bool {
 // apart ([Instance.Availability]).
 func (in Integration) CanJoinCalls() bool {
 	return in.RemovedAt == nil && in.SetUp && in.wants(EventCallInvited)
+}
+
+// CanOpenSettings tells whether admins may open the integration's own
+// settings ([Instance.SettingsRedirect]): it is in place and set up, and its
+// manifest has a settings_url. Whether integrations work in the workspace is
+// told apart ([Instance.Availability]).
+func (in Integration) CanOpenSettings() bool {
+	return in.RemovedAt == nil && in.SetUp && in.Manifest.SettingsURL != ""
 }
 
 // Availability tells whether integrations work in a workspace: nil when

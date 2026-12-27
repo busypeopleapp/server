@@ -201,7 +201,11 @@ func (r *Resources) newUserLocale(ctx context.Context, in PostMemberInput) (repo
 	if in.Locale != nil {
 		return *in.Locale, nil
 	}
-	return r.defaultLocale(ctx, in.WorkspaceID)
+	l, err := r.wsSettings.MemberLocale(ctx, in.WorkspaceID, "")
+	if err != nil {
+		return "", fmt.Errorf("failed to read the workspace default locale: %w", err)
+	}
+	return l, nil
 }
 
 // emailDomainError is the REST error of adding a person whose email is

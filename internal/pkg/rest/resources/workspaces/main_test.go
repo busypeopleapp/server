@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 
+	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/invitations"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/resources/workspaces"
@@ -104,6 +105,10 @@ func getInstance(t testing.TB) (*workspaces.Resources, *mocks) {
 	m.wsSettings.EXPECT().String(mock.Anything, mock.Anything, workspacesettings.DefaultLocale).
 		RunAndReturn(func(context.Context, types.IDV7, workspacesettings.Key) (string, error) {
 			return cmp.Or(m.locale, "en_US"), m.localeErr
+		}).Maybe()
+	m.wsSettings.EXPECT().MemberLocale(mock.Anything, mock.Anything, mock.Anything).
+		RunAndReturn(func(_ context.Context, _ types.IDV7, own string) (repository.Locale, error) {
+			return repository.Locale(cmp.Or(own, m.locale, "en_US")), m.localeErr
 		}).Maybe()
 	instance := workspaces.New(
 		m.ws,

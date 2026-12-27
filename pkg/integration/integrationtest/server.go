@@ -71,6 +71,7 @@ type Server struct {
 	mtx           sync.Mutex
 	installations map[string]*installation
 	codes         map[string]string
+	settingsCodes map[string]settingsCode
 	tokens        map[string]token
 	tickets       map[string]string
 	members       map[string]map[string]any
@@ -114,6 +115,7 @@ func NewServer() *Server {
 		WorkspaceID:   NewID(),
 		installations: map[string]*installation{},
 		codes:         map[string]string{},
+		settingsCodes: map[string]settingsCode{},
 		tokens:        map[string]token{},
 		tickets:       map[string]string{},
 		members:       map[string]map[string]any{},
@@ -125,6 +127,7 @@ func NewServer() *Server {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /integrations/exchange", s.serveExchange)
+	mux.Handle("POST /integrations/settings/exchange", s.api("*", s.serveSettingsExchange))
 	mux.HandleFunc("POST /oauth/{slug}/token", s.serveToken)
 	mux.HandleFunc("GET /realtime", s.serveSocket)
 	mux.Handle("POST /realtime/tickets", s.api("*", s.serveTicket))
@@ -186,13 +189,7 @@ func (s *Server) SetupRedirect(setupURL, installation string) string {
 	s.mtx.Lock()
 	s.codes[code] = installation
 	s.mtx.Unlock()
-	q := "code=" + code + "&installation=" + installation + "&api_url=" + s.URL +
-		"&return_url=" + s.URL + "/workspace/integrations/" + installation
-	sep := "?"
-	if strings.Contains(setupURL, "?") {
-		sep = "&"
-	}
-	return setupURL + sep + q
+	return s.redirect(setupURL, installation, code)
 }
 
 // Credentials is the installation as the server knows it, after its

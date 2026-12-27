@@ -60,6 +60,32 @@ func (r *Resources) HandlePostExchange(ctx context.Context, in ExchangeInput) (r
 	}}, nil
 }
 
+// HandlePostSettingsExchange tells an integration who opened its settings.
+// The integration's server calls it with its access token, and the code the
+// admin's browser brought to its settings page.
+func (r *Resources) HandlePostSettingsExchange(ctx context.Context, in SettingsExchangeInput) (route.Response, error) {
+	access, ok := module.GetAccess(ctx)
+	if !ok {
+		return route.Response{}, resterrors.NewForbidden(locale.Get(ctx).Get("only an integration may call this route"))
+	}
+	a, err := r.integrations.ExchangeSettings(ctx, access, in.Code)
+	if errors.Is(err, module.ErrInvalidCode) {
+		return route.Response{}, resterrors.NewBadRequest(
+			locale.Get(ctx).Get("the settings code is invalid, expired or already used"),
+		)
+	}
+	if err != nil {
+		return route.Response{}, integrationError(ctx, err)
+	}
+	return route.Response{StatusCode: http.StatusOK, Response: SettingsAdminOutput{
+		UserID:            a.User,
+		Name:              a.Name,
+		EffectiveLocale:   string(a.Locale),
+		EffectiveTimeZone: a.TimeZone,
+		ReturnURL:         a.ReturnURL,
+	}}, nil
+}
+
 // HandleGetLogo serves an integration's logo, the copy the API keeps of
 // the one its manifest names.
 func (r *Resources) HandleGetLogo(ctx context.Context, in LogoInput) (route.Response, error) {
@@ -110,6 +136,33 @@ func (r *Resources) RegisterPublicRoutes(s *rest.Server) {
 			route.SPECS_DOC_DOMAIN,
 			"An integration's server trades the single-use code its setup page received for its credentials: its client_id (installation_id) and client_secret for the client_credentials grant at token_url, the secret signing its webhooks, and its workspace, bot, scopes and events. The secrets are given once: a new exchange replaces them. The integration is then active.",
 		)),
+	)
+	rest.AddRoute(s, ResourceID, http.MethodPost, "/settings/exchange", r.HandlePostSettingsExchange,
+		route.WithDecodeBody(),
+		route.WithResponse(http.StatusOK, &SettingsAdminOutput{},
+			loc.GetD(route.SPECS_DOC_DOMAIN, "The admin who opened the settings")),
+		route.WithResponse(
+			http.StatusBadRequest,
+			&resterrors.Error{},
+			loc.GetD(
+				route.SPECS_DOC_DOMAIN,
+				"The code is invalid, expired (after 5 minutes), already used or of another integration, or its admin no longer is one",
+			),
+		),
+		route.WithResponse(
+			http.StatusForbidden,
+			&resterrors.Error{},
+			loc.GetD(
+				route.SPECS_DOC_DOMAIN,
+				"Integrations are off (IntegrationsOff), or the caller is not an integration",
+			),
+		),
+		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Exchange a settings code")),
+		route.WithDescription(loc.GetD(
+			route.SPECS_DOC_DOMAIN,
+			"An integration's server trades, with its access token, the single-use code its settings page received for the workspace admin who opened it. No scope is needed. The integration's secret, tokens and state do not change.",
+		)),
+		route.WithAnyIntegration(),
 	)
 	rest.AddRoute(s, ResourceID, http.MethodGet, "/{id}/logo", r.HandleGetLogo,
 		route.WithResponse(http.StatusOK, &route.BinaryResponse{},

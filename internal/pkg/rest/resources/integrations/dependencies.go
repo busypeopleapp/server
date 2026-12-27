@@ -21,6 +21,8 @@ type Integrations interface {
 	RotateSecret(ctx context.Context, workspace, id, admin types.IDV7) (string, error)
 	Remove(ctx context.Context, workspace, id, admin types.IDV7) error
 	Exchange(ctx context.Context, code string) (module.Credentials, error)
+	SettingsRedirect(ctx context.Context, workspace, id, admin types.IDV7) (string, error)
+	ExchangeSettings(ctx context.Context, access module.Access, code string) (module.SettingsAdmin, error)
 	Logo(ctx context.Context, id types.IDV7, size int) ([]byte, string, error)
 	Calls(ctx context.Context, workspace, id types.IDV7, limit, offset int32) ([]module.Call, int64, error)
 	Webhooks(ctx context.Context, ids []types.IDV7) (map[types.IDV7]module.WebhookHealth, error)

@@ -146,7 +146,7 @@ go-generate: go-check
 	@echo ">> Building the generators into .bin/"
 	@go build -o .bin/ $(GENERATORS)
 	@echo ">> Generating go code.."
-	@PATH="$(CURDIR)/scripts:$$PATH" go generate busypeople.tech/server/...
+	@PATH="$(CURDIR)/scripts:$$PATH" go generate ./...
 
 # Formats the Go code with go fmt, then with golangci-lint's formatters.
 go-format: go-check
