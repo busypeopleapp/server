@@ -62,7 +62,7 @@ func Test_Resource_MemberLocaleAndTimeZone(t *testing.T) {
 
 	t.Run("an integration gets theirs, else the workspace's", func(t *testing.T) {
 		for workspaceLocale, want := range map[string]string{
-			"fr_FR": "fr_FR", "en_US": "en_US", "xx_XX": "en_US",
+			"fr_FR": "fr_FR", "en_US": "en_US",
 		} {
 			r, m := getInstance(t)
 			m.locale = workspaceLocale

@@ -70,7 +70,9 @@ func (t *tokenSource) invalidate(token string) {
 // fetch asks the token endpoint for a token: its value and lifetime.
 func (t *tokenSource) fetch(ctx context.Context) (string, time.Duration, error) {
 	form := url.Values{"grant_type": {"client_credentials"}}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.in.TokenURL, strings.NewReader(form.Encode()))
+	// G704: the token URL is the stored one, that the setup checked.
+	credentials := strings.NewReader(form.Encode())
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.in.TokenURL, credentials) //nolint:gosec // G704
 	if err != nil {
 		return "", 0, fmt.Errorf("failed to build the token request: %w", err)
 	}
@@ -78,7 +80,7 @@ func (t *tokenSource) fetch(ctx context.Context) (string, time.Duration, error) 
 	req.SetBasicAuth(url.QueryEscape(t.in.ID), url.QueryEscape(t.in.ClientSecret))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
-	resp, err := t.http.Do(req)
+	resp, err := t.http.Do(req) //nolint:gosec // G704: the stored token URL
 	if err != nil {
 		return "", 0, fmt.Errorf("failed to get an access token: %w", err)
 	}

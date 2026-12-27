@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 12:27+0100\n"
+"POT-Creation-Date: 2026-12-27 13:14+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -1414,11 +1414,11 @@ msgstr "Commentaires"
 msgid "Content"
 msgstr "Contenu"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:370
+#: internal/pkg/rest/resources/integrations/route_admin.go:409
 msgid "Create and update tasks, comment, react, move and assign"
 msgstr "Créer et modifier des tâches, commenter, réagir, déplacer et assigner"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:378
+#: internal/pkg/rest/resources/integrations/route_admin.go:417
 msgid ""
 "Create pages and folders, save new versions, comment, and choose who has "
 "access to the pages and folders it manages"
@@ -1426,7 +1426,7 @@ msgstr ""
 "Créer des pages et des dossiers, enregistrer de nouvelles versions, "
 "commenter, et choisir qui a accès aux pages et aux dossiers qu’elle gère"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:384
+#: internal/pkg/rest/resources/integrations/route_admin.go:423
 msgid "Create, update and answer events"
 msgstr "Créer et modifier des événements, et y répondre"
 
@@ -1502,7 +1502,7 @@ msgstr "Éléments"
 msgid "JWT secret must be at least 32 characters long (256 bits)"
 msgstr "le secret JWT doit contenir au moins 32 caractères (256 bits)"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:390
+#: internal/pkg/rest/resources/integrations/route_admin.go:429
 msgid ""
 "Join the calls its bot is invited to, and get the audio of the people who "
 "accept"
@@ -1572,7 +1572,7 @@ msgstr "Personnes par appel"
 msgid "Plural-Forms entry has no nplurals meta entry"
 msgstr "l'entrée Plural-Forms n'a pas de méta-entrée nplurals"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:374
+#: internal/pkg/rest/resources/integrations/route_admin.go:413
 msgid ""
 "Post and reply, react, edit or delete its own messages, and open a direct "
 "chat with a person"
@@ -1606,27 +1606,27 @@ msgstr "Projets"
 msgid "Quote"
 msgstr "Citation"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:382
+#: internal/pkg/rest/resources/integrations/route_admin.go:421
 msgid "Read calendars and their events"
 msgstr "Lire les agendas et leurs événements"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:376
+#: internal/pkg/rest/resources/integrations/route_admin.go:415
 msgid "Read pages and folders, their versions and comments"
 msgstr "Lire les pages et les dossiers, leurs versions et leurs commentaires"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:368
+#: internal/pkg/rest/resources/integrations/route_admin.go:407
 msgid ""
 "Read projects, tasks, comments, labels, milestones, sprints and activities"
 msgstr ""
 "Lire les projets, tâches, commentaires, étiquettes, jalons, sprints et "
 "activités"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:372
+#: internal/pkg/rest/resources/integrations/route_admin.go:411
 msgid "Read the channels and messages of the chats its bot is in"
 msgstr ""
 "Lire les canaux et les messages des discussions dont son bot fait partie"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:386
+#: internal/pkg/rest/resources/integrations/route_admin.go:425
 msgid "Read the workspace's files"
 msgstr "Lire les fichiers de l’espace de travail"
 
@@ -1733,7 +1733,7 @@ msgstr "UPDATE completed_at : %w"
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:388
+#: internal/pkg/rest/resources/integrations/route_admin.go:427
 msgid "Upload files and delete the ones it uploaded"
 msgstr "Envoyer des fichiers et supprimer ceux qu’elle a envoyés"
 
@@ -2261,7 +2261,7 @@ msgstr ""
 "archived doit être défini"
 
 #. %d is a number of characters
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:224
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:228
 msgid "at most %d characters"
 msgstr "%d caractères au plus"
 
@@ -2959,12 +2959,12 @@ msgstr "impossible d'ajouter la réponse : code de statut invalide : %d"
 msgid "failed to add the domain: %w"
 msgstr "impossible d’ajouter le domaine : %w"
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:298
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:302
 #, go-format
 msgid "failed to add the member to a group: %w"
 msgstr "impossible d'ajouter le membre à un groupe : %w"
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:293
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:297
 #, go-format
 msgid "failed to add the member to a project: %w"
 msgstr "impossible d'ajouter le membre à un projet : %w"
@@ -3116,7 +3116,7 @@ msgstr "échec de la création du formulaire de conversion : %w"
 msgid "failed to build the conversion request: %w"
 msgstr "échec de la création de la requête de conversion : %w"
 
-#: internal/pkg/integrations/setup.go:93
+#: internal/pkg/integrations/setup.go:298
 #, go-format
 msgid "failed to build the integration's page link: %w"
 msgstr "échec de la construction du lien vers la page de l’intégration : %w"
@@ -4677,7 +4677,7 @@ msgstr "impossible de récupérer le réglage de l'adresse expéditeur : %w"
 msgid "failed to get from name setting: %w"
 msgstr "impossible de récupérer le réglage du nom expéditeur : %w"
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:265
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:269
 #: internal/pkg/rest/resources/documents/route_start_here_teams.go:369
 #, go-format
 msgid "failed to get group: %w"
@@ -4771,7 +4771,7 @@ msgstr "impossible d’obtenir le projet par son identifiant : %w"
 #: internal/pkg/documents/access.go:422 internal/pkg/documents/access.go:485
 #: internal/pkg/documents/todos.go:268
 #: internal/pkg/mailing/handlers/project_mail.go:50
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:253
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:257
 #: internal/pkg/rest/resources/documents/access.go:150
 #: internal/pkg/rest/resources/documents/route_resolve.go:135
 #: internal/pkg/rest/resources/documents/route_start_here_teams.go:416
@@ -5057,7 +5057,12 @@ msgstr "échec de l’invitation de l’utilisateur : %w"
 msgid "failed to join a room: %w"
 msgstr "échec de l'entrée dans un salon : %w"
 
-#: internal/pkg/integrations/setup.go:98
+#: internal/pkg/integrations/settings_page.go:74
+#, go-format
+msgid "failed to keep a settings code: %w"
+msgstr "échec de la conservation d’un code de paramètres : %w"
+
+#: internal/pkg/integrations/setup.go:90
 #, go-format
 msgid "failed to keep a setup code: %w"
 msgstr "échec de la conservation d’un code de configuration : %w"
@@ -6106,11 +6111,13 @@ msgstr "impossible d'analyser le template HTML : %w"
 #: internal/pkg/rest/resources/integrations/route_admin.gen.go:178
 #: internal/pkg/rest/resources/integrations/route_admin.gen.go:205
 #: internal/pkg/rest/resources/integrations/route_admin.gen.go:232
+#: internal/pkg/rest/resources/integrations/route_admin.gen.go:259
 #: internal/pkg/rest/resources/integrations/route_calls.gen.go:42
 #: internal/pkg/rest/resources/integrations/route_deliveries.gen.go:42
 #: internal/pkg/rest/resources/integrations/route_deliveries.gen.go:73
 #: internal/pkg/rest/resources/integrations/route_public.gen.go:33
-#: internal/pkg/rest/resources/integrations/route_public.gen.go:70
+#: internal/pkg/rest/resources/integrations/route_public.gen.go:59
+#: internal/pkg/rest/resources/integrations/route_public.gen.go:96
 #: internal/pkg/rest/resources/licences/route_get.gen.go:33
 #: internal/pkg/rest/resources/mfa/route_delete_factor.gen.go:38
 #: internal/pkg/rest/resources/mfa/route_delete_reset.gen.go:38
@@ -6724,7 +6731,12 @@ msgstr "échec de la lecture d’une licence : %w"
 msgid "failed to read a logo: %w"
 msgstr "échec de la lecture d’un logo : %w"
 
-#: internal/pkg/rest/resources/workspaces/member_outputs.go:42
+#: internal/pkg/rest/resources/workspaces/member_outputs.go:31
+#, go-format
+msgid "failed to read a member's language: %w"
+msgstr "échec de la lecture de la langue d’un membre : %w"
+
+#: internal/pkg/rest/resources/workspaces/member_outputs.go:36
 #, go-format
 msgid "failed to read a member's time zone: %w"
 msgstr "échec de la lecture du fuseau horaire d'un membre : %w"
@@ -6759,12 +6771,7 @@ msgstr "échec de la lecture d’une licence vérifiée : %w"
 msgid "failed to read a room: %w"
 msgstr "échec de la lecture d'un salon : %w"
 
-#: internal/pkg/integrations/setup.go:85
-#, go-format
-msgid "failed to read a setup URL: %w"
-msgstr "échec de la lecture d’une URL de configuration : %w"
-
-#: internal/pkg/integrations/manifest.go:138
+#: internal/pkg/integrations/manifest.go:142
 #, go-format
 msgid "failed to read a stored manifest: %w"
 msgstr "échec de la lecture d’un manifeste enregistré : %w"
@@ -6795,6 +6802,21 @@ msgstr "échec de la lecture du forfait d'un espace de travail : %w"
 msgid "failed to read activity: %w"
 msgstr "échec de la lecture de l’activité : %w"
 
+#: internal/pkg/integrations/settings_page.go:110
+#, go-format
+msgid "failed to read an admin's language: %w"
+msgstr "échec de la lecture de la langue d’un administrateur : %w"
+
+#: internal/pkg/integrations/settings_page.go:114
+#, go-format
+msgid "failed to read an admin's time zone: %w"
+msgstr "échec de la lecture du fuseau horaire d’un administrateur : %w"
+
+#: internal/pkg/integrations/settings_page.go:103
+#, go-format
+msgid "failed to read an admin: %w"
+msgstr "échec de la lecture d’un administrateur : %w"
+
 #: internal/pkg/oauth/fetch.go:155
 #, go-format
 msgid "failed to read an asset: %w"
@@ -6806,7 +6828,7 @@ msgstr "échec de la lecture d’une ressource : %w"
 msgid "failed to read an image: %w"
 msgstr "impossible de lire une image : %w"
 
-#: internal/pkg/rest/resources/integrations/route_public.go:75
+#: internal/pkg/rest/resources/integrations/route_public.go:101
 #, go-format
 msgid "failed to read an integration logo: %w"
 msgstr "échec de la lecture du logo d’une intégration : %w"
@@ -6985,6 +7007,11 @@ msgstr "échec de la lecture du certificat TLS du TURN : %w"
 #, go-format
 msgid "failed to read the TURN secret: %w"
 msgstr "échec de la lecture du secret TURN : %w"
+
+#: internal/pkg/integrations/setup.go:309
+#, go-format
+msgid "failed to read the URL of an integration's page: %w"
+msgstr "échec de la lecture de l’URL d’une page de l’intégration : %w"
 
 #: internal/pkg/yamljson/yamljson.go:31
 #, go-format
@@ -7212,7 +7239,7 @@ msgstr "impossible de lire le domaine de l'instance : %w"
 msgid "failed to read the integration of a bot: %w"
 msgstr "échec de la lecture de l’intégration d’un bot : %w"
 
-#: internal/pkg/integrations/setup.go:129
+#: internal/pkg/integrations/setup.go:115
 #, go-format
 msgid "failed to read the integration's workspace: %w"
 msgstr "échec de la lecture de l’espace de travail de l’intégration : %w"
@@ -7318,7 +7345,7 @@ msgstr "échec de la lecture du réglage de métriques %s : %w"
 msgid "failed to read the migrations: %w"
 msgstr "échec de la lecture des migrations : %w"
 
-#: internal/pkg/integrations/integration.go:148
+#: internal/pkg/integrations/integration.go:162
 #, go-format
 msgid "failed to read the most integrations: %w"
 msgstr "échec de la lecture du nombre maximal d’intégrations : %w"
@@ -7494,7 +7521,7 @@ msgstr "échec de la lecture du nombre de versions conservées : %w"
 msgid "failed to read the webhook backlog: %w"
 msgstr "échec de la lecture de la file d’attente du webhook : %w"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:308
+#: internal/pkg/rest/resources/integrations/route_admin.go:343
 #, go-format
 msgid "failed to read the webhook: %w"
 msgstr "échec de la lecture du webhook : %w"
@@ -7509,7 +7536,7 @@ msgstr "échec de la lecture des webhooks : %w"
 msgid "failed to read the working hours: %w"
 msgstr "échec de la lecture des heures de travail : %w"
 
-#: internal/pkg/rest/resources/workspaces/member_outputs.go:54
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:206
 #: internal/pkg/rest/resources/users/route_post.go:184
 #, go-format
 msgid "failed to read the workspace default locale: %w"
@@ -7542,7 +7569,7 @@ msgstr ""
 #: internal/pkg/workspacesettings/get.go:172
 #: internal/pkg/workspacesettings/get.go:258
 #: internal/pkg/oauth/resources.go:173
-#: internal/pkg/integrations/integration.go:260
+#: internal/pkg/integrations/integration.go:274
 #: internal/pkg/guests/availability.go:55 internal/pkg/calendars/module.go:222
 #: internal/pkg/connections/methods.go:181
 #: internal/pkg/rest/resources/workspaces/route_get_plan.go:26
@@ -7614,14 +7641,14 @@ msgstr "échec de la lecture de l’activation des documents : %w"
 msgid "failed to read whether guest access is allowed: %w"
 msgstr "impossible de lire si l’accès invité est autorisé : %w"
 
-#: internal/pkg/integrations/integration.go:253
+#: internal/pkg/integrations/integration.go:267
 #, go-format
 msgid "failed to read whether integrations are allowed: %w"
 msgstr "impossible de vérifier si les intégrations sont autorisées : %w"
 
 #: internal/pkg/rest/resources/workspaces/bots.go:42
 #: internal/pkg/rest/resources/workspaces/route_get_members.go:116
-#: internal/pkg/rest/resources/integrations/route_admin.go:332
+#: internal/pkg/rest/resources/integrations/route_admin.go:367
 #, go-format
 msgid "failed to read whether integrations are on: %w"
 msgstr "impossible de vérifier si les intégrations sont activées : %w"
@@ -7662,7 +7689,7 @@ msgstr "échec de la lecture de la présence d’un fuseau horaire : %w"
 msgid "failed to read whether the workspace turned guest access on: %w"
 msgstr "impossible de lire si l’espace de travail a activé l’accès invité : %w"
 
-#: internal/pkg/integrations/integration.go:267
+#: internal/pkg/integrations/integration.go:281
 #, go-format
 msgid "failed to read whether the workspace turned integrations on: %w"
 msgstr ""
@@ -9045,10 +9072,11 @@ msgstr "champ GroupID : %w"
 #: internal/pkg/rest/resources/integrations/route_admin.gen.go:166
 #: internal/pkg/rest/resources/integrations/route_admin.gen.go:193
 #: internal/pkg/rest/resources/integrations/route_admin.gen.go:220
+#: internal/pkg/rest/resources/integrations/route_admin.gen.go:247
 #: internal/pkg/rest/resources/integrations/route_calls.gen.go:30
 #: internal/pkg/rest/resources/integrations/route_deliveries.gen.go:30
 #: internal/pkg/rest/resources/integrations/route_deliveries.gen.go:61
-#: internal/pkg/rest/resources/integrations/route_public.gen.go:48
+#: internal/pkg/rest/resources/integrations/route_public.gen.go:74
 #: internal/pkg/rest/resources/mfa/route_delete_factor.gen.go:26
 #: internal/pkg/rest/resources/mfa/route_delete_trusted_browser.gen.go:26
 #: internal/pkg/rest/resources/oauth/route_clients.gen.go:28
@@ -9340,7 +9368,7 @@ msgstr "champ Since : %w"
 msgid "field SinceDate: %w"
 msgstr "champ SinceDate : %w"
 
-#: internal/pkg/rest/resources/integrations/route_public.gen.go:55
+#: internal/pkg/rest/resources/integrations/route_public.gen.go:81
 #: internal/pkg/rest/resources/oauth/route_clients.gen.go:35
 #, go-format
 msgid "field Size: %w"
@@ -9942,7 +9970,7 @@ msgstr "intégration révoquée"
 msgid "integrations are off"
 msgstr "les intégrations sont désactivées"
 
-#: internal/pkg/integrations/module.go:37
+#: internal/pkg/integrations/module.go:38
 msgid "integrations is stopping"
 msgstr "arrêt des intégrations"
 
@@ -10178,7 +10206,7 @@ msgstr "visibilité de discussion invalide"
 msgid "invalid choice link: %w"
 msgstr "lien de choix invalide : %w"
 
-#: internal/pkg/oauth/oauth.go:60 internal/pkg/integrations/integration.go:47
+#: internal/pkg/oauth/oauth.go:60 internal/pkg/integrations/integration.go:53
 msgid "invalid client"
 msgstr "client invalide"
 
@@ -10186,6 +10214,7 @@ msgstr "client invalide"
 msgid "invalid client metadata"
 msgstr "métadonnées client invalides"
 
+#: internal/pkg/integrations/integration.go:44
 #: internal/pkg/guests/sessions.go:65 internal/pkg/mfa/factors.go:43
 msgid "invalid code"
 msgstr "code invalide"
@@ -10453,7 +10482,7 @@ msgstr "manifeste invalide"
 msgid "invalid max connections number: %d"
 msgstr "nombre maximal de connexions invalide : %d"
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:217
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:221
 #: internal/pkg/rest/resources/users/route_patch_names_by_id.go:44
 msgid "invalid member names"
 msgstr "noms du membre invalides"
@@ -10680,10 +10709,6 @@ msgstr "début de recherche invalide"
 msgid "invalid secondary link: %w"
 msgstr "lien secondaire invalide : %w"
 
-#: internal/pkg/integrations/integration.go:44
-msgid "invalid setup code"
-msgstr "code de configuration invalide"
-
 #: internal/pkg/signin/errors.go:47
 msgid "invalid sign-in code"
 msgstr "code de connexion invalide"
@@ -10778,7 +10803,7 @@ msgid "invalid time zone"
 msgstr "fuseau horaire invalide"
 
 #: internal/pkg/auth/one_time_token.go:25 internal/pkg/oauth/oauth.go:77
-#: internal/pkg/integrations/integration.go:49
+#: internal/pkg/integrations/integration.go:55
 #: internal/pkg/rest/middlewares/auth/integration.go:151
 #: internal/pkg/rest/middlewares/auth/module.go:147
 msgid "invalid token"
@@ -11484,7 +11509,7 @@ msgid "no such identity"
 msgstr "identité inexistante"
 
 #: internal/pkg/integrations/integration.go:24
-#: internal/pkg/rest/resources/integrations/route_admin.go:344
+#: internal/pkg/rest/resources/integrations/route_admin.go:379
 msgid "no such integration"
 msgstr "intégration inexistante"
 
@@ -11611,7 +11636,7 @@ msgstr "aucun espace de travail correspondant"
 msgid "no update waiting for approval"
 msgstr "aucune mise à jour en attente d’approbation"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:352
+#: internal/pkg/rest/resources/integrations/route_admin.go:387
 msgid "no update waits for approval"
 msgstr "aucune mise à jour n’attend d’approbation"
 
@@ -12025,7 +12050,7 @@ msgstr "ce fil n’est pas suivi"
 msgid "not found"
 msgstr "introuvable"
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:211
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:215
 #: internal/pkg/rest/resources/saas/route_workspaces.go:193
 msgid "not in a domain the workspace allows"
 msgstr "hors des domaines autorisés par l’espace de travail"
@@ -12055,7 +12080,7 @@ msgstr "non invité"
 msgid "not the current backup key"
 msgstr "pas la clé de sauvegarde actuelle"
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:219
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:223
 #: internal/pkg/rest/resources/users/route_patch_names_by_id.go:45
 msgid "not used in this workspace"
 msgstr "non utilisé dans cet espace de travail"
@@ -12121,6 +12146,10 @@ msgid "only a workspace admin can pin the pages to read first"
 msgstr ""
 "seul un administrateur de l'espace de travail peut épingler les pages à lire "
 "en premier"
+
+#: internal/pkg/rest/resources/integrations/route_public.go:69
+msgid "only an integration may call this route"
+msgstr "seule une intégration peut appeler cette route"
 
 #: internal/pkg/rest/resources/users/route_onboarding.go:99
 #: internal/pkg/rest/resources/users/route_onboarding.go:100
@@ -12507,7 +12536,7 @@ msgid "requests in progress were cut: %w"
 msgstr "des requêtes en cours ont été interrompues : %w"
 
 #: internal/pkg/rest/resources/workspaces/route_patch.go:30
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:226
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:230
 #: internal/pkg/rest/resources/users/route_post.go:165
 msgid "required"
 msgstr "obligatoire"
@@ -13130,6 +13159,19 @@ msgstr "les métadonnées du fournisseur d’identité n’ont pas pu être lues
 msgid "the identity provider's metadata is required"
 msgstr "les métadonnées du fournisseur d’identité sont requises"
 
+#: internal/pkg/integrations/integration.go:47
+#: internal/pkg/rest/resources/integrations/route_admin.go:389
+msgid "the integration has no settings page"
+msgstr "l’intégration n’a pas de page de paramètres"
+
+#: internal/pkg/integrations/integration.go:50
+msgid "the integration is not set up"
+msgstr "l’intégration n’est pas configurée"
+
+#: internal/pkg/rest/resources/integrations/route_admin.go:391
+msgid "the integration is not set up yet"
+msgstr "l’intégration n’est pas encore configurée"
+
 #: internal/pkg/rest/middlewares/auth/integration.go:121
 msgid "the integration made too many calls this minute"
 msgstr "l’intégration a fait trop d’appels cette minute"
@@ -13138,7 +13180,7 @@ msgstr "l’intégration a fait trop d’appels cette minute"
 msgid "the integration's token is for another workspace"
 msgstr "le jeton de l’intégration est pour un autre espace de travail"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:354
+#: internal/pkg/rest/resources/integrations/route_admin.go:393
 msgid "the integration's webhook is not paused"
 msgstr "le webhook de l’intégration n’est pas en pause"
 
@@ -13277,6 +13319,10 @@ msgstr "la route a déjà une portée d’intégration"
 msgid "the service account's password is required"
 msgstr "le mot de passe du compte de service est requis"
 
+#: internal/pkg/rest/resources/integrations/route_public.go:74
+msgid "the settings code is invalid, expired or already used"
+msgstr "le code de paramètres est invalide, expiré ou déjà utilisé"
+
 #: internal/pkg/rest/resources/integrations/route_public.go:43
 msgid "the setup code is invalid, expired or already used"
 msgstr "le code de configuration est invalide, expiré ou déjà utilisé"
@@ -13305,7 +13351,7 @@ msgstr "l’utilisateur n’est pas membre de cet espace de travail"
 msgid "the workspace already added this domain"
 msgstr "l’espace de travail a déjà ajouté ce domaine"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:348
+#: internal/pkg/rest/resources/integrations/route_admin.go:383
 msgid "the workspace already has this integration"
 msgstr "l’espace de travail a déjà cette intégration"
 
@@ -13321,7 +13367,7 @@ msgstr "l’espace de travail n’a pas la base documentaire"
 msgid "the workspace does not use profile pictures"
 msgstr "l'espace de travail n'utilise pas les photos de profil"
 
-#: internal/pkg/rest/resources/integrations/route_admin.go:346
+#: internal/pkg/rest/resources/integrations/route_admin.go:381
 msgid "the workspace has as many integrations as it may"
 msgstr "l’espace de travail a atteint son nombre maximal d’intégrations"
 
@@ -13422,7 +13468,7 @@ msgstr "ce commentaire a déjà 50 réactions différentes"
 msgid "this content cannot be drawn"
 msgstr "ce contenu ne peut pas être dessiné"
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:210
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:214
 msgid "this email address is not in a domain the workspace allows"
 msgstr ""
 "cette adresse e-mail n’est pas dans un domaine autorisé par l’espace de "
@@ -13462,7 +13508,7 @@ msgstr "cette identité a changé ; comparez à nouveau les codes de sécurité"
 msgid "this integration has no folder"
 msgstr "cette intégration n’a pas de dossier"
 
-#: internal/pkg/rest/resources/integrations/route_public.go:72
+#: internal/pkg/rest/resources/integrations/route_public.go:98
 msgid "this integration has no logo"
 msgstr "cette intégration n’a pas de logo"
 
@@ -13797,8 +13843,8 @@ msgstr "fonctionnalité inconnue"
 msgid "unknown feature, see GET /plans/features"
 msgstr "fonctionnalité inconnue, voir GET /plans/features"
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:261
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:262
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:265
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:266
 msgid "unknown group"
 msgstr "groupe inconnu"
 
@@ -13857,8 +13903,8 @@ msgstr "type de nœud ou de marque inconnu"
 msgid "unknown onboarding step"
 msgstr "étape d'accueil inconnue"
 
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:249
-#: internal/pkg/rest/resources/workspaces/route_post_members.go:250
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:253
+#: internal/pkg/rest/resources/workspaces/route_post_members.go:254
 msgid "unknown or archived project"
 msgstr "projet inconnu ou archivé"
 
@@ -15204,7 +15250,7 @@ msgctxt "setting category description"
 msgid "Email delivery and SMTP settings"
 msgstr "Paramètres d'envoi d'e-mails et SMTP"
 
-#: internal/pkg/workspacesettings/general.go:86
+#: internal/pkg/workspacesettings/general.go:103
 msgctxt "setting category description"
 msgid "General settings of the workspace"
 msgstr "Paramètres généraux de l'espace de travail"
@@ -15491,7 +15537,7 @@ msgctxt "setting category title"
 msgid "Working hours"
 msgstr "Heures de travail"
 
-#: internal/pkg/workspacesettings/general.go:85
+#: internal/pkg/workspacesettings/general.go:102
 msgctxt "setting category title"
 msgid "Workspace"
 msgstr "Espace de travail"
@@ -16020,7 +16066,7 @@ msgstr ""
 "L’administration de l’instance exige une session qui a passé un second "
 "facteur. Vous devez avoir votre propre second facteur pour l’activer"
 
-#: internal/pkg/workspacesettings/general.go:98
+#: internal/pkg/workspacesettings/general.go:115
 msgctxt "setting description"
 msgid ""
 "Language of the accounts created when inviting people to the workspace (e.g. "
@@ -16311,7 +16357,7 @@ msgstr ""
 "Les membres connectent des applications d’IA (Claude, ChatGPT, Cursor...) à "
 "l’espace de travail via MCP"
 
-#: internal/pkg/workspacesettings/general.go:106
+#: internal/pkg/workspacesettings/general.go:123
 msgctxt "setting description"
 msgid ""
 "Members have a civility (Mr, Ms, Dr...). Turned off, none can be set or "
@@ -16321,7 +16367,7 @@ msgstr ""
 "être définie ni affichée ; celles déjà définies sont conservées jusqu'à sa "
 "réactivation"
 
-#: internal/pkg/workspacesettings/general.go:114
+#: internal/pkg/workspacesettings/general.go:131
 msgctxt "setting description"
 msgid ""
 "Members have a nickname. Turned off, none can be set or shown; the ones set "
@@ -16330,7 +16376,7 @@ msgstr ""
 "Les membres ont un surnom. Désactivé, aucun ne peut être défini ni affiché ; "
 "ceux déjà définis sont conservés jusqu'à sa réactivation"
 
-#: internal/pkg/workspacesettings/general.go:122
+#: internal/pkg/workspacesettings/general.go:139
 msgctxt "setting description"
 msgid ""
 "Members have a profile picture. Turned off, none can be set or shown; the "
@@ -17033,7 +17079,7 @@ msgctxt "setting title"
 msgid "Check timeout"
 msgstr "Délai d’une vérification"
 
-#: internal/pkg/workspacesettings/general.go:105
+#: internal/pkg/workspacesettings/general.go:122
 msgctxt "setting title"
 msgid "Civility"
 msgstr "Civilité"
@@ -17069,7 +17115,7 @@ msgctxt "setting title"
 msgid "Database ping timeout"
 msgstr "Délai du ping de la base de données"
 
-#: internal/pkg/workspacesettings/general.go:97
+#: internal/pkg/workspacesettings/general.go:114
 msgctxt "setting title"
 msgid "Default language"
 msgstr "Langue par défaut"
@@ -17388,7 +17434,7 @@ msgctxt "setting title"
 msgid "Most versions kept"
 msgstr "Versions conservées au maximum"
 
-#: internal/pkg/workspacesettings/general.go:113
+#: internal/pkg/workspacesettings/general.go:130
 msgctxt "setting title"
 msgid "Nicknames"
 msgstr "Surnoms"
@@ -17477,7 +17523,7 @@ msgctxt "setting title"
 msgid "Private chats recovery"
 msgstr "Récupération des discussions privées"
 
-#: internal/pkg/workspacesettings/general.go:121
+#: internal/pkg/workspacesettings/general.go:138
 msgctxt "setting title"
 msgid "Profile pictures"
 msgstr "Photos de profil"
@@ -17913,6 +17959,13 @@ msgid "value must have at most %d character"
 msgid_plural "value must have at most %d characters"
 msgstr[0] "la valeur doit avoir au plus %d caractère"
 msgstr[1] "la valeur doit avoir au plus %d caractères"
+
+#, go-format
+#~ msgid "failed to read a setup URL: %w"
+#~ msgstr "échec de la lecture d’une URL de configuration : %w"
+
+#~ msgid "invalid setup code"
+#~ msgstr "code de configuration invalide"
 
 #~ msgid "Create pages, save new versions and comment"
 #~ msgstr "Créer des pages, enregistrer de nouvelles versions et commenter"

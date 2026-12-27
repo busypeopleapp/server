@@ -81,6 +81,16 @@ func WithOnInstall(fn func(ctx context.Context, in Installation) error) Option {
 	return func(o *options) { o.onInstall = fn }
 }
 
+// WithSettings gives the integration a settings page ([SettingsPath], the
+// manifest's settings_url): workspace admins open it from the integration's
+// page in BusyPeople. fn is called once the server told who the admin is,
+// and writes the answer: usually it opens a session of the integration's own
+// (a cookie), then redirects to a URL without the code, which works once.
+// See [Settings].
+func WithSettings(fn func(w http.ResponseWriter, r *http.Request, s Settings)) Option {
+	return func(o *options) { o.onSettings = fn }
+}
+
 // WithErrorHandler sets what is called with a handler's error; the
 // default logs them. A webhook still answers 200 after an error, unless
 // it wraps [ErrRetry].
@@ -104,6 +114,7 @@ type options struct {
 	deduper          Deduper
 	checkAPIURL      func(string) error
 	onInstall        func(context.Context, Installation) error
+	onSettings       func(http.ResponseWriter, *http.Request, Settings)
 	onError          func(context.Context, *Event, error)
 	concurrency      int
 }

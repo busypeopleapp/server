@@ -3,12 +3,14 @@ package integrations
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
 	"busypeople.tech/server/internal/pkg/adminlogs"
 	"busypeople.tech/server/internal/pkg/broker"
 	"busypeople.tech/server/internal/pkg/broker/messages"
+	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/notifications"
 	"busypeople.tech/server/internal/pkg/oauth"
 	"busypeople.tech/server/internal/pkg/plans"
@@ -88,6 +90,11 @@ type Users interface {
 	Create(ctx context.Context, params users.CreateParams, withTX ...pgx.Tx) (users.User, error)
 }
 
+// WorkHours gives the time zone that applies to a member.
+type WorkHours interface {
+	Location(ctx context.Context, workspace types.IDV7, zone *string) (*time.Location, error)
+}
+
 // Workspaces is the subset of the workspaces handler used by
 // integrations.
 type Workspaces interface {
@@ -96,6 +103,7 @@ type Workspaces interface {
 	TouchBot(ctx context.Context, workspace, user types.IDV7, tx ...pgx.Tx) error
 	RemoveMember(ctx context.Context, workspace, user types.IDV7, admin *types.IDV7, tx ...pgx.Tx) error
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (workspaces.Workspace, error)
+	GetMember(ctx context.Context, workspace, user types.IDV7, tx ...pgx.Tx) (workspaces.WorkspaceMember, error)
 	BuildLink(ctx context.Context, workspace types.NullIDV7, relativeLink string, tx ...pgx.Tx) (string, error)
 }
 
@@ -111,4 +119,5 @@ type WebhookSender interface {
 type WorkspaceSettings interface {
 	Bool(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (bool, error)
 	Int(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (int64, error)
+	MemberLocale(ctx context.Context, workspace types.IDV7, locale string) (repository.Locale, error)
 }

@@ -45,6 +45,10 @@ var (
 	// ErrPageLiveEdited tells members edit the page, or another
 	// integration writes it live: it cannot be written live now.
 	ErrPageLiveEdited = errors.New("the page is being edited")
+	// ErrInvalidSettingsCode tells a settings code cannot be exchanged
+	// ([Client.ExchangeSettings]): it is unknown, expired, already used or of
+	// another installation, or who opened the settings no longer is an admin.
+	ErrInvalidSettingsCode = errors.New("the settings code is invalid, expired or already used")
 	// ErrInvalidManifest tells a [Manifest] lacks a field the server
 	// requires ([Manifest.Validate]).
 	ErrInvalidManifest = errors.New("invalid manifest")

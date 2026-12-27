@@ -16,3 +16,6 @@ packages:
     config:
       recursive: true
       dir: testhelpers/mocks{{ trimPrefix .InterfaceDirRelative "internal/pkg" }}
+      # The SDK is a module of its own, that the root requires for a test.
+      exclude:
+        - integration

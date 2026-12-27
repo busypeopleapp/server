@@ -126,7 +126,8 @@ func (c *Client) send(
 	if body != nil {
 		reader = bytes.NewReader(body)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.in.APIURL+path, reader)
+	// G704: the API URL is the stored one, that the setup checked.
+	req, err := http.NewRequestWithContext(ctx, method, c.in.APIURL+path, reader) //nolint:gosec // G704
 	if err != nil {
 		return fmt.Errorf("failed to build the request: %w", err)
 	}
@@ -136,7 +137,7 @@ func (c *Client) send(
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	resp, err := c.opts.http.Do(req)
+	resp, err := c.opts.http.Do(req) //nolint:gosec // G704: the stored API URL
 	if err != nil {
 		return fmt.Errorf("failed to call %s %s: %w", method, path, err)
 	}

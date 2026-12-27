@@ -27,6 +27,7 @@ import (
 	"busypeople.tech/server/internal/pkg/realtime"
 	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/internal/pkg/users"
+	"busypeople.tech/server/internal/pkg/workhours"
 	"busypeople.tech/server/internal/pkg/workspaces"
 	"busypeople.tech/server/internal/pkg/workspacesettings"
 	"busypeople.tech/server/pkg/types"
@@ -57,6 +58,7 @@ var Module = fx.Module("integrations",
 			new(*users.Instance),
 			new(*workspaces.Instance),
 			new(*workspacesettings.Instance),
+			new(*workhours.Instance),
 		),
 	)),
 	fx.Provide(newFetcher),
@@ -81,6 +83,7 @@ type Instance struct {
 	users          Users
 	workspaces     Workspaces
 	wsSettings     WorkspaceSettings
+	workHours      WorkHours
 	pages          Pages
 	calendarEvents CalendarEvents
 	fetcher        Fetcher
@@ -122,6 +125,7 @@ func New(
 	u Users,
 	w Workspaces,
 	ws WorkspaceSettings,
+	hours WorkHours,
 	pages Pages,
 	calendarEvents CalendarEvents,
 	fetcher Fetcher,
@@ -142,6 +146,7 @@ func New(
 		users:          u,
 		workspaces:     w,
 		wsSettings:     ws,
+		workHours:      hours,
 		pages:          pages,
 		calendarEvents: calendarEvents,
 		fetcher:        fetcher,

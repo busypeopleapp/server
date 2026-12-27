@@ -80,30 +80,16 @@ func (i *Instance) SetupRedirect(ctx context.Context, workspace, id types.IDV7) 
 	if err != nil {
 		return "", err
 	}
-	u, err := url.Parse(in.Manifest.SetupURL)
+	back, err := i.pageLink(ctx, workspace, id)
 	if err != nil {
-		return "", fmt.Errorf("failed to read a setup URL: %w", err)
-	}
-	back, err := i.workspaces.BuildLink(
-		ctx,
-		types.NewNullIDV7FromIDV7(&workspace),
-		"/workspace/integrations/"+id.String(),
-	)
-	if err != nil {
-		return "", fmt.Errorf("failed to build the integration's page link: %w", err)
+		return "", err
 	}
 	code := randomToken(secretBytes)
 	if err = i.cache.Set(ctx, setupCodeKey(code), setupCode{Integration: id, Workspace: workspace},
 		SetupCodeLifetime); err != nil {
 		return "", fmt.Errorf("failed to keep a setup code: %w", err)
 	}
-	q := u.Query()
-	q.Set("code", code)
-	q.Set("installation", id.String())
-	q.Set("api_url", string(i.publicURL))
-	q.Set("return_url", back)
-	u.RawQuery = q.Encode()
-	return u.String(), nil
+	return i.redirect(in.Manifest.SetupURL, id, code, back)
 }
 
 // Exchange trades a setup code for the integration's credentials, once:
@@ -298,4 +284,35 @@ func (i *Instance) Authenticate(ctx context.Context, token string) (Access, erro
 // never holds a usable code.
 func setupCodeKey(code string) string {
 	return "integration_setup:" + hex.EncodeToString(hashToken(code))
+}
+
+// pageLink is the integration's page in the web app: where its own pages
+// send the admin back.
+func (i *Instance) pageLink(ctx context.Context, workspace, id types.IDV7) (string, error) {
+	back, err := i.workspaces.BuildLink(
+		ctx,
+		types.NewNullIDV7FromIDV7(&workspace),
+		"/workspace/integrations/"+id.String(),
+	)
+	if err != nil {
+		return "", fmt.Errorf("failed to build the integration's page link: %w", err)
+	}
+	return back, nil
+}
+
+// redirect is a page of an integration (its setup or its settings) with
+// what it needs in its query: a code, the integration's id, the API's URL
+// and where to send the admin back.
+func (i *Instance) redirect(page string, id types.IDV7, code, back string) (string, error) {
+	u, err := url.Parse(page)
+	if err != nil {
+		return "", fmt.Errorf("failed to read the URL of an integration's page: %w", err)
+	}
+	q := u.Query()
+	q.Set("code", code)
+	q.Set("installation", id.String())
+	q.Set("api_url", string(i.publicURL))
+	q.Set("return_url", back)
+	u.RawQuery = q.Encode()
+	return u.String(), nil
 }

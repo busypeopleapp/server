@@ -105,6 +105,19 @@ func (r *Resources) HandlePostSetup(ctx context.Context, in IDInput) (route.Resp
 	return route.Response{StatusCode: http.StatusOK, Response: SetupRedirectOutput{SetupRedirect: redirect}}, nil
 }
 
+// HandlePostSettings gives where an admin changes an integration's own
+// settings.
+func (r *Resources) HandlePostSettings(ctx context.Context, in IDInput) (route.Response, error) {
+	redirect, err := r.integrations.SettingsRedirect(ctx, in.WorkspaceID, in.ID, in.Session.User)
+	if err != nil {
+		return route.Response{}, integrationError(ctx, err)
+	}
+	return route.Response{
+		StatusCode: http.StatusOK,
+		Response:   SettingsRedirectOutput{SettingsRedirect: redirect},
+	}, nil
+}
+
 // HandlePostSecret rotates an integration's secret, and gives where to set
 // it up again.
 func (r *Resources) HandlePostSecret(ctx context.Context, in IDInput) (route.Response, error) {
@@ -218,6 +231,7 @@ func (r *Resources) RegisterAdminRoutes(s *rest.Server) {
 		)),
 	)
 	r.registerAdminItemRoutes(s)
+	r.registerSettingsRoute(s)
 	r.registerDeliveryRoutes(s)
 }
 
@@ -297,6 +311,27 @@ func (r *Resources) registerAdminItemRoutes(s *rest.Server) {
 	)
 }
 
+// registerSettingsRoute registers the route opening an integration's own
+// settings.
+func (r *Resources) registerSettingsRoute(s *rest.Server) {
+	loc := i18n.DefaultLocale
+	rest.AddRoute(s, ResourceID, http.MethodPost, "/{id}/settings", r.HandlePostSettings,
+		route.WithResponse(http.StatusOK, &SettingsRedirectOutput{},
+			loc.GetD(route.SPECS_DOC_DOMAIN, "Where to change its settings")),
+		route.WithResponse(http.StatusNotFound, &resterrors.Error{},
+			loc.GetD(route.SPECS_DOC_DOMAIN, "No such integration in the workspace")),
+		route.WithResponse(http.StatusForbidden, &resterrors.Error{},
+			loc.GetD(route.SPECS_DOC_DOMAIN, "Integrations are off (IntegrationsOff)")),
+		route.WithResponse(http.StatusConflict, &resterrors.Error{},
+			loc.GetD(route.SPECS_DOC_DOMAIN, "Its manifest has no settings_url, or it is not set up yet")),
+		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Open an integration's settings")),
+		route.WithDescription(loc.GetD(
+			route.SPECS_DOC_DOMAIN,
+			"Where the admin changes the integration's own settings, on its site: its settings_url with a single-use code that tells the integration who they are. Nothing else changes: its secret, tokens and state stay.",
+		)),
+	)
+}
+
 // integrationResponse answers an integration, with its state.
 func (r *Resources) integrationResponse(ctx context.Context, i module.Integration) (route.Response, error) {
 	availability, err := r.availability(ctx, i.Workspace)
@@ -350,6 +385,10 @@ func integrationError(ctx context.Context, err error) error {
 		return resterrors.NewManifestChanged()
 	case errors.Is(err, module.ErrNoPendingUpdate):
 		return resterrors.NewConflict(loc.Get("no update waits for approval"))
+	case errors.Is(err, module.ErrNoSettings):
+		return resterrors.NewConflict(loc.Get("the integration has no settings page"))
+	case errors.Is(err, module.ErrNotSetUp):
+		return resterrors.NewConflict(loc.Get("the integration is not set up yet"))
 	case errors.Is(err, module.ErrWebhooksNotPaused):
 		return resterrors.NewConflict(loc.Get("the integration's webhook is not paused"))
 	case errors.As(err, &invalid):

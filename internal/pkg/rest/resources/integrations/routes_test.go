@@ -492,3 +492,88 @@ func Test_Resources_HandleGetScopes(t *testing.T) {
 		assert.NotEqual(t, string(s), out.List[n].Description, "every scope is described")
 	}
 }
+
+func Test_Resources_HandlePostSettings(t *testing.T) {
+	ws, admin, id := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+	in := integrations.IDInput{AuthenticatedWorkspaceAdmin: adminIn(ws, admin), ID: id}
+
+	r, m := getInstance(t)
+	m.On("SettingsRedirect", mock.Anything, ws, id, admin).Return("https://bot.example/settings?code=c", nil).Once()
+	resp, err := r.HandlePostSettings(t.Context(), in)
+	require.NoError(t, err)
+	assert.Equal(t, integrations.SettingsRedirectOutput{SettingsRedirect: "https://bot.example/settings?code=c"},
+		resp.Response)
+
+	for _, tc := range []struct {
+		err  error
+		want resterrors.ErrorType
+	}{
+		{module.ErrNoSuchIntegration, resterrors.NotFound},
+		{module.ErrNoSettings, resterrors.Conflict},
+		{module.ErrNotSetUp, resterrors.Conflict},
+		{&module.UnavailableError{By: module.StoppedByPlan}, resterrors.IntegrationsOff},
+	} {
+		m.On("SettingsRedirect", mock.Anything, ws, id, admin).Return("", tc.err).Once()
+		_, err = r.HandlePostSettings(t.Context(), in)
+		assertRESTError(t, err, tc.want)
+	}
+}
+
+func Test_Resources_HandlePostSettingsExchange(t *testing.T) {
+	access := module.Access{Integration: types.NewIDV7Random(), Workspace: types.NewIDV7Random()}
+	ctx := module.WithAccess(t.Context(), access)
+	in := integrations.SettingsExchangeInput{Code: "code"}
+	user := types.NewIDV7Random()
+
+	r, m := getInstance(t)
+	m.On("ExchangeSettings", mock.Anything, access, "code").Return(module.SettingsAdmin{
+		User: user, Name: "Alice Martin", Locale: "fr_FR", TimeZone: "Europe/Paris", ReturnURL: "https://app.example/i",
+	}, nil).Once()
+	resp, err := r.HandlePostSettingsExchange(ctx, in)
+	require.NoError(t, err)
+	assert.Equal(t, integrations.SettingsAdminOutput{
+		UserID: user, Name: "Alice Martin", EffectiveLocale: "fr_FR", EffectiveTimeZone: "Europe/Paris",
+		ReturnURL: "https://app.example/i",
+	}, resp.Response)
+
+	m.On("ExchangeSettings", mock.Anything, access, "code").Return(module.SettingsAdmin{}, module.ErrInvalidCode).Once()
+	_, err = r.HandlePostSettingsExchange(ctx, in)
+	assertRESTError(t, err, resterrors.BadRequest)
+
+	_, err = r.HandlePostSettingsExchange(t.Context(), in)
+	assertRESTError(t, err, resterrors.Forbidden)
+}
+
+func Test_Resources_CanOpenSettings(t *testing.T) {
+	ws := types.NewIDV7Random()
+	for name, tc := range map[string]struct {
+		edit func(in *module.Integration)
+		off  error
+		want bool
+	}{
+		"set up, with settings": {want: true},
+		"no settings_url":       {edit: func(in *module.Integration) { in.Manifest.SettingsURL = "" }},
+		"not set up":            {edit: func(in *module.Integration) { in.SetUp = false }},
+		"integrations off":      {off: &module.UnavailableError{By: module.StoppedByWorkspace}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r, m := getInstance(t)
+			in := testIntegration(ws)
+			in.SetUp, in.Manifest.SettingsURL = true, "https://bot.example/settings"
+			if tc.edit != nil {
+				tc.edit(&in)
+			}
+			m.On("Get", mock.Anything, ws, in.ID).Return(in, nil).Once()
+			m.On("Availability", mock.Anything, ws).Return(tc.off).Once()
+			m.On("Webhooks", mock.Anything, mock.Anything).Return(nil, nil).Once()
+			resp, err := r.HandleGetIntegration(t.Context(), integrations.IDInput{
+				AuthenticatedWorkspaceAdmin: adminIn(ws, types.NewIDV7Random()), ID: in.ID,
+			})
+			require.NoError(t, err)
+			out, ok := resp.Response.(integrations.IntegrationOutput)
+			require.True(t, ok)
+			assert.Equal(t, tc.want, out.CanOpenSettings)
+			assert.Equal(t, in.Manifest.SettingsURL, out.SettingsURL)
+		})
+	}
+}

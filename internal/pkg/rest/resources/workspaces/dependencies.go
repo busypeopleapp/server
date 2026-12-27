@@ -12,6 +12,7 @@ import (
 	"busypeople.tech/server/internal/pkg/chats"
 	"busypeople.tech/server/internal/pkg/connections"
 	"busypeople.tech/server/internal/pkg/customemoji"
+	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/domains"
 	"busypeople.tech/server/internal/pkg/erasures"
 	"busypeople.tech/server/internal/pkg/groups"
@@ -82,6 +83,7 @@ type InstanceSettings interface {
 type WorkspaceSettings interface {
 	List(ctx context.Context, workspace types.IDV7) ([]workspacesettings.Setting, error)
 	String(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (string, error)
+	MemberLocale(ctx context.Context, workspace types.IDV7, locale string) (repository.Locale, error)
 	Set(
 		ctx context.Context,
 		workspace types.IDV7,

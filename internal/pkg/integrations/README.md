@@ -54,6 +54,7 @@ A JSON object, at most 64 KiB, fetched by [`oauth.HTTPFetcher`](../oauth/README.
 | `pricing`           |                | `free`, `freemium` or `paid`                                                                                                 |
 | `data_location`     |                | The countries it keeps its data in: ISO 3166-1 alpha-2 codes (`FR`, `US`), at most 20                                        |
 | `setup_url`         | yes            | https: where admins set the integration up                                                                                   |
+| `settings_url`      |                | https: where admins change its own settings, on its site ([Settings](#settings))                                             |
 | `webhook_url`       |                | https: where [events are delivered](#webhooks)                                                                               |
 | `scopes`            | yes            | At least one of [the scopes](#scopes)                                                                                        |
 | `events`            |                | [Events](#scopes) the scopes allow                                                                                           |
@@ -91,6 +92,17 @@ Admins cannot manage a bot as a person (admin rights, names, picture, invitation
 5. `IssueToken` (the `client_credentials` grant) gives it an access token of an hour; `Authenticate` reads one.
 
 `RotateSecret` drops the secret and tokens at once: the integration stops until it is set up again. `Remove` drops them too, and removes its bot from the workspace.
+
+### Settings
+
+An integration with a `settings_url` has settings of its own, on its site, which a workspace admin opens from BusyPeople:
+
+1. `SettingsRedirect` gives the `settings_url` with `code` (single use, 5 minutes), `installation`, `api_url` and `return_url`, as the setup's. Refused without a `settings_url` (`ErrNoSettings`), before the setup is done (`ErrNotSetUp`) and while integrations are off (`ErrUnavailable`); `Integration.CanOpenSettings` tells the first two.
+2. The integration's server calls `ExchangeSettings` with the code and its access token: it gets who the admin is (id, name, effective language and time zone) and the `return_url`.
+
+The exchange changes nothing: the secrets, the tokens and the state stay. `ErrInvalidCode` refuses a code that is unknown, expired, used, or whose admin is no longer an active admin of the workspace, and one given with the token of another integration, which does not use it up. Two exchanges at once give the admin to one of them. The code is stored hashed, apart from the setup codes: neither works as the other. The code and the redirect are never logged.
+
+Like the other URLs, a new `settings_url` applies as soon as the manifest is read again, without an approval.
 
 ## API calls
 
@@ -399,14 +411,15 @@ Each change publishes an `IntegrationChanged` [broker](../broker/README.md) mess
 | [`Realtime`](../realtime/README.md)                   | Checks the integrations' sockets with `CheckSocket` (`SetIntegrationChecker`)                                                                                |
 | [`Settings`](../settings/README.md)                   | The instance switch, the call history's retention, private webhooks                                                                                          |
 | [`Users`](../users/README.md)                         | Bot users                                                                                                                                                    |
-| [`Workspaces`](../workspaces/README.md)               | Bot membership, names, links                                                                                                                                 |
-| [`WorkspaceSettings`](../workspacesettings/README.md) | The workspace switch and limits                                                                                                                              |
+| [`Workspaces`](../workspaces/README.md)               | Bot membership, names, links; the admins opening settings                                                                                                    |
+| [`WorkspaceSettings`](../workspacesettings/README.md) | The workspace switch and limits; the language of the admins opening settings                                                                                 |
+| [`WorkHours`](../workhours/README.md)                 | The time zone of the admins opening settings                                                                                                                 |
 | `Pages`                                               | Pages as a bot sees them, and the folder of an integration that writes pages, kept in sync at each change of it ([botviews](botviews/README.md))             |
 | `CalendarEvents`                                      | Calendar events as a bot sees them ([botviews](botviews/README.md))                                                                                          |
 | `Fetcher`                                             | Manifests and logos (`oauth.HTTPFetcher`)                                                                                                                    |
 | `WebhookSender`                                       | Posts the webhooks (`HTTPWebhookSender`)                                                                                                                     |
 | `settings.SensitiveKey`                               | Derives the signing secrets                                                                                                                                  |
 | `PublicURL`                                           | `REST_PUBLIC_URL` without its trailing slash, for the API and token URLs (provided by the [integrations resource](../rest/resources/integrations/README.md)) |
-| [`cachestore.Storer`](../cachestore/README.md)        | Setup codes, call counts; whether a workspace has integrations                                                                                               |
+| [`cachestore.Storer`](../cachestore/README.md)        | Setup and settings codes, call counts; whether a workspace has integrations                                                                                  |
 | [`db.Handler`](../db/README.md)                       | Integrations, their tokens, calls, events and deliveries                                                                                                     |
 | `*zap.Logger`                                         | Structured logging                                                                                                                                           |
