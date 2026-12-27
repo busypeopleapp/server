@@ -45,6 +45,9 @@ type fakeCall struct {
 	// joins are those made, renewals included.
 	joins []CallJoin
 	over  bool
+	// refused tells the bot refused the invitation, and reason why.
+	refused bool
+	reason  map[string]string
 }
 
 // SetCallMedia sets the media server of the calls.
@@ -135,6 +138,17 @@ func (s *Server) CallJoins(presence string) []CallJoin {
 	return nil
 }
 
+// CallRefused returns the reason that who invited a bot to a call is told, nil
+// without one, and whether the bot refused the invitation.
+func (s *Server) CallRefused(presence string) (map[string]string, bool) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	if c := s.calls[presence]; c != nil {
+		return maps.Clone(c.reason), c.refused
+	}
+	return nil, false
+}
+
 // InCall tells a bot joined a call, and is still in it.
 func (s *Server) InCall(presence string) bool {
 	s.mtx.Lock()
@@ -149,6 +163,7 @@ func (s *Server) routeCalls(mux *http.ServeMux) {
 	mux.Handle("GET /calls/bots/{id}", s.api("calls:read", s.serveCall))
 	mux.Handle("POST /calls/bots/{id}/join", s.api("calls:read", s.serveJoin))
 	mux.Handle("POST /calls/bots/{id}/leave", s.api("calls:read", s.serveLeave))
+	mux.Handle("POST /calls/bots/{id}/refuse", s.api("calls:read", s.serveRefuse))
 }
 
 // serveCalls lists the calls a bot is invited to or in.
@@ -229,6 +244,26 @@ func (s *Server) serveLeave(w http.ResponseWriter, r *http.Request) {
 		media.Close(id, 4403, "left")
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// serveRefuse refuses an invitation, or takes a bot that joined out of the
+// call.
+func (s *Server) serveRefuse(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Reason map[string]string `json:"reason"`
+	}
+	if json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&in) != nil ||
+		len(in.Reason) > 0 && in.Reason["en_US"] == "" {
+		writeError(w, http.StatusUnprocessableEntity, "InvalidRequest")
+		return
+	}
+	s.mtx.Lock()
+	c := s.calls[r.PathValue("id")]
+	if c != nil && c.installation == caller(r).ID && !c.over && len(c.joins) == 0 {
+		c.refused, c.reason = true, in.Reason
+	}
+	s.mtx.Unlock()
+	s.serveLeave(w, r)
 }
 
 // presence is the bot's presence a request names, else its error; the lock

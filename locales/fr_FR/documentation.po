@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 11:08+0100\n"
+"POT-Creation-Date: 2026-12-27 11:53+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -6392,7 +6392,7 @@ msgstr "Jeton JWT"
 msgid "Join a call"
 msgstr "Rejoindre un appel"
 
-#: internal/pkg/rest/resources/callbots/routes.go:109
+#: internal/pkg/rest/resources/callbots/routes.go:119
 msgid "Join a call as a bot"
 msgstr "Rejoindre un appel en tant que bot"
 
@@ -6691,7 +6691,7 @@ msgstr ""
 msgid "Leave a call"
 msgstr "Quitter un appel"
 
-#: internal/pkg/rest/resources/callbots/routes.go:119
+#: internal/pkg/rest/resources/callbots/routes.go:129
 msgid "Leave a call as a bot"
 msgstr "Quitter un appel en tant que bot"
 
@@ -6755,7 +6755,7 @@ msgstr ""
 "jusqu’à 100"
 
 #: internal/pkg/rest/resources/calendars/route_calls.go:136
-#: internal/pkg/rest/resources/callbots/routes.go:117
+#: internal/pkg/rest/resources/callbots/routes.go:127
 #: internal/pkg/rest/resources/chats/route_calls.go:220
 #: internal/pkg/rest/resources/guest/route_call.go:81
 msgid "Left"
@@ -6789,7 +6789,7 @@ msgstr "Laisser un bot de l’appel d’un événement vous entendre, ou non"
 msgid "Lets a banned user join the channel again"
 msgstr "Permet à un utilisateur banni de rejoindre à nouveau le canal"
 
-#: internal/pkg/rest/resources/callbots/routes.go:110
+#: internal/pkg/rest/resources/callbots/routes.go:120
 msgid ""
 "Lets a bot in the call it is invited to, within 1 minute of the invitation, "
 "and returns the media server token. It gets the audio of the people who "
@@ -6944,7 +6944,7 @@ msgstr "Lister les commits MLS"
 msgid "List MLS welcomes"
 msgstr "Lister les welcomes MLS"
 
-#: internal/pkg/rest/resources/callbots/routes.go:75
+#: internal/pkg/rest/resources/callbots/routes.go:85
 msgid "List a bot's calls"
 msgstr "Lister les appels d’un bot"
 
@@ -7954,14 +7954,29 @@ msgstr "Faire du membre un administrateur de l’espace de travail"
 msgid "Make the user an instance administrator"
 msgstr "Faire de l’utilisateur un administrateur de l’instance"
 
-#: internal/pkg/rest/resources/callbots/routes.go:120
+#: internal/pkg/rest/resources/callbots/routes.go:130
 msgid ""
-"Makes a bot leave a call, which goes on, or refuses an invitation. It cannot "
-"come back without another one. Leaving again changes nothing."
+"Makes a bot leave a call, which goes on, or refuses an invitation without "
+"telling who invited it (see refuse). It cannot come back without another "
+"one. Leaving again changes nothing."
 msgstr ""
-"Fait quitter à un bot un appel, qui continue, ou refuse une invitation. Il "
-"ne peut pas revenir sans une autre invitation. Quitter à nouveau ne change "
-"rien."
+"Fait quitter un appel à un bot, l’appel continue, ou refuse une invitation "
+"sans le dire à la personne qui l’a invité (voir refuse). Il ne peut pas "
+"revenir sans une nouvelle invitation. Quitter à nouveau ne change rien."
+
+#: internal/pkg/rest/resources/callbots/routes.go:141
+msgid ""
+"Makes a bot refuse the invitation to a call before it joins, so that nobody "
+"is asked for their audio. Who invited it gets the notification "
+"call.bot_not_joined, with its reason if it gives one. A bot that joined "
+"leaves the call instead, without a notification. Refusing again changes "
+"nothing."
+msgstr ""
+"Fait refuser à un bot l’invitation à un appel avant qu’il ne le rejoigne, "
+"pour que personne ne se voie demander son audio. La personne qui l’a invité "
+"reçoit la notification call.bot_not_joined, avec sa raison s’il en donne "
+"une. Un bot qui a rejoint l’appel le quitte à la place, sans notification. "
+"Refuser à nouveau ne change rien."
 
 #: internal/pkg/rest/resources/chats/route_members.go:112
 msgid ""
@@ -9142,7 +9157,7 @@ msgstr ""
 "Pas de base documentaire, ou le quota de documents de l’offre est atteint"
 
 #: internal/pkg/rest/resources/calendars/route_calls.go:101
-#: internal/pkg/rest/resources/callbots/routes.go:108
+#: internal/pkg/rest/resources/callbots/routes.go:118
 #: internal/pkg/rest/resources/chats/route_calls.go:176
 #: internal/pkg/rest/resources/chats/route_calls.go:203
 #: internal/pkg/rest/resources/guest/route_call.go:63
@@ -10995,7 +11010,7 @@ msgstr "Réaction retirée, ou absente"
 msgid "Reactions, in the order the emoji were first used"
 msgstr "Réactions, dans l’ordre de première utilisation des emoji"
 
-#: internal/pkg/rest/resources/callbots/routes.go:87
+#: internal/pkg/rest/resources/callbots/routes.go:97
 msgid "Read a bot's call"
 msgstr "Lire un appel d’un bot"
 
@@ -11254,6 +11269,14 @@ msgstr ""
 "ouverte avec un fournisseur d’identité d’un espace de travail y est d’abord "
 "revérifiée, avec son jeton de rafraîchissement : celle que le fournisseur ou "
 "l’espace de travail n’accepte plus est terminée"
+
+#: internal/pkg/rest/resources/callbots/routes.go:140
+msgid "Refuse an invitation to a call as a bot"
+msgstr "Refuser une invitation à un appel en tant que bot"
+
+#: internal/pkg/rest/resources/callbots/routes.go:138
+msgid "Refused"
+msgstr "Refusé"
 
 #: internal/pkg/rest/resources/users/outputs.go:71
 msgid ""
@@ -14543,7 +14566,7 @@ msgid ""
 msgstr ""
 "Le bot ne voit pas le projet de l’invitation, qui ne lui est pas indiqué"
 
-#: internal/pkg/rest/resources/callbots/routes.go:86
+#: internal/pkg/rest/resources/callbots/routes.go:96
 msgid "The bot left the call, or it ended"
 msgstr "Le bot a quitté l’appel, ou celui-ci est terminé"
 
@@ -14552,7 +14575,7 @@ msgstr "Le bot a quitté l’appel, ou celui-ci est terminé"
 msgid "The bot left, or the call ended (ConsentBotGone)"
 msgstr "Le bot est parti, ou l’appel est terminé (ConsentBotGone)"
 
-#: internal/pkg/rest/resources/callbots/routes.go:71
+#: internal/pkg/rest/resources/callbots/routes.go:81
 msgid "The bot was not invited to this call"
 msgstr "Le bot n’a pas été invité à cet appel"
 
@@ -14566,6 +14589,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/callbots/inputs.go:17
 #: internal/pkg/rest/resources/callbots/inputs.go:24
+#: internal/pkg/rest/resources/callbots/inputs.go:34
 msgid "The bot's presence in the call: the id of call.invited"
 msgstr "La présence du bot dans l’appel : l’id de call.invited"
 
@@ -14678,12 +14702,12 @@ msgstr "Les calendriers"
 #: internal/pkg/rest/callsrest/bots.go:38
 #: internal/pkg/rest/callsrest/callsrest.go:61
 #: internal/pkg/rest/resources/callbots/outputs.go:28
-#: internal/pkg/rest/resources/callbots/routes.go:83
+#: internal/pkg/rest/resources/callbots/routes.go:93
 #: internal/pkg/rest/resources/guest/route_call.go:50
 msgid "The call"
 msgstr "L’appel"
 
-#: internal/pkg/rest/resources/callbots/routes.go:97
+#: internal/pkg/rest/resources/callbots/routes.go:107
 #: internal/pkg/rest/resources/chats/route_calls.go:174
 #: internal/pkg/rest/resources/chats/route_calls.go:201
 #: internal/pkg/rest/resources/guest/route_call.go:62
@@ -15085,7 +15109,7 @@ msgstr ""
 "Les notifications non lues de l'appelant, comme GET /notifications/"
 "unread_count"
 
-#: internal/pkg/rest/resources/callbots/routes.go:74
+#: internal/pkg/rest/resources/callbots/routes.go:84
 msgid "The calls"
 msgstr "Les appels"
 
@@ -15097,7 +15121,7 @@ msgstr ""
 "Les appels (comme les appels d’outils MCP) faits avec l’une des "
 "autorisations de l’appelant, les plus récents en premier."
 
-#: internal/pkg/rest/resources/callbots/routes.go:76
+#: internal/pkg/rest/resources/callbots/routes.go:86
 msgid ""
 "The calls an integration's bot is invited to or in now. To read when it "
 "starts, in case it missed call.invited."
@@ -15814,7 +15838,7 @@ msgstr ""
 msgid "The invitation"
 msgstr "L’invitation"
 
-#: internal/pkg/rest/resources/callbots/routes.go:103
+#: internal/pkg/rest/resources/callbots/routes.go:113
 msgid ""
 "The invitation expired (BotInvitationExpired), or the bot left the call, or "
 "it ended (Gone)"
@@ -15971,9 +15995,9 @@ msgid ""
 "png;base64,...) of a PNG of 128 pixels at most; null without one, or when it "
 "could not be fetched in time or is not a usable image"
 msgstr ""
-"Le logo du manifeste, récupéré pour l’aperçu : une URL de données (data:"
-"image/png;base64,...) d’un PNG de 128 pixels au plus ; null s’il n’y en a "
-"pas, ou s’il n’a pas pu être récupéré à temps ou n’est pas une image "
+"Le logo du manifeste, récupéré pour l’aperçu : une URL de données "
+"(data:image/png;base64,...) d’un PNG de 128 pixels au plus ; null s’il n’y "
+"en a pas, ou s’il n’a pas pu être récupéré à temps ou n’est pas une image "
 "utilisable"
 
 #: internal/pkg/rest/resources/integrations/route_admin.go:158
@@ -16783,7 +16807,7 @@ msgid ""
 msgstr ""
 "L’objet publicKey de navigator.credentials.get (forme JSON W3C, base64url)"
 
-#: internal/pkg/rest/resources/callbots/routes.go:99
+#: internal/pkg/rest/resources/callbots/routes.go:109
 msgid ""
 "The reason or the privacy link changed during the call, or it takes no bot "
 "any more (BotNotAllowedInThisCall)"
@@ -18599,7 +18623,7 @@ msgid "What BusyPeople changed in the package, in English; empty when nothing"
 msgstr ""
 "Ce que BusyPeople a modifié dans le paquet, en anglais ; vide s’il n’y a rien"
 
-#: internal/pkg/rest/resources/callbots/routes.go:88
+#: internal/pkg/rest/resources/callbots/routes.go:98
 msgid ""
 "What a call is about (the channel, the task of a topic with its project, or "
 "the calendar event) and who is in it, with whether each lets the bot get "
@@ -20012,6 +20036,14 @@ msgstr ""
 "qu’elles le laissent les entendre : texte brut de 500 caractères au plus, "
 "en_US obligatoire. Seulement la première fois : peut être omis une fois "
 "l’appel rejoint, et ne change jamais"
+
+#: internal/pkg/rest/resources/callbots/inputs.go:35
+msgid ""
+"Why the bot refuses, by locale, for who invited it: plain text of up to 500 "
+"characters, en_US required. None when absent"
+msgstr ""
+"Pourquoi le bot refuse, par langue, pour la personne qui l’a invité : du "
+"texte brut de 500 caractères au plus, en_US obligatoire. Aucune si absent"
 
 #: internal/pkg/rest/resources/oauth/outputs.go:73
 msgid "Why the call failed, when it did"

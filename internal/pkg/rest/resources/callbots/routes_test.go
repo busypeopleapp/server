@@ -134,6 +134,26 @@ func Test_Resources_JoinLeave(t *testing.T) {
 	require.ErrorIs(t, err, other)
 }
 
+func Test_Resources_Refuse(t *testing.T) {
+	ws, me, bot := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+	r, m := getInstance(t)
+	in := callbots.RefuseInput{
+		AuthenticatedWorkspaceUser: caller(t, ws, me), Bot: bot, Reason: map[string]string{"en_US": "Not set up"},
+	}
+	params := chats.RefuseBotParams{Workspace: ws, Bot: bot, User: me, Reason: in.Reason}
+	m.EXPECT().RefuseCallAsBot(mock.Anything, params).Return(nil).Once()
+	_, err := r.HandlePostRefuse(t.Context(), in)
+	require.NoError(t, err)
+	for cause, want := range map[error]resterrors.ErrorType{
+		&chats.InvalidBotTextsError{Problems: []string{"no en_US"}}: resterrors.InvalidRequest,
+		chats.ErrNoSuchBot: resterrors.NotFound,
+	} {
+		m.EXPECT().RefuseCallAsBot(mock.Anything, params).Return(cause).Once()
+		_, err = r.HandlePostRefuse(t.Context(), in)
+		assert.Equal(t, want, restType(t, err), cause.Error())
+	}
+}
+
 func Test_Resources_Join_ChatsOff(t *testing.T) {
 	r, m := getInstance(t)
 	m.EXPECT().RequireEnabled(mock.Anything, mock.Anything).Return(chats.ErrDisabled).Once()

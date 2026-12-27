@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 11:08+0100\n"
+"POT-Creation-Date: 2026-12-27 11:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -93,7 +93,7 @@ msgstr ""
 msgid "%s deleted your emoji :%s:"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots_sweep.go:100
+#: internal/pkg/chats/calls_bots_sweep.go:103
 msgid "%s did not join the call you invited it to"
 msgstr ""
 
@@ -257,6 +257,14 @@ msgstr ""
 #: internal/pkg/rest/router.go:296
 #, go-format
 msgid "%s path is reserved to Swagger UI"
+msgstr ""
+
+#: internal/pkg/chats/calls_bots_sweep.go:107
+msgid "%s refused to join the call you invited it to"
+msgstr ""
+
+#: internal/pkg/chats/calls_bots_sweep.go:105
+msgid "%s refused to join the call you invited it to: %s"
 msgstr ""
 
 #: internal/pkg/documents/reminders.go:577
@@ -3170,7 +3178,7 @@ msgstr ""
 msgid "failed to check the GeoIP state: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots.go:642
+#: internal/pkg/chats/calls_bots.go:689
 #, go-format
 msgid "failed to check the SFU of a call takes bots: %w"
 msgstr ""
@@ -3772,7 +3780,7 @@ msgstr ""
 msgid "failed to decode the licences: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots.go:882
+#: internal/pkg/chats/calls_bots.go:929
 #, go-format
 msgid "failed to decode the privacy links of a bot: %w"
 msgstr ""
@@ -3783,7 +3791,7 @@ msgstr ""
 msgid "failed to decode the status of call node %s: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots.go:879
+#: internal/pkg/chats/calls_bots.go:926
 #, go-format
 msgid "failed to decode why a bot joined: %w"
 msgstr ""
@@ -3957,7 +3965,7 @@ msgstr ""
 msgid "failed to encode a mention: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots_sweep.go:173
+#: internal/pkg/chats/calls_bots_sweep.go:193
 #, go-format
 msgid "failed to encode a notification: %w"
 msgstr ""
@@ -4167,7 +4175,7 @@ msgstr ""
 msgid "failed to encode the placeholder: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots.go:596
+#: internal/pkg/chats/calls_bots.go:643
 #, go-format
 msgid "failed to encode the privacy links of a bot: %w"
 msgstr ""
@@ -4182,7 +4190,7 @@ msgstr ""
 msgid "failed to encode the status of a node: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots.go:593
+#: internal/pkg/chats/calls_bots.go:640
 #, go-format
 msgid "failed to encode why a bot joins: %w"
 msgstr ""
@@ -5644,7 +5652,7 @@ msgstr ""
 msgid "failed to notify followers: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots_sweep.go:179
+#: internal/pkg/chats/calls_bots_sweep.go:199
 #, go-format
 msgid "failed to notify that a bot did not join: %w"
 msgstr ""
@@ -5750,6 +5758,7 @@ msgstr ""
 #: internal/pkg/rest/resources/callbots/routes.gen.go:58
 #: internal/pkg/rest/resources/callbots/routes.gen.go:85
 #: internal/pkg/rest/resources/callbots/routes.gen.go:112
+#: internal/pkg/rest/resources/callbots/routes.gen.go:139
 #: internal/pkg/rest/resources/callnodes/route_delete.gen.go:46
 #: internal/pkg/rest/resources/callnodes/route_get.gen.go:52
 #: internal/pkg/rest/resources/callnodes/route_get_by_id.gen.go:38
@@ -7142,7 +7151,7 @@ msgstr ""
 msgid "failed to read the instance's domain: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots.go:404
+#: internal/pkg/chats/calls_bots.go:451
 #, go-format
 msgid "failed to read the integration of a bot: %w"
 msgstr ""
@@ -7152,7 +7161,7 @@ msgstr ""
 msgid "failed to read the integration's workspace: %w"
 msgstr ""
 
-#: internal/pkg/chats/calls_bots_sweep.go:69
+#: internal/pkg/chats/calls_bots_sweep.go:73
 #, go-format
 msgid "failed to read the integrations of the bots in calls: %w"
 msgstr ""
@@ -8596,10 +8605,11 @@ msgstr ""
 #: internal/pkg/rest/resources/callbots/routes.gen.go:46
 #: internal/pkg/rest/resources/callbots/routes.gen.go:73
 #: internal/pkg/rest/resources/callbots/routes.gen.go:100
+#: internal/pkg/rest/resources/callbots/routes.gen.go:127
 #: internal/pkg/rest/resources/chats/route_call_bots.gen.go:74
 #: internal/pkg/rest/resources/chats/route_call_bots.gen.go:149
 #: internal/pkg/rest/resources/guest/route_call_bots.gen.go:60
-#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
+#, go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format,go-format
 msgid "field Bot: %w"
 msgstr ""
 

@@ -145,6 +145,7 @@ Each `Client` gets its access tokens from the installation's `token_url` (`grant
 | `LatestPageVersion`                             | `GET /documents/{id}/versions` (the first one)                                                     | `pages:read`  |
 | `SavePageLive`, `SavePage`                      | `PUT /documents/{id}/live`, `POST /documents/{id}/versions` (see [Pages](#pages))                  | `pages:write` |
 | `ListCalls`, `GetCall`, `JoinCall`, `LeaveCall` | `GET /calls/bots`, `GET /calls/bots/{id}`, `POST .../join`, `POST .../leave` (see [Calls](#calls)) | `calls:read`  |
+| `RefuseCall`                                    | `POST /calls/bots/{id}/refuse` (tells who invited the bot, with a reason)                          | `calls:read`  |
 | `GetTask`                                       | `GET /projects/{id}/tasks/{task}`                                                                  | `tasks:read`  |
 | `GetMember`                                     | `GET /workspaces/members/{user}`                                                                   | none          |
 | `GetMembers`                                    | `GET /workspaces/members_batch` (50 at most)                                                       | none          |
@@ -300,7 +301,37 @@ err := calls.Resume(ctx) // Comes back to the calls of a previous run.
 | `Done()`, `Wait()`, `Err()` | The end: no error when the call ended or the bot left it, `ErrRemoved`, `ErrReplaced` (the same bot joined from another process), or why it could not come back |
 | `Leave(ctx)`, `Close()`     | Leaves the call; or stops without leaving it, for the next process to `Resume`                                                                                  |
 
-**Join within 1 minute of the invitation.** Past it, the invitation expires and who invited the bot is told. `Attend` joins at once; a bot that calls `Join` itself, from `OnCallInvited`, must not wait. Over the WebSocket, a handler that takes long also delays the events after it.
+### Refusing a call
+
+A bot with no use for a call, for example in a workspace not configured yet, refuses it before it joins, so that nobody is asked for their audio for nothing:
+
+```go
+call.Options{
+	// ...
+	Accept: func(ctx context.Context, client *integration.Client, info integration.CallInfo) (call.Decision, error) {
+		ready, err := configured(ctx, client.Installation().ID)
+		if err != nil || ready {
+			return call.Decision{Join: ready}, err
+		}
+		return call.Decision{Reason: map[string]string{"en_US": "I am not set up in this workspace yet."}}, nil
+	},
+}
+```
+
+| `Accept` answers        | What happens                                                                                                                                                |
+|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Decision{Join: true}`  | The bot joins, as without `Accept`                                                                                                                          |
+| `Decision{Reason: ...}` | The bot refuses the invitation at once. Who invited it is notified, with the reason: by locale, `en_US` required, 500 characters at most, or none           |
+| An error                | The bot neither joins nor refuses. The error goes to `WithErrorHandler`, or in those of `Resume`; wrap `ErrRetry` for the server to deliver a webhook again |
+
+- `Accept` is asked once at a time for a call. Return quickly: a handler has 10 seconds, and the invitation lasts 1 minute.
+- It is also asked for the calls `Resume` finds, or a gap in the events: the bot leaves one it was in when it refuses, and nobody is notified.
+- `Close` and `Leave` end its `ctx` and do not wait for it: the call is then neither joined nor refused.
+- `Join` ignores it. A bot that calls `Join` itself refuses with `Client.RefuseCall`.
+
+### Joining in time
+
+**Join within 1 minute of the invitation.** Past it, the invitation expires and who invited the bot is told. `Attend` joins at once, or as soon as `Accept` answers; a bot that calls `Join` itself, from `OnCallInvited`, must not wait. Over the WebSocket, a handler that takes long also delays the events after it.
 
 ### The audio
 
@@ -325,7 +356,7 @@ The bot must reach the media server: a WebSocket to its address, and UDP, or the
 
 ## Tests
 
-Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `AddMember`, `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `AddMember`, `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`. Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
 
 Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio on the loopback address. It is a package of its own, to compile the WebRTC library only where it is needed:
 

@@ -324,6 +324,53 @@ func (i *Instance) LeaveCallAsBot(ctx context.Context, workspace, id, user types
 	return o.commit(ctx)
 }
 
+// RefuseBotParams is a bot refusing the invitation to a call.
+type RefuseBotParams struct {
+	Workspace types.IDV7
+	// Bot is its presence in the call, and User the bot.
+	Bot  types.IDV7
+	User types.IDV7
+	// Reason is why, for who invited it; none when empty.
+	Reason integrations.LocalizedText
+}
+
+// RefuseCallAsBot makes a bot refuse the invitation to a call, and notifies
+// who invited it, with its reason. A bot that joined leaves the call instead,
+// which notifies nobody. Nothing to do once it left. [InvalidBotTextsError].
+func (i *Instance) RefuseCallAsBot(ctx context.Context, p RefuseBotParams) error {
+	var reason integrations.LocalizedText
+	if len(p.Reason) > 0 {
+		var problems []string
+		if reason, problems = p.Reason.Checked("reason", MaxBotReasonLength); len(problems) > 0 {
+			return &InvalidBotTextsError{Problems: problems}
+		}
+	}
+	o, c, row, bot, err := i.beginAsBot(ctx, p.Workspace, p.Bot, p.User)
+	if err != nil {
+		return err
+	}
+	defer o.rollback(ctx)
+	if row.EndedAt.Valid || bot.LeftAt.Valid {
+		return nil
+	}
+	if err = i.botLeaves(ctx, o, row, bot, repository.ChatCallBotLeftLeft, &p.User); err != nil {
+		return err
+	}
+	if !bot.JoinedAt.Valid {
+		if err = i.notifyBotNotJoined(
+			ctx,
+			o,
+			row,
+			c,
+			bot,
+			botNotJoinedData{Refused: true, Reason: reason},
+		); err != nil {
+			return err
+		}
+	}
+	return o.commit(ctx)
+}
+
 // HandleCallBotState saves that a bot reached the SFU of its call, or lost
 // it, and tells the call when that changed. Only database errors retry.
 func (i *Instance) HandleCallBotState(ctx context.Context, tx pgx.Tx, env *messages.Envelope) error {

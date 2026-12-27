@@ -1599,7 +1599,7 @@ paths:
                 - calls
             summary: Leave a call as a bot
             description: |-
-                Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+                Makes a bot leave a call, which goes on, or refuses an invitation without telling who invited it (see refuse). It cannot come back without another one. Leaving again changes nothing.
 
                 Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
             operationId: calls-bots-bot-leave-post
@@ -1609,6 +1609,45 @@ paths:
             responses:
                 "204":
                     description: Left
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    $ref: '#/components/responses/error404TheBotWasNotInvitedToThisCall'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            x-integration-scope: calls:read
+    /calls/bots/{bot}/refuse:
+        post:
+            tags:
+                - calls
+            summary: Refuse an invitation to a call as a bot
+            description: |-
+                Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.
+
+                Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+            operationId: calls-bots-bot-refuse-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/TheBotSPresenceInTheCallTheIdOfCallInvitedPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/callbotsRefuseInput'
+                required: true
+            responses:
+                "204":
+                    description: Refused
                 "400":
                     $ref: '#/components/responses/error400'
                 "403":
@@ -22928,6 +22967,15 @@ components:
             required:
                 - call
                 - sfu
+        callbotsRefuseInput:
+            type: object
+            properties:
+                reason:
+                    type: object
+                    maxProperties: 100
+                    additionalProperties:
+                        type: string
+                    description: 'Why the bot refuses, by locale, for who invited it: plain text of up to 500 characters, en_US required. None when absent'
         callnodesWaitingNodeOutput:
             type: object
             properties:

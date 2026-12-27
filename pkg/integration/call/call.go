@@ -64,6 +64,40 @@ type Options struct {
 	// gets their audio, or changes their mind. It must return quickly.
 	// With [Join], pass the answers to [Call.HandleAnswer].
 	OnAnswer func(c *Call, p integration.CallParticipant)
+	// Accept, when set, tells [Attend] whether to join a call, before
+	// anyone is asked for their audio; nil joins every call. [Join] ignores
+	// it.
+	//
+	// info is the call as the invitation tells it, without the description
+	// of its task ([integration.Client.GetCall] gives it). Return quickly:
+	// an event handler has 10 seconds, and an invitation lasts 1 minute.
+	// ctx ends with [Attendant.Close] and [Attendant.Leave], which do not
+	// wait for Accept: whatever it answers then, the call is neither joined
+	// nor refused.
+	//
+	// Refusing is no error. The bot also leaves a call it is in already, one
+	// it comes back to with [Attendant.Resume] or after a gap in its events,
+	// even if another of its processes is connected to it: info.State tells
+	// them apart.
+	//
+	// An error neither joins the call nor refuses the invitation. It goes
+	// where the errors of joining go: to the bot's error handler, or in
+	// those of [Attendant.Resume]. An error that wraps
+	// [integration.ErrRetry] has the server deliver a webhook again, and
+	// Accept is asked again if the invitation still lasts.
+	Accept func(ctx context.Context, client *integration.Client, info integration.CallInfo) (Decision, error)
+}
+
+// Decision is whether a bot joins a call ([Options.Accept]): the zero value
+// refuses, without a reason.
+type Decision struct {
+	// Join joins the call.
+	Join bool
+	// Reason is why the bot refuses, by locale, en_US required, in plain
+	// text of 500 characters at most; none when empty. Who invited the bot
+	// is notified that it refused, with this reason in their language. It is
+	// not sent when the bot joins, nor when it leaves a call it was in.
+	Reason map[string]string
 }
 
 // Frame is a piece of a speaker's audio.
@@ -122,8 +156,9 @@ type Call struct {
 
 // Join joins the call whose invitation is id ([integration.CallInfo.ID]),
 // within 1 minute of it, or comes back to a call the bot is in. The call
-// goes on once ctx ends, until [Call.Leave] or [Call.Close]. [Attend] is
-// simpler for a bot that joins every call.
+// goes on once ctx ends, until [Call.Leave] or [Call.Close]. It ignores
+// [Options.Accept]: the caller chose already. [Attend] is simpler for a bot
+// that takes the calls as they come.
 func Join(ctx context.Context, client *integration.Client, id string, opts Options) (*Call, error) {
 	opts.Device = cmp.Or(opts.Device, DefaultDevice)
 	access, err := join(ctx, client, id, opts)
@@ -231,11 +266,7 @@ func (c *Call) Err() error {
 // Leave leaves the call: the bot needs another invitation to come back.
 func (c *Call) Leave(ctx context.Context) error {
 	c.Close()
-	err := c.client.LeaveCall(ctx, c.id)
-	if apiErr, ok := errors.AsType[*integration.APIError](err); ok && gone(apiErr) {
-		return nil
-	}
-	return err //nolint:wrapcheck // the SDK's own
+	return unlessGone(c.client.LeaveCall(ctx, c.id))
 }
 
 // Close closes the connection without leaving the call: this process stops
@@ -411,6 +442,15 @@ func join(
 			return nil, err //nolint:wrapcheck // the SDK's own
 		}
 	}
+}
+
+// unlessGone is the error of leaving or refusing a call: none when the bot
+// is no longer in it.
+func unlessGone(err error) error {
+	if apiErr, ok := errors.AsType[*integration.APIError](err); ok && gone(apiErr) {
+		return nil
+	}
+	return err
 }
 
 // temporary tells an error of the API may not last: trying again helps.

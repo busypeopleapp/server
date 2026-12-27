@@ -432,6 +432,56 @@ func Test_JoinCallAsBot_SQL(t *testing.T) {
 		require.ErrorIs(t, err, chats.ErrBotGone)
 	})
 
+	t.Run("refuses the invitation: who invited is told why", func(t *testing.T) {
+		for _, reason := range []integrations.LocalizedText{nil, {"en_US": " Not set up yet. ", "fr_FR": "Pas prêt."}} {
+			f := newBotCalls(t)
+			call := f.start(t)
+			bot := f.invite(t, call)
+			f.forget()
+			refusal := chats.RefuseBotParams{Workspace: f.ws, Bot: bot, User: f.minutes, Reason: reason}
+			bad := refusal
+			bad.Reason = integrations.LocalizedText{"fr_FR": "Non"}
+			var invalid *chats.InvalidBotTextsError
+			require.ErrorAs(t, f.RefuseCallAsBot(t.Context(), bad), &invalid)
+			bad = refusal
+			bad.User = f.other
+			require.ErrorIs(t, f.RefuseCallAsBot(t.Context(), bad), chats.ErrNoSuchBot)
+			assert.Empty(t, f.notified)
+
+			for range 2 {
+				require.NoError(t, f.RefuseCallAsBot(t.Context(), refusal))
+			}
+			require.Len(t, f.sfu, 1)
+			assert.Equal(t, "left", f.sfu[0].Left)
+			assert.Empty(t, f.told, "it knows")
+			assert.Empty(t, f.current(t, f.bob).Bots)
+			assert.NotContains(t, string(f.live[0].Data), "set up", "only who invited it reads the reason")
+			require.Len(t, f.notified, 1)
+			assert.Equal(t, chats.NotificationBotNotJoined, f.notified[0].Kind)
+			assert.Equal(t, []types.IDV7{f.ada}, f.notified[0].Users)
+			said := ""
+			if reason != nil {
+				said = `, "reason": {"en_US": "Not set up yet.", "fr_FR": "Pas prêt."}`
+			}
+			assert.JSONEq(t, `{"bot": "`+f.minutes.String()+`", "name": "Minutes", "call": "`+call.String()+
+				`", "chat": "`+f.channel.String()+`", "refused": true`+said+`}`, string(f.notified[0].Data))
+			_, _, err := f.JoinCallAsBot(t.Context(), f.joining(bot))
+			require.ErrorIs(t, err, chats.ErrBotGone)
+			f.invite(t, call)
+		}
+	})
+
+	t.Run("refuses once it joined: leaves, and notifies nobody", func(t *testing.T) {
+		f := newBotCalls(t)
+		bot := f.invite(t, f.start(t))
+		f.join(t, bot)
+		require.NoError(t, f.RefuseCallAsBot(t.Context(), chats.RefuseBotParams{
+			Workspace: f.ws, Bot: bot, User: f.minutes, Reason: integrations.LocalizedText{"en_US": "No"},
+		}))
+		assert.Empty(t, f.current(t, f.bob).Bots)
+		assert.Empty(t, f.notified)
+	})
+
 	t.Run("removed by who started the call, even once they left it", func(t *testing.T) {
 		f := newBotCalls(t)
 		call := f.start(t)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 11:08+0100\n"
+"POT-Creation-Date: 2026-12-27 11:53+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -93,7 +93,7 @@ msgstr "%s a refusé %s"
 msgid "%s deleted your emoji :%s:"
 msgstr "%s a supprimé votre emoji :%s:"
 
-#: internal/pkg/chats/calls_bots_sweep.go:100
+#: internal/pkg/chats/calls_bots_sweep.go:103
 msgid "%s did not join the call you invited it to"
 msgstr "%s n’a pas rejoint l’appel auquel vous l’avez invité"
 
@@ -250,6 +250,14 @@ msgstr "le chemin %s est réservé aux spécifications OpenAPI"
 #, go-format
 msgid "%s path is reserved to Swagger UI"
 msgstr "le chemin %s est réservé à Swagger UI"
+
+#: internal/pkg/chats/calls_bots_sweep.go:107
+msgid "%s refused to join the call you invited it to"
+msgstr "%s a refusé de rejoindre l’appel auquel vous l’avez invité"
+
+#: internal/pkg/chats/calls_bots_sweep.go:105
+msgid "%s refused to join the call you invited it to: %s"
+msgstr "%s a refusé de rejoindre l’appel auquel vous l’avez invité : %s"
 
 #: internal/pkg/documents/reminders.go:577
 msgid "%s reminds you of a chat"
@@ -3252,7 +3260,7 @@ msgstr "impossible de vérifier le réglage %s : %w"
 msgid "failed to check the GeoIP state: %w"
 msgstr "impossible de vérifier l’état GeoIP : %w"
 
-#: internal/pkg/chats/calls_bots.go:642
+#: internal/pkg/chats/calls_bots.go:689
 #, go-format
 msgid "failed to check the SFU of a call takes bots: %w"
 msgstr "échec de la vérification que le SFU d’un appel accepte les bots : %w"
@@ -3845,7 +3853,7 @@ msgstr "impossible de décoder la configuration de la connexion %s : %w"
 msgid "failed to decode the licences: %w"
 msgstr "échec du décodage des licences : %w"
 
-#: internal/pkg/chats/calls_bots.go:882
+#: internal/pkg/chats/calls_bots.go:929
 #, go-format
 msgid "failed to decode the privacy links of a bot: %w"
 msgstr "échec du décodage des liens de confidentialité d’un bot : %w"
@@ -3855,7 +3863,7 @@ msgstr "échec du décodage des liens de confidentialité d’un bot : %w"
 msgid "failed to decode the status of call node %s: %w"
 msgstr "échec du décodage de l’état du nœud d’appels %s : %w"
 
-#: internal/pkg/chats/calls_bots.go:879
+#: internal/pkg/chats/calls_bots.go:926
 #, go-format
 msgid "failed to decode why a bot joined: %w"
 msgstr "échec du décodage de la raison de la venue d’un bot : %w"
@@ -4026,7 +4034,7 @@ msgstr "échec de l’encodage d’un logo : %w"
 msgid "failed to encode a mention: %w"
 msgstr "échec de l'encodage d'une mention : %w"
 
-#: internal/pkg/chats/calls_bots_sweep.go:173
+#: internal/pkg/chats/calls_bots_sweep.go:193
 #, go-format
 msgid "failed to encode a notification: %w"
 msgstr "échec de l’encodage d’une notification : %w"
@@ -4234,7 +4242,7 @@ msgstr "échec de l’encodage des paquets : %w"
 msgid "failed to encode the placeholder: %w"
 msgstr "échec de l'encodage de l'image de remplacement : %w"
 
-#: internal/pkg/chats/calls_bots.go:596
+#: internal/pkg/chats/calls_bots.go:643
 #, go-format
 msgid "failed to encode the privacy links of a bot: %w"
 msgstr "échec de l’encodage des liens de confidentialité d’un bot : %w"
@@ -4249,7 +4257,7 @@ msgstr "impossible d’encoder les options d’enregistrement : %w"
 msgid "failed to encode the status of a node: %w"
 msgstr "échec de l’encodage de l’état d’un nœud : %w"
 
-#: internal/pkg/chats/calls_bots.go:593
+#: internal/pkg/chats/calls_bots.go:640
 #, go-format
 msgid "failed to encode why a bot joins: %w"
 msgstr "échec de l’encodage de la raison de la venue d’un bot : %w"
@@ -5693,7 +5701,7 @@ msgstr "échec de la notification d'une invitation : %w"
 msgid "failed to notify followers: %w"
 msgstr "échec de la notification des abonnés : %w"
 
-#: internal/pkg/chats/calls_bots_sweep.go:179
+#: internal/pkg/chats/calls_bots_sweep.go:199
 #, go-format
 msgid "failed to notify that a bot did not join: %w"
 msgstr "échec de la notification qu’un bot n’est pas venu : %w"
@@ -5799,6 +5807,7 @@ msgstr "impossible d'analyser le template HTML : %w"
 #: internal/pkg/rest/resources/callbots/routes.gen.go:58
 #: internal/pkg/rest/resources/callbots/routes.gen.go:85
 #: internal/pkg/rest/resources/callbots/routes.gen.go:112
+#: internal/pkg/rest/resources/callbots/routes.gen.go:139
 #: internal/pkg/rest/resources/callnodes/route_delete.gen.go:46
 #: internal/pkg/rest/resources/callnodes/route_get.gen.go:52
 #: internal/pkg/rest/resources/callnodes/route_get_by_id.gen.go:38
@@ -7193,7 +7202,7 @@ msgstr "impossible de lire l’interrupteur %s de l’instance : %w"
 msgid "failed to read the instance's domain: %w"
 msgstr "impossible de lire le domaine de l'instance : %w"
 
-#: internal/pkg/chats/calls_bots.go:404
+#: internal/pkg/chats/calls_bots.go:451
 #, go-format
 msgid "failed to read the integration of a bot: %w"
 msgstr "échec de la lecture de l’intégration d’un bot : %w"
@@ -7203,7 +7212,7 @@ msgstr "échec de la lecture de l’intégration d’un bot : %w"
 msgid "failed to read the integration's workspace: %w"
 msgstr "échec de la lecture de l’espace de travail de l’intégration : %w"
 
-#: internal/pkg/chats/calls_bots_sweep.go:69
+#: internal/pkg/chats/calls_bots_sweep.go:73
 #, go-format
 msgid "failed to read the integrations of the bots in calls: %w"
 msgstr "échec de la lecture des intégrations des bots dans les appels : %w"
@@ -8653,6 +8662,7 @@ msgstr "champ BoardID : %w"
 #: internal/pkg/rest/resources/callbots/routes.gen.go:46
 #: internal/pkg/rest/resources/callbots/routes.gen.go:73
 #: internal/pkg/rest/resources/callbots/routes.gen.go:100
+#: internal/pkg/rest/resources/callbots/routes.gen.go:127
 #: internal/pkg/rest/resources/chats/route_call_bots.gen.go:74
 #: internal/pkg/rest/resources/chats/route_call_bots.gen.go:149
 #: internal/pkg/rest/resources/guest/route_call_bots.gen.go:60

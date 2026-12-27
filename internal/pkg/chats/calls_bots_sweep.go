@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -20,7 +21,7 @@ import (
 )
 
 // NotificationBotNotJoined notifies who invited a bot to a call that it did
-// not join.
+// not join: it did not answer in time, or refused.
 const NotificationBotNotJoined = "call.bot_not_joined"
 
 const (
@@ -45,6 +46,9 @@ type botNotJoinedData struct {
 	Chat       *types.IDV7 `json:"chat,omitempty"`
 	Event      *types.IDV7 `json:"event,omitempty"`
 	Occurrence *time.Time  `json:"occurrence,omitempty"`
+	// Refused tells the bot refused, and Reason why, by locale, if it said.
+	Refused bool                       `json:"refused,omitempty"`
+	Reason  integrations.LocalizedText `json:"reason,omitempty"`
 }
 
 // SweepCallBots ends the invitations of the bots that did not join in time,
@@ -96,10 +100,13 @@ func (i *Instance) DescribeBotNotJoined(
 	if err := json.Unmarshal(n.Data, &data); err != nil || data.Name == "" {
 		return notifications.EmailLine{}, false
 	}
-	return notifications.EmailLine{
-		Kind: mailing.ItemOther, Text: l.Get("%s did not join the call you invited it to", data.Name),
-		Subject: data.Name,
-	}, true
+	text := l.Get("%s did not join the call you invited it to", data.Name)
+	if reason := strings.Join(strings.Fields(data.Reason.Resolve(l.Code())), " "); reason != "" {
+		text = l.Get("%s refused to join the call you invited it to: %s", data.Name, reason)
+	} else if data.Refused {
+		text = l.Get("%s refused to join the call you invited it to", data.Name)
+	}
+	return notifications.EmailLine{Kind: mailing.ItemOther, Text: text, Subject: data.Name}, true
 }
 
 // sweepBot settles one bot of a call; true when it changed.
@@ -154,6 +161,19 @@ func (i *Instance) expireBot(
 	if err := i.botLeaves(ctx, o, row, bot, repository.ChatCallBotLeftExpired, nil); err != nil {
 		return err
 	}
+	return i.notifyBotNotJoined(ctx, o, row, c, bot, botNotJoinedData{})
+}
+
+// notifyBotNotJoined notifies who invited a bot to a call that it did not
+// join; data tells whether it refused, and why.
+func (i *Instance) notifyBotNotJoined(
+	ctx context.Context,
+	o *op,
+	row *repository.ChatsCall,
+	c *Chat,
+	bot *repository.ChatsCallsBot,
+	data botNotJoinedData,
+) error {
 	if !bot.InvitedBy.Valid {
 		return nil
 	}
@@ -162,7 +182,7 @@ func (i *Instance) expireBot(
 		i.logger.Warn("failed to read a bot of a call", zap.Error(err))
 		return db.Error(err)
 	}
-	data := botNotJoinedData{Bot: bot.User, Name: shown.Name, Call: row.ID}
+	data.Bot, data.Name, data.Call = bot.User, shown.Name, row.ID
 	if c != nil {
 		data.Chat = &c.ID
 	} else {

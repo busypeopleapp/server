@@ -8,19 +8,21 @@ The rules are in the [chats](../../../chats/README.md#bots-in-calls) package. Th
 
 1. `call.invited` tells the integration a bot is invited, with the same fields as `GET /calls/bots/{bot}`: `{bot}` is its `id`, the bot's presence in the call. A bot that starts reads `GET /calls/bots`, in case it missed one.
 2. `POST /calls/bots/{bot}/join`, within 1 minute, gives why it joins and its privacy terms, and returns the media server's address and token.
+   Or `POST /calls/bots/{bot}/refuse`, before joining, so that nobody is asked for their audio.
 3. It connects to the [SFU](../../../../../cmd/sfu/README.md#bots), and gets the audio of the people who accept. `call.consent_changed` tells it each answer.
 4. It joins again before `sfu.expires_at`, or after a lost connection: the answers stay. `call.ended` or `call.bot_removed` tells it the end.
 
 ## Endpoints
 
-| Method | Path                      | Auth                                                                  | Status | Description                                                         |
-|--------|---------------------------|-----------------------------------------------------------------------|--------|---------------------------------------------------------------------|
-| GET    | `/calls/bots`             | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`  | The calls the bot is invited to or in now                           |
-| GET    | `/calls/bots/{bot}`       | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`  | What a call is about, who is in it and what they answered           |
-| POST   | `/calls/bots/{bot}/join`  | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`  | Join (`device`, `reason`, `privacy_url`), or renew the access to it |
-| POST   | `/calls/bots/{bot}/leave` | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `204`  | Leave the call, or refuse the invitation; again, nothing changes    |
+| Method | Path                       | Auth                                                                  | Status | Description                                                           |
+|--------|----------------------------|-----------------------------------------------------------------------|--------|-----------------------------------------------------------------------|
+| GET    | `/calls/bots`              | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`  | The calls the bot is invited to or in now                             |
+| GET    | `/calls/bots/{bot}`        | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`  | What a call is about, who is in it and what they answered             |
+| POST   | `/calls/bots/{bot}/join`   | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `200`  | Join (`device`, `reason`, `privacy_url`), or renew the access to it   |
+| POST   | `/calls/bots/{bot}/leave`  | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `204`  | Leave the call; again, nothing changes                                |
+| POST   | `/calls/bots/{bot}/refuse` | [`AuthenticatedWorkspaceUser`](../../middlewares/workspace/README.md) | `204`  | Refuse the invitation; who invited the bot is told, with its `reason` |
 
-`reason` and `privacy_url` are objects by locale (`{"en_US": "...", "fr_FR": "..."}`), `en_US` required: plain text of up to 500 characters, and https addresses. They may be left out once the bot joined, and never change during the call.
+`reason` and `privacy_url` are objects by locale (`{"en_US": "...", "fr_FR": "..."}`), `en_US` required: plain text of up to 500 characters, and https addresses. They may be left out once the bot joined, and never change during the call. The `reason` of a refusal is one too, optional: only who invited the bot sees it, in the notification `call.bot_not_joined`.
 
 ## Errors
 

@@ -218,9 +218,21 @@ func (c *Client) JoinCall(ctx context.Context, id string, j CallJoin) (*CallAcce
 	return out, nil
 }
 
-// LeaveCall leaves a call, or refuses an invitation (calls:read).
+// LeaveCall leaves a call (calls:read). It also ends an invitation, without
+// telling who invited the bot: [Client.RefuseCall] tells them.
 func (c *Client) LeaveCall(ctx context.Context, id string) error {
 	return c.Do(ctx, http.MethodPost, callPath(id)+"/leave", nil, nil)
+}
+
+// RefuseCall refuses the invitation to a call (calls:read). Who invited the
+// bot is notified, with the reason if there is one: by locale (en_US
+// required), in plain text of 500 characters at most. A bot that joined
+// leaves the call instead, which notifies nobody.
+func (c *Client) RefuseCall(ctx context.Context, id string, reason map[string]string) error {
+	in := struct {
+		Reason map[string]string `json:"reason,omitempty"`
+	}{reason}
+	return c.Do(ctx, http.MethodPost, callPath(id)+"/refuse", in, nil)
 }
 
 // callPath is the route of a bot's presence in a call.

@@ -64,6 +64,16 @@ func (r *Resources) HandlePostLeave(ctx context.Context, in BotInput) (http.Head
 	return nil, nil
 }
 
+// HandlePostRefuse makes the caller, a bot, refuse the invitation to a call.
+func (r *Resources) HandlePostRefuse(ctx context.Context, in RefuseInput) (http.Header, error) {
+	if err := r.chats.RefuseCallAsBot(ctx, chats.RefuseBotParams{
+		Workspace: in.WorkspaceID, Bot: in.Bot, User: in.User.ID(), Reason: integrations.LocalizedText(in.Reason),
+	}); err != nil {
+		return nil, handleErr(ctx, err, "refuse the invitation of a bot to a call")
+	}
+	return nil, nil
+}
+
 // RegisterRoutes registers the routes of the bots in calls.
 func (r *Resources) RegisterRoutes(s *rest.Server) {
 	loc := i18n.DefaultLocale
@@ -119,7 +129,18 @@ func (r *Resources) RegisterRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Leave a call as a bot")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.",
+			"Makes a bot leave a call, which goes on, or refuses an invitation without telling who invited it (see refuse). It cannot come back without another one. Leaving again changes nothing.",
+		)),
+	)
+	rest.AddNoOutputRoute(s, ResourceID, http.MethodPost, "/bots/{bot}/refuse", r.HandlePostRefuse,
+		route.WithScope("calls:read"),
+		route.WithDecodeBody(),
+		route.WithResponse(http.StatusNoContent, nil, loc.GetD(route.SPECS_DOC_DOMAIN, "Refused")),
+		notInvited,
+		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Refuse an invitation to a call as a bot")),
+		route.WithDescription(loc.GetD(
+			route.SPECS_DOC_DOMAIN,
+			"Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.",
 		)),
 	)
 }
