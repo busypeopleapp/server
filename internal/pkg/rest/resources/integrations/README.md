@@ -90,6 +90,8 @@ The browser comes to the integration's `setup_url` with `code`, `installation`, 
 
 An integration's `logo_url` is `<REST_PUBLIC_URL>/integrations/<id>/logo?v=<hash>`, the copy the API keeps of its manifest's logo, or `null` without one. The route answers as the [OAuth clients' logos](../oauth/README.md#logos) do: a PNG, cached a day, with an `ETag` (`304` on a matching `If-None-Match`), `nosniff`, a sandboxing CSP and `Cross-Origin-Resource-Policy: cross-origin`.
 
+A preview's `logo` is the image itself, since nothing is stored yet: a `data:image/png;base64,...` URL of a PNG of 128 px at most, so that the admin's browser does not contact the integration's server. It is `null` when the manifest has no logo, or when it could not be fetched within 3 seconds or is not a usable image. The preview's `logo_url` is the manifest's own.
+
 ## Dependencies
 
 | Dependency                                        | Description                                                                                |

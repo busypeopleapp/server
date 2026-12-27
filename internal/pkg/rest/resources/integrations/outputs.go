@@ -1,6 +1,7 @@
 package integrations
 
 import (
+	"encoding/base64"
 	"errors"
 	"slices"
 	"time"
@@ -151,7 +152,8 @@ type PreviewOutput struct {
 
 	Name           string   `json:"name"                   validate:"required"`
 	Description    string   `json:"description,omitempty"                      description:"What it does, in the request's locale, else in English"`
-	LogoURL        string   `json:"logo_url,omitempty"                         description:"The logo URL of the manifest: the API only fetches it once the integration is added"`
+	LogoURL        string   `json:"logo_url,omitempty"                         description:"The logo URL of the manifest, on the integration's server: show logo instead"`
+	Logo           *string  `json:"logo"                                       description:"The manifest's logo, fetched for the preview: a data URL (data:image/png;base64,...) of a PNG of 128 pixels at most; null without one, or when it could not be fetched in time or is not a usable image"`
 	HomepageURL    string   `json:"homepage_url,omitempty"`
 	SetupURL       string   `json:"setup_url"              validate:"required"`
 	WebhookURL     string   `json:"webhook_url,omitempty"`
@@ -314,7 +316,7 @@ func getDeliveryOutput(d module.Delivery) DeliveryOutput {
 
 // getPreviewOutput is a manifest previewed.
 func getPreviewOutput(p module.Preview, locale repository.Locale) PreviewOutput {
-	return PreviewOutput{
+	out := PreviewOutput{
 		Name:           p.Manifest.Name,
 		Description:    p.Manifest.Description.Resolve(locale),
 		LogoURL:        p.Manifest.LogoURL,
@@ -326,6 +328,10 @@ func getPreviewOutput(p module.Preview, locale repository.Locale) PreviewOutput 
 		ManifestDigest: p.Digest,
 		ListingOutput:  getListingOutput(p.Manifest, locale),
 	}
+	if len(p.Logo) > 0 {
+		out.Logo = new("data:image/png;base64," + base64.StdEncoding.EncodeToString(p.Logo))
+	}
+	return out
 }
 
 // getListingOutput is what a manifest tells about its integration, its

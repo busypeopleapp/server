@@ -49,7 +49,9 @@ type Manifest struct {
 	// the bot's profile (500 characters at most). en_US is required; the
 	// server falls back to it and ignores the locales it does not know.
 	Description map[string]string
-	// LogoURL is an https URL of the bot's picture.
+	// LogoURL is an https URL of the bot's picture: a PNG, JPEG, WebP, GIF
+	// or ICO image (not SVG) of 256 KiB and 4 megapixels at most. The server
+	// scales it down to 256 pixels, and ignores one it cannot use.
 	LogoURL string
 	// HomepageURL is the integration's site, an https URL (required).
 	HomepageURL string

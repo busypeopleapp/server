@@ -170,7 +170,7 @@ func (r *Resources) RegisterAdminRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Preview an integration")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, description, scopes and events, and its digest, to send back when adding it.",
+			"Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, logo, description, scopes and events, and its digest, to send back when adding it.",
 		)),
 	)
 	rest.AddRoute(

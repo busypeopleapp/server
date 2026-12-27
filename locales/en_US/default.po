@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:26+0100\n"
+"POT-Creation-Date: 2026-12-27 11:08+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -538,7 +538,7 @@ msgstr ""
 #: internal/pkg/oauth/authorize.go:123 internal/pkg/oauth/authorize.go:247
 #: internal/pkg/oauth/clients.go:197 internal/pkg/oauth/logoimage.go:108
 #: internal/pkg/oauth/logoimage.go:115 internal/pkg/oauth/tokens.go:218
-#: internal/pkg/integrations/add.go:235 internal/pkg/integrations/sockets.go:41
+#: internal/pkg/integrations/add.go:268 internal/pkg/integrations/sockets.go:41
 #: internal/pkg/connections/ldap.go:110 internal/pkg/connections/ldap.go:146
 #: internal/pkg/connections/ldap.go:156 internal/pkg/connections/ldap.go:160
 #: internal/pkg/connections/ldap.go:174 internal/pkg/connections/ldap.go:197
@@ -2771,12 +2771,12 @@ msgstr ""
 msgid "failed to add admin to workspace: %w"
 msgstr ""
 
-#: internal/pkg/integrations/add.go:188
+#: internal/pkg/integrations/add.go:221
 #, go-format
 msgid "failed to add an integration's bot back to the workspace: %w"
 msgstr ""
 
-#: internal/pkg/integrations/add.go:152
+#: internal/pkg/integrations/add.go:185
 #, go-format
 msgid "failed to add an integration's bot to the workspace: %w"
 msgstr ""
@@ -3511,7 +3511,7 @@ msgstr ""
 msgid "failed to create administrator: %w"
 msgstr ""
 
-#: internal/pkg/integrations/add.go:127
+#: internal/pkg/integrations/add.go:160
 #, go-format
 msgid "failed to create an integration's bot: %w"
 msgstr ""
@@ -7800,7 +7800,7 @@ msgstr ""
 msgid "failed to save the identity provider: %w"
 msgstr ""
 
-#: internal/pkg/integrations/changes.go:210
+#: internal/pkg/integrations/changes.go:220
 #, go-format
 msgid "failed to scale an integration's logo: %w"
 msgstr ""

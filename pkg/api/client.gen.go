@@ -10896,7 +10896,10 @@ type IntegrationsPreviewOutput struct {
 	// License Its SPDX license expression (MIT, MIT OR Apache-2.0); null when it is not open source
 	License *string `json:"license"`
 
-	// LogoUrl The logo URL of the manifest: the API only fetches it once the integration is added
+	// Logo The manifest's logo, fetched for the preview: a data URL (data:image/png;base64,...) of a PNG of 128 pixels at most; null without one, or when it could not be fetched in time or is not a usable image
+	Logo *string `json:"logo"`
+
+	// LogoUrl The logo URL of the manifest, on the integration's server: show logo instead
 	LogoUrl *string `json:"logo_url,omitempty"`
 
 	// ManifestDigest To send back when adding it: the admin adds what they saw
@@ -23778,7 +23781,7 @@ type ClientInterface interface {
 
 	// IntegrationsPreviewPostWithBody Preview an integration
 	//
-	// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, description, scopes and events, and its digest, to send back when adding it.
+	// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, logo, description, scopes and events, and its digest, to send back when adding it.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -23787,7 +23790,7 @@ type ClientInterface interface {
 
 	// IntegrationsPreviewPost Preview an integration
 	//
-	// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, description, scopes and events, and its digest, to send back when adding it.
+	// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, logo, description, scopes and events, and its digest, to send back when adding it.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -33156,7 +33159,7 @@ func (c *Client) IntegrationsExchangePost(ctx context.Context, body Integrations
 
 // IntegrationsPreviewPostWithBody Preview an integration
 //
-// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, description, scopes and events, and its digest, to send back when adding it.
+// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, logo, description, scopes and events, and its digest, to send back when adding it.
 //
 // Takes any type of body and a specified content type.
 //
@@ -33175,7 +33178,7 @@ func (c *Client) IntegrationsPreviewPostWithBody(ctx context.Context, params *In
 
 // IntegrationsPreviewPost Preview an integration
 //
-// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, description, scopes and events, and its digest, to send back when adding it.
+// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, logo, description, scopes and events, and its digest, to send back when adding it.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -72005,7 +72008,7 @@ type ClientWithResponsesInterface interface {
 
 	// IntegrationsPreviewPostWithBodyWithResponse Preview an integration
 	//
-	// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, description, scopes and events, and its digest, to send back when adding it.
+	// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, logo, description, scopes and events, and its digest, to send back when adding it.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -72014,7 +72017,7 @@ type ClientWithResponsesInterface interface {
 
 	// IntegrationsPreviewPostWithResponse Preview an integration
 	//
-	// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, description, scopes and events, and its digest, to send back when adding it.
+	// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, logo, description, scopes and events, and its digest, to send back when adding it.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -131126,7 +131129,7 @@ func (c *ClientWithResponses) IntegrationsExchangePostWithResponse(ctx context.C
 
 // IntegrationsPreviewPostWithBodyWithResponse Preview an integration
 //
-// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, description, scopes and events, and its digest, to send back when adding it.
+// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, logo, description, scopes and events, and its digest, to send back when adding it.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -131141,7 +131144,7 @@ func (c *ClientWithResponses) IntegrationsPreviewPostWithBodyWithResponse(ctx co
 
 // IntegrationsPreviewPostWithResponse Preview an integration
 //
-// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, description, scopes and events, and its digest, to send back when adding it.
+// Fetches and checks an integration's manifest, adding nothing, for an admin to approve: its name, logo, description, scopes and events, and its digest, to send back when adding it.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

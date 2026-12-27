@@ -39,7 +39,7 @@ A JSON object, at most 64 KiB, fetched by [`oauth.HTTPFetcher`](../oauth/README.
 | `name`              | yes            | 1 to 64 characters: the bot's name; its handle is made from it                                                               |
 | `description`       | yes            | A [localized text](#localized-texts), at most 500 characters per locale                                                      |
 | `summary`           |                | A [localized text](#localized-texts): a one-line tagline, at most 120 characters per locale                                  |
-| `logo_url`          |                | https: the logo of the integration and of its bot                                                                            |
+| `logo_url`          |                | https: the logo of the integration and its bot. PNG, JPEG, WebP, GIF or ICO (not SVG), 256 KiB, 4 megapixels at most         |
 | `homepage_url`      | yes            | https: its site                                                                                                              |
 | `documentation_url` |                | https: how to use it                                                                                                         |
 | `changelog_url`     |                | https: its changes                                                                                                           |
@@ -84,7 +84,7 @@ Admins cannot manage a bot as a person (admin rights, names, picture, invitation
 
 ## Flow
 
-1. `Preview` fetches and checks a manifest, adding nothing.
+1. `Preview` fetches and checks a manifest, adding nothing. It fetches the logo too, for the admin to see: a PNG of 128 px at most, neither stored nor part of the digest. A logo that takes more than 3 seconds, or is not usable, is left out.
 2. `Add` fetches it again, checks its digest against the one the admin saw, and adds the integration, waiting for its setup (`setup_pending`).
 3. `SetupRedirect` gives the manifest's `setup_url` with `code` (single use, 5 minutes), `installation` (the integration's id), `api_url` and `return_url` (its page in the web app). It may be asked again until the setup ends.
 4. The integration's server calls `Exchange` with the code: it gets its client secret (stored as SHA-256), its signing secret (derived from `SETTINGS_KEY` and a generation, never stored), its token URL, workspace, bot, scopes and events. The integration is then `active`. Each exchange replaces both secrets and drops the tokens.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"go.uber.org/zap"
@@ -21,12 +22,24 @@ import (
 // resolves, and the outbox drops mails to it.
 const BotEmailDomain = mailing.BotEmailDomain
 
+// What a preview shows of a logo.
+const (
+	// previewLogoSize is its largest side, in pixels.
+	previewLogoSize = 128
+	// previewLogoTimeout is how long the preview waits for it: less than
+	// the fetcher's own, since an admin is waiting.
+	previewLogoTimeout = 3 * time.Second
+)
+
 // Preview is a manifest fetched and checked, before it is added.
 type Preview struct {
 	Manifest Manifest
 	// Digest identifies it: adding it sends the digest back, so the admin
 	// adds what they saw.
 	Digest string
+	// Logo is its logo, as a PNG of 128 pixels at most; nil without a usable
+	// one. It is not stored, nor part of the digest.
+	Logo []byte
 }
 
 // AddParams adds an integration to a workspace.
@@ -42,7 +55,8 @@ type AddParams struct {
 // Preview fetches and checks a manifest, adding nothing: integrations
 // must be on, the workspace below its most integrations, and the URL not
 // one it has. [ErrUnavailable], [ErrLimit], [ErrAlreadyAdded],
-// [ErrUnreachable], [ErrInvalidManifest].
+// [ErrUnreachable], [ErrInvalidManifest]. A logo that cannot be read in
+// time is left out.
 func (i *Instance) Preview(ctx context.Context, workspace types.IDV7, manifestURL string) (Preview, error) {
 	if err := i.checkAddable(ctx, i.db.Read().GetRepository(), workspace, manifestURL); err != nil {
 		return Preview{}, err
@@ -51,7 +65,7 @@ func (i *Instance) Preview(ctx context.Context, workspace types.IDV7, manifestUR
 	if err != nil {
 		return Preview{}, err
 	}
-	return Preview{Manifest: m, Digest: m.Digest()}, nil
+	return Preview{Manifest: m, Digest: m.Digest(), Logo: i.previewLogo(ctx, m.LogoURL)}, nil
 }
 
 // Add adds an integration to a workspace, from its manifest, as the admin
@@ -113,6 +127,25 @@ func (i *Instance) Add(ctx context.Context, p AddParams) (Integration, error) {
 	}
 	i.refreshLogo(ctx, in, m.LogoURL, db.ToString(row.LogoSource), len(row.Logo) > 0)
 	return in, nil
+}
+
+// previewLogo fetches the logo a preview shows; nil without a usable one.
+func (i *Instance) previewLogo(ctx context.Context, logoURL string) []byte {
+	if logoURL == "" {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, previewLogoTimeout)
+	defer cancel()
+	logo := i.fetchLogo(ctx, logoURL)
+	if logo == nil {
+		return nil
+	}
+	logo, err := scaleLogo(logo, previewLogoSize)
+	if err != nil {
+		i.logger.Warn("failed to scale a previewed logo", zap.Error(err))
+		return nil
+	}
+	return logo
 }
 
 // insert creates the bot and the integration.
