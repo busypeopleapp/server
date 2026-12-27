@@ -12,7 +12,9 @@
 //	})
 //
 // [Attend] joins every call the bot is invited to, whether someone invites
-// it during the call or it attends the meeting; [Join] joins one. A [Call]
+// it during the call or it attends the meeting, unless [Options.Accept]
+// refuses it before anyone is asked for their audio; [Join] joins one. A
+// [Call]
 // renews its access, and comes back by itself after a lost connection,
 // without a new invitation.
 //

@@ -26,3 +26,11 @@ type JoinInput struct {
 	Reason     map[string]string `           description:"Why the bot joins, by locale, shown to the people in the call before they let it hear them: plain text of up to 500 characters, en_US required. Only the first time: it may be left out once joined, and never changes" json:"reason,omitempty"      validate:"max=100"`
 	PrivacyURL map[string]string `           description:"The https address of the bot's privacy terms, by locale, en_US required; as reason"                                                                                                                                     json:"privacy_url,omitempty" validate:"max=100"`
 }
+
+// RefuseInput makes the caller, a bot, refuse the invitation to a call.
+type RefuseInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	Bot    types.IDV7        `path:"bot" description:"The bot's presence in the call: the id of call.invited"`
+	Reason map[string]string `           description:"Why the bot refuses, by locale, for who invited it: plain text of up to 500 characters, en_US required. None when absent" json:"reason,omitempty" validate:"max=100"`
+}

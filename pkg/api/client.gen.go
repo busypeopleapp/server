@@ -5850,6 +5850,12 @@ type CallbotsPersonOutput struct {
 // CallbotsPersonOutputAnswer Whether they let the bot get their audio; null before they answer, and it does not get it then
 type CallbotsPersonOutputAnswer string
 
+// CallbotsRefuseInput defines model for callbotsRefuseInput.
+type CallbotsRefuseInput struct {
+	// Reason Why the bot refuses, by locale, for who invited it: plain text of up to 500 characters, en_US required. None when absent
+	Reason *map[string]string `json:"reason,omitempty"`
+}
+
 // CallnodesKeyOutput defines model for callnodesKeyOutput.
 type CallnodesKeyOutput struct {
 	CreatedAt *time.Time `json:"created_at"`
@@ -17165,6 +17171,12 @@ type CallsBotsBotLeavePostParams struct {
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
+// CallsBotsBotRefusePostParams defines parameters for CallsBotsBotRefusePost.
+type CallsBotsBotRefusePostParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
 // CallsKeysKindRotatePostParamsKind defines parameters for CallsKeysKindRotatePost.
 type CallsKeysKindRotatePostParamsKind string
 
@@ -20184,6 +20196,9 @@ type CalendarsIdPrefsPutJSONRequestBody = CalendarsPutPrefsInput
 // CallsBotsBotJoinPostJSONRequestBody defines body for CallsBotsBotJoinPost for application/json ContentType.
 type CallsBotsBotJoinPostJSONRequestBody = CallbotsJoinInput
 
+// CallsBotsBotRefusePostJSONRequestBody defines body for CallsBotsBotRefusePost for application/json ContentType.
+type CallsBotsBotRefusePostJSONRequestBody = CallbotsRefuseInput
+
 // CallsKeysKindRotatePostJSONRequestBody defines body for CallsKeysKindRotatePost for application/json ContentType.
 type CallsKeysKindRotatePostJSONRequestBody = CallnodesPostRotateInput
 
@@ -21285,12 +21300,34 @@ type ClientInterface interface {
 
 	// CallsBotsBotLeavePost Leave a call as a bot
 	//
-	// Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+	// Makes a bot leave a call, which goes on, or refuses an invitation without telling who invited it (see refuse). It cannot come back without another one. Leaving again changes nothing.
 	//
 	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
 	//
 	// Corresponds with POST /calls/bots/{bot}/leave (the `CallsBotsBotLeavePost` operationId).
 	CallsBotsBotLeavePost(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotLeavePostParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsBotsBotRefusePostWithBody Refuse an invitation to a call as a bot
+	//
+	// Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /calls/bots/{bot}/refuse (the `CallsBotsBotRefusePost` operationId).
+	CallsBotsBotRefusePostWithBody(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsBotsBotRefusePost Refuse an invitation to a call as a bot
+	//
+	// Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /calls/bots/{bot}/refuse (the `CallsBotsBotRefusePost` operationId).
+	CallsBotsBotRefusePost(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, body CallsBotsBotRefusePostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CallsKeysGet Get the state of the keys of the calls
 	//
@@ -27623,13 +27660,55 @@ func (c *Client) CallsBotsBotJoinPost(ctx context.Context, bot TheBotSPresenceIn
 
 // CallsBotsBotLeavePost Leave a call as a bot
 //
-// Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+// Makes a bot leave a call, which goes on, or refuses an invitation without telling who invited it (see refuse). It cannot come back without another one. Leaving again changes nothing.
 //
 // Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
 //
 // Corresponds with POST /calls/bots/{bot}/leave (the `CallsBotsBotLeavePost` operationId).
 func (c *Client) CallsBotsBotLeavePost(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotLeavePostParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCallsBotsBotLeavePostRequest(c.Server, bot, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsBotsBotRefusePostWithBody Refuse an invitation to a call as a bot
+//
+// Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /calls/bots/{bot}/refuse (the `CallsBotsBotRefusePost` operationId).
+func (c *Client) CallsBotsBotRefusePostWithBody(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsBotsBotRefusePostRequestWithBody(c.Server, bot, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CallsBotsBotRefusePost Refuse an invitation to a call as a bot
+//
+// Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /calls/bots/{bot}/refuse (the `CallsBotsBotRefusePost` operationId).
+func (c *Client) CallsBotsBotRefusePost(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, body CallsBotsBotRefusePostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsBotsBotRefusePostRequest(c.Server, bot, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -42119,6 +42198,66 @@ func NewCallsBotsBotLeavePostRequest(server string, bot TheBotSPresenceInTheCall
 	if err != nil {
 		return nil, err
 	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewCallsBotsBotRefusePostRequest calls the generic CallsBotsBotRefusePost builder with application/json body
+func NewCallsBotsBotRefusePostRequest(server string, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, body CallsBotsBotRefusePostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCallsBotsBotRefusePostRequestWithBody(server, bot, params, "application/json", bodyReader)
+}
+
+// NewCallsBotsBotRefusePostRequestWithBody constructs an http.Request for the CallsBotsBotRefusePost method, with any body, and a specified content type
+func NewCallsBotsBotRefusePostRequestWithBody(server string, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "bot", bot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/calls/bots/" + pathParam0 + "/refuse"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -69216,7 +69355,7 @@ type ClientWithResponsesInterface interface {
 
 	// CallsBotsBotLeavePostWithResponse Leave a call as a bot
 	//
-	// Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+	// Makes a bot leave a call, which goes on, or refuses an invitation without telling who invited it (see refuse). It cannot come back without another one. Leaving again changes nothing.
 	//
 	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
 	//
@@ -69224,6 +69363,28 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /calls/bots/{bot}/leave (the `CallsBotsBotLeavePost` operationId).
 	CallsBotsBotLeavePostWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotLeavePostParams, reqEditors ...RequestEditorFn) (*CallsBotsBotLeavePostResponse, error)
+
+	// CallsBotsBotRefusePostWithBodyWithResponse Refuse an invitation to a call as a bot
+	//
+	// Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/bots/{bot}/refuse (the `CallsBotsBotRefusePost` operationId).
+	CallsBotsBotRefusePostWithBodyWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsBotsBotRefusePostResponse, error)
+
+	// CallsBotsBotRefusePostWithResponse Refuse an invitation to a call as a bot
+	//
+	// Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.
+	//
+	// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /calls/bots/{bot}/refuse (the `CallsBotsBotRefusePost` operationId).
+	CallsBotsBotRefusePostWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, body CallsBotsBotRefusePostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsBotsBotRefusePostResponse, error)
 
 	// CallsKeysGetWithResponse Get the state of the keys of the calls
 	//
@@ -79422,6 +79583,96 @@ func (r CallsBotsBotLeavePostResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CallsBotsBotLeavePostResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CallsBotsBotRefusePostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404TheBotWasNotInvitedToThisCall
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CallsBotsBotRefusePostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CallsBotsBotRefusePostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CallsBotsBotRefusePostResponse) GetJSON404() *Error404TheBotWasNotInvitedToThisCall {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r CallsBotsBotRefusePostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CallsBotsBotRefusePostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r CallsBotsBotRefusePostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CallsBotsBotRefusePostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CallsBotsBotRefusePostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CallsBotsBotRefusePostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsBotsBotRefusePostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsBotsBotRefusePostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CallsBotsBotRefusePostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -126513,7 +126764,7 @@ func (c *ClientWithResponses) CallsBotsBotJoinPostWithResponse(ctx context.Conte
 
 // CallsBotsBotLeavePostWithResponse Leave a call as a bot
 //
-// Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing.
+// Makes a bot leave a call, which goes on, or refuses an invitation without telling who invited it (see refuse). It cannot come back without another one. Leaving again changes nothing.
 //
 // Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
 //
@@ -126526,6 +126777,40 @@ func (c *ClientWithResponses) CallsBotsBotLeavePostWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseCallsBotsBotLeavePostResponse(rsp)
+}
+
+// CallsBotsBotRefusePostWithBodyWithResponse Refuse an invitation to a call as a bot
+//
+// Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/bots/{bot}/refuse (the `CallsBotsBotRefusePost` operationId).
+func (c *ClientWithResponses) CallsBotsBotRefusePostWithBodyWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CallsBotsBotRefusePostResponse, error) {
+	rsp, err := c.CallsBotsBotRefusePostWithBody(ctx, bot, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsBotsBotRefusePostResponse(rsp)
+}
+
+// CallsBotsBotRefusePostWithResponse Refuse an invitation to a call as a bot
+//
+// Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing.
+//
+// Integrations: open to the integration tokens holding the calls:read scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /calls/bots/{bot}/refuse (the `CallsBotsBotRefusePost` operationId).
+func (c *ClientWithResponses) CallsBotsBotRefusePostWithResponse(ctx context.Context, bot TheBotSPresenceInTheCallTheIdOfCallInvitedPath, params *CallsBotsBotRefusePostParams, body CallsBotsBotRefusePostJSONRequestBody, reqEditors ...RequestEditorFn) (*CallsBotsBotRefusePostResponse, error) {
+	rsp, err := c.CallsBotsBotRefusePost(ctx, bot, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsBotsBotRefusePostResponse(rsp)
 }
 
 // CallsKeysGetWithResponse Get the state of the keys of the calls
@@ -139883,6 +140168,84 @@ func ParseCallsBotsBotLeavePostResponse(rsp *http.Response) (*CallsBotsBotLeaveP
 	}
 
 	response := &CallsBotsBotLeavePostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404TheBotWasNotInvitedToThisCall
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsBotsBotRefusePostResponse parses an HTTP response from a CallsBotsBotRefusePostWithResponse call
+func ParseCallsBotsBotRefusePostResponse(rsp *http.Response) (*CallsBotsBotRefusePostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsBotsBotRefusePostResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}

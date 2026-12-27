@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 11:08+0100\n"
+"POT-Creation-Date: 2026-12-27 11:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -4532,7 +4532,7 @@ msgstr ""
 msgid "Join a call"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:109
+#: internal/pkg/rest/resources/callbots/routes.go:119
 msgid "Join a call as a bot"
 msgstr ""
 
@@ -4747,7 +4747,7 @@ msgstr ""
 msgid "Leave a call"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:119
+#: internal/pkg/rest/resources/callbots/routes.go:129
 msgid "Leave a call as a bot"
 msgstr ""
 
@@ -4796,7 +4796,7 @@ msgid "Leaves out these users (repeat the param: ?exclude=a&exclude=b), up to 10
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/route_calls.go:136
-#: internal/pkg/rest/resources/callbots/routes.go:117
+#: internal/pkg/rest/resources/callbots/routes.go:127
 #: internal/pkg/rest/resources/chats/route_calls.go:220
 #: internal/pkg/rest/resources/guest/route_call.go:81
 msgid "Left"
@@ -4826,7 +4826,7 @@ msgstr ""
 msgid "Lets a banned user join the channel again"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:110
+#: internal/pkg/rest/resources/callbots/routes.go:120
 msgid "Lets a bot in the call it is invited to, within 1 minute of the invitation, and returns the media server token. It gets the audio of the people who accept only. Join again after a lost connection, and before the token expires: the answers stay."
 msgstr ""
 
@@ -4930,7 +4930,7 @@ msgstr ""
 msgid "List MLS welcomes"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:75
+#: internal/pkg/rest/resources/callbots/routes.go:85
 msgid "List a bot's calls"
 msgstr ""
 
@@ -5584,8 +5584,12 @@ msgstr ""
 msgid "Make the user an instance administrator"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:120
-msgid "Makes a bot leave a call, which goes on, or refuses an invitation. It cannot come back without another one. Leaving again changes nothing."
+#: internal/pkg/rest/resources/callbots/routes.go:130
+msgid "Makes a bot leave a call, which goes on, or refuses an invitation without telling who invited it (see refuse). It cannot come back without another one. Leaving again changes nothing."
+msgstr ""
+
+#: internal/pkg/rest/resources/callbots/routes.go:141
+msgid "Makes a bot refuse the invitation to a call before it joins, so that nobody is asked for their audio. Who invited it gets the notification call.bot_not_joined, with its reason if it gives one. A bot that joined leaves the call instead, without a notification. Refusing again changes nothing."
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_members.go:112
@@ -6489,7 +6493,7 @@ msgid "No documents base, or the plan's documents quota is reached"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/route_calls.go:101
-#: internal/pkg/rest/resources/callbots/routes.go:108
+#: internal/pkg/rest/resources/callbots/routes.go:118
 #: internal/pkg/rest/resources/chats/route_calls.go:176
 #: internal/pkg/rest/resources/chats/route_calls.go:203
 #: internal/pkg/rest/resources/guest/route_call.go:63
@@ -7886,7 +7890,7 @@ msgstr ""
 msgid "Reactions, in the order the emoji were first used"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:87
+#: internal/pkg/rest/resources/callbots/routes.go:97
 msgid "Read a bot's call"
 msgstr ""
 
@@ -8081,6 +8085,14 @@ msgstr ""
 
 #: internal/pkg/rest/resources/sessions/route_refresh_get.go:74
 msgid "Refreshes session by extending its expiration time. A session opened with a workspace's identity provider is checked there again first, with its refresh token: one the provider or the workspace no longer lets in is ended"
+msgstr ""
+
+#: internal/pkg/rest/resources/callbots/routes.go:140
+msgid "Refuse an invitation to a call as a bot"
+msgstr ""
+
+#: internal/pkg/rest/resources/callbots/routes.go:138
+msgid "Refused"
 msgstr ""
 
 #: internal/pkg/rest/resources/users/outputs.go:71
@@ -10229,7 +10241,7 @@ msgstr ""
 msgid "The bot does not see the project of the invitation, which it is not told of"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:86
+#: internal/pkg/rest/resources/callbots/routes.go:96
 msgid "The bot left the call, or it ended"
 msgstr ""
 
@@ -10238,7 +10250,7 @@ msgstr ""
 msgid "The bot left, or the call ended (ConsentBotGone)"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:71
+#: internal/pkg/rest/resources/callbots/routes.go:81
 msgid "The bot was not invited to this call"
 msgstr ""
 
@@ -10248,6 +10260,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/callbots/inputs.go:17
 #: internal/pkg/rest/resources/callbots/inputs.go:24
+#: internal/pkg/rest/resources/callbots/inputs.go:34
 msgid "The bot's presence in the call: the id of call.invited"
 msgstr ""
 
@@ -10344,12 +10357,12 @@ msgstr ""
 #: internal/pkg/rest/callsrest/bots.go:38
 #: internal/pkg/rest/callsrest/callsrest.go:61
 #: internal/pkg/rest/resources/callbots/outputs.go:28
-#: internal/pkg/rest/resources/callbots/routes.go:83
+#: internal/pkg/rest/resources/callbots/routes.go:93
 #: internal/pkg/rest/resources/guest/route_call.go:50
 msgid "The call"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:97
+#: internal/pkg/rest/resources/callbots/routes.go:107
 #: internal/pkg/rest/resources/chats/route_calls.go:174
 #: internal/pkg/rest/resources/chats/route_calls.go:201
 #: internal/pkg/rest/resources/guest/route_call.go:62
@@ -10642,7 +10655,7 @@ msgstr ""
 msgid "The caller's unread notifications, as GET /notifications/unread_count"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:74
+#: internal/pkg/rest/resources/callbots/routes.go:84
 msgid "The calls"
 msgstr ""
 
@@ -10650,7 +10663,7 @@ msgstr ""
 msgid "The calls (such as MCP tool calls) made with one of the caller's grants, newest first."
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:76
+#: internal/pkg/rest/resources/callbots/routes.go:86
 msgid "The calls an integration's bot is invited to or in now. To read when it starts, in case it missed call.invited."
 msgstr ""
 
@@ -11224,7 +11237,7 @@ msgstr ""
 msgid "The invitation"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:103
+#: internal/pkg/rest/resources/callbots/routes.go:113
 msgid "The invitation expired (BotInvitationExpired), or the bot left the call, or it ended (Gone)"
 msgstr ""
 
@@ -11906,7 +11919,7 @@ msgstr ""
 msgid "The publicKey object of navigator.credentials.get (W3C JSON form, base64url)"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:99
+#: internal/pkg/rest/resources/callbots/routes.go:109
 msgid "The reason or the privacy link changed during the call, or it takes no bot any more (BotNotAllowedInThisCall)"
 msgstr ""
 
@@ -13337,7 +13350,7 @@ msgstr ""
 msgid "What BusyPeople changed in the package, in English; empty when nothing"
 msgstr ""
 
-#: internal/pkg/rest/resources/callbots/routes.go:88
+#: internal/pkg/rest/resources/callbots/routes.go:98
 msgid "What a call is about (the channel, the task of a topic with its project, or the calendar event) and who is in it, with whether each lets the bot get their audio. Whatever else the bot may read in the workspace."
 msgstr ""
 
@@ -14370,6 +14383,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/callbots/inputs.go:26
 msgid "Why the bot joins, by locale, shown to the people in the call before they let it hear them: plain text of up to 500 characters, en_US required. Only the first time: it may be left out once joined, and never changes"
+msgstr ""
+
+#: internal/pkg/rest/resources/callbots/inputs.go:35
+msgid "Why the bot refuses, by locale, for who invited it: plain text of up to 500 characters, en_US required. None when absent"
 msgstr ""
 
 #: internal/pkg/rest/resources/oauth/outputs.go:73

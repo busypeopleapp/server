@@ -22,15 +22,20 @@ type Attendant struct {
 	ctx    context.Context //nolint:containedctx // given to every fn
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
+	// open ends once no call is joined any more: before ctx with
+	// [Attendant.Leave].
+	open   context.Context //nolint:containedctx // bounds Options.Accept
+	refuse context.CancelFunc
 
 	mtx    sync.Mutex
 	closed bool
-	// calls are the calls by presence; nil while joining.
+	// calls are the calls by presence; nil while accepting and joining.
 	calls map[string]*Call
 }
 
 // Attend makes a bot join every call it is invited to, one going on or the
-// call of a meeting it attends, and run fn for each, in its goroutine. fn
+// call of a meeting it attends, but those [Options.Accept] refuses, and run
+// fn for each, in its goroutine. fn
 // may take longer than the call: ctx only ends with [Attendant.Close] or
 // [Attendant.Leave].
 //
@@ -42,8 +47,9 @@ type Attendant struct {
 func Attend(bot *integration.Bot, opts Options, fn func(ctx context.Context, c *Call)) *Attendant {
 	a := &Attendant{bot: bot, opts: opts, fn: fn, calls: map[string]*Call{}}
 	a.ctx, a.cancel = context.WithCancel(context.Background())
+	a.open, a.refuse = context.WithCancel(a.ctx)
 	bot.OnCallInvited(func(ctx context.Context, e *integration.CallInvitedEvent) error {
-		return a.join(ctx, e.Client(), e.Call.ID)
+		return a.join(ctx, e.Client(), e.Call)
 	})
 	bot.OnCallConsentChanged(func(_ context.Context, e *integration.CallConsentEvent) error {
 		if c := a.call(e.ID); c != nil {
@@ -71,7 +77,8 @@ func Attend(bot *integration.Bot, opts Options, fn func(ctx context.Context, c *
 
 // Resume joins the calls the bot is already invited to or in, in every
 // workspace: call it when the bot starts, to come back to the calls it was
-// in. It answers the errors of those it could not join.
+// in. It answers the errors of those it could not join. [Options.Accept] is
+// asked for each: the bot leaves those it refuses.
 func (a *Attendant) Resume(ctx context.Context) error {
 	list, err := a.bot.Store().List(ctx)
 	if err != nil {
@@ -144,6 +151,7 @@ func (a *Attendant) close() []*Call {
 	a.mtx.Lock()
 	a.closed = true
 	a.mtx.Unlock()
+	a.refuse()
 	return a.Calls()
 }
 
@@ -155,40 +163,42 @@ func (a *Attendant) resume(ctx context.Context, client *integration.Client) erro
 	}
 	var errs []error
 	for _, info := range list {
-		errs = append(errs, a.join(ctx, client, info.ID))
+		errs = append(errs, a.join(ctx, client, info))
 	}
 	return errors.Join(errs...)
 }
 
-// join joins a call, unless this process already did, and runs the bot's
-// function.
-func (a *Attendant) join(ctx context.Context, client *integration.Client, id string) error {
-	a.mtx.Lock()
-	if a.closed {
-		a.mtx.Unlock()
+// join joins a call, unless this process already did or the bot refuses
+// it, and runs the bot's function.
+func (a *Attendant) join(ctx context.Context, client *integration.Client, info integration.CallInfo) error {
+	id := info.ID
+	if reserved, err := a.reserve(id); !reserved {
+		return err
+	}
+	joined := false
+	defer func() {
+		if !joined {
+			a.forget(id)
+		}
+	}()
+	accepted, err := a.accept(ctx, client, info)
+	if err != nil || !accepted {
+		return err
+	}
+	// Only now: Close and Leave do not wait for Accept.
+	if !a.admit() {
 		return errClosed
 	}
-	if _, joined := a.calls[id]; joined {
-		a.mtx.Unlock()
-		return nil
-	}
-	a.calls[id] = nil
-	a.wg.Add(1)
-	a.mtx.Unlock()
-
 	c, err := Join(ctx, client, id, a.opts)
-	a.mtx.Lock()
-	closed := a.closed
-	if err != nil {
-		delete(a.calls, id)
-	} else {
-		a.calls[id] = c
-	}
-	a.mtx.Unlock()
 	if err != nil {
 		a.wg.Done()
 		return err
 	}
+	joined = true
+	a.mtx.Lock()
+	closed := a.closed
+	a.calls[id] = c
+	a.mtx.Unlock()
 	if closed {
 		c.Close()
 	}
@@ -196,11 +206,70 @@ func (a *Attendant) join(ctx context.Context, client *integration.Client, id str
 		defer a.wg.Done()
 		a.fn(a.ctx, c)
 		<-c.Done()
-		a.mtx.Lock()
-		delete(a.calls, id)
-		a.mtx.Unlock()
+		a.forget(id)
 	}()
 	return nil
+}
+
+// reserve takes a call for one join at a time: false when this process is in
+// it, or about to be, and an error when it takes no more calls.
+func (a *Attendant) reserve(id string) (bool, error) {
+	a.mtx.Lock()
+	defer a.mtx.Unlock()
+	if a.closed {
+		return false, errClosed
+	}
+	if _, taken := a.calls[id]; taken {
+		return false, nil
+	}
+	a.calls[id] = nil
+	return true, nil
+}
+
+// accept asks the bot whether to join a call, and refuses it if not.
+func (a *Attendant) accept(
+	ctx context.Context,
+	client *integration.Client,
+	info integration.CallInfo,
+) (bool, error) {
+	if a.opts.Accept == nil {
+		return true, nil
+	}
+	asked, cancel := context.WithCancel(ctx)
+	defer cancel()
+	defer context.AfterFunc(a.open, cancel)()
+	decision, err := a.opts.Accept(asked, client, info)
+	switch {
+	case a.open.Err() != nil:
+		// The next process decides.
+		return false, errClosed
+	case err != nil:
+		return false, fmt.Errorf("failed to choose whether to join the call: %w", err)
+	case decision.Join:
+		return true, nil
+	}
+	if err = unlessGone(client.RefuseCall(ctx, info.ID, decision.Reason)); err != nil {
+		return false, fmt.Errorf("failed to refuse the call: %w", err)
+	}
+	return false, nil
+}
+
+// admit counts a call to wait for, unless the bot takes no more calls.
+func (a *Attendant) admit() bool {
+	a.mtx.Lock()
+	defer a.mtx.Unlock()
+	if a.closed {
+		return false
+	}
+	a.wg.Add(1)
+	return true
+}
+
+// forget drops a call this process is no longer in.
+func (a *Attendant) forget(id string) {
+	a.mtx.Lock()
+	defer a.mtx.Unlock()
+	delete(a.calls, id)
 }
 
 // call is a call this process is in.
