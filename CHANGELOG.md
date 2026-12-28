@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Docs
+
+#### documentation
+- link the technical blog ([#74](https://github.com/busypeopleapp/server/issues/74)) ([bc1ac85](https://github.com/busypeopleapp/server/commit/bc1ac85c825fc7e851110b5da14b5a0bddf09056))
+
 ### Feat
 
 #### database
