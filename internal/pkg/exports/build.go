@@ -32,9 +32,17 @@ const (
 	buildBatch = 5
 )
 
-// errWorkspaceGone is the error of an export whose workspace was deleted
-// before it was built.
-var errWorkspaceGone = errors.New("the workspace was deleted")
+var (
+	// errWorkspaceGone is the error of an export whose workspace was
+	// deleted before it was built.
+	errWorkspaceGone = errors.New("the workspace was deleted")
+	// errSuperseded is the error of an attempt whose export is not pending
+	// any more, or was claimed by a later attempt.
+	errSuperseded = errors.New("another attempt took over the export")
+	// errUnknownCommit is the error of an export that may be ready or not:
+	// the commit failed, maybe only its answer.
+	errUnknownCommit = errors.New("the export may be ready")
+)
 
 // BuildOnce builds the pending exports, oldest first, each on its own: one
 // failing counts an attempt and is left to the next run without holding
@@ -52,7 +60,9 @@ func (i *Instance) BuildOnce(ctx context.Context) (int, error) {
 			e := FromDB(row)
 			if err = i.Build(ctx, e); err != nil {
 				i.logger.Warn("failed to build an export", zap.String("export", e.ID.String()), zap.Error(err))
-				i.attemptFailed(ctx, e)
+				if !errors.Is(err, errSuperseded) {
+					i.attemptFailed(ctx, e)
+				}
 				continue
 			}
 			built++
@@ -66,6 +76,11 @@ func (i *Instance) BuildOnce(ctx context.Context) (int, error) {
 // else the default one), marks it ready and tells its requester: a mail,
 // and a notification while they are a member of the workspace. Runs
 // outside the job's transaction (which only holds the lock).
+//
+// Another server may build the same export meanwhile: the lock goes with
+// its connection, which does not stop the build. So each attempt writes to
+// a path of its own, that it claims first, and never deletes the archive
+// of a ready export.
 func (i *Instance) Build(ctx context.Context, e Export) error {
 	if !e.Workspace.Valid {
 		return errWorkspaceGone
@@ -78,7 +93,10 @@ func (i *Instance) Build(ctx context.Context, e Export) error {
 	if err != nil {
 		return fmt.Errorf("failed to get the requester: %w", err)
 	}
-	path := fmt.Sprintf("exports/%s/%s.zip", e.Workspace.IDV7, e.ID)
+	path := fmt.Sprintf("exports/%s/%s-%s.zip", e.Workspace.IDV7, e.ID, types.NewIDV7Random())
+	if err = i.claim(ctx, e, storageID, path); err != nil {
+		return err
+	}
 	size, err := put(ctx, drv, path, func(w io.Writer) error {
 		return i.writeArchive(ctx, w, e, requester)
 	})
@@ -88,7 +106,11 @@ func (i *Instance) Build(ctx context.Context, e Export) error {
 	}
 
 	if err = i.markReady(ctx, e, storageID, path, size); err != nil {
-		_ = drv.Delete(context.WithoutCancel(ctx), path)
+		// Unless it may be ready: the next attempt or the cleanup deletes
+		// the object if it is not.
+		if !errors.Is(err, errUnknownCommit) {
+			_ = drv.Delete(context.WithoutCancel(ctx), path)
+		}
 		return err
 	}
 	ExportsReadyTotal.Inc()
@@ -96,8 +118,36 @@ func (i *Instance) Build(ctx context.Context, e Export) error {
 	return nil
 }
 
+// claim records the path an attempt is about to write to, and deletes what
+// the previous attempt left (a crashed one could not). Returns
+// [errSuperseded] when the export is not pending any more.
+func (i *Instance) claim(ctx context.Context, e Export, storageID types.IDV7, path string) error {
+	previous, err := i.db.Write().GetRepository().ClaimWorkspaceExport(ctx, &repository.ClaimWorkspaceExportParams{
+		ID: e.ID, StorageID: storageID, ObjectPath: path,
+	})
+	if db.IsErrNotFound(err) {
+		return errSuperseded
+	}
+	if err != nil {
+		return fmt.Errorf("failed to claim the export: %w", db.Error(err))
+	}
+	if !previous.Storage.Valid || !previous.Path.Valid {
+		return nil
+	}
+	drv, err := i.storage.Driver(previous.Storage.IDV7)
+	if err == nil {
+		err = drv.Delete(ctx, previous.Path.String)
+	}
+	if err != nil {
+		i.logger.Warn("failed to delete the archive of a previous attempt", zap.String("export", e.ID.String()),
+			zap.String("path", previous.Path.String), zap.Error(err))
+	}
+	return nil
+}
+
 // markReady marks an export ready, and tells its requester, in one
-// transaction.
+// transaction. Returns [errSuperseded] when another attempt took over, and
+// [errUnknownCommit] when the export may be ready or not.
 func (i *Instance) markReady(ctx context.Context, e Export, storageID types.IDV7, path string, size int64) error {
 	ownTx, tx, err := db.EnsureTx(ctx, i.db, nil)
 	if err != nil {
@@ -109,13 +159,19 @@ func (i *Instance) markReady(ctx context.Context, e Export, storageID types.IDV7
 			ID: e.ID, StorageID: storageID, ObjectPath: path, SizeBytes: size,
 			ExpiresAt: time.Now().Add(Lifetime),
 		})
+	if db.IsErrNotFound(err) {
+		return errSuperseded
+	}
 	if err != nil {
 		return fmt.Errorf("failed to mark the export ready: %w", db.Error(err))
 	}
 	if err = i.tell(ctx, tx[0], FromDB(row), true); err != nil {
 		return err
 	}
-	return db.CommitIfOwned(ctx, &ownTx)
+	if err = db.CommitIfOwned(ctx, &ownTx); err != nil {
+		return fmt.Errorf("%w: %w", errUnknownCommit, err)
+	}
+	return nil
 }
 
 // attemptFailed counts a failed build; at the last attempt the export is

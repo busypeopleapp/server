@@ -67,15 +67,36 @@ LIMIT sqlc.arg(max_rows)::INT;
 --
 SELECT * FROM workspaces_exports WHERE status = 'pending' ORDER BY requested_at, id LIMIT $1;
 
+-- name: ClaimWorkspaceExport :one
+--
+-- Records where an attempt writes the archive of a pending export, before
+-- it does. Returns where the previous attempt wrote, if any: its object is
+-- no longer of use. No row when the export is not pending any more.
+--
+WITH previous AS (
+    SELECT id, "storage", "path" FROM workspaces_exports
+    WHERE id = sqlc.arg(id)::UUID AND status = 'pending'
+    FOR UPDATE
+)
+UPDATE workspaces_exports e SET
+    "storage" = sqlc.arg(storage_id)::UUID,
+    "path"    = sqlc.arg(object_path)::TEXT
+FROM previous p
+WHERE e.id = p.id
+RETURNING p."storage", p."path";
+
 -- name: MarkWorkspaceExportReady :one
+--
+-- Marks a pending export ready, for the attempt that claimed it last: no
+-- row for another one.
+--
 UPDATE workspaces_exports SET
     status     = 'ready',
     "storage"  = sqlc.arg(storage_id)::UUID,
-    "path"     = sqlc.arg(object_path)::TEXT,
     size_bytes = sqlc.arg(size_bytes)::BIGINT,
     ready_at   = NOW(),
     expires_at = sqlc.arg(expires_at)::TIMESTAMPTZ
-WHERE id = sqlc.arg(id)::UUID AND status = 'pending'
+WHERE id = sqlc.arg(id)::UUID AND status = 'pending' AND "path" = sqlc.arg(object_path)::TEXT
 RETURNING *;
 
 -- name: MarkWorkspaceExportAttemptFailed :one

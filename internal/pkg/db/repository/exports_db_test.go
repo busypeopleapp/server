@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -354,6 +355,23 @@ func TestExports_queue_SQL(t *testing.T) {
 		require.NoError(t, errFail)
 		assert.Equal(t, repository.ExportStatusPending, failed.Status)
 	}
+	claim := func(path string) (*repository.ClaimWorkspaceExportRow, error) {
+		return q.ClaimWorkspaceExport(ctx, &repository.ClaimWorkspaceExportParams{
+			ID: e.ID, StorageID: storage, ObjectPath: path,
+		})
+	}
+	claimed, err := claim("exports/old.zip")
+	require.NoError(t, err)
+	assert.False(t, claimed.Storage.Valid)
+	assert.False(t, claimed.Path.Valid)
+	claimed, err = claim("exports/x.zip")
+	require.NoError(t, err)
+	assert.Equal(t, storage, claimed.Storage.IDV7)
+	assert.Equal(t, "exports/old.zip", claimed.Path.String, "where the previous attempt wrote")
+	_, err = q.MarkWorkspaceExportReady(ctx, &repository.MarkWorkspaceExportReadyParams{
+		ID: e.ID, StorageID: storage, ObjectPath: "exports/old.zip", SizeBytes: 41, ExpiresAt: time.Now(),
+	})
+	require.ErrorIs(t, err, pgx.ErrNoRows, "a later attempt claimed it")
 	ready, err := q.MarkWorkspaceExportReady(ctx, &repository.MarkWorkspaceExportReadyParams{
 		ID:         e.ID,
 		StorageID:  storage,
@@ -364,6 +382,9 @@ func TestExports_queue_SQL(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, repository.ExportStatusReady, ready.Status)
 	assert.Equal(t, int16(2), ready.Attempts)
+	assert.Equal(t, "exports/x.zip", ready.Path.String)
+	_, err = claim("exports/late.zip")
+	require.ErrorIs(t, err, pgx.ErrNoRows, "not pending any more")
 
 	list, err := q.SelectWorkspaceExportsByRequester(ctx, &repository.SelectWorkspaceExportsByRequesterParams{
 		RequestedBy: admin, MaxRows: 10,
