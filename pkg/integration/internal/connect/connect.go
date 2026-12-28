@@ -80,6 +80,9 @@ func WebSocket(c *http.Client, check Check, handshake time.Duration, subprotocol
 	}
 	if t, ok := c.Transport.(*http.Transport); ok && t.TLSClientConfig != nil {
 		d.TLSClientConfig = t.TLSClientConfig.Clone()
+		// The transport's lists h2, added when it was first used or cloned: a
+		// server which speaks HTTP/2 would then choose it, where no WebSocket opens.
+		d.TLSClientConfig.NextProtos = []string{"http/1.1"}
 	}
 	if check != nil {
 		d.Proxy = nil
