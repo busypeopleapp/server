@@ -308,6 +308,10 @@ Domain events go through the [broker](internal/pkg/broker/README.md)'s transacti
 
 Translations use gettext with `.pot` templates and `.po` files per locale, managed by the [`xgettext`](cmd/xgettext/README.md) and [`locales-update`](cmd/locales-update/README.md) tools.
 
+## How it's built
+
+[Our technical blog](https://blog.busypeople.app/en/) tells how BusyPeople is built, with its code.
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE.md).
