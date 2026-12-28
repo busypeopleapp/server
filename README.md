@@ -308,6 +308,15 @@ Domain events go through the [broker](internal/pkg/broker/README.md)'s transacti
 
 Translations use gettext with `.pot` templates and `.po` files per locale, managed by the [`xgettext`](cmd/xgettext/README.md) and [`locales-update`](cmd/locales-update/README.md) tools.
 
+## How it's built
+
+On [our technical blog](https://blog.busypeople.app/en/):
+
+- [41,000 lines of OpenAPI that nobody writes](https://blog.busypeople.app/en/openapi-from-the-routes/): the REST API's document, built from the routes;
+- [Running a job on only one server at a time](https://blog.busypeople.app/en/one-job-one-server/), with just a Postgres lock;
+- [Our server attends every meeting and never pays attention](https://blog.busypeople.app/en/our-own-sfu-with-pion/): the media server of calls, with Pion;
+- [We code with AI, and it says so on the label](https://blog.busypeople.app/en/coding-with-ai-agents/): `AGENTS.md`, skills and signed commits.
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE.md).
