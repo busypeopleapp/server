@@ -36,7 +36,16 @@ func (b *Instance) SaveToOutbox(ctx context.Context, env *messages.Envelope, pri
 }
 
 // ProcessOutbox processes the outbox messages, sending them to the appropriate channels.
+//
+// A message the broker refuses is sent again later, up to maxRetries times,
+// then marked fatal. A broker that is unavailable ([ErrUnavailable]) uses up
+// no attempt: the messages wait, however long it lasts. Nothing is sent
+// while the driver is disconnected; it finds out by itself when the broker is
+// back, without needing a send.
 func (b *Instance) ProcessOutbox(ctx context.Context, count uint32, maxRetries uint8) {
+	if b.disconnected() {
+		return
+	}
 	tx, errBegin := b.db.Write().GetConn().Begin(ctx)
 	if errBegin != nil {
 		b.logger.Error("failed to begin transaction for outbox processing", zap.Error(errBegin))
@@ -75,31 +84,9 @@ func (b *Instance) ProcessOutbox(ctx context.Context, count uint32, maxRetries u
 	}
 	OutboxRunMessages.Observe(float64(got))
 
-	for _, msg := range res {
-		env := messages.EnvelopeFromDB(msg)
-		errPublish := b.doPublish(ctx, env, b.logger)
-
-		switch {
-		case errors.Is(errPublish, ErrPermanent):
-			OutboxFailedTotal.Inc(env.Channel, "permanent")
-			err = q.UpdateOutboxFatal(ctx, env.ID)
-		case errPublish != nil:
-			if msg.Retries >= maxRetries {
-				OutboxFailedTotal.Inc(env.Channel, "max_retries")
-				err = q.UpdateOutboxFatal(ctx, env.ID)
-				break
-			}
-			OutboxRetriesTotal.Inc(env.Channel)
-			err = q.UpdateOutboxRetry(ctx, env.ID)
-		default:
-			published++
-			OutboxSentTotal.Inc(env.Channel, "processor")
-			err = q.UpdateOutboxPublished(ctx, env.ID)
-		}
-		if err != nil {
-			b.logger.Error("failed to update message in outbox", zap.Error(err))
-			return
-		}
+	published, err = b.sendBatch(ctx, q, res, maxRetries)
+	if err != nil {
+		b.logger.Error("failed to update message in outbox", zap.Error(err))
 	}
 }
 
@@ -107,10 +94,11 @@ func (b *Instance) ProcessOutbox(ctx context.Context, count uint32, maxRetries u
 // the outbox processor. Call it after the transaction that published them
 // committed (see [Instance.Publish]). Messages already sent, or being sent
 // by the processor, are skipped; a message that fails to send stays in the
-// outbox for the processor to retry. Errors are logged, not returned: the
-// processor is the fallback.
+// outbox for the processor to retry, and all of them do while the broker is
+// disconnected. Errors are logged, not returned: the processor is the
+// fallback.
 func (b *Instance) Flush(ctx context.Context, ids ...types.IDV7) {
-	if len(ids) == 0 {
+	if len(ids) == 0 || b.disconnected() {
 		return
 	}
 	tx, err := b.db.Write().GetConn().Begin(ctx)
@@ -131,6 +119,9 @@ func (b *Instance) Flush(ctx context.Context, ids ...types.IDV7) {
 		if errPublish := b.doPublish(ctx, env, b.logger); errPublish != nil {
 			b.logger.Warn("failed to flush outbox message, leaving it to the processor",
 				zap.Error(errPublish), zap.String("message_id", env.ID.String()))
+			if errors.Is(errPublish, ErrUnavailable) {
+				break
+			}
 			continue
 		}
 		OutboxSentTotal.Inc(env.Channel, "flush")
@@ -144,13 +135,100 @@ func (b *Instance) Flush(ctx context.Context, ids ...types.IDV7) {
 	}
 }
 
-func (b *Instance) startOutbox(runningCtx context.Context, cfg Config) error {
+const (
+	// outboxRetryDelay is the wait before sending again a message the broker
+	// refused; it doubles with each attempt.
+	outboxRetryDelay = 10 * time.Second
+	// outboxMaxRetryDelay is the longest of these waits.
+	outboxMaxRetryDelay = 10 * time.Minute
+)
+
+// disconnected tells whether the driver knows the broker cannot be reached.
+func (b *Instance) disconnected() bool {
+	return b.driver != nil && !b.driver.Connected()
+}
+
+// sendBatch sends messages of the outbox and records the outcome of each, and
+// returns how many were sent. Its error is that of the database.
+func (b *Instance) sendBatch(
+	ctx context.Context,
+	q repository.TXQuerier,
+	batch []*repository.Outbox,
+	maxRetries uint8,
+) (int, error) {
+	published := 0
+	// The channels that cannot be sent to now: the rest of their messages
+	// wait for the next run, without holding back the other channels.
+	unavailable := map[string]bool{}
+	for _, msg := range batch {
+		if unavailable[msg.Channel] {
+			continue
+		}
+		errPublish := b.doPublish(ctx, messages.EnvelopeFromDB(msg), b.logger)
+		if errors.Is(errPublish, ErrUnavailable) {
+			OutboxRetriesTotal.Inc(msg.Channel)
+			if b.disconnected() {
+				return published, nil
+			}
+			unavailable[msg.Channel] = true
+			continue
+		}
+		if errPublish != nil {
+			if err := b.refused(ctx, q, msg, errPublish, maxRetries); err != nil {
+				return published, err
+			}
+			continue
+		}
+		published++
+		OutboxSentTotal.Inc(msg.Channel, "processor")
+		if err := q.UpdateOutboxPublished(ctx, msg.ID); err != nil {
+			return published, err
+		}
+	}
+	return published, nil
+}
+
+// refused records that a message was refused: it is sent again after a
+// delay, or given up when it can never be sent or was refused too often.
+func (b *Instance) refused(
+	ctx context.Context,
+	q repository.TXQuerier,
+	msg *repository.Outbox,
+	cause error,
+	maxRetries uint8,
+) error {
+	reason := "max_retries"
+	switch {
+	case errors.Is(cause, ErrPermanent):
+		reason = "permanent"
+	case msg.Retries < maxRetries:
+		OutboxRetriesTotal.Inc(msg.Channel)
+		delay := min(outboxRetryDelay<<msg.Retries, outboxMaxRetryDelay)
+		return q.UpdateOutboxRetry(ctx, &repository.UpdateOutboxRetryParams{
+			ID:           msg.ID,
+			DelaySeconds: delay.Seconds(),
+		})
+	}
+	OutboxFailedTotal.Inc(msg.Channel, reason)
+	b.logger.Error("giving up on outbox message",
+		zap.Error(cause),
+		zap.String("reason", reason),
+		zap.String("message_id", msg.ID.String()),
+		zap.String("message_type", msg.Type),
+		zap.String("channel", msg.Channel),
+	)
+	return q.UpdateOutboxFatal(ctx, msg.ID)
+}
+
+func (b *Instance) startOutbox(runningCtx context.Context, cfg Config) {
 	if b.outboxTicker != nil {
 		b.outboxTicker.Stop()
 	}
 	b.outboxTicker = time.NewTicker(time.Duration(cfg.OutboxFrequency) * time.Second)
 	wake := make(chan struct{}, 1)
 	go b.listenOutbox(runningCtx, wake)
+	reconnected := make(chan struct{}, 1)
+	b.driver.OnReconnect(func() { signal(reconnected) })
 	run := func(trigger string) {
 		start := time.Now()
 		OutboxRunsTotal.Inc(trigger)
@@ -166,13 +244,14 @@ func (b *Instance) startOutbox(runningCtx context.Context, cfg Config) error {
 				run("ticker")
 			case <-wake:
 				run("notify")
+			case <-reconnected:
+				run("reconnect")
 			case <-runningCtx.Done():
 				return
 			}
 		}
 	}()
 	b.logger.Info("outbox started")
-	return nil
 }
 
 // outboxChannel is the Postgres notification channel of new outbox

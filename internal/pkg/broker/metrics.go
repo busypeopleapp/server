@@ -11,8 +11,8 @@ ENUM(
 saved_total             // counter[channel]: Messages saved to the outbox, by channel; their transaction may still roll back
 sent_total              // counter[channel,via]: Messages sent to the broker, by channel and how: processor, flush or immediate
 retries_total           // counter[channel]: Sends that failed and will be retried, by channel
-failed_total            // counter[channel,reason]: Messages given up, by channel and reason: permanent or max_retries
-runs_total              // counter[trigger]: Processing runs, by what started them: ticker or notify
+failed_total            // counter[channel,reason]: Messages given up, by channel and reason: permanent, or max_retries when the broker kept refusing them
+runs_total              // counter[trigger]: Processing runs, by what started them: ticker, notify or reconnect
 run_duration_seconds    // histogram(0.005,0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5): Time a processing run takes
 run_messages            // histogram(1,5,10,25,50,100,250,500,1000): Messages a processing run took, when it took any
 pending                 // gaugefunc: Messages waiting to be sent; the same on every instance, read it with max()

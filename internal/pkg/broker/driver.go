@@ -11,6 +11,9 @@ type Driver interface {
 	Stop(ctx context.Context)
 	// Connected tells whether the driver is connected to the broker now.
 	Connected() bool
+	// OnReconnect sets the function called each time the connection to the
+	// broker is back after it was lost. It must not block.
+	OnReconnect(fn func())
 	MakeSender(ctx context.Context, channel Channel) (Sender, error)
 	MakeReceiver(ctx context.Context, channel Channel) (chan Incoming, error)
 	// Bind makes this instance receive the messages of a routed channel
@@ -24,6 +27,10 @@ type Driver interface {
 
 // Sender is the interface for sending messages to broker.
 type Sender interface {
+	// Send sends a message. Its error is [ErrPermanent] when the message can
+	// never be sent, [ErrUnavailable] when the broker cannot be reached or
+	// cannot take messages now, and any other one when the broker refused
+	// the message.
 	Send(ctx context.Context, message *messages.Envelope) error
 }
 

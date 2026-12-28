@@ -37,7 +37,7 @@ func TestBroker_SaveToOutbox(t *testing.T) {
 				pgtype.Text{},
 			).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), types.NullIDV7{}, []byte("test_data"), uint8(0), false, pgtype.Text{}),
+				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), types.NullIDV7{}, []byte("test_data"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).Times(1)
 		mocks.write.ExpectExec("-- name: NotifyOutbox").WillReturnResult(pgxmock.NewResult("SELECT", 1))
 
@@ -70,7 +70,7 @@ func TestBroker_SaveToOutbox(t *testing.T) {
 				pgtype.Text{},
 			).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}),
+				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).Times(1)
 		mocks.write.ExpectExec("-- name: NotifyOutbox").WillReturnResult(pgxmock.NewResult("SELECT", 1))
 
@@ -183,7 +183,7 @@ func TestBroker_ProcessOutbox(t *testing.T) {
 		mocks.write.ExpectQuery("-- name: SelectOutboxToSend").
 			WithArgs(int32(10)).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}),
+				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).
 			Times(1)
 
@@ -220,12 +220,12 @@ func TestBroker_ProcessOutbox(t *testing.T) {
 		mocks.write.ExpectQuery("-- name: SelectOutboxToSend").
 			WithArgs(int32(10)).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}),
+				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).
 			Times(1)
 
 		mocks.write.ExpectExec("-- name: UpdateOutboxRetry").
-			WithArgs(idNewMsg).
+			WithArgs(float64(10), idNewMsg).
 			WillReturnResult(pgxmock.NewResult("UPDATE", 1)).
 			Times(1)
 
@@ -257,7 +257,7 @@ func TestBroker_ProcessOutbox(t *testing.T) {
 		mocks.write.ExpectQuery("-- name: SelectOutboxToSend").
 			WithArgs(int32(10)).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(1), false, pgtype.Text{}),
+				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(1), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).
 			Times(1)
 
@@ -299,7 +299,7 @@ func TestBroker_ProcessOutbox(t *testing.T) {
 		mocks.write.ExpectQuery("-- name: SelectOutboxToSend").
 			WithArgs(int32(10)).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}),
+				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).
 			Times(1)
 
@@ -359,7 +359,7 @@ func TestBroker_ProcessOutbox(t *testing.T) {
 		mocks.write.ExpectQuery("-- name: SelectOutboxToSend").
 			WithArgs(int32(10)).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}),
+				AddRow(idNewMsg, time.Now(), nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).
 			Times(1)
 		mocks.write.ExpectExec("-- name: UpdateOutboxPublished").

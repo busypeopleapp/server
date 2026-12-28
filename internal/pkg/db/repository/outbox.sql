@@ -25,10 +25,12 @@ SELECT pg_notify('broker_outbox', '');
 -- name: SelectOutboxToSend :many
 --
 -- SKIP LOCKED: processors woken together share the pending messages
--- instead of queueing behind each other.
+-- instead of queueing behind each other. A message the broker refused
+-- waits until its retry_at.
 --
 SELECT * FROM outbox
 WHERE published_at IS NULL AND fatal IS FALSE
+  AND (retry_at IS NULL OR retry_at <= NOW())
 ORDER BY priority, retries, created_at
 LIMIT $1
 FOR UPDATE SKIP LOCKED;
@@ -48,7 +50,14 @@ FOR UPDATE SKIP LOCKED;
 UPDATE outbox SET published_at = NOW() WHERE id = $1;
 
 -- name: UpdateOutboxRetry :exec
-UPDATE outbox SET retries = retries + 1 WHERE id = $1;
+--
+-- Counts an attempt the broker refused, the next one after a delay. Not
+-- for a broker that cannot be reached: the message then just waits.
+--
+UPDATE outbox
+SET retries = retries + 1,
+    retry_at = NOW() + MAKE_INTERVAL(secs => sqlc.arg(delay_seconds)::FLOAT8)
+WHERE id = sqlc.arg(id);
 
 -- name: UpdateOutboxFatal :exec
 UPDATE outbox SET fatal = TRUE WHERE id = $1;
@@ -57,10 +66,10 @@ UPDATE outbox SET fatal = TRUE WHERE id = $1;
 --
 -- Retention sweep — drops outbox rows that are no longer useful:
 -- successfully `published_at` ones (downstream consumers have seen
--- them) and `fatal` ones (no retry will ever succeed). Rows still
--- in-flight (published_at IS NULL AND fatal IS FALSE) are preserved
--- regardless of age so a paused broker can resume after a long
--- outage without losing pending messages.
+-- them) and `fatal` ones (the broker refused them for good). Rows
+-- still in-flight (published_at IS NULL AND fatal IS FALSE) are
+-- preserved regardless of age: an outage of the broker, however long,
+-- makes none fatal, so they leave once it is back.
 --
 DELETE FROM outbox
 WHERE created_at < $1
