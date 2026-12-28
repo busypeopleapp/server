@@ -21,10 +21,13 @@ A member exports their data from a workspace, in every workspace state, or an in
 
 Every minute, on one server at a time (the `workspaces.exports` lock of `db.RunExclusive`), `BuildOnce` takes up to 5 pending exports, oldest first, and builds each on its own (`Build`):
 
-1. Writes the archive (below) as a ZIP streamed to the storage as it is written (no temporary file): the workspace's storage, else the default one, at `exports/<workspace>/<export>.zip`. It is not a `files` row: it does not count in the workspace's quota nor show in its files.
-2. In one transaction, marks the export `ready` (storage, path, size, `ready_at`, `expires_at` = `Lifetime`, 7 days, later) and tells the requester: a `workspace_export_ready` mail (when mailing is on) with a link to the web app's `/exports` page, and a `workspace.export_ready` notification while they are an active member of the workspace (`{"export": "<id>"}`; the digest emails read it as "Your data export is ready").
+1. Claims the export (`ClaimWorkspaceExport`): records in its row the storage and the path this attempt writes to, `exports/<workspace>/<export>-<random id>.zip`, and deletes what the previous attempt left there, if any.
+2. Writes the archive (below) as a ZIP streamed to the storage as it is written (no temporary file): the workspace's storage, else the default one. It is not a `files` row: it does not count in the workspace's quota nor show in its files.
+3. In one transaction, marks the export `ready` if its claim is still the last one (storage, size, `ready_at`, `expires_at` = `Lifetime`, 7 days, later) and tells the requester: a `workspace_export_ready` mail (when mailing is on) with a link to the web app's `/exports` page, and a `workspace.export_ready` notification while they are an active member of the workspace (`{"export": "<id>"}`; the digest emails read it as "Your data export is ready").
 
-A failed build is logged, its object deleted, and its attempt counted (`MarkWorkspaceExportAttemptFailed`): the next run tries again, until `MaxAttempts` (3); the export is then `failed` and its requester told the same way (`workspace_export_failed`, `workspace.export_failed`). A workspace deleted before the build fails it.
+The lock is released if the connection holding it drops, which does not stop the build: another server can then build the same export. The claims keep the archive of a ready export safe from the slower one: each attempt writes to its own path and deletes only that one or an earlier claim's, never the ready one, and only the last to claim can mark the export ready. An attempt that finds the export taken over deletes its object and counts for nothing. When the commit that marks it ready fails, the export may be ready all the same (only the answer was lost): the object is kept, for the next attempt or the cleanup to delete if it is not.
+
+Any other failed build is logged, its object deleted, and its attempt counted (`MarkWorkspaceExportAttemptFailed`): the next run tries again, until `MaxAttempts` (3); the export is then `failed` and its requester told the same way (`workspace_export_failed`, `workspace.export_failed`). A workspace deleted before the build fails it.
 
 ### Cleanup
 

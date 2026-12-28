@@ -81,6 +81,13 @@ func exportRows(rows ...exportRow) *pgxmock.Rows {
 	return out
 }
 
+// claimRows is the row of a claimed export: where its previous attempt
+// wrote, if any.
+func claimRows(storageID *types.IDV7, path *string) *pgxmock.Rows {
+	return pgxmock.NewRows([]string{"storage", "path"}).
+		AddRow(types.NewNullIDV7FromIDV7(storageID), db.FromStringPTR(path))
+}
+
 // localDriver is a local storage driver under root.
 func localDriver(t *testing.T, root string) storer.Driver {
 	t.Helper()

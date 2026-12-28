@@ -44,12 +44,15 @@ func Test_Instance_BuildOnce(t *testing.T) {
 		id := types.NewIDV7Random()
 		root := t.TempDir()
 		page, file, emoji := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+		var path string
 
 		expectLock(m, id, 0)
 		m.workspaces.On("Get", mock.Anything, ws.ID()).Return(ws, nil).Once()
 		m.storage.On("DefaultDriver", mock.Anything).Return(storageID, localDriver(t, root), nil).Once()
 		m.users.On("Get", mock.Anything, member).Return(testhelpers.GetTestUser(t, member), nil).Once()
 		m.users.On("Get", mock.Anything, member, mock.Anything).Return(testhelpers.GetTestUser(t, member), nil).Once()
+		m.write.ExpectQuery("-- name: ClaimWorkspaceExport ").WithArgs(storageID, pgxmock.AnyArg(), id).
+			WillReturnRows(claimRows(nil, nil))
 		expectArchive(m, ws.ID(), member, page, file, emoji)
 		m.documents.On("LatestContent", mock.Anything, page).Return(json.RawMessage(
 			`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Plan text"},`+
@@ -64,8 +67,7 @@ func Test_Instance_BuildOnce(t *testing.T) {
 			Return(io.NopCloser(strings.NewReader("file bytes")), nil).Once()
 		m.write.ExpectBegin()
 		m.write.ExpectQuery("-- name: MarkWorkspaceExportReady ").
-			WithArgs(storageID, "exports/"+ws.ID().String()+"/"+id.String()+".zip", pgxmock.AnyArg(),
-				testhelpers.PgxMockAnyTime{}, id).
+			WithArgs(storageID, pgxmock.AnyArg(), testhelpers.PgxMockAnyTime{}, id, captured{&path}).
 			WillReturnRows(exportRows(exportRow{
 				id: id, workspace: ws.ID(), user: member, requestedBy: member, status: "ready",
 				storage: types.NewNullIDV7FromIDV7(&storageID), path: new("p"), size: new(int64(1)),
@@ -91,7 +93,8 @@ func Test_Instance_BuildOnce(t *testing.T) {
 		require.NoError(t, m.read.ExpectationsWereMet())
 		require.NoError(t, m.write.ExpectationsWereMet())
 
-		archive := readArchive(t, filepath.Join(root, "exports", ws.ID().String(), id.String()+".zip"))
+		assert.True(t, strings.HasPrefix(path, "exports/"+ws.ID().String()+"/"+id.String()+"-"), path)
+		archive := readArchive(t, filepath.Join(root, path))
 		for _, name := range []string{
 			"index.html", "README.txt", "profile.json", "groups.json", "projects.json", "messages.json",
 			"comments.json", "pages.json", "tasks.json", "calendar.json", "activity.json", "notifications.json",
