@@ -67,6 +67,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - keep outbox messages and consumers through a broker outage ([#73](https://github.com/busypeopleapp/server/issues/73)) ([12a0efd](https://github.com/busypeopleapp/server/commit/12a0efded5a98d0b34da5cd35de86b01f7264f8d))
 - keep the archive of a ready data export ([#72](https://github.com/busypeopleapp/server/issues/72)) ([ead00e2](https://github.com/busypeopleapp/server/commit/ead00e2d32552a2ce0bfc5a0e7336899fee870a7))
 - start the SDK's live writing from the page's latest version ([#66](https://github.com/busypeopleapp/server/issues/66)) ([8798520](https://github.com/busypeopleapp/server/commit/8798520f15646dd825b67f5fa45500f866f24fe9))
+- open the SDK's WebSockets on servers that speak HTTP/2 ([#75](https://github.com/busypeopleapp/server/issues/75)) ([5aa1aaf](https://github.com/busypeopleapp/server/commit/5aa1aafc824d5e579fef64517aeadf8c32a1d3bd))
 
 #### translations
 - start the SDK's live writing from the page's latest version ([#66](https://github.com/busypeopleapp/server/issues/66)) ([8798520](https://github.com/busypeopleapp/server/commit/8798520f15646dd825b67f5fa45500f866f24fe9))
