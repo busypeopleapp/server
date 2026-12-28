@@ -13,6 +13,7 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/messaging/azservicebus"
 	"github.com/Azure/azure-sdk-for-go/sdk/messaging/azservicebus/admin"
+	"github.com/Azure/go-amqp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -117,6 +118,52 @@ func Test_ServiceBus_Send(t *testing.T) {
 		require.True(t, sb.Connected())
 		require.ErrorIs(t, s.Send(t.Context(), envelope(broker.ChannelNormal, "", 10)), broker.ErrPublish)
 		assert.False(t, sb.Connected())
+	})
+
+	for name, tt := range map[string]struct {
+		err         error
+		connected   bool
+		unavailable bool
+	}{
+		"connection lost":     {err: errors.New("connection lost"), unavailable: true},
+		"message too large":   {err: azservicebus.ErrMessageTooLarge, connected: true},
+		"message not allowed": {err: &amqp.Error{Condition: amqp.ErrCondNotAllowed}, connected: true},
+		"topic full": {
+			err: &amqp.Error{Condition: amqp.ErrCondResourceLimitExceeded}, connected: true, unavailable: true,
+		},
+		"throttled": {err: &amqp.Error{Condition: "com.microsoft:server-busy"}, unavailable: true},
+	} {
+		t.Run("failed send: "+name, func(t *testing.T) {
+			t.Parallel()
+			sb, m := getServiceBus(t)
+			sender := expectSender(t, m, broker.ChannelNormal)
+			sender.On("SendMessage", mock.Anything, mock.Anything, mock.Anything).Return(tt.err).Once()
+			s, err := sb.MakeSender(t.Context(), broker.ChannelNormal)
+			require.NoError(t, err)
+			err = s.Send(t.Context(), envelope(broker.ChannelNormal, "", 10))
+			require.ErrorIs(t, err, broker.ErrPublish)
+			assert.Equal(t, tt.unavailable, errors.Is(err, broker.ErrUnavailable))
+			assert.Equal(t, tt.connected, sb.Connected())
+		})
+	}
+
+	// Nothing is sent while disconnected: the probe must be enough to
+	// connect again.
+	t.Run("the probe reconnects", func(t *testing.T) {
+		t.Parallel()
+		sb, m := getServiceBus(t)
+		var reconnected int
+		sb.OnReconnect(func() { reconnected++ })
+		m.admin.On("GetNamespaceProperties", mock.Anything, mock.Anything).
+			Return(admin.GetNamespacePropertiesResponse{}, assert.AnError).Once()
+		require.Error(t, sb.Probe(t.Context()))
+		assert.False(t, sb.Connected())
+		m.admin.On("GetNamespaceProperties", mock.Anything, mock.Anything).
+			Return(admin.GetNamespacePropertiesResponse{}, nil).Twice()
+		require.NoError(t, sb.Probe(t.Context()))
+		require.NoError(t, sb.Probe(t.Context()))
+		assert.True(t, sb.Connected())
+		assert.Equal(t, 1, reconnected)
 	})
 
 	t.Run("topic creation failure", func(t *testing.T) {

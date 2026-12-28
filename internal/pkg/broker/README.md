@@ -25,7 +25,7 @@ Messages flow through two paths:
 Publish (default — outbox):
   Publish() ──► SaveToOutbox() ──► PostgreSQL outbox table
                                         │
-                                   ProcessOutbox (ticker)
+                                   ProcessOutbox (ticker, commit, reconnection)
                                         │
                                         ▼
                                    Sender.Send() ──► RabbitMQ exchange
@@ -127,7 +127,7 @@ id, err := broker.Publish(ctx, broker.ChannelChat, msg, broker.WithTX(tx), broke
 broker.Flush(ctx, id)
 ```
 
-`Flush` sends the given messages in its own transaction and marks them published. Rows the outbox processor holds are skipped (`FOR UPDATE SKIP LOCKED`), and a message that fails to send stays in the outbox for the processor to retry. Errors are logged, not returned: the processor is the fallback.
+`Flush` sends the given messages in its own transaction and marks them published. Rows the outbox processor holds are skipped (`FOR UPDATE SKIP LOCKED`), and a message that fails to send stays in the outbox for the processor to retry, without counting as an attempt. While the broker is disconnected, `Flush` sends nothing. Errors are logged, not returned: the processor is the fallback.
 
 If the context contains a request ID (set by the `requestid` middleware), it is automatically used as the correlation ID. An explicit `WithCorrelationID` takes precedence over the auto-detected request ID.
 
@@ -158,14 +158,14 @@ All handlers for a message run within a single database transaction. If any hand
 
 ## Outbox
 
-The outbox processor runs on a configurable ticker, and whenever new messages are committed (see below), and:
+The outbox processor runs on a configurable ticker, whenever new messages are committed (see below), and when the connection to the broker is back after it was lost. While the driver is disconnected, it does nothing. Otherwise, it:
 
 1. Begins a transaction.
 2. Fetches a batch of unsent messages (`SelectOutboxToSend`, `FOR UPDATE SKIP LOCKED`: processors woken together share the batch instead of waiting for each other).
 3. For each message, calls `Sender.Send()`.
 4. On success: marks the message as published.
-5. On transient failure: increments the retry counter (`SetOutboxMessageRetry`).
-6. On permanent failure or max retries exceeded: marks as fatal (`SetOutboxMessageFatal`).
+5. When the broker is unavailable: leaves the message as it is, and the rest of its channel for the next run; the whole batch once the driver is disconnected.
+6. When the broker refused the message: counts the attempt and sets when to try again (`UpdateOutboxRetry`), or marks the message as fatal (`UpdateOutboxFatal`) on a permanent failure or after the last retry.
 7. Commits the transaction.
 
 ### Wake-up on commit
@@ -174,12 +174,19 @@ The outbox processor runs on a configurable ticker, and whenever new messages ar
 
 ### Error handling
 
+What `Sender.Send` returns decides:
+
+- `ErrUnavailable` — the broker cannot be reached, or cannot take messages now. No attempt is counted: an outage, however long, only delays the messages. They leave when the connection is back.
 - `ErrPermanent` — the message will never succeed; marked fatal immediately.
-- Any other error — retried up to `maxRetries`, then marked fatal.
+- Any other error — the broker refused the message. It is sent again after 10 s, then 20 s, 40 s and so on (10 minutes at most), up to `BROKER_OUTBOX_MAX_RETRY` times, then marked fatal. The delay (`retry_at`) holds even when new messages wake the processor. The other messages do not wait for it.
+
+A message given up is logged at error level, with its id, type, channel and last error. Delivery is at least once: a message whose connection was lost before the broker confirmed it is sent again.
+
+The RabbitMQ driver [connects again](#rabbitmq-connection) by itself. The Service Bus one finds out that the namespace is back from its probe or its receivers.
 
 ### Retention
 
-Once a row is `published_at` (success) or `fatal` (gave up after retries), it stays in the table for diagnostic purposes. The [`broker/cleaner`](./cleaner) sub-package runs an hourly sweep that drops rows whose `created_at` is older than the configured retention. Default retention is **30 days**, configurable via the `broker.outbox.retention_days` setting (uint16, validator forbids 0). In-flight rows (`published_at IS NULL AND fatal IS FALSE`) are kept regardless of age, so a paused broker can resume after a long outage without losing pending messages. Errors during a sweep are logged and swallowed so the loop keeps running. Tests can drive a single pass without the ticker by calling `cleaner.Instance.CleanupOnce`.
+Once a row is `published_at` (success) or `fatal` (the broker refused it for good), it stays in the table for diagnostic purposes. The [`broker/cleaner`](./cleaner) sub-package runs an hourly sweep that drops rows whose `created_at` is older than the configured retention. Default retention is **30 days**, configurable via the `broker.outbox.retention_days` setting (uint16, validator forbids 0). In-flight rows (`published_at IS NULL AND fatal IS FALSE`) are kept regardless of age, so messages survive an outage of the broker, however long. Errors during a sweep are logged and swallowed so the loop keeps running. Tests can drive a single pass without the ticker by calling `cleaner.Instance.CleanupOnce`.
 
 | Setting                        | Type     | Default | Description                                                            |
 |--------------------------------|----------|---------|------------------------------------------------------------------------|
@@ -204,8 +211,8 @@ The outbox's [metrics](../metrics/README.md), declared in [metrics.go](metrics.g
 | `saved_total`            | counter   | `channel`           | Messages saved to the outbox; their transaction may still roll back        |
 | `sent_total`             | counter   | `channel`, `via`    | Messages sent to the broker: by the `processor`, a `flush`, or `immediate` |
 | `retries_total`          | counter   | `channel`           | Sends that failed and will be retried                                      |
-| `failed_total`           | counter   | `channel`, `reason` | Messages given up: `permanent` error, or `max_retries` reached             |
-| `runs_total`             | counter   | `trigger`           | Processing runs: on the `ticker`, or woken by a `notify`                   |
+| `failed_total`           | counter   | `channel`, `reason` | Messages given up: `permanent` error, or refused past `max_retries`        |
+| `runs_total`             | counter   | `trigger`           | Processing runs: on the `ticker`, or woken by a `notify` or a `reconnect`  |
 | `run_duration_seconds`   | histogram |                     | Time a processing run takes                                                |
 | `run_messages`           | histogram |                     | Messages a run took, when it took any                                      |
 | `pending`                | gaugefunc |                     | Messages waiting to be sent, read from the database when scraped           |
@@ -247,12 +254,20 @@ Every message is wrapped in an `Envelope` containing:
 | `BROKER_DRIVER`                 | string   | `rabbitmq`                 | Broker driver: `rabbitmq` or `servicebus`                                                                 |
 | `BROKER_OUTBOX_FREQUENCY`       | uint32   | `10`                       | Outbox processing interval (seconds)                                                                      |
 | `BROKER_OUTBOX_COUNT`           | uint32   | `500`                      | Messages per outbox batch                                                                                 |
-| `BROKER_OUTBOX_MAX_RETRY`       | uint8    | `3`                        | Max retries before fatal                                                                                  |
+| `BROKER_OUTBOX_MAX_RETRY`       | uint8    | `3`                        | Retries of a message the broker refuses, before fatal; an outage uses up none                             |
 | `RABBIT_SERVERS`                | []string | `amqp://127.0.0.1:5672`    | RabbitMQ server URIs                                                                                      |
 | `RABBIT_IDLE_TIMEOUT`           | uint32   | `30`                       | Connection idle timeout (seconds)                                                                         |
 | `SERVICEBUS_NAMESPACE`          | string   |                            | With `servicebus`, required: the fully qualified namespace, `<name>.servicebus.windows.net`               |
 | `SERVICEBUS_INSTANCE_ID`        | string   | hostname and random suffix | Name of this process's own subscriptions, at most 50 letters, digits, `.`, `-` or `_`; unique per process |
 | `SERVICEBUS_MAX_DELIVERY_COUNT` | int32    | `10`                       | Deliveries of a message before Service Bus dead-letters it (1 to 2000)                                    |
+
+## RabbitMQ connection
+
+When its connection is lost, the RabbitMQ driver tries to connect again for as long as it takes, to any of `RABBIT_SERVERS`, waiting 1 s at first and 45 s at most between two attempts. On the new connection, it declares the exchanges and queues, binds them (routed queues to the keys subscribed), and makes the publishers and consumers. `Connected` is true only once all of that is done, so nothing leaves the outbox before the queues that receive it are back, even when the server lost its data. When a publisher or a consumer fails while the connection is open (its exchange or queue was deleted, for example), the driver closes the connection and starts again the same way.
+
+Messages that were being handled when the connection was lost cannot be acknowledged: on the shared queues, RabbitMQ delivers them again, and their handlers run twice.
+
+A shared queue that no instance consumes for 60 s expires, with the messages it holds. An outage that lasts longer while RabbitMQ keeps running (a network failure, for example) can therefore lose messages that were sent before it and not handled yet. Those still in the outbox are not concerned.
 
 ## Azure Service Bus
 
@@ -281,11 +296,13 @@ Outside tools create their own subscription on `busypeople/<channel>`: with the 
 
 Limits worth knowing ([quotas](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-quotas)): 100,000 correlation filters per topic, all subscriptions together (each instance's default rule included), so the workspaces subscribed by all instances on one routed channel must stay under it; 2,000 SQL filters per topic (the driver adds none: fanout subscriptions keep the match-all default rule, one per instance); 2,000 subscriptions per topic; 1,000 concurrent connections per Standard namespace (each process opens one); a 5-minute lock at most; 256 KiB per message. On the Standard tier, SQL filters and match-all rules cost throttling credit on every message of their topic, correlation filters do not. A message sent to a routed topic whose subscriptions all filter it out is dropped, which is not an error, as with RabbitMQ.
 
+`Test_RabbitMQ_Live_...` cut the connection to a real RabbitMQ, for the time `BP_TEST_OUTAGE` tells, and send it a message it refuses, when `BP_TEST_RABBIT_URL` (a throwaway server) and `BP_TEST_DATABASE_URL` are set.
+
 `Test_ServiceBus_Live` runs a round trip against a real namespace when `BP_TEST_SERVICEBUS_NAMESPACE` names one (it uses its own subscription and deletes it). The Service Bus emulator supports neither Entra ID nor runtime management, so the other tests use mocks.
 
 ## Health check
 
-`CheckHealth`, registered as the `broker` check of the [readiness](../health/README.md), reads the driver's connection state and the outbox's backlog (on the write database). Messages go through the outbox, so a disconnected broker only delays them while the outbox works. The outbox is late when its oldest pending message is `health.broker.outbox_max_age` old, a [health setting](../health/healthsettings/README.md) of one minute by default:
+`CheckHealth`, registered as the `broker` check of the [readiness](../health/README.md), reads the driver's connection state and the outbox's backlog (on the write database). Messages go through the outbox, so a disconnected broker only delays them while the outbox works. During an outage, the oldest pending message ages, so the check turns `red` after that time, until the messages have left. The outbox is late when its oldest pending message is `health.broker.outbox_max_age` old, a [health setting](../health/healthsettings/README.md) of one minute by default:
 
 | Connection | Outbox              | Status   |
 |------------|---------------------|----------|
@@ -294,7 +311,7 @@ Limits worth knowing ([quotas](https://learn.microsoft.com/en-us/azure/service-b
 | Down       | Read, not late      | `yellow` |
 | Down       | Late, or unreadable | `red`    |
 
-`EvaluateHealth` holds this table. `Driver.Connected` tells the connection state; the RabbitMQ driver follows it from the client's status changes, the [Service Bus driver](#azure-service-bus) from the outcome of its calls.
+`EvaluateHealth` holds this table. `Driver.Connected` tells the connection state; the RabbitMQ driver follows it from the client's status changes, and is connected again once its queues, publishers and consumers are set up, the [Service Bus driver](#azure-service-bus) from the outcome of its calls.
 
 ## fx integration
 

@@ -20,6 +20,7 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
 	"github.com/Azure/azure-sdk-for-go/sdk/messaging/azservicebus"
 	"github.com/Azure/azure-sdk-for-go/sdk/messaging/azservicebus/admin"
+	"github.com/Azure/go-amqp"
 	"go.uber.org/zap"
 
 	"busypeople.tech/server/internal/pkg/broker/messages"
@@ -60,6 +61,8 @@ type ServiceBus struct {
 
 	// state is the connection state: unknown, up or down.
 	state atomic.Int32
+	// onReconnect is called when the state goes from down to up.
+	onReconnect atomic.Pointer[func()]
 
 	mtx       sync.Mutex
 	senders   []ServiceBusSender
@@ -144,6 +147,12 @@ func ServiceBusRuleName(key string) string {
 // worked.
 func (sb *ServiceBus) Connected() bool {
 	return sb.state.Load() == serviceBusUp
+}
+
+// OnReconnect implements the Driver interface. Without any send, the probe
+// and the receivers find out that Service Bus is back.
+func (sb *ServiceBus) OnReconnect(fn func()) {
+	sb.onReconnect.Store(&fn)
 }
 
 // Probe checks the namespace answers, which [ServiceBus.Connected]
@@ -438,12 +447,32 @@ func (s *serviceBusSender) Send(ctx context.Context, env *messages.Envelope) err
 		msg.Subject = new(env.RoutingKey)
 	}
 	if err = s.sender.SendMessage(ctx, msg, nil); err != nil {
-		s.record(err)
 		s.logger.Error("failed to publish", zap.Error(err))
-		return ErrPublish
+		return s.sendError(err)
 	}
 	s.record(nil)
 	return nil
+}
+
+// sendError is the [Sender] error of a failed send. Service Bus answers when
+// it refuses the message, or when the topic alone cannot take any: that does
+// not make it disconnected, which would hold back the other channels.
+func (s *serviceBusSender) sendError(err error) error {
+	switch {
+	case errors.Is(err, azservicebus.ErrMessageTooLarge), isMessageRefusal(err):
+		s.record(nil)
+		return ErrPublish
+	case hasCondition(err,
+		amqp.ErrCondNotFound,
+		amqp.ErrCondResourceDeleted,
+		amqp.ErrCondResourceLimitExceeded,
+		"com.microsoft:entity-disabled",
+	):
+		s.record(nil)
+	default:
+		s.record(err)
+	}
+	return errUnavailable
 }
 
 // Ack implements the Incoming interface: it completes the message.
@@ -608,6 +637,9 @@ func (sb *ServiceBus) record(err error) {
 	}
 	if sb.state.Swap(serviceBusUp) == serviceBusDown {
 		ConnectionReconnectionsTotal.Inc()
+		if fn := sb.onReconnect.Load(); fn != nil {
+			(*fn)()
+		}
 	}
 	ConnectionUp.Set(1)
 }

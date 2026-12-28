@@ -31,6 +31,7 @@ var outboxColumns = []string{
 	"retries",
 	"fatal",
 	"routing_key",
+	"retry_at",
 }
 
 func TestInstance_Publish(t *testing.T) {
@@ -52,7 +53,7 @@ func TestInstance_Publish(t *testing.T) {
 				pgtype.Text{},
 			).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), types.NullIDV7{}, []byte("test_data"), uint8(0), false, pgtype.Text{}),
+				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), types.NullIDV7{}, []byte("test_data"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).Times(1)
 		mocks.write.ExpectExec("-- name: NotifyOutbox").WillReturnResult(pgxmock.NewResult("SELECT", 1))
 
@@ -79,7 +80,7 @@ func TestInstance_Publish(t *testing.T) {
 				pgtype.Text{},
 			).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}),
+				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), corrID, []byte("test_data"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).Times(1)
 		mocks.write.ExpectExec("-- name: NotifyOutbox").WillReturnResult(pgxmock.NewResult("SELECT", 1))
 
@@ -133,7 +134,7 @@ func TestInstance_Publish(t *testing.T) {
 				pgtype.Text{},
 			).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
-				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), types.NullIDV7{}, []byte("test_data"), uint8(0), false, pgtype.Text{}),
+				AddRow(msgID, createdAt, nil, broker.ChannelNormal.String(), uint8(0), messages.TypeUserLogin.String(), types.NullIDV7{}, []byte("test_data"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			).Times(1)
 		mocks.write.ExpectExec("-- name: NotifyOutbox").WillReturnResult(pgxmock.NewResult("SELECT", 1))
 

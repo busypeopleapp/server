@@ -25,6 +25,10 @@ var (
 	ErrPublish = errors.New("failed to publish message")
 	// ErrPermanent is returned when a message cannot be published permanently.
 	ErrPermanent = errors.New("failed to publish message, error is permanent")
+	// ErrUnavailable is returned, with [ErrPublish], when a message could not
+	// be sent because the broker cannot be reached or cannot take messages
+	// now: it says nothing about the message, which can be sent later.
+	ErrUnavailable = errors.New("broker is unavailable")
 	// ErrDriver is returned when the broker driver error occurs.
 	ErrDriver = errors.New("broker driver error")
 	// ErrRoutingKey is returned when a message published on a routed
@@ -112,6 +116,31 @@ func New(db db.Handler, logger *zap.Logger) *Instance {
 	}
 }
 
+// Start starts the broker on a driver: its senders and receivers, then the
+// outbox processor, which runs until [Instance.Stop].
+func (b *Instance) Start(ctx context.Context, driver Driver, cfg Config) error {
+	b.driver = driver
+	if err := b.createSenders(ctx); err != nil {
+		return err
+	}
+	if err := b.createReceivers(ctx); err != nil {
+		return err
+	}
+	b.startOutbox(b.runningCtx, cfg)
+	return nil
+}
+
+// Stop stops the broker and its driver.
+func (b *Instance) Stop(ctx context.Context) {
+	b.logger.Info("stopping broker")
+	b.UnregisterHandlers()
+	b.runningCtxCancel(errors.New("broker is stopping"))
+	if b.outboxTicker != nil {
+		b.outboxTicker.Stop()
+	}
+	b.driver.Stop(ctx)
+}
+
 // newConfig parses the broker configuration from the environment.
 func newConfig() (Config, error) {
 	return config.Parse[Config]("BROKER")
@@ -137,30 +166,11 @@ func registerHooks(lc fx.Lifecycle, instance *Instance, cfg Config) {
 			if err != nil {
 				return fmt.Errorf("failed to create broker driver: %w", err)
 			}
-			instance.driver = driver
-
-			if err = instance.createSenders(ctx); err != nil {
-				return err
-			}
-			if err = instance.createReceivers(ctx); err != nil {
-				return err
-			}
-
-			if err = instance.startOutbox(instance.runningCtx, cfg); err != nil {
-				return err
-			}
-
-			return nil
+			return instance.Start(ctx, driver, cfg)
 		},
 
 		OnStop: func(ctx context.Context) error {
-			instance.logger.Info("stopping broker")
-			instance.UnregisterHandlers()
-			instance.runningCtxCancel(errors.New("broker is stopping"))
-			if instance.outboxTicker != nil {
-				instance.outboxTicker.Stop()
-			}
-			instance.driver.Stop(ctx)
+			instance.Stop(ctx)
 			return nil
 		},
 	})

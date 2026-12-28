@@ -39,7 +39,7 @@ func TestInstance_PublishRouted(t *testing.T) {
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
 				AddRow(types.NewIDV7Random(), time.Now(), nil, broker.ChannelChat.String(), uint8(20),
 					messages.TypeUserLogin.String(), types.NullIDV7{}, []byte("x"), uint8(0), false,
-					db.FromString(workspace)),
+					db.FromString(workspace), pgtype.Timestamptz{}),
 			)
 		m.write.ExpectExec("-- name: NotifyOutbox").WillReturnResult(pgxmock.NewResult("SELECT", 1))
 
@@ -87,9 +87,11 @@ func TestInstance_Flush(t *testing.T) {
 			WithArgs([]types.IDV7{sent, failed}).
 			WillReturnRows(pgxmock.NewRows(outboxColumns).
 				AddRow(sent, time.Now(), nil, broker.ChannelNormal.String(), uint8(10),
-					messages.TypeUserLogin.String(), types.NullIDV7{}, []byte("{}"), uint8(0), false, pgtype.Text{}).
+					messages.TypeUserLogin.String(),
+					types.NullIDV7{}, []byte("{}"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}).
 				AddRow(failed, time.Now(), nil, broker.ChannelNormal.String(), uint8(10),
-					messages.TypeUserLogin.String(), types.NullIDV7{}, []byte("{}"), uint8(0), false, pgtype.Text{}),
+					messages.TypeUserLogin.String(),
+					types.NullIDV7{}, []byte("{}"), uint8(0), false, pgtype.Text{}, pgtype.Timestamptz{}),
 			)
 		// The failed one stays in the outbox for the processor.
 		m.write.ExpectExec("-- name: UpdateOutboxPublished").
