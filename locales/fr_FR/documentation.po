@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 08:03+0100\n"
+"POT-Creation-Date: 2026-12-29 19:19+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -117,7 +117,7 @@ msgstr ""
 "unique, pour terminer la configuration d’une intégration ou la relancer. Son "
 "échange remplace son secret."
 
-#: internal/pkg/rest/resources/guest/route_page.go:142
+#: internal/pkg/rest/resources/guest/route_page.go:131
 msgid "A newer version exists: read it, then decide on it (PageChanged)"
 msgstr ""
 "Une version plus récente existe : lisez-la, puis donnez votre décision "
@@ -342,11 +342,11 @@ msgstr ""
 msgid "API calls, newest first"
 msgstr "Appels à l’API, les plus récents d’abord"
 
-#: internal/pkg/rest/resources/saas/outputs.go:111
+#: internal/pkg/rest/resources/saas/outputs.go:130
 msgid "Accounts"
 msgstr "Comptes"
 
-#: internal/pkg/rest/resources/saas/outputs.go:112
+#: internal/pkg/rest/resources/saas/outputs.go:131
 msgid "Accounts that used a session in the last 30 days"
 msgstr "Comptes ayant utilisé une session ces 30 derniers jours"
 
@@ -362,7 +362,7 @@ msgstr "Appareils actifs"
 msgid "Active flag"
 msgstr "Indicateur d'activation"
 
-#: internal/pkg/rest/resources/saas/outputs.go:100
+#: internal/pkg/rest/resources/saas/outputs.go:119
 msgid "Active members"
 msgstr "Membres actifs"
 
@@ -505,6 +505,25 @@ msgstr "Ajouter un membre au groupe de projets"
 msgid "Add project member"
 msgstr "Ajoute un membre au projet"
 
+#: internal/pkg/rest/resources/saas/route_integrations.go:84
+msgid ""
+"Add the integration of this manifest to the workspace the SaaS manages under "
+"this identifier, with the scopes and events it asks for, and set it up "
+"without an admin's browser: the instance posts the setup code to the "
+"integration. Integrations are turned on in the workspace when nobody ever "
+"set it; an admin who turned them off keeps them off. Sending it again is "
+"safe: it only sets up an integration that still waits for it, and never "
+"brings back one that an admin removed."
+msgstr ""
+"Ajoute l’intégration de ce manifeste à l’espace de travail que le SaaS gère "
+"sous cet identifiant, avec les autorisations et événements qu’elle demande, "
+"et la configure sans le navigateur d’un administrateur : l’instance envoie "
+"le code de configuration à l’intégration. Les intégrations sont activées "
+"dans l’espace de travail si personne n’a jamais défini ce réglage ; si un "
+"administrateur les a désactivées, elles le restent. L’appel peut être "
+"renvoyé sans risque : il ne configure qu’une intégration encore en attente, "
+"et ne rétablit jamais celle qu’un administrateur a retirée."
+
 #: internal/pkg/rest/resources/workspaces/route_post_members.go:138
 msgid "Add workspace member"
 msgstr "Ajouter un membre à l'espace de travail"
@@ -551,7 +570,7 @@ msgstr "Adresse de l’API pour le nœud (SFU_CONTROL_URL ou TURN_CONTROL_URL)"
 msgid "Address of the SFU media server"
 msgstr "Adresse du serveur média SFU"
 
-#: internal/pkg/rest/resources/saas/outputs.go:39
+#: internal/pkg/rest/resources/saas/outputs.go:40
 msgid "Address of the workspace"
 msgstr "Adresse de l’espace de travail"
 
@@ -890,11 +909,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr "Une invitation a été envoyée il y a moins d’une heure"
 
-#: internal/pkg/rest/resterrors/errors.go:152
+#: internal/pkg/rest/resterrors/errors.go:153
 msgid "An optional list of details for the error"
 msgstr "Liste optionnelle de détails relatifs à l’erreur"
 
-#: internal/pkg/rest/resterrors/errors.go:153
+#: internal/pkg/rest/resterrors/errors.go:154
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 "Liste optionnelle d’erreurs par champ lors de la soumission d’un formulaire"
@@ -1024,7 +1043,7 @@ msgstr ""
 "que l'instance en accepte (voir app_min_versions de GET /settings/public) : "
 "mettez-la à jour"
 
-#: internal/pkg/rest/resterrors/errors.go:177
+#: internal/pkg/rest/resterrors/errors.go:178
 msgid ""
 "AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad "
 "or cli"
@@ -1032,7 +1051,7 @@ msgstr ""
 "AppUpdateRequired : le type d'application refusée : desktop, android, "
 "iphone, ipad ou cli"
 
-#: internal/pkg/rest/resterrors/errors.go:178
+#: internal/pkg/rest/resterrors/errors.go:179
 msgid ""
 "AppUpdateRequired: the oldest version of that app the instance takes "
 "(major.minor.patch)"
@@ -1082,7 +1101,7 @@ msgstr ""
 msgid "Approve a page version, or ask for changes"
 msgstr "Approuver une version de page, ou demander des modifications"
 
-#: internal/pkg/rest/resources/guest/route_page.go:144
+#: internal/pkg/rest/resources/guest/route_page.go:133
 msgid "Approve a page, or ask for changes, as a guest"
 msgstr "Approuver une page, ou demander des modifications, en tant qu’invité"
 
@@ -1116,7 +1135,7 @@ msgstr ""
 "Approuve la mise à jour qu’attend une intégration, qui demande plus de "
 "portées ou d’événements, telle que l’administrateur l’a vue (son empreinte)."
 
-#: internal/pkg/rest/resources/guest/route_page.go:145
+#: internal/pkg/rest/resources/guest/route_page.go:134
 msgid ""
 "Approves the version read, which must still be the latest, or asks for "
 "changes, with a note telling which; again to change the decision or the "
@@ -1328,11 +1347,11 @@ msgstr ""
 msgid "By id, or id/occurrence for an occurrence"
 msgstr "Par identifiant, ou identifiant/occurrence pour une occurrence"
 
-#: internal/pkg/rest/resources/saas/outputs.go:101
+#: internal/pkg/rest/resources/saas/outputs.go:120
 msgid "Bytes of its files, uploads under way included"
 msgstr "Octets de ses fichiers, envois en cours compris"
 
-#: internal/pkg/rest/resources/saas/outputs.go:110
+#: internal/pkg/rest/resources/saas/outputs.go:129
 msgid "Bytes the storages of the instance hold"
 msgstr "Octets que contiennent les espaces de stockage de l’instance"
 
@@ -1362,15 +1381,15 @@ msgstr ""
 msgid "CallNodeEmbedded: the node is the embedded SFU"
 msgstr "CallNodeEmbedded : le nœud est le SFU intégré"
 
-#: internal/pkg/rest/resterrors/errors.go:183
+#: internal/pkg/rest/resterrors/errors.go:184
 msgid "CallNodeInUse, for a TURN server: its open relays"
 msgstr "CallNodeInUse, pour un serveur TURN : ses relais ouverts"
 
-#: internal/pkg/rest/resterrors/errors.go:181
+#: internal/pkg/rest/resterrors/errors.go:182
 msgid "CallNodeInUse, for an SFU: its ongoing calls"
 msgstr "CallNodeInUse, pour un SFU : ses appels en cours"
 
-#: internal/pkg/rest/resterrors/errors.go:182
+#: internal/pkg/rest/resterrors/errors.go:183
 msgid "CallNodeInUse, for an SFU: the devices in its calls"
 msgstr "CallNodeInUse, pour un SFU : les appareils dans ses appels"
 
@@ -1735,7 +1754,7 @@ msgstr "Informations de la discussion"
 msgid "Chat left"
 msgstr "Discussion quittée"
 
-#: internal/pkg/rest/resources/saas/outputs.go:102
+#: internal/pkg/rest/resources/saas/outputs.go:121
 msgid "Chat messages"
 msgstr "Messages de discussion"
 
@@ -2751,7 +2770,7 @@ msgstr "Supprimer définitivement des éléments de la corbeille"
 msgid "Deleted longer ago than the purge delay"
 msgstr "Supprimé depuis plus longtemps que le délai de purge"
 
-#: internal/pkg/rest/resources/saas/outputs.go:122
+#: internal/pkg/rest/resources/saas/outputs.go:141
 msgid "Deleted workspaces waiting for the purge"
 msgstr "Espaces de travail supprimés en attente de purge"
 
@@ -2857,7 +2876,7 @@ msgid "Description of the plan (null = no change, empty = remove it)"
 msgstr "Description du forfait (null = inchangée, vide = la supprimer)"
 
 #: internal/pkg/rest/resources/plans/outputs.go:23
-#: internal/pkg/rest/resources/saas/outputs.go:21
+#: internal/pkg/rest/resources/saas/outputs.go:22
 msgid "Description of the plan (null = none)"
 msgstr "Description du forfait (null = aucune)"
 
@@ -2958,7 +2977,7 @@ msgstr "Fait"
 msgid "Download a file"
 msgstr "Télécharger un fichier"
 
-#: internal/pkg/rest/resources/guest/route_page.go:127
+#: internal/pkg/rest/resources/guest/route_page.go:116
 msgid "Download a file of a page as a guest"
 msgstr "Télécharger un fichier d’une page en tant qu’invité"
 
@@ -3104,7 +3123,7 @@ msgstr ""
 "Adresse e-mail d’une personne qui n’est pas membre de l’espace de travail, "
 "sans tenir compte de la casse"
 
-#: internal/pkg/rest/resources/saas/outputs.go:49
+#: internal/pkg/rest/resources/saas/outputs.go:50
 msgid "Email address of the owner"
 msgstr "Adresse e-mail du propriétaire"
 
@@ -3396,7 +3415,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr "Événement supprimé"
 
-#: internal/pkg/rest/resterrors/errors.go:169
+#: internal/pkg/rest/resterrors/errors.go:170
 msgid "EventCallNotOpen: when the call opens"
 msgstr "EventCallNotOpen : quand l’appel ouvre"
 
@@ -3502,7 +3521,7 @@ msgstr ""
 msgid "Favorite pages, newest first"
 msgstr "Pages favorites, des plus récentes aux plus anciennes"
 
-#: internal/pkg/rest/resources/saas/outputs.go:78
+#: internal/pkg/rest/resources/saas/outputs.go:97
 msgid "Feature it needs, that the plan leaves out (null = it has a limit)"
 msgstr ""
 "Fonctionnalité dont il a besoin et que l’offre n’inclut pas (null = il a une "
@@ -3521,7 +3540,7 @@ msgstr "Fonctionnalités qu'un forfait peut inclure"
 msgid "Features or limits, in registration order"
 msgstr "Fonctionnalités ou limites, dans l'ordre d'enregistrement"
 
-#: internal/pkg/rest/resources/saas/outputs.go:29
+#: internal/pkg/rest/resources/saas/outputs.go:30
 msgid "Features the plan includes"
 msgstr "Fonctionnalités incluses dans le forfait"
 
@@ -3578,7 +3597,7 @@ msgid "File already has its content"
 msgstr "Le fichier a déjà son contenu"
 
 #: internal/pkg/rest/resources/files/route_get_content.go:67
-#: internal/pkg/rest/resources/guest/route_page.go:122
+#: internal/pkg/rest/resources/guest/route_page.go:111
 msgid "File content"
 msgstr "Contenu du fichier"
 
@@ -4872,12 +4891,12 @@ msgstr "Code pays ISO 3166-1 alpha-2"
 msgid "Identifier"
 msgstr "Identifiant"
 
-#: internal/pkg/rest/resources/saas/outputs.go:40
-#: internal/pkg/rest/resources/saas/outputs.go:99
+#: internal/pkg/rest/resources/saas/outputs.go:41
+#: internal/pkg/rest/resources/saas/outputs.go:118
 msgid "Identifier in the SaaS of its plan (null = none)"
 msgstr "Identifiant de son forfait dans le SaaS (null = aucun)"
 
-#: internal/pkg/rest/resources/saas/inputs.go:66
+#: internal/pkg/rest/resources/saas/inputs.go:74
 msgid "Identifier in the SaaS of the plan to check, put first"
 msgstr "Identifiant dans le SaaS de l’offre à vérifier, enregistrée d’abord"
 
@@ -5146,6 +5165,10 @@ msgstr "Identifiant du fournisseur d’identité"
 msgid "Identifier of the integration"
 msgstr "Identifiant de l’intégration"
 
+#: internal/pkg/rest/resources/saas/outputs.go:68
+msgid "Identifier of the integration in the workspace"
+msgstr "Identifiant de l’intégration dans l’espace de travail"
+
 #: internal/pkg/rest/resources/integrations/inputs.go:65
 msgid "Identifier of the integration, as a bot member's gives it"
 msgstr "Identifiant de l’intégration, tel que le donne celui d’un membre bot"
@@ -5230,7 +5253,7 @@ msgstr "Identifiant du nœud"
 msgid "Identifier of the object"
 msgstr "Identifiant de l’objet"
 
-#: internal/pkg/rest/resources/saas/outputs.go:48
+#: internal/pkg/rest/resources/saas/outputs.go:49
 msgid "Identifier of the owner's account"
 msgstr "Identifiant du compte du propriétaire"
 
@@ -5273,11 +5296,11 @@ msgstr "Identifiant du forfait"
 
 #: internal/pkg/rest/resources/saas/inputs.go:12
 #: internal/pkg/rest/resources/saas/inputs.go:19
-#: internal/pkg/rest/resources/saas/outputs.go:18
+#: internal/pkg/rest/resources/saas/outputs.go:19
 msgid "Identifier of the plan in the SaaS"
 msgstr "Identifiant du forfait dans le SaaS"
 
-#: internal/pkg/rest/resources/saas/outputs.go:19
+#: internal/pkg/rest/resources/saas/outputs.go:20
 msgid "Identifier of the plan on the instance"
 msgstr "Identifiant du forfait sur l’instance"
 
@@ -5346,7 +5369,7 @@ msgstr "Identifiant du message de sondage"
 msgid "Identifier of the project"
 msgstr "Identifiant du projet"
 
-#: internal/pkg/rest/resterrors/errors.go:203
+#: internal/pkg/rest/resterrors/errors.go:204
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -5512,14 +5535,15 @@ msgstr "Identifiant de l’espace de travail"
 
 #: internal/pkg/rest/resources/saas/inputs.go:37
 #: internal/pkg/rest/resources/saas/inputs.go:44
-#: internal/pkg/rest/resources/saas/inputs.go:65
-#: internal/pkg/rest/resources/saas/outputs.go:35
-#: internal/pkg/rest/resources/saas/outputs.go:96
+#: internal/pkg/rest/resources/saas/inputs.go:64
+#: internal/pkg/rest/resources/saas/inputs.go:73
+#: internal/pkg/rest/resources/saas/outputs.go:36
+#: internal/pkg/rest/resources/saas/outputs.go:115
 msgid "Identifier of the workspace in the SaaS"
 msgstr "Identifiant de l’espace de travail dans le SaaS"
 
-#: internal/pkg/rest/resources/saas/outputs.go:36
-#: internal/pkg/rest/resources/saas/outputs.go:97
+#: internal/pkg/rest/resources/saas/outputs.go:37
+#: internal/pkg/rest/resources/saas/outputs.go:116
 msgid "Identifier of the workspace on the instance"
 msgstr "Identifiant de l’espace de travail sur l’instance"
 
@@ -5965,6 +5989,10 @@ msgstr ""
 "À la place de l’e-mail et du mot de passe : le code à usage unique qu’une "
 "connexion chez un fournisseur a remis au /auth/callback de l’application web"
 
+#: internal/pkg/rest/resources/saas/route_integrations.go:56
+msgid "Integration added and set up"
+msgstr "Intégration ajoutée et configurée"
+
 #: internal/pkg/rest/resources/integrations/route_admin.go:324
 #: internal/pkg/rest/resources/integrations/route_public.go:133
 msgid "Integrations are off (IntegrationsOff)"
@@ -6344,7 +6372,7 @@ msgstr "Son numéro (#123)"
 msgid "Its own entries"
 msgstr "Ses propres entrées"
 
-#: internal/pkg/rest/resources/saas/outputs.go:43
+#: internal/pkg/rest/resources/saas/outputs.go:44
 msgid "Its owner (null when their account was deleted)"
 msgstr "Son propriétaire (null si son compte a été supprimé)"
 
@@ -6415,11 +6443,11 @@ msgstr "Son fuseau horaire (IANA) ; sans lui, celui de l'appelant"
 msgid "Its user"
 msgstr "Son utilisateur"
 
-#: internal/pkg/rest/resources/saas/outputs.go:80
+#: internal/pkg/rest/resources/saas/outputs.go:99
 msgid "Its value now"
 msgstr "Sa valeur actuelle"
 
-#: internal/pkg/rest/resources/saas/outputs.go:81
+#: internal/pkg/rest/resources/saas/outputs.go:100
 msgid "Its value under the plan"
 msgstr "Sa valeur avec l’offre"
 
@@ -6511,7 +6539,7 @@ msgid "Key of the node (SFU_CONTROL_KEY or TURN_CONTROL_KEY), shown only once"
 msgstr ""
 "Clé du nœud (SFU_CONTROL_KEY ou TURN_CONTROL_KEY), montrée une seule fois"
 
-#: internal/pkg/rest/resources/saas/outputs.go:70
+#: internal/pkg/rest/resources/saas/outputs.go:89
 msgid "Key of the quota, feature or limit, as in the plan"
 msgstr "Clé du quota, de la fonctionnalité ou de la limite, comme dans l’offre"
 
@@ -6527,7 +6555,7 @@ msgstr "Clé du réglage à définir"
 msgid "Key of the setting's category (see categories)"
 msgstr "Clé de la catégorie du paramètre (voir categories)"
 
-#: internal/pkg/rest/resources/saas/outputs.go:77
+#: internal/pkg/rest/resources/saas/outputs.go:96
 msgid "Key of the workspace setting"
 msgstr "Clé du paramètre de l’espace de travail"
 
@@ -6873,7 +6901,7 @@ msgstr "Lever un bannissement de canal"
 msgid "Limit key"
 msgstr "Clé de la limite"
 
-#: internal/pkg/rest/resources/saas/outputs.go:79
+#: internal/pkg/rest/resources/saas/outputs.go:98
 msgid "Limit of the plan that lowers it (null = it needs a feature)"
 msgstr ""
 "Limite de l’offre qui l’abaisse (null = il a besoin d’une fonctionnalité)"
@@ -6897,7 +6925,7 @@ msgstr ""
 "Limites qu'un forfait peut fixer sur les paramètres d'espace de travail, et "
 "celles de l'espace de travail"
 
-#: internal/pkg/rest/resources/saas/outputs.go:30
+#: internal/pkg/rest/resources/saas/outputs.go:31
 msgid "Limits the plan sets on workspace settings, by key"
 msgstr ""
 "Limites que le forfait impose aux réglages des espaces de travail, par clé"
@@ -8119,7 +8147,7 @@ msgstr "Fait du message un sondage ; son texte est la question"
 msgid "Makes the message a voice message; its only file is the audio"
 msgstr "Fait du message un message vocal ; son seul fichier est l’audio"
 
-#: internal/pkg/rest/resources/saas/outputs.go:89
+#: internal/pkg/rest/resources/saas/outputs.go:108
 msgid "Managed workspaces in use, by external identifier"
 msgstr "Espaces de travail gérés en service, par identifiant externe"
 
@@ -8184,7 +8212,7 @@ msgstr ""
 #: internal/pkg/rest/resources/plans/inputs.go:35
 #: internal/pkg/rest/resources/plans/outputs.go:20
 #: internal/pkg/rest/resources/saas/inputs.go:26
-#: internal/pkg/rest/resources/saas/outputs.go:26
+#: internal/pkg/rest/resources/saas/outputs.go:27
 msgid "Maximum number of documents (null = unlimited)"
 msgstr "Nombre maximum de documents (null = illimité)"
 
@@ -8196,7 +8224,7 @@ msgstr ""
 #: internal/pkg/rest/resources/plans/inputs.go:33
 #: internal/pkg/rest/resources/plans/outputs.go:18
 #: internal/pkg/rest/resources/saas/inputs.go:24
-#: internal/pkg/rest/resources/saas/outputs.go:24
+#: internal/pkg/rest/resources/saas/outputs.go:25
 msgid "Maximum number of messages (null = unlimited)"
 msgstr "Nombre maximum de messages (null = illimité)"
 
@@ -8208,7 +8236,7 @@ msgstr ""
 #: internal/pkg/rest/resources/plans/inputs.go:34
 #: internal/pkg/rest/resources/plans/outputs.go:19
 #: internal/pkg/rest/resources/saas/inputs.go:25
-#: internal/pkg/rest/resources/saas/outputs.go:25
+#: internal/pkg/rest/resources/saas/outputs.go:26
 msgid "Maximum number of projects (null = unlimited)"
 msgstr "Nombre maximum de projets (null = illimité)"
 
@@ -8221,7 +8249,7 @@ msgstr ""
 #: internal/pkg/rest/resources/plans/inputs.go:31
 #: internal/pkg/rest/resources/plans/outputs.go:16
 #: internal/pkg/rest/resources/saas/inputs.go:22
-#: internal/pkg/rest/resources/saas/outputs.go:22
+#: internal/pkg/rest/resources/saas/outputs.go:23
 msgid "Maximum number of users (null = unlimited)"
 msgstr "Nombre maximum d'utilisateurs (null = illimité)"
 
@@ -8233,7 +8261,7 @@ msgstr ""
 #: internal/pkg/rest/resources/plans/inputs.go:32
 #: internal/pkg/rest/resources/plans/outputs.go:17
 #: internal/pkg/rest/resources/saas/inputs.go:23
-#: internal/pkg/rest/resources/saas/outputs.go:23
+#: internal/pkg/rest/resources/saas/outputs.go:24
 msgid "Maximum storage in bytes (null = unlimited)"
 msgstr "Stockage maximum en octets (null = illimité)"
 
@@ -8447,7 +8475,7 @@ msgstr "Messages trouvés, les plus récents ou les plus pertinents d’abord"
 msgid "Messages, oldest first"
 msgstr "Messages, du plus ancien au plus récent"
 
-#: internal/pkg/rest/resterrors/errors.go:163
+#: internal/pkg/rest/resterrors/errors.go:164
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr "MfaInvalid, GuestCodeInvalid : combien de codes sont encore acceptés"
 
@@ -8535,7 +8563,7 @@ msgstr ""
 #: internal/pkg/rest/resources/plans/inputs.go:37
 #: internal/pkg/rest/resources/plans/outputs.go:22
 #: internal/pkg/rest/resources/saas/inputs.go:28
-#: internal/pkg/rest/resources/saas/outputs.go:28
+#: internal/pkg/rest/resources/saas/outputs.go:29
 msgid ""
 "Most hours of calls (voice or video) per calendar month, UTC (null = "
 "unlimited)"
@@ -8552,7 +8580,7 @@ msgstr ""
 #: internal/pkg/rest/resources/plans/inputs.go:36
 #: internal/pkg/rest/resources/plans/outputs.go:21
 #: internal/pkg/rest/resources/saas/inputs.go:27
-#: internal/pkg/rest/resources/saas/outputs.go:27
+#: internal/pkg/rest/resources/saas/outputs.go:28
 msgid "Most people in a call (null = unlimited)"
 msgstr "Nombre maximal de personnes dans un appel (null = illimité)"
 
@@ -8745,6 +8773,7 @@ msgid "Name of the image file"
 msgstr "Nom du fichier image"
 
 #: internal/pkg/rest/callsrest/bots.go:21
+#: internal/pkg/rest/resources/saas/outputs.go:69
 msgid "Name of the integration"
 msgstr "Nom de l’intégration"
 
@@ -8785,7 +8814,7 @@ msgstr "Nom de la page ; vide si elle n’en a pas"
 msgid "Name of the parent task; absent once it is deleted"
 msgstr "Nom de la tâche parente ; absent une fois qu’elle est supprimée"
 
-#: internal/pkg/rest/resterrors/errors.go:204
+#: internal/pkg/rest/resterrors/errors.go:205
 msgid "Name of the project group"
 msgstr "Nom du groupe de projets"
 
@@ -9309,6 +9338,7 @@ msgstr "Aucun espace de travail correspondant"
 msgid "No such workspace, or already purged"
 msgstr "Espace de travail inexistant, ou déjà purgé"
 
+#: internal/pkg/rest/resources/saas/route_integrations.go:66
 #: internal/pkg/rest/resources/saas/route_plan_check.go:35
 msgid "No such workspace, or it is deleted"
 msgstr "Espace de travail inexistant ou supprimé"
@@ -10376,7 +10406,7 @@ msgstr "Pages, des dernières ouvertes aux plus anciennes"
 msgid "Pages, latest opened first (50 at most)"
 msgstr "Pages, des dernières ouvertes aux plus anciennes (50 au plus)"
 
-#: internal/pkg/rest/resources/saas/outputs.go:104
+#: internal/pkg/rest/resources/saas/outputs.go:123
 msgid "Pages, those in the trash included"
 msgstr "Pages, y compris celles de la corbeille"
 
@@ -10665,7 +10695,7 @@ msgstr "Informations du forfait"
 #: internal/pkg/rest/resources/plans/inputs.go:30
 #: internal/pkg/rest/resources/plans/inputs.go:48
 #: internal/pkg/rest/resources/plans/outputs.go:15
-#: internal/pkg/rest/resources/saas/outputs.go:20
+#: internal/pkg/rest/resources/saas/outputs.go:21
 msgid "Plan name"
 msgstr "Nom du forfait"
 
@@ -10862,7 +10892,7 @@ msgstr ""
 "ProjectArchived : le projet est archivé ; Conflict : le commentaire a déjà "
 "50 emoji différents"
 
-#: internal/pkg/rest/resterrors/errors.go:191
+#: internal/pkg/rest/resterrors/errors.go:192
 msgid ""
 "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, "
 "TaskStatusManagedByGroup: the project group the member, the admin right, the "
@@ -10872,12 +10902,12 @@ msgstr ""
 "TaskStatusManagedByGroup : le groupe de projets d’où viennent le membre, le "
 "droit d’administrateur, la catégorie d’étiquettes ou les statuts de tâche"
 
-#: internal/pkg/rest/resterrors/errors.go:190
+#: internal/pkg/rest/resterrors/errors.go:191
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 "ProjectMoveConflicts : chaque conflit d’étiquettes qui empêche le déplacement"
 
-#: internal/pkg/rest/resources/saas/outputs.go:103
+#: internal/pkg/rest/resources/saas/outputs.go:122
 msgid "Projects"
 msgstr "Projets"
 
@@ -11007,6 +11037,10 @@ msgstr "Enregistrer un forfait du SaaS"
 msgid "Put a SaaS workspace"
 msgstr "Enregistrer un espace de travail du SaaS"
 
+#: internal/pkg/rest/resources/saas/route_integrations.go:83
+msgid "Put an integration in a SaaS workspace"
+msgstr "Mettre une intégration dans un espace de travail SaaS"
+
 #: internal/pkg/rest/resources/workspaces/outputs.go:525
 msgid ""
 "Quota key: users, storage, messages, projects, documents, call_time or "
@@ -11049,7 +11083,7 @@ msgstr ""
 "dans les extensions x-ratelimit-anonymous / x-ratelimit-authenticated, les "
 "valeurs par défaut à la racine de la spécification."
 
-#: internal/pkg/rest/resterrors/errors.go:167
+#: internal/pkg/rest/resterrors/errors.go:168
 msgid ""
 "RateLimit, when asking for a guest's code or sending a member's invitation "
 "again: seconds to wait before trying again"
@@ -11115,7 +11149,7 @@ msgstr "Lire une liaison d’appareil"
 msgid "Read a message's edit history"
 msgstr "Lire l’historique des modifications d’un message"
 
-#: internal/pkg/rest/resources/guest/route_page.go:91
+#: internal/pkg/rest/resources/guest/route_page.go:80
 msgid "Read a page as a guest"
 msgstr "Lire une page en tant qu’invité"
 
@@ -11200,7 +11234,7 @@ msgstr "Lire les identités de chiffrement de plusieurs utilisateurs"
 msgid "Read the ongoing call"
 msgstr "Lire l’appel en cours"
 
-#: internal/pkg/rest/resources/guest/route_page.go:106
+#: internal/pkg/rest/resources/guest/route_page.go:95
 msgid "Read the version of a page as a guest"
 msgstr "Lire la version d’une page en tant qu’invité"
 
@@ -11279,7 +11313,7 @@ msgstr ""
 "inconnu, 403 GuestLinkUnavailable quand l’espace de travail est verrouillé "
 "ou que ses agendas sont désactivés."
 
-#: internal/pkg/rest/resources/guest/route_page.go:92
+#: internal/pkg/rest/resources/guest/route_page.go:81
 msgid ""
 "Reads the latest saved version of the page a link opens. What it refers to "
 "in the workspace comes without its data, and comments are left out. 403 "
@@ -11290,7 +11324,7 @@ msgstr ""
 "commentaires sont omis. 403 GuestLinkUnavailable tant que l’espace de "
 "travail a ses pages désactivées."
 
-#: internal/pkg/rest/resources/guest/route_page.go:107
+#: internal/pkg/rest/resources/guest/route_page.go:96
 msgid ""
 "Reads the number of the latest saved version only: to ask every minute, to "
 "tell that a newer one exists."
@@ -12774,8 +12808,8 @@ msgstr "Secondes pendant lesquelles un code fonctionne"
 msgid "Seconds before another code may be asked for"
 msgstr "Secondes avant de pouvoir demander un autre code"
 
-#: internal/pkg/rest/resources/saas/outputs.go:105
-#: internal/pkg/rest/resources/saas/outputs.go:113
+#: internal/pkg/rest/resources/saas/outputs.go:124
+#: internal/pkg/rest/resources/saas/outputs.go:132
 msgid "Seconds of calls this month, those going on included"
 msgstr "Secondes d’appels ce mois-ci, appels en cours compris"
 
@@ -12914,7 +12948,7 @@ msgstr "Session terminée"
 msgid "Session exists and is valid"
 msgstr "La session existe et est valide"
 
-#: internal/pkg/rest/resterrors/errors.go:174
+#: internal/pkg/rest/resterrors/errors.go:175
 msgid ""
 "SessionEnded: why the session ended: signed_out (it signed itself out), "
 "ended_elsewhere (ended from another session), password_changed or "
@@ -13098,7 +13132,7 @@ msgstr "Les paramètres sont valides"
 msgid "Settings of the workspace"
 msgstr "Paramètres de l’espace de travail"
 
-#: internal/pkg/rest/resources/saas/outputs.go:64
+#: internal/pkg/rest/resources/saas/outputs.go:83
 msgid "Settings the plan would turn off or lower; their values are kept"
 msgstr ""
 "Paramètres que l’offre désactiverait ou abaisserait ; leurs valeurs sont "
@@ -13274,7 +13308,7 @@ msgstr ""
 "Déconnecter toutes les sessions de l’utilisateur (raison password_reset) ; "
 "false si absent"
 
-#: internal/pkg/rest/resterrors/errors.go:172
+#: internal/pkg/rest/resterrors/errors.go:173
 msgid ""
 "SignInMethodRevoked: the session's sign-in method, which the workspace no "
 "longer allows"
@@ -13483,7 +13517,7 @@ msgstr "Lancer un appel"
 msgid "Start an event's call"
 msgstr "Lancer l’appel d’un événement"
 
-#: internal/pkg/rest/resources/saas/outputs.go:88
+#: internal/pkg/rest/resources/saas/outputs.go:107
 msgid "Start of the calendar month (UTC) the call hours are counted in"
 msgstr ""
 "Début du mois calendaire (UTC) sur lequel les heures d’appel sont comptées"
@@ -13818,7 +13852,7 @@ msgstr ""
 "envoyés avec un ETag et Cache-Control: private, max-age=31536000, immutable, "
 "et If-None-Match répond 304."
 
-#: internal/pkg/rest/resources/guest/route_page.go:128
+#: internal/pkg/rest/resources/guest/route_page.go:117
 msgid ""
 "Streams an image or an attachment of the latest saved version of the page, "
 "and no other file."
@@ -13856,7 +13890,7 @@ msgstr ""
 "qu’une fois et expire (réglage files.upload_url_duration). Le corps est "
 "envoyé tel quel, pas en JSON, et ne peut pas dépasser la taille déclarée."
 
-#: internal/pkg/rest/resterrors/errors.go:155
+#: internal/pkg/rest/resterrors/errors.go:156
 msgid "Structured values of some errors"
 msgstr "Valeurs structurées de certaines erreurs"
 
@@ -14399,6 +14433,16 @@ msgstr ""
 msgid "The SFU inside the API server: it cannot be changed"
 msgstr "Le SFU dans le serveur de l’API : il ne peut pas être modifié"
 
+#: internal/pkg/rest/resources/saas/route_integrations.go:60
+msgid ""
+"The SaaS API is disabled (SaaSDisabled), integrations are off "
+"(IntegrationsOff, its detail naming the switch: instance, plan or "
+"workspace), or the workspace has as many as it may (PlanQuota)"
+msgstr ""
+"L’API SaaS est désactivée (SaaSDisabled), les intégrations sont désactivées "
+"(IntegrationsOff, son détail nommant l’interrupteur : instance, plan ou "
+"workspace), ou l’espace de travail en a autant qu’il le peut (PlanQuota)"
+
 #: internal/pkg/rest/resources/saas/route_workspaces.go:71
 msgid ""
 "The SaaS API is disabled (SaaSDisabled), or the plan has no room for the "
@@ -14407,7 +14451,7 @@ msgstr ""
 "L’API SaaS est désactivée (SaaSDisabled), ou le forfait n’a pas de place "
 "pour le propriétaire (PlanQuota)"
 
-#: internal/pkg/rest/resources/saas/module.go:64
+#: internal/pkg/rest/resources/saas/module.go:65
 msgid "The SaaS API is disabled on this instance (SaaSDisabled)"
 msgstr "L’API SaaS est désactivée sur cette instance (SaaSDisabled)"
 
@@ -15245,7 +15289,7 @@ msgstr ""
 msgid "The calls the bot is invited to or in now"
 msgstr "Les appels auxquels le bot est invité, ou où il se trouve actuellement"
 
-#: internal/pkg/rest/resterrors/errors.go:198
+#: internal/pkg/rest/resterrors/errors.go:199
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr "Les catégories concernées, ou category::value pour value_missing"
@@ -15486,7 +15530,7 @@ msgid "The custom emoji, by shortcode"
 msgstr "Les emoji personnalisés, par code"
 
 #: internal/pkg/rest/resources/documents/route_history.go:166
-#: internal/pkg/rest/resources/guest/route_page.go:141
+#: internal/pkg/rest/resources/guest/route_page.go:130
 msgid "The decision"
 msgstr "La décision"
 
@@ -15884,6 +15928,15 @@ msgstr "L'instance n'envoie pas d'e-mails"
 msgid "The integration"
 msgstr "L’intégration"
 
+#: internal/pkg/rest/resources/saas/route_integrations.go:78
+msgid ""
+"The integration did not confirm its setup (IntegrationSetupFailed): it is in "
+"the workspace and waits for its setup, which the same call tries again"
+msgstr ""
+"L’intégration n’a pas confirmé sa configuration (IntegrationSetupFailed) : "
+"elle est dans l’espace de travail et attend sa configuration, que le même "
+"appel retente"
+
 #: internal/pkg/rest/resources/documents/outputs.go:27
 msgid ""
 "The integration of an integration's folder, which stays when it is removed"
@@ -16125,6 +16178,7 @@ msgstr ""
 "(InvalidManifest)"
 
 #: internal/pkg/rest/resources/integrations/route_admin.go:178
+#: internal/pkg/rest/resources/saas/route_integrations.go:70
 msgid ""
 "The manifest could not be fetched (ManifestUnreachable) or is invalid "
 "(InvalidManifest, its details naming the problems)"
@@ -16314,7 +16368,7 @@ msgstr "Le jalon ou la tâche"
 msgid "The milestone's or task's name"
 msgstr "Le nom du jalon ou de la tâche"
 
-#: internal/pkg/rest/resources/saas/outputs.go:72
+#: internal/pkg/rest/resources/saas/outputs.go:91
 msgid "The most the plan allows (0 for a feature it leaves out)"
 msgstr ""
 "Le maximum que l’offre permet (0 pour une fonctionnalité qu’elle n’inclut "
@@ -16581,7 +16635,7 @@ msgstr ""
 "Le calendrier par défaut du propriétaire, qui ne peut pas être supprimé"
 
 #: internal/pkg/rest/resources/documents/route_navigation.go:455
-#: internal/pkg/rest/resources/guest/route_page.go:90
+#: internal/pkg/rest/resources/guest/route_page.go:79
 msgid "The page"
 msgstr "La page"
 
@@ -16631,7 +16685,7 @@ msgstr ""
 msgid "The page's access"
 msgstr "L'accès de la page"
 
-#: internal/pkg/rest/resources/guest/route_page.go:123
+#: internal/pkg/rest/resources/guest/route_page.go:112
 msgid ""
 "The page's latest version shows no such file (NotFound), or the link is "
 "unknown (GuestLinkInvalid)"
@@ -17458,7 +17512,7 @@ msgstr "La valeur"
 msgid "The value, in the form of the setting's value"
 msgstr "La valeur, sous la forme de la valeur du paramètre"
 
-#: internal/pkg/rest/resources/guest/route_page.go:105
+#: internal/pkg/rest/resources/guest/route_page.go:94
 msgid "The version"
 msgstr "La version"
 
@@ -17523,6 +17577,15 @@ msgstr ""
 #: internal/pkg/rest/resources/workspaces/route_member_picture.go:101
 msgid "The workspace does not use profile pictures"
 msgstr "L'espace de travail n'utilise pas les photos de profil"
+
+#: internal/pkg/rest/resources/saas/route_integrations.go:50
+msgid ""
+"The workspace had it: set up now if it waited for its setup, else unchanged, "
+"one an admin removed included (see its state)"
+msgstr ""
+"L’espace de travail l’avait déjà : configurée si elle attendait sa "
+"configuration, sinon inchangée, y compris si un administrateur l’a retirée "
+"(voir son état)"
 
 #: internal/pkg/rest/resources/saas/route_workspaces.go:125
 msgid ""
@@ -17838,7 +17901,7 @@ msgstr ""
 msgid "Total members in the project (admins included)"
 msgstr "Nombre total de membres du projet (administrateurs inclus)"
 
-#: internal/pkg/rest/resources/saas/outputs.go:90
+#: internal/pkg/rest/resources/saas/outputs.go:109
 msgid "Totals of the instance, managed workspaces or not"
 msgstr "Totaux de l’instance, espaces de travail gérés ou non"
 
@@ -17858,7 +17921,7 @@ msgid "Translated label of the value; absent when the value speaks for itself"
 msgstr ""
 "Libellé traduit de la valeur ; absent quand la valeur parle d’elle-même"
 
-#: internal/pkg/rest/resterrors/errors.go:151
+#: internal/pkg/rest/resterrors/errors.go:152
 msgid "Translated message describing the error"
 msgstr "Message traduit décrivant l'erreur"
 
@@ -18070,13 +18133,21 @@ msgstr ""
 "Active ou désactive son appel, pour toute la série (pas avec scope one) ; un "
 "événement d’une journée entière n’en a pas : envoyez false avec all_day"
 
-#: internal/pkg/rest/resterrors/errors.go:150
+#: internal/pkg/rest/resterrors/errors.go:151
 msgid "Type of the error"
 msgstr "Type de l'erreur"
 
 #: internal/pkg/rest/resources/realtime/outputs.go:34
 msgid "Type of the frame, such as project.event"
 msgstr "Type de la trame, par exemple project.event"
+
+#: internal/pkg/rest/resources/saas/outputs.go:70
+msgid "URL of its manifest"
+msgstr "URL de son manifeste"
+
+#: internal/pkg/rest/resources/saas/inputs.go:65
+msgid "URL of the integration's manifest"
+msgstr "URL du manifeste de l’intégration"
 
 #: internal/pkg/rest/resources/licences/outputs.go:17
 msgid "URL of the source of this version; empty when unknown"
@@ -18245,7 +18316,7 @@ msgstr "Se désabonner d'un calendrier"
 msgid "Unsubscribed"
 msgstr "Désabonné"
 
-#: internal/pkg/rest/resources/saas/outputs.go:51
+#: internal/pkg/rest/resources/saas/outputs.go:52
 msgid ""
 "Until they accept, the link where the owner chooses a password: redirect "
 "them to it"
@@ -18903,7 +18974,7 @@ msgstr ""
 "Ce qu'il rappelle, posé depuis une discussion (jamais pour une discussion "
 "privée) ou seul (toujours)"
 
-#: internal/pkg/rest/resources/saas/outputs.go:41
+#: internal/pkg/rest/resources/saas/outputs.go:42
 msgid "What its members may do: active, read_only or locked"
 msgstr "Ce que ses membres peuvent faire : active, read_only ou locked"
 
@@ -18927,7 +18998,7 @@ msgstr ""
 msgid "What needs the caller today, counted"
 msgstr "Ce qui attend l'appelant aujourd'hui, compté"
 
-#: internal/pkg/rest/resources/saas/outputs.go:69
+#: internal/pkg/rest/resources/saas/outputs.go:88
 msgid ""
 "What of the plan it exceeds: a quota, a feature it leaves out, or a limit"
 msgstr ""
@@ -19072,11 +19143,11 @@ msgid "What the user can answer with: totp, webauthn, recovery_code"
 msgstr ""
 "Ce avec quoi l’utilisateur peut répondre : totp, webauthn, recovery_code"
 
-#: internal/pkg/rest/resources/saas/outputs.go:71
+#: internal/pkg/rest/resources/saas/outputs.go:90
 msgid "What the workspace has"
 msgstr "Ce que l’espace de travail a"
 
-#: internal/pkg/rest/resources/saas/outputs.go:63
+#: internal/pkg/rest/resources/saas/outputs.go:82
 msgid "What the workspace has beyond the plan, to reduce before it fits"
 msgstr ""
 "Ce que l’espace de travail a au-delà de l’offre, à réduire pour qu’elle lui "
@@ -19209,7 +19280,7 @@ msgstr ""
 msgid "When it was deleted"
 msgstr "Date de suppression"
 
-#: internal/pkg/rest/resources/saas/outputs.go:42
+#: internal/pkg/rest/resources/saas/outputs.go:43
 msgid ""
 "When it was deleted: it is purged later, and a PUT restores it until then "
 "(null = in use)"
@@ -19353,7 +19424,7 @@ msgstr "Quand l’enrôlement expire"
 msgid "When the enrollment expires without its confirmation"
 msgstr "Quand l’enrôlement expire sans sa confirmation"
 
-#: internal/pkg/rest/resources/saas/outputs.go:52
+#: internal/pkg/rest/resources/saas/outputs.go:53
 msgid "When the invitation link expires; a PUT afterwards gives a new one"
 msgstr ""
 "Date d’expiration du lien d’invitation ; un PUT après cette date en donne un "
@@ -19699,7 +19770,7 @@ msgstr "Si un secret client est défini"
 msgid "Whether a common password is allowed: never"
 msgstr "Si un mot de passe courant est autorisé : jamais"
 
-#: internal/pkg/rest/resources/saas/outputs.go:58
+#: internal/pkg/rest/resources/saas/outputs.go:77
 msgid ""
 "Whether a new workspace could take it: free, taken, reserved (the instance "
 "keeps it) or invalid"
@@ -19907,7 +19978,7 @@ msgstr ""
 msgid "Whether the message is pinned"
 msgstr "Si le message est épinglé"
 
-#: internal/pkg/rest/resources/saas/outputs.go:50
+#: internal/pkg/rest/resources/saas/outputs.go:51
 msgid "Whether the owner chose a password"
 msgstr "Indique si le propriétaire a choisi un mot de passe"
 
@@ -20024,7 +20095,7 @@ msgstr "Si tout l’espace de travail le voit"
 msgid "Whether the workspace changed the default value"
 msgstr "Indique si l’espace de travail a modifié la valeur par défaut"
 
-#: internal/pkg/rest/resources/saas/outputs.go:82
+#: internal/pkg/rest/resources/saas/outputs.go:101
 msgid "Whether the workspace set its value (false = the default one)"
 msgstr "Si l’espace de travail a défini sa valeur (false = celle par défaut)"
 
@@ -20720,7 +20791,7 @@ msgid "Workspace middle name; empty clears it"
 msgstr "Deuxième prénom dans l’espace de travail ; vide l’efface"
 
 #: internal/pkg/rest/resources/saas/inputs.go:45
-#: internal/pkg/rest/resources/saas/outputs.go:37
+#: internal/pkg/rest/resources/saas/outputs.go:38
 #: internal/pkg/rest/resources/users/outputs.go:125
 msgid "Workspace name"
 msgstr "Nom de l’espace de travail"
@@ -20773,17 +20844,17 @@ msgstr ""
 "Paramètres de l’espace de travail après le changement, ou tels qu’ils "
 "seraient avec dry_run"
 
-#: internal/pkg/rest/resources/saas/outputs.go:38
+#: internal/pkg/rest/resources/saas/outputs.go:39
 #: internal/pkg/rest/resources/users/outputs.go:124
 msgid "Workspace slug"
 msgstr "Slug de l'espace de travail"
 
-#: internal/pkg/rest/resources/saas/outputs.go:57
+#: internal/pkg/rest/resources/saas/outputs.go:76
 msgid "Workspace slug checked"
 msgstr "Slug d’espace de travail vérifié"
 
 #: internal/pkg/rest/resources/saas/inputs.go:46
-#: internal/pkg/rest/resources/saas/inputs.go:73
+#: internal/pkg/rest/resources/saas/inputs.go:81
 msgid "Workspace slug, its address: <slug>.<domain>"
 msgstr "Slug de l’espace de travail, son adresse : <slug>.<domain>"
 
@@ -20823,19 +20894,19 @@ msgstr "Prénom du membre propre à l’espace de travail (obligatoire en PUT)"
 msgid "Workspace-scoped last name for the member (mandatory on PUT)"
 msgstr "Nom du membre propre à l’espace de travail (obligatoire en PUT)"
 
-#: internal/pkg/rest/resources/saas/outputs.go:114
+#: internal/pkg/rest/resources/saas/outputs.go:133
 msgid "Workspaces by state"
 msgstr "Espaces de travail par état"
 
-#: internal/pkg/rest/resources/saas/outputs.go:119
+#: internal/pkg/rest/resources/saas/outputs.go:138
 msgid "Workspaces in use and active"
 msgstr "Espaces de travail en service et actifs"
 
-#: internal/pkg/rest/resources/saas/outputs.go:121
+#: internal/pkg/rest/resources/saas/outputs.go:140
 msgid "Workspaces in use and locked"
 msgstr "Espaces de travail en service et verrouillés"
 
-#: internal/pkg/rest/resources/saas/outputs.go:120
+#: internal/pkg/rest/resources/saas/outputs.go:139
 msgid "Workspaces in use and read-only"
 msgstr "Espaces de travail en service et en lecture seule"
 
@@ -20926,6 +20997,15 @@ msgstr ""
 "active (par défaut), ou draining pour vérifier sa connexion avant qu’il "
 "reçoive des appels"
 
+#: internal/pkg/rest/resources/saas/outputs.go:71
+msgid ""
+"active (in place and set up), setup_pending (waiting for its setup) or "
+"removed (an admin of the workspace removed it: it is never brought back)"
+msgstr ""
+"active (en place et configurée), setup_pending (en attente de sa "
+"configuration) ou removed (un administrateur de l’espace de travail l’a "
+"retirée : elle n’est jamais rétablie)"
+
 #: internal/pkg/rest/resources/guest/outputs.go:18
 msgid ""
 "active, changed (the time changed since they answered: answer again), "
@@ -20944,7 +21024,7 @@ msgstr ""
 "active, completed (chaque étape faite ou passée une fois ; conservé) ou "
 "dismissed (masquée avant d'être terminée)"
 
-#: internal/pkg/rest/resources/saas/outputs.go:98
+#: internal/pkg/rest/resources/saas/outputs.go:117
 msgid "active, read_only or locked"
 msgstr "active, read_only ou locked"
 
@@ -20972,7 +21052,7 @@ msgstr "audio ou vidéo"
 msgid "audio or video (default), when it starts"
 msgstr "audio ou video (par défaut), au lancement"
 
-#: internal/pkg/rest/resterrors/errors.go:197
+#: internal/pkg/rest/resterrors/errors.go:198
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr "category_name_used, short_name_used, value_missing ou single_value"
 

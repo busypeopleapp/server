@@ -8,6 +8,7 @@ Lets a SaaS sell the workspaces of an instance and manage them. Use it to build 
 
 - puts its **plans**, under its own identifiers (`plans.external_id`);
 - puts the **workspaces** it sold, under its own identifiers (`workspaces.external_id`), with their plan, state and owner;
+- puts **integrations** in these workspaces, without an admin having to add them;
 - reads their **usage**, to bill and to enforce what it sold.
 
 Plans and workspaces the SaaS manages are locked for instance admins (`403 SaaSManaged`): the SaaS is their only source. Local plans and workspaces, without an external id, are left alone. The `/saas` routes are disabled by default, as on every self-hosted instance: they answer `403 SaaSDisabled` until an instance admin sets the SaaS public keys and turns `saas.enabled` on. Turning it off again leaves what the SaaS manages in place, still locked for instance admins.
@@ -79,6 +80,10 @@ It returns a `Managed` (the workspace, its plan's external id, its owner) and wh
 
 `spec.Owner` is the buyer. The owner's account is found by email (trimmed, lowercased) or created without a password, with their names and locale, and made an admin of the workspace (`workspaces.owner` records it). Until the owner chooses a password, `Owner.InvitationLink` is the activation link (the same one-time token and path as the invitation mail, valid for the activation duration setting), and `Owner.InvitationExpiresAt` its expiry: the SaaS redirects the buyer to it right after the purchase. Naming another owner removes the previous one from the workspace if they never chose a password; one who did stays a member. An owner who [erases their data](../erasures/README.md) from the workspace is no longer its owner: `GetWorkspace` then gives none. A put naming them again adds them back as its admin, empty: the SaaS names another owner instead, unless they asked to come back.
 
+### Integrations
+
+`PutIntegration(ctx, externalID, manifestURL)` has an integration in place and set up in a workspace, without an admin's browser, and tells whether it was added; the work is in [integrations](../integrations/README.md#without-a-browser). It can be sent again safely: an integration that waits for its setup is set up, one that is active does not change, and one that an admin removed stays removed. An unknown or deleted workspace is `workspaces.ErrNoSuchWorkspace`. The manifest is approved as it is, with the scopes it asks for: only put integrations you trust, and that accept a setup by `POST` (the [Go SDK](../../../pkg/integration/README.md#setup) does).
+
 ### Plan check
 
 `CheckPlan(ctx, externalID, plan)` tells what a workspace uses beyond a managed plan, before the SaaS gives it that plan; it changes nothing. A deleted workspace is `workspaces.ErrNoSuchWorkspace`, a plan not managed `ErrUnknownPlan`. It returns:
@@ -109,13 +114,14 @@ The hours of calls are left out: nobody can remove some, and they start again ea
 | `ErrPlanInUse`         | `DeletePlan` of a plan workspaces still have                    |
 | `ErrUnknownPlan`       | `PutWorkspace`, `CheckPlan`: a plan the SaaS did not put        |
 
-Errors of [plans](../plans/README.md) and [workspaces](../workspaces/README.md) (`ErrUsedSlug`, `ErrUsedExternalID`, `ErrQuota`, ...) are returned as they are.
+Errors of [plans](../plans/README.md), [workspaces](../workspaces/README.md) (`ErrUsedSlug`, `ErrUsedExternalID`, `ErrQuota`, ...) and [integrations](../integrations/README.md) (`ErrUnavailable`, `ErrLimit`, `ErrSetupFailed`, ...) are returned as they are.
 
 ## Dependencies
 
 | Dependency                                            | Description                                                 |
 |-------------------------------------------------------|-------------------------------------------------------------|
 | [`Auth`](../auth/README.md)                           | Reads the owner's activation token                          |
+| [`Integrations`](../integrations/README.md)           | Adds and sets up the integrations                           |
 | [`Plans`](../plans/README.md)                         | Creates, updates and deletes the managed plans              |
 | [`Settings`](../settings/README.md)                   | Reads the switch, public keys, app domain and insecure mode |
 | [`Users`](../users/README.md)                         | Finds or creates the owners' accounts                       |

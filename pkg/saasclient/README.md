@@ -32,18 +32,31 @@ ws, created, err := c.PutWorkspace(ctx, "ws-42", saasclient.Workspace{
 // Until the owner chose a password, ws.Owner.InvitationLink is where to send them.
 ```
 
-| Call              | Route                                            | Returns                                                    |
-|-------------------|--------------------------------------------------|------------------------------------------------------------|
-| `PutPlan`         | `PUT /saas/plans/{external_id}`                  | The plan on the instance, and whether it was created       |
-| `DeletePlan`      | `DELETE /saas/plans/{external_id}`               | Nothing; an unknown plan is not an error                   |
-| `PutWorkspace`    | `PUT /saas/workspaces/{external_id}`             | The workspace on the instance, and whether it was created  |
-| `GetWorkspace`    | `GET /saas/workspaces/{external_id}`             | The workspace, deleted or not                              |
-| `DeleteWorkspace` | `DELETE /saas/workspaces/{external_id}`          | Nothing; an unknown workspace is not an error              |
-| `CheckPlan`       | `POST /saas/workspaces/{external_id}/plan-check` | What the workspace uses beyond a plan, before giving it    |
-| `CheckSlug`       | `GET /saas/slugs/{slug}`                         | Whether a new workspace could take the slug                |
-| `Usage`           | `GET /saas/usage`                                | What the managed workspaces use, and the instance's totals |
+| Call              | Route                                             | Returns                                                    |
+|-------------------|---------------------------------------------------|------------------------------------------------------------|
+| `PutPlan`         | `PUT /saas/plans/{external_id}`                   | The plan on the instance, and whether it was created       |
+| `DeletePlan`      | `DELETE /saas/plans/{external_id}`                | Nothing; an unknown plan is not an error                   |
+| `PutWorkspace`    | `PUT /saas/workspaces/{external_id}`              | The workspace on the instance, and whether it was created  |
+| `GetWorkspace`    | `GET /saas/workspaces/{external_id}`              | The workspace, deleted or not                              |
+| `DeleteWorkspace` | `DELETE /saas/workspaces/{external_id}`           | Nothing; an unknown workspace is not an error              |
+| `PutIntegration`  | `PUT /saas/workspaces/{external_id}/integrations` | The integration and its state, and whether it was added    |
+| `CheckPlan`       | `POST /saas/workspaces/{external_id}/plan-check`  | What the workspace uses beyond a plan, before giving it    |
+| `CheckSlug`       | `GET /saas/slugs/{slug}`                          | Whether a new workspace could take the slug                |
+| `Usage`           | `GET /saas/usage`                                 | What the managed workspaces use, and the instance's totals |
 
 A put sends the whole plan or workspace: a quota left out is unlimited, a feature or limit left out is not included. Every write is idempotent: a call that failed or timed out can be sent again as is.
+
+`PutIntegration` adds an integration from its manifest's URL and sets it up, without an admin of the workspace. Check the `State` it returns: `IntegrationRemoved` is one an admin removed, which a put never brings back. It lasts as long as the integration's setup, so give the client a timeout of 45 seconds or more:
+
+```go
+in, added, err := c.PutIntegration(ctx, "ws-42", "https://bot.example.com/manifest.json")
+switch {
+case errors.Is(err, saasclient.ErrSetupFailed):
+	// Added, but not set up: the same call later tries it again.
+case errors.Is(err, saasclient.ErrIntegrationsOff):
+	// Off on the instance, in the plan, or by an admin of the workspace.
+}
+```
 
 ## Tokens
 
@@ -55,14 +68,17 @@ Each call carries a new token in `X-Saas-Token`: an EdDSA JWT signed with the Sa
 
 An answer of 400 or more is an `*APIError` (`Status`, `Type`, `Message`, `Details`, `Fields`), which `errors.Is` matches with:
 
-| Error             | Answer                                                                                                             |
-|-------------------|--------------------------------------------------------------------------------------------------------------------|
-| `ErrDisabled`     | `403 SaaSDisabled`: the instance's `saas.enabled` setting is off, an instance admin must turn it on                |
-| `ErrNotFound`     | `404`: no such workspace (an instance older than `saas.enabled` answers it without `saas.public_keys` too)         |
-| `ErrConflict`     | `409`: a plan's name or a workspace's slug is taken, a plan still has workspaces, a workspace deleted too long ago |
-| `ErrPlanQuota`    | `403 PlanQuota`: the plan has no room for the owner                                                                |
-| `ErrInvalid`      | `422`: an invalid field (`Fields`), such as a slug, an owner's name, or a plan not put first                       |
-| `ErrUnauthorized` | `401`: the instance refused the token (an unknown key, the wrong audience, a clock too far off)                    |
+| Error                | Answer                                                                                                                         |
+|----------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| `ErrDisabled`        | `403 SaaSDisabled`: the instance's `saas.enabled` setting is off, an instance admin must turn it on                            |
+| `ErrNotFound`        | `404`: no such workspace (an instance older than `saas.enabled` answers it without `saas.public_keys` too)                     |
+| `ErrConflict`        | `409`: a plan's name or a workspace's slug is taken, a plan still has workspaces, a workspace deleted too long ago             |
+| `ErrPlanQuota`       | `403 PlanQuota`: the plan has no room for the owner, or the workspace has as many integrations as it may                       |
+| `ErrIntegrationsOff` | `403 IntegrationsOff`: integrations are off; `Details` names where: `instance`, `plan` or `workspace` (an admin of it)         |
+| `ErrManifest`        | `422 ManifestUnreachable` or `InvalidManifest`: the integration's manifest can't be read or isn't valid (also an `ErrInvalid`) |
+| `ErrSetupFailed`     | `502 IntegrationSetupFailed`: the integration was added but did not confirm its setup; the same call tries it again            |
+| `ErrInvalid`         | `422`: an invalid field (`Fields`), such as a slug, an owner's name, or a plan not put first                                   |
+| `ErrUnauthorized`    | `401`: the instance refused the token (an unknown key, the wrong audience, a clock too far off)                                |
 
 ## Tests
 

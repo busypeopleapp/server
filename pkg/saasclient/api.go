@@ -124,6 +124,33 @@ type ManagedOwner struct {
 	InvitationExpiresAt *time.Time `json:"invitation_expires_at"`
 }
 
+// IntegrationState is where an integration of a workspace stands.
+type IntegrationState string
+
+// The states of an integration.
+const (
+	// IntegrationActive: in place and set up.
+	IntegrationActive IntegrationState = "active"
+	// IntegrationSetupPending: in place, waiting for its setup.
+	IntegrationSetupPending IntegrationState = "setup_pending"
+	// IntegrationRemoved: an admin of the workspace removed it. A put never
+	// brings it back.
+	IntegrationRemoved IntegrationState = "removed"
+)
+
+// ManagedIntegration is an integration of a workspace, as the instance has
+// it.
+type ManagedIntegration struct {
+	// ID is the integration's identifier in the workspace.
+	ID string `json:"id"`
+	// Name is the integration's name.
+	Name string `json:"name"`
+	// ManifestURL is the URL of its manifest.
+	ManifestURL string `json:"manifest_url"`
+	// State is where it stands.
+	State IntegrationState `json:"state"`
+}
+
 // PlanCheck is what giving a plan to a workspace would change.
 type PlanCheck struct {
 	// Excesses are what the workspace has beyond the plan, to reduce before
@@ -273,6 +300,24 @@ func (c *Client) GetWorkspace(ctx context.Context, externalID string) (ManagedWo
 func (c *Client) DeleteWorkspace(ctx context.Context, externalID string) error {
 	_, err := c.do(ctx, http.MethodDelete, "/saas/workspaces/"+url.PathEscape(externalID), nil, nil)
 	return err
+}
+
+// PutIntegration has the integration of a manifest URL in the workspace and
+// set up, without an admin's browser, and tells whether it was added. One
+// already set up doesn't change. One that an admin removed is not brought
+// back: check State. It takes as long as the integration's setup: allow 45
+// seconds. ErrNotFound: there is no such workspace, or it is deleted;
+// ErrIntegrationsOff: they are off, by the workspace's choice included;
+// ErrPlanQuota: the workspace has as many as it may; ErrManifest: the manifest
+// can't be read or isn't valid; ErrSetupFailed: the integration was added but
+// not set up, call again later.
+func (c *Client) PutIntegration(ctx context.Context, externalID, manifestURL string) (ManagedIntegration, bool, error) {
+	in := struct {
+		ManifestURL string `json:"manifest_url"`
+	}{manifestURL}
+	var out ManagedIntegration
+	status, err := c.do(ctx, http.MethodPut, "/saas/workspaces/"+url.PathEscape(externalID)+"/integrations", in, &out)
+	return out, status == http.StatusCreated, err
 }
 
 // CheckPlan tells what the workspace uses beyond the plan, put first; it

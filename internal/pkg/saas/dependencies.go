@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/settings"
 	"busypeople.tech/server/internal/pkg/users"
@@ -17,6 +18,11 @@ import (
 // Auth gives the activation link of an invited owner.
 type Auth interface {
 	GetValidOneTimeToken(ctx context.Context, user types.IDV7, usage string, tx ...pgx.Tx) (string, time.Time, error)
+}
+
+// Integrations adds an integration to a managed workspace and sets it up.
+type Integrations interface {
+	Put(ctx context.Context, workspace types.IDV7, manifestURL string) (integrations.Integration, bool, error)
 }
 
 // Plans creates, changes and deletes the managed plans.

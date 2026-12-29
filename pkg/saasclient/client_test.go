@@ -173,6 +173,65 @@ func TestPutWorkspace(t *testing.T) {
 	}
 }
 
+func TestPutIntegration(t *testing.T) {
+	const manifest = "https://bot.example.com/manifest.json"
+	in, c := newInstance(t, http.StatusCreated,
+		`{"id":"0196","name":"Bot","manifest_url":"`+manifest+`","state":"active"}`)
+	got, added, err := c.PutIntegration(context.Background(), "ws/1", manifest)
+	if err != nil || !added {
+		t.Fatalf("added %v, err %v", added, err)
+	}
+	if in.method != http.MethodPut || in.path != "/saas/workspaces/ws%2F1/integrations" ||
+		len(in.request) != 1 || in.request["manifest_url"] != manifest {
+		t.Errorf("%s %s %v", in.method, in.path, in.request)
+	}
+	want := saasclient.ManagedIntegration{
+		ID: "0196", Name: "Bot", ManifestURL: manifest, State: saasclient.IntegrationActive,
+	}
+	if got != want {
+		t.Errorf("integration %+v", got)
+	}
+
+	_, c = newInstance(t, http.StatusOK, `{"id":"0196","state":"removed"}`)
+	got, added, err = c.PutIntegration(context.Background(), "ws-1", manifest)
+	if err != nil || added || got.State != saasclient.IntegrationRemoved {
+		t.Errorf("%+v, added %v, err %v", got, added, err)
+	}
+}
+
+func TestPutIntegrationErrors(t *testing.T) {
+	all := []error{
+		saasclient.ErrDisabled, saasclient.ErrNotFound, saasclient.ErrPlanQuota, saasclient.ErrIntegrationsOff,
+		saasclient.ErrManifest, saasclient.ErrSetupFailed,
+	}
+	for _, tc := range []struct {
+		status int
+		kind   string
+		want   error
+	}{
+		{http.StatusForbidden, "SaaSDisabled", saasclient.ErrDisabled},
+		{http.StatusNotFound, "NotFound", saasclient.ErrNotFound},
+		{http.StatusForbidden, "PlanQuota", saasclient.ErrPlanQuota},
+		{http.StatusForbidden, "IntegrationsOff", saasclient.ErrIntegrationsOff},
+		{http.StatusUnprocessableEntity, "ManifestUnreachable", saasclient.ErrManifest},
+		{http.StatusUnprocessableEntity, "InvalidManifest", saasclient.ErrManifest},
+		{http.StatusBadGateway, "IntegrationSetupFailed", saasclient.ErrSetupFailed},
+	} {
+		t.Run(tc.kind, func(t *testing.T) {
+			_, c := newInstance(t, tc.status, `{"type":"`+tc.kind+`","message":"no","details":["workspace"]}`)
+			_, added, err := c.PutIntegration(context.Background(), "ws-1", "https://bot.example.com/manifest.json")
+			if added {
+				t.Error("added")
+			}
+			for _, e := range all {
+				if errors.Is(err, e) != (e == tc.want) { //nolint:errorlint // the sentinel itself
+					t.Errorf("%v matches %v: %v", err, e, errors.Is(err, e))
+				}
+			}
+		})
+	}
+}
+
 func TestDeletes(t *testing.T) {
 	in, c := newInstance(t, http.StatusNoContent, "")
 	if err := c.DeleteWorkspace(context.Background(), "ws-1"); err != nil {

@@ -10645,11 +10645,7 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/resterrorsError'
                 "422":
-                    description: The manifest could not be fetched (ManifestUnreachable) or is invalid (InvalidManifest, its details naming the problems)
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/resterrorsError'
+                    $ref: '#/components/responses/error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems'
                 "426":
                     $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
                 "500":
@@ -16373,6 +16369,63 @@ paths:
                     $ref: '#/components/responses/error503'
             security:
                 - saasToken: []
+    /saas/workspaces/{external_id}/integrations:
+        put:
+            tags:
+                - saas
+            summary: Put an integration in a SaaS workspace
+            description: 'Add the integration of this manifest to the workspace the SaaS manages under this identifier, with the scopes and events it asks for, and set it up without an admin''s browser: the instance posts the setup code to the integration. Integrations are turned on in the workspace when nobody ever set it; an admin who turned them off keeps them off. Sending it again is safe: it only sets up an integration that still waits for it, and never brings back one that an admin removed.'
+            operationId: saas-workspaces-external_id-integrations-put
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceInTheSaaSIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/saasPutIntegrationInput'
+                required: true
+            responses:
+                "200":
+                    description: 'The workspace had it: set up now if it waited for its setup, else unchanged, one an admin removed included (see its state)'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/saasIntegrationOutput'
+                "201":
+                    description: Integration added and set up
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/saasIntegrationOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    description: 'The SaaS API is disabled (SaaSDisabled), integrations are off (IntegrationsOff, its detail naming the switch: instance, plan or workspace), or the workspace has as many as it may (PlanQuota)'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "404":
+                    $ref: '#/components/responses/error404NoSuchWorkspaceOrItIsDeleted'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "502":
+                    description: 'The integration did not confirm its setup (IntegrationSetupFailed): it is in the workspace and waits for its setup, which the same call tries again'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "503":
+                    $ref: '#/components/responses/error503'
+            security:
+                - saasToken: []
+            x-timeout: 45s
     /saas/workspaces/{external_id}/plan-check:
         post:
             tags:
@@ -16400,11 +16453,7 @@ paths:
                 "403":
                     $ref: '#/components/responses/error403TheSaaSAPIIsDisabledOnThisInstanceSaaSDisabled'
                 "404":
-                    description: No such workspace, or it is deleted
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/resterrorsError'
+                    $ref: '#/components/responses/error404NoSuchWorkspaceOrItIsDeleted'
                 "408":
                     $ref: '#/components/responses/error408'
                 "422":
@@ -20876,6 +20925,7 @@ components:
                         - NoRealtime
                         - NoPDF
                         - NoRenderer
+                        - IntegrationSetupFailed
                         - ServerTimeout
                         - NoStorage
                         - NoMediaServer
@@ -36527,6 +36577,40 @@ components:
                 - state
                 - deleted_at
                 - owner
+        saasPutIntegrationInput:
+            type: object
+            properties:
+                manifest_url:
+                    type: string
+                    maxLength: 2048
+                    description: URL of the integration's manifest
+            required:
+                - manifest_url
+        saasIntegrationOutput:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                    description: Identifier of the integration in the workspace
+                name:
+                    type: string
+                    description: Name of the integration
+                manifest_url:
+                    type: string
+                    description: URL of its manifest
+                state:
+                    type: string
+                    enum:
+                        - active
+                        - setup_pending
+                        - removed
+                    description: 'active (in place and set up), setup_pending (waiting for its setup) or removed (an admin of the workspace removed it: it is never brought back)'
+            required:
+                - id
+                - name
+                - manifest_url
+                - state
         saasPlanCheckInput:
             type: object
             properties:
@@ -40621,6 +40705,12 @@ components:
                 application/json:
                     schema:
                         $ref: '#/components/schemas/resterrorsError'
+        error404NoSuchWorkspaceOrItIsDeleted:
+            description: No such workspace, or it is deleted
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
         error404NoSuchWorkspaceOrTheUserIsNotOneOfItsMembers:
             description: No such workspace, or the user is not one of its members
             content:
@@ -40872,6 +40962,12 @@ components:
                         $ref: '#/components/schemas/resterrorsError'
         error422StorageNameIsInvalid:
             description: Storage name is invalid
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/resterrorsError'
+        error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems:
+            description: The manifest could not be fetched (ManifestUnreachable) or is invalid (InvalidManifest, its details naming the problems)
             content:
                 application/json:
                     schema:

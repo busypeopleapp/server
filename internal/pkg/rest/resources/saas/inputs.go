@@ -57,6 +57,14 @@ type OwnerInput struct {
 	Locale    *repository.Locale `json:"locale,omitzero"                                   description:"Language of an account created for the owner (default: the instance's); ignored for an existing one"`
 }
 
+// PutIntegrationInput names an integration a managed workspace must have.
+type PutIntegrationInput struct {
+	saas.AuthenticatedSaaS
+
+	ExternalID  string `path:"external_id" validate:"required,max=255"  description:"Identifier of the workspace in the SaaS"`
+	ManifestURL string `                   validate:"required,max=2048" description:"URL of the integration's manifest"       json:"manifest_url" transform:"trimSpaces"`
+}
+
 // PlanCheckInput names a managed workspace and a plan to check it
 // against.
 type PlanCheckInput struct {

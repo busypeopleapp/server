@@ -8,6 +8,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/auth"
 	"busypeople.tech/server/internal/pkg/db"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/log"
 	"busypeople.tech/server/internal/pkg/plans"
 	"busypeople.tech/server/internal/pkg/settings"
@@ -22,6 +23,7 @@ var Module = fx.Module("saas",
 		New,
 		fx.From(
 			new(*auth.I),
+			new(*integrations.Instance),
 			new(*plans.Instance),
 			new(*settings.Instance),
 			new(*users.Instance),
@@ -35,6 +37,7 @@ var Module = fx.Module("saas",
 // Instance is what a SaaS does on the instance.
 type Instance struct {
 	auth              Auth
+	integrations      Integrations
 	plans             Plans
 	settings          Settings
 	users             Users
@@ -48,6 +51,7 @@ type Instance struct {
 // the annotation maps them positionally.
 func New(
 	a Auth,
+	in Integrations,
 	p Plans,
 	s Settings,
 	u Users,
@@ -58,6 +62,7 @@ func New(
 ) *Instance {
 	return &Instance{
 		auth:              a,
+		integrations:      in,
 		plans:             p,
 		settings:          s,
 		users:             u,

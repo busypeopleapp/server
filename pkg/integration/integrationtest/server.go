@@ -9,12 +9,15 @@
 package integrationtest
 
 import (
+	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"slices"
 	"strings"
 	"sync"
@@ -194,6 +197,30 @@ func (s *Server) SetupRedirect(setupURL, installation string) string {
 	s.codes[code] = installation
 	s.mtx.Unlock()
 	return s.redirect(setupURL, installation, code)
+}
+
+// SetupRequest is the request that sets an installation up without an admin's
+// browser, as the server sends it for a workspace a SaaS manages: a POST to
+// the manifest's setup_url of what [Server.SetupRedirect] has in its query,
+// as a JSON object. Send it with a client, or give it to the bot's ServeHTTP
+// with setupURL a path. The bot answers 204 once it saved its credentials. It
+// panics when setupURL is not a URL.
+func (s *Server) SetupRequest(setupURL, installation string) *http.Request {
+	redirect, err := url.Parse(s.SetupRedirect("/", installation))
+	if err != nil {
+		panic(err)
+	}
+	fields := map[string]string{}
+	for name := range redirect.Query() {
+		fields[name] = redirect.Query().Get(name)
+	}
+	body, _ := json.Marshal(fields) //nolint:errchkjson // plain strings
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost, setupURL, bytes.NewReader(body))
+	if err != nil {
+		panic(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	return req
 }
 
 // Credentials is the installation as the server knows it, after its

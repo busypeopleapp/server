@@ -1,6 +1,6 @@
 # resources/saas
 
-REST endpoints a SaaS calls to manage the plans and workspaces it sells on the instance, and read their usage. To build your own, start with [Building your own SaaS](../../../saas/README.md#building-your-own-saas).
+REST endpoints a SaaS calls to manage the plans and workspaces it sells on the instance, put integrations in them, and read their usage. To build your own, start with [Building your own SaaS](../../../saas/README.md#building-your-own-saas).
 
 ## Overview
 
@@ -8,16 +8,17 @@ The `saas` resource is the instance's side of the SaaS (see [saas](../../../saas
 
 ## Endpoints
 
-| Method | Path                                        | Auth                                                    | Status    | Description                                      |
-|--------|---------------------------------------------|---------------------------------------------------------|-----------|--------------------------------------------------|
-| PUT    | `/saas/plans/{external_id}`                 | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `201/200` | Create or update a managed plan                  |
-| DELETE | `/saas/plans/{external_id}`                 | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `204`     | Delete a managed plan                            |
-| PUT    | `/saas/workspaces/{external_id}`            | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `201/200` | Create, update or restore a managed workspace    |
-| GET    | `/saas/workspaces/{external_id}`            | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `200`     | Get a managed workspace, deleted or not          |
-| DELETE | `/saas/workspaces/{external_id}`            | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `204`     | Delete a managed workspace                       |
-| POST   | `/saas/workspaces/{external_id}/plan-check` | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `200`     | What a workspace uses beyond a plan              |
-| GET    | `/saas/slugs/{slug}`                        | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `200`     | Whether a new workspace could take a slug        |
-| GET    | `/saas/usage`                               | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `200`     | Usage of the managed workspaces and the instance |
+| Method | Path                                          | Auth                                                    | Status    | Description                                             |
+|--------|-----------------------------------------------|---------------------------------------------------------|-----------|---------------------------------------------------------|
+| PUT    | `/saas/plans/{external_id}`                   | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `201/200` | Create or update a managed plan                         |
+| DELETE | `/saas/plans/{external_id}`                   | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `204`     | Delete a managed plan                                   |
+| PUT    | `/saas/workspaces/{external_id}`              | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `201/200` | Create, update or restore a managed workspace           |
+| GET    | `/saas/workspaces/{external_id}`              | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `200`     | Get a managed workspace, deleted or not                 |
+| DELETE | `/saas/workspaces/{external_id}`              | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `204`     | Delete a managed workspace                              |
+| PUT    | `/saas/workspaces/{external_id}/integrations` | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `201/200` | Add an integration to a managed workspace and set it up |
+| POST   | `/saas/workspaces/{external_id}/plan-check`   | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `200`     | What a workspace uses beyond a plan                     |
+| GET    | `/saas/slugs/{slug}`                          | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `200`     | Whether a new workspace could take a slug               |
+| GET    | `/saas/usage`                                 | [`AuthenticatedSaaS`](../../middlewares/saas/README.md) | `200`     | Usage of the managed workspaces and the instance        |
 
 ## PUT /plans/{external_id} — Put a plan
 
@@ -60,6 +61,25 @@ Returns the workspace as `PUT` does, deleted or not; `404` when there is none, o
 ## DELETE /workspaces/{external_id} — Delete a workspace
 
 Its members lose it at once; it is purged after the instance's `workspaces.purge_days` delay, and a `PUT` restores it until then. Returns `204`, also for an unknown workspace.
+
+## PUT /workspaces/{external_id}/integrations — Put an integration
+
+Takes `manifest_url` (max 2048 chars), and has that integration in the workspace and set up, without an admin's browser: the instance posts the setup code to the integration's `setup_url` ([how](../../../integrations/README.md#without-a-browser)). The manifest is approved as it is, with the scopes and events it asks for. It can be sent again safely:
+
+| The workspace                 | Status | What happens                                            |
+|-------------------------------|--------|---------------------------------------------------------|
+| Does not have it              | `201`  | It is added, then set up                                |
+| Has it, waiting for its setup | `200`  | It is set up                                            |
+| Has it, active                | `200`  | Nothing                                                 |
+| Removed it                    | `200`  | Nothing: `state` says `removed`, it is not brought back |
+
+Integrations are turned on in the workspace when nobody ever set its `integrations.enabled` setting. Returns the integration: `id`, `name`, `manifest_url` and `state` (`active`, `setup_pending` or `removed`). Allow the call 45 seconds: the integration has 10 to answer its setup. Errors:
+
+- `403 IntegrationsOff` when they are off; its detail names where: `instance`, `plan`, or `workspace` when one of its admins turned them off;
+- `403 PlanQuota` when the workspace has as many as it may;
+- `404` when there is no such workspace, or it is deleted;
+- `422 ManifestUnreachable` or `InvalidManifest` (its details name the problems);
+- `502 IntegrationSetupFailed` when the integration did not confirm its setup; its detail says what it answered. The integration is in the workspace and waits for its setup: send the same call again.
 
 ## POST /workspaces/{external_id}/plan-check — Check a plan
 

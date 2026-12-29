@@ -46,6 +46,8 @@ const (
 	signatureVersion = "v1="
 	// webhookUserAgent is the User-Agent of the webhooks.
 	webhookUserAgent = "BusyPeople-Webhooks/1"
+	// setupUserAgent is the User-Agent of the setups without a browser.
+	setupUserAgent = "BusyPeople-Setup/1"
 	// maxWebhookAnswer is what is read of an answer, then dropped.
 	maxWebhookAnswer = 64 << 10
 )

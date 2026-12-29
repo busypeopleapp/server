@@ -94,3 +94,16 @@ func Test_WorkspaceEnabled_FollowsInstance(t *testing.T) {
 		assert.True(t, on)
 	})
 }
+
+// An admin turning integrations off is a choice, told from a setting nobody
+// ever set.
+func Test_WorkspaceEnabled_KeepsOff(t *testing.T) {
+	ws := types.NewIDV7Random()
+	got, err := getWorkspaceSettings(t, ws, true).Preview(t.Context(), ws, []workspacesettings.Change{
+		{Key: integrations.WorkspaceEnabled, Value: new("false")}, {Key: integrations.WorkspaceEnabled},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []workspacesettings.Change{
+		{Key: integrations.WorkspaceEnabled, Value: new("false")}, {Key: integrations.WorkspaceEnabled},
+	}, got)
+}

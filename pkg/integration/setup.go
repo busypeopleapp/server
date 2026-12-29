@@ -15,7 +15,7 @@ import (
 )
 
 // The query parameters the admin's browser brings to the setup and settings
-// pages.
+// pages, and the fields of a setup the server posts.
 const (
 	// ParamCode is the single-use code, valid 5 minutes.
 	ParamCode = "code"
@@ -86,26 +86,27 @@ func Exchange(ctx context.Context, client *http.Client, apiURL, code string) (In
 	return in, nil
 }
 
-// serveSetup serves the setup page: the admin's browser brings the code,
-// exchanged server to server for the credentials, saved in the store;
-// then the browser goes back to the workspace.
+// serveSetup serves the setup page: the admin's browser brings the code
+// (GET), exchanged server to server for the credentials, saved in the store;
+// then the browser goes back to the workspace. The server may bring the code
+// itself (POST), see [Bot.servePostedSetup].
 func (b *Bot) serveSetup(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", http.MethodGet)
+	switch r.Method {
+	case http.MethodGet:
+	case http.MethodPost:
+		b.servePostedSetup(w, r)
+		return
+	default:
+		w.Header().Set("Allow", http.MethodGet+", "+http.MethodPost)
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 	q := r.URL.Query()
-	in, status, err := b.setup(ctx, q)
+	status, err := b.setup(r.Context(), q)
 	if err != nil {
-		b.opts.logger.WarnContext(ctx, "integration setup failed",
-			slog.String("installation", q.Get(ParamInstallation)), slog.Any("error", err))
 		writePage(w, status, setupTitle, "The setup of "+b.manifest.Name+" failed: "+setupMessage(err))
 		return
 	}
-	b.opts.logger.InfoContext(ctx, "integration set up",
-		slog.String("installation", in.ID), slog.String("workspace", in.WorkspaceSlug))
 	if back, ok := returnURL(q.Get(ParamReturnURL)); ok {
 		// Only after an exchange the API URL check let through succeeded.
 		http.Redirect(w, r, back, http.StatusFound) //nolint:gosec // G710: see above
@@ -114,9 +115,55 @@ func (b *Bot) serveSetup(w http.ResponseWriter, r *http.Request) {
 	writePage(w, http.StatusOK, setupTitle, b.manifest.Name+" is set up: you may close this page.")
 }
 
-// setup exchanges a code and saves the credentials; on failure, the
+// servePostedSetup runs a setup without a browser: the server posts, as a
+// JSON object, what an admin's browser brings in the query. It answers 204
+// once the credentials are saved, else the status of the failure with a
+// short message, and never redirects.
+func (b *Bot) servePostedSetup(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	var body struct {
+		Code         string `json:"code"`
+		Installation string `json:"installation"`
+		APIURL       string `json:"api_url"`
+		ReturnURL    string `json:"return_url"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxSetupBody)).Decode(&body); err != nil {
+		status := http.StatusBadRequest
+		if _, tooLarge := errors.AsType[*http.MaxBytesError](err); tooLarge {
+			status = http.StatusRequestEntityTooLarge
+		}
+		http.Error(w, "the setup request is invalid.", status)
+		return
+	}
+	if status, err := b.setup(r.Context(), url.Values{
+		ParamCode:         {body.Code},
+		ParamInstallation: {body.Installation},
+		ParamAPIURL:       {body.APIURL},
+		ParamReturnURL:    {body.ReturnURL},
+	}); err != nil {
+		http.Error(w, setupMessage(err), status)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// setup runs a setup and logs how it went; on failure, the status to
+// answer.
+func (b *Bot) setup(ctx context.Context, q url.Values) (int, error) {
+	in, status, err := b.install(ctx, q)
+	if err != nil {
+		b.opts.logger.WarnContext(ctx, "integration setup failed",
+			slog.String("installation", q.Get(ParamInstallation)), slog.Any("error", err))
+		return status, err
+	}
+	b.opts.logger.InfoContext(ctx, "integration set up",
+		slog.String("installation", in.ID), slog.String("workspace", in.WorkspaceSlug))
+	return status, nil
+}
+
+// install exchanges a code and saves the credentials; on failure, the
 // status to answer.
-func (b *Bot) setup(ctx context.Context, q url.Values) (Installation, int, error) {
+func (b *Bot) install(ctx context.Context, q url.Values) (Installation, int, error) {
 	code, installation, apiURL := q.Get(ParamCode), q.Get(ParamInstallation), q.Get(ParamAPIURL)
 	if code == "" || apiURL == "" {
 		return Installation{}, http.StatusBadRequest, fmt.Errorf("%w: no code or API URL", ErrInvalidSetup)
@@ -190,8 +237,12 @@ func setupMessage(err error) string {
 	return "try again from the workspace."
 }
 
-// setupTitle is the title of the setup page.
-const setupTitle = "Setup"
+const (
+	// setupTitle is the title of the setup page.
+	setupTitle = "Setup"
+	// maxSetupBody is what is read of a setup the server posts.
+	maxSetupBody = 16 << 10
+)
 
 // writePage answers a page of the integration with a message.
 func writePage(w http.ResponseWriter, status int, title, message string) {

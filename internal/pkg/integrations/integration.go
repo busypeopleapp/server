@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -112,6 +113,8 @@ type Integration struct {
 	RemovedAt *time.Time
 	// secretGeneration changes with each new secret.
 	secretGeneration int32
+	// secretHash is the SHA-256 of its client secret, nil without one.
+	secretHash []byte
 }
 
 // Delivery is how the integration receives its events: by webhook when
@@ -323,6 +326,7 @@ func fromRow(r *repository.Integration) (Integration, error) {
 		AddedAt:          r.AddedAt,
 		RemovedAt:        db.ToTimePTR(r.RemovedAt),
 		secretGeneration: r.SecretGeneration,
+		secretHash:       r.SecretHash,
 	}
 	if len(r.PendingManifest) > 0 {
 		p, perr := manifestFromJSON(r.PendingManifest)
@@ -415,4 +419,9 @@ func (in Integration) LogoPath() string {
 		return ""
 	}
 	return "/integrations/" + in.ID.String() + "/logo?v=" + in.LogoHash
+}
+
+// hasSecret tells whether secret is the integration's client secret.
+func (in Integration) hasSecret(secret string) bool {
+	return subtle.ConstantTimeCompare(in.secretHash, hashToken(secret)) == 1
 }

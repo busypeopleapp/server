@@ -196,7 +196,6 @@ func coreModules() []fx.Option {
 		realtime.Module,
 		realtimeChanges.Module,
 		renders.Module,
-		saas.Module,
 		settings.Module,
 		storage.Module,
 		users.Module,
@@ -229,6 +228,7 @@ func serverModules() []fx.Option {
 		guests.Module,
 		integrations.DirectoryModule,
 		integrations.Module,
+		saas.Module,
 		signin.Module,
 
 		// Middlewares
