@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.17.0"></a>
+
+## [v1.17.0] - 2026-12-29
+
 ### Feat
 
 #### documentation
@@ -15,7 +19,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### foundation
 - keep asking for the calls of a bot that starts, server by server ([#77](https://github.com/busypeopleapp/server/issues/77)) ([69798c4](https://github.com/busypeopleapp/server/commit/69798c4888af8b5661c13a2966840ad5ce0a39bf))
-
 
 <a name="v1.16.0"></a>
 
@@ -615,7 +618,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.16.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.17.0...HEAD
+[v1.17.0]: https://github.com/busypeopleapp/server/compare/v1.16.0...v1.17.0
 [v1.16.0]: https://github.com/busypeopleapp/server/compare/v1.15.0...v1.16.0
 [v1.15.0]: https://github.com/busypeopleapp/server/compare/v1.14.0...v1.15.0
 [v1.14.0]: https://github.com/busypeopleapp/server/compare/v1.13.0...v1.14.0
