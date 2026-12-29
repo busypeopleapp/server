@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### database
+- add buttons to the messages of bots, and bots that only send messages ([#76](https://github.com/busypeopleapp/server/issues/76)) ([0665bb0](https://github.com/busypeopleapp/server/commit/0665bb024b431c3e5648dc614064c6e9a0a791b6))
+
+#### documentation
+- add buttons to the messages of bots, and bots that only send messages ([#76](https://github.com/busypeopleapp/server/issues/76)) ([0665bb0](https://github.com/busypeopleapp/server/commit/0665bb024b431c3e5648dc614064c6e9a0a791b6))
+
+#### foundation
+- add buttons to the messages of bots, and bots that only send messages ([#76](https://github.com/busypeopleapp/server/issues/76)) ([0665bb0](https://github.com/busypeopleapp/server/commit/0665bb024b431c3e5648dc614064c6e9a0a791b6))
+
+#### translations
+- add buttons to the messages of bots, and bots that only send messages ([#76](https://github.com/busypeopleapp/server/issues/76)) ([0665bb0](https://github.com/busypeopleapp/server/commit/0665bb024b431c3e5648dc614064c6e9a0a791b6))
+
+
 <a name="v1.15.0"></a>
 
 ## [v1.15.0] - 2026-12-29
