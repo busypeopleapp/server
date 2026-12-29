@@ -2,12 +2,15 @@ package workspaces
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"go.uber.org/zap"
 
+	"busypeople.tech/server/internal/pkg/broker"
+	"busypeople.tech/server/internal/pkg/broker/messages"
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/pkg/types"
@@ -27,8 +30,10 @@ type AddBotParams struct {
 // AddBot makes the bot of an integration a member of a workspace, or
 // brings a removed one back. A bot is not a person: it does not count in
 // the users quota, is not welcomed by mail and joins no chat on its own,
-// so no WorkspaceAddedMember is published. The admin log records it as
-// any member added. [ErrInvalidMemberName] for a blank or too long name.
+// so WorkspaceAddedBot is published instead of WorkspaceAddedMember: chats
+// open again the direct chats of a bot brought back. The admin log records
+// it as any member added. [ErrInvalidMemberName] for a blank or too long
+// name.
 func (i *Instance) AddBot(ctx context.Context, params AddBotParams, tx ...pgx.Tx) error {
 	if err := validateBotName(params.Name); err != nil {
 		return err
@@ -55,6 +60,10 @@ func (i *Instance) AddBot(ctx context.Context, params AddBotParams, tx ...pgx.Tx
 		MemberNames{FirstName: &params.Name},
 	); err != nil {
 		return err
+	}
+	if _, err = i.broker.Publish(ctx, broker.ChannelNormal,
+		messages.NewWorkspaceAddedBot(params.Workspace, params.User), broker.WithTX(tx[0])); err != nil {
+		return fmt.Errorf("failed to publish workspace bot message: %w", err)
 	}
 	if err = i.logWorkspaceMember(ctx, tx[0], params.Workspace, params.User, true, params.Actor); err != nil {
 		return err

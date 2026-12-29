@@ -3150,7 +3150,7 @@ paths:
                 - chats
             summary: Post a chat message
             description: |-
-                Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.
+                Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.
 
                 Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
             operationId: chats-id-messages-post
@@ -3222,7 +3222,7 @@ paths:
                 - chats
             summary: Edit a chat message
             description: |-
-                Changes the text of the caller's own message; the previous version is kept in its edit history
+                Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history
 
                 Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
             operationId: chats-id-messages-message_id-patch
@@ -3258,6 +3258,40 @@ paths:
                 "503":
                     $ref: '#/components/responses/error503'
             x-integration-scope: chats:write
+    /chats/{id}/messages/{message_id}/actions:
+        post:
+            tags:
+                - chats
+            summary: Use a button of a bot's message
+            description: 'Uses a callback of a bot''s message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.'
+            operationId: chats-id-messages-message_id-actions-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/ChatIdPath'
+                - $ref: '#/components/parameters/MessageIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/chatsPostActionInput'
+                required: true
+            responses:
+                "204":
+                    description: The bot is told
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
     /chats/{id}/messages/{message_id}/thread:
         get:
             tags:
@@ -24085,7 +24119,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
                 thread_root:
                     type: string
                     format: uuid
@@ -24646,7 +24680,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
                 thread_root:
                     type: string
                     format: uuid
@@ -24804,6 +24838,66 @@ components:
                     description: Messages, oldest first
             required:
                 - list
+        chatsActionInput:
+            type: object
+            properties:
+                name:
+                    type: object
+                    maxProperties: 100
+                    additionalProperties:
+                        type: string
+                    description: 'What the button shows, by locale, en_US required: up to 64 characters each'
+                style:
+                    type: string
+                    enum:
+                        - primary
+                        - danger
+                        - info
+                    description: 'How it looks: primary, danger or info; plain when absent'
+                target:
+                    type: object
+                    properties:
+                        type:
+                            type: string
+                            enum:
+                                - page
+                                - task
+                                - chat
+                                - event
+                                - project
+                                - url
+                                - settings
+                                - integration
+                                - reminders
+                                - callback
+                            description: page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), or callback (send message.action to the integration, with key)
+                        id:
+                            type: string
+                            format: uuid
+                            description: The page, task, chat, event or project to open
+                            nullable: true
+                        url:
+                            type: string
+                            maxLength: 2048
+                            description: The https address to open
+                        key:
+                            type: string
+                            maxLength: 128
+                            description: 'What the integration calls the callback, unique in the message: up to 128 bytes'
+                    required:
+                        - type
+                    description: What it does
+                expires_at:
+                    type: string
+                    format: date-time
+                    description: When it stops working; never when absent
+                    nullable: true
+                once:
+                    type: boolean
+                    description: 'For a callback: it works for the first person who uses it only, and then shows who did'
+            required:
+                - name
+                - target
         chatsPostMessageInput:
             type: object
             properties:
@@ -24902,6 +24996,12 @@ components:
                     format: int64
                     description: The chat's current MLS group generation (mls_generation), whose keys encrypted the message; required with ciphertext
                     nullable: true
+                actions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/chatsActionInput'
+                    maxItems: 5
+                    description: 'Buttons under the message, up to 5: only for the bot of an integration'
             required:
                 - id
                 - body
@@ -24930,6 +25030,21 @@ components:
                     format: int64
                     description: The chat's current MLS group generation (mls_generation), whose keys encrypted the new ciphertext; required with ciphertext
                     nullable: true
+                actions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/chatsActionInput'
+                    maxItems: 5
+                    description: 'The buttons of a bot''s message, in place of its current ones: an empty list removes them, and they stay when absent. The text may be left out with them'
+        chatsPostActionInput:
+            type: object
+            properties:
+                key:
+                    type: string
+                    maxLength: 128
+                    description: The key of the callback
+            required:
+                - key
         chatsThreadOutput:
             type: object
             properties:
@@ -24981,7 +25096,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -25156,6 +25271,10 @@ components:
                         type: string
                         format: uuid
                     description: Members mentioned
+                payload:
+                    type: object
+                    additionalProperties: true
+                    description: What this version carried besides its text, as the payload of a message
                 ciphertext:
                     type: string
                     format: byte
@@ -25235,7 +25354,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -25507,7 +25626,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -30843,6 +30962,9 @@ components:
                         mentionable:
                             type: boolean
                             description: 'Mentioning the bot asks it something: it is active, integrations are on and it hears bot.mentioned. Mention suggestions offer these bots only'
+                        direct_chats_read_only:
+                            type: boolean
+                            description: 'The bot only sends messages: in a direct chat with it, members read and react, and cannot write'
                         can_join_calls:
                             type: boolean
                             description: 'The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)'
@@ -30863,6 +30985,7 @@ components:
                         - removed
                         - can_message
                         - mentionable
+                        - direct_chats_read_only
                         - can_join_calls
                     description: 'Only for a bot: the integration behind it'
                     nullable: true
@@ -39048,6 +39171,9 @@ components:
                         mentionable:
                             type: boolean
                             description: 'Mentioning the bot asks it something: it is active, integrations are on and it hears bot.mentioned. Mention suggestions offer these bots only'
+                        direct_chats_read_only:
+                            type: boolean
+                            description: 'The bot only sends messages: in a direct chat with it, members read and react, and cannot write'
                         can_join_calls:
                             type: boolean
                             description: 'The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)'
@@ -39068,6 +39194,7 @@ components:
                         - removed
                         - can_message
                         - mentionable
+                        - direct_chats_read_only
                         - can_join_calls
                     description: 'Only for a bot: the integration behind it'
                     nullable: true
@@ -40142,6 +40269,9 @@ components:
                         mentionable:
                             type: boolean
                             description: 'Mentioning the bot asks it something: it is active, integrations are on and it hears bot.mentioned. Mention suggestions offer these bots only'
+                        direct_chats_read_only:
+                            type: boolean
+                            description: 'The bot only sends messages: in a direct chat with it, members read and react, and cannot write'
                         can_join_calls:
                             type: boolean
                             description: 'The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)'
@@ -40162,6 +40292,7 @@ components:
                         - removed
                         - can_message
                         - mentionable
+                        - direct_chats_read_only
                         - can_join_calls
                     description: 'Only for a bot: the integration behind it'
                     nullable: true

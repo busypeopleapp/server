@@ -104,6 +104,22 @@ type Message struct {
 	EditedAt  *time.Time `json:"edited_at,omitempty"`
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	CreatedAt time.Time  `json:"created_at"`
+	// Payload is what the message carries besides its text; nil for most.
+	Payload *MessagePayload `json:"payload,omitempty"`
+}
+
+// MessagePayload is what a message carries besides its text. Only the
+// fields an integration needs most are typed.
+type MessagePayload struct {
+	Actions []Action `json:"actions,omitempty"`
+}
+
+// Actions are the buttons under a message of a bot.
+func (m *Message) Actions() []Action {
+	if m.Payload == nil {
+		return nil
+	}
+	return m.Payload.Actions
 }
 
 // Chat is a channel, a topic, a group or a direct chat. Only the fields

@@ -104,6 +104,7 @@ func registerMessageRoutes(r *Resources, server *rest.Server) {
 	r.RegisterPostMessageRoute(server)
 	r.RegisterPatchMessageRoute(server)
 	r.RegisterDeleteMessageRoute(server)
+	r.RegisterPostActionRoute(server)
 	r.RegisterGetThreadRoute(server)
 	r.RegisterGetMessageEditsRoute(server)
 	r.RegisterPutReactionRoute(server)
@@ -184,6 +185,8 @@ func chatError(ctx context.Context, err error) *resterrors.Error {
 		)
 	case errors.Is(err, module.ErrLastAdmin):
 		return resterrors.NewConflict(loc.Get("the last admin of a channel must name another admin first"))
+	case errors.Is(err, module.ErrBotOnlySends):
+		return resterrors.NewConflict(loc.Get("this bot only sends messages: you cannot write to it"))
 	case errors.Is(err, module.ErrReadOnly):
 		return resterrors.NewConflict(loc.Get("chat is read-only"))
 	case errors.Is(err, module.ErrNotEditable):
@@ -205,6 +208,10 @@ func messageError(ctx context.Context, err error) *resterrors.Error {
 	field := func(e *resterrors.Error, name, message string) *resterrors.Error {
 		e.FieldError(name, message)
 		return e
+	}
+	// The details are for the developers of bots, like those of a manifest.
+	if invalid, ok := errors.AsType[*module.InvalidActionsError](err); ok {
+		return resterrors.NewInvalidRequest(invalid.Problems...)
 	}
 	switch {
 	case errors.Is(err, module.ErrNoSuchMessage):
@@ -229,6 +236,14 @@ func messageError(ctx context.Context, err error) *resterrors.Error {
 		)
 	case errors.Is(err, module.ErrInvalidReplyTo):
 		return field(resterrors.NewInvalidRequest(), "reply_to", loc.Get("quoted message is not in this chat"))
+	case errors.Is(err, module.ErrActionsNotAllowed):
+		return field(resterrors.NewInvalidRequest(), "actions", loc.Get("only bots put buttons on their messages"))
+	case errors.Is(err, module.ErrNoSuchAction):
+		return resterrors.NewNotFound(loc.Get("this message has no such button"))
+	case errors.Is(err, module.ErrActionOver):
+		return resterrors.NewConflict(loc.Get("this button can no longer be used"))
+	case errors.Is(err, module.ErrActionUnheard):
+		return resterrors.NewConflict(loc.Get("this bot does not answer right now"))
 	case errors.Is(err, module.ErrMessageDeleted):
 		return resterrors.NewConflict(loc.Get("message is deleted"))
 	case errors.Is(err, module.ErrQuota):

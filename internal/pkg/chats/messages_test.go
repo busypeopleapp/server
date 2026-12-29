@@ -342,7 +342,14 @@ func TestInstance_EditMessage(t *testing.T) {
 			WillReturnRows(testMessage{ws: ws, id: id, chat: c.id, seq: 3, author: &other, body: "x"}.rows(m.write))
 		m.write.ExpectRollback()
 
-		_, err := i.EditMessage(t.Context(), ws, c.id, id, "y", chats.Actor{User: me, WorkspaceAdmin: true})
+		_, err := i.EditMessage(
+			t.Context(),
+			ws,
+			c.id,
+			id,
+			chats.EditParams{Body: new("y")},
+			chats.Actor{User: me, WorkspaceAdmin: true},
+		)
 		require.ErrorIs(t, err, chats.ErrForbidden)
 	})
 
@@ -357,7 +364,7 @@ func TestInstance_EditMessage(t *testing.T) {
 				deleted: true}.rows(m.write))
 		m.write.ExpectRollback()
 
-		_, err := i.EditMessage(t.Context(), ws, c.id, id, "y", chats.Actor{User: me})
+		_, err := i.EditMessage(t.Context(), ws, c.id, id, chats.EditParams{Body: new("y")}, chats.Actor{User: me})
 		require.ErrorIs(t, err, chats.ErrMessageDeleted)
 	})
 
@@ -372,7 +379,7 @@ func TestInstance_EditMessage(t *testing.T) {
 				body: "x"}.rows(m.write))
 		m.write.ExpectRollback()
 
-		_, err := i.EditMessage(t.Context(), ws, c.id, id, "y", chats.Actor{User: me})
+		_, err := i.EditMessage(t.Context(), ws, c.id, id, chats.EditParams{Body: new("y")}, chats.Actor{User: me})
 		require.ErrorIs(t, err, chats.ErrNoSuchMessage)
 	})
 
@@ -385,17 +392,17 @@ func TestInstance_EditMessage(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectChatMessageForUpdate").WithArgs(ws, id).
 			WillReturnRows(testMessage{ws: ws, id: id, chat: c.id, seq: 3, author: &me, body: "x"}.rows(m.write))
 		m.write.ExpectExec("-- name: InsertChatMessageEdit").
-			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{}, types.NewNullIDV7FromIDV7(&me)).
+			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{}, []byte(nil), types.NewNullIDV7FromIDV7(&me)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		m.write.ExpectQuery("-- name: UpdateChatMessageBody").
-			WithArgs("y", []types.IDV7{}, false, false, ws, id).
+			WithArgs("y", []types.IDV7{}, false, false, []byte(nil), ws, id).
 			WillReturnRows(testMessage{ws: ws, id: id, chat: c.id, seq: 3, author: &me, body: "y"}.rows(m.write))
 		expectMessageEvent(m, c, 11, chats.EventMessageUpdated, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 1)
 
 		edited := testhelpers.WatchMetric(t, "bp_chats_messages_edited_total")
-		msg, err := i.EditMessage(t.Context(), ws, c.id, id, "y", chats.Actor{User: me})
+		msg, err := i.EditMessage(t.Context(), ws, c.id, id, chats.EditParams{Body: new("y")}, chats.Actor{User: me})
 		require.NoError(t, err)
 		edited(1)
 		assert.Equal(t, "y", msg.Body)
@@ -614,6 +621,7 @@ func TestInstance_MessageEdits(t *testing.T) {
 		"edited_at",
 		"epoch",
 		"mls_generation",
+		"payload",
 	}
 
 	t.Run("the author cannot read their deleted message", func(t *testing.T) {
@@ -643,9 +651,10 @@ func TestInstance_MessageEdits(t *testing.T) {
 		m.write.ExpectQuery("-- name: SelectChatMessageEdits").WithArgs(ws, id).
 			WillReturnRows(m.write.NewRows(editColumns).
 				AddRow(ws, id, int32(1), db.FromString("first"), []types.IDV7{}, []byte(nil),
-					types.NewNullIDV7FromIDV7(&other), time.Now(), pgtype.Int8{}, pgtype.Int8{}).
+					types.NewNullIDV7FromIDV7(&other),
+					time.Now(), pgtype.Int8{}, pgtype.Int8{}, []byte(`{"actions":[]}`)).
 				AddRow(ws, id, int32(2), pgtype.Text{}, []types.IDV7{}, []byte("sealed"),
-					types.NewNullIDV7FromIDV7(&other), time.Now(), db.FromInt8(4), db.FromInt8(1)))
+					types.NewNullIDV7FromIDV7(&other), time.Now(), db.FromInt8(4), db.FromInt8(1), []byte(nil)))
 		expectAttachments(m.write, ws)
 		m.adminLogs.On("Create", mock.Anything, mock.MatchedBy(func(p adminlogs.CreateParams) bool {
 			return p.Action == repository.AdminLogActionRead && p.Metadata["action"] == "read_message_history"
@@ -656,6 +665,7 @@ func TestInstance_MessageEdits(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "last", h.Message.Body)
 		require.Len(t, h.Edits, 2)
+		assert.JSONEq(t, `{"actions":[]}`, string(h.Edits[0].Payload), "a version keeps its actions")
 		assert.Nil(t, h.Edits[0].Epoch)
 		assert.Nil(t, h.Edits[0].Generation)
 		// An encrypted version comes with the epoch and generation whose

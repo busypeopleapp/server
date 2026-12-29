@@ -56,6 +56,7 @@ var Module = fx.Module("calendars",
 	)),
 	fx.Invoke(registerDescribers),
 	fx.Invoke(registerEventCalls),
+	fx.Invoke(registerEventLocator),
 )
 
 var (
@@ -320,4 +321,9 @@ func (i *Instance) dbErr(what string, err error) error {
 // registerEventCalls lets the guests ask where the calls of events stand.
 func registerEventCalls(g *guests.Instance, i *Instance) {
 	g.SetEventCalls(i)
+}
+
+// registerEventLocator lets the actions of the bots' messages open events.
+func registerEventLocator(c *chats.Instance, i *Instance) {
+	c.SetEventLocator(i.LocateForBot)
 }

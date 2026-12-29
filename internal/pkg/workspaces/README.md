@@ -147,7 +147,7 @@ A picture change publishes `WorkspaceMemberUpdated` like a change of names or po
 
 ## Bots
 
-An [integration's bot](../integrations/README.md#bots) joins a workspace through `AddBot` (its name as its first name), not `AddMember`: it publishes no `WorkspaceAddedMember`, so it joins no channel, gets no welcome mail and counts in no members quota (`CountActiveWorkspaceMembers` counts people only). `RenameBot` follows its manifest's name. `WorkspaceMember.Bot` tells a bot; `SearchMembersParams.Kind` keeps people (`KindPerson`) or bots (`KindBot`) only, and a bot's text search matches its handle instead of its email. Its integration removes it with `RemoveMember`.
+An [integration's bot](../integrations/README.md#bots) joins a workspace through `AddBot` (its name as its first name), not `AddMember`: it publishes `WorkspaceAddedBot` instead of `WorkspaceAddedMember`, so it joins no channel and gets no welcome mail, but the [direct chats](../chats/README.md) of a bot brought back open again. It counts in no members quota (`CountActiveWorkspaceMembers` counts people only). `RenameBot` follows its manifest's name. `WorkspaceMember.Bot` tells a bot; `SearchMembersParams.Kind` keeps people (`KindPerson`) or bots (`KindBot`) only, and a bot's text search matches its handle instead of its email. Its integration removes it with `RemoveMember`.
 
 ## Soft removal
 

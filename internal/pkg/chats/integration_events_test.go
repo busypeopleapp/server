@@ -6,11 +6,13 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/pashagolub/pgxmock/v6"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
 	"busypeople.tech/server/internal/pkg/chats"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/integrationevents"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -105,6 +107,8 @@ func TestInstance_Send_mentions(t *testing.T) {
 		i, m := getInstance(t)
 		direct := testChat{ws: ws, id: types.NewIDV7Random(), kind: repository.ChatKindDirect,
 			visibility: repository.ChatVisibilityClosed, directKey: directKeyOf(me, bot)}
+		m.callBots.EXPECT().BotIntegration(mock.Anything, ws, bot, mock.Anything).
+			Return(integrations.Integration{}, nil).Once()
 		send(t, i, m, direct, "what is due today?", nil, false)
 
 		changes := mentionChanges(m)
@@ -134,12 +138,12 @@ func TestInstance_EditMessage_mentions(t *testing.T) {
 				ws: ws, id: id, chat: c.id, seq: 3, author: &me, body: old, mentions: []types.IDV7{before},
 			}.rows(m.write))
 		m.write.ExpectExec("-- name: InsertChatMessageEdit").
-			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{before}, types.NewNullIDV7FromIDV7(&me)).
+			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{before}, []byte(nil), types.NewNullIDV7FromIDV7(&me)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		m.write.ExpectQuery("-- name: SelectChatMembersAmong").WithArgs(ws, c.id, []types.IDV7{before, bot}).
 			WillReturnRows(m.write.NewRows([]string{"user"}).AddRow(before).AddRow(bot))
 		m.write.ExpectQuery("-- name: UpdateChatMessageBody").
-			WithArgs(body, []types.IDV7{before, bot}, false, false, ws, id).
+			WithArgs(body, []types.IDV7{before, bot}, false, false, []byte(nil), ws, id).
 			WillReturnRows(testMessage{
 				ws: ws, id: id, chat: c.id, seq: 3, author: &me, body: body, mentions: []types.IDV7{before, bot},
 			}.rows(m.write))
@@ -147,7 +151,7 @@ func TestInstance_EditMessage_mentions(t *testing.T) {
 		m.write.ExpectCommit()
 		expectFlush(m, 1)
 
-		_, err := i.EditMessage(t.Context(), ws, c.id, id, body, chats.Actor{User: me})
+		_, err := i.EditMessage(t.Context(), ws, c.id, id, chats.EditParams{Body: &body}, chats.Actor{User: me})
 		require.NoError(t, err)
 		changes := mentionChanges(m)
 		require.Len(t, changes, 1)

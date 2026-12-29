@@ -28,6 +28,7 @@ func TestManifest(t *testing.T) {
 		Scopes:      []integration.Scope{integration.TasksRead, integration.PagesRead},
 		Events:      []integration.EventType{integration.EventPageCreated},
 		Delivery:    integration.WebSocket,
+		DirectChats: integration.DirectChatsReadOnly,
 	}, integration.NewMemoryStore(), integration.WithLogger(quiet))
 	noop := func(context.Context, *integration.Event) error { return nil }
 	bot.OnTaskCreated(func(context.Context, *integration.TaskEvent) error { return nil })
@@ -46,14 +47,15 @@ func TestManifest(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]any{
-		"name":        "Tasks",
-		"description": map[string]any{"en_US": "Watches tasks"},
-		"terms_url":   "https://tasks.example/terms",
-		"publisher":   map[string]any{"name": "Example", "email": "bots@example.com"},
-		"categories":  []any{"productivity"},
-		"setup_url":   srv.URL + "/tasks/setup",
-		"scopes":      []any{"tasks:read", "pages:read"},
-		"events":      []any{"page.created", "task.created"},
+		"name":         "Tasks",
+		"description":  map[string]any{"en_US": "Watches tasks"},
+		"terms_url":    "https://tasks.example/terms",
+		"publisher":    map[string]any{"name": "Example", "email": "bots@example.com"},
+		"categories":   []any{"productivity"},
+		"setup_url":    srv.URL + "/tasks/setup",
+		"scopes":       []any{"tasks:read", "pages:read"},
+		"events":       []any{"page.created", "task.created"},
+		"direct_chats": "read_only",
 	}
 	gotJSON, _ := json.Marshal(got)
 	wantJSON, _ := json.Marshal(want)

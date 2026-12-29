@@ -53,6 +53,7 @@ func (r *Resources) HandlePostMessage(ctx context.Context, in PostMessageInput) 
 		Ciphertext: in.Ciphertext,
 		Epoch:      in.Epoch,
 		Generation: in.Generation,
+		Actions:    messageActions(in.Actions),
 		Actor:      a,
 	}
 	if in.Voice != nil {
@@ -86,7 +87,11 @@ func (r *Resources) HandlePatchMessage(ctx context.Context, in PatchMessageInput
 			Ciphertext: in.Ciphertext, Epoch: in.Epoch, Generation: in.Generation,
 		}, a)
 	} else {
-		msg, err = r.chats.EditMessage(ctx, in.WorkspaceID, in.ID, in.MessageID, in.Body, a)
+		p := module.EditParams{Actions: messageActions(in.Actions)}
+		if in.Body != "" || in.Actions == nil {
+			p.Body = &in.Body
+		}
+		msg, err = r.chats.EditMessage(ctx, in.WorkspaceID, in.ID, in.MessageID, p, a)
 	}
 	if err != nil {
 		return route.Response{}, handleErr(ctx, err, "edit chat message")
@@ -161,7 +166,7 @@ func (r *Resources) RegisterPostMessageRoute(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Post a chat message")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.",
+			"Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.",
 		)),
 		route.WithScope("chats:write"),
 	)
@@ -176,7 +181,7 @@ func (r *Resources) RegisterPatchMessageRoute(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Edit a chat message")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Changes the text of the caller's own message; the previous version is kept in its edit history",
+			"Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history",
 		)),
 		route.WithScope("chats:write"),
 	)

@@ -77,6 +77,19 @@ type MessageEvent struct {
 	Message Message
 }
 
+// MessageActionEvent is message.action: someone used a [Callback] action of
+// one of the bot's messages. [Event.Actor] is who did.
+type MessageActionEvent struct {
+	*Event
+
+	// Key is the callback's.
+	Key  string
+	Chat string
+	// Message is the bot's message, to edit ([Client.EditMessage]) or
+	// answer.
+	Message Message
+}
+
 // ChatMembersEvent is chat.member_added or chat.member_removed.
 type ChatMembersEvent struct {
 	*Event
@@ -232,6 +245,17 @@ func decodeTaskCommentedEvent(e *Event) (*TaskCommentedEvent, error) {
 func decodeMessageEvent(e *Event) (*MessageEvent, error) {
 	t := &MessageEvent{Event: e}
 	return t, e.Decode(&t.Message)
+}
+
+// decodeMessageActionEvent reads a message.action event.
+func decodeMessageActionEvent(e *Event) (*MessageActionEvent, error) {
+	var o struct {
+		Key     string  `json:"key"`
+		Chat    string  `json:"chat"`
+		Message Message `json:"message"`
+	}
+	err := e.Decode(&o)
+	return &MessageActionEvent{Event: e, Key: o.Key, Chat: o.Chat, Message: o.Message}, err
 }
 
 // decodeChatMembersEvent reads a chat members event.

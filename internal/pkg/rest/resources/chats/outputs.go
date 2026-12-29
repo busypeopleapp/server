@@ -151,7 +151,7 @@ type MessageOutput struct {
 	Mentions           []types.IDV7             `json:"mentions,omitempty"                                                                           description:"Members mentioned"`
 	MentionChannel     bool                     `json:"mention_channel,omitempty"                                                                    description:"Mentions every member (@channel)"`
 	MentionHere        bool                     `json:"mention_here,omitempty"                                                                       description:"Mentions the members online (@here)"`
-	Payload            json.RawMessage          `json:"payload,omitempty"                                                                            description:"System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform"`
+	Payload            json.RawMessage          `json:"payload,omitempty"                                                                            description:"System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once"`
 	ThreadRoot         *types.IDV7              `json:"thread_root,omitempty"                                                                        description:"Thread the message replies in"`
 	ReplyTo            *types.IDV7              `json:"reply_to,omitempty"                                                                           description:"Message quoted"`
 	ThreadRepliesCount uint32                   `json:"thread_replies_count,omitempty"                                                               description:"Replies in the message's thread"`
@@ -303,14 +303,15 @@ type ThreadOutput struct {
 
 // MessageEditOutput is a previous version of a message.
 type MessageEditOutput struct {
-	Version    uint32       `json:"version"              description:"Version number, from 1"                                              validate:"required"`
-	Body       string       `json:"body,omitempty"       description:"Text of this version"`
-	Mentions   []types.IDV7 `json:"mentions,omitempty"   description:"Members mentioned"`
-	Ciphertext []byte       `json:"ciphertext,omitempty" description:"Encrypted version (base64), in private chats"`
-	Epoch      *uint64      `json:"epoch,omitempty"      description:"MLS epoch whose keys open the ciphertext"`
-	Generation *uint64      `json:"generation,omitempty" description:"MLS group generation whose keys open the ciphertext, with the epoch"`
-	EditedBy   *types.IDV7  `json:"edited_by,omitempty"  description:"Who replaced this version"`
-	EditedAt   time.Time    `json:"edited_at"            description:"When it was replaced"                                                validate:"required"`
+	Version    uint32          `json:"version"              description:"Version number, from 1"                                                  validate:"required"`
+	Body       string          `json:"body,omitempty"       description:"Text of this version"`
+	Mentions   []types.IDV7    `json:"mentions,omitempty"   description:"Members mentioned"`
+	Payload    json.RawMessage `json:"payload,omitempty"    description:"What this version carried besides its text, as the payload of a message"`
+	Ciphertext []byte          `json:"ciphertext,omitempty" description:"Encrypted version (base64), in private chats"`
+	Epoch      *uint64         `json:"epoch,omitempty"      description:"MLS epoch whose keys open the ciphertext"`
+	Generation *uint64         `json:"generation,omitempty" description:"MLS group generation whose keys open the ciphertext, with the epoch"`
+	EditedBy   *types.IDV7     `json:"edited_by,omitempty"  description:"Who replaced this version"`
+	EditedAt   time.Time       `json:"edited_at"            description:"When it was replaced"                                                    validate:"required"`
 }
 
 // MessageHistoryOutput is a message with its previous versions.
@@ -433,6 +434,7 @@ func getMessageEditOutput(e module.MessageEdit) MessageEditOutput {
 		Version:    numbers.Unsigned[uint32](e.Version),
 		Body:       e.Body,
 		Mentions:   e.Mentions,
+		Payload:    e.Payload,
 		Ciphertext: e.Ciphertext,
 		Epoch:      numbers.UnsignedPTR[uint64](e.Epoch),
 		Generation: numbers.UnsignedPTR[uint64](e.Generation),

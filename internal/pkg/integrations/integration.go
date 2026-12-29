@@ -139,6 +139,20 @@ func (in Integration) CanJoinCalls() bool {
 	return in.RemovedAt == nil && in.SetUp && in.wants(EventCallInvited)
 }
 
+// HearsActions tells whether using an action of the bot's messages tells it
+// something: it is in place and set up, and hears message.action (its
+// manifest asks for it, with chats:read). Whether integrations work in the
+// workspace is told apart ([Instance.Availability]).
+func (in Integration) HearsActions() bool {
+	return in.RemovedAt == nil && in.SetUp && in.wants(EventMessageAction)
+}
+
+// OnlySends tells whether people cannot write to the bot in a direct chat:
+// its manifest says it reads nothing there.
+func (in Integration) OnlySends() bool {
+	return in.Manifest.DirectChats == DirectChatsReadOnly
+}
+
 // CanOpenSettings tells whether admins may open the integration's own
 // settings ([Instance.SettingsRedirect]): it is in place and set up, and its
 // manifest has a settings_url. Whether integrations work in the workspace is

@@ -84,10 +84,11 @@ func (i *Instance) HandleSource(ctx context.Context, tx pgx.Tx, env *messages.En
 }
 
 // addressed tells whether an event is for the bots it names only: those
-// mentioned, or in a call.
+// mentioned, in a call, or whose message's action was used.
 func (e Event) addressed() bool {
 	switch e { //nolint:exhaustive // every other event is for whoever asked for it
-	case EventBotMentioned, EventCallInvited, EventCallConsentChanged, EventCallBotRemoved, EventCallEnded:
+	case EventBotMentioned, EventMessageAction, EventCallInvited, EventCallConsentChanged, EventCallBotRemoved,
+		EventCallEnded:
 		return true
 	default:
 		return false
@@ -95,7 +96,8 @@ func (e Event) addressed() bool {
 }
 
 // listeners keeps the integrations that asked for an event: for
-// bot.mentioned and the events of calls, only those of the bots named.
+// bot.mentioned, message.action and the events of calls, only those of the
+// bots named.
 func listeners(list []Integration, ev Event, msg *messages.IntegrationSource) []Integration {
 	return slices.DeleteFunc(list, func(in Integration) bool {
 		if ev.addressed() {
@@ -183,7 +185,7 @@ func (i *Instance) objectFor(
 	switch s.event {
 	case EventTaskCreated, EventTaskUpdated, EventTaskDeleted, EventTaskCommented:
 		return i.taskFor(ctx, q, in, s)
-	case EventMessageCreated, EventMessageUpdated, EventMessageDeleted,
+	case EventMessageCreated, EventMessageUpdated, EventMessageDeleted, EventMessageAction,
 		EventChatMemberAdded, EventChatMemberRemoved:
 		return i.chatFor(ctx, q, in, s)
 	case EventPageCreated, EventPageUpdated, EventPageCommented, EventPageApproved:

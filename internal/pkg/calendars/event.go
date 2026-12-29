@@ -2,6 +2,7 @@ package calendars
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 	"time"
@@ -160,6 +161,24 @@ func (i *Instance) Event(ctx context.Context, workspace, id types.IDV7, actor Ac
 // sees an event a change just made, which the replica may not have yet.
 func (i *Instance) EventInTx(ctx context.Context, tx pgx.Tx, workspace, id types.IDV7, actor Actor) (Event, error) {
 	return i.event(ctx, i.db.Write().GetRepository().WithTx(tx), workspace, id, actor)
+}
+
+// LocateForBot gives the calendar of an event a bot sees, read in tx: false
+// when it does not see it, sees only that its calendar is busy, or the
+// workspace has no calendars.
+func (i *Instance) LocateForBot(
+	ctx context.Context,
+	tx pgx.Tx,
+	workspace, bot, id types.IDV7,
+) (types.IDV7, bool, error) {
+	e, err := i.EventInTx(ctx, tx, workspace, id, Actor{User: bot})
+	if errors.Is(err, ErrNoSuchEvent) || errors.Is(err, ErrNoSuchCalendar) || errors.Is(err, ErrDisabled) {
+		return types.IDV7{}, false, nil
+	}
+	if err != nil {
+		return types.IDV7{}, false, err
+	}
+	return e.Calendar, !e.Masked, nil
 }
 
 // Events returns the occurrences of a calendar's events in [from, to), at

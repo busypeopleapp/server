@@ -10,6 +10,7 @@ sent_total       // counter[kind,chat_kind]: Messages sent, by kind (text, poll,
 edited_total     // counter: Messages edited
 deleted_total    // counter: Messages deleted
 reactions_total  // counter[action]: Reactions to messages, by action: added or removed
+actions_total    // counter: Callbacks of bots' messages used
 ).
 */
 type MessagesMetric string

@@ -15,7 +15,7 @@ The workspace setting `chats.enabled` (on by default) turns chats on. It needs t
 
 `private` chats are end-to-end encrypted (see [Private chats](#private-chats)): direct chats and groups always (except a direct chat with a bot, see below), channels when created so. `public` and `closed` can be swapped; nothing changes to or from `private`. States: `open`, `closed` (read-only) and `archived` (read-only, hidden from `ListMine` by default).
 
-A direct chat becomes `closed` when one of its pair leaves the workspace, and opens again when they come back while the other is still there: `OnWorkspaceMemberChanged` follows `WorkspaceRemovedMember` and `WorkspaceAddedMember` (handler `chats_workspace_members`, normal channel) with a `chat.updated` change. Direct chats never change state otherwise.
+A direct chat becomes `closed` when one of its pair leaves the workspace, and opens again when they come back while the other is still there: `OnWorkspaceMemberChanged` follows `WorkspaceRemovedMember` and `WorkspaceAddedMember` (handler `chats_workspace_members`, normal channel) with a `chat.updated` change. So do the direct chats of an integration's bot, when its integration is removed and added again: `OnWorkspaceBotAdded` follows `WorkspaceAddedBot`, without putting the bot in the default channel. These events may be handled late, twice or out of order, so the membership decides: it is read and locked first, and an event it no longer agrees with changes nothing. Direct chats never change state otherwise.
 
 A direct chat names who it is with: `Peer`, the member who is not the reader, set by `Get` and `ListMine` (the list in the same query) and kept after the other left the workspace, since memberships stay. A workspace admin reading a direct chat they are not in gets both members in `Members` instead. Other kinds have neither. A direct chat with oneself (notes to self, `OpenDirect` with one's own id) has one member, whose `Peer` is the reader.
 
@@ -72,9 +72,40 @@ Messages have client-generated UUIDv7 ids, refused when their timestamp is more 
 - **Threads:** a reply has `thread_root`, a top-level, non-system, non-deleted message of the chat. It bumps the root's `thread_replies_count` and `thread_last_reply_at`; its author, the root's author and the people mentioned follow the thread. Reads (`Messages`, `Thread`, `Pins`, `Search`) give each root of a thread the reader follows its `UnreadReplies`: the replies by others after their thread read position (`MarkThreadRead`), up to 100.
 - **Quote reply:** `reply_to`, any message of the chat.
 - **Activity:** a text message bumps `last_message_at` and `messages_count`, and shows the chat again to the members who hid it.
-- **Edit:** the previous body and mentions go to `chats_messages_edits` (versions from 1); `edited_at` is set.
+- **Edit:** the previous body, mentions and payload (a bot's [actions](#actions)) go to `chats_messages_edits` (versions from 1); `edited_at` is set.
 - **Bots mentioned:** the members a message newly mentions (on an edit, those it did not mention before), its author left out, are told to the workspace's integrations as a `bot.mentioned` change (see [integrationevents](../integrationevents/README.md)): an integration whose bot is among them is asked. A bot not in the chat is never mentioned (plain text, as anyone's), `@channel` and `@here` reach no bot, and encrypted messages tell nothing.
 - **Delete:** a tombstone. `deleted_at`/`deleted_by` are set and reactions removed; body, mentions, attachments and edit history stay for data governance. Members get the message without content nor attachments; only `MessageEdits` reveals them, to workspace admins.
+
+### Actions
+
+The bot of an integration may put up to 5 buttons under its messages (`SendParams.Actions`, [actions.go](actions.go)), but not under a poll. They are in the message's `payload.actions`, each with:
+
+| Field        | Description                                                                                                                                                                        |
+|--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `name`       | What the button shows, by locale (`en_US` required, 64 characters each). A live event is the same for everyone, so all the languages are sent and the client chooses               |
+| `style`      | `primary`, `danger` or `info`; plain when absent                                                                                                                                   |
+| `target`     | What it does, below                                                                                                                                                                |
+| `expires_at` | When it stops working. Clients stop showing it as usable; the server refuses a callback used later                                                                                 |
+| `once`       | For a callback: it works for the first person who uses it only                                                                                                                     |
+| `used`       | `{by, at}`: who used a callback that works once, set by the server                                                                                                                 |
+
+| `target.type`                               | Does                                                                  | Needs                                                                                                      |
+|---------------------------------------------|-----------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| `page`, `task`, `chat`, `event`, `project`  | Opens the item                                                        | `id`, of an item the bot sees. The server adds the task's `number` and the event's `calendar`, for links   |
+| `url`                                       | Opens a link in a new tab                                             | `url`: https, without credentials, 2048 characters at most                                                 |
+| `settings`                                  | Opens the integration's own settings. Clients show it to admins only  | A `settings_url` in the manifest                                                                           |
+| `integration`                               | Opens the integration's page. Clients show it to admins only          |                                                                                                            |
+| `reminders`                                 | Opens the reader's reminders                                          |                                                                                                            |
+| `callback`                                  | Tells the bot (`message.action`)                                      | `key` (128 bytes at most, unique in the message), and `message.action` in the manifest's events            |
+
+- **Checks.** `Send` and `EditMessage` refuse wrong actions with an `*InvalidActionsError` listing what is wrong, and those of anyone but a bot with `ErrActionsNotAllowed`. An action gives no access: someone who may not see its item gets the usual "not found".
+- **Editing.** `EditParams.Actions` replaces them: nil keeps them, an empty list removes them. The text may stay as it is. A callback given again works again.
+- **Callbacks.** `UseAction`, for the members of the chat, tells the bot who used it, through [integrationevents](../integrationevents/README.md). One that works once is marked as used in the same transaction (`message.updated`): of two people at once, the second gets `ErrActionOver`. It answers `ErrActionUnheard` when the integration is removed, not set up, off, or no longer asks for the event. Bots use none (`ErrForbidden`).
+- **Events** are found by the [calendars](../calendars/README.md), which use this package: they register with `SetEventLocator`.
+
+### Bots that only send
+
+In a direct chat with a bot whose [manifest](../integrations/README.md#manifest) says `"direct_chats": "read_only"`, people cannot send messages, files or polls, edit a message, nor start a call: `ErrBotOnlySends`, which is also an `ErrReadOnly`. They still react, pin, vote, mute, use the actions and delete their own messages. The chat's state stays `open`; the bot posts as usual, and hears its mentions in channels.
 
 System messages (`kind` `system`, no author) tell members what changed; their `payload` is a [`SystemData`](system.go): `members_added`, `member_joined`, `member_left`, `member_removed`, `chat_renamed`, `chat_archived`, `chat_unarchived`. They take a seq like any message but do not count as activity. Direct chats have none.
 
@@ -415,6 +446,12 @@ The same daily run sweeps orphan chat files (see [Attachments](#attachments)).
 | `ErrGroupSize`                | A group below 3 people or above the workspace limit                                                                                |
 | `ErrLastAdmin`                | The last admin of a channel with other members leaves or loses the role                                                            |
 | `ErrReadOnly`                 | Changing an archived chat (other than unarchiving it)                                                                              |
+| `ErrBotOnlySends`             | Writing to, or calling, a bot that only sends messages                                                                             |
+| `ErrActionsNotAllowed`        | Actions on a message that is not a bot's, or is encrypted                                                                          |
+| `InvalidActionsError`         | Actions that break the rules, or open what the bot does not see (`Problems`)                                                       |
+| `ErrNoSuchAction`             | Using an action the message does not have, or that is not a callback                                                               |
+| `ErrActionOver`               | Using an action that expired, or works once and was used                                                                           |
+| `ErrActionUnheard`            | Using an action whose bot does not hear of it                                                                                      |
 | `ErrNotEditable`              | A change the chat kind does not allow                                                                                              |
 | `ErrPrivateUnavailable`       | Creating a private chat (any direct chat or group) in a workspace that does not allow them, or using one while they are turned off |
 | `ErrNoIdentity`               | Creating a private chat without an end-to-end encryption identity                                                                  |
@@ -493,6 +530,7 @@ Declared in [metrics.go](metrics.go) (`bp_chats_<category>_...`). Messages are c
 |-----------------------------|-----------|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `messages_sent_total`       | counter   | `kind`, `chat_kind` | Messages sent, by `kind` (`text`, `poll`, `voice`, `files` or `encrypted`) and `chat_kind` (`direct`, `group`, `channel` or `topic`)                                              |
 | `messages_edited_total`     | counter   |                     | Messages edited, encrypted ones included                                                                                                                                          |
+| `messages_actions_total`    | counter   |                     | Callbacks of bots' messages used                                                                                                                                                  |
 | `messages_deleted_total`    | counter   |                     | Messages deleted                                                                                                                                                                  |
 | `messages_reactions_total`  | counter   | `action`            | Reactions: `added` or `removed`                                                                                                                                                   |
 | `chats_created_total`       | counter   | `kind`              | Chats created: `direct`, `group`, `channel` or `topic`                                                                                                                            |
@@ -506,24 +544,24 @@ Declared in [metrics.go](metrics.go) (`bp_chats_<category>_...`). Messages are c
 
 ## Dependencies
 
-| Dependency                                            | Description                                                                                 |
-|-------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| [`Settings`](../settings/README.md)                   | Instance caps                                                                               |
-| [`WorkspaceSettings`](../workspacesettings/README.md) | Workspace limits, and the language of the default channel                                   |
-| [`Workspaces`](../workspaces/README.md)               | Workspace membership checks, plan assignment                                                |
-| [`Broker`](../broker/README.md)                       | Chat events, delivery handler                                                               |
-| [`IntegrationEvents`](../integrationevents/README.md) | Messages (never encrypted ones), members and mentions, told to the workspace's integrations |
-| [`Realtime`](../realtime/README.md)                   | Delivery to sockets, relay, typing frames                                                   |
-| [`Plans`](../plans/README.md)                         | Message quota                                                                               |
-| [`Files`](../files/README.md)                         | Deleting the files of deleted chats                                                         |
-| [`CallBots`](../integrations/README.md#bots)          | Which members are bots that join calls (the integrations' `Directory`)                      |
-| [`Documents`](../documents/README.md)                 | The description of the task a bot is told of                                                |
-| [`Notifications`](../notifications/README.md)         | Bots that did not join, to who invited them                                                 |
-| [`Projects`](../projects/README.md)                   | Tasks and projects of topics                                                                |
-| [`Mailing`](../mailing/README.md)                     | Chat notification emails                                                                    |
-| [`Users`](../users/README.md)                         | Recipients and display names of emails                                                      |
-| [`AdminLogs`](../adminlogs/README.md)                 | Workspace admin actions                                                                     |
-| [`db.Handler`](../db/README.md)                       | Database access                                                                             |
+| Dependency                                            | Description                                                                                          |
+|-------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| [`Settings`](../settings/README.md)                   | Instance caps                                                                                        |
+| [`WorkspaceSettings`](../workspacesettings/README.md) | Workspace limits, and the language of the default channel                                            |
+| [`Workspaces`](../workspaces/README.md)               | Workspace membership checks, plan assignment                                                         |
+| [`Broker`](../broker/README.md)                       | Chat events, delivery handler                                                                        |
+| [`IntegrationEvents`](../integrationevents/README.md) | Messages (never encrypted ones), members and mentions, told to the workspace's integrations          |
+| [`Realtime`](../realtime/README.md)                   | Delivery to sockets, relay, typing frames                                                            |
+| [`Plans`](../plans/README.md)                         | Message quota                                                                                        |
+| [`Files`](../files/README.md)                         | Deleting the files of deleted chats                                                                  |
+| [`CallBots`](../integrations/README.md#bots)          | Which members are bots that join calls, and the integration of a bot (the integrations' `Directory`) |
+| [`Documents`](../documents/README.md)                 | The description of the task a bot is told of, and the pages the actions open                         |
+| [`Notifications`](../notifications/README.md)         | Bots that did not join, to who invited them                                                          |
+| [`Projects`](../projects/README.md)                   | Tasks and projects of topics                                                                         |
+| [`Mailing`](../mailing/README.md)                     | Chat notification emails                                                                             |
+| [`Users`](../users/README.md)                         | Recipients and display names of emails                                                               |
+| [`AdminLogs`](../adminlogs/README.md)                 | Workspace admin actions                                                                              |
+| [`db.Handler`](../db/README.md)                       | Database access                                                                                      |
 
 ## fx integration
 

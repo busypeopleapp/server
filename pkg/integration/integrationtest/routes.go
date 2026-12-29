@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -145,7 +146,46 @@ func (s *Server) servePost(kind string) http.HandlerFunc {
 		m["author"] = caller(r).BotID
 		m["kind"] = "text"
 		m["created_at"] = time.Now().UTC()
+		setActions(m, m["actions"])
+		s.mtx.Lock()
+		s.messages[fmt.Sprint(m["id"])] = maps.Clone(m)
+		s.mtx.Unlock()
 		writeJSON(w, http.StatusCreated, m)
+	}
+}
+
+// serveEditMessage records the edit of a message the bot posted, and
+// answers the message.
+func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Body    string `json:"body"`
+		Actions []any  `json:"actions"`
+	}
+	_ = json.Unmarshal(s.record(r, "message_edit"), &in)
+	s.mtx.Lock()
+	m := s.messages[r.PathValue("message")]
+	found := m != nil && m["chat"] == r.PathValue("id")
+	mine := found && m["author"] == caller(r).BotID
+	if mine {
+		if in.Body != "" {
+			m["body"] = in.Body
+		}
+		if in.Actions != nil {
+			setActions(m, in.Actions)
+		}
+		m["edited_at"] = time.Now().UTC()
+	}
+	out := maps.Clone(m)
+	s.mtx.Unlock()
+	switch {
+	case !found:
+		writeError(w, http.StatusNotFound, "NotFound")
+	case !mine:
+		writeError(w, http.StatusForbidden, "Forbidden")
+	case in.Body == "" && in.Actions == nil:
+		writeError(w, http.StatusBadRequest, "InvalidRequest", "body: message is empty")
+	default:
+		writeJSON(w, http.StatusOK, out)
 	}
 }
 
@@ -292,6 +332,16 @@ func grants(scopes []string, scope string) bool {
 	}
 	area, ok := strings.CutSuffix(scope, ":read")
 	return ok && slices.Contains(scopes, area+":write")
+}
+
+// setActions puts the actions of a message where the server answers them:
+// in its payload.
+func setActions(m map[string]any, actions any) {
+	delete(m, "actions")
+	delete(m, "payload")
+	if list, _ := actions.([]any); len(list) > 0 {
+		m["payload"] = map[string]any{"actions": list}
+	}
 }
 
 // writeError answers a REST error.

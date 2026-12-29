@@ -85,7 +85,20 @@ func Test_Directory_CallBots_SQL(t *testing.T) {
 		require.ErrorIs(t, err, integrations.ErrCannotJoinCalls)
 	}
 
+	in, err = d.BotIntegration(t.Context(), ws, joins, tx)
+	require.NoError(t, err)
+	assert.Equal(t, joins, in.Bot)
+	in, err = d.BotIntegration(t.Context(), ws, others[2])
+	require.NoError(t, err)
+	assert.False(t, in.SetUp, "given whatever its state")
+	for _, id := range []types.IDV7{person, others[3]} {
+		_, err = d.BotIntegration(t.Context(), ws, id)
+		require.ErrorIs(t, err, integrations.ErrNoSuchIntegration, "a person, a removed bot")
+	}
+	require.NoError(t, d.Availability(t.Context(), ws))
+
 	on = false
+	require.ErrorIs(t, d.Availability(t.Context(), ws), integrations.ErrUnavailable)
 	_, err = d.CallBot(t.Context(), ws, joins)
 	require.ErrorIs(t, err, integrations.ErrCannotJoinCalls, "integrations are off")
 

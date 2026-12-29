@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"strconv"
 	"time"
@@ -70,6 +71,21 @@ func (s *Server) EmitMessageMention(installation, author, chat, text string) []b
 	return s.Emit(installation, "bot.mentioned", &Actor{ID: author, Kind: "person"}, map[string]any{
 		"where": "message", "text": text, "mentions": []string{bot}, "author": author,
 		"chat": chat, "thread_root": msg["id"], "message": msg,
+	})
+}
+
+// EmitMessageAction emits message.action, for a person using the callback
+// key of a message the installation's bot posted; it returns the payload,
+// nil without such a message.
+func (s *Server) EmitMessageAction(installation, person, message, key string) []byte {
+	s.mtx.Lock()
+	m := maps.Clone(s.messages[message])
+	s.mtx.Unlock()
+	if m == nil {
+		return nil
+	}
+	return s.Emit(installation, "message.action", &Actor{ID: person, Kind: "person"}, map[string]any{
+		"key": key, "chat": m["chat"], "message": m,
 	})
 }
 

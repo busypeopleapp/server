@@ -51,7 +51,7 @@ type Installation struct {
 type Posted struct {
 	// Installation wrote it, as its bot.
 	Installation string
-	// Kind is message, task_comment, page_comment, page_live (a live save)
+	// Kind is message, message_edit, task_comment, page_comment, page_live (a live save)
 	// or page_version (a normal one).
 	Kind string
 	// Path is the route called.
@@ -83,6 +83,7 @@ type Server struct {
 	folders       map[string]*fakeFolder
 	pages         map[string]*fakePage
 	directs       map[string]string
+	messages      map[string]map[string]any
 	calls         map[string]*fakeCall
 	media         CallMedia
 	iceServers    []CallICEServer
@@ -124,6 +125,7 @@ func NewServer() *Server {
 		folders:       map[string]*fakeFolder{},
 		pages:         map[string]*fakePage{},
 		directs:       map[string]string{},
+		messages:      map[string]map[string]any{},
 		calls:         map[string]*fakeCall{},
 	}
 	mux := http.NewServeMux()
@@ -133,6 +135,7 @@ func NewServer() *Server {
 	mux.HandleFunc("GET /realtime", s.serveSocket)
 	mux.Handle("POST /realtime/tickets", s.api("*", s.serveTicket))
 	mux.Handle("POST /chats/{id}/messages", s.api("chats:write", s.servePost("message")))
+	mux.Handle("PATCH /chats/{id}/messages/{message}", s.api("chats:write", s.serveEditMessage))
 	mux.Handle("POST /projects/{id}/tasks/{task}/threads", s.api("tasks:write", s.serveThread("task_comment")))
 	mux.Handle("POST /projects/{id}/tasks/{task}/threads/{thread}/comments",
 		s.api("tasks:write", s.serveComment("task_comment")))

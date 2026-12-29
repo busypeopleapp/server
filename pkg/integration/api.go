@@ -21,6 +21,19 @@ type NewMessage struct {
 	ThreadRoot string `json:"thread_root,omitempty"`
 	// ReplyTo quotes this message of the chat.
 	ReplyTo string `json:"reply_to,omitempty"`
+	// Actions are the buttons under the message, [MaxActions] at most. A
+	// server too old for them posts the message without: its answer then
+	// has none ([Message.Actions]).
+	Actions []Action `json:"actions,omitempty"`
+}
+
+// MessageEdit is what [Client.EditMessage] changes.
+type MessageEdit struct {
+	// Body is the new text; empty keeps it.
+	Body string `json:"body,omitempty"`
+	// Actions replace the message's: nil keeps them, an empty slice
+	// removes them. A callback used once works again when given again.
+	Actions []Action `json:"actions,omitzero"`
 }
 
 // MembersQuery filters and pages [Client.ListMembers].
@@ -48,6 +61,17 @@ func (c *Client) PostMessage(ctx context.Context, chat string, m NewMessage) (*M
 	}
 	out := &Message{}
 	if err := c.Do(ctx, http.MethodPost, "/chats/"+url.PathEscape(chat)+"/messages", m, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// EditMessage changes a message of the bot, its text, its actions or both
+// (chats:write).
+func (c *Client) EditMessage(ctx context.Context, chat, message string, m MessageEdit) (*Message, error) {
+	out := &Message{}
+	path := "/chats/" + url.PathEscape(chat) + "/messages/" + url.PathEscape(message)
+	if err := c.Do(ctx, http.MethodPatch, path, m, out); err != nil {
 		return nil, err
 	}
 	return out, nil

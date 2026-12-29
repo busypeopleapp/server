@@ -256,6 +256,36 @@ func Test_Instance_HandleSource(t *testing.T) {
 		require.NoError(t, i.HandleSource(t.Context(), tx, c.envelope(t, "task.updated", "status")))
 	})
 
+	t.Run("an action used is told to its bot only", func(t *testing.T) {
+		i, m := getInstance(t)
+		c := newSourceCase()
+		chatsRead := []integrations.Scope{integrations.ScopeChatsRead}
+		r := newRow(c.ws, manifestWith(chatsRead, integrations.EventMessageAction))
+		other := newRow(c.ws, manifestWith(chatsRead, integrations.EventMessageAction))
+		tx := tx(t, m)
+		m.expectListening(c.ws, other, r)
+		m.expectAvailable(c.ws)
+		m.expectActor(c.actor, repository.UserKindPerson)
+		m.write.ExpectQuery("-- name: IntegrationBotSeesChat").WithArgs(r.bot, c.ws, c.project).
+			WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(true))
+		var p integrations.Payload
+		m.write.ExpectExec("-- name: LockIntegrationForEvents").WithArgs(r.id).
+			WillReturnResult(pgxmock.NewResult("SELECT", 1))
+		m.write.ExpectQuery("-- name: InsertIntegrationEvent").
+			WithArgs(r.id, c.ws, "message.action", payloadArg{&p}, pgxmock.AnyArg()).
+			WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow(types.NewIDV7Random()))
+		m.expectAnnounced(r, nil)
+		env, err := messages.NewEnvelope(string(broker.ChannelNormal), &messages.IntegrationSource{
+			WorkspaceID: c.ws, Event: "message.action", ActorID: types.NewNullIDV7FromIDV7(&c.actor),
+			ScopeID: types.NewNullIDV7FromIDV7(&c.project), ObjectID: c.task, Users: []types.IDV7{r.bot},
+			Data: []byte(`{"key":"done"}`), At: c.at,
+		}, types.NullIDV7{})
+		require.NoError(t, err)
+		require.NoError(t, i.HandleSource(t.Context(), tx, env))
+		assert.JSONEq(t, `{"key":"done"}`, string(p.Object))
+		assert.Equal(t, c.actor, p.Actor.ID)
+	})
+
 	t.Run("an encrypted chat is never heard", func(t *testing.T) {
 		i, m := getInstance(t)
 		c := newSourceCase()

@@ -206,6 +206,8 @@ func mapChatError(ctx context.Context, err error) error {
 		e := resterrors.NewInvalidRequest()
 		e.FieldError("chat", loc.Get("not a member of this chat"))
 		return e
+	case errors.Is(err, chats.ErrBotOnlySends):
+		return resterrors.NewConflict(loc.Get("this bot only sends messages: you cannot write to it"))
 	case errors.Is(err, chats.ErrReadOnly):
 		return resterrors.NewConflict(loc.Get("chat is read-only"))
 	case errors.Is(err, chats.ErrEncryptedOnly):

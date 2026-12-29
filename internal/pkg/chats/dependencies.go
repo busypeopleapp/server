@@ -93,8 +93,10 @@ type CallNodes interface {
 	) (callnodes.TURNAccess, error)
 }
 
-// CallBots tells which bots join calls.
+// CallBots tells the integrations behind bots, and which bots join calls.
 type CallBots interface {
+	Availability(ctx context.Context, workspace types.IDV7) error
+	BotIntegration(ctx context.Context, workspace, bot types.IDV7, tx ...pgx.Tx) (integrations.Integration, error)
 	CallBot(ctx context.Context, workspace, bot types.IDV7, tx ...pgx.Tx) (integrations.Integration, error)
 	CallBots(
 		ctx context.Context, workspace types.IDV7, users []types.IDV7, tx ...pgx.Tx,
@@ -109,8 +111,16 @@ type Notifications interface {
 }
 
 // Documents reads the description of a topic's task, for the bots in its
-// calls.
+// calls, and tells which pages a bot may open with an action.
 type Documents interface {
+	AccessDocumentInTx(
+		ctx context.Context,
+		tx pgx.Tx,
+		workspace types.IDV7,
+		viewer documents.Viewer,
+		id types.IDV7,
+		minLevel documents.Level,
+	) (documents.Document, documents.Level, error)
 	LatestContent(ctx context.Context, id types.IDV7) (json.RawMessage, error)
 	MarkdownLinks(ctx context.Context, workspace types.IDV7) (documents.LinkBase, error)
 }

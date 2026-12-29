@@ -58,6 +58,7 @@ A JSON object, at most 64 KiB, fetched by [`oauth.HTTPFetcher`](../oauth/README.
 | `webhook_url`       |                | https: where [events are delivered](#webhooks)                                                                               |
 | `scopes`            | yes            | At least one of [the scopes](#scopes)                                                                                        |
 | `events`            |                | [Events](#scopes) the scopes allow                                                                                           |
+| `direct_chats`      |                | `open` (the default) or `read_only`: whether people may write to its bot in a direct chat ([Bots](#bots))                    |
 
 URLs carry no credentials nor fragment. Problems answer a `*ManifestError` listing them (wrapping `ErrInvalidManifest`); an unreachable manifest is `ErrUnreachable`. `Digest` is the SHA-256 of the normalized manifest: an admin adds or approves the manifest they saw, by its digest (`ErrManifestChanged` otherwise).
 
@@ -81,7 +82,11 @@ A bot has no inbox: [notifications](../notifications/README.md) and chat emails 
 
 A bot takes part in [calls](../chats/README.md#bots-in-calls) when its manifest asks for `call.invited`, with `calls:read`. `CanJoinCalls` tells whether it may be invited (in place, set up), and the member routes give it as `bot.can_join_calls`. The [`Directory`](directory.go) (`DirectoryModule`) finds such bots among members (`CallBots`, `CallBot`), none while integrations are off: it is apart from `Instance` for the chats and the calendars, which `Instance` depends on.
 
-Admins cannot manage a bot as a person (admin rights, names, picture, invitation, removal): its integration does. A removed integration's bot leaves the workspace, and what it wrote stays its own, shown as a removed bot. Adding the same manifest URL again brings back the same integration and bot; when someone took its handle meanwhile, it gets a new one (mentions keep working: they store the id).
+People cannot write to a bot whose manifest says `"direct_chats": "read_only"` in their direct chat with it, nor call it: it only sends (`OnlySends`; see [chats](../chats/README.md#bots-that-only-send)). The member routes give it as `bot.direct_chats_read_only`. It applies to its direct chats only, those open already included, as soon as the manifest is fetched: like any change that adds no scope, no admin has to approve it. A manifest saying `open` is stored as one saying nothing.
+
+The messages of a bot may carry [actions](../chats/README.md#actions). `HearsActions` tells whether its callbacks reach it (in place, set up, hearing `message.action`). For the chats, `Directory.BotIntegration` gives the integration of a bot, whatever its state, and `Directory.Availability` whether integrations are on.
+
+Admins cannot manage a bot as a person (admin rights, names, picture, invitation, removal): its integration does. A removed integration's bot leaves the workspace, and what it wrote stays its own, shown as a removed bot; its direct chats become read-only. Adding the same manifest URL again brings back the same integration and bot, and opens these chats again with the members still there; when someone took its handle meanwhile, it gets a new one (mentions keep working: they store the id).
 
 ## Flow
 
@@ -214,6 +219,7 @@ What changed and who sees it are read in the handler's transaction, on the prima
 | `message.created`      | `chats:read`            | A message posted in a chat the bot is in                                                                                        | [Message](#message)               |
 | `message.updated`      | `chats:read`            | A message edited, or a call message updated                                                                                     | [Message](#message)               |
 | `message.deleted`      | `chats:read`            | A message deleted                                                                                                               | [Message](#message)               |
+| `message.action`       | `chats:read`            | Someone used a callback, one of the [actions](../chats/README.md#actions) of a message of the bot                               | [Message action](#message-action) |
 | `chat.member_added`    | `chats:read`            | Members joined a chat the bot is in (or the bot joined it)                                                                      | `{chat, users}`                   |
 | `chat.member_removed`  | `chats:read`            | Members left a chat the bot is in (or the bot left it)                                                                          | `{chat, users}`                   |
 | `page.created`         | `pages:read`            | A page created                                                                                                                  | [Page](#page)                     |
@@ -272,6 +278,10 @@ The objects are lean: what an integration needs to act, the rest read through th
 #### Message
 
 The message as the chats' live events carry it: `{id, chat, seq, author, kind, body, mentions, mention_channel, mention_here, payload, thread_root, reply_to, thread_replies_count, edited_at, deleted_at, deleted_by, created_at, files, pinned, poll, reactions, via_app}`, empty fields left out. Never an encrypted message: those tell the integrations nothing.
+
+#### Message action
+
+`{key, chat, message}`: the callback's key, the chat and the bot's [Message](#message). The `actor` is who used it. Only the bot that wrote the message gets it.
 
 #### Page
 
