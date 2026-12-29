@@ -70,6 +70,9 @@ func New(
 
 // registerRoutes registers all sessions routes on the REST server.
 func registerRoutes(r *Resources, server *rest.Server) {
+	// The answers hold the token of the session, at the same URL for
+	// everyone.
+	server.NoStore(ResourceID)
 	r.RegisterGetRoute(server)
 	r.RegisterPostRoute(server)
 	r.RegisterHeadRoute(server)

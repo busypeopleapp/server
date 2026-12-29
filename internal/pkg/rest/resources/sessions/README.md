@@ -21,6 +21,8 @@ The `sessions` resource handles user session lifecycle: creating sessions via em
 | DELETE | `/sessions`                | [`MaybeAuthenticatedUser`](../../middlewares/auth/README.md) | `204`  | Delete the current session (logout)                                                                       |
 | GET    | `/sessions/refresh`        | [`AuthenticatedUser`](../../middlewares/auth/README.md)      | `200`  | Refresh session and get a new token                                                                       |
 
+Every route answers with `Cache-Control: private, no-store`, set for the whole resource ([`Server.NoStore`](../../README.md#caching)): the answers hold the session's token, at the same URL for everyone. Errors have `no-store`, like all those of the server.
+
 ## POST / — Create session
 
 Authenticates a user with email and password, or with the one-time `code` of a sign-in at a provider, then creates a new session. Optionally accepts a workspace to associate with the session.

@@ -64,6 +64,7 @@ type Server struct {
 	inputParsers        map[string]map[string]route.InputDecoder
 	localeMiddleware    *locale.Middleware
 	logger              *zap.Logger
+	noStore             map[string]struct{}
 	rateLimitMiddleware *ratelimit.Middleware
 	rawPrefixes         []rawPrefix
 	remoteAddr          *remoteaddr.Resolver
@@ -104,6 +105,7 @@ func New(
 		inputParsers:        make(map[string]map[string]route.InputDecoder),
 		localeMiddleware:    localeMiddleware,
 		logger:              log.ComponentLogger(logger, "rest"),
+		noStore:             make(map[string]struct{}),
 		rateLimitMiddleware: rateLimitMiddleware,
 		remoteAddr:          remoteaddr.New(cfg.TrustedProxies, "REST_TRUSTED_PROXIES", logger),
 		routeLabels:         make(map[string]RouteLabels),

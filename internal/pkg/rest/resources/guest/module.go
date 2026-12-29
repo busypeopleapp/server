@@ -49,6 +49,9 @@ func New(c Calendars, g Guests, logger *zap.Logger) *Resources {
 
 // registerRoutes registers the guest routes.
 func registerRoutes(r *Resources, server *rest.Server) {
+	// All links share the same URLs, their token being in a header, and
+	// the access of guests may end at any time.
+	server.NoStore(ResourceID)
 	r.RegisterGetEventRoute(server)
 	r.RegisterPutEventAnswerRoute(server)
 	r.RegisterGetInvitationRoute(server)

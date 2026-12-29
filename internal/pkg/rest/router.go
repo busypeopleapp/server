@@ -181,7 +181,9 @@ func (s *Server) addRoute(
 		panic(fmt.Errorf("route [%s %s]: unknown integration scope %q", method, fullPath, sc))
 	}
 
-	s.router.HandleFunc(fullPath, makeHandler(routeOpts)).Methods(method, http.MethodOptions).Name(name)
+	s.router.HandleFunc(fullPath, s.withCachePolicy(resource, makeHandler(routeOpts))).
+		Methods(method, http.MethodOptions).
+		Name(name)
 	s.routes = append(s.routes, routeOpts)
 	s.routeLabels[name] = RouteLabels{Resource: routeOpts.Resource, Custom: customOrNone(routeOpts.CustomMetric)}
 }
@@ -204,7 +206,7 @@ func (s *Server) AddRawRoute(resource, method, path string, handler http.Handler
 		}
 		handler(w, r)
 	}
-	s.router.HandleFunc(getPathInResource(resource, path), guarded).
+	s.router.HandleFunc(getPathInResource(resource, path), s.withCachePolicy(resource, guarded)).
 		Methods(method).
 		Name(name)
 	s.routeLabels[name] = RouteLabels{Resource: getResource(resource), Custom: noCustom}
@@ -249,7 +251,8 @@ func (s *Server) Routes() []route.Options {
 	return slices.Clone(s.routes)
 }
 
-// rootHandler serves the raw prefixes, then the router.
+// rootHandler serves the raw prefixes, then the router. Their errors are
+// never cached.
 func (s *Server) rootHandler() http.Handler {
 	raw := make([]rawPrefix, 0, len(s.rawPrefixes))
 	for _, p := range s.rawPrefixes {
@@ -258,7 +261,7 @@ func (s *Server) rootHandler() http.Handler {
 		)})
 	}
 	measured := Instrument(s.router)
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return noStoreErrorsHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		for _, p := range raw {
 			if p.match(r.URL.Path) {
 				p.handler.ServeHTTP(w, r)
@@ -266,7 +269,7 @@ func (s *Server) rootHandler() http.Handler {
 			}
 		}
 		measured.ServeHTTP(w, r)
-	})
+	}))
 }
 
 func (s *Server) initRouter() {
