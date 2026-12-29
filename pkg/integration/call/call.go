@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"iter"
 	"log/slog"
-	"math/rand/v2"
 	"net/http"
 	"slices"
 	"sync"
 	"time"
 
 	"busypeople.tech/server/pkg/integration"
+	"busypeople.tech/server/pkg/integration/call/internal/backoff"
 	"busypeople.tech/server/pkg/integration/call/internal/timeline"
 )
 
@@ -46,9 +46,6 @@ const (
 	// up on it.
 	leaveTimeout = 10 * time.Second
 )
-
-// reconnection is the first and the longest delay before joining again.
-var reconnection = [2]time.Duration{500 * time.Millisecond, 30 * time.Second}
 
 // Options are how a bot takes part in calls.
 type Options struct {
@@ -88,7 +85,23 @@ type Options struct {
 	// those of [Attendant.Resume]. An error that wraps
 	// [integration.ErrRetry] has the server deliver a webhook again, and
 	// Accept is asked again if the invitation still lasts.
+	//
+	// With ResumeFor, [Attendant.Resume] and what follows a gap ask Accept
+	// again after an error that wraps [integration.ErrRetry], or one of the
+	// network or of a server that may pass, and not after another.
 	Accept func(ctx context.Context, client *integration.Client, info integration.CallInfo) (Decision, error)
+	// ResumeFor is how long [Attendant.Resume] keeps asking the installations
+	// whose server does not answer, for example because it restarts too: a
+	// few minutes suit most bots. Zero asks each once.
+	//
+	// Resume then lasts as long, at most, plus its last requests: run it in
+	// its goroutine, for the bot to get its events meanwhile.
+	//
+	// The bot also comes back to its calls after a gap in its events
+	// ([integration.Gap]): the installation is then asked for as long, in the
+	// background, and its errors are only logged. A call another process took
+	// ([ErrReplaced]) is not taken back.
+	ResumeFor time.Duration
 }
 
 // Decision is whether a bot joins a call ([Options.Accept]): the zero value
@@ -169,19 +182,7 @@ type Call struct {
 // [Options.Accept]: the caller chose already. [Attend] is simpler for a bot
 // that takes the calls as they come.
 func Join(ctx context.Context, client *integration.Client, id string, opts Options) (*Call, error) {
-	opts.Device = cmp.Or(opts.Device, DefaultDevice)
-	access, err := join(ctx, client, id, opts)
-	if err != nil {
-		return nil, fmt.Errorf("failed to join the call: %w", err)
-	}
-	c := &Call{
-		client: client, id: id, opts: opts, start: time.Now(), info: access.Call,
-		log:  client.Logger().With(slog.String("call", access.Call.Call), slog.String("presence", id)),
-		done: make(chan struct{}), changed: make(chan struct{}), timelines: map[string]*timeline.Timeline{},
-	}
-	c.ctx, c.stop = context.WithCancelCause(context.WithoutCancel(ctx))
-	go c.run(access)
-	return c, nil
+	return joinWithin(ctx, client, id, opts, joinTries)
 }
 
 // ID is the bot's presence in the call ([integration.CallInfo.ID]).
@@ -319,6 +320,30 @@ func (s *Speaker) Frames() iter.Seq[Frame] {
 	}
 }
 
+// joinWithin is [Join], with a number of tries when the server cannot be
+// reached.
+func joinWithin(
+	ctx context.Context,
+	client *integration.Client,
+	id string,
+	opts Options,
+	tries int,
+) (*Call, error) {
+	opts.Device = cmp.Or(opts.Device, DefaultDevice)
+	access, err := join(ctx, client, id, opts, tries)
+	if err != nil {
+		return nil, fmt.Errorf("failed to join the call: %w", err)
+	}
+	c := &Call{
+		client: client, id: id, opts: opts, start: time.Now(), info: access.Call,
+		log:  client.Logger().With(slog.String("call", access.Call.Call), slog.String("presence", id)),
+		done: make(chan struct{}), changed: make(chan struct{}), timelines: map[string]*timeline.Timeline{},
+	}
+	c.ctx, c.stop = context.WithCancelCause(context.WithoutCancel(ctx))
+	go c.run(access)
+	return c, nil
+}
+
 // run keeps the bot in the call until it is over.
 func (c *Call) run(access *integration.CallAccess) {
 	defer c.finish()
@@ -338,7 +363,7 @@ func (c *Call) run(access *integration.CallAccess) {
 		}
 		access = nil
 		for access == nil {
-			delay := backoff(attempt)
+			delay := backoff.Delay(attempt)
 			attempt++
 			c.log.InfoContext(c.ctx, "call connection lost, joining again",
 				slog.Any("error", err), slog.Duration("in", delay))
@@ -449,6 +474,7 @@ func join(
 	client *integration.Client,
 	id string,
 	opts Options,
+	tries int,
 ) (*integration.CallAccess, error) {
 	in := integration.CallJoin{Device: opts.Device, Reason: opts.Reason, PrivacyURL: opts.PrivacyURL}
 	for try := 1; ; try++ {
@@ -462,7 +488,7 @@ func join(
 			// The bot is in the call already, and joined it with other texts
 			// (another version of it): they stay as people read them.
 			in.Reason, in.PrivacyURL = nil, nil
-		case try >= joinTries || !temporary(err) || sleep(ctx, joinPause) != nil:
+		case try >= tries || !temporary(err) || sleep(ctx, joinPause) != nil:
 			return nil, err //nolint:wrapcheck // the SDK's own
 		}
 	}
@@ -494,13 +520,6 @@ func temporary(err error) bool {
 // gone tells the call ended, or the bot is no longer in it.
 func gone(err *integration.APIError) bool {
 	return err.Status == http.StatusGone || err.Status == http.StatusNotFound
-}
-
-// backoff is the delay before an attempt to join again: doubling, give or
-// take 20%.
-func backoff(attempt int) time.Duration {
-	d := min(reconnection[0]<<min(attempt, 10), reconnection[1])
-	return time.Duration(float64(d) * (0.8 + 0.4*rand.Float64())) //nolint:gosec // G404: a jitter, not a secret
 }
 
 // sleep waits d, or until ctx ends.

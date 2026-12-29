@@ -172,14 +172,20 @@ func readAPIError(resp *http.Response) *APIError {
 	if e.Type == "" {
 		e.Type = http.StatusText(resp.StatusCode)
 	}
-	if v := resp.Header.Get("Retry-After"); v != "" {
-		if s, err := strconv.Atoi(v); err == nil && s >= 0 {
-			e.RetryAfter = time.Duration(s) * time.Second
-		} else if at, errDate := http.ParseTime(v); errDate == nil {
-			e.RetryAfter = max(time.Until(at), 0)
-		}
-	}
+	e.RetryAfter = retryAfter(resp.Header)
 	return e
+}
+
+// retryAfter reads a Retry-After header, in seconds or a date: 0 without one.
+func retryAfter(h http.Header) time.Duration {
+	v := h.Get("Retry-After")
+	if s, err := strconv.Atoi(v); err == nil && s >= 0 {
+		return time.Duration(s) * time.Second
+	}
+	if at, err := http.ParseTime(v); err == nil {
+		return max(time.Until(at), 0)
+	}
+	return 0
 }
 
 // sleep waits d, or until the context ends.

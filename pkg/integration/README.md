@@ -373,6 +373,7 @@ A bot whose manifest has `calls:read` can be invited to calls, in a channel, a t
 calls := call.Attend(bot, call.Options{
 	Reason:     map[string]string{"en_US": "I write the minutes of this call.", "fr_FR": "J'écris le compte rendu de cet appel."},
 	PrivacyURL: map[string]string{"en_US": "https://bot.example.com/privacy"},
+	ResumeFor:  5 * time.Minute,
 }, func(ctx context.Context, c *call.Call) {
 	for s := range c.Speakers() { // Until the call is over.
 		go func() {
@@ -382,7 +383,11 @@ calls := call.Attend(bot, call.Options{
 		}()
 	}
 })
-err := calls.Resume(ctx) // Comes back to the calls of a previous run.
+go func() {
+	if err := calls.Resume(ctx); err != nil { // Comes back to the calls of a previous run.
+		log.Print(err)
+	}
+}()
 ```
 
 `Attend` handles the calls' events, whether someone invites the bot during a call or it attends a meeting (it is then invited when the call starts, at each occurrence). `Reason` and `PrivacyURL` are required in English (`en_US`), other languages are optional. A call is a `Call`:
@@ -394,6 +399,19 @@ err := calls.Resume(ctx) // Comes back to the calls of a previous run.
 | `Start()`                   | When the bot joined: the position 0 of the audio                                                                                                                |
 | `Done()`, `Wait()`, `Err()` | The end: no error when the call ended or the bot left it, `ErrRemoved`, `ErrReplaced` (the same bot joined from another process), or why it could not come back |
 | `Leave(ctx)`, `Close()`     | Leaves the call; or stops without leaving it, for the next process to `Resume`                                                                                  |
+
+### Coming back after a restart
+
+`Resume` asks each installation for the calls the bot is in or invited to, and joins them. A server may not answer at that moment, for example because it restarts too: without `ResumeFor`, each is asked once, and the bot misses its calls there. With it, `Resume` keeps asking for that long:
+
+- **Each installation on its own**, 16 at once at most: one that answered is not asked again, and one that is down does not delay the others.
+- **Pauses** of 0.5 s, doubling up to 30 s, give or take 20%, and at least the `Retry-After` of the server. When it is longer than the time left, `Resume` gives up on the installation at once.
+- **Only for what may pass:** no answer, a network error, a `5xx`, a `429`. Not when the installation was removed, integrations are off, a scope is missing or an address is refused. An error of `Accept` counts when it is one of those that may pass, or wraps `ErrRetry`.
+- **A call lost meanwhile is not joined again:** one the bot left, or that another process took (`ErrReplaced`).
+
+`Resume` returns once it joined everything or gave up, with the last error of each installation or call that failed; it stops at once when `ctx` ends, and with `Close` and `Leave`. **It can last as long as `ResumeFor`:** run it in its goroutine, or the bot gets no event before it returns. The failed tries are logged with the installation's id.
+
+The same goes after a [gap](#websocket) in the events of an installation, when the bot reads its calls again. Without `ResumeFor`, it asks once, and the error is logged. With it, it keeps asking in the background, while the next events are handled; the errors are only logged, as short reasons, and a call another process took is not taken back.
 
 ### Refusing a call
 
