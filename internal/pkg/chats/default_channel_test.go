@@ -90,6 +90,7 @@ func TestInstance_DefaultChannel(t *testing.T) {
 	t.Run("a member joining the workspace joins it", func(t *testing.T) {
 		i, m := getInstance(t)
 		m.write.ExpectBegin()
+		expectWorkspaceMember(m.write, ws, me, true)
 		m.write.ExpectQuery("-- name: ReopenUserDirectChats").
 			WithArgs(ws, me).
 			WillReturnRows(m.write.NewRows(chatColumns))

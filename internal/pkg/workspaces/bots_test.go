@@ -5,8 +5,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/pashagolub/pgxmock/v6"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
@@ -55,6 +57,12 @@ func Test_Instance_AddBot(t *testing.T) {
 				"picture_color",
 			}).AddRow(botID, wsID, true, time.Now(), false, pgtype.Timestamptz{}, pgtype.Text{}, nil, nil))
 		expectBotNameUpsert(m, wsID, botID, "Helper")
+		// Not a WorkspaceAddedMember, which welcomes a person.
+		m.broker.On("Publish", mock.Anything, broker.ChannelNormal, mock.MatchedBy(func(msg *messages.WorkspaceAddedBot) bool {
+			return msg.WorkspaceID == wsID && msg.UserID == botID
+		}), mock.Anything).
+			Return(types.NewIDV7Random(), nil).
+			Once()
 		expectAdminLogWorkspaceMember(t, m, wsID, botID, true, &actor)
 		m.write.ExpectCommit()
 		m.store.On("Delete", mock.Anything, fmt.Sprintf("workspace_member_infos:%s:%s", botID.String(), wsID.String())).
@@ -64,6 +72,25 @@ func Test_Instance_AddBot(t *testing.T) {
 			Workspace: wsID, User: botID, Name: " Helper ", Actor: &actor,
 		})
 		require.NoError(t, err)
+		require.NoError(t, m.write.ExpectationsWereMet())
+	})
+
+	t.Run("nothing is added when the message cannot be published", func(t *testing.T) {
+		i, m := getInstance(t)
+		wsID, botID := types.NewIDV7Random(), types.NewIDV7Random()
+
+		m.write.ExpectBegin()
+		m.write.ExpectQuery("-- name: AddUserWorkspace").
+			WithArgs(botID, wsID, false, pgtype.Timestamptz{}).
+			WillReturnError(pgx.ErrNoRows)
+		expectBotNameUpsert(m, wsID, botID, "Helper")
+		m.broker.On("Publish", mock.Anything, broker.ChannelNormal, mock.Anything, mock.Anything).
+			Return(types.IDV7{}, assert.AnError).
+			Once()
+		m.write.ExpectRollback()
+
+		err := i.AddBot(t.Context(), workspaces.AddBotParams{Workspace: wsID, User: botID, Name: "Helper"})
+		require.ErrorIs(t, err, assert.AnError)
 		require.NoError(t, m.write.ExpectationsWereMet())
 	})
 

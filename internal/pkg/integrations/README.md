@@ -86,7 +86,7 @@ People cannot write to a bot whose manifest says `"direct_chats": "read_only"` i
 
 The messages of a bot may carry [actions](../chats/README.md#actions). `HearsActions` tells whether its callbacks reach it (in place, set up, hearing `message.action`). For the chats, `Directory.BotIntegration` gives the integration of a bot, whatever its state, and `Directory.Availability` whether integrations are on.
 
-Admins cannot manage a bot as a person (admin rights, names, picture, invitation, removal): its integration does. A removed integration's bot leaves the workspace, and what it wrote stays its own, shown as a removed bot. Adding the same manifest URL again brings back the same integration and bot; when someone took its handle meanwhile, it gets a new one (mentions keep working: they store the id).
+Admins cannot manage a bot as a person (admin rights, names, picture, invitation, removal): its integration does. A removed integration's bot leaves the workspace, and what it wrote stays its own, shown as a removed bot; its direct chats become read-only. Adding the same manifest URL again brings back the same integration and bot, and opens these chats again with the members still there; when someone took its handle meanwhile, it gets a new one (mentions keep working: they store the id).
 
 ## Flow
 

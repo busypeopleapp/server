@@ -70,6 +70,7 @@ ENUM(
 	UserLogout, 						// A user logged out
 	UserUpdated, 						// A user has been updated
 
+	WorkspaceAddedBot,					// The bot of an integration has been added to a workspace, or brought back
 	WorkspaceAddedMember,				// A user has been added as member of a workspace
 	WorkspaceCreated, 					// A workspace has been created
 	WorkspaceDeleted,					// A workspace has been deleted (its purge comes later)

@@ -310,6 +310,15 @@ LIMIT sqlc.arg(max_rows)::INTEGER;
 SELECT COALESCE(MIN(seq), 0)::BIGINT AS first_seq FROM chats_events
 WHERE workspace = sqlc.arg(workspace)::UUID AND chat = sqlc.arg(chat)::UUID AND id >= sqlc.arg(since)::UUID;
 
+-- name: LockWorkspaceMembership :one
+--
+-- Whether a user is an active member of a workspace now; no row when they
+-- have no membership. It cannot change until the transaction ends.
+--
+SELECT active FROM users_workspaces
+WHERE workspace = sqlc.arg(workspace)::UUID AND "user" = sqlc.arg(user_id)::UUID
+FOR SHARE;
+
 -- name: CloseUserDirectChats :many
 --
 -- Makes the open direct chats of a user who left a workspace read-only.
