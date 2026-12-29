@@ -17,6 +17,8 @@ type Input struct {
 	Name   string     `query:"name"`
 	Active bool       `query:"active"`
 	Limit  int64      `query:"limit"`
+	Size   int        `query:"size"`
+	Offset uint       `query:"offset"`
 	Score  float64    `query:"score"`
 	Page   uint32     `query:"page"`
 	Since  time.Time  `query:"since"`

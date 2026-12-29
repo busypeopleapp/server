@@ -37,6 +37,20 @@ func registerRoute_route(s *rest.Server) {
 			}
 			input.Limit = int64(v)
 		}
+		if raw := r.URL.Query().Get("size"); raw != "" {
+			v, err := strconv.ParseInt(raw, 10, 0)
+			if err != nil {
+				return nil, fmt.Errorf("field Size: %w", err)
+			}
+			input.Size = int(v)
+		}
+		if raw := r.URL.Query().Get("offset"); raw != "" {
+			v, err := strconv.ParseUint(raw, 10, 0)
+			if err != nil {
+				return nil, fmt.Errorf("field Offset: %w", err)
+			}
+			input.Offset = uint(v)
+		}
 		if raw := r.URL.Query().Get("score"); raw != "" {
 			v, err := strconv.ParseFloat(raw, 64)
 			if err != nil {
