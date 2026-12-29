@@ -12,6 +12,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - run CodeQL once a day ([#80](https://github.com/busypeopleapp/server/issues/80)) ([cec63ca](https://github.com/busypeopleapp/server/commit/cec63ca35a5d352d44c06a90ae134688c5627d39))
 - scan the generated code with CodeQL too ([#79](https://github.com/busypeopleapp/server/issues/79)) ([2bd63c5](https://github.com/busypeopleapp/server/commit/2bd63c5b9c2716d60eed354aacda715f96c102ad))
 
+### Feat
+
+#### database
+- let a SaaS add an integration to a workspace it manages ([#81](https://github.com/busypeopleapp/server/issues/81)) ([c99bcf7](https://github.com/busypeopleapp/server/commit/c99bcf75a4ef20897d5b425bb714bf7452f68e23))
+
+#### documentation
+- let a SaaS add an integration to a workspace it manages ([#81](https://github.com/busypeopleapp/server/issues/81)) ([c99bcf7](https://github.com/busypeopleapp/server/commit/c99bcf75a4ef20897d5b425bb714bf7452f68e23))
+
+#### foundation
+- let a SaaS add an integration to a workspace it manages ([#81](https://github.com/busypeopleapp/server/issues/81)) ([c99bcf7](https://github.com/busypeopleapp/server/commit/c99bcf75a4ef20897d5b425bb714bf7452f68e23))
+
+#### translations
+- let a SaaS add an integration to a workspace it manages ([#81](https://github.com/busypeopleapp/server/issues/81)) ([c99bcf7](https://github.com/busypeopleapp/server/commit/c99bcf75a4ef20897d5b425bb714bf7452f68e23))
+
 ### Fix
 
 #### documentation
