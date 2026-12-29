@@ -27,7 +27,9 @@ The secret token of the link, which the web app reads from the URL fragment (`#t
 
 The event comes without its description and without who else is invited. Once it is deleted, its `start` and `end` are null.
 
-What a page refers to comes without its data (see [documents](../../../documents/README.md#guests)). Pages and files are sent with `Cache-Control: private, no-store`.
+What a page refers to comes without its data (see [documents](../../../documents/README.md#guests)).
+
+Every route answers with `Cache-Control: private, no-store`, set for the whole resource ([`Server.NoStore`](../../README.md#caching)): all links share the same URLs, so a cached answer would be given for another link, and a guest's access may end at any time. Errors have `no-store`, like all those of the server.
 
 ## Errors
 

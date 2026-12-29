@@ -18,13 +18,8 @@ import (
 
 //go:generate bptool inputs -in $GOFILE
 
-const (
-	// fileTimeout bounds the download of a file, all of it.
-	fileTimeout = 30 * time.Minute
-	// noStore keeps what guests read out of the caches: their access may
-	// end at any time.
-	noStore = "private, no-store"
-)
+// fileTimeout bounds the download of a file, all of it.
+const fileTimeout = 30 * time.Minute
 
 // HandleGetPage reads the page of a link.
 func (r *Resources) HandleGetPage(ctx context.Context, in SessionInput) (route.Response, error) {
@@ -38,9 +33,7 @@ func (r *Resources) HandleGetPage(ctx context.Context, in SessionInput) (route.R
 	if p.Approval != nil {
 		out.Approval = new(getApprovalOutput(*p.Approval))
 	}
-	return route.Response{
-		StatusCode: http.StatusOK, Headers: http.Header{headers.CacheControl: {noStore}}, Response: out,
-	}, nil
+	return route.Response{StatusCode: http.StatusOK, Response: out}, nil
 }
 
 // HandleGetPageVersion reads the number of the latest version of a page.
@@ -49,10 +42,7 @@ func (r *Resources) HandleGetPageVersion(ctx context.Context, in SessionInput) (
 	if err != nil {
 		return route.Response{}, handleGuestErr(ctx, err, "read the version of a page")
 	}
-	return route.Response{
-		StatusCode: http.StatusOK, Headers: http.Header{headers.CacheControl: {noStore}},
-		Response: PageVersionOutput{Version: n},
-	}, nil
+	return route.Response{StatusCode: http.StatusOK, Response: PageVersionOutput{Version: n}}, nil
 }
 
 // HandleGetPageFile streams a file of the page of a link.
@@ -64,7 +54,6 @@ func (r *Resources) HandleGetPageFile(ctx context.Context, in PageFileInput) (ro
 	return route.Response{
 		Body: body, ContentType: f.MimeType(), ContentLength: f.SizeBytes(),
 		Headers: http.Header{
-			headers.CacheControl:       {noStore},
 			headers.ContentDisposition: {files.ContentDisposition(f.Name(), f.MimeType())},
 		},
 	}, nil

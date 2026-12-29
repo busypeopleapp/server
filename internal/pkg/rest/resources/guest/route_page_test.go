@@ -34,7 +34,6 @@ func Test_Resource_Page(t *testing.T) {
 		Name: "Contract", Version: 3, SavedAt: page.SavedAt, Content: page.Content, CanApprove: true,
 		Approval: &guest.ApprovalOutput{Version: 3, Decision: "changes_requested"},
 	}, resp.Response)
-	assert.Equal(t, "private, no-store", resp.Headers.Get("Cache-Control"))
 
 	m.EXPECT().PageVersion(mock.Anything, "secret", "token").Return(int32(4), nil).Once()
 	resp, err = r.HandleGetPageVersion(t.Context(), in)
@@ -49,7 +48,6 @@ func Test_Resource_Page(t *testing.T) {
 		resp, err = r.HandleGetPageFile(t.Context(), guest.PageFileInput{Link: "secret", GuestSession: "token", ID: id})
 		require.NoError(t, err)
 		assert.Equal(t, want+"; filename*=UTF-8''a%20b", resp.Headers.Get("Content-Disposition"))
-		assert.Equal(t, "private, no-store", resp.Headers.Get("Cache-Control"))
 		assert.Equal(t, int64(1), resp.ContentLength)
 	}
 

@@ -113,6 +113,12 @@ Each route file includes a `//go:generate bptool inputs -in $GOFILE` directive. 
 
 `handleError` checks if the error is a `*resterrors.Error` and sends it directly. Any other error is logged and sent as a 500 server error.
 
+### Caching
+
+Every error (status 400 and above) is sent with `Cache-Control: no-store`, which replaces the policy a route set for its success answer: some errors are cacheable by default, and browsers keep a `410` without an expiry. One writer around the whole server does it, so it also covers the errors of the middlewares, of raw routes and prefixes, and the router's own `404` and `405`.
+
+A successful answer has the `Cache-Control` its handler gives, none by default. `Server.NoStore(resource)` sends those of all the routes of a resource with `private, no-store`: use it when what is read depends on a secret sent in a header, so that one URL gives different answers (the [guest](resources/guest/README.md) and [sessions](resources/sessions/README.md) resources). Its handlers then set no `Cache-Control` of their own.
+
 ## Middleware stack
 
 Middleware is applied in order during `start`:
