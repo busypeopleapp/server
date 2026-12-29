@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.16.0"></a>
+
+## [v1.16.0] - 2026-12-29
+
 ### Feat
 
 #### database
@@ -21,7 +25,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### translations
 - add buttons to the messages of bots, and bots that only send messages ([#76](https://github.com/busypeopleapp/server/issues/76)) ([0665bb0](https://github.com/busypeopleapp/server/commit/0665bb024b431c3e5648dc614064c6e9a0a791b6))
-
 
 <a name="v1.15.0"></a>
 
@@ -598,7 +601,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.16.0...HEAD
+[v1.16.0]: https://github.com/busypeopleapp/server/compare/v1.15.0...v1.16.0
 [v1.15.0]: https://github.com/busypeopleapp/server/compare/v1.14.0...v1.15.0
 [v1.14.0]: https://github.com/busypeopleapp/server/compare/v1.13.0...v1.14.0
 [v1.13.0]: https://github.com/busypeopleapp/server/compare/v1.12.0...v1.13.0
