@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/integrations"
 	plansPkg "busypeople.tech/server/internal/pkg/plans"
 	saasPkg "busypeople.tech/server/internal/pkg/saas"
 	"busypeople.tech/server/pkg/numbers"
@@ -50,6 +51,24 @@ type OwnerOutput struct {
 	Accepted            bool       `json:"accepted"              description:"Whether the owner chose a password"`
 	InvitationLink      *string    `json:"invitation_link"       description:"Until they accept, the link where the owner chooses a password: redirect them to it"`
 	InvitationExpiresAt *time.Time `json:"invitation_expires_at" description:"When the invitation link expires; a PUT afterwards gives a new one"`
+}
+
+// The states of an integration of a managed workspace.
+const (
+	// IntegrationActive is an integration in place and set up.
+	IntegrationActive = "active"
+	// IntegrationSetupPending is one waiting for its setup.
+	IntegrationSetupPending = "setup_pending"
+	// IntegrationRemoved is one an admin of the workspace removed.
+	IntegrationRemoved = "removed"
+)
+
+// IntegrationOutput is an integration of a managed workspace.
+type IntegrationOutput struct {
+	ID          types.IDV7 `json:"id"           description:"Identifier of the integration in the workspace"`
+	Name        string     `json:"name"         description:"Name of the integration"                                                                                                                         validate:"required"`
+	ManifestURL string     `json:"manifest_url" description:"URL of its manifest"                                                                                                                             validate:"required"`
+	State       string     `json:"state"        description:"active (in place and set up), setup_pending (waiting for its setup) or removed (an admin of the workspace removed it: it is never brought back)" validate:"required,oneof=active setup_pending removed"`
 }
 
 // SlugOutput tells whether a new workspace could take a slug.
@@ -179,6 +198,24 @@ func newWorkspaceOutput(ctx context.Context, m saasPkg.Managed) (WorkspaceOutput
 		}
 	}
 	return out, nil
+}
+
+// newIntegrationOutput is the output of an integration of a managed
+// workspace.
+func newIntegrationOutput(in integrations.Integration) IntegrationOutput {
+	out := IntegrationOutput{
+		ID:          in.ID,
+		Name:        in.Manifest.Name,
+		ManifestURL: in.ManifestURL,
+		State:       IntegrationSetupPending,
+	}
+	switch {
+	case in.RemovedAt != nil:
+		out.State = IntegrationRemoved
+	case in.SetUp:
+		out.State = IntegrationActive
+	}
+	return out
 }
 
 // newUsageOutput is the output of the usage.

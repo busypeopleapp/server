@@ -93,6 +93,10 @@ type sdkWorld struct {
 	// admin is a workspace admin, and member one who is not.
 	admin, member types.IDV7
 	opened        []integration.Settings
+	// module is the server's integrations, and installFailure what the bot
+	// answers once it exchanged a setup code.
+	module         *module.Instance
+	installFailure error
 	// logs are the server's and the bot's.
 	logs syncBuffer
 }
@@ -161,9 +165,11 @@ func (w *sdkWorld) routes(t *testing.T) http.Handler {
 		logs, broker, moduleMocks.NewNotifications(t), entitlements, instanceSettings{}, accounts, ws, wsSettings,
 		hours, pages, moduleMocks.NewCalendarEvents(t),
 		module.NewManifestFetcher(oauth.NewHTTPFetcher(), oauth.NewLocalHTTPFetcher()),
-		moduleMocks.NewWebhookSender(t), settings.SensitiveKey(strings.Repeat("k", 32)),
+		module.NewHTTPWebhookSender(nil), settings.SensitiveKey(strings.Repeat("k", 32)),
 		module.PublicURL(w.api.URL), store, handler, logger,
 	)
+
+	w.module = in
 
 	server := rest.New(nil, nil, nil, nil, nil, nil, nil, nil, cfg, logger)
 	resources := integrations.New(in, cfg, logger)
@@ -214,6 +220,7 @@ func (w *sdkWorld) startBot(t *testing.T) {
 		Support: integration.Support{URL: site},
 		Scopes:  []integration.Scope{integration.ChatsRead},
 	}, integration.NewMemoryStore(), integration.WithLogger(slog.New(slog.NewTextHandler(&w.logs, nil))),
+		integration.WithOnInstall(func(context.Context, integration.Installation) error { return w.installFailure }),
 		integration.WithSettings(func(rw http.ResponseWriter, _ *http.Request, s integration.Settings) {
 			w.opened = append(w.opened, s)
 			rw.WriteHeader(http.StatusNoContent)

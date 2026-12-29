@@ -19,5 +19,6 @@
 //
 // Errors the instance answers are [*APIError], which [errors.Is] matches
 // with [ErrDisabled], [ErrNotFound], [ErrConflict], [ErrPlanQuota],
-// [ErrInvalid] and [ErrUnauthorized].
+// [ErrIntegrationsOff], [ErrManifest], [ErrSetupFailed], [ErrInvalid] and
+// [ErrUnauthorized].
 package saasclient

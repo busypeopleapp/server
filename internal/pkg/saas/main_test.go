@@ -23,30 +23,34 @@ import (
 const testAudience = "https://example.test"
 
 type mocks struct {
-	auth       *saasMock.Auth
-	plans      *saasMock.Plans
-	settings   *saasMock.Settings
-	users      *saasMock.Users
-	workspaces *saasMock.Workspaces
-	wsSettings *saasMock.WorkspaceSettings
-	read       pgxmock.PgxConnIface
-	write      pgxmock.PgxConnIface
+	auth         *saasMock.Auth
+	integrations *saasMock.Integrations
+	plans        *saasMock.Plans
+	settings     *saasMock.Settings
+	users        *saasMock.Users
+	workspaces   *saasMock.Workspaces
+	wsSettings   *saasMock.WorkspaceSettings
+	read         pgxmock.PgxConnIface
+	write        pgxmock.PgxConnIface
 }
 
 func getInstance(t *testing.T) (*saas.Instance, *mocks) {
 	t.Helper()
 	handler, read, write := testhelpers.GetTestDB(t)
 	m := &mocks{
-		auth:       saasMock.NewAuth(t),
-		plans:      saasMock.NewPlans(t),
-		settings:   saasMock.NewSettings(t),
-		users:      saasMock.NewUsers(t),
-		workspaces: saasMock.NewWorkspaces(t),
-		wsSettings: saasMock.NewWorkspaceSettings(t),
-		read:       read,
-		write:      write,
+		auth:         saasMock.NewAuth(t),
+		integrations: saasMock.NewIntegrations(t),
+		plans:        saasMock.NewPlans(t),
+		settings:     saasMock.NewSettings(t),
+		users:        saasMock.NewUsers(t),
+		workspaces:   saasMock.NewWorkspaces(t),
+		wsSettings:   saasMock.NewWorkspaceSettings(t),
+		read:         read,
+		write:        write,
 	}
-	return saas.New(m.auth, m.plans, m.settings, m.users, m.workspaces, m.wsSettings, handler, zap.NewNop()), m
+	return saas.New(
+		m.auth, m.integrations, m.plans, m.settings, m.users, m.workspaces, m.wsSettings, handler, zap.NewNop(),
+	), m
 }
 
 // newKey makes an Ed25519 key pair, its public key as the setting holds it.

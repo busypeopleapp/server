@@ -137,6 +137,7 @@ NoMailing				// 501: Instance has disabled mailing, cannot perform operation
 NoRealtime				// 501: Instance has disabled live updates (no cache store)
 NoPDF					// 501: Instance has no PDF converter
 NoRenderer				// 501: This instance cannot draw this kind of content
+IntegrationSetupFailed	// 502: The integration could not be set up: try again later
 ServerTimeout			// 503: Server timed out while generating the response
 NoStorage				// 503: No storage backend is available to hold the content
 NoMediaServer			// 503: No call server is available: try again in a few minutes

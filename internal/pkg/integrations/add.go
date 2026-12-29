@@ -86,26 +86,48 @@ func (i *Instance) Add(ctx context.Context, p AddParams) (Integration, error) {
 		return Integration{}, ErrManifestChanged
 	}
 
+	return i.add(ctx, addition{
+		workspace: p.Workspace, manifestURL: p.ManifestURL, manifest: m, admin: &p.Admin,
+	}, func(_ pgx.Tx, q repository.Querier) error {
+		return i.checkAddable(ctx, q, p.Workspace, p.ManifestURL)
+	})
+}
+
+// addition is an integration to add.
+type addition struct {
+	workspace   types.IDV7
+	manifestURL string
+	manifest    Manifest
+	// admin is who adds it, nil for the SaaS that manages the workspace.
+	admin *types.IDV7
+}
+
+// add adds an integration, or brings back a removed one. check runs first in
+// the transaction: another one may have been added since the first checks.
+func (i *Instance) add(
+	ctx context.Context,
+	a addition,
+	check func(tx pgx.Tx, q repository.Querier) error,
+) (Integration, error) {
 	tx, err := i.db.Write().GetConn().Begin(ctx)
 	if err != nil {
 		return Integration{}, db.Error(err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 	q := i.db.Write().GetRepository().WithTx(tx)
-	// Checked again in the transaction: another admin may have added it.
-	if err = i.checkAddable(ctx, q, p.Workspace, p.ManifestURL); err != nil {
+	if err = check(tx, q); err != nil {
 		return Integration{}, err
 	}
 
 	var row *repository.Integration
 	removed, err := q.SelectIntegrationByManifestURL(ctx, &repository.SelectIntegrationByManifestURLParams{
-		Workspace: p.Workspace, ManifestUrl: p.ManifestURL,
+		Workspace: a.workspace, ManifestUrl: a.manifestURL,
 	})
 	switch {
 	case err == nil:
-		row, err = i.readd(ctx, tx, removed, m, p.Admin)
+		row, err = i.readd(ctx, tx, removed, a.manifest, a.admin)
 	case db.IsErrNotFound(err):
-		row, err = i.insert(ctx, tx, p, m)
+		row, err = i.insert(ctx, tx, a)
 	default:
 		err = db.Error(err)
 	}
@@ -116,7 +138,7 @@ func (i *Instance) Add(ctx context.Context, p AddParams) (Integration, error) {
 	if err != nil {
 		return Integration{}, err
 	}
-	if err = i.log(ctx, tx, repository.AdminLogActionCreate, in, &p.Admin, nil); err != nil {
+	if err = i.log(ctx, tx, repository.AdminLogActionCreate, in, a.admin, nil); err != nil {
 		return Integration{}, err
 	}
 	if err = i.changed(ctx, tx, in, false); err != nil {
@@ -125,7 +147,7 @@ func (i *Instance) Add(ctx context.Context, p AddParams) (Integration, error) {
 	if err = tx.Commit(ctx); err != nil {
 		return Integration{}, db.Error(err)
 	}
-	i.refreshLogo(ctx, in, m.LogoURL, db.ToString(row.LogoSource), len(row.Logo) > 0)
+	i.refreshLogo(ctx, in, a.manifest.LogoURL, db.ToString(row.LogoSource), len(row.Logo) > 0)
 	return in, nil
 }
 
@@ -149,28 +171,29 @@ func (i *Instance) previewLogo(ctx context.Context, logoURL string) []byte {
 }
 
 // insert creates the bot and the integration.
-func (i *Instance) insert(ctx context.Context, tx pgx.Tx, p AddParams, m Manifest) (*repository.Integration, error) {
+func (i *Instance) insert(ctx context.Context, tx pgx.Tx, a addition) (*repository.Integration, error) {
+	m := a.manifest
 	bot, err := i.users.Create(ctx, users.CreateParams{
 		Email:  strings.ToLower(randomToken(12)) + "@" + BotEmailDomain,
 		Active: true,
 		Bot:    true,
-		Admin:  &p.Admin,
+		Admin:  a.admin,
 	}, tx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create an integration's bot: %w", err)
 	}
-	handle, err := i.freeHandle(ctx, tx, p.Workspace, types.IDV7{}, m)
+	handle, err := i.freeHandle(ctx, tx, a.workspace, types.IDV7{}, m)
 	if err != nil {
 		return nil, err
 	}
 	row, err := i.db.Write().GetRepository().WithTx(tx).InsertIntegration(ctx, &repository.InsertIntegrationParams{
-		Workspace:      p.Workspace,
+		Workspace:      a.workspace,
 		Bot:            bot.ID(),
-		ManifestUrl:    p.ManifestURL,
+		ManifestUrl:    a.manifestURL,
 		Handle:         handle,
 		Manifest:       m.JSON(),
 		ManifestDigest: m.Digest(),
-		AddedBy:        types.NewNullIDV7FromIDV7(&p.Admin),
+		AddedBy:        types.NewNullIDV7FromIDV7(a.admin),
 	})
 	if db.IsUniqueViolation(err) {
 		return nil, ErrAlreadyAdded
@@ -180,7 +203,7 @@ func (i *Instance) insert(ctx context.Context, tx pgx.Tx, p AddParams, m Manifes
 		return nil, db.Error(err)
 	}
 	if err = i.workspaces.AddBot(ctx, workspaces.AddBotParams{
-		Workspace: p.Workspace, User: bot.ID(), Name: m.Name, Actor: &p.Admin,
+		Workspace: a.workspace, User: bot.ID(), Name: m.Name, Actor: a.admin,
 	}, tx); err != nil {
 		return nil, fmt.Errorf("failed to add an integration's bot to the workspace: %w", err)
 	}
@@ -193,7 +216,7 @@ func (i *Instance) readd(
 	tx pgx.Tx,
 	removed *repository.Integration,
 	m Manifest,
-	admin types.IDV7,
+	admin *types.IDV7,
 ) (*repository.Integration, error) {
 	handle, err := i.freeHandle(ctx, tx, removed.Workspace, removed.ID, m)
 	if err != nil {
@@ -207,7 +230,7 @@ func (i *Instance) readd(
 			Handle:         handle,
 			Manifest:       m.JSON(),
 			ManifestDigest: m.Digest(),
-			AddedBy:        types.NewNullIDV7FromIDV7(&admin),
+			AddedBy:        types.NewNullIDV7FromIDV7(admin),
 		})
 	if db.IsErrNotFound(err) {
 		return nil, ErrAlreadyAdded
@@ -216,7 +239,7 @@ func (i *Instance) readd(
 		return nil, db.Error(err)
 	}
 	if err = i.workspaces.AddBot(ctx, workspaces.AddBotParams{
-		Workspace: removed.Workspace, User: removed.Bot, Name: m.Name, Actor: &admin,
+		Workspace: removed.Workspace, User: removed.Bot, Name: m.Name, Actor: admin,
 	}, tx); err != nil {
 		return nil, fmt.Errorf("failed to add an integration's bot back to the workspace: %w", err)
 	}
@@ -243,6 +266,11 @@ func (i *Instance) checkAddable(
 	if err != nil && !db.IsErrNotFound(err) {
 		return db.Error(err)
 	}
+	return i.checkRoom(ctx, q, workspace)
+}
+
+// checkRoom checks the workspace is below its most integrations.
+func (i *Instance) checkRoom(ctx context.Context, q repository.Querier, workspace types.IDV7) error {
 	count, err := q.CountIntegrations(ctx, workspace)
 	if err != nil {
 		return db.Error(err)

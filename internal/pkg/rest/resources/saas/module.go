@@ -52,6 +52,7 @@ func registerRoutes(r *Resources, server *rest.Server) {
 	r.RegisterPutWorkspaceRoute(server)
 	r.RegisterGetWorkspaceRoute(server)
 	r.RegisterDeleteWorkspaceRoute(server)
+	r.RegisterPutIntegrationRoute(server)
 	r.RegisterCheckPlanRoute(server)
 	r.RegisterGetSlugRoute(server)
 	r.RegisterGetUsageRoute(server)

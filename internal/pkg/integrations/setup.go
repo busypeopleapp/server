@@ -7,6 +7,7 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"net/url"
 	"strconv"
@@ -32,6 +33,9 @@ const (
 type setupCode struct {
 	Integration types.IDV7 `json:"integration"`
 	Workspace   types.IDV7 `json:"workspace"`
+	// Managed is a code the server posts to the integration itself, without
+	// an admin's browser ([Instance.Put]).
+	Managed bool `json:"managed,omitempty"`
 }
 
 // Credentials is what an integration gets from the setup exchange. The
@@ -84,10 +88,9 @@ func (i *Instance) SetupRedirect(ctx context.Context, workspace, id types.IDV7) 
 	if err != nil {
 		return "", err
 	}
-	code := randomToken(secretBytes)
-	if err = i.cache.Set(ctx, setupCodeKey(code), setupCode{Integration: id, Workspace: workspace},
-		SetupCodeLifetime); err != nil {
-		return "", fmt.Errorf("failed to keep a setup code: %w", err)
+	code, err := i.newSetupCode(ctx, setupCode{Integration: id, Workspace: workspace})
+	if err != nil {
+		return "", err
 	}
 	return i.redirect(in.Manifest.SetupURL, id, code, back)
 }
@@ -116,40 +119,20 @@ func (i *Instance) Exchange(ctx context.Context, code string) (Credentials, erro
 	}
 
 	secret := randomToken(secretBytes)
+	if sc.Managed {
+		secret = i.managedSecret(code)
+	}
 	var in Integration
-	if err := i.inTx(ctx, func(tx pgx.Tx) error {
-		if _, err := i.lockForUpdate(ctx, tx, sc.Workspace, sc.Integration); err != nil {
-			return err
-		}
-		q := i.db.Write().GetRepository().WithTx(tx)
-		if err := q.DeleteIntegrationTokens(ctx, sc.Integration); err != nil {
-			return db.Error(err)
-		}
-		row, err := q.ActivateIntegration(ctx, &repository.ActivateIntegrationParams{
-			ID: sc.Integration, SecretHash: hashToken(secret),
-		})
-		if err != nil {
-			return db.Error(err)
-		}
-		if in, err = fromRow(row); err != nil {
-			return err
-		}
-		if err = i.log(
-			ctx,
-			tx,
-			repository.AdminLogActionUpdate,
-			in,
-			nil,
-			map[string]string{"setup": "done"},
-		); err != nil {
-			return err
-		}
-		return i.changed(ctx, tx, in, false)
-	}); err != nil {
-		if err == ErrNoSuchIntegration { //nolint:errorlint // returned as is by lockForUpdate
-			return Credentials{}, ErrInvalidCode
-		}
-		return Credentials{}, err
+	exchangeErr := i.inTx(ctx, func(tx pgx.Tx) error {
+		var err error
+		in, err = i.activate(ctx, tx, sc, code, secret)
+		return err
+	})
+	if errors.Is(exchangeErr, ErrNoSuchIntegration) {
+		return Credentials{}, ErrInvalidCode
+	}
+	if exchangeErr != nil {
+		return Credentials{}, exchangeErr
 	}
 	return Credentials{
 		Integration:   in.ID,
@@ -171,29 +154,7 @@ func (i *Instance) RotateSecret(ctx context.Context, workspace, id, admin types.
 		if _, err := i.lockForUpdate(ctx, tx, workspace, id); err != nil {
 			return err
 		}
-		q := i.db.Write().GetRepository().WithTx(tx)
-		if err := q.DeleteIntegrationTokens(ctx, id); err != nil {
-			return db.Error(err)
-		}
-		row, err := q.ResetIntegrationSecret(ctx, id)
-		if err != nil {
-			return db.Error(err)
-		}
-		in, err := fromRow(row)
-		if err != nil {
-			return err
-		}
-		if err = i.log(
-			ctx,
-			tx,
-			repository.AdminLogActionUpdate,
-			in,
-			&admin,
-			map[string]string{"secret": "rotated"},
-		); err != nil {
-			return err
-		}
-		return i.changed(ctx, tx, in, false)
+		return i.dropSecret(ctx, tx, id, &admin, map[string]string{"secret": "rotated"})
 	}); err != nil {
 		return "", err
 	}
@@ -278,6 +239,79 @@ func (i *Instance) Authenticate(ctx context.Context, token string) (Access, erro
 		ExpiresAt:   row.TokenExpiresAt,
 		Generation:  in.secretGeneration,
 	}, nil
+}
+
+// activate gives an integration the client secret of the exchange of code, in
+// tx: the previous one and its tokens stop working.
+func (i *Instance) activate(
+	ctx context.Context,
+	tx pgx.Tx,
+	sc setupCode,
+	code, secret string,
+) (Integration, error) {
+	now, err := i.lockForUpdate(ctx, tx, sc.Workspace, sc.Integration)
+	if err != nil {
+		return Integration{}, err
+	}
+	// A setup without a browser replaces none that was done meanwhile, and
+	// stops working once the server gave it up.
+	if sc.Managed && (now.SetUp || i.cache.Exists(ctx, setupCancelledKey(code))) {
+		return Integration{}, ErrInvalidCode
+	}
+	q := i.db.Write().GetRepository().WithTx(tx)
+	if err = q.DeleteIntegrationTokens(ctx, sc.Integration); err != nil {
+		return Integration{}, db.Error(err)
+	}
+	row, err := q.ActivateIntegration(ctx, &repository.ActivateIntegrationParams{
+		ID: sc.Integration, SecretHash: hashToken(secret),
+	})
+	if err != nil {
+		return Integration{}, db.Error(err)
+	}
+	in, err := fromRow(row)
+	if err != nil {
+		return Integration{}, err
+	}
+	if err = i.log(ctx, tx, repository.AdminLogActionUpdate, in, nil, map[string]string{"setup": "done"}); err != nil {
+		return Integration{}, err
+	}
+	return in, i.changed(ctx, tx, in, false)
+}
+
+// dropSecret drops the secret and tokens of an integration, locked in tx: it
+// waits for its setup again. metadata tells the admin log why.
+func (i *Instance) dropSecret(
+	ctx context.Context,
+	tx pgx.Tx,
+	id types.IDV7,
+	admin *types.IDV7,
+	metadata map[string]string,
+) error {
+	q := i.db.Write().GetRepository().WithTx(tx)
+	if err := q.DeleteIntegrationTokens(ctx, id); err != nil {
+		return db.Error(err)
+	}
+	row, err := q.ResetIntegrationSecret(ctx, id)
+	if err != nil {
+		return db.Error(err)
+	}
+	in, err := fromRow(row)
+	if err != nil {
+		return err
+	}
+	if err = i.log(ctx, tx, repository.AdminLogActionUpdate, in, admin, metadata); err != nil {
+		return err
+	}
+	return i.changed(ctx, tx, in, false)
+}
+
+// newSetupCode makes a setup code, kept until it is exchanged or expires.
+func (i *Instance) newSetupCode(ctx context.Context, sc setupCode) (string, error) {
+	code := randomToken(secretBytes)
+	if err := i.cache.Set(ctx, setupCodeKey(code), sc, SetupCodeLifetime); err != nil {
+		return "", fmt.Errorf("failed to keep a setup code: %w", err)
+	}
+	return code, nil
 }
 
 // setupCodeKey is the cache key of a setup code: its hash, so the cache

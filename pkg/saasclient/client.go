@@ -26,8 +26,22 @@ var (
 	// a plan still has workspaces, a workspace was deleted too long ago to
 	// restore, or the same thing was created at the same time.
 	ErrConflict = errors.New("conflict")
-	// ErrPlanQuota is a 403 PlanQuota: the plan has no room for the owner.
-	ErrPlanQuota = errors.New("the plan has no room for the owner")
+	// ErrPlanQuota is a 403 PlanQuota: the plan has no room for the owner,
+	// or the workspace has as many integrations as it may.
+	ErrPlanQuota = errors.New("the plan has no room left")
+	// ErrIntegrationsOff is a 403 IntegrationsOff: integrations are off on
+	// the instance, in the workspace's plan, or because an admin of the
+	// workspace turned them off. [APIError.Details] names which: instance,
+	// plan or workspace.
+	ErrIntegrationsOff = errors.New("integrations are off")
+	// ErrManifest is a 422 ManifestUnreachable or InvalidManifest: the
+	// integration's manifest can't be read, or isn't valid. It is an
+	// ErrInvalid too.
+	ErrManifest = errors.New("the integration's manifest can't be used")
+	// ErrSetupFailed is a 502 IntegrationSetupFailed: the integration is in
+	// the workspace, but did not confirm its setup. The same call tries it
+	// again.
+	ErrSetupFailed = errors.New("the integration's setup failed")
 	// ErrInvalid is a 422: an invalid field, see [APIError.Fields].
 	ErrInvalid = errors.New("invalid request")
 	// ErrUnauthorized is a 401: the instance refused the token (an unknown
@@ -64,7 +78,8 @@ func (e *APIError) Error() string {
 }
 
 // Is matches the error with ErrDisabled, ErrNotFound, ErrConflict,
-// ErrPlanQuota, ErrInvalid and ErrUnauthorized.
+// ErrPlanQuota, ErrIntegrationsOff, ErrManifest, ErrSetupFailed, ErrInvalid and
+// ErrUnauthorized.
 func (e *APIError) Is(target error) bool {
 	switch target {
 	case ErrDisabled:
@@ -75,6 +90,12 @@ func (e *APIError) Is(target error) bool {
 		return e.Status == http.StatusConflict
 	case ErrPlanQuota:
 		return e.Status == http.StatusForbidden && e.Type == "PlanQuota"
+	case ErrIntegrationsOff:
+		return e.Status == http.StatusForbidden && e.Type == "IntegrationsOff"
+	case ErrManifest:
+		return e.Type == "ManifestUnreachable" || e.Type == "InvalidManifest"
+	case ErrSetupFailed:
+		return e.Type == "IntegrationSetupFailed"
 	case ErrInvalid:
 		return e.Status == http.StatusUnprocessableEntity
 	case ErrUnauthorized:

@@ -98,6 +98,27 @@ Admins cannot manage a bot as a person (admin rights, names, picture, invitation
 
 `RotateSecret` drops the secret and tokens at once: the integration stops until it is set up again. `Remove` drops them too, and removes its bot from the workspace.
 
+### Without a browser
+
+`Put(ctx, workspace, manifestURL)` has an integration in place and set up in a workspace that a [SaaS manages](../saas/README.md#integrations), without an admin. It may be called again safely:
+
+| The workspace                 | What `Put` does                                                            |
+|-------------------------------|----------------------------------------------------------------------------|
+| Does not have it              | Adds it, with the scopes and events its manifest asks for, then sets it up |
+| Has it, waiting for its setup | Sets it up                                                                 |
+| Has it, active                | Nothing, even while integrations are off                                   |
+| Removed it (`RemovedAt`)      | Nothing: an admin removed it, `Put` never brings it back                   |
+
+Nobody is behind it: `added_by` and the actor of its admin log entries are null. The workspace switch is turned on when nobody ever set it; an admin who turned it off keeps it off (`ErrUnavailable`), which is why the setting is registered with [`KeepDefault`](../workspacesettings/README.md). The errors are those of `Preview`, and `ErrSetupFailed` (a `*SetupError`). Two calls at once add it once.
+
+To set it up, the server posts to the `setup_url` a JSON object of what the browser brings (`code`, `installation`, `api_url`, `return_url`), as a webhook: https and public addresses only (anywhere with `integrations.allow_local`, whatever `integrations.allow_private_webhooks` says), no redirect followed, 10 seconds at most. The integration calls `Exchange` before it answers, so nothing is locked meanwhile. Only a `204`, with the code exchanged, is a success. Otherwise the integration may not have kept its credentials, and the setup is undone, even when the caller is gone:
+
+- the code no longer works, not even for an exchange under way;
+- the credentials that code gave are dropped, and the integration waits for its setup again (`setup_pending`): the next `Put` runs it;
+- the setup an admin finished meanwhile stays: undoing compares the client secret, which the exchange of such a code derives from the code and `SETTINGS_KEY` rather than drawing it.
+
+The code never replaces a setup already done: of two calls that set an integration up at once, one succeeds and the other fails with `ErrSetupFailed`, and calling again finds it active. While a call waits for the integration's answer, another one may find it active, before the first undoes it.
+
 ### Settings
 
 An integration with a `settings_url` has settings of its own, on its site, which a workspace admin opens from BusyPeople:
@@ -404,7 +425,7 @@ Declared in [metrics.go](metrics.go).
 
 ### Local integrations
 
-Someone developing an integration runs it on their machine, next to a development server: `integrations.allow_local` lets that server take it. Its manifest URL and the manifest's URLs may then be `http`, and the manifest, logo and webhooks reach any address, loopback and private ones included (`ManifestFetcher` uses [`oauth.NewLocalHTTPFetcher`](../oauth/README.md#clients); webhooks go out with `ReachLocal`). Nothing else changes: the setup, tokens and events work as in production. The setting is read at each fetch and delivery. Never turn it on for an instance others use: any workspace admin could make the server call its own network. Integrations added meanwhile keep their http URLs once it is off: their manifest refresh then fails (a warning), and their webhooks too.
+Someone developing an integration runs it on their machine, next to a development server: `integrations.allow_local` lets that server take it. Its manifest URL and the manifest's URLs may then be `http`, and the manifest, logo, webhooks and setups [without a browser](#without-a-browser) reach any address, loopback and private ones included (`ManifestFetcher` uses [`oauth.NewLocalHTTPFetcher`](../oauth/README.md#clients); webhooks go out with `ReachLocal`). Nothing else changes: the setup, tokens and events work as in production. The setting is read at each fetch and delivery. Never turn it on for an instance others use: any workspace admin could make the server call its own network. Integrations added meanwhile keep their http URLs once it is off: their manifest refresh then fails (a warning), and their webhooks too.
 
 ## Events to the web app
 
@@ -427,8 +448,8 @@ Each change publishes an `IntegrationChanged` [broker](../broker/README.md) mess
 | `Pages`                                               | Pages as a bot sees them, and the folder of an integration that writes pages, kept in sync at each change of it ([botviews](botviews/README.md))             |
 | `CalendarEvents`                                      | Calendar events as a bot sees them ([botviews](botviews/README.md))                                                                                          |
 | `Fetcher`                                             | Manifests and logos (`oauth.HTTPFetcher`)                                                                                                                    |
-| `WebhookSender`                                       | Posts the webhooks (`HTTPWebhookSender`)                                                                                                                     |
-| `settings.SensitiveKey`                               | Derives the signing secrets                                                                                                                                  |
+| `WebhookSender`                                       | Posts the webhooks and the setups [without a browser](#without-a-browser) (`HTTPWebhookSender`)                                                               |
+| `settings.SensitiveKey`                               | Derives the signing secrets, and the client secrets of the setups without a browser                                                                          |
 | `PublicURL`                                           | `REST_PUBLIC_URL` without its trailing slash, for the API and token URLs (provided by the [integrations resource](../rest/resources/integrations/README.md)) |
 | [`cachestore.Storer`](../cachestore/README.md)        | Setup and settings codes, call counts; whether a workspace has integrations                                                                                  |
 | [`db.Handler`](../db/README.md)                       | Integrations, their tokens, calls, events and deliveries                                                                                                     |

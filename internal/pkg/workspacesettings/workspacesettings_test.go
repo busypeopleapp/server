@@ -430,6 +430,43 @@ func TestInstance_SetTx(t *testing.T) {
 	})
 }
 
+func TestInstance_SetIfUnset(t *testing.T) {
+	ws := types.NewIDV7Random()
+	set := func(t *testing.T, i *workspacesettings.Instance, m *mocks, value string) (string, error) {
+		t.Helper()
+		m.write.ExpectBegin()
+		tx, err := m.write.Begin(t.Context())
+		require.NoError(t, err)
+		return i.SetIfUnset(t.Context(), tx, ws, keptKey, value)
+	}
+	for name, inserted := range map[string]bool{"never set": true, "set already: kept, and not logged": false} {
+		t.Run(name, func(t *testing.T) {
+			i, m := getInstance(t)
+			stored := "false"
+			if inserted {
+				stored = "true"
+				m.adminLogs.On("Create", mock.Anything, mock.MatchedBy(func(p adminlogs.CreateParams) bool {
+					return p.SubjectID == ws.String() && p.Admin == nil &&
+						p.Metadata["setting"] == string(keptKey) && p.Metadata["value"] == "true"
+				}), mock.Anything).Return(&adminlogs.AdminLog{}, nil).Once()
+			}
+			m.write.MatchExpectationsInOrder(false)
+			m.write.ExpectQuery("-- name: InsertWorkspaceSetting").WithArgs(ws, string(keptKey), "true").
+				WillReturnRows(pgxmock.NewRows([]string{"value", "inserted"}).AddRow(stored, inserted))
+			got, err := set(t, i, m, "true")
+			require.NoError(t, err)
+			assert.Equal(t, stored, got)
+			require.NoError(t, m.write.ExpectationsWereMet())
+		})
+	}
+
+	t.Run("an invalid value", func(t *testing.T) {
+		i, m := getInstance(t)
+		_, err := set(t, i, m, "maybe")
+		require.ErrorIs(t, err, workspacesettings.ErrInvalidValue)
+	})
+}
+
 func TestInstance_Forget(t *testing.T) {
 	i, m := getInstance(t)
 	ws := types.NewIDV7Random()

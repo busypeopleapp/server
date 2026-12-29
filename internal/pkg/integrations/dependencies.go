@@ -107,7 +107,7 @@ type Workspaces interface {
 	BuildLink(ctx context.Context, workspace types.NullIDV7, relativeLink string, tx ...pgx.Tx) (string, error)
 }
 
-// WebhookSender posts the webhooks: to public addresses only, unless
+// WebhookSender posts the webhooks, and the setups without a browser: to public addresses only, unless
 // allowPrivate. It answers the status of the answer, or why there was
 // none.
 type WebhookSender interface {
@@ -120,4 +120,13 @@ type WorkspaceSettings interface {
 	Bool(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (bool, error)
 	Int(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (int64, error)
 	MemberLocale(ctx context.Context, workspace types.IDV7, locale string) (repository.Locale, error)
+	Customized(ctx context.Context, workspace types.IDV7, key workspacesettings.Key) (bool, error)
+	SetIfUnset(
+		ctx context.Context,
+		tx pgx.Tx,
+		workspace types.IDV7,
+		key workspacesettings.Key,
+		value string,
+	) (string, error)
+	Forget(ctx context.Context, workspace types.IDV7)
 }

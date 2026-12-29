@@ -3048,6 +3048,7 @@ const (
 	GuestLinkUnavailable         ResterrorsErrorType = "GuestLinkUnavailable"
 	GuestSessionInvalid          ResterrorsErrorType = "GuestSessionInvalid"
 	IntegrationScope             ResterrorsErrorType = "IntegrationScope"
+	IntegrationSetupFailed       ResterrorsErrorType = "IntegrationSetupFailed"
 	IntegrationsOff              ResterrorsErrorType = "IntegrationsOff"
 	InvalidDocumentContent       ResterrorsErrorType = "InvalidDocumentContent"
 	InvalidManifest              ResterrorsErrorType = "InvalidManifest"
@@ -3203,6 +3204,8 @@ func (e ResterrorsErrorType) Valid() bool {
 	case GuestSessionInvalid:
 		return true
 	case IntegrationScope:
+		return true
+	case IntegrationSetupFailed:
 		return true
 	case IntegrationsOff:
 		return true
@@ -3366,6 +3369,27 @@ func (e SaasExcessOutputKind) Valid() bool {
 	case Limit:
 		return true
 	case Quota:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SaasIntegrationOutputState.
+const (
+	SaasIntegrationOutputStateActive       SaasIntegrationOutputState = "active"
+	SaasIntegrationOutputStateRemoved      SaasIntegrationOutputState = "removed"
+	SaasIntegrationOutputStateSetupPending SaasIntegrationOutputState = "setup_pending"
+)
+
+// Valid indicates whether the value is a known member of the SaasIntegrationOutputState enum.
+func (e SaasIntegrationOutputState) Valid() bool {
+	switch e {
+	case SaasIntegrationOutputStateActive:
+		return true
+	case SaasIntegrationOutputStateRemoved:
+		return true
+	case SaasIntegrationOutputStateSetupPending:
 		return true
 	default:
 		return false
@@ -13628,6 +13652,24 @@ type SaasExcessOutput struct {
 // SaasExcessOutputKind What of the plan it exceeds: a quota, a feature it leaves out, or a limit
 type SaasExcessOutputKind string
 
+// SaasIntegrationOutput defines model for saasIntegrationOutput.
+type SaasIntegrationOutput struct {
+	// Id Identifier of the integration in the workspace
+	Id openapi_types.UUID `json:"id"`
+
+	// ManifestUrl URL of its manifest
+	ManifestUrl string `json:"manifest_url"`
+
+	// Name Name of the integration
+	Name string `json:"name"`
+
+	// State active (in place and set up), setup_pending (waiting for its setup) or removed (an admin of the workspace removed it: it is never brought back)
+	State SaasIntegrationOutputState `json:"state"`
+}
+
+// SaasIntegrationOutputState active (in place and set up), setup_pending (waiting for its setup) or removed (an admin of the workspace removed it: it is never brought back)
+type SaasIntegrationOutputState string
+
 // SaasPlanCheckInput defines model for saasPlanCheckInput.
 type SaasPlanCheckInput struct {
 	// Plan Identifier in the SaaS of the plan to check, put first
@@ -13683,6 +13725,12 @@ type SaasPlanOutput struct {
 
 	// Users Maximum number of users (null = unlimited)
 	Users *int64 `json:"users"`
+}
+
+// SaasPutIntegrationInput defines model for saasPutIntegrationInput.
+type SaasPutIntegrationInput struct {
+	// ManifestUrl URL of the integration's manifest
+	ManifestUrl string `json:"manifest_url"`
 }
 
 // SaasPutPlanInput defines model for saasPutPlanInput.
@@ -16833,6 +16881,9 @@ type Error404NoSuchRequestOrItExpired = ResterrorsError
 // Error404NoSuchWorkspace defines model for error404NoSuchWorkspace.
 type Error404NoSuchWorkspace = ResterrorsError
 
+// Error404NoSuchWorkspaceOrItIsDeleted defines model for error404NoSuchWorkspaceOrItIsDeleted.
+type Error404NoSuchWorkspaceOrItIsDeleted = ResterrorsError
+
 // Error404NoSuchWorkspaceOrTheUserIsNotOneOfItsMembers defines model for error404NoSuchWorkspaceOrTheUserIsNotOneOfItsMembers.
 type Error404NoSuchWorkspaceOrTheUserIsNotOneOfItsMembers = ResterrorsError
 
@@ -16952,6 +17003,9 @@ type Error422Paginated = ResterrorsError
 
 // Error422StorageNameIsInvalid defines model for error422StorageNameIsInvalid.
 type Error422StorageNameIsInvalid = ResterrorsError
+
+// Error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems defines model for error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems.
+type Error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems = ResterrorsError
 
 // Error422TheUserIsNotAMemberOfThisWorkspace defines model for error422TheUserIsNotAMemberOfThisWorkspace.
 type Error422TheUserIsNotAMemberOfThisWorkspace = ResterrorsError
@@ -20775,6 +20829,9 @@ type SaasPlansExternalIdPutJSONRequestBody = SaasPutPlanInput
 
 // SaasWorkspacesExternalIdPutJSONRequestBody defines body for SaasWorkspacesExternalIdPut for application/json ContentType.
 type SaasWorkspacesExternalIdPutJSONRequestBody = SaasPutWorkspaceInput
+
+// SaasWorkspacesExternalIdIntegrationsPutJSONRequestBody defines body for SaasWorkspacesExternalIdIntegrationsPut for application/json ContentType.
+type SaasWorkspacesExternalIdIntegrationsPutJSONRequestBody = SaasPutIntegrationInput
 
 // SaasWorkspacesExternalIdPlanCheckPostJSONRequestBody defines body for SaasWorkspacesExternalIdPlanCheckPost for application/json ContentType.
 type SaasWorkspacesExternalIdPlanCheckPostJSONRequestBody = SaasPlanCheckInput
@@ -25477,6 +25534,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /saas/workspaces/{external_id} (the `SaasWorkspacesExternalIdPut` operationId).
 	SaasWorkspacesExternalIdPut(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, body SaasWorkspacesExternalIdPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SaasWorkspacesExternalIdIntegrationsPutWithBody Put an integration in a SaaS workspace
+	//
+	// Add the integration of this manifest to the workspace the SaaS manages under this identifier, with the scopes and events it asks for, and set it up without an admin's browser: the instance posts the setup code to the integration. Integrations are turned on in the workspace when nobody ever set it; an admin who turned them off keeps them off. Sending it again is safe: it only sets up an integration that still waits for it, and never brings back one that an admin removed.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /saas/workspaces/{external_id}/integrations (the `SaasWorkspacesExternalIdIntegrationsPut` operationId).
+	SaasWorkspacesExternalIdIntegrationsPutWithBody(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SaasWorkspacesExternalIdIntegrationsPut Put an integration in a SaaS workspace
+	//
+	// Add the integration of this manifest to the workspace the SaaS manages under this identifier, with the scopes and events it asks for, and set it up without an admin's browser: the instance posts the setup code to the integration. Integrations are turned on in the workspace when nobody ever set it; an admin who turned them off keeps them off. Sending it again is safe: it only sets up an integration that still waits for it, and never brings back one that an admin removed.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /saas/workspaces/{external_id}/integrations (the `SaasWorkspacesExternalIdIntegrationsPut` operationId).
+	SaasWorkspacesExternalIdIntegrationsPut(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, body SaasWorkspacesExternalIdIntegrationsPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SaasWorkspacesExternalIdPlanCheckPostWithBody Check a plan for a SaaS workspace
 	//
@@ -36765,6 +36840,44 @@ func (c *Client) SaasWorkspacesExternalIdPutWithBody(ctx context.Context, extern
 // Corresponds with PUT /saas/workspaces/{external_id} (the `SaasWorkspacesExternalIdPut` operationId).
 func (c *Client) SaasWorkspacesExternalIdPut(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, body SaasWorkspacesExternalIdPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSaasWorkspacesExternalIdPutRequest(c.Server, externalId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SaasWorkspacesExternalIdIntegrationsPutWithBody Put an integration in a SaaS workspace
+//
+// Add the integration of this manifest to the workspace the SaaS manages under this identifier, with the scopes and events it asks for, and set it up without an admin's browser: the instance posts the setup code to the integration. Integrations are turned on in the workspace when nobody ever set it; an admin who turned them off keeps them off. Sending it again is safe: it only sets up an integration that still waits for it, and never brings back one that an admin removed.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /saas/workspaces/{external_id}/integrations (the `SaasWorkspacesExternalIdIntegrationsPut` operationId).
+func (c *Client) SaasWorkspacesExternalIdIntegrationsPutWithBody(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSaasWorkspacesExternalIdIntegrationsPutRequestWithBody(c.Server, externalId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SaasWorkspacesExternalIdIntegrationsPut Put an integration in a SaaS workspace
+//
+// Add the integration of this manifest to the workspace the SaaS manages under this identifier, with the scopes and events it asks for, and set it up without an admin's browser: the instance posts the setup code to the integration. Integrations are turned on in the workspace when nobody ever set it; an admin who turned them off keeps them off. Sending it again is safe: it only sets up an integration that still waits for it, and never brings back one that an admin removed.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /saas/workspaces/{external_id}/integrations (the `SaasWorkspacesExternalIdIntegrationsPut` operationId).
+func (c *Client) SaasWorkspacesExternalIdIntegrationsPut(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, body SaasWorkspacesExternalIdIntegrationsPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSaasWorkspacesExternalIdIntegrationsPutRequest(c.Server, externalId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -63502,6 +63615,53 @@ func NewSaasWorkspacesExternalIdPutRequestWithBody(server string, externalId Wor
 	return req, nil
 }
 
+// NewSaasWorkspacesExternalIdIntegrationsPutRequest calls the generic SaasWorkspacesExternalIdIntegrationsPut builder with application/json body
+func NewSaasWorkspacesExternalIdIntegrationsPutRequest(server string, externalId WorkspaceInTheSaaSIdPath, body SaasWorkspacesExternalIdIntegrationsPutJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSaasWorkspacesExternalIdIntegrationsPutRequestWithBody(server, externalId, "application/json", bodyReader)
+}
+
+// NewSaasWorkspacesExternalIdIntegrationsPutRequestWithBody constructs an http.Request for the SaasWorkspacesExternalIdIntegrationsPut method, with any body, and a specified content type
+func NewSaasWorkspacesExternalIdIntegrationsPutRequestWithBody(server string, externalId WorkspaceInTheSaaSIdPath, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "external_id", externalId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/saas/workspaces/" + pathParam0 + "/integrations"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewSaasWorkspacesExternalIdPlanCheckPostRequest calls the generic SaasWorkspacesExternalIdPlanCheckPost builder with application/json body
 func NewSaasWorkspacesExternalIdPlanCheckPostRequest(server string, externalId WorkspaceInTheSaaSIdPath, body SaasWorkspacesExternalIdPlanCheckPostJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -74321,6 +74481,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /saas/workspaces/{external_id} (the `SaasWorkspacesExternalIdPut` operationId).
 	SaasWorkspacesExternalIdPutWithResponse(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, body SaasWorkspacesExternalIdPutJSONRequestBody, reqEditors ...RequestEditorFn) (*SaasWorkspacesExternalIdPutResponse, error)
+
+	// SaasWorkspacesExternalIdIntegrationsPutWithBodyWithResponse Put an integration in a SaaS workspace
+	//
+	// Add the integration of this manifest to the workspace the SaaS manages under this identifier, with the scopes and events it asks for, and set it up without an admin's browser: the instance posts the setup code to the integration. Integrations are turned on in the workspace when nobody ever set it; an admin who turned them off keeps them off. Sending it again is safe: it only sets up an integration that still waits for it, and never brings back one that an admin removed.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /saas/workspaces/{external_id}/integrations (the `SaasWorkspacesExternalIdIntegrationsPut` operationId).
+	SaasWorkspacesExternalIdIntegrationsPutWithBodyWithResponse(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SaasWorkspacesExternalIdIntegrationsPutResponse, error)
+
+	// SaasWorkspacesExternalIdIntegrationsPutWithResponse Put an integration in a SaaS workspace
+	//
+	// Add the integration of this manifest to the workspace the SaaS manages under this identifier, with the scopes and events it asks for, and set it up without an admin's browser: the instance posts the setup code to the integration. Integrations are turned on in the workspace when nobody ever set it; an admin who turned them off keeps them off. Sending it again is safe: it only sets up an integration that still waits for it, and never brings back one that an admin removed.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /saas/workspaces/{external_id}/integrations (the `SaasWorkspacesExternalIdIntegrationsPut` operationId).
+	SaasWorkspacesExternalIdIntegrationsPutWithResponse(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, body SaasWorkspacesExternalIdIntegrationsPutJSONRequestBody, reqEditors ...RequestEditorFn) (*SaasWorkspacesExternalIdIntegrationsPutResponse, error)
 
 	// SaasWorkspacesExternalIdPlanCheckPostWithBodyWithResponse Check a plan for a SaaS workspace
 	//
@@ -101710,7 +101888,7 @@ type IntegrationsPreviewPostResponse struct {
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *ResterrorsError
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *ResterrorsError
+	JSON422 *Error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems
 	// JSON426 the response for an HTTP 426 `application/json` response
 	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -101745,7 +101923,7 @@ func (r IntegrationsPreviewPostResponse) GetJSON409() *ResterrorsError {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r IntegrationsPreviewPostResponse) GetJSON422() *ResterrorsError {
+func (r IntegrationsPreviewPostResponse) GetJSON422() *Error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems {
 	return r.JSON422
 }
 
@@ -115335,6 +115513,117 @@ func (r SaasWorkspacesExternalIdPutResponse) ContentType() string {
 	return ""
 }
 
+type SaasWorkspacesExternalIdIntegrationsPutResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SaasIntegrationOutput
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *SaasIntegrationOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ResterrorsError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404NoSuchWorkspaceOrItIsDeleted
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *ResterrorsError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON200() *SaasIntegrationOutput {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON201() *SaasIntegrationOutput {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON403() *ResterrorsError {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON404() *Error404NoSuchWorkspaceOrItIsDeleted {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON422() *Error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON502() *ResterrorsError {
+	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SaasWorkspacesExternalIdIntegrationsPutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SaasWorkspacesExternalIdPlanCheckPostResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -115345,7 +115634,7 @@ type SaasWorkspacesExternalIdPlanCheckPostResponse struct {
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *Error403TheSaaSAPIIsDisabledOnThisInstanceSaaSDisabled
 	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *ResterrorsError
+	JSON404 *Error404NoSuchWorkspaceOrItIsDeleted
 	// JSON408 the response for an HTTP 408 `application/json` response
 	JSON408 *Error408
 	// JSON422 the response for an HTTP 422 `application/json` response
@@ -115374,7 +115663,7 @@ func (r SaasWorkspacesExternalIdPlanCheckPostResponse) GetJSON403() *Error403The
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r SaasWorkspacesExternalIdPlanCheckPostResponse) GetJSON404() *ResterrorsError {
+func (r SaasWorkspacesExternalIdPlanCheckPostResponse) GetJSON404() *Error404NoSuchWorkspaceOrItIsDeleted {
 	return r.JSON404
 }
 
@@ -134989,6 +135278,36 @@ func (c *ClientWithResponses) SaasWorkspacesExternalIdPutWithResponse(ctx contex
 		return nil, err
 	}
 	return ParseSaasWorkspacesExternalIdPutResponse(rsp)
+}
+
+// SaasWorkspacesExternalIdIntegrationsPutWithBodyWithResponse Put an integration in a SaaS workspace
+//
+// Add the integration of this manifest to the workspace the SaaS manages under this identifier, with the scopes and events it asks for, and set it up without an admin's browser: the instance posts the setup code to the integration. Integrations are turned on in the workspace when nobody ever set it; an admin who turned them off keeps them off. Sending it again is safe: it only sets up an integration that still waits for it, and never brings back one that an admin removed.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /saas/workspaces/{external_id}/integrations (the `SaasWorkspacesExternalIdIntegrationsPut` operationId).
+func (c *ClientWithResponses) SaasWorkspacesExternalIdIntegrationsPutWithBodyWithResponse(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SaasWorkspacesExternalIdIntegrationsPutResponse, error) {
+	rsp, err := c.SaasWorkspacesExternalIdIntegrationsPutWithBody(ctx, externalId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSaasWorkspacesExternalIdIntegrationsPutResponse(rsp)
+}
+
+// SaasWorkspacesExternalIdIntegrationsPutWithResponse Put an integration in a SaaS workspace
+//
+// Add the integration of this manifest to the workspace the SaaS manages under this identifier, with the scopes and events it asks for, and set it up without an admin's browser: the instance posts the setup code to the integration. Integrations are turned on in the workspace when nobody ever set it; an admin who turned them off keeps them off. Sending it again is safe: it only sets up an integration that still waits for it, and never brings back one that an admin removed.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /saas/workspaces/{external_id}/integrations (the `SaasWorkspacesExternalIdIntegrationsPut` operationId).
+func (c *ClientWithResponses) SaasWorkspacesExternalIdIntegrationsPutWithResponse(ctx context.Context, externalId WorkspaceInTheSaaSIdPath, body SaasWorkspacesExternalIdIntegrationsPutJSONRequestBody, reqEditors ...RequestEditorFn) (*SaasWorkspacesExternalIdIntegrationsPutResponse, error) {
+	rsp, err := c.SaasWorkspacesExternalIdIntegrationsPut(ctx, externalId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSaasWorkspacesExternalIdIntegrationsPutResponse(rsp)
 }
 
 // SaasWorkspacesExternalIdPlanCheckPostWithBodyWithResponse Check a plan for a SaaS workspace
@@ -160221,7 +160540,7 @@ func ParseIntegrationsPreviewPostResponse(rsp *http.Response) (*IntegrationsPrev
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ResterrorsError
+		var dest Error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -172820,6 +173139,102 @@ func ParseSaasWorkspacesExternalIdPutResponse(rsp *http.Response) (*SaasWorkspac
 	return response, nil
 }
 
+// ParseSaasWorkspacesExternalIdIntegrationsPutResponse parses an HTTP response from a SaasWorkspacesExternalIdIntegrationsPutWithResponse call
+func ParseSaasWorkspacesExternalIdIntegrationsPutResponse(rsp *http.Response) (*SaasWorkspacesExternalIdIntegrationsPutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SaasWorkspacesExternalIdIntegrationsPutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SaasIntegrationOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest SaasIntegrationOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404NoSuchWorkspaceOrItIsDeleted
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422TheManifestCouldNotBeFetchedManifestUnreachableOrIsInvalidInvalidManifestItsDetailsNamingTheProblems
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSaasWorkspacesExternalIdPlanCheckPostResponse parses an HTTP response from a SaasWorkspacesExternalIdPlanCheckPostWithResponse call
 func ParseSaasWorkspacesExternalIdPlanCheckPostResponse(rsp *http.Response) (*SaasWorkspacesExternalIdPlanCheckPostResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -172856,7 +173271,7 @@ func ParseSaasWorkspacesExternalIdPlanCheckPostResponse(rsp *http.Response) (*Sa
 		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ResterrorsError
+		var dest Error404NoSuchWorkspaceOrItIsDeleted
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

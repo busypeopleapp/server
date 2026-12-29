@@ -210,8 +210,11 @@ func registerWorkspaceSettings() {
 	}
 	if err := workspacesettings.Register(
 		workspacesettings.RegisterParams{
-			Key:         WorkspaceEnabled,
-			Default:     false,
+			Key:     WorkspaceEnabled,
+			Default: false,
+			// Off by an admin's choice, a SaaS does not turn it on
+			// ([Instance.Put]).
+			KeepDefault: true,
 			Feature:     PlanFeature,
 			CapCategory: SettingsCategory,
 			CapKey:      SettingsEnabled,

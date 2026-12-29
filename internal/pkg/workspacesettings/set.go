@@ -101,6 +101,42 @@ func (i *Instance) SetTx(
 	return nil
 }
 
+// SetIfUnset sets a setting nobody ever set in the workspace, in the caller's
+// transaction, and answers its stored value: another one when it was set
+// already, which stays. For a setting with [RegisterParams.KeepDefault], whose
+// default may be a choice. No admin is behind the change in the admin log.
+// Once it is committed, the caller drops the cached settings with
+// [Instance.Forget].
+func (i *Instance) SetIfUnset(
+	ctx context.Context,
+	tx pgx.Tx,
+	workspace types.IDV7,
+	key Key,
+	value string,
+) (string, error) {
+	c, err := i.normalize(ctx, workspace, Change{Key: key, Value: &value})
+	if err != nil {
+		return "", err
+	}
+	if c.Value == nil {
+		return value, nil
+	}
+	stored, err := i.db.Write().GetRepository().WithTx(tx).InsertWorkspaceSetting(
+		ctx, &repository.InsertWorkspaceSettingParams{Workspace: workspace, Key: string(key), Value: *c.Value})
+	if err != nil {
+		i.logger.Warn("failed to write workspace setting", zap.Error(err))
+		return "", db.Error(err)
+	}
+	if !stored.Inserted {
+		return stored.Value, nil
+	}
+	if err = i.log(ctx, tx, workspace, key, *c.Value, nil); err != nil {
+		return "", err
+	}
+	ChangesTotal.Inc(string(key))
+	return stored.Value, nil
+}
+
 // Forget drops the cached settings of a workspace.
 func (i *Instance) Forget(ctx context.Context, workspace types.IDV7) {
 	i.store.Delete(ctx, cacheKey(workspace.String()))
@@ -143,15 +179,30 @@ func (i *Instance) write(
 			i.logger.Warn("failed to write workspace setting", zap.Error(err))
 			return db.Error(err)
 		}
-		if _, err = i.adminLogs.Create(ctx, adminlogs.CreateParams{
-			Admin:       actor,
-			Action:      repository.AdminLogActionUpdate,
-			SubjectType: repository.AdminLogSubjectTypeWorkspace,
-			SubjectID:   workspace.String(),
-			Metadata:    map[string]string{"setting": string(c.Key), "value": value},
-		}, tx); err != nil {
-			return fmt.Errorf("failed to record the setting change: %w", err)
+		if err = i.log(ctx, tx, workspace, c.Key, value, actor); err != nil {
+			return err
 		}
+	}
+	return nil
+}
+
+// log writes the admin log entry of a change, value empty for a reset.
+func (i *Instance) log(
+	ctx context.Context,
+	tx pgx.Tx,
+	workspace types.IDV7,
+	key Key,
+	value string,
+	actor *types.IDV7,
+) error {
+	if _, err := i.adminLogs.Create(ctx, adminlogs.CreateParams{
+		Admin:       actor,
+		Action:      repository.AdminLogActionUpdate,
+		SubjectType: repository.AdminLogSubjectTypeWorkspace,
+		SubjectID:   workspace.String(),
+		Metadata:    map[string]string{"setting": string(key), "value": value},
+	}, tx); err != nil {
+		return fmt.Errorf("failed to record the setting change: %w", err)
 	}
 	return nil
 }
