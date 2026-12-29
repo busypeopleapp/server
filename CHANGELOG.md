@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Ci
+- run CodeQL once a day ([#80](https://github.com/busypeopleapp/server/issues/80)) ([cec63ca](https://github.com/busypeopleapp/server/commit/cec63ca35a5d352d44c06a90ae134688c5627d39))
 - scan the generated code with CodeQL too ([#79](https://github.com/busypeopleapp/server/issues/79)) ([2bd63c5](https://github.com/busypeopleapp/server/commit/2bd63c5b9c2716d60eed354aacda715f96c102ad))
 
 ### Fix
