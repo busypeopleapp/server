@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fix
+
+#### foundation
+- read int parameters at their own size ([#82](https://github.com/busypeopleapp/server/issues/82)) ([38737af](https://github.com/busypeopleapp/server/commit/38737af6c086cc90b7e5a64a1ef0db2f36c78f7b))
+
+
 <a name="v1.18.0"></a>
 
 ## [v1.18.0] - 2026-12-29
