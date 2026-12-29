@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### documentation
+- keep asking for the calls of a bot that starts, server by server ([#77](https://github.com/busypeopleapp/server/issues/77)) ([69798c4](https://github.com/busypeopleapp/server/commit/69798c4888af8b5661c13a2966840ad5ce0a39bf))
+
+#### foundation
+- keep asking for the calls of a bot that starts, server by server ([#77](https://github.com/busypeopleapp/server/issues/77)) ([69798c4](https://github.com/busypeopleapp/server/commit/69798c4888af8b5661c13a2966840ad5ce0a39bf))
+
+
 <a name="v1.16.0"></a>
 
 ## [v1.16.0] - 2026-12-29
