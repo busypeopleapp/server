@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.18.0"></a>
+
+## [v1.18.0] - 2026-12-29
+
 ### Ci
 - run CodeQL once a day ([#80](https://github.com/busypeopleapp/server/issues/80)) ([cec63ca](https://github.com/busypeopleapp/server/commit/cec63ca35a5d352d44c06a90ae134688c5627d39))
 - scan the generated code with CodeQL too ([#79](https://github.com/busypeopleapp/server/issues/79)) ([2bd63c5](https://github.com/busypeopleapp/server/commit/2bd63c5b9c2716d60eed354aacda715f96c102ad))
@@ -33,7 +37,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### foundation
 - keep errors, guest answers and sessions out of the browsers' caches ([#78](https://github.com/busypeopleapp/server/issues/78)) ([b430022](https://github.com/busypeopleapp/server/commit/b43002209f85c44b6ddd96de490cf355f93c811d))
-
 
 <a name="v1.17.0"></a>
 
@@ -650,7 +653,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.18.0...HEAD
+[v1.18.0]: https://github.com/busypeopleapp/server/compare/v1.17.0...v1.18.0
 [v1.17.0]: https://github.com/busypeopleapp/server/compare/v1.16.0...v1.17.0
 [v1.16.0]: https://github.com/busypeopleapp/server/compare/v1.15.0...v1.16.0
 [v1.15.0]: https://github.com/busypeopleapp/server/compare/v1.14.0...v1.15.0
