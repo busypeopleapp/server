@@ -68,8 +68,9 @@ func (r *Resources) memberBotOutput(in integrations.Integration, on bool, loc re
 		Removed:          in.RemovedAt != nil,
 		CanMessage: on && in.RemovedAt == nil && in.SetUp &&
 			integrations.Grants(in.Manifest.Scopes, integrations.ScopeChatsWrite),
-		Mentionable:  on && in.Mentionable(),
-		CanJoinCalls: on && in.CanJoinCalls(),
+		Mentionable:         on && in.Mentionable(),
+		CanJoinCalls:        on && in.CanJoinCalls(),
+		DirectChatsReadOnly: in.OnlySends(),
 	}
 	if p := in.LogoPath(); p != "" {
 		out.LogoURL = new(r.publicURL + p)

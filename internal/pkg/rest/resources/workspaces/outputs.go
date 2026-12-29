@@ -115,23 +115,24 @@ type WorkspaceMemberOutput struct {
 
 // MemberBotOutput is the integration behind a bot member.
 type MemberBotOutput struct {
-	Integration      types.IDV7                `json:"integration"       validate:"required" description:"Identifier of the integration"`
-	Handle           string                    `json:"handle"            validate:"required" description:"How people mention the bot, without the @"`
-	Summary          string                    `json:"summary"                               description:"A one-line tagline of the integration, in the request's locale, else in English; empty without one"`
-	Description      string                    `json:"description"                           description:"What the integration does, from its manifest, in the request's locale, else in English"`
-	HomepageURL      string                    `json:"homepage_url"                          description:"The integration's site, empty without one"`
-	DocumentationURL string                    `json:"documentation_url"                     description:"How to use the integration, empty without one"`
-	TermsURL         string                    `json:"terms_url"                             description:"The integration's terms of service, empty for one added before manifests had to name them"`
-	PrivacyURL       string                    `json:"privacy_url"                           description:"The integration's privacy policy, empty for one added before manifests had to name it"`
-	Publisher        *MemberBotPublisherOutput `json:"publisher"                             description:"Who publishes the integration; null for one added before manifests had to name one"`
-	Support          *MemberBotSupportOutput   `json:"support"                               description:"Where to get help with the integration; null for one added before manifests had to name one"`
-	LogoURL          *string                   `json:"logo_url"                              description:"The integration's logo, the bot's picture; null without one"`
-	AddedBy          *types.IDV7               `json:"added_by"                              description:"The admin who added it, null when their account is gone"`
-	AddedAt          time.Time                 `json:"added_at"          validate:"required"`
-	Removed          bool                      `json:"removed"                               description:"Its admins removed the integration: show the bot as removed"`
-	CanMessage       bool                      `json:"can_message"                           description:"Members can write to the bot: it is active, integrations are on and it may post (chats:write)"`
-	Mentionable      bool                      `json:"mentionable"                           description:"Mentioning the bot asks it something: it is active, integrations are on and it hears bot.mentioned. Mention suggestions offer these bots only"`
-	CanJoinCalls     bool                      `json:"can_join_calls"                        description:"The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)"`
+	Integration         types.IDV7                `json:"integration"            validate:"required" description:"Identifier of the integration"`
+	Handle              string                    `json:"handle"                 validate:"required" description:"How people mention the bot, without the @"`
+	Summary             string                    `json:"summary"                                    description:"A one-line tagline of the integration, in the request's locale, else in English; empty without one"`
+	Description         string                    `json:"description"                                description:"What the integration does, from its manifest, in the request's locale, else in English"`
+	HomepageURL         string                    `json:"homepage_url"                               description:"The integration's site, empty without one"`
+	DocumentationURL    string                    `json:"documentation_url"                          description:"How to use the integration, empty without one"`
+	TermsURL            string                    `json:"terms_url"                                  description:"The integration's terms of service, empty for one added before manifests had to name them"`
+	PrivacyURL          string                    `json:"privacy_url"                                description:"The integration's privacy policy, empty for one added before manifests had to name it"`
+	Publisher           *MemberBotPublisherOutput `json:"publisher"                                  description:"Who publishes the integration; null for one added before manifests had to name one"`
+	Support             *MemberBotSupportOutput   `json:"support"                                    description:"Where to get help with the integration; null for one added before manifests had to name one"`
+	LogoURL             *string                   `json:"logo_url"                                   description:"The integration's logo, the bot's picture; null without one"`
+	AddedBy             *types.IDV7               `json:"added_by"                                   description:"The admin who added it, null when their account is gone"`
+	AddedAt             time.Time                 `json:"added_at"               validate:"required"`
+	Removed             bool                      `json:"removed"                                    description:"Its admins removed the integration: show the bot as removed"`
+	CanMessage          bool                      `json:"can_message"                                description:"Members can write to the bot: it is active, integrations are on and it may post (chats:write)"`
+	Mentionable         bool                      `json:"mentionable"                                description:"Mentioning the bot asks it something: it is active, integrations are on and it hears bot.mentioned. Mention suggestions offer these bots only"`
+	DirectChatsReadOnly bool                      `json:"direct_chats_read_only"                     description:"The bot only sends messages: in a direct chat with it, members read and react, and cannot write"`
+	CanJoinCalls        bool                      `json:"can_join_calls"                             description:"The bot can be invited to calls, and to events with one: it is active, integrations are on and it hears call.invited (calls:read)"`
 }
 
 // MemberBotPublisherOutput is who publishes the integration behind a bot.

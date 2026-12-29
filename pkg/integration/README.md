@@ -16,6 +16,7 @@ go get busypeople.tech/server/pkg/integration
 | [Webhooks](#webhooks) | Checks the signature and the timestamp, runs the handlers then answers, drops duplicates                               |
 | [Stream](#websocket)  | The realtime WebSocket per installation: tickets, pings, reconnection with backoff, catch-up from the last event, gaps |
 | [Mentions](#mentions) | `bot.mentioned` with its author read, the request without the bot's own mention, and a reply in the right place        |
+| [Actions](#actions)   | Buttons under the bot's messages: open something, or tell the bot who clicked                                          |
 | [Pages](#pages)       | The integration's folder, pages and who reads them, and pages written live                                             |
 | [Calls](#calls)       | Package `call`: joins the calls the bot is invited to, and gives the audio of each person who accepts                  |
 | [Fake server](#tests) | `integrationtest`: the server's endpoints in memory, to test an integration without a server                           |
@@ -61,23 +62,24 @@ The bot serves these paths under `BaseURL` (which may have a path of its own):
 
 The server refuses a manifest without the fields it requires: `Validate` tells which are missing, before an admin tries to add the bot. It does not check their form, which the server checks when it reads the manifest (https URLs, lengths, SPDX expression, country codes).
 
-| Field                                   | Required         | What                                                                                                                 |
-|-----------------------------------------|------------------|----------------------------------------------------------------------------------------------------------------------|
-| `Name`                                  | yes              | The bot's display name (64 characters), its mention handle derived from it                                           |
-| `Description`                           | yes              | What it does, per locale code (`en_US`, `fr_FR`): `en_US` required, 500 characters each. Unknown locales are ignored |
-| `Summary`                               | no               | A one-line tagline per locale, `en_US` required when given, 120 characters each                                      |
-| `HomepageURL`, `TermsURL`, `PrivacyURL` | yes              | Its site, terms of service and privacy policy                                                                        |
-| `Publisher`                             | yes              | `Name` and `Email` (how the workspace admins reach you), and an optional `URL`                                       |
-| `Support`                               | yes              | Where its users get help: `URL`, `Email` or both                                                                     |
-| `License`                               | no               | An SPDX license expression (`MIT`, `MIT OR Apache-2.0`); empty when not open source                                  |
-| `SourceURL`                             | with a `License` | Its source code                                                                                                      |
-| `DocumentationURL`, `ChangelogURL`      | no               | How to use it, and its changes                                                                                       |
-| `Categories`                            | no               | 3 at most, among the `Category...` constants                                                                         |
-| `Screenshots`                           | no               | 5 at most: a `URL` and a `Caption` per locale                                                                        |
-| `Pricing`                               | no               | `PricingFree`, `PricingFreemium` or `PricingPaid`                                                                    |
-| `DataLocations`                         | no               | The countries it keeps its data in, ISO 3166-1 alpha-2 codes (`FR`, `US`)                                            |
-| `LogoURL`                               | no               | The bot's picture: PNG, JPEG, WebP, GIF or ICO (not SVG), 256 KiB and 4 megapixels at most, else ignored             |
-| `BaseURL`, `Scopes`                     | yes              | Where the bot is reached, and what it may read and write                                                             |
+| Field                                   | Required         | What                                                                                                                  |
+|-----------------------------------------|------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `Name`                                  | yes              | The bot's display name (64 characters), its mention handle derived from it                                            |
+| `Description`                           | yes              | What it does, per locale code (`en_US`, `fr_FR`): `en_US` required, 500 characters each. Unknown locales are ignored  |
+| `Summary`                               | no               | A one-line tagline per locale, `en_US` required when given, 120 characters each                                       |
+| `HomepageURL`, `TermsURL`, `PrivacyURL` | yes              | Its site, terms of service and privacy policy                                                                         |
+| `Publisher`                             | yes              | `Name` and `Email` (how the workspace admins reach you), and an optional `URL`                                        |
+| `Support`                               | yes              | Where its users get help: `URL`, `Email` or both                                                                      |
+| `License`                               | no               | An SPDX license expression (`MIT`, `MIT OR Apache-2.0`); empty when not open source                                   |
+| `SourceURL`                             | with a `License` | Its source code                                                                                                       |
+| `DocumentationURL`, `ChangelogURL`      | no               | How to use it, and its changes                                                                                        |
+| `Categories`                            | no               | 3 at most, among the `Category...` constants                                                                          |
+| `Screenshots`                           | no               | 5 at most: a `URL` and a `Caption` per locale                                                                         |
+| `Pricing`                               | no               | `PricingFree`, `PricingFreemium` or `PricingPaid`                                                                     |
+| `DirectChats`                           | no               | `DirectChatsReadOnly` for a bot that only sends messages: people cannot write to it in their direct chat, nor call it |
+| `DataLocations`                         | no               | The countries it keeps its data in, ISO 3166-1 alpha-2 codes (`FR`, `US`)                                             |
+| `LogoURL`                               | no               | The bot's picture: PNG, JPEG, WebP, GIF or ICO (not SVG), 256 KiB and 4 megapixels at most, else ignored              |
+| `BaseURL`, `Scopes`                     | yes              | Where the bot is reached, and what it may read and write                                                              |
 
 When a new manifest changes `TermsURL`, `PrivacyURL`, `License` or `Publisher`, the server tells the workspace admins.
 
@@ -179,6 +181,7 @@ Each `Client` gets its access tokens from the installation's `token_url` (`grant
 | Method                                          | Route                                                                                              | Scope         |
 |-------------------------------------------------|----------------------------------------------------------------------------------------------------|---------------|
 | `PostMessage`                                   | `POST /chats/{id}/messages` (makes the message's UUIDv7 id when empty)                             | `chats:write` |
+| `EditMessage`                                   | `PATCH /chats/{id}/messages/{message}` (the text, the [actions](#actions) or both)                 | `chats:write` |
 | `OpenDirectChat`                                | `POST /chats/direct` (creates the chat the first time)                                             | `chats:write` |
 | `CommentTask`                                   | `POST /projects/{id}/tasks/{task}/threads[/{thread}/comments]`                                     | `tasks:write` |
 | `CommentPage`                                   | `POST /documents/{id}/threads[/{thread}/comments]`                                                 | `pages:write` |
@@ -267,6 +270,7 @@ Each `On...` method adds its event to the manifest and receives it typed; `On(ty
 | `task.deleted`                                          | `OnTaskDeleted`                                                              | `TaskDeletedEvent`    | `TaskRef` (`id`, `project`)                                                                |
 | `task.commented`                                        | `OnTaskCommented`                                                            | `TaskCommentedEvent`  | `Task`, `Thread`                                                                           |
 | `message.created`, `message.updated`, `message.deleted` | `OnMessageCreated`, `OnMessageUpdated`, `OnMessageDeleted`                   | `MessageEvent`        | `Message`                                                                                  |
+| `message.action`                                        | `OnMessageAction`                                                            | `MessageActionEvent`  | `Key`, `Chat`, `Message` ([Actions](#actions))                                             |
 | `chat.member_added`, `chat.member_removed`              | `OnChatMemberAdded`, `OnChatMemberRemoved`                                   | `ChatMembersEvent`    | `Chat`, `Users`                                                                            |
 | `page.created`, `page.updated`                          | `OnPageCreated`, `OnPageUpdated`                                             | `PageEvent`           | `Page`                                                                                     |
 | `page.commented`                                        | `OnPageCommented`                                                            | `PageCommentedEvent`  | `Page`, `Thread`, `Comment`                                                                |
@@ -287,6 +291,49 @@ The SDK keeps an `installation.updated`'s scopes and events in the store, and de
 
 - `Request()` is the text without the bot's own mentions: what is asked.
 - `Reply(ctx, text)` answers where it was asked: a message in `ThreadRoot`'s thread, or a comment in the task's or page's thread.
+
+## Actions
+
+A message of the bot may have up to 5 buttons (`MaxActions`), in any chat it writes in:
+
+```go
+msg, err := client.PostMessage(ctx, chat, integration.NewMessage{
+	Body: "The notes of the meeting are ready.",
+	Actions: []integration.Action{
+		{
+			Name:   map[string]string{"en_US": "Open the notes", "fr_FR": "Ouvrir les notes"},
+			Style:  integration.ActionPrimary,
+			Target: integration.OpenPage(page.ID),
+		},
+		{
+			Name:   map[string]string{"en_US": "Approve", "fr_FR": "Approuver"},
+			Target: integration.Callback("approve"),
+			Once:   true,
+		},
+	},
+})
+
+bot.OnMessageAction(func(ctx context.Context, e *integration.MessageActionEvent) error {
+	_, err := e.Client().EditMessage(ctx, e.Chat, e.Message.ID, integration.MessageEdit{
+		Body:    e.Message.Body + "\n\nApproved by <@" + e.Actor.ID + ">.",
+		Actions: []integration.Action{}, // Empty: removes them. Nil keeps them.
+	})
+	return err
+})
+```
+
+| Target                                                         | Does                                                                                                    |
+|----------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| `OpenPage`, `OpenTask`, `OpenChat`, `OpenEvent`, `OpenProject` | Opens the item, which the bot must see. It gives no access to it                                        |
+| `OpenURL`                                                      | Opens an https address in a new tab                                                                     |
+| `OpenSettings`, `OpenIntegration`                              | Opens the integration's own [settings](#settings), or its page in BusyPeople. Shown to admins only      |
+| `OpenReminders`                                                | Opens the reader's reminders                                                                            |
+| `Callback`                                                     | Tells the bot who clicked: `OnMessageAction` adds `message.action` to the manifest (needs `chats:read`) |
+
+- `Name` is per locale, `en_US` required, 64 characters each: everyone sees theirs. `Style` is `ActionPrimary`, `ActionDanger`, `ActionInfo` or nothing.
+- `ExpiresAt` ends an action. `Once` lets a callback work for one person: the server then shows who used it.
+- The server refuses the message when an action is wrong or opens what the bot does not see: `APIError.Details` lists why.
+- A server older than the actions posts the message without them: `len(msg.Actions()) == 0` tells it, to put a link in the text instead (`EditMessage`).
 
 ## Pages
 
@@ -411,7 +458,7 @@ With an [address check](#addresses), a refused address only matters when nothing
 
 ## Tests
 
-Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`, `SetCallICEServers` (the STUN and TURN servers of the next calls). Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `EmitMessageAction` (someone uses a callback of a message posted), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`, `SetCallICEServers` (the STUN and TURN servers of the next calls). Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
 
 Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio: its WebSocket is on the loopback address, the audio on the machine's own addresses, so a bot with an [address check](#addresses) must accept both. `SetCandidates` gives the bots other addresses for the audio. It is a package of its own, to compile the WebRTC library only where it is needed:
 

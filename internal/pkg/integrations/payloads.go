@@ -81,6 +81,15 @@ type ChatMembersObject struct {
 	Users []types.IDV7 `json:"users"`
 }
 
+// MessageActionObject is an action of the bot's message that someone used:
+// its key, and the message, as message.* events carry it, with its chat.
+// Who used it is the event's actor.
+type MessageActionObject struct {
+	Key     string     `json:"key"`
+	Chat    types.IDV7 `json:"chat"`
+	Message any        `json:"message"`
+}
+
 // PagesFolder is what the folder of an integration's pages follows.
 type PagesFolder struct {
 	Workspace   types.IDV7

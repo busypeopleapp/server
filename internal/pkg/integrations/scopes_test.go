@@ -59,7 +59,7 @@ func Test_Event_Allowed(t *testing.T) {
 
 func Test_Events(t *testing.T) {
 	events := integrations.Events()
-	assert.Len(t, events, 26)
+	assert.Len(t, events, 27)
 	assert.True(t, slices.IsSorted(events))
 	for _, e := range events {
 		assert.True(t, e.Known(), e)

@@ -2,6 +2,7 @@ package chats
 
 import (
 	"context"
+	"encoding/json"
 	"math"
 	"slices"
 	"time"
@@ -39,6 +40,8 @@ type MessageEdit struct {
 	Version  int32
 	Body     string
 	Mentions []types.IDV7
+	// Payload is what it carried besides its text, as [Message.Payload].
+	Payload json.RawMessage
 	// Ciphertext, Epoch and Generation are an encrypted message's previous
 	// version, opened with the keys of that MLS epoch and generation.
 	Ciphertext []byte
@@ -201,6 +204,7 @@ func (i *Instance) MessageEdits(
 			Version:    e.Version,
 			Body:       db.ToString(e.Body),
 			Mentions:   e.Mentions,
+			Payload:    e.Payload,
 			Ciphertext: e.Ciphertext,
 			Epoch:      db.ToInt8PTR(e.Epoch),
 			Generation: db.ToInt8PTR(e.MlsGeneration),

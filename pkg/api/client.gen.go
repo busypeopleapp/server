@@ -720,6 +720,69 @@ func (e CallsrestConsentOutputAnswer) Valid() bool {
 	}
 }
 
+// Defines values for ChatsActionInputStyle.
+const (
+	Danger  ChatsActionInputStyle = "danger"
+	Info    ChatsActionInputStyle = "info"
+	Primary ChatsActionInputStyle = "primary"
+)
+
+// Valid indicates whether the value is a known member of the ChatsActionInputStyle enum.
+func (e ChatsActionInputStyle) Valid() bool {
+	switch e {
+	case Danger:
+		return true
+	case Info:
+		return true
+	case Primary:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChatsActionInputTargetType.
+const (
+	ChatsActionInputTargetTypeCallback    ChatsActionInputTargetType = "callback"
+	ChatsActionInputTargetTypeChat        ChatsActionInputTargetType = "chat"
+	ChatsActionInputTargetTypeEvent       ChatsActionInputTargetType = "event"
+	ChatsActionInputTargetTypeIntegration ChatsActionInputTargetType = "integration"
+	ChatsActionInputTargetTypePage        ChatsActionInputTargetType = "page"
+	ChatsActionInputTargetTypeProject     ChatsActionInputTargetType = "project"
+	ChatsActionInputTargetTypeReminders   ChatsActionInputTargetType = "reminders"
+	ChatsActionInputTargetTypeSettings    ChatsActionInputTargetType = "settings"
+	ChatsActionInputTargetTypeTask        ChatsActionInputTargetType = "task"
+	ChatsActionInputTargetTypeUrl         ChatsActionInputTargetType = "url"
+)
+
+// Valid indicates whether the value is a known member of the ChatsActionInputTargetType enum.
+func (e ChatsActionInputTargetType) Valid() bool {
+	switch e {
+	case ChatsActionInputTargetTypeCallback:
+		return true
+	case ChatsActionInputTargetTypeChat:
+		return true
+	case ChatsActionInputTargetTypeEvent:
+		return true
+	case ChatsActionInputTargetTypeIntegration:
+		return true
+	case ChatsActionInputTargetTypePage:
+		return true
+	case ChatsActionInputTargetTypeProject:
+		return true
+	case ChatsActionInputTargetTypeReminders:
+		return true
+	case ChatsActionInputTargetTypeSettings:
+		return true
+	case ChatsActionInputTargetTypeTask:
+		return true
+	case ChatsActionInputTargetTypeUrl:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ChatsChatOutputKind.
 const (
 	ChatsChatOutputKindChannel ChatsChatOutputKind = "channel"
@@ -6453,6 +6516,42 @@ type CallsrestICEServerOutput struct {
 	Username *string `json:"username,omitempty"`
 }
 
+// ChatsActionInput defines model for chatsActionInput.
+type ChatsActionInput struct {
+	// ExpiresAt When it stops working; never when absent
+	ExpiresAt *time.Time `json:"expires_at"`
+
+	// Name What the button shows, by locale, en_US required: up to 64 characters each
+	Name map[string]string `json:"name"`
+
+	// Once For a callback: it works for the first person who uses it only, and then shows who did
+	Once *bool `json:"once,omitempty"`
+
+	// Style How it looks: primary, danger or info; plain when absent
+	Style *ChatsActionInputStyle `json:"style,omitempty"`
+
+	// Target What it does
+	Target struct {
+		// Id The page, task, chat, event or project to open
+		Id *openapi_types.UUID `json:"id"`
+
+		// Key What the integration calls the callback, unique in the message: up to 128 bytes
+		Key *string `json:"key,omitempty"`
+
+		// Type page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), or callback (send message.action to the integration, with key)
+		Type ChatsActionInputTargetType `json:"type"`
+
+		// Url The https address to open
+		Url *string `json:"url,omitempty"`
+	} `json:"target"`
+}
+
+// ChatsActionInputStyle How it looks: primary, danger or info; plain when absent
+type ChatsActionInputStyle string
+
+// ChatsActionInputTargetType page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), or callback (send message.action to the integration, with key)
+type ChatsActionInputTargetType string
+
 // ChatsAddedMembersOutput defines model for chatsAddedMembersOutput.
 type ChatsAddedMembersOutput struct {
 	// Added People actually added; members already present are left out
@@ -6905,6 +7004,9 @@ type ChatsMessageEditOutput struct {
 	// Mentions Members mentioned
 	Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
+	// Payload What this version carried besides its text, as the payload of a message
+	Payload *map[string]any `json:"payload,omitempty"`
+
 	// Version Version number, from 1
 	Version int64 `json:"version"`
 }
@@ -6960,7 +7062,7 @@ type ChatsMessageHistoryOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -7077,7 +7179,7 @@ type ChatsMessageOutput struct {
 	// Mentions Members mentioned
 	Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform
+	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
 	Payload *map[string]any `json:"payload,omitempty"`
 
 	// Pinned Whether the message is pinned
@@ -7200,6 +7302,9 @@ type ChatsPatchMemberInputRole string
 
 // ChatsPatchMessageInput defines model for chatsPatchMessageInput.
 type ChatsPatchMessageInput struct {
+	// Actions The buttons of a bot's message, in place of its current ones: an empty list removes them, and they stay when absent. The text may be left out with them
+	Actions *[]ChatsActionInput `json:"actions,omitempty"`
+
 	// Body New text
 	Body *string `json:"body,omitempty"`
 
@@ -7279,7 +7384,7 @@ type ChatsPinOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -7383,6 +7488,12 @@ type ChatsPollOptionOutput struct {
 	Votes int64 `json:"votes"`
 }
 
+// ChatsPostActionInput defines model for chatsPostActionInput.
+type ChatsPostActionInput struct {
+	// Key The key of the callback
+	Key string `json:"key"`
+}
+
 // ChatsPostBackgroundInput defines model for chatsPostBackgroundInput.
 type ChatsPostBackgroundInput struct {
 	// File Ready image file the caller registered with background: true
@@ -7478,6 +7589,9 @@ type ChatsPostMembersInput struct {
 
 // ChatsPostMessageInput defines model for chatsPostMessageInput.
 type ChatsPostMessageInput struct {
+	// Actions Buttons under the message, up to 5: only for the bot of an integration
+	Actions *[]ChatsActionInput `json:"actions,omitempty"`
+
 	// Body Text in light Markdown; mentions are <@user-id>, @channel and @here. May be empty with files
 	Body string `json:"body"`
 
@@ -7654,7 +7768,7 @@ type ChatsSearchResultOutput struct {
 	// Mentions Members mentioned
 	Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform
+	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
 	Payload *map[string]any `json:"payload,omitempty"`
 
 	// Pinned Whether the message is pinned
@@ -7811,7 +7925,7 @@ type ChatsThreadOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -15257,6 +15371,9 @@ type WorkspacesGroupMemberOutput struct {
 		// Description What the integration does, from its manifest, in the request's locale, else in English
 		Description string `json:"description"`
 
+		// DirectChatsReadOnly The bot only sends messages: in a direct chat with it, members read and react, and cannot write
+		DirectChatsReadOnly bool `json:"direct_chats_read_only"`
+
 		// DocumentationUrl How to use the integration, empty without one
 		DocumentationUrl string `json:"documentation_url"`
 
@@ -15813,6 +15930,9 @@ type WorkspacesPostMemberOutput struct {
 		// Description What the integration does, from its manifest, in the request's locale, else in English
 		Description string `json:"description"`
 
+		// DirectChatsReadOnly The bot only sends messages: in a direct chat with it, members read and react, and cannot write
+		DirectChatsReadOnly bool `json:"direct_chats_read_only"`
+
 		// DocumentationUrl How to use the integration, empty without one
 		DocumentationUrl string `json:"documentation_url"`
 
@@ -16116,6 +16236,9 @@ type WorkspacesWorkspaceMemberOutput struct {
 
 		// Description What the integration does, from its manifest, in the request's locale, else in English
 		Description string `json:"description"`
+
+		// DirectChatsReadOnly The bot only sends messages: in a direct chat with it, members read and react, and cannot write
+		DirectChatsReadOnly bool `json:"direct_chats_read_only"`
 
 		// DocumentationUrl How to use the integration, empty without one
 		DocumentationUrl string `json:"documentation_url"`
@@ -17636,6 +17759,12 @@ type ChatsIdMessagesMessageIdDeleteParams struct {
 
 // ChatsIdMessagesMessageIdPatchParams defines parameters for ChatsIdMessagesMessageIdPatch.
 type ChatsIdMessagesMessageIdPatchParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// ChatsIdMessagesMessageIdActionsPostParams defines parameters for ChatsIdMessagesMessageIdActionsPost.
+type ChatsIdMessagesMessageIdActionsPostParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
@@ -20338,6 +20467,9 @@ type ChatsIdMessagesPostJSONRequestBody = ChatsPostMessageInput
 // ChatsIdMessagesMessageIdPatchJSONRequestBody defines body for ChatsIdMessagesMessageIdPatch for application/json ContentType.
 type ChatsIdMessagesMessageIdPatchJSONRequestBody = ChatsPatchMessageInput
 
+// ChatsIdMessagesMessageIdActionsPostJSONRequestBody defines body for ChatsIdMessagesMessageIdActionsPost for application/json ContentType.
+type ChatsIdMessagesMessageIdActionsPostJSONRequestBody = ChatsPostActionInput
+
 // ChatsIdMessagesMessageIdOptionsPostJSONRequestBody defines body for ChatsIdMessagesMessageIdOptionsPost for application/json ContentType.
 type ChatsIdMessagesMessageIdOptionsPostJSONRequestBody = ChatsPostPollOptionInput
 
@@ -21996,7 +22128,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesPostWithBody Post a chat message
 	//
-	// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.
+	// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.
 	//
 	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
@@ -22007,7 +22139,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesPost Post a chat message
 	//
-	// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.
+	// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.
 	//
 	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
@@ -22027,7 +22159,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesMessageIdPatchWithBody Edit a chat message
 	//
-	// Changes the text of the caller's own message; the previous version is kept in its edit history
+	// Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history
 	//
 	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
@@ -22038,7 +22170,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesMessageIdPatch Edit a chat message
 	//
-	// Changes the text of the caller's own message; the previous version is kept in its edit history
+	// Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history
 	//
 	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
@@ -22046,6 +22178,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /chats/{id}/messages/{message_id} (the `ChatsIdMessagesMessageIdPatch` operationId).
 	ChatsIdMessagesMessageIdPatch(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdPatchParams, body ChatsIdMessagesMessageIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdMessagesMessageIdActionsPostWithBody Use a button of a bot's message
+	//
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /chats/{id}/messages/{message_id}/actions (the `ChatsIdMessagesMessageIdActionsPost` operationId).
+	ChatsIdMessagesMessageIdActionsPostWithBody(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdMessagesMessageIdActionsPost Use a button of a bot's message
+	//
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /chats/{id}/messages/{message_id}/actions (the `ChatsIdMessagesMessageIdActionsPost` operationId).
+	ChatsIdMessagesMessageIdActionsPost(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, body ChatsIdMessagesMessageIdActionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ChatsIdMessagesMessageIdClosePost Close a poll
 	//
@@ -29115,7 +29265,7 @@ func (c *Client) ChatsIdMessagesGet(ctx context.Context, id ChatIdPath, params *
 
 // ChatsIdMessagesPostWithBody Post a chat message
 //
-// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.
+// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.
 //
 // Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
@@ -29136,7 +29286,7 @@ func (c *Client) ChatsIdMessagesPostWithBody(ctx context.Context, id ChatIdPath,
 
 // ChatsIdMessagesPost Post a chat message
 //
-// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.
+// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.
 //
 // Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
@@ -29176,7 +29326,7 @@ func (c *Client) ChatsIdMessagesMessageIdDelete(ctx context.Context, id ChatIdPa
 
 // ChatsIdMessagesMessageIdPatchWithBody Edit a chat message
 //
-// Changes the text of the caller's own message; the previous version is kept in its edit history
+// Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history
 //
 // Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
@@ -29197,7 +29347,7 @@ func (c *Client) ChatsIdMessagesMessageIdPatchWithBody(ctx context.Context, id C
 
 // ChatsIdMessagesMessageIdPatch Edit a chat message
 //
-// Changes the text of the caller's own message; the previous version is kept in its edit history
+// Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history
 //
 // Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
@@ -29206,6 +29356,44 @@ func (c *Client) ChatsIdMessagesMessageIdPatchWithBody(ctx context.Context, id C
 // Corresponds with PATCH /chats/{id}/messages/{message_id} (the `ChatsIdMessagesMessageIdPatch` operationId).
 func (c *Client) ChatsIdMessagesMessageIdPatch(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdPatchParams, body ChatsIdMessagesMessageIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewChatsIdMessagesMessageIdPatchRequest(c.Server, id, messageId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdMessagesMessageIdActionsPostWithBody Use a button of a bot's message
+//
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /chats/{id}/messages/{message_id}/actions (the `ChatsIdMessagesMessageIdActionsPost` operationId).
+func (c *Client) ChatsIdMessagesMessageIdActionsPostWithBody(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdMessagesMessageIdActionsPostRequestWithBody(c.Server, id, messageId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdMessagesMessageIdActionsPost Use a button of a bot's message
+//
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /chats/{id}/messages/{message_id}/actions (the `ChatsIdMessagesMessageIdActionsPost` operationId).
+func (c *Client) ChatsIdMessagesMessageIdActionsPost(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, body ChatsIdMessagesMessageIdActionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdMessagesMessageIdActionsPostRequest(c.Server, id, messageId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -45696,6 +45884,73 @@ func NewChatsIdMessagesMessageIdPatchRequestWithBody(server string, id ChatIdPat
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewChatsIdMessagesMessageIdActionsPostRequest calls the generic ChatsIdMessagesMessageIdActionsPost builder with application/json body
+func NewChatsIdMessagesMessageIdActionsPostRequest(server string, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, body ChatsIdMessagesMessageIdActionsPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewChatsIdMessagesMessageIdActionsPostRequestWithBody(server, id, messageId, params, "application/json", bodyReader)
+}
+
+// NewChatsIdMessagesMessageIdActionsPostRequestWithBody constructs an http.Request for the ChatsIdMessagesMessageIdActionsPost method, with any body, and a specified content type
+func NewChatsIdMessagesMessageIdActionsPostRequestWithBody(server string, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "message_id", messageId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/chats/" + pathParam0 + "/messages/" + pathParam1 + "/actions"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -70305,7 +70560,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesPostWithBodyWithResponse Post a chat message
 	//
-	// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.
+	// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.
 	//
 	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
@@ -70316,7 +70571,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesPostWithResponse Post a chat message
 	//
-	// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.
+	// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.
 	//
 	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
@@ -70338,7 +70593,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesMessageIdPatchWithBodyWithResponse Edit a chat message
 	//
-	// Changes the text of the caller's own message; the previous version is kept in its edit history
+	// Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history
 	//
 	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
@@ -70349,7 +70604,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesMessageIdPatchWithResponse Edit a chat message
 	//
-	// Changes the text of the caller's own message; the previous version is kept in its edit history
+	// Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history
 	//
 	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
@@ -70357,6 +70612,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /chats/{id}/messages/{message_id} (the `ChatsIdMessagesMessageIdPatch` operationId).
 	ChatsIdMessagesMessageIdPatchWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdPatchParams, body ChatsIdMessagesMessageIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdPatchResponse, error)
+
+	// ChatsIdMessagesMessageIdActionsPostWithBodyWithResponse Use a button of a bot's message
+	//
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chats/{id}/messages/{message_id}/actions (the `ChatsIdMessagesMessageIdActionsPost` operationId).
+	ChatsIdMessagesMessageIdActionsPostWithBodyWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdActionsPostResponse, error)
+
+	// ChatsIdMessagesMessageIdActionsPostWithResponse Use a button of a bot's message
+	//
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chats/{id}/messages/{message_id}/actions (the `ChatsIdMessagesMessageIdActionsPost` operationId).
+	ChatsIdMessagesMessageIdActionsPostWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, body ChatsIdMessagesMessageIdActionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdActionsPostResponse, error)
 
 	// ChatsIdMessagesMessageIdClosePostWithResponse Close a poll
 	//
@@ -85125,6 +85398,89 @@ func (r ChatsIdMessagesMessageIdPatchResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ChatsIdMessagesMessageIdPatchResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ChatsIdMessagesMessageIdActionsPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ChatsIdMessagesMessageIdActionsPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ChatsIdMessagesMessageIdActionsPostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r ChatsIdMessagesMessageIdActionsPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ChatsIdMessagesMessageIdActionsPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdActionsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ChatsIdMessagesMessageIdActionsPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ChatsIdMessagesMessageIdActionsPostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ChatsIdMessagesMessageIdActionsPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ChatsIdMessagesMessageIdActionsPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ChatsIdMessagesMessageIdActionsPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ChatsIdMessagesMessageIdActionsPostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -128377,7 +128733,7 @@ func (c *ClientWithResponses) ChatsIdMessagesGetWithResponse(ctx context.Context
 
 // ChatsIdMessagesPostWithBodyWithResponse Post a chat message
 //
-// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.
+// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.
 //
 // Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
@@ -128394,7 +128750,7 @@ func (c *ClientWithResponses) ChatsIdMessagesPostWithBodyWithResponse(ctx contex
 
 // ChatsIdMessagesPostWithResponse Post a chat message
 //
-// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message. The client generates the message id; sending it again returns the stored message.
+// Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message.
 //
 // Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
@@ -128428,7 +128784,7 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdDeleteWithResponse(ctx con
 
 // ChatsIdMessagesMessageIdPatchWithBodyWithResponse Edit a chat message
 //
-// Changes the text of the caller's own message; the previous version is kept in its edit history
+// Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history
 //
 // Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
@@ -128445,7 +128801,7 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdPatchWithBodyWithResponse(
 
 // ChatsIdMessagesMessageIdPatchWithResponse Edit a chat message
 //
-// Changes the text of the caller's own message; the previous version is kept in its edit history
+// Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history
 //
 // Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
@@ -128458,6 +128814,36 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdPatchWithResponse(ctx cont
 		return nil, err
 	}
 	return ParseChatsIdMessagesMessageIdPatchResponse(rsp)
+}
+
+// ChatsIdMessagesMessageIdActionsPostWithBodyWithResponse Use a button of a bot's message
+//
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chats/{id}/messages/{message_id}/actions (the `ChatsIdMessagesMessageIdActionsPost` operationId).
+func (c *ClientWithResponses) ChatsIdMessagesMessageIdActionsPostWithBodyWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdActionsPostResponse, error) {
+	rsp, err := c.ChatsIdMessagesMessageIdActionsPostWithBody(ctx, id, messageId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdMessagesMessageIdActionsPostResponse(rsp)
+}
+
+// ChatsIdMessagesMessageIdActionsPostWithResponse Use a button of a bot's message
+//
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chats/{id}/messages/{message_id}/actions (the `ChatsIdMessagesMessageIdActionsPost` operationId).
+func (c *ClientWithResponses) ChatsIdMessagesMessageIdActionsPostWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdActionsPostParams, body ChatsIdMessagesMessageIdActionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdActionsPostResponse, error) {
+	rsp, err := c.ChatsIdMessagesMessageIdActionsPost(ctx, id, messageId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdMessagesMessageIdActionsPostResponse(rsp)
 }
 
 // ChatsIdMessagesMessageIdClosePostWithResponse Close a poll
@@ -145454,6 +145840,77 @@ func ParseChatsIdMessagesMessageIdPatchResponse(rsp *http.Response) (*ChatsIdMes
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseChatsIdMessagesMessageIdActionsPostResponse parses an HTTP response from a ChatsIdMessagesMessageIdActionsPostWithResponse call
+func ParseChatsIdMessagesMessageIdActionsPostResponse(rsp *http.Response) (*ChatsIdMessagesMessageIdActionsPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ChatsIdMessagesMessageIdActionsPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest Error400

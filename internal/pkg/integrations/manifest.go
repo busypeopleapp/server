@@ -81,7 +81,21 @@ type Manifest struct {
 	WebhookURL  string  `json:"webhook_url,omitempty"`
 	Scopes      []Scope `json:"scopes"`
 	Events      []Event `json:"events,omitempty"`
+	// DirectChats tells whether people may write to the bot in a direct
+	// chat: they may when empty. Left out of the JSON then, as SettingsURL.
+	DirectChats DirectChats `json:"direct_chats,omitempty"`
 }
+
+// DirectChats is what people may do in a direct chat with a bot.
+type DirectChats string
+
+const (
+	// DirectChatsOpen lets people write to the bot, as when not given.
+	DirectChatsOpen DirectChats = "open"
+	// DirectChatsReadOnly is a bot that only sends messages: people read
+	// them, and cannot answer.
+	DirectChatsReadOnly DirectChats = "read_only"
+)
 
 // ParseManifest reads and checks a manifest: texts are trimmed, locales
 // the server does not know dropped, scopes, events and categories put in
@@ -182,6 +196,10 @@ func (m Manifest) normalized() Manifest {
 	m.Scopes = slices.Compact(m.Scopes)
 	slices.Sort(m.Events)
 	m.Events = slices.Compact(m.Events)
+	if m.DirectChats == DirectChatsOpen {
+		// The default: the same manifest as one that does not say it.
+		m.DirectChats = ""
+	}
 	if m.Scopes == nil {
 		m.Scopes = []Scope{}
 	}
@@ -220,6 +238,9 @@ func (m Manifest) check(local bool) []string {
 		}
 	}
 	problems = append(problems, m.checkMetadata(local)...)
+	if m.DirectChats != "" && m.DirectChats != DirectChatsReadOnly {
+		problems = append(problems, fmt.Sprintf("direct_chats: %q is neither open nor read_only", m.DirectChats))
+	}
 	if len(m.Scopes) == 0 {
 		problems = append(problems, "scopes: at least one")
 	}

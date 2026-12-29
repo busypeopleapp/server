@@ -115,6 +115,9 @@ func Test_Resource_HandlePostMessage(t *testing.T) {
 			{module.ErrMessageTooLong, resterrors.InvalidRequest},
 			{module.ErrInvalidThread, resterrors.InvalidRequest},
 			{module.ErrReadOnly, resterrors.Conflict},
+			{module.ErrBotOnlySends, resterrors.Conflict},
+			{module.ErrActionsNotAllowed, resterrors.InvalidRequest},
+			{&module.InvalidActionsError{Problems: []string{"actions[0]"}}, resterrors.InvalidRequest},
 		}
 		for _, c := range cases {
 			r, m := getInstance(t)

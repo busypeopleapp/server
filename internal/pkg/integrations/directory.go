@@ -31,7 +31,8 @@ var DirectoryModule = fx.Module("integrationsdirectory",
 	)),
 )
 
-// Directory tells which bots of a workspace join calls. It is apart from
+// Directory tells the integrations behind the bots of a workspace, and
+// which of them join calls. It is apart from
 // [Instance], which reads the calendars, for what the calendars need to
 // use it: the chats.
 type Directory struct {
@@ -117,6 +118,41 @@ func (d *Directory) CallBot(ctx context.Context, workspace, bot types.IDV7, tx .
 		return Integration{}, ErrCannotJoinCalls
 	}
 	return in, nil
+}
+
+// BotIntegration gives the integration in place behind a bot of a
+// workspace, whether integrations are on or not ([Directory.Availability]):
+// [ErrNoSuchIntegration] for a person, or the bot of one removed. Read on
+// the primary, in tx if any.
+func (d *Directory) BotIntegration(
+	ctx context.Context,
+	workspace, bot types.IDV7,
+	tx ...pgx.Tx,
+) (Integration, error) {
+	q := d.db.Write().GetRepository()
+	if len(tx) > 0 && tx[0] != nil {
+		q = q.WithTx(tx[0])
+	}
+	rows, err := q.SelectIntegrationsByBots(ctx, &repository.SelectIntegrationsByBotsParams{
+		Workspace: workspace, Bots: []types.IDV7{bot},
+	})
+	if err != nil {
+		d.logger.Warn("failed to read the integration of a bot", zap.Error(err))
+		return Integration{}, db.Error(err)
+	}
+	list, err := fromRows(rows)
+	if err != nil {
+		return Integration{}, err
+	}
+	if len(list) == 0 || list[0].RemovedAt != nil {
+		return Integration{}, ErrNoSuchIntegration
+	}
+	return list[0], nil
+}
+
+// Availability is [Instance.Availability].
+func (d *Directory) Availability(ctx context.Context, workspace types.IDV7) error {
+	return d.switches.availability(ctx, workspace)
 }
 
 // LogoURL is the address of an integration's logo, from the hash of the

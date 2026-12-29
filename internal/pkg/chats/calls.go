@@ -165,6 +165,9 @@ func (i *Instance) StartCall(
 	if err != nil {
 		return CallAccess{}, err
 	}
+	if err = i.checkBotReads(ctx, o.tx, c, actor); err != nil {
+		return CallAccess{}, err
+	}
 	row, err := o.q.SelectOngoingChatCall(
 		ctx,
 		&repository.SelectOngoingChatCallParams{Workspace: workspace, Chat: chat},

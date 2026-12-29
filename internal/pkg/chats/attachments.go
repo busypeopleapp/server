@@ -2,7 +2,6 @@ package chats
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"slices"
 	"strings"
@@ -86,9 +85,10 @@ type ChatFile struct {
 	Uploader *types.IDV7
 }
 
-// messagePayload is the payload of a text message.
+// messagePayload is the payload of a text message or a poll.
 type messagePayload struct {
-	Voice *Voice `json:"voice,omitempty"`
+	Voice   *Voice   `json:"voice,omitempty"`
+	Actions []Action `json:"actions,omitempty"`
 }
 
 // CheckUpload tells whether the actor may register a file of `mimeType`
@@ -104,6 +104,9 @@ func (i *Instance) CheckUpload(ctx context.Context, workspace, chat types.IDV7, 
 	}
 	if !writable(&c.Chat) {
 		return ErrReadOnly
+	}
+	if err = i.checkBotReads(ctx, nil, &c.Chat, actor); err != nil {
+		return err
 	}
 	if c.Visibility == repository.ChatVisibilityPrivate && files.NormalizeMIME(mimeType) != EncryptedFileMIME {
 		return ErrEncryptedOnly
@@ -324,12 +327,4 @@ func (i *Instance) deleteFiles(ctx context.Context, ids []types.IDV7) int {
 		deleted++
 	}
 	return deleted
-}
-
-// voicePayload is the payload of a voice message, nil otherwise.
-func voicePayload(v *Voice) ([]byte, error) {
-	if v == nil {
-		return nil, nil
-	}
-	return json.Marshal(messagePayload{Voice: v})
 }

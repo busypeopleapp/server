@@ -78,6 +78,7 @@ UPDATE chats_messages SET
     mentions        = sqlc.arg(mentions)::UUID[],
     mention_channel = sqlc.arg(mention_channel)::BOOLEAN,
     mention_here    = sqlc.arg(mention_here)::BOOLEAN,
+    payload         = sqlc.narg(payload)::JSONB,
     edited_at       = NOW()
 WHERE workspace = sqlc.arg(workspace)::UUID AND id = sqlc.arg(id)::UUID
 RETURNING *;
@@ -133,13 +134,14 @@ WHERE workspace = sqlc.arg(workspace)::UUID
 -- Stores the version a message had before an edit, as the next version.
 -- The message row is locked by the caller.
 --
-INSERT INTO chats_messages_edits (workspace, message, version, body, mentions, edited_by)
+INSERT INTO chats_messages_edits (workspace, message, version, body, mentions, payload, edited_by)
 SELECT
     sqlc.arg(workspace)::UUID,
     sqlc.arg(message)::UUID,
     COALESCE(MAX(e.version), 0) + 1,
     sqlc.narg(body)::TEXT,
     sqlc.arg(mentions)::UUID[],
+    sqlc.narg(payload)::JSONB,
     sqlc.narg(edited_by)::UUID
 FROM chats_messages_edits e
 WHERE e.workspace = sqlc.arg(workspace)::UUID AND e.message = sqlc.arg(message)::UUID;

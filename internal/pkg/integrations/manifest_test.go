@@ -52,6 +52,30 @@ func Test_ParseManifest(t *testing.T) {
 			"sorted, without duplicates")
 	})
 
+	t.Run("the direct chats of its bot", func(t *testing.T) {
+		parse := func(v any) (integrations.Manifest, error) {
+			return integrations.ParseManifest(manifestJSON(t, func(m map[string]any) { m["direct_chats"] = v }))
+		}
+		m, err := parse("read_only")
+		require.NoError(t, err)
+		assert.Equal(t, integrations.DirectChatsReadOnly, m.DirectChats)
+		assert.True(t, integrations.Integration{Manifest: m}.OnlySends())
+
+		without, err := integrations.ParseManifest(manifestJSON(t, nil))
+		require.NoError(t, err)
+		assert.False(t, integrations.Integration{Manifest: without}.OnlySends())
+		assert.NotEqual(t, without.Digest(), m.Digest())
+		m, err = parse("open")
+		require.NoError(t, err)
+		assert.Equal(t, without.Digest(), m.Digest(), "open is as absent")
+
+		_, err = parse("closed")
+		var me *integrations.ManifestError
+		require.ErrorAs(t, err, &me)
+		require.Len(t, me.Problems, 1)
+		assert.Contains(t, me.Problems[0], "direct_chats")
+	})
+
 	t.Run("every optional field, normalized", func(t *testing.T) {
 		m, err := integrations.ParseManifest(manifestJSON(t, func(m map[string]any) {
 			m["summary"] = map[string]any{"en_US": " Notes ", "de_DE": "Notizen", "fr_FR": " "}

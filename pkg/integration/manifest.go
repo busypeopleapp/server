@@ -99,7 +99,22 @@ type Manifest struct {
 	Events []EventType
 	// Delivery is how it receives its events: [Webhook] by default.
 	Delivery Delivery
+	// DirectChats tells whether people may write to the bot in its direct
+	// chats: [DirectChatsOpen] by default.
+	DirectChats DirectChats
 }
+
+// DirectChats tells what people may do in the direct chats of a bot.
+type DirectChats string
+
+const (
+	// DirectChatsOpen lets people write to the bot.
+	DirectChatsOpen DirectChats = "open"
+	// DirectChatsReadOnly is for a bot that only sends messages: people
+	// cannot write to it, send it files or call it. They still use the
+	// actions of its messages, react to them, and mention it in channels.
+	DirectChatsReadOnly DirectChats = "read_only"
+)
 
 // Publisher is who publishes an integration.
 type Publisher struct {
@@ -207,6 +222,7 @@ type manifestDocument struct {
 	WebhookURL       string            `json:"webhook_url,omitempty"`
 	Scopes           []Scope           `json:"scopes"`
 	Events           []EventType       `json:"events,omitempty"`
+	DirectChats      DirectChats       `json:"direct_chats,omitempty"`
 }
 
 // document is the manifest as JSON, with the events of the handlers, and a
@@ -234,6 +250,7 @@ func (m *Manifest) document(handled []EventType, settings bool) manifestDocument
 		SetupURL:         base + SetupPath,
 		Scopes:           m.Scopes,
 		Events:           slices.Compact(events),
+		DirectChats:      m.DirectChats,
 	}
 	if m.Publisher != (Publisher{}) {
 		d.Publisher = &m.Publisher

@@ -62,6 +62,12 @@ func (b *Bot) OnMessageDeleted(fn func(ctx context.Context, e *MessageEvent) err
 	on(b, EventMessageDeleted, decodeMessageEvent, fn)
 }
 
+// OnMessageAction adds a handler of message.action: someone used a
+// [Callback] action of one of the bot's messages. It needs chats:read.
+func (b *Bot) OnMessageAction(fn func(ctx context.Context, e *MessageActionEvent) error) {
+	on(b, EventMessageAction, decodeMessageActionEvent, fn)
+}
+
 // OnChatMemberAdded adds a handler of chat.member_added.
 func (b *Bot) OnChatMemberAdded(fn func(ctx context.Context, e *ChatMembersEvent) error) {
 	on(b, EventChatMemberAdded, decodeChatMembersEvent, fn)

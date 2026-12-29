@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"go.uber.org/fx"
@@ -83,6 +84,9 @@ type Instance struct {
 	users             Users
 	workspaceSettings WorkspaceSettings
 	workspaces        Workspaces
+
+	// eventLocator finds the events that actions open; nil until set.
+	eventLocator atomic.Pointer[EventLocator]
 
 	runningCtx    context.Context
 	runningCancel context.CancelCauseFunc

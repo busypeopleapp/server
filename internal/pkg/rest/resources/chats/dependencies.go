@@ -114,7 +114,7 @@ type Chats interface {
 	EditMessage(
 		ctx context.Context,
 		workspace, chat, id types.IDV7,
-		body string,
+		p module.EditParams,
 		actor module.Actor,
 		tx ...pgx.Tx,
 	) (module.Message, error)
@@ -125,6 +125,13 @@ type Chats interface {
 		actor module.Actor,
 		tx ...pgx.Tx,
 	) (module.Message, error)
+	UseAction(
+		ctx context.Context,
+		workspace, chat, message types.IDV7,
+		key string,
+		actor module.Actor,
+		tx ...pgx.Tx,
+	) error
 	DeleteMessage(ctx context.Context, workspace, chat, id types.IDV7, actor module.Actor, tx ...pgx.Tx) error
 	PostCommit(ctx context.Context, workspace, chat types.IDV7, p module.CommitParams, tx ...pgx.Tx) (int64, error)
 	Commits(

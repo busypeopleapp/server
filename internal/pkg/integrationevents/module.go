@@ -26,13 +26,16 @@ import (
 
 // The changes, named as the integrations' events.
 const (
-	TaskCreated       = "task.created"
-	TaskUpdated       = "task.updated"
-	TaskDeleted       = "task.deleted"
-	TaskCommented     = "task.commented"
-	MessageCreated    = "message.created"
-	MessageUpdated    = "message.updated"
-	MessageDeleted    = "message.deleted"
+	TaskCreated    = "task.created"
+	TaskUpdated    = "task.updated"
+	TaskDeleted    = "task.deleted"
+	TaskCommented  = "task.commented"
+	MessageCreated = "message.created"
+	MessageUpdated = "message.updated"
+	MessageDeleted = "message.deleted"
+	// MessageAction is a member who used an action of a bot's message, for
+	// the bot among the users it is about.
+	MessageAction     = "message.action"
 	ChatMemberAdded   = "chat.member_added"
 	ChatMemberRemoved = "chat.member_removed"
 	PageCreated       = "page.created"

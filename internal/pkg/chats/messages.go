@@ -125,7 +125,20 @@ type SendParams struct {
 	Ciphertext []byte
 	Epoch      *int64
 	Generation *int64
-	Actor      Actor
+	// Actions are the buttons under the message: only for a bot, on an
+	// unencrypted message, at most [MaxActions].
+	Actions []Action
+	Actor   Actor
+}
+
+// EditParams is what an edit changes of a message.
+type EditParams struct {
+	// Body is the new text; nil keeps it.
+	Body *string
+	// Actions replace those of a bot's message: nil keeps them, none
+	// removes them. A callback already used once works again when given
+	// again.
+	Actions []Action
 }
 
 // draft is a new message being checked.
@@ -134,6 +147,7 @@ type draft struct {
 	poll     *PollParams
 	files    []types.IDV7
 	body     string
+	actions  []Action
 	payload  []byte
 	mentions mentions
 	root     *repository.ChatsMessage
@@ -170,6 +184,9 @@ func (i *Instance) Send(ctx context.Context, workspace, chat types.IDV7, p SendP
 	}
 	if !writable(c) {
 		return Message{}, ErrReadOnly
+	}
+	if err = i.checkBotReads(ctx, o.tx, c, p.Actor); err != nil {
+		return Message{}, err
 	}
 	if err = checkEncryption(c, d.kind == repository.ChatMessageKindEncrypted, p.Epoch, p.Generation); err != nil {
 		return Message{}, err
@@ -208,17 +225,28 @@ func (i *Instance) prepareSend(ctx context.Context, workspace types.IDV7, p Send
 	if err := checkMessageID(p.ID, time.Now()); err != nil {
 		return draft{}, err
 	}
+	actions, err := cleanActions(p.Actions, p.Actor, time.Now())
+	if err != nil {
+		return draft{}, err
+	}
 	if p.Ciphertext != nil || p.Epoch != nil || p.Generation != nil {
+		if len(actions) > 0 {
+			return draft{}, ErrActionsNotAllowed
+		}
 		return i.prepareEncrypted(ctx, workspace, p)
 	}
 	ids, err := i.checkAttachments(ctx, workspace, p)
 	if err != nil {
 		return draft{}, err
 	}
-	d := draft{kind: repository.ChatMessageKindText, files: ids}
+	d := draft{kind: repository.ChatMessageKindText, files: ids, actions: actions}
 	if p.Poll != nil {
 		if len(ids) > 0 || p.Voice != nil {
 			return draft{}, ErrInvalidPoll
+		}
+		if len(actions) > 0 {
+			// A poll cannot be edited, so neither could its actions.
+			return draft{}, &InvalidActionsError{Problems: []string{"actions: not with a poll"}}
 		}
 		if d.poll, err = checkPoll(p.Poll, time.Now()); err != nil {
 			return draft{}, err
@@ -229,14 +257,12 @@ func (i *Instance) prepareSend(ctx context.Context, workspace types.IDV7, p Send
 	if d.body, err = i.cleanBody(ctx, workspace, p.Body, len(ids) > 0); err != nil {
 		return draft{}, err
 	}
-	if d.payload, err = voicePayload(p.Voice); err != nil {
-		return draft{}, err
-	}
 	return d, nil
 }
 
 // checkSend checks a new message against the locked chat: the quota, its
-// thread root, quoted message, files and mentions, which it fills in.
+// thread root, quoted message, files, mentions and actions, which it fills
+// in.
 func (i *Instance) checkSend(ctx context.Context, o *op, c *Chat, p SendParams, d *draft) error {
 	if err := i.checkMessagesQuota(ctx, c.Workspace); err != nil {
 		return err
@@ -258,7 +284,11 @@ func (i *Instance) checkSend(ctx context.Context, o *op, c *Chat, p SendParams, 
 	if d.mentions, err = i.memberMentions(ctx, o, c, parseMentions(d.body), p.Actor); err != nil {
 		return err
 	}
-	return nil
+	if err = i.checkActionTargets(ctx, o, c, d.actions, p.Actor); err != nil {
+		return err
+	}
+	d.payload, err = messagePayload{Voice: p.Voice, Actions: d.actions}.encode()
+	return err
 }
 
 // insertMessage stores a checked message with its seq, attaches its files
@@ -323,19 +353,19 @@ func (i *Instance) insertMessage(
 	return msgs[0], nil
 }
 
-// EditMessage changes the body of the actor's own message. The previous
-// version goes to the edit history.
+// EditMessage changes the body of the actor's own message, and the actions
+// of a bot's. The previous version goes to the edit history.
 func (i *Instance) EditMessage(
 	ctx context.Context,
 	workspace, chat, id types.IDV7,
-	body string,
+	p EditParams,
 	actor Actor,
 	tx ...pgx.Tx,
 ) (Message, error) {
 	if err := i.workHours.Check(ctx, workspace, actor.User, workhours.Chat); err != nil {
 		return Message{}, err
 	}
-	body, err := i.cleanBody(ctx, workspace, body, false)
+	p, err := i.cleanEdit(ctx, workspace, p, actor)
 	if err != nil {
 		return Message{}, err
 	}
@@ -345,54 +375,28 @@ func (i *Instance) EditMessage(
 	}
 	defer o.rollback(ctx)
 
-	c, m, err := i.lock(ctx, o, workspace, chat, actor)
+	c, row, err := i.lockForEdit(ctx, o, workspace, chat, id, actor)
 	if err != nil {
 		return Message{}, err
 	}
-	if !active(m) {
-		return Message{}, ErrNotMember
+	body, payload := db.ToString(row.Body), row.Payload
+	changed := false
+	if p.Body != nil && *p.Body != body {
+		body, changed = *p.Body, true
 	}
-	if !writable(c) {
-		return Message{}, ErrReadOnly
+	if p.Actions != nil {
+		var differ bool
+		if payload, differ, err = i.replaceActions(ctx, o, c, row, p.Actions, actor); err != nil {
+			return Message{}, err
+		}
+		changed = changed || differ
 	}
-	row, err := i.lockMessage(ctx, o, c, id)
-	if err != nil {
-		return Message{}, err
-	}
-	if row.Kind != repository.ChatMessageKindText || !isAuthor(row, actor.User) {
-		return Message{}, ErrForbidden
-	}
-	if row.DeletedAt.Valid {
-		return Message{}, ErrMessageDeleted
-	}
-	if db.ToString(row.Body) == body {
+	if !changed {
 		return messageFromDB(row, false), nil
 	}
-	if err = o.q.InsertChatMessageEdit(ctx, &repository.InsertChatMessageEditParams{
-		Workspace: workspace,
-		Message:   id,
-		Body:      row.Body,
-		Mentions:  nonNil(row.Mentions),
-		EditedBy:  types.NewNullIDV7FromIDV7(&actor.User),
-	}); err != nil {
-		i.logger.Warn("failed to store chat message version", zap.Error(err))
-		return Message{}, db.Error(err)
-	}
-	mn, err := i.memberMentions(ctx, o, c, parseMentions(body), actor)
+	updated, mn, err := i.saveEdit(ctx, o, c, row, body, payload, actor)
 	if err != nil {
 		return Message{}, err
-	}
-	updated, err := o.q.UpdateChatMessageBody(ctx, &repository.UpdateChatMessageBodyParams{
-		Body:           body,
-		Mentions:       mn.users,
-		MentionChannel: mn.channel,
-		MentionHere:    mn.here,
-		Workspace:      workspace,
-		ID:             id,
-	})
-	if err != nil {
-		i.logger.Warn("failed to edit chat message", zap.Error(err))
-		return Message{}, db.Error(err)
 	}
 	// People newly mentioned in a thread follow it.
 	if row.ThreadRoot.Valid {
@@ -825,4 +829,98 @@ func messageKindLabel(d *draft, p *SendParams) string {
 		return "files"
 	}
 	return "text"
+}
+
+// cleanEdit checks what an edit gives, but what its actions open.
+func (i *Instance) cleanEdit(ctx context.Context, workspace types.IDV7, p EditParams, actor Actor) (EditParams, error) {
+	if p.Body != nil {
+		body, err := i.cleanBody(ctx, workspace, *p.Body, false)
+		if err != nil {
+			return p, err
+		}
+		p.Body = &body
+	}
+	if p.Actions != nil {
+		actions, err := cleanActions(p.Actions, actor, time.Now())
+		if err != nil {
+			return p, err
+		}
+		p.Actions = nonNil(actions)
+	}
+	return p, nil
+}
+
+// lockForEdit locks a message its author may edit, and its chat.
+func (i *Instance) lockForEdit(
+	ctx context.Context,
+	o *op,
+	workspace, chat, id types.IDV7,
+	actor Actor,
+) (*Chat, *repository.ChatsMessage, error) {
+	c, m, err := i.lock(ctx, o, workspace, chat, actor)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !active(m) {
+		return nil, nil, ErrNotMember
+	}
+	if !writable(c) {
+		return nil, nil, ErrReadOnly
+	}
+	if err = i.checkBotReads(ctx, o.tx, c, actor); err != nil {
+		return nil, nil, err
+	}
+	row, err := i.lockMessage(ctx, o, c, id)
+	if err != nil {
+		return nil, nil, err
+	}
+	if row.Kind != repository.ChatMessageKindText || !isAuthor(row, actor.User) {
+		return nil, nil, ErrForbidden
+	}
+	if row.DeletedAt.Valid {
+		return nil, nil, ErrMessageDeleted
+	}
+	return c, row, nil
+}
+
+// saveEdit stores the new version of a message, the current one (row) going
+// to its edit history. It gives whom it mentions too.
+func (i *Instance) saveEdit(
+	ctx context.Context,
+	o *op,
+	c *Chat,
+	row *repository.ChatsMessage,
+	body string,
+	payload []byte,
+	actor Actor,
+) (*repository.ChatsMessage, mentions, error) {
+	if err := o.q.InsertChatMessageEdit(ctx, &repository.InsertChatMessageEditParams{
+		Workspace: row.Workspace,
+		Message:   row.ID,
+		Body:      row.Body,
+		Mentions:  nonNil(row.Mentions),
+		Payload:   row.Payload,
+		EditedBy:  types.NewNullIDV7FromIDV7(&actor.User),
+	}); err != nil {
+		i.logger.Warn("failed to store chat message version", zap.Error(err))
+		return nil, mentions{}, db.Error(err)
+	}
+	mn, err := i.memberMentions(ctx, o, c, parseMentions(body), actor)
+	if err != nil {
+		return nil, mentions{}, err
+	}
+	updated, err := o.q.UpdateChatMessageBody(ctx, &repository.UpdateChatMessageBodyParams{
+		Body:           body,
+		Mentions:       mn.users,
+		MentionChannel: mn.channel,
+		MentionHere:    mn.here,
+		Payload:        payload,
+		Workspace:      row.Workspace,
+		ID:             row.ID,
+	})
+	if err != nil {
+		i.logger.Warn("failed to edit chat message", zap.Error(err))
+		return nil, mentions{}, db.Error(err)
+	}
+	return updated, mn, nil
 }
