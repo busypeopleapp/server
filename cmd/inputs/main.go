@@ -1288,6 +1288,9 @@ func structHeaderNames(typeName string, structs map[string]structDef) []string {
 	return hdrs
 }
 
+// typeBits returns the size to parse a number of this type with. For int and
+// uint it is 0, which strconv reads as their own size: 64 would let through,
+// on a 32-bit platform, a number that the conversion then cuts.
 func typeBits(typeName string) int {
 	for _, b := range []struct {
 		suffix string
@@ -1299,5 +1302,5 @@ func typeBits(typeName string) int {
 			return b.bits
 		}
 	}
-	return 64
+	return 0
 }
