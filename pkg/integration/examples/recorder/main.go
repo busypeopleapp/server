@@ -47,6 +47,7 @@ func main() {
 			"fr_FR": "J'enregistre cet appel, un fichier par personne qui accepte.",
 		},
 		PrivacyURL: map[string]string{english: manifest.PrivacyURL},
+		ResumeFor:  5 * time.Minute,
 	}, func(ctx context.Context, c *call.Call) {
 		if err := recording.Record(ctx, c, env("RECORDINGS", "recordings")); err != nil {
 			log.Printf("call %s: %v", c.Info().Call, err)
@@ -59,10 +60,13 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	// Comes back to the calls a previous run was in.
-	if err := calls.Resume(ctx); err != nil {
-		log.Print(err)
-	}
+	// Comes back to the calls a previous run was in, while the bot gets its
+	// events: a server that restarts too may take minutes to answer.
+	go func() {
+		if err := calls.Resume(ctx); err != nil {
+			log.Print(err)
+		}
+	}()
 	log.Println(bot.Stream(ctx))
 
 	// Leaves the calls, and gives the recordings the time to end.

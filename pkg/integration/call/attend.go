@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 	"sync"
 
 	"busypeople.tech/server/pkg/integration"
@@ -12,6 +11,9 @@ import (
 
 // errClosed is an [Attendant] closed.
 var errClosed = errors.New("the bot takes no more calls")
+
+// errAccept is an error of [Options.Accept].
+var errAccept = errors.New("failed to choose whether to join the call")
 
 // Attendant is a bot's calls, in this process.
 type Attendant struct {
@@ -31,6 +33,11 @@ type Attendant struct {
 	closed bool
 	// calls are the calls by presence; nil while accepting and joining.
 	calls map[string]*Call
+	// resumptions are those going on.
+	resumptions map[*resumption]struct{}
+	// replaced are the calls another process took: a gap in the events does
+	// not take them back, with [Options.ResumeFor].
+	replaced map[string]struct{}
 }
 
 // Attend makes a bot join every call it is invited to, one going on or the
@@ -40,16 +47,20 @@ type Attendant struct {
 // [Attendant.Leave].
 //
 // It handles the bot's call events, so call it before serving the bot; the
-// manifest needs [integration.CallsRead]. Then call [Attendant.Resume]. The
-// answers and the end of a call come to the process which gets the events:
-// with several behind a webhook, a call still ends by its connection, and
-// [Call.Refresh] reads the answers.
+// manifest needs [integration.CallsRead]. Then call [Attendant.Resume], which
+// lasts with [Options.ResumeFor]: give it a goroutine. The answers and the end
+// of a call come to the process which gets the events: with several behind a
+// webhook, a call still ends by its connection, and [Call.Refresh] reads the
+// answers.
 func Attend(bot *integration.Bot, opts Options, fn func(ctx context.Context, c *Call)) *Attendant {
-	a := &Attendant{bot: bot, opts: opts, fn: fn, calls: map[string]*Call{}}
+	a := &Attendant{
+		bot: bot, opts: opts, fn: fn,
+		calls: map[string]*Call{}, resumptions: map[*resumption]struct{}{}, replaced: map[string]struct{}{},
+	}
 	a.ctx, a.cancel = context.WithCancel(context.Background())
 	a.open, a.refuse = context.WithCancel(a.ctx)
 	bot.OnCallInvited(func(ctx context.Context, e *integration.CallInvitedEvent) error {
-		return a.join(ctx, e.Client(), e.Call)
+		return a.join(ctx, e.Client(), e.Call, nil)
 	})
 	bot.OnCallConsentChanged(func(_ context.Context, e *integration.CallConsentEvent) error {
 		if c := a.call(e.ID); c != nil {
@@ -58,47 +69,21 @@ func Attend(bot *integration.Bot, opts Options, fn func(ctx context.Context, c *
 		return nil
 	})
 	bot.OnCallBotRemoved(func(_ context.Context, e *integration.CallBotRemovedEvent) error {
+		a.over(e.ID)
 		if c := a.call(e.ID); c != nil {
 			c.stop(ErrRemoved)
 		}
 		return nil
 	})
 	bot.OnCallEnded(func(_ context.Context, e *integration.CallEndedEvent) error {
+		a.over(e.ID)
 		if c := a.call(e.ID); c != nil {
 			c.stop(errStopped)
 		}
 		return nil
 	})
-	bot.OnGap(func(ctx context.Context, g *integration.Gap) error {
-		return a.resume(ctx, g.Client)
-	})
+	bot.OnGap(a.catchUp)
 	return a
-}
-
-// Resume joins the calls the bot is already invited to or in, in every
-// workspace: call it when the bot starts, to come back to the calls it was
-// in. It answers the errors of those it could not join. [Options.Accept] is
-// asked for each: the bot leaves those it refuses.
-func (a *Attendant) Resume(ctx context.Context) error {
-	list, err := a.bot.Store().List(ctx)
-	if err != nil {
-		return fmt.Errorf("failed to list the installations: %w", err)
-	}
-	var errs []error
-	for _, in := range list {
-		if !slices.Contains(in.Scopes, integration.CallsRead) {
-			continue
-		}
-		client, errClient := a.bot.Client(ctx, in.ID)
-		if errClient != nil {
-			errs = append(errs, errClient)
-			continue
-		}
-		if err = a.resume(ctx, client); err != nil {
-			errs = append(errs, fmt.Errorf("installation %s: %w", in.ID, err))
-		}
-	}
-	return errors.Join(errs...)
 }
 
 // Calls are the calls the bot is in.
@@ -155,24 +140,18 @@ func (a *Attendant) close() []*Call {
 	return a.Calls()
 }
 
-// resume joins the calls of an installation this process is not in.
-func (a *Attendant) resume(ctx context.Context, client *integration.Client) error {
-	list, err := client.ListCalls(ctx)
-	if err != nil {
-		return fmt.Errorf("failed to list the calls: %w", err)
-	}
-	var errs []error
-	for _, info := range list {
-		errs = append(errs, a.join(ctx, client, info))
-	}
-	return errors.Join(errs...)
-}
-
 // join joins a call, unless this process already did or the bot refuses
 // it, and runs the bot's function.
-func (a *Attendant) join(ctx context.Context, client *integration.Client, info integration.CallInfo) error {
+//
+// r is the resumption that found the call, nil without one.
+func (a *Attendant) join(
+	ctx context.Context,
+	client *integration.Client,
+	info integration.CallInfo,
+	r *resumption,
+) error {
 	id := info.ID
-	if reserved, err := a.reserve(id); !reserved {
+	if reserved, err := a.reserve(id, r); !reserved {
 		return err
 	}
 	joined := false
@@ -189,7 +168,11 @@ func (a *Attendant) join(ctx context.Context, client *integration.Client, info i
 	if !a.admit() {
 		return errClosed
 	}
-	c, err := Join(ctx, client, id, a.opts)
+	tries := joinTries
+	if r != nil && a.opts.ResumeFor > 0 {
+		tries = 1 // The resumption tries again itself.
+	}
+	c, err := joinWithin(ctx, client, id, a.opts, tries)
 	if err != nil {
 		a.wg.Done()
 		return err
@@ -198,6 +181,7 @@ func (a *Attendant) join(ctx context.Context, client *integration.Client, info i
 	a.mtx.Lock()
 	closed := a.closed
 	a.calls[id] = c
+	delete(a.replaced, id)
 	a.mtx.Unlock()
 	if closed {
 		c.Close()
@@ -206,14 +190,15 @@ func (a *Attendant) join(ctx context.Context, client *integration.Client, info i
 		defer a.wg.Done()
 		a.fn(a.ctx, c)
 		<-c.Done()
-		a.forget(id)
+		a.lose(id, c.Err())
 	}()
 	return nil
 }
 
 // reserve takes a call for one join at a time: false when this process is in
-// it, or about to be, and an error when it takes no more calls.
-func (a *Attendant) reserve(id string) (bool, error) {
+// it, or about to be, or when r must not join it, and an error when it takes
+// no more calls.
+func (a *Attendant) reserve(id string, r *resumption) (bool, error) {
 	a.mtx.Lock()
 	defer a.mtx.Unlock()
 	if a.closed {
@@ -221,6 +206,11 @@ func (a *Attendant) reserve(id string) (bool, error) {
 	}
 	if _, taken := a.calls[id]; taken {
 		return false, nil
+	}
+	if r != nil {
+		if _, skipped := r.skip[id]; skipped {
+			return false, nil
+		}
 	}
 	a.calls[id] = nil
 	return true, nil
@@ -244,7 +234,7 @@ func (a *Attendant) accept(
 		// The next process decides.
 		return false, errClosed
 	case err != nil:
-		return false, fmt.Errorf("failed to choose whether to join the call: %w", err)
+		return false, fmt.Errorf("%w: %w", errAccept, err)
 	case decision.Join:
 		return true, nil
 	}
@@ -265,11 +255,33 @@ func (a *Attendant) admit() bool {
 	return true
 }
 
-// forget drops a call this process is no longer in.
+// forget drops a call this process did not join.
 func (a *Attendant) forget(id string) {
 	a.mtx.Lock()
 	defer a.mtx.Unlock()
 	delete(a.calls, id)
+}
+
+// lose drops a call this process was in, and that the resumptions going on
+// must not join again: it left it, or another process took it. err is why it
+// is over ([Call.Err]).
+func (a *Attendant) lose(id string, err error) {
+	a.mtx.Lock()
+	defer a.mtx.Unlock()
+	delete(a.calls, id)
+	if errors.Is(err, ErrReplaced) {
+		a.replaced[id] = struct{}{}
+	}
+	for r := range a.resumptions {
+		r.skip[id] = struct{}{}
+	}
+}
+
+// over forgets that another process took a call: nobody is in it any more.
+func (a *Attendant) over(id string) {
+	a.mtx.Lock()
+	defer a.mtx.Unlock()
+	delete(a.replaced, id)
 }
 
 // call is a call this process is in.

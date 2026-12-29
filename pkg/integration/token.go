@@ -90,7 +90,7 @@ func (t *tokenSource) fetch(ctx context.Context) (string, time.Duration, error) 
 		return "", 0, fmt.Errorf("failed to read the access token: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		te := &TokenError{Status: resp.StatusCode}
+		te := &TokenError{Status: resp.StatusCode, RetryAfter: retryAfter(resp.Header)}
 		_ = json.Unmarshal(body, te)
 		return "", 0, te
 	}

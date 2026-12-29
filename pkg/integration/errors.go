@@ -83,7 +83,8 @@ type APIError struct {
 	Details []string `json:"details,omitempty"`
 	// Fields are the errors per field of an invalid request.
 	Fields map[string][]string `json:"fields,omitempty"`
-	// RetryAfter is when to try again, from a 429's Retry-After header.
+	// RetryAfter is when to try again, from the Retry-After header of a 429,
+	// or of a 503: 0 without one.
 	RetryAfter time.Duration `json:"-"`
 }
 
@@ -148,6 +149,9 @@ type TokenError struct {
 	Code string `json:"error"`
 	// Description tells more.
 	Description string `json:"error_description,omitempty"`
+	// RetryAfter is when to try again, from the Retry-After header: 0
+	// without one.
+	RetryAfter time.Duration `json:"-"`
 }
 
 // Error describes the error.
