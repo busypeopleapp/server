@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.15.0"></a>
+
+## [v1.15.0] - 2026-12-28
+
 ### Docs
 
 #### documentation
@@ -79,7 +83,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### tooling
 - fix a flaky metric check and the lint of the pre-commit hook ([#61](https://github.com/busypeopleapp/server/issues/61)) ([2028884](https://github.com/busypeopleapp/server/commit/202888485975ad3dcfae49cd2952db0bdb486adc))
-
 
 <a name="v1.14.0"></a>
 
@@ -579,7 +582,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.15.0...HEAD
+[v1.15.0]: https://github.com/busypeopleapp/server/compare/v1.14.0...v1.15.0
 [v1.14.0]: https://github.com/busypeopleapp/server/compare/v1.13.0...v1.14.0
 [v1.13.0]: https://github.com/busypeopleapp/server/compare/v1.12.0...v1.13.0
 [v1.12.0]: https://github.com/busypeopleapp/server/compare/v1.11.0...v1.12.0
