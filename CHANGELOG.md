@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fix
+
+#### documentation
+- keep errors, guest answers and sessions out of the browsers' caches ([#78](https://github.com/busypeopleapp/server/issues/78)) ([b430022](https://github.com/busypeopleapp/server/commit/b43002209f85c44b6ddd96de490cf355f93c811d))
+
+#### foundation
+- keep errors, guest answers and sessions out of the browsers' caches ([#78](https://github.com/busypeopleapp/server/issues/78)) ([b430022](https://github.com/busypeopleapp/server/commit/b43002209f85c44b6ddd96de490cf355f93c811d))
+
+
 <a name="v1.17.0"></a>
 
 ## [v1.17.0] - 2026-12-29
