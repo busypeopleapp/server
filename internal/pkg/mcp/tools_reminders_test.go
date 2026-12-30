@@ -16,6 +16,7 @@ import (
 	"busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/mcp"
 	"busypeople.tech/server/internal/pkg/oauth"
+	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
 )
@@ -191,6 +192,10 @@ func Test_ListReminders(t *testing.T) {
 			ID: types.NewIDV7Random(), Date: monday, Source: documents.ReminderTodo,
 			Document: types.NewNullIDV7FromIDV7(&page), DocumentName: "Plan",
 		}}, int64(14), nil).Once()
+		m.documents.On("CommentTargets", mock.Anything, mock.Anything).
+			Return(map[types.IDV7]documents.CommentTarget{}, nil).
+			Once()
+		m.projects.On("DescribedTasks", mock.Anything, mock.Anything).Return(map[types.IDV7]types.IDV7{}, nil).Once()
 		// Each conversation is looked up once.
 		m.chats.On("RequireReader", mock.Anything, ws, open, mock.Anything).
 			Return(chatIn(open, repository.ChatVisibilityPublic), nil).Once()
@@ -207,6 +212,57 @@ func Test_ListReminders(t *testing.T) {
 		assert.Empty(t, out.Reminders[2].ChannelName)
 		assert.Equal(t, "Plan", out.Reminders[3].DocumentName)
 		assert.Nil(t, out.Reminders[3].SetBy)
+	})
+
+	t.Run("says where a comment or a description is", func(t *testing.T) {
+		h, m := getHandler(t)
+		m.expectCaller(t, false, mcp.ScopeRead)
+		m.expectToolCall()
+		m.expectNicknames(false)
+		task, plan, page := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+		onTask, onPage, description := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+		taskThread, pageThread := types.NewIDV7Random(), types.NewIDV7Random()
+		of := func(document types.IDV7, name string) documents.Reminder {
+			return documents.Reminder{
+				ID: types.NewIDV7Random(), Date: monday, Source: documents.ReminderMention,
+				Document: types.NewNullIDV7FromIDV7(&document), DocumentName: name,
+			}
+		}
+		m.documents.On("ListReminders", mock.Anything, mock.Anything).Return([]documents.Reminder{
+			of(onTask, ""), of(onTask, ""), of(onPage, ""), of(page, "Notes"), of(description, ""),
+		}, int64(5), nil).Once()
+		m.documents.On("CommentTargets", mock.Anything, []types.IDV7{onTask, onTask, onPage, page, description}).
+			Return(map[types.IDV7]documents.CommentTarget{
+				onTask: {Thread: taskThread, Task: types.NewNullIDV7FromIDV7(&task)},
+				onPage: {Thread: pageThread, Document: types.NewNullIDV7FromIDV7(&plan)},
+			}, nil).Once()
+		m.projects.On("DescribedTasks", mock.Anything, []types.IDV7{onTask, onTask, onPage, page, description}).
+			Return(map[types.IDV7]types.IDV7{description: task}, nil).Once()
+		// Each task is looked up once.
+		m.projects.On("VisibleTask", mock.Anything, mock.Anything, ws, task).
+			Return(nil, projects.Task{ID: task, Number: 24, Name: "Ship it"}, nil).Once()
+		m.documents.On("AccessDocument", mock.Anything, ws, documents.Viewer{User: userID}, plan, documents.LevelView).
+			Return(documents.Document{ID: plan, Name: "Plan"}, documents.LevelView, nil).Once()
+		var out mcp.ListRemindersOutput
+		res := call(t, h, "list_reminders", map[string]any{}, &out)
+		require.False(t, res.IsError, toolText(res))
+		require.Len(t, out.Reminders, 5)
+		for _, r := range out.Reminders[:2] {
+			assert.Empty(t, r.Document, "the comment's body is no page")
+			assert.Equal(t, task.String(), r.Task)
+			assert.Equal(t, "#24", r.TaskNumber)
+			assert.Equal(t, "Ship it", r.TaskName)
+			assert.Equal(t, taskThread.String(), r.Thread)
+		}
+		assert.Equal(t, plan.String(), out.Reminders[2].Document)
+		assert.Equal(t, "Plan", out.Reminders[2].DocumentName)
+		assert.Equal(t, pageThread.String(), out.Reminders[2].Thread)
+		assert.Equal(t, page.String(), out.Reminders[3].Document)
+		assert.Equal(t, "Notes", out.Reminders[3].DocumentName)
+		assert.Empty(t, out.Reminders[3].Thread)
+		assert.Empty(t, out.Reminders[4].Document, "the description is no page")
+		assert.Equal(t, "#24", out.Reminders[4].TaskNumber)
+		assert.Empty(t, out.Reminders[4].Thread)
 	})
 
 	t.Run("refuses an unknown state", func(t *testing.T) {
@@ -317,6 +373,10 @@ func Test_GetReminder(t *testing.T) {
 	t.Run("whole, with its page", func(t *testing.T) {
 		h, m := reader(t)
 		m.documents.On("GetReminder", mock.Anything, ws, documents.Viewer{User: userID}, id).Return(r, nil).Once()
+		m.documents.On("CommentTargets", mock.Anything, mock.Anything).
+			Return(map[types.IDV7]documents.CommentTarget{}, nil).
+			Once()
+		m.projects.On("DescribedTasks", mock.Anything, mock.Anything).Return(map[types.IDV7]types.IDV7{}, nil).Once()
 		var out mcp.Reminder
 		res := call(t, h, "get_reminder", map[string]any{"reminder": id.String()}, &out)
 		require.False(t, res.IsError, toolText(res))
@@ -326,12 +386,70 @@ func Test_GetReminder(t *testing.T) {
 		assert.Nil(t, out.For)
 	})
 
+	for name, target := range map[string]documents.CommentTarget{
+		"task": {Thread: types.NewIDV7Random(), Task: types.NewNullIDV7FromIDV7(&page)},
+		"page": {Thread: types.NewIDV7Random(), Document: types.NewNullIDV7FromIDV7(&page)},
+	} {
+		t.Run("from a comment on a "+name+" the user does not see", func(t *testing.T) {
+			h, m := reader(t)
+			m.documents.On("GetReminder", mock.Anything, ws, mock.Anything, id).Return(r, nil).Once()
+			m.documents.On("CommentTargets", mock.Anything, []types.IDV7{page}).
+				Return(map[types.IDV7]documents.CommentTarget{page: target}, nil).Once()
+			m.projects.On("DescribedTasks", mock.Anything, mock.Anything).Return(nil, nil).Once()
+			if name == "task" {
+				m.projects.On("VisibleTask", mock.Anything, mock.Anything, ws, page).
+					Return(nil, projects.Task{}, projects.ErrNoSuchTask).Once()
+			} else {
+				m.documents.On("AccessDocument", mock.Anything, ws, mock.Anything, page, documents.LevelView).
+					Return(documents.Document{}, documents.LevelNone, documents.ErrForbidden).Once()
+			}
+			var out mcp.Reminder
+			res := call(t, h, "get_reminder", map[string]any{"reminder": id.String()}, &out)
+			require.False(t, res.IsError, toolText(res))
+			assert.Empty(t, out.Document)
+			assert.Empty(t, out.DocumentName)
+			assert.Empty(t, out.Task)
+			assert.Empty(t, out.Thread)
+		})
+	}
+
+	t.Run("from the description of a task the user does not see", func(t *testing.T) {
+		h, m := reader(t)
+		task := types.NewIDV7Random()
+		m.documents.On("GetReminder", mock.Anything, ws, mock.Anything, id).Return(r, nil).Once()
+		m.documents.On("CommentTargets", mock.Anything, mock.Anything).Return(nil, nil).Once()
+		m.projects.On("DescribedTasks", mock.Anything, []types.IDV7{page}).
+			Return(map[types.IDV7]types.IDV7{page: task}, nil).Once()
+		m.projects.On("VisibleTask", mock.Anything, mock.Anything, ws, task).
+			Return(nil, projects.Task{}, projects.ErrNoSuchTask).Once()
+		var out mcp.Reminder
+		res := call(t, h, "get_reminder", map[string]any{"reminder": id.String()}, &out)
+		require.False(t, res.IsError, toolText(res))
+		assert.Empty(t, out.Document)
+		assert.Empty(t, out.Task)
+	})
+
+	t.Run("whole even when where its comment is cannot be read", func(t *testing.T) {
+		h, m := reader(t)
+		m.documents.On("GetReminder", mock.Anything, ws, mock.Anything, id).Return(r, nil).Once()
+		m.documents.On("CommentTargets", mock.Anything, mock.Anything).Return(nil, assert.AnError).Once()
+		m.projects.On("DescribedTasks", mock.Anything, mock.Anything).Return(nil, assert.AnError).Once()
+		var out mcp.Reminder
+		res := call(t, h, "get_reminder", map[string]any{"reminder": id.String()}, &out)
+		require.False(t, res.IsError, toolText(res))
+		assert.Equal(t, long, out.Description)
+	})
+
 	t.Run("set for another member", func(t *testing.T) {
 		h, m := reader(t)
 		bob, theirs := types.NewIDV7Random(), r
 		theirs.User = bob
 		m.users.On("Get", mock.Anything, bob).Return(testUser(t), nil).Once()
 		m.documents.On("GetReminder", mock.Anything, ws, mock.Anything, id).Return(theirs, nil).Once()
+		m.documents.On("CommentTargets", mock.Anything, mock.Anything).
+			Return(map[types.IDV7]documents.CommentTarget{}, nil).
+			Once()
+		m.projects.On("DescribedTasks", mock.Anything, mock.Anything).Return(map[types.IDV7]types.IDV7{}, nil).Once()
 		var out mcp.Reminder
 		res := call(t, h, "get_reminder", map[string]any{"reminder": id.String()}, &out)
 		require.False(t, res.IsError, toolText(res))
@@ -343,6 +461,10 @@ func Test_GetReminder(t *testing.T) {
 		h, m := reader(t)
 		m.documents.On("ListReminders", mock.Anything, mock.Anything).
 			Return([]documents.Reminder{r}, int64(1), nil).Once()
+		m.documents.On("CommentTargets", mock.Anything, mock.Anything).
+			Return(map[types.IDV7]documents.CommentTarget{}, nil).
+			Once()
+		m.projects.On("DescribedTasks", mock.Anything, mock.Anything).Return(map[types.IDV7]types.IDV7{}, nil).Once()
 		var out mcp.ListRemindersOutput
 		res := call(t, h, "list_reminders", map[string]any{}, &out)
 		require.False(t, res.IsError, toolText(res))
