@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### foundation
+- give reminders a description, and list those of comments ([#83](https://github.com/busypeopleapp/server/issues/83)) ([7a5c449](https://github.com/busypeopleapp/server/commit/7a5c4493cca8ec8c79fd03747d9d2ec8e2d191cc))
+
 ### Fix
 
 #### foundation
