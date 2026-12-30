@@ -1,6 +1,7 @@
 package documents_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -186,15 +187,15 @@ func Test_Instance_SendReminders(t *testing.T) {
 		WithArgs(int32(500), db.FromDate(time.Date(2026, 12, 25, 8, 30, 0, 0, time.UTC))).
 		WillReturnRows(pgxmock.NewRows([]string{
 			"id", "workspace", "document", "user", "remind_date", "remind_time", "zone", "user_zone",
-			"source", "chat", "message", "note", "created_by",
+			"source", "chat", "message", "note", "created_by", "description",
 		}).
 			AddRow(sentID, wsID, doc, paris, today, pgtype.Time{}, pgtype.Text{}, db.FromString("Europe/Paris"),
-				page, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}).
+				page, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
 			AddRow(laterID, wsID, doc, nyc, today, pgtype.Time{}, pgtype.Text{}, pgtype.Text{},
-				page, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}).
+				page, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
 			AddRow(chatID, wsID, types.NullIDV7{}, paris, today, pgtype.Time{}, pgtype.Text{},
 				db.FromString("Europe/Paris"), fromChat, types.NewNullIDV7FromIDV7(&chat), types.NullIDV7{},
-				db.FromString("Call Bob"), types.NewNullIDV7FromIDV7(&nyc)))
+				db.FromString("Call Bob"), types.NewNullIDV7FromIDV7(&nyc), db.FromString("About\nthe launch")))
 	m.write.ExpectExec("-- name: MarkReminderSent").WithArgs(sentID).WillReturnResult(pgxmock.NewResult("UPDATE", 1))
 	m.broker.On("Publish", mock.Anything, broker.ChannelDocuments, mock.MatchedBy(func(msg *messages.DocumentEvent) bool {
 		return msg.EventType == documents.EventRemindersChanged &&
@@ -219,7 +220,8 @@ func Test_Instance_SendReminders(t *testing.T) {
 	m.notifs.On("Notify", mock.Anything, mock.Anything, mock.MatchedBy(func(p notifications.NotifyParams) bool {
 		// Set by another member: the notification names them.
 		return p.Kind == documents.NotificationChatReminder && *p.Actor == nyc && string(p.Data) ==
-			`{"chat":"`+chat.String()+`","note":"Call Bob","date":"2026-12-24","created_by":"`+nyc.String()+`"}`
+			`{"reminder":"`+chatID.String()+`","chat":"`+chat.String()+
+				`","note":"Call Bob","excerpt":"About\nthe launch","date":"2026-12-24","created_by":"`+nyc.String()+`"}`
 	})).Return(nil, nil).Once()
 	m.write.ExpectCommit()
 
@@ -261,14 +263,14 @@ func Test_Instance_SendNoteReminders(t *testing.T) {
 		WithArgs(int32(500), db.FromDate(time.Date(2026, 12, 25, 10, 0, 0, 0, time.UTC))).
 		WillReturnRows(pgxmock.NewRows([]string{
 			"id", "workspace", "document", "user", "remind_date", "remind_time", "zone", "user_zone",
-			"source", "chat", "message", "note", "created_by",
+			"source", "chat", "message", "note", "created_by", "description",
 		}).
 			AddRow(sentID, wsID, types.NullIDV7{}, paul, today, pgtype.Time{}, pgtype.Text{}, utc,
 				note, types.NullIDV7{}, types.NullIDV7{}, db.FromString("Send the slides"),
-				types.NewNullIDV7FromIDV7(&julien)).
+				types.NewNullIDV7FromIDV7(&julien), db.FromString(strings.Repeat("word ", 60))).
 			AddRow(goneID, wsID, types.NullIDV7{}, gone, today, pgtype.Time{}, pgtype.Text{}, utc,
 				note, types.NullIDV7{}, types.NullIDV7{}, db.FromString("Nobody reads me"),
-				types.NewNullIDV7FromIDV7(&gone)))
+				types.NewNullIDV7FromIDV7(&gone), pgtype.Text{}))
 	for _, r := range []struct {
 		id, user types.IDV7
 		active   bool
@@ -290,7 +292,8 @@ func Test_Instance_SendNoteReminders(t *testing.T) {
 	m.notifs.On("Notify", mock.Anything, mock.Anything, mock.MatchedBy(func(p notifications.NotifyParams) bool {
 		return p.Kind == documents.NotificationNoteReminder && assert.Equal(t, []types.IDV7{paul}, p.Users) &&
 			*p.Actor == julien && p.Key == "reminder:"+sentID.String() &&
-			assert.JSONEq(t, `{"note":"Send the slides","created_by":"`+julien.String()+`"}`, string(p.Data))
+			assert.JSONEq(t, `{"reminder":"`+sentID.String()+`","note":"Send the slides","excerpt":"`+
+				strings.TrimSpace(strings.Repeat("word ", 40))+`…","created_by":"`+julien.String()+`"}`, string(p.Data))
 	})).Return(nil, nil).Once()
 	m.write.ExpectCommit()
 

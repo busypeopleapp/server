@@ -561,7 +561,8 @@ type ReminderOutput struct {
 	Chat         types.NullIDV7 `json:"chat"          description:"The chat it was set from (/remindme); null for a page's, or one set alone"`
 	ChatName     *string        `json:"chat_name"     description:"The chat's name; null for a direct chat or a page's reminder"`
 	Message      types.NullIDV7 `json:"message"       description:"The message of the chat it is about; null when none, or deleted since"`
-	Note         *string        `json:"note"          description:"What it reminds of, set from a chat (never for a private chat) or alone (always)"`
+	Note         *string        `json:"note"          description:"What it reminds of: its title, on one line, set from a chat (never for a private chat) or alone (always)"`
+	Description  *string        `json:"description"   description:"More about it, plain text maybe on several lines; null for none. Always with a note"`
 	Block        types.NullIDV7 `json:"block"         description:"The busypeople.id of the page's top-level block holding the date; null for reminders recorded before blocks were"`
 	Date         string         `json:"date"          description:"Its day, YYYY-MM-DD"`
 	Time         *string        `json:"time"          description:"Its time of day, HH:MM; null for a whole day (reminded at 9:00 in the caller's time zone)"`

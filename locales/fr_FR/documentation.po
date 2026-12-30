@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 19:19+0100\n"
+"POT-Creation-Date: 2026-12-30 10:46+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -27,7 +27,7 @@ msgstr ""
 "Ordre manuel, à partir de 0, dans la colonne de statut de la tâche (tâche de "
 "premier niveau) ou parmi ses tâches sœurs (sous-tâche)"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:199
+#: internal/pkg/rest/resources/documents/route_reminders.go:220
 msgid "A chat the caller does not read, or a message not of it"
 msgstr ""
 "Une discussion que l'appelant ne lit pas, ou un message qui n'en fait pas "
@@ -98,7 +98,7 @@ msgstr ""
 "Une table [identifiant d’espace de travail] : slug des espaces de travail de "
 "l’utilisateur"
 
-#: internal/pkg/rest/resources/documents/inputs.go:512
+#: internal/pkg/rest/resources/documents/inputs.go:518
 msgid "A message of the chat it is about (with chat only)"
 msgstr "Un message de la discussion qu'il concerne (avec chat uniquement)"
 
@@ -926,7 +926,7 @@ msgstr "Annoncer une restauration"
 msgid "Announced size of the content, in bytes"
 msgstr "Taille annoncée du contenu, en octets"
 
-#: internal/pkg/rest/resources/documents/inputs.go:510
+#: internal/pkg/rest/resources/documents/inputs.go:516
 msgid ""
 "Another active member to remind (/remind @paul), who reads the chat too when "
 "there is one; the caller without it"
@@ -1450,11 +1450,11 @@ msgstr "Appels à ignorer"
 msgid "Calls, most recent first"
 msgstr "Appels, les plus récents d’abord"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:218
+#: internal/pkg/rest/resources/documents/route_reminders.go:239
 msgid "Cancel a reminder I set for someone"
 msgstr "Annuler un rappel que j'ai créé pour quelqu'un"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:219
+#: internal/pkg/rest/resources/documents/route_reminders.go:240
 msgid ""
 "Cancels a reminder the caller set for another member, before it is sent. The "
 "member can turn it off themselves with PATCH."
@@ -1497,6 +1497,10 @@ msgstr "Modifier un calendrier"
 #: internal/pkg/rest/resources/chats/route_members.go:111
 msgid "Change a channel member's role"
 msgstr "Modifier le rôle d’un membre du canal"
+
+#: internal/pkg/rest/resources/documents/route_reminders.go:274
+msgid "Change a reminder, mark it done, or turn it off"
+msgstr "Modifier un rappel, le marquer comme fait, ou le désactiver"
 
 #: internal/pkg/rest/resources/callnodes/route_patch.go:66
 msgid "Change a server of the calls"
@@ -1702,6 +1706,29 @@ msgstr ""
 "Modifie le nom, l’interrupteur ou la configuration d’un fournisseur "
 "d’identité. Le désactiver termine les sessions ouvertes avec lui à leur "
 "prochaine requête"
+
+#: internal/pkg/rest/resources/documents/route_reminders.go:275
+msgid ""
+"Changes the note, the description, the date, the time or the time zone of a "
+"reminder the caller set for themselves, from a chat or alone, before it is "
+"sent: a field left out stays, an empty text clears it. Marks one of the "
+"caller's reminders done or not (done), sent or not: done, it is not sent; "
+"undone, it is sent when due, or, already due, overdue without being sent "
+"late. A to-do's reminder is done as its to-do is (409): check the to-do or "
+"complete its task. disabled turns it off, so it is not sent, or back on, "
+"before it is sent. A reminders.changed live event follows. The date stays in "
+"the page."
+msgstr ""
+"Modifie la note, la description, la date, l’heure ou le fuseau horaire d’un "
+"rappel que l’appelant a posé pour lui-même, depuis une discussion ou seul, "
+"avant son envoi : un champ omis reste, un texte vide l’efface. Marque un "
+"rappel de l’appelant comme fait ou non (done), envoyé ou non : fait, il "
+"n’est pas envoyé ; non fait, il est envoyé à son échéance, ou, déjà échu, en "
+"retard sans être envoyé après coup. Le rappel d’une tâche à cocher est fait "
+"quand la tâche l’est (409) : cochez-la ou terminez sa tâche liée. disabled "
+"le désactive, pour qu’il ne soit pas envoyé, ou le réactive, avant son "
+"envoi. Un événement en direct reminders.changed suit. La date reste dans la "
+"page."
 
 #: internal/pkg/rest/resources/users/route_patch_me.go:48
 msgid ""
@@ -2028,7 +2055,7 @@ msgstr "Compter une période"
 msgid "Count key packages"
 msgstr "Compter les paquets de clés"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:189
+#: internal/pkg/rest/resources/documents/route_reminders.go:210
 msgid "Count my reminders"
 msgstr "Compter mes rappels"
 
@@ -2065,7 +2092,7 @@ msgstr ""
 "mois pour une année). 422 pour un début de mois ou d’année qui n’est pas son "
 "premier jour, ou un fuseau horaire inconnu."
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:190
+#: internal/pkg/rest/resources/documents/route_reminders.go:211
 msgid ""
 "Counts the caller's reminders in a state as the list shows them, for a "
 "badge: state=overdue counts the open to-dos whose date has passed."
@@ -2714,7 +2741,7 @@ msgstr "Supprimer un espace de travail"
 msgid "Delete an event"
 msgstr "Supprimer un événement"
 
-#: internal/pkg/rest/resources/documents/inputs.go:539
+#: internal/pkg/rest/resources/documents/inputs.go:546
 msgid ""
 "Delete every trashed page and folder the caller manages (what GET /documents/"
 "trash lists) instead"
@@ -3808,7 +3835,7 @@ msgstr ""
 msgid "Folders and pages shared with the caller outside their tree"
 msgstr "Dossiers et pages partagés avec l'appelant hors de son arborescence"
 
-#: internal/pkg/rest/resources/documents/outputs.go:599
+#: internal/pkg/rest/resources/documents/outputs.go:600
 msgid "Folders deleted for good, with their subfolders and the pages in them"
 msgstr ""
 "Dossiers supprimés définitivement, avec leurs sous-dossiers et les pages "
@@ -4103,6 +4130,10 @@ msgid "Get a project of the session workspace by providing its slug"
 msgstr ""
 "Obtenir un projet de l’espace de travail de la session en fournissant son "
 "identifiant"
+
+#: internal/pkg/rest/resources/documents/route_reminders.go:255
+msgid "Get a reminder"
+msgstr "Obtenir un rappel"
 
 #: internal/pkg/rest/resources/callnodes/route_get_by_id.go:39
 msgid "Get a server of the calls"
@@ -4522,6 +4553,17 @@ msgstr ""
 "Lui donne un appel, pour toute la série ; ni pour un événement d’une journée "
 "entière, ni sans discussions dans l’espace de travail"
 
+#: internal/pkg/rest/resources/documents/route_reminders.go:256
+msgid ""
+"Gives one of the caller's reminders, or one they set for another member: its "
+"note and description, and its page and block, or its chat and message, to "
+"link to them. Its id is in the data of the notification it sends (reminder)."
+msgstr ""
+"Donne un rappel de l’appelant, ou un qu’il a posé pour un autre membre : sa "
+"note et sa description, et sa page et son bloc, ou sa discussion et son "
+"message, pour y mener. Son identifiant est dans les données de la "
+"notification qu’il envoie (reminder)."
+
 #: internal/pkg/rest/resources/guest/route_session.go:176
 msgid ""
 "Gives the guest the name members see, for all their invitations in the "
@@ -4760,8 +4802,8 @@ msgstr "Combien de notifications ont été marquées comme lues"
 msgid "How many of each kind, up to 50 (10 by default)"
 msgstr "Combien de chaque sorte, jusqu'à 50 (10 par défaut)"
 
-#: internal/pkg/rest/resources/documents/outputs.go:581
-#: internal/pkg/rest/resources/documents/route_reminders.go:187
+#: internal/pkg/rest/resources/documents/outputs.go:582
+#: internal/pkg/rest/resources/documents/route_reminders.go:208
 msgid "How many reminders"
 msgstr "Combien de rappels"
 
@@ -4886,7 +4928,7 @@ msgstr "Code pays ISO 3166-1 alpha-2"
 
 #: internal/pkg/rest/resources/documents/outputs.go:439
 #: internal/pkg/rest/resources/documents/outputs.go:556
-#: internal/pkg/rest/resources/documents/outputs.go:591
+#: internal/pkg/rest/resources/documents/outputs.go:592
 #: internal/pkg/rest/resources/projects/outputs_comments.go:13
 msgid "Identifier"
 msgstr "Identifiant"
@@ -5137,9 +5179,9 @@ msgstr "Identifiant de l’autorisation"
 #: internal/pkg/rest/resources/workspaces/inputs.go:447
 #: internal/pkg/rest/resources/workspaces/inputs.go:454
 #: internal/pkg/rest/resources/workspaces/inputs.go:462
-#: internal/pkg/rest/resources/documents/inputs.go:560
-#: internal/pkg/rest/resources/documents/inputs.go:568
-#: internal/pkg/rest/resources/documents/inputs.go:576
+#: internal/pkg/rest/resources/documents/inputs.go:567
+#: internal/pkg/rest/resources/documents/inputs.go:575
+#: internal/pkg/rest/resources/documents/inputs.go:583
 msgid "Identifier of the group"
 msgstr "Identifiant du groupe"
 
@@ -5279,8 +5321,8 @@ msgstr "Identifiant du compte du propriétaire"
 #: internal/pkg/rest/resources/documents/inputs.go:420
 #: internal/pkg/rest/resources/documents/inputs.go:428
 #: internal/pkg/rest/resources/documents/inputs.go:455
-#: internal/pkg/rest/resources/documents/inputs.go:569
-#: internal/pkg/rest/resources/documents/inputs.go:593
+#: internal/pkg/rest/resources/documents/inputs.go:576
+#: internal/pkg/rest/resources/documents/inputs.go:600
 msgid "Identifier of the page"
 msgstr "Identifiant de la page"
 
@@ -5312,9 +5354,9 @@ msgstr "Identifiant du message de sondage"
 #: internal/pkg/rest/resources/calendars/inputs.go:98
 #: internal/pkg/rest/resources/calendars/inputs.go:248
 #: internal/pkg/rest/resources/documents/inputs.go:147
-#: internal/pkg/rest/resources/documents/inputs.go:584
-#: internal/pkg/rest/resources/documents/inputs.go:592
-#: internal/pkg/rest/resources/documents/inputs.go:600
+#: internal/pkg/rest/resources/documents/inputs.go:591
+#: internal/pkg/rest/resources/documents/inputs.go:599
+#: internal/pkg/rest/resources/documents/inputs.go:607
 #: internal/pkg/rest/resources/projects/inputs.go:59
 #: internal/pkg/rest/resources/projects/inputs.go:139
 #: internal/pkg/rest/resources/projects/inputs.go:146
@@ -5405,8 +5447,8 @@ msgstr "Identifiant du projet à supprimer"
 msgid "Identifier of the project to update"
 msgstr "Identifiant du projet à mettre à jour"
 
-#: internal/pkg/rest/resources/documents/inputs.go:500
-#: internal/pkg/rest/resources/documents/inputs.go:530
+#: internal/pkg/rest/resources/documents/inputs.go:501
+#: internal/pkg/rest/resources/documents/inputs.go:537
 msgid "Identifier of the reminder"
 msgstr "Identifiant du rappel"
 
@@ -5698,7 +5740,7 @@ msgstr "Largeur de l’image en pixels"
 msgid "Import a page from Markdown or HTML"
 msgstr "Importer une page depuis Markdown ou HTML"
 
-#: internal/pkg/rest/resources/documents/inputs.go:621
+#: internal/pkg/rest/resources/documents/inputs.go:628
 msgid ""
 "In CSS pixels: a diagram's longest side (its natural size by default), or "
 "the width a formula is laid out in (800 by default; the image is cropped to "
@@ -6111,7 +6153,7 @@ msgstr ""
 "désactivé"
 
 #: internal/pkg/rest/resources/chats/outputs.go:275
-#: internal/pkg/rest/resources/documents/outputs.go:641
+#: internal/pkg/rest/resources/documents/outputs.go:642
 #: internal/pkg/rest/resources/guests/outputs.go:11
 #: internal/pkg/rest/resources/guests/routes.go:52
 msgid "Invitations, the last first"
@@ -6241,7 +6283,7 @@ msgstr ""
 "Il accepte la trame refuse_audio, qui coupe aussitôt l’audio de l’appelant "
 "vers un bot ; absent sinon"
 
-#: internal/pkg/rest/resources/documents/outputs.go:600
+#: internal/pkg/rest/resources/documents/outputs.go:601
 msgid "Items left, and why"
 msgstr "Éléments ignorés, et pourquoi"
 
@@ -6326,8 +6368,8 @@ msgstr "Son bot, membre de l’espace de travail"
 msgid "Its current sprint; null while sprints are off"
 msgstr "Son sprint en cours ; null quand les sprints sont désactivés"
 
-#: internal/pkg/rest/resources/documents/inputs.go:514
-#: internal/pkg/rest/resources/documents/outputs.go:566
+#: internal/pkg/rest/resources/documents/inputs.go:521
+#: internal/pkg/rest/resources/documents/outputs.go:567
 msgid "Its day, YYYY-MM-DD"
 msgstr "Son jour, AAAA-MM-JJ"
 
@@ -6363,6 +6405,35 @@ msgid "Its name: a task's, a milestone's, a page's, a member's display name"
 msgstr ""
 "Son nom : celui d'une tâche, d'un jalon, d'une page, le nom affiché d'un "
 "membre"
+
+#: internal/pkg/rest/resources/documents/inputs.go:506
+msgid "Its new day, YYYY-MM-DD"
+msgstr "Son nouveau jour, AAAA-MM-JJ"
+
+#: internal/pkg/rest/resources/documents/inputs.go:505
+msgid ""
+"Its new description, on several lines if needed (4000 characters at most); "
+"empty clears it"
+msgstr ""
+"Sa nouvelle description, sur plusieurs lignes au besoin (4000 caractères au "
+"plus) ; vide, elle est effacée"
+
+#: internal/pkg/rest/resources/documents/inputs.go:507
+msgid "Its new time of day, HH:MM; empty for 9:00 in the caller's time zone"
+msgstr ""
+"Sa nouvelle heure, HH:MM ; vide pour 9 h dans le fuseau horaire de l’appelant"
+
+#: internal/pkg/rest/resources/documents/inputs.go:508
+msgid "Its new time zone (IANA); empty for the caller's"
+msgstr "Son nouveau fuseau horaire (IANA) ; vide pour celui de l’appelant"
+
+#: internal/pkg/rest/resources/documents/inputs.go:504
+msgid ""
+"Its new title, on one line (140 characters at most); empty clears a chat's "
+"reminder's, without a description"
+msgstr ""
+"Son nouveau titre, sur une ligne (140 caractères au plus) ; vide, il efface "
+"celui du rappel d’une discussion, sans description"
 
 #: internal/pkg/rest/resources/documents/outputs.go:279
 msgid "Its number (#123)"
@@ -6419,7 +6490,7 @@ msgstr "Ses conditions d’utilisation"
 msgid "Its text"
 msgstr "Son texte"
 
-#: internal/pkg/rest/resources/documents/outputs.go:567
+#: internal/pkg/rest/resources/documents/outputs.go:568
 msgid ""
 "Its time of day, HH:MM; null for a whole day (reminded at 9:00 in the "
 "caller's time zone)"
@@ -6427,15 +6498,15 @@ msgstr ""
 "Son heure, HH:MM ; null pour une journée entière (rappelée à 9 h dans le "
 "fuseau horaire de l'appelant)"
 
-#: internal/pkg/rest/resources/documents/inputs.go:515
+#: internal/pkg/rest/resources/documents/inputs.go:522
 msgid "Its time of day, HH:MM; without it, 9:00 in the caller's time zone"
 msgstr "Son heure, HH:MM ; sans elle, 9 h dans le fuseau horaire de l'appelant"
 
-#: internal/pkg/rest/resources/documents/outputs.go:568
+#: internal/pkg/rest/resources/documents/outputs.go:569
 msgid "Its time zone (IANA); null for the caller's"
 msgstr "Son fuseau horaire (IANA) ; null pour celui de l'appelant"
 
-#: internal/pkg/rest/resources/documents/inputs.go:516
+#: internal/pkg/rest/resources/documents/inputs.go:523
 msgid "Its time zone (IANA); without it, the caller's"
 msgstr "Son fuseau horaire (IANA) ; sans lui, celui de l'appelant"
 
@@ -6656,7 +6727,7 @@ msgstr ""
 "Filtre d'étiquettes, par exemple status::draft and not team::[ops, web]"
 
 #: internal/pkg/rest/resources/documents/outputs.go:400
-#: internal/pkg/rest/resources/documents/outputs.go:608
+#: internal/pkg/rest/resources/documents/outputs.go:609
 msgid "Labels, by category priority then value position"
 msgstr "Étiquettes, par priorité de catégorie puis position de valeur"
 
@@ -6783,7 +6854,7 @@ msgstr "Quitter une discussion"
 msgid "Leave an event's call"
 msgstr "Quitter l’appel d’un événement"
 
-#: internal/pkg/rest/resources/documents/inputs.go:622
+#: internal/pkg/rest/resources/documents/inputs.go:629
 msgid "Leave the background transparent instead of the theme's"
 msgstr "Laisser le fond transparent au lieu de celui du thème"
 
@@ -7136,7 +7207,7 @@ msgstr "Lister mes invitations"
 msgid "List my open tasks"
 msgstr "Lister mes tâches ouvertes"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:172
+#: internal/pkg/rest/resources/documents/route_reminders.go:193
 msgid "List my reminders"
 msgstr "Lister mes rappels"
 
@@ -7379,7 +7450,7 @@ msgstr ""
 "Liste les groupes de projets de l’espace de travail de la session que "
 "l’appelant voit, par nom"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:209
+#: internal/pkg/rest/resources/documents/route_reminders.go:230
 msgid "List the reminders I set for others"
 msgstr "Lister les rappels que j'ai créés pour d'autres"
 
@@ -7553,26 +7624,27 @@ msgstr ""
 "et les flux .ics n'en dépendent pas. 403 quand l'espace de travail n'a pas "
 "les calendriers (réglage calendars.enabled)."
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:173
+#: internal/pkg/rest/resources/documents/route_reminders.go:194
 msgid ""
 "Lists the caller's reminders in the workspace by when they are due: dates of "
 "the pages they see asking to be reminded, first dates of to-dos, and "
 "reminders set from the chats they read (/remindme). state picks the "
 "upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, "
 "neither done nor turned off). Each comes with its page and block, or its "
-"chat, message and note; its date, time and zone, when it is due, whether it "
-"was sent, and for a to-do whether it is done. A reminders.changed live event "
-"tells the caller when one changes."
+"chat, message, note and description; its date, time and zone, when it is "
+"due, whether it was sent, and for a to-do whether it is done. A "
+"reminders.changed live event tells the caller when one changes."
 msgstr ""
-"Liste les rappels de l'appelant dans l'espace de travail par échéance : les "
-"dates des pages qu'il voit demandant un rappel, les premières dates des "
-"tâches à cocher, et les rappels créés depuis les discussions qu'il lit (/"
+"Liste les rappels de l’appelant dans l’espace de travail par échéance : les "
+"dates des pages qu’il voit demandant un rappel, les premières dates des "
+"tâches à cocher, et les rappels créés depuis les discussions qu’il lit (/"
 "remindme). state choisit les rappels à venir, envoyés, désactivés, ou en "
 "retard (tâches à cocher échues, envoyées ou non, ni faites ni désactivées). "
-"Chacun vient avec sa page et son bloc, ou sa discussion, son message et sa "
-"note ; sa date, son heure et son fuseau, son échéance, s'il a été envoyé, et "
-"pour une tâche à cocher si elle est faite. Un événement en direct "
-"reminders.changed prévient l'appelant quand l'un d'eux change."
+"Chacun vient avec sa page et son bloc, ou sa discussion, son message, sa "
+"note et sa description ; sa date, son heure et son fuseau, son échéance, "
+"s’il a été envoyé, et pour une tâche à cocher si elle est faite. Un "
+"événement en direct reminders.changed prévient l’appelant quand l’un d’eux "
+"change."
 
 #: internal/pkg/rest/resources/chats/route_get_chats.go:63
 msgid ""
@@ -7771,7 +7843,7 @@ msgstr ""
 "le canal par défaut d'abord puis par nom, ou les plus peuplés d'abord avec "
 "order=members ; leurs messages sont lisibles après les avoir rejoints"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:210
+#: internal/pkg/rest/resources/documents/route_reminders.go:231
 msgid ""
 "Lists the reminders the caller set for other members from chats (/remind "
 "@paul), by when they are due, sent or not."
@@ -8155,10 +8227,6 @@ msgstr "Espaces de travail gérés en service, par identifiant externe"
 msgid "Mark a chat read"
 msgstr "Marquer une discussion comme lue"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:237
-msgid "Mark a reminder done, or turn it off"
-msgstr "Marquer un rappel comme fait, ou le désactiver"
-
 #: internal/pkg/rest/resources/chats/route_state.go:152
 msgid "Mark a thread read"
 msgstr "Marquer un fil comme lu"
@@ -8186,23 +8254,6 @@ msgid ""
 msgstr ""
 "Marque un correspondant comme vérifié à sa version d’identité actuelle, "
 "après comparaison des codes de sécurité"
-
-#: internal/pkg/rest/resources/documents/route_reminders.go:238
-msgid ""
-"Marks one of the caller's reminders done or not (done), sent or not: done, "
-"it is not sent; undone, it is sent when due, or, already due, overdue "
-"without being sent late. A to-do's reminder is done as its to-do is (409): "
-"check the to-do or complete its task. disabled turns it off, so it is not "
-"sent, or back on, before it is sent. A reminders.changed live event follows. "
-"The date stays in the page."
-msgstr ""
-"Marque un rappel de l'appelant comme fait ou non (done), envoyé ou non : "
-"fait, il n'est pas envoyé ; non fait, il est envoyé à son échéance, ou, déjà "
-"échu, en retard sans être envoyé après coup. Le rappel d'une tâche à cocher "
-"est fait quand la tâche l'est (409) : cochez-la ou terminez sa tâche liée. "
-"disabled le désactive, pour qu'il ne soit pas envoyé, ou le réactive, avant "
-"son envoi. Un événement en direct reminders.changed suit. La date reste dans "
-"la page."
 
 #: internal/pkg/rest/resources/plans/inputs.go:53
 msgid "Maximum number of documents (null = no change, negative = remove limit)"
@@ -8538,6 +8589,23 @@ msgstr ""
 "current_password), ou nouveau mot de passe refusé (erreur de champ sur "
 "password)"
 
+#: internal/pkg/rest/resources/documents/outputs.go:565
+msgid ""
+"More about it, plain text maybe on several lines; null for none. Always with "
+"a note"
+msgstr ""
+"Ses détails, en texte brut, parfois sur plusieurs lignes ; null s’il n’y en "
+"a pas. Toujours avec une note"
+
+#: internal/pkg/rest/resources/documents/inputs.go:520
+msgid ""
+"More about it, plain text on several lines if needed (4000 characters at "
+"most); clients make its links clickable. Never in a private chat"
+msgstr ""
+"Ses détails, en texte brut, sur plusieurs lignes au besoin (4000 caractères "
+"au plus) ; les clients rendent ses liens cliquables. Jamais dans une "
+"discussion privée"
+
 #: internal/pkg/rest/resources/callnodes/inputs.go:46
 #: internal/pkg/rest/resources/callnodes/outputs.go:19
 msgid "Most devices of an SFU, or relays of a TURN server"
@@ -8755,7 +8823,7 @@ msgid "Name of the factor in the user's list (default: Security key)"
 msgstr ""
 "Nom du facteur dans la liste de l’utilisateur (par défaut : Clé de sécurité)"
 
-#: internal/pkg/rest/resources/documents/outputs.go:622
+#: internal/pkg/rest/resources/documents/outputs.go:623
 msgid "Name of the group or the project"
 msgstr "Nom du groupe ou du projet"
 
@@ -9416,11 +9484,19 @@ msgstr ""
 "Pas administrateur du projet, ou la catégorie appartient au groupe du projet "
 "(LabelCategoryManagedByGroup)"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:228
+#: internal/pkg/rest/resources/documents/route_reminders.go:265
 msgid "Not a reminder of the caller in the workspace"
 msgstr "Pas un rappel de l'appelant dans l'espace de travail"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:217
+#: internal/pkg/rest/resources/documents/route_reminders.go:250
+msgid ""
+"Not a reminder of the caller, nor one they set, or of a page or a chat they "
+"no longer read"
+msgstr ""
+"Ni un rappel de l’appelant, ni un qu’il a posé, ou celui d’une page ou d’une "
+"discussion qu’il ne lit plus"
+
+#: internal/pkg/rest/resources/documents/route_reminders.go:238
 msgid "Not a reminder the caller set for another member, or already sent"
 msgstr ""
 "Pas un rappel que l'appelant a créé pour un autre membre, ou déjà envoyé"
@@ -10335,7 +10411,7 @@ msgstr "Nom de la page ; le premier titre (ou le titre HTML) si omis"
 msgid "Page properties"
 msgstr "Propriétés de la page"
 
-#: internal/pkg/rest/resources/documents/outputs.go:598
+#: internal/pkg/rest/resources/documents/outputs.go:599
 msgid "Pages deleted for good"
 msgstr "Pages supprimées définitivement"
 
@@ -10558,13 +10634,13 @@ msgstr "Messages épinglés"
 msgid "Pinned messages, most recently pinned first"
 msgstr "Messages épinglés, les plus récemment épinglés d’abord"
 
-#: internal/pkg/rest/resources/documents/outputs.go:615
+#: internal/pkg/rest/resources/documents/outputs.go:616
 msgid "Pinned pages, in pin order"
 msgstr "Pages épinglées, dans l'ordre d'épinglage"
 
-#: internal/pkg/rest/resources/documents/inputs.go:553
-#: internal/pkg/rest/resources/documents/inputs.go:577
-#: internal/pkg/rest/resources/documents/inputs.go:601
+#: internal/pkg/rest/resources/documents/inputs.go:560
+#: internal/pkg/rest/resources/documents/inputs.go:584
+#: internal/pkg/rest/resources/documents/inputs.go:608
 msgid ""
 "Pinned pages, trashed ones included, to put first in this order; the others "
 "keep their order after them"
@@ -10802,7 +10878,7 @@ msgstr ""
 "Photo de profil dans l'espace de travail, absente sans photo ou quand "
 "l'espace de travail n'utilise pas les photos"
 
-#: internal/pkg/rest/resources/documents/inputs.go:585
+#: internal/pkg/rest/resources/documents/inputs.go:592
 msgid ""
 "Project and workspace admins: every pinned page, trashed or not visible to "
 "them included"
@@ -11457,12 +11533,12 @@ msgstr ""
 msgid "Relevance, higher first"
 msgstr "Pertinence, la plus haute d'abord"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:171
-#: internal/pkg/rest/resources/documents/route_reminders.go:208
+#: internal/pkg/rest/resources/documents/route_reminders.go:192
+#: internal/pkg/rest/resources/documents/route_reminders.go:229
 msgid "Reminders, by date"
 msgstr "Rappels, par date"
 
-#: internal/pkg/rest/resources/documents/outputs.go:586
+#: internal/pkg/rest/resources/documents/outputs.go:587
 msgid "Reminders, by date and time"
 msgstr "Rappels, par date et heure"
 
@@ -12975,7 +13051,7 @@ msgstr "Sessions terminées"
 msgid "Set a member's profile picture"
 msgstr "Définir la photo de profil d'un membre"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:200
+#: internal/pkg/rest/resources/documents/route_reminders.go:221
 msgid "Set a reminder"
 msgstr "Poser un rappel"
 
@@ -13032,32 +13108,34 @@ msgstr ""
 "version change, sous le même numéro, à chaque événement live.saved, jusqu’à "
 "live.ended"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:201
+#: internal/pkg/rest/resources/documents/route_reminders.go:222
 msgid ""
 "Sets a reminder for the caller, as /remindme does, or for another active "
 "member (for), as /remind @paul does: a day, maybe a time and a time zone. "
 "From a chat the caller reads (chat), the member reminded reads it too; it "
-"may be about a message of the chat, and have a note (never in a private "
-"chat, whose content stays end-to-end encrypted); it is sent as a "
-"chat.reminder notification while the member still reads the chat. Without "
-"chat, the reminder stands alone: its note is required (422 otherwise, as for "
-"a member who is not active), and it is sent as a reminder notification "
-"({note, created_by}) while the member is still active. Sent within a minute "
-"of its time, naming who set it. A member has 100 waiting at most, and sets "
-"50 for others at most."
+"may be about a message of the chat, and have a note and a description (never "
+"in a private chat, whose content stays end-to-end encrypted); it is sent as "
+"a chat.reminder notification while the member still reads the chat. Without "
+"chat, the reminder stands alone: its note is required, as with a description "
+"(422 otherwise, as for a member who is not active), and it is sent as a "
+"reminder notification ({reminder, note, excerpt, created_by}, excerpt being "
+"the start of the description) while the member is still active. Sent within "
+"a minute of its time, naming who set it. A member has 100 waiting at most, "
+"and sets 50 for others at most."
 msgstr ""
-"Pose un rappel pour l'appelant, comme /remindme, ou pour un autre membre "
+"Pose un rappel pour l’appelant, comme /remindme, ou pour un autre membre "
 "actif (for), comme /remind @paul : un jour, éventuellement une heure et un "
-"fuseau horaire. Depuis une discussion que l'appelant lit (chat), le membre "
+"fuseau horaire. Depuis une discussion que l’appelant lit (chat), le membre "
 "rappelé la lit aussi ; il peut concerner un message de la discussion et "
-"avoir une note (jamais dans une discussion privée, dont le contenu reste "
-"chiffré de bout en bout) ; il est envoyé comme notification chat.reminder "
-"tant que le membre lit encore la discussion. Sans chat, le rappel est seul : "
-"sa note est requise (422 sinon, comme pour un membre qui n'est pas actif), "
-"et il est envoyé comme notification reminder ({note, created_by}) tant que "
-"le membre est encore actif. Envoyé dans la minute de son heure, en nommant "
-"qui l'a posé. Un membre en a 100 en attente au plus, et en pose 50 pour "
-"d'autres au plus."
+"avoir une note et une description (jamais dans une discussion privée, dont "
+"le contenu reste chiffré de bout en bout) ; il est envoyé comme notification "
+"chat.reminder tant que le membre lit encore la discussion. Sans chat, le "
+"rappel est seul : sa note est requise, comme avec une description (422 "
+"sinon, comme pour un membre qui n’est pas actif), et il est envoyé comme "
+"notification reminder ({reminder, note, excerpt, created_by}, excerpt étant "
+"le début de la description) tant que le membre est encore actif. Envoyé dans "
+"la minute de son heure, en nommant qui l’a posé. Un membre en a 100 en "
+"attente au plus, et en pose 50 pour d’autres au plus."
 
 #: internal/pkg/rest/resources/e2ee/route_backup.go:152
 msgid ""
@@ -13397,7 +13475,7 @@ msgstr "Identifiant d’URL du groupe"
 msgid "Slug of the group, null when it is not visible"
 msgstr "Identifiant d’URL du groupe, null quand il n’est pas visible"
 
-#: internal/pkg/rest/resources/documents/outputs.go:623
+#: internal/pkg/rest/resources/documents/outputs.go:624
 #: internal/pkg/rest/resources/projects/inputs.go:67
 msgid "Slug of the project"
 msgstr "Identifiant du projet"
@@ -14810,7 +14888,7 @@ msgstr ""
 "Le navigateur, lu dans le user agent (Firefox, Chrome, Safari...) ; null si "
 "inconnu"
 
-#: internal/pkg/rest/resources/documents/outputs.go:565
+#: internal/pkg/rest/resources/documents/outputs.go:566
 msgid ""
 "The busypeople.id of the page's top-level block holding the date; null for "
 "reminders recorded before blocks were"
@@ -15332,7 +15410,7 @@ msgstr ""
 msgid "The channel or the topic of the call"
 msgstr "Le canal ou le sujet de l’appel"
 
-#: internal/pkg/rest/resources/documents/inputs.go:511
+#: internal/pkg/rest/resources/documents/inputs.go:517
 msgid ""
 "The chat it is set from, which the caller reads; without it, the reminder "
 "stands alone and needs a note"
@@ -15578,7 +15656,7 @@ msgstr ""
 "Le nom de l’appareil tel que son application l’a donné (X-BusyPeople-"
 "Device), null s’il n’y en a pas ; le nom propre de la session est name"
 
-#: internal/pkg/rest/resources/documents/inputs.go:619
+#: internal/pkg/rest/resources/documents/inputs.go:626
 msgid "The diagram's source or the formula's LaTeX, as the block holds it"
 msgstr ""
 "La source du diagramme ou le LaTeX de la formule, tels que le bloc les "
@@ -15832,7 +15910,7 @@ msgstr ""
 msgid "The group"
 msgstr "Le groupe"
 
-#: internal/pkg/rest/resources/documents/outputs.go:621
+#: internal/pkg/rest/resources/documents/outputs.go:622
 msgid "The group or the project"
 msgstr "Le groupe ou le projet"
 
@@ -16126,7 +16204,7 @@ msgstr "Le lien est inconnu, ou a été remplacé (GuestLinkInvalid)"
 msgid "The list is still the one of If-None-Match"
 msgstr "La liste est toujours celle de If-None-Match"
 
-#: internal/pkg/rest/resources/documents/outputs.go:630
+#: internal/pkg/rest/resources/documents/outputs.go:631
 msgid "The lists the page comes from, in list order"
 msgstr "Les listes d'où vient la page, dans l'ordre des listes"
 
@@ -16639,7 +16717,7 @@ msgstr ""
 msgid "The page"
 msgstr "La page"
 
-#: internal/pkg/rest/resources/documents/outputs.go:609
+#: internal/pkg/rest/resources/documents/outputs.go:610
 msgid "The page is in the trash (only with all=true): hidden until restored"
 msgstr ""
 "La page est à la corbeille (seulement avec all=true) : masquée jusqu'à sa "
@@ -17036,8 +17114,9 @@ msgstr "L'élément référencé"
 msgid "The references' display data, by kind and id"
 msgstr "Les données d'affichage des références, par sorte et par identifiant"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:197
-#: internal/pkg/rest/resources/documents/route_reminders.go:226
+#: internal/pkg/rest/resources/documents/route_reminders.go:218
+#: internal/pkg/rest/resources/documents/route_reminders.go:246
+#: internal/pkg/rest/resources/documents/route_reminders.go:263
 msgid "The reminder"
 msgstr "Le rappel"
 
@@ -17647,7 +17726,7 @@ msgid "The workspace's own identity providers (OIDC, SAML, LDAP)"
 msgstr ""
 "Les fournisseurs d’identité propres à l’espace de travail (OIDC, SAML, LDAP)"
 
-#: internal/pkg/rest/resources/documents/outputs.go:635
+#: internal/pkg/rest/resources/documents/outputs.go:636
 msgid ""
 "The workspace's pages, then each group's (by name), then each project's (by "
 "name), each in its order; a page once, at its first place; at most 100"
@@ -17941,7 +18020,7 @@ msgstr "Mettre un dossier à la corbeille"
 msgid "Trash page"
 msgstr "Mettre une page à la corbeille"
 
-#: internal/pkg/rest/resources/documents/inputs.go:538
+#: internal/pkg/rest/resources/documents/inputs.go:545
 msgid ""
 "Trashed folders to delete for good, with their subfolders and the pages in "
 "them"
@@ -17949,7 +18028,7 @@ msgstr ""
 "Dossiers de la corbeille à supprimer définitivement, avec leurs sous-"
 "dossiers et les pages qu'ils contiennent"
 
-#: internal/pkg/rest/resources/documents/inputs.go:537
+#: internal/pkg/rest/resources/documents/inputs.go:544
 msgid "Trashed pages to delete for good"
 msgstr "Pages de la corbeille à supprimer définitivement"
 
@@ -18109,13 +18188,14 @@ msgstr ""
 "l’authentification unique (PlanLimit), ou alors que l’instance l’a désactivé "
 "(Forbidden)"
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:232
+#: internal/pkg/rest/resources/documents/route_reminders.go:269
 msgid ""
-"Turning off a reminder already sent, or marking a to-do's done (check its to-"
-"do instead)"
+"Turning off or changing a reminder already sent, marking a to-do's done "
+"(check its to-do instead), or changing one of a page or set by another member"
 msgstr ""
-"Désactiver un rappel déjà envoyé, ou marquer fait celui d'une tâche à cocher "
-"(cochez plutôt la tâche)"
+"Désactiver ou modifier un rappel déjà envoyé, marquer fait celui d’une tâche "
+"à cocher (cochez plutôt la tâche), ou modifier celui d’une page ou posé par "
+"un autre membre"
 
 #: internal/pkg/rest/resources/workspaces/route_patch_settings.go:83
 msgid ""
@@ -18923,7 +19003,7 @@ msgstr ""
 "Ce qui est refusé hors des horaires de travail (réglages d’espace de travail "
 "workhours.restrict_*)"
 
-#: internal/pkg/rest/resources/documents/outputs.go:569
+#: internal/pkg/rest/resources/documents/outputs.go:570
 msgid ""
 "What it came from: a date asking to be reminded (mention), the first date of "
 "a to-do (todo), a chat's /remindme (chat), or set alone (note)"
@@ -18968,11 +19048,11 @@ msgstr "Ce qu’elle ouvre : page ou call"
 
 #: internal/pkg/rest/resources/documents/outputs.go:564
 msgid ""
-"What it reminds of, set from a chat (never for a private chat) or alone "
-"(always)"
+"What it reminds of: its title, on one line, set from a chat (never for a "
+"private chat) or alone (always)"
 msgstr ""
-"Ce qu'il rappelle, posé depuis une discussion (jamais pour une discussion "
-"privée) ou seul (toujours)"
+"Ce qu’il rappelle : son titre, sur une ligne, posé depuis une discussion "
+"(jamais pour une discussion privée) ou seul (toujours)"
 
 #: internal/pkg/rest/resources/saas/outputs.go:42
 msgid "What its members may do: active, read_only or locked"
@@ -19121,7 +19201,7 @@ msgstr "Ce que nommait le chemin, le cas échéant"
 msgid "What the plan would change"
 msgstr "Ce que l’offre changerait"
 
-#: internal/pkg/rest/resources/documents/inputs.go:618
+#: internal/pkg/rest/resources/documents/inputs.go:625
 msgid ""
 "What the source is: mermaid (a diagram block of kind mermaid), math (a "
 "mathBlock's LaTeX) or math_inline (a mathInline's LaTeX)"
@@ -19180,13 +19260,18 @@ msgstr ""
 "Ce que portait cette version en plus de son texte, comme le payload d'un "
 "message"
 
-#: internal/pkg/rest/resources/documents/inputs.go:513
+#: internal/pkg/rest/resources/documents/inputs.go:519
 msgid ""
-"What to remind of (1000 characters at most), required without chat; never in "
-"a private chat, whose content stays encrypted"
+"What to remind of: its title, on one line (140 characters at most), required "
+"without chat and with a description; never in a private chat, whose content "
+"stays encrypted. Without description, for older clients, up to 1000 "
+"characters: a longer note is split, the rest becoming the description"
 msgstr ""
-"Ce qu'il faut rappeler (1000 caractères au plus), requis sans chat ; jamais "
-"dans une discussion privée, dont le contenu reste chiffré"
+"Ce qu’il faut rappeler : son titre, sur une ligne (140 caractères au plus), "
+"requis sans chat et avec une description ; jamais dans une discussion "
+"privée, dont le contenu reste chiffré. Sans description, pour les anciens "
+"clients, jusqu’à 1000 caractères : une note plus longue est coupée, le reste "
+"devenant la description"
 
 #: internal/pkg/rest/resources/oauth/outputs.go:71
 msgid "What was called: the name of an MCP tool"
@@ -19226,7 +19311,7 @@ msgstr "Date de fin"
 msgid "When it ends without another save"
 msgstr "Quand elle se termine sans autre enregistrement"
 
-#: internal/pkg/rest/resources/documents/outputs.go:572
+#: internal/pkg/rest/resources/documents/outputs.go:573
 msgid "When it is, or was, sent"
 msgstr "Quand il est, ou a été, envoyé"
 
@@ -19292,7 +19377,7 @@ msgstr ""
 msgid "When it was dismissed"
 msgstr "Quand elle a été masquée"
 
-#: internal/pkg/rest/resources/documents/outputs.go:571
+#: internal/pkg/rest/resources/documents/outputs.go:572
 msgid "When it was done"
 msgstr "Quand il a été fait"
 
@@ -19329,7 +19414,7 @@ msgstr "Date de son remplacement"
 msgid "When it was resolved; null while open"
 msgstr "Date de résolution ; null tant qu'il est ouvert"
 
-#: internal/pkg/rest/resources/documents/outputs.go:574
+#: internal/pkg/rest/resources/documents/outputs.go:575
 msgid "When it was sent"
 msgstr "Quand il a été envoyé"
 
@@ -19382,7 +19467,7 @@ msgstr "Quand l’appel a démarré"
 msgid "When the caller last opened it"
 msgstr "Date de la dernière ouverture par l'appelant"
 
-#: internal/pkg/rest/resources/documents/outputs.go:576
+#: internal/pkg/rest/resources/documents/outputs.go:577
 msgid "When the caller turned it off"
 msgstr "Quand l'appelant l'a désactivé"
 
@@ -19841,7 +19926,7 @@ msgstr ""
 "Si elle peut être déliée : le compte conserve un mot de passe ou une autre "
 "identité"
 
-#: internal/pkg/rest/resources/documents/outputs.go:570
+#: internal/pkg/rest/resources/documents/outputs.go:571
 msgid ""
 "Whether it is done: marked done, or, for a to-do's, its to-do checked in its "
 "page or its linked task completed"
@@ -19861,7 +19946,7 @@ msgstr ""
 "S'il cesse d'hériter de l'accès de son dossier parent ; le dossier d'un "
 "projet reste restreint"
 
-#: internal/pkg/rest/resources/documents/outputs.go:573
+#: internal/pkg/rest/resources/documents/outputs.go:574
 msgid "Whether it was sent"
 msgstr "S'il a été envoyé"
 
@@ -19948,7 +20033,7 @@ msgstr "Si l'appelant suit la page"
 msgid "Whether the caller is a member"
 msgstr "Indique si l’appelant est membre"
 
-#: internal/pkg/rest/resources/documents/outputs.go:575
+#: internal/pkg/rest/resources/documents/outputs.go:576
 msgid "Whether the caller turned it off"
 msgstr "Si l'appelant l'a désactivé"
 
@@ -20020,7 +20105,7 @@ msgstr ""
 "Indique si le projet utilise les sprints ; désactivés, ils sont masqués mais "
 "conservés"
 
-#: internal/pkg/rest/resources/documents/inputs.go:501
+#: internal/pkg/rest/resources/documents/inputs.go:502
 msgid ""
 "Whether the reminder is done, sent or not: done, it is not sent; undone once "
 "due, it is overdue, not sent late. Not for a to-do's, done as its to-do is"
@@ -20029,7 +20114,7 @@ msgstr ""
 "une fois échu, il est en retard, pas envoyé après coup. Pas pour celui d'une "
 "tâche à cocher, fait quand la tâche l'est"
 
-#: internal/pkg/rest/resources/documents/inputs.go:502
+#: internal/pkg/rest/resources/documents/inputs.go:503
 msgid ""
 "Whether the reminder is turned off, before it is sent: it is then not sent"
 msgstr ""
@@ -20111,7 +20196,7 @@ msgstr ""
 "Si cette personne laisse le bot recevoir son audio ; null tant qu’elle n’a "
 "pas répondu, et il ne le reçoit pas alors"
 
-#: internal/pkg/rest/resources/documents/outputs.go:657
+#: internal/pkg/rest/resources/documents/outputs.go:658
 msgid "Whether this instance draws it; 501 NoRenderer otherwise"
 msgstr "Si cette instance le dessine ; 501 NoRenderer sinon"
 
@@ -20399,7 +20484,7 @@ msgstr "Largeur du rendu"
 msgid "Width of the rendition in pixels"
 msgstr "Largeur du rendu en pixels"
 
-#: internal/pkg/rest/resources/documents/outputs.go:601
+#: internal/pkg/rest/resources/documents/outputs.go:602
 msgid ""
 "With all: the trash held more than one call deletes (500 pages and 500 "
 "folders); call again"
@@ -20691,8 +20776,8 @@ msgstr ""
 "plus. Un emoji n’est jamais renommé ni modifié, seulement supprimé, et le "
 "code d’un emoji supprimé n’est plus jamais utilisé."
 
-#: internal/pkg/rest/resources/documents/inputs.go:546
-#: internal/pkg/rest/resources/documents/inputs.go:561
+#: internal/pkg/rest/resources/documents/inputs.go:553
+#: internal/pkg/rest/resources/documents/inputs.go:568
 msgid ""
 "Workspace admins: every pinned page, trashed or not visible to them included"
 msgstr ""
@@ -21221,7 +21306,7 @@ msgstr ""
 "invited (il n’est pas encore venu), listening (il est connecté, même s’il "
 "n’entend personne) ou disconnected (il a perdu sa connexion, et peut revenir)"
 
-#: internal/pkg/rest/resources/documents/inputs.go:620
+#: internal/pkg/rest/resources/documents/inputs.go:627
 msgid "light (dark ink, the default) or dark (light ink)"
 msgstr "light (encre foncée, par défaut) ou dark (encre claire)"
 
@@ -21258,7 +21343,7 @@ msgstr ""
 "groupe cible ; copied : la catégorie est copiée dans le projet, avec toutes "
 "ses valeurs"
 
-#: internal/pkg/rest/resources/documents/outputs.go:656
+#: internal/pkg/rest/resources/documents/outputs.go:657
 msgid "mermaid, math or math_inline"
 msgstr "mermaid, math ou math_inline"
 
@@ -21310,7 +21395,7 @@ msgstr ""
 "Le next de la page précédente, avec le même after ; sans lui, la première "
 "page"
 
-#: internal/pkg/rest/resources/documents/outputs.go:593
+#: internal/pkg/rest/resources/documents/outputs.go:594
 msgid ""
 "not_trashed (not in the trash), not_allowed (the caller does not manage it) "
 "or gone (already deleted)"
@@ -21358,7 +21443,7 @@ msgstr ""
 "(désactivés avant envoi) restent pour les anciens clients ; tous sans ce "
 "paramètre, par échéance"
 
-#: internal/pkg/rest/resources/documents/outputs.go:592
+#: internal/pkg/rest/resources/documents/outputs.go:593
 msgid "page or folder"
 msgstr "page ou dossier"
 
@@ -21695,7 +21780,7 @@ msgstr ""
 "week (7 jours à partir de start), month ou year (le mois ou l’année civils "
 "commençant à start)"
 
-#: internal/pkg/rest/resources/documents/outputs.go:620
+#: internal/pkg/rest/resources/documents/outputs.go:621
 msgid "workspace (for everyone), group or project (for its members)"
 msgstr "workspace (pour tous), group ou project (pour ses membres)"
 
@@ -21836,6 +21921,93 @@ msgstr "Membres de l’espace de travail correspondant aux identifiants"
 msgctxt "response"
 msgid "Workspaces list"
 msgstr "Liste des espaces de travail"
+
+#~ msgid ""
+#~ "Lists the caller's reminders in the workspace by when they are due: dates "
+#~ "of the pages they see asking to be reminded, first dates of to-dos, and "
+#~ "reminders set from the chats they read (/remindme). state picks the "
+#~ "upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, "
+#~ "neither done nor turned off). Each comes with its page and block, or its "
+#~ "chat, message and note; its date, time and zone, when it is due, whether "
+#~ "it was sent, and for a to-do whether it is done. A reminders.changed live "
+#~ "event tells the caller when one changes."
+#~ msgstr ""
+#~ "Liste les rappels de l'appelant dans l'espace de travail par échéance : "
+#~ "les dates des pages qu'il voit demandant un rappel, les premières dates "
+#~ "des tâches à cocher, et les rappels créés depuis les discussions qu'il "
+#~ "lit (/remindme). state choisit les rappels à venir, envoyés, désactivés, "
+#~ "ou en retard (tâches à cocher échues, envoyées ou non, ni faites ni "
+#~ "désactivées). Chacun vient avec sa page et son bloc, ou sa discussion, "
+#~ "son message et sa note ; sa date, son heure et son fuseau, son échéance, "
+#~ "s'il a été envoyé, et pour une tâche à cocher si elle est faite. Un "
+#~ "événement en direct reminders.changed prévient l'appelant quand l'un "
+#~ "d'eux change."
+
+#~ msgid "Mark a reminder done, or turn it off"
+#~ msgstr "Marquer un rappel comme fait, ou le désactiver"
+
+#~ msgid ""
+#~ "Marks one of the caller's reminders done or not (done), sent or not: "
+#~ "done, it is not sent; undone, it is sent when due, or, already due, "
+#~ "overdue without being sent late. A to-do's reminder is done as its to-do "
+#~ "is (409): check the to-do or complete its task. disabled turns it off, so "
+#~ "it is not sent, or back on, before it is sent. A reminders.changed live "
+#~ "event follows. The date stays in the page."
+#~ msgstr ""
+#~ "Marque un rappel de l'appelant comme fait ou non (done), envoyé ou non : "
+#~ "fait, il n'est pas envoyé ; non fait, il est envoyé à son échéance, ou, "
+#~ "déjà échu, en retard sans être envoyé après coup. Le rappel d'une tâche à "
+#~ "cocher est fait quand la tâche l'est (409) : cochez-la ou terminez sa "
+#~ "tâche liée. disabled le désactive, pour qu'il ne soit pas envoyé, ou le "
+#~ "réactive, avant son envoi. Un événement en direct reminders.changed suit. "
+#~ "La date reste dans la page."
+
+#~ msgid ""
+#~ "Sets a reminder for the caller, as /remindme does, or for another active "
+#~ "member (for), as /remind @paul does: a day, maybe a time and a time zone. "
+#~ "From a chat the caller reads (chat), the member reminded reads it too; it "
+#~ "may be about a message of the chat, and have a note (never in a private "
+#~ "chat, whose content stays end-to-end encrypted); it is sent as a "
+#~ "chat.reminder notification while the member still reads the chat. Without "
+#~ "chat, the reminder stands alone: its note is required (422 otherwise, as "
+#~ "for a member who is not active), and it is sent as a reminder "
+#~ "notification ({note, created_by}) while the member is still active. Sent "
+#~ "within a minute of its time, naming who set it. A member has 100 waiting "
+#~ "at most, and sets 50 for others at most."
+#~ msgstr ""
+#~ "Pose un rappel pour l'appelant, comme /remindme, ou pour un autre membre "
+#~ "actif (for), comme /remind @paul : un jour, éventuellement une heure et "
+#~ "un fuseau horaire. Depuis une discussion que l'appelant lit (chat), le "
+#~ "membre rappelé la lit aussi ; il peut concerner un message de la "
+#~ "discussion et avoir une note (jamais dans une discussion privée, dont le "
+#~ "contenu reste chiffré de bout en bout) ; il est envoyé comme notification "
+#~ "chat.reminder tant que le membre lit encore la discussion. Sans chat, le "
+#~ "rappel est seul : sa note est requise (422 sinon, comme pour un membre "
+#~ "qui n'est pas actif), et il est envoyé comme notification reminder "
+#~ "({note, created_by}) tant que le membre est encore actif. Envoyé dans la "
+#~ "minute de son heure, en nommant qui l'a posé. Un membre en a 100 en "
+#~ "attente au plus, et en pose 50 pour d'autres au plus."
+
+#~ msgid ""
+#~ "Turning off a reminder already sent, or marking a to-do's done (check its "
+#~ "to-do instead)"
+#~ msgstr ""
+#~ "Désactiver un rappel déjà envoyé, ou marquer fait celui d'une tâche à "
+#~ "cocher (cochez plutôt la tâche)"
+
+#~ msgid ""
+#~ "What it reminds of, set from a chat (never for a private chat) or alone "
+#~ "(always)"
+#~ msgstr ""
+#~ "Ce qu'il rappelle, posé depuis une discussion (jamais pour une discussion "
+#~ "privée) ou seul (toujours)"
+
+#~ msgid ""
+#~ "What to remind of (1000 characters at most), required without chat; never "
+#~ "in a private chat, whose content stays encrypted"
+#~ msgstr ""
+#~ "Ce qu'il faut rappeler (1000 caractères au plus), requis sans chat ; "
+#~ "jamais dans une discussion privée, dont le contenu reste chiffré"
 
 #~ msgid ""
 #~ "Changes the text of the caller's own message; the previous version is "

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 19:30+0100\n"
+"POT-Creation-Date: 2026-12-30 10:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -267,12 +267,12 @@ msgstr ""
 msgid "%s refused to join the call you invited it to: %s"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:577
+#: internal/pkg/documents/reminders.go:593
 msgid "%s reminds you of a chat"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:570
-#: internal/pkg/documents/reminders.go:613
+#: internal/pkg/documents/reminders.go:585
+#: internal/pkg/documents/reminders.go:630
 msgid "%s reminds you: %s"
 msgstr ""
 
@@ -1271,17 +1271,12 @@ msgstr ""
 msgid "%w: the metadata document is of another client_id"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:467
-#, go-format
-msgid "%w: the note is longer than %d characters"
-msgstr ""
-
 #: internal/pkg/renders/math.go:79
 #, go-format
 msgid "%w: the screenshot is not a PNG image: %w"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:458
+#: internal/pkg/documents/reminders_list.go:646
 #, go-format
 msgid "%w: time %q is not HH:MM"
 msgstr ""
@@ -1326,7 +1321,7 @@ msgstr ""
 msgid "%w: unknown theme"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:461
+#: internal/pkg/documents/reminders_list.go:649
 #, go-format
 msgid "%w: unknown time zone %q"
 msgstr ""
@@ -1421,10 +1416,10 @@ msgstr ""
 msgid "Chat message"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:572
-#: internal/pkg/documents/reminders.go:579
-#: internal/pkg/documents/reminders.go:586
-#: internal/pkg/documents/reminders.go:593
+#: internal/pkg/documents/reminders.go:587
+#: internal/pkg/documents/reminders.go:595
+#: internal/pkg/documents/reminders.go:602
+#: internal/pkg/documents/reminders.go:609
 msgid "Chats"
 msgstr ""
 
@@ -1638,16 +1633,16 @@ msgstr ""
 msgid "Read the workspace's files"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:584
+#: internal/pkg/documents/reminders.go:600
 msgid "Reminder from a chat"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:591
-#: internal/pkg/documents/reminders.go:620
+#: internal/pkg/documents/reminders.go:607
+#: internal/pkg/documents/reminders.go:638
 msgid "Reminder: %s"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:549
+#: internal/pkg/documents/reminders.go:564
 msgid "Reminder: %s in %s"
 msgstr ""
 
@@ -1940,10 +1935,9 @@ msgstr ""
 msgid "a project with this slug already exists in the workspace"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:94
-#: internal/pkg/rest/resources/documents/route_reminders.go:306
-#: internal/pkg/rest/resources/documents/route_reminders.go:307
-msgid "a reminder without a chat needs a note"
+#: internal/pkg/rest/resources/documents/route_reminders.go:364
+#: internal/pkg/rest/resources/documents/route_reminders.go:368
+msgid "a reminder without a chat, or with a description, needs a note"
 msgstr ""
 
 #: internal/pkg/rest/resources/workspaces/route_emoji.go:122
@@ -1979,11 +1973,11 @@ msgstr ""
 msgid "a time of day, as HH:MM"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:85
+#: internal/pkg/documents/reminders_list.go:96
 msgid "a to-do's reminder is done as its to-do is"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:299
+#: internal/pkg/rest/resources/documents/route_reminders.go:356
 msgid "a to-do's reminder is done as its to-do is: check it, or complete its task"
 msgstr ""
 
@@ -2418,7 +2412,7 @@ msgid "channel name already used"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/module.go:155
-#: internal/pkg/rest/resources/documents/route_reminders.go:275
+#: internal/pkg/rest/resources/documents/route_reminders.go:332
 msgid "chat does not exist"
 msgstr ""
 
@@ -2450,7 +2444,7 @@ msgstr ""
 msgid "chats are stopping"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:277
+#: internal/pkg/rest/resources/documents/route_reminders.go:334
 msgid "chats are turned off in the workspace"
 msgstr ""
 
@@ -3072,7 +3066,7 @@ msgstr ""
 msgid "failed to build the metadata request: %w"
 msgstr ""
 
-#: internal/pkg/notifications/digest.go:223
+#: internal/pkg/notifications/digest.go:226
 #, go-format
 msgid "failed to build the notifications email: %w"
 msgstr ""
@@ -4045,9 +4039,9 @@ msgstr ""
 msgid "failed to encode a png picture: %w"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:372
-#: internal/pkg/documents/reminders.go:414
-#: internal/pkg/documents/reminders.go:457
+#: internal/pkg/documents/reminders.go:384
+#: internal/pkg/documents/reminders.go:427
+#: internal/pkg/documents/reminders.go:472
 #, go-format,go-format,go-format
 msgid "failed to encode a reminder: %w"
 msgstr ""
@@ -4853,7 +4847,7 @@ msgid "failed to get task by number: %w"
 msgstr ""
 
 #: internal/pkg/documents/access.go:475
-#: internal/pkg/documents/reminders.go:266
+#: internal/pkg/documents/reminders.go:275
 #: internal/pkg/documents/todos.go:258
 #: internal/pkg/rest/resources/documents/route_resolve.go:295
 #, go-format,go-format,go-format,go-format
@@ -5520,7 +5514,7 @@ msgstr ""
 msgid "failed to load the project: %w"
 msgstr ""
 
-#: internal/pkg/notifications/digest.go:257
+#: internal/pkg/notifications/digest.go:260
 #: internal/pkg/chats/emails.go:150
 #, go-format,go-format
 msgid "failed to load the recipient: %w"
@@ -5543,7 +5537,7 @@ msgstr ""
 msgid "failed to load the workspace quota: %w"
 msgstr ""
 
-#: internal/pkg/notifications/digest.go:204
+#: internal/pkg/notifications/digest.go:206
 #: internal/pkg/chats/emails.go:154
 #: internal/pkg/chats/quota.go:190
 #: internal/pkg/guests/calls.go:93
@@ -5679,9 +5673,9 @@ msgstr ""
 msgid "failed to notify a picture change: %w"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:381
-#: internal/pkg/documents/reminders.go:424
-#: internal/pkg/documents/reminders.go:467
+#: internal/pkg/documents/reminders.go:393
+#: internal/pkg/documents/reminders.go:437
+#: internal/pkg/documents/reminders.go:482
 #, go-format,go-format,go-format
 msgid "failed to notify a reminder: %w"
 msgstr ""
@@ -6041,6 +6035,7 @@ msgstr ""
 #: internal/pkg/rest/resources/documents/route_reminders.gen.go:134
 #: internal/pkg/rest/resources/documents/route_reminders.gen.go:171
 #: internal/pkg/rest/resources/documents/route_reminders.gen.go:204
+#: internal/pkg/rest/resources/documents/route_reminders.gen.go:237
 #: internal/pkg/rest/resources/documents/route_render.gen.go:35
 #: internal/pkg/rest/resources/documents/route_render.gen.go:61
 #: internal/pkg/rest/resources/documents/route_resolve.gen.go:35
@@ -6671,7 +6666,7 @@ msgstr ""
 msgid "failed to queue the mail: %w"
 msgstr ""
 
-#: internal/pkg/notifications/digest.go:226
+#: internal/pkg/notifications/digest.go:229
 #, go-format
 msgid "failed to queue the notifications email: %w"
 msgstr ""
@@ -7121,7 +7116,7 @@ msgstr ""
 msgid "failed to read the changes: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:279
+#: internal/pkg/rest/resources/documents/route_reminders.go:336
 #, go-format
 msgid "failed to read the chat: %w"
 msgstr ""
@@ -7583,8 +7578,8 @@ msgstr ""
 msgid "failed to read the workspace default locale: %w"
 msgstr ""
 
-#: internal/pkg/notifications/digest.go:377
-#: internal/pkg/documents/reminders.go:519
+#: internal/pkg/notifications/digest.go:380
+#: internal/pkg/documents/reminders.go:534
 #, go-format,go-format
 msgid "failed to read the workspace time zone: %w"
 msgstr ""
@@ -7898,7 +7893,7 @@ msgstr ""
 msgid "failed to register the plan updates handler: %w"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:637
+#: internal/pkg/documents/reminders.go:656
 #, go-format
 msgid "failed to register the reminder tasks handler: %w"
 msgstr ""
@@ -9395,7 +9390,8 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_reminders.gen.go:153
 #: internal/pkg/rest/resources/documents/route_reminders.gen.go:186
-#, go-format,go-format
+#: internal/pkg/rest/resources/documents/route_reminders.gen.go:219
+#, go-format,go-format,go-format
 msgid "field ReminderID: %w"
 msgstr ""
 
@@ -10251,6 +10247,7 @@ msgid "invalid custom metric name %q: want [a-z][a-z0-9_]*, 64 characters at mos
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_reminders.go:72
+#: internal/pkg/rest/resources/documents/route_reminders.go:291
 msgid "invalid date"
 msgstr ""
 
@@ -10657,12 +10654,12 @@ msgstr ""
 msgid "invalid redirect uri"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:73
+#: internal/pkg/documents/reminders_list.go:71
 msgid "invalid reminder"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:295
-msgid "invalid reminder: check its time (HH:MM), time zone and note"
+#: internal/pkg/rest/resources/documents/route_reminders.go:352
+msgid "invalid reminder: check its time (HH:MM) and time zone"
 msgstr ""
 
 #: internal/pkg/renders/module.go:62
@@ -11082,7 +11079,7 @@ msgstr ""
 msgid "message does not exist"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:256
+#: internal/pkg/rest/resources/documents/route_reminders.go:313
 msgid "message does not exist in this chat"
 msgstr ""
 
@@ -11532,7 +11529,7 @@ msgstr ""
 msgid "no such member"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:90
+#: internal/pkg/documents/reminders_list.go:101
 msgid "no such member reading the chat"
 msgstr ""
 
@@ -11561,7 +11558,7 @@ msgstr ""
 msgid "no such project group"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:65
+#: internal/pkg/documents/reminders_list.go:63
 msgid "no such reminder"
 msgstr ""
 
@@ -12076,6 +12073,10 @@ msgstr ""
 msgid "not used in this workspace"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/route_reminders.go:157
+msgid "nothing to change"
+msgstr ""
+
 #: internal/pkg/documents/import.go:44
 #: internal/pkg/rest/resources/documents/route_navigation.go:469
 msgid "nothing to import"
@@ -12106,6 +12107,10 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_start_here_teams.go:434
 msgid "only a project or workspace admin can manage the project's pages to read first"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_reminders.go:384
+msgid "only a reminder you set for yourself can be changed: a page's follows its page"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/route_start_here.go:37
@@ -12490,18 +12495,18 @@ msgstr ""
 msgid "reload the document"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:302
-#: internal/pkg/rest/resources/documents/route_reminders.go:303
+#: internal/pkg/rest/resources/documents/route_reminders.go:359
+#: internal/pkg/rest/resources/documents/route_reminders.go:360
 msgid "remind an active member who reads this chat"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:286
+#: internal/pkg/rest/resources/documents/route_reminders.go:343
 msgid "reminder does not exist"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:77
-#: internal/pkg/rest/resources/documents/route_reminders.go:290
-#: internal/pkg/rest/resources/documents/route_reminders.go:291
+#: internal/pkg/documents/reminders_list.go:88
+#: internal/pkg/rest/resources/documents/route_reminders.go:347
+#: internal/pkg/rest/resources/documents/route_reminders.go:348
 msgid "reminders of private chats take no note"
 msgstr ""
 
@@ -12606,10 +12611,6 @@ msgstr ""
 
 #: internal/pkg/auth/auth.go:30
 msgid "session is not valid"
-msgstr ""
-
-#: internal/pkg/rest/resources/documents/route_reminders.go:141
-msgid "set done or disabled"
 msgstr ""
 
 #: internal/pkg/metrics/exportersettings/settings.go:86
@@ -13039,6 +13040,14 @@ msgstr ""
 msgid "the default channel cannot be left, hidden, archived, restricted nor deleted"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/route_reminders.go:378
+msgid "the description has %d characters at most"
+msgstr ""
+
+#: internal/pkg/documents/reminders_list.go:80
+msgid "the description of the reminder is too long"
+msgstr ""
+
 #: internal/pkg/mermaid/module.go:49
 msgid "the diagram could not be drawn"
 msgstr ""
@@ -13174,6 +13183,14 @@ msgstr ""
 msgid "the node acknowledges nothing"
 msgstr ""
 
+#: internal/pkg/rest/resources/documents/route_reminders.go:372
+msgid "the note has %d characters at most: put the rest in the description"
+msgstr ""
+
+#: internal/pkg/documents/reminders_list.go:76
+msgid "the note of the reminder is too long"
+msgstr ""
+
 #: internal/pkg/rest/resources/saas/route_workspaces.go:191
 msgid "the owner's email address is not in a domain the workspace allows"
 msgstr ""
@@ -13236,12 +13253,20 @@ msgstr ""
 msgid "the release no longer tells what its bundles include: check its files"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:69
+#: internal/pkg/documents/reminders_list.go:67
 msgid "the reminder is already sent"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:288
+#: internal/pkg/documents/reminders_list.go:107
+msgid "the reminder needs a note"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_reminders.go:345
 msgid "the reminder was already sent"
+msgstr ""
+
+#: internal/pkg/documents/reminders_list.go:84
+msgid "the reminder was not set by its member"
 msgstr ""
 
 #: internal/pkg/rest/resources/oauth/route_requests.go:113
@@ -13680,7 +13705,7 @@ msgstr ""
 msgid "too many pinned messages"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:81
+#: internal/pkg/documents/reminders_list.go:92
 msgid "too many reminders"
 msgstr ""
 
@@ -14395,7 +14420,7 @@ msgstr ""
 msgid "you cannot manage this emoji"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_reminders.go:310
+#: internal/pkg/rest/resources/documents/route_reminders.go:387
 msgid "you have too many reminders waiting"
 msgstr ""
 

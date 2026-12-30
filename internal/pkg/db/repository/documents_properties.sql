@@ -125,7 +125,7 @@ RETURNING workspace, "user";
 -- trashed, of chats, and set alone.
 --
 SELECT r.id, r.workspace, r.document, r."user", r.remind_date, r.remind_time, r.zone, u.time_zone AS user_zone,
-       r.source, r.chat, r.message, r.note, r.created_by
+       r.source, r.chat, r.message, r.note, r.created_by, r.description
 FROM documents_reminders r
 JOIN users u ON u.id = r."user"
 LEFT JOIN documents d ON d.id = r.document
@@ -216,15 +216,53 @@ LEFT JOIN documents d ON d.id = r.document
 LEFT JOIN chats c ON c.id = r.chat
 WHERE r.id = $1 AND r.workspace = $2 AND r."user" = $3;
 
+-- name: SelectReachableReminder :one
+--
+-- A reminder in a workspace, of a member or set by them for another
+-- (@viewer), as SelectUserReminder.
+--
+SELECT r.*, d.name AS document_name, c.name AS chat_name, u.time_zone AS user_zone,
+       documents_reminder_due(r.remind_date, r.remind_time, r.zone, u.time_zone, sqlc.arg(workspace_zone)::TEXT)::TIMESTAMPTZ AS due_at
+FROM documents_reminders r
+JOIN users u ON u.id = r."user"
+LEFT JOIN documents d ON d.id = r.document
+LEFT JOIN chats c ON c.id = r.chat
+WHERE r.id = $1 AND r.workspace = $2
+  AND (r."user" = sqlc.arg(viewer)::UUID OR r.created_by = sqlc.arg(viewer)::UUID)
+  AND (r.document IS NULL OR d.trashed_at IS NULL);
+
+-- name: SelectReminderChatPrivate :one
+--
+-- Whether a chat is private: its reminders hold no text.
+--
+SELECT (visibility = 'private')::BOOLEAN AS private FROM chats WHERE id = $1;
+
+-- name: UpdateSetReminder :execrows
+--
+-- Changes a reminder a member set for themselves, not sent yet. A null
+-- argument keeps the value; an empty text clears it. No row for another's,
+-- or a sent one.
+--
+UPDATE documents_reminders
+SET note = CASE WHEN sqlc.narg(note)::TEXT IS NULL THEN note ELSE NULLIF(sqlc.narg(note)::TEXT, '') END,
+    description = CASE WHEN sqlc.narg(description)::TEXT IS NULL THEN description
+                       ELSE NULLIF(sqlc.narg(description)::TEXT, '') END,
+    remind_date = COALESCE(sqlc.narg(remind_date)::DATE, remind_date),
+    remind_time = CASE WHEN sqlc.arg(set_time)::BOOLEAN THEN sqlc.narg(remind_time)::TIME ELSE remind_time END,
+    zone = CASE WHEN sqlc.narg(zone)::TEXT IS NULL THEN zone ELSE NULLIF(sqlc.narg(zone)::TEXT, '') END
+WHERE id = $1 AND workspace = $2 AND "user" = $3 AND created_by = $3 AND source IN ('chat', 'note')
+  AND sent_at IS NULL;
+
 -- name: InsertSetReminder :one
 --
 -- A member's reminder set by them or by another member: from a chat
 -- (source chat: /remindme, /remind @paul), maybe about one of its
--- messages, maybe with a note; or alone (source note: no chat, a note).
+-- messages, maybe with a note; or alone (source note: no chat, a note). A
+-- note may have a description.
 --
 INSERT INTO documents_reminders (workspace, "user", mention_key, remind_date, remind_time, zone, source, chat,
-                                 message, note, created_by)
-VALUES ($1, $2, '', $3, $4, $5, sqlc.arg(source)::document_reminder_source, $6, $7, $8, $9)
+                                 message, note, created_by, description)
+VALUES ($1, $2, '', $3, $4, $5, sqlc.arg(source)::document_reminder_source, $6, $7, $8, $9, $10)
 RETURNING id;
 
 -- name: CountRemindersSetForOthers :one

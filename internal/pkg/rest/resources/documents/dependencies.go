@@ -131,6 +131,13 @@ type Documents interface {
 	SetReminderDisabled(ctx context.Context, workspace, user, id types.IDV7, disabled bool) (docsModule.Reminder, error)
 	SetReminderDone(ctx context.Context, workspace, user, id types.IDV7, done bool) (docsModule.Reminder, error)
 	CreateReminder(ctx context.Context, params docsModule.CreateReminderParams) (docsModule.Reminder, error)
+	GetReminder(
+		ctx context.Context,
+		workspace types.IDV7,
+		viewer docsModule.Viewer,
+		id types.IDV7,
+	) (docsModule.Reminder, error)
+	UpdateReminder(ctx context.Context, params docsModule.UpdateReminderParams) (docsModule.Reminder, error)
 	ListRemindersSetForOthers(
 		ctx context.Context,
 		workspace, creator types.IDV7,

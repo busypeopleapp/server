@@ -73,6 +73,8 @@ type EmailLine struct {
 	Text    string
 	Subject string
 	Place   string
+	// Excerpt is the start of what was written, if any.
+	Excerpt string
 }
 
 // Describer turns a notification of the kinds it was registered for into
@@ -214,7 +216,8 @@ func (i *Instance) sendEmail(ctx context.Context, tx pgx.Tx, b emailBatch, now t
 		if line, ok := i.describe(ctx, tx, n, i.actorName(ctx, tx, w, names, n.Actor), l); ok {
 			items = append(items, mailing.MessageItem{
 				Kind: line.Kind, Text: line.Text, Subject: line.Subject, Place: line.Place,
-				At: mails.ItemTime(l, n.CreatedAt, now, zone),
+				Excerpt: line.Excerpt,
+				At:      mails.ItemTime(l, n.CreatedAt, now, zone),
 			})
 		}
 	}

@@ -45,6 +45,7 @@ var reminderColumns = []string{
 	"task",
 	"created_by",
 	"done_at",
+	"description",
 	"document_name",
 	"chat_name",
 	"user_zone",
@@ -67,7 +68,7 @@ func Test_Instance_ListReminders(t *testing.T) {
 				AddRow(id, ws, types.NewNullIDV7FromIDV7(&doc), user, "2026-12-24||", db.FromDate(day), pgtype.Time{},
 					pgtype.Text{}, time.Now(), db.FromTime(due), types.NewNullIDV7FromIDV7(&block),
 					repository.DocumentReminderSourceTodo, pgtype.Timestamptz{}, types.NullIDV7{}, types.NullIDV7{},
-					pgtype.Text{}, false, types.NullIDV7{}, types.NullIDV7{}, pgtype.Timestamptz{}, db.NullString("Spec"), pgtype.Text{},
+					pgtype.Text{}, false, types.NullIDV7{}, types.NullIDV7{}, pgtype.Timestamptz{}, pgtype.Text{}, db.NullString("Spec"), pgtype.Text{},
 					db.NullString("Europe/Paris"), due, int64(4)),
 			)
 
@@ -131,6 +132,7 @@ func Test_Instance_SetReminderDisabled(t *testing.T) {
 			types.NullIDV7{},
 			types.NullIDV7{},
 			doneAt,
+			pgtype.Text{},
 			db.NullString("Spec"),
 			pgtype.Text{},
 			db.NullString("UTC"),
@@ -236,7 +238,7 @@ func Test_Instance_CreateReminder(t *testing.T) {
 		m.write.ExpectQuery("-- name: InsertSetReminder").
 			WithArgs(ws, user, db.FromDate(day), at, db.NullString("Europe/Paris"), types.NewNullIDV7FromIDV7(&chat),
 				types.NewNullIDV7FromIDV7(&message), db.NullString("Call Bob"), types.NewNullIDV7FromIDV7(&user),
-				repository.DocumentReminderSourceChat).
+				pgtype.Text{}, repository.DocumentReminderSourceChat).
 			WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow(id))
 		m.wsSettings.On("String", mock.Anything, ws, workhours.WorkspaceTimeZone).Return("UTC", nil).Once()
 		m.write.ExpectQuery("-- name: SelectUserReminder").WithArgs(id, ws, user, "UTC").
@@ -245,7 +247,7 @@ func Test_Instance_CreateReminder(t *testing.T) {
 				repository.DocumentReminderSourceChat, pgtype.Timestamptz{}, types.NewNullIDV7FromIDV7(&chat),
 				types.NewNullIDV7FromIDV7(&message), db.NullString("Call Bob"), false, types.NullIDV7{},
 				types.NewNullIDV7FromIDV7(&user),
-				pgtype.Timestamptz{}, pgtype.Text{}, db.NullString("ops"), db.NullString("UTC"), due),
+				pgtype.Timestamptz{}, pgtype.Text{}, pgtype.Text{}, db.NullString("ops"), db.NullString("UTC"), due),
 			)
 		expectLiveReminders(m, user)
 		m.write.ExpectCommit()
@@ -324,7 +326,7 @@ func Test_Instance_RemindersForOthers(t *testing.T) {
 		m.write.ExpectQuery("-- name: InsertSetReminder").
 			WithArgs(ws, paul, db.FromDate(day), pgtype.Time{}, pgtype.Text{}, types.NewNullIDV7FromIDV7(&chat),
 				types.NullIDV7{}, db.NullString("blah"), types.NewNullIDV7FromIDV7(&julien),
-				repository.DocumentReminderSourceChat).
+				pgtype.Text{}, repository.DocumentReminderSourceChat).
 			WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow(id))
 		m.wsSettings.On("String", mock.Anything, ws, workhours.WorkspaceTimeZone).Return("UTC", nil).Once()
 		m.write.ExpectQuery("-- name: SelectUserReminder").WithArgs(id, ws, paul, "UTC").
@@ -333,7 +335,7 @@ func Test_Instance_RemindersForOthers(t *testing.T) {
 				repository.DocumentReminderSourceChat, pgtype.Timestamptz{}, types.NewNullIDV7FromIDV7(&chat),
 				types.NullIDV7{}, db.NullString("blah"), false, types.NullIDV7{},
 				types.NewNullIDV7FromIDV7(&julien),
-				pgtype.Timestamptz{}, pgtype.Text{}, db.NullString("ops"), pgtype.Text{}, time.Now()),
+				pgtype.Timestamptz{}, pgtype.Text{}, pgtype.Text{}, db.NullString("ops"), pgtype.Text{}, time.Now()),
 			)
 		expectLiveReminders(m, paul, julien)
 		m.write.ExpectCommit()
@@ -372,7 +374,7 @@ func Test_Instance_RemindersForOthers(t *testing.T) {
 				AddRow(id, ws, types.NullIDV7{}, paul, "", db.FromDate(day), pgtype.Time{}, pgtype.Text{}, time.Now(),
 					pgtype.Timestamptz{}, types.NullIDV7{}, repository.DocumentReminderSourceChat, pgtype.Timestamptz{},
 					types.NewNullIDV7FromIDV7(&chat), types.NullIDV7{}, db.NullString("blah"), false,
-					types.NullIDV7{}, types.NewNullIDV7FromIDV7(&julien), pgtype.Timestamptz{}, pgtype.Text{}, db.NullString("ops"),
+					types.NullIDV7{}, types.NewNullIDV7FromIDV7(&julien), pgtype.Timestamptz{}, pgtype.Text{}, pgtype.Text{}, db.NullString("ops"),
 					pgtype.Text{}, time.Now(), int64(1)),
 			)
 		list, total, err := i.ListRemindersSetForOthers(t.Context(), ws, julien, 20, 0)
@@ -447,7 +449,7 @@ func Test_Instance_CreateReminderAlone(t *testing.T) {
 			WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(int64(0)))
 		m.write.ExpectQuery("-- name: InsertSetReminder").
 			WithArgs(ws, user, db.FromDate(day), pgtype.Time{}, pgtype.Text{}, types.NullIDV7{}, types.NullIDV7{},
-				db.NullString("Send the slides"), types.NewNullIDV7FromIDV7(&by), note).
+				db.NullString("Send the slides"), types.NewNullIDV7FromIDV7(&by), pgtype.Text{}, note).
 			WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow(id))
 		m.wsSettings.On("String", mock.Anything, ws, workhours.WorkspaceTimeZone).Return("UTC", nil).Once()
 		m.write.ExpectQuery("-- name: SelectUserReminder").WithArgs(id, ws, user, "UTC").
@@ -455,7 +457,7 @@ func Test_Instance_CreateReminderAlone(t *testing.T) {
 				pgtype.Time{}, pgtype.Text{}, time.Now(), pgtype.Timestamptz{}, types.NullIDV7{},
 				note, pgtype.Timestamptz{}, types.NullIDV7{}, types.NullIDV7{}, db.NullString("Send the slides"),
 				false, types.NullIDV7{}, types.NewNullIDV7FromIDV7(&by),
-				pgtype.Timestamptz{}, pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, time.Now()),
+				pgtype.Timestamptz{}, pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, pgtype.Text{}, time.Now()),
 			)
 	}
 

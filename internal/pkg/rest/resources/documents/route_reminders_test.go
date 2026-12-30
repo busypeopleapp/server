@@ -377,3 +377,83 @@ func Test_Resource_RemindersAlone(t *testing.T) {
 		requireRestError(t, err, resterrors.InvalidRequest)
 	})
 }
+
+func Test_Resource_ReminderText(t *testing.T) {
+	user, id := types.NewIDV7Random(), types.NewIDV7Random()
+	day := time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC)
+	stored := docsModule.Reminder{
+		ID: id, User: user, CreatedBy: types.NewNullIDV7FromIDV7(&user), Note: "Call Bob",
+		Description: "About\nthe launch", Date: day, Source: docsModule.ReminderNote,
+	}
+
+	t.Run("a description is set; a client without one gives none", func(t *testing.T) {
+		for _, description := range []*string{nil, new(""), new("About\nthe launch")} {
+			ws := testhelpers.GetTestWorkspace(t)
+			r, m := getInstance(t)
+			m.documents.On("CreateReminder", mock.Anything, docsModule.CreateReminderParams{
+				Workspace: ws.ID(), User: user, CreatedBy: user, Note: "Call Bob", Description: description, Date: day,
+			}).Return(stored, nil).Once()
+			in := documents.PostReminderInput{Note: "Call Bob", Description: description, Date: "2026-12-24"}
+			in.WorkspaceID, in.Workspace, in.Session.User = ws.ID(), ws, user
+			resp, err := r.HandlePostReminder(t.Context(), in)
+			require.NoError(t, err)
+			out, ok := resp.Response.(documents.ReminderOutput)
+			require.True(t, ok)
+			assert.Equal(t, "About\nthe launch", *out.Description)
+		}
+	})
+
+	t.Run("one is read", func(t *testing.T) {
+		ws := testhelpers.GetTestWorkspace(t)
+		asMember(ws, user)
+		r, m := getInstance(t)
+		m.documents.On("GetReminder", mock.Anything, ws.ID(), mock.MatchedBy(func(v docsModule.Viewer) bool {
+			return v.User == user
+		}), id).Return(stored, nil).Once()
+		in := documents.ReminderInput{ReminderID: id}
+		in.WorkspaceID, in.Workspace, in.Session.User = ws.ID(), ws, user
+		resp, err := r.HandleGetReminder(t.Context(), in)
+		require.NoError(t, err)
+		out, ok := resp.Response.(documents.ReminderOutput)
+		require.True(t, ok)
+		assert.Equal(t, id, out.ID)
+	})
+
+	t.Run("one is changed, then marked done", func(t *testing.T) {
+		ws := testhelpers.GetTestWorkspace(t)
+		r, m := getInstance(t)
+		m.documents.On("UpdateReminder", mock.Anything, docsModule.UpdateReminderParams{
+			Workspace: ws.ID(), User: user, ID: id, Note: new("Call Ann"), Date: &day, Time: new(""),
+		}).Return(stored, nil).Once()
+		done := stored
+		done.Done = true
+		m.documents.On("SetReminderDone", mock.Anything, ws.ID(), user, id, true).Return(done, nil).Once()
+		in := documents.PatchReminderInput{
+			ReminderID: id, Note: new("Call Ann"), Date: new("2026-12-24"), Time: new(""), Done: new(true),
+		}
+		in.WorkspaceID, in.Workspace, in.Session.User = ws.ID(), ws, user
+		resp, err := r.HandlePatchReminder(t.Context(), in)
+		require.NoError(t, err)
+		out, ok := resp.Response.(documents.ReminderOutput)
+		require.True(t, ok)
+		assert.True(t, out.Done)
+	})
+
+	for refused, want := range map[error]resterrors.ErrorType{
+		docsModule.ErrNoteTooLong:         resterrors.InvalidRequest,
+		docsModule.ErrDescriptionTooLong:  resterrors.InvalidRequest,
+		docsModule.ErrNoteRequired:        resterrors.InvalidRequest,
+		docsModule.ErrReminderNotEditable: resterrors.Conflict,
+		docsModule.ErrReminderSent:        resterrors.Conflict,
+	} {
+		t.Run(refused.Error(), func(t *testing.T) {
+			ws := testhelpers.GetTestWorkspace(t)
+			r, m := getInstance(t)
+			m.documents.On("UpdateReminder", mock.Anything, mock.Anything).Return(docsModule.Reminder{}, refused).Once()
+			in := documents.PatchReminderInput{ReminderID: id, Note: new("a")}
+			in.WorkspaceID, in.Workspace, in.Session.User = ws.ID(), ws, user
+			_, err := r.HandlePatchReminder(t.Context(), in)
+			requireRestError(t, err, want)
+		})
+	}
+}

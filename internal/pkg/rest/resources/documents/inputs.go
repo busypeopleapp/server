@@ -493,13 +493,19 @@ type CountRemindersInput struct {
 	State string `query:"state" description:"As for the list: overdue, upcoming, done, sent or disabled; all without it" validate:"omitempty,oneof=overdue upcoming done sent disabled"`
 }
 
-// PatchReminderInput turns a reminder of the caller off or back on.
+// PatchReminderInput changes a reminder of the caller, marks it done or not,
+// or turns it off or back on.
 type PatchReminderInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
-	ReminderID types.IDV7 `path:"reminder_id" description:"Identifier of the reminder"`
-	Done       *bool      `                   description:"Whether the reminder is done, sent or not: done, it is not sent; undone once due, it is overdue, not sent late. Not for a to-do's, done as its to-do is" json:"done,omitzero"`
-	Disabled   *bool      `                   description:"Whether the reminder is turned off, before it is sent: it is then not sent"                                                                              json:"disabled,omitzero"`
+	ReminderID  types.IDV7 `path:"reminder_id" description:"Identifier of the reminder"`
+	Done        *bool      `                   description:"Whether the reminder is done, sent or not: done, it is not sent; undone once due, it is overdue, not sent late. Not for a to-do's, done as its to-do is" json:"done,omitzero"`
+	Disabled    *bool      `                   description:"Whether the reminder is turned off, before it is sent: it is then not sent"                                                                              json:"disabled,omitzero"`
+	Note        *string    `                   description:"Its new title, on one line (140 characters at most); empty clears a chat's reminder's, without a description"                                            json:"note,omitzero"        validate:"omitempty,max=1000"`
+	Description *string    `                   description:"Its new description, on several lines if needed (4000 characters at most); empty clears it"                                                              json:"description,omitzero" validate:"omitempty,max=4000"`
+	Date        *string    `                   description:"Its new day, YYYY-MM-DD"                                                                                                                                 json:"date,omitzero"        validate:"omitempty,datetime=2006-01-02"`
+	Time        *string    `                   description:"Its new time of day, HH:MM; empty for 9:00 in the caller's time zone"                                                                                    json:"time,omitzero"        validate:"omitempty,max=5"`
+	Zone        *string    `                   description:"Its new time zone (IANA); empty for the caller's"                                                                                                        json:"zone,omitzero"        validate:"omitempty,max=64"`
 }
 
 // PostReminderInput sets a reminder from a chat, for the caller
@@ -507,13 +513,14 @@ type PatchReminderInput struct {
 type PostReminderInput struct {
 	workspace.AuthenticatedWorkspaceUser
 
-	For     types.NullIDV7 `description:"Another active member to remind (/remind @paul), who reads the chat too when there is one; the caller without it"           json:"for,omitzero"`
-	Chat    types.NullIDV7 `description:"The chat it is set from, which the caller reads; without it, the reminder stands alone and needs a note"                    json:"chat,omitzero"`
-	Message types.NullIDV7 `description:"A message of the chat it is about (with chat only)"                                                                         json:"message,omitzero"`
-	Note    string         `description:"What to remind of (1000 characters at most), required without chat; never in a private chat, whose content stays encrypted" json:"note,omitzero"    transform:"trimSpaces" validate:"max=1000"`
-	Date    string         `description:"Its day, YYYY-MM-DD"                                                                                                        json:"date"                                    validate:"required,datetime=2006-01-02"`
-	Time    string         `description:"Its time of day, HH:MM; without it, 9:00 in the caller's time zone"                                                         json:"time,omitzero"                           validate:"omitempty,datetime=15:04"`
-	Zone    string         `description:"Its time zone (IANA); without it, the caller's"                                                                             json:"zone,omitzero"                           validate:"omitempty,max=64"`
+	For         types.NullIDV7 `description:"Another active member to remind (/remind @paul), who reads the chat too when there is one; the caller without it"                                                                                                                                                                                   json:"for,omitzero"`
+	Chat        types.NullIDV7 `description:"The chat it is set from, which the caller reads; without it, the reminder stands alone and needs a note"                                                                                                                                                                                            json:"chat,omitzero"`
+	Message     types.NullIDV7 `description:"A message of the chat it is about (with chat only)"                                                                                                                                                                                                                                                 json:"message,omitzero"`
+	Note        string         `description:"What to remind of: its title, on one line (140 characters at most), required without chat and with a description; never in a private chat, whose content stays encrypted. Without description, for older clients, up to 1000 characters: a longer note is split, the rest becoming the description" json:"note,omitzero"        transform:"trimSpaces" validate:"max=1000"`
+	Description *string        `description:"More about it, plain text on several lines if needed (4000 characters at most); clients make its links clickable. Never in a private chat"                                                                                                                                                          json:"description,omitzero"                        validate:"omitempty,max=4000"`
+	Date        string         `description:"Its day, YYYY-MM-DD"                                                                                                                                                                                                                                                                                json:"date"                                        validate:"required,datetime=2006-01-02"`
+	Time        string         `description:"Its time of day, HH:MM; without it, 9:00 in the caller's time zone"                                                                                                                                                                                                                                 json:"time,omitzero"                               validate:"omitempty,datetime=15:04"`
+	Zone        string         `description:"Its time zone (IANA); without it, the caller's"                                                                                                                                                                                                                                                     json:"zone,omitzero"                               validate:"omitempty,max=64"`
 }
 
 // RemindersSetForOthersInput lists the reminders the caller set for

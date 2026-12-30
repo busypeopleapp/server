@@ -3,6 +3,7 @@ package mcp_test
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -45,18 +46,25 @@ func Test_CreateReminder(t *testing.T) {
 		h, m := writer(t)
 		due := time.Date(2027, 1, 4, 8, 30, 0, 0, time.UTC)
 		m.documents.On("CreateReminder", mock.Anything, documents.CreateReminderParams{
-			Workspace: ws, User: userID, CreatedBy: userID, Note: "Call Bob", Date: monday, Time: "09:30",
+			Workspace: ws, User: userID, CreatedBy: userID, Note: "Call Bob",
+			Description: new("About\nthe launch"), Date: monday, Time: "09:30",
 		}).Return(documents.Reminder{
-			ID: id, User: userID, CreatedBy: types.NewNullIDV7FromIDV7(&userID), Note: "Call Bob", Date: monday,
-			Time: "09:30", Source: documents.ReminderNote, DueAt: due,
+			ID: id, User: userID, CreatedBy: types.NewNullIDV7FromIDV7(&userID), Note: "Call Bob",
+			Description: "About\nthe launch", Date: monday, Time: "09:30", Source: documents.ReminderNote, DueAt: due,
 		}, nil).Once()
 		var out mcp.Reminder
 		res := call(t, h, "create_reminder", map[string]any{
-			"note": " Call Bob ", "date": "2027-01-04", "time": "09:30",
+			"note": " Call Bob ", "description": "About\nthe launch", "date": "2027-01-04", "time": "09:30",
 		}, &out)
 		require.False(t, res.IsError, toolText(res))
 		assert.Equal(t, mcp.Reminder{
-			ID: id.String(), Note: "Call Bob", Source: "note", Date: "2027-01-04", Time: "09:30", DueAt: due,
+			ID:          id.String(),
+			Note:        "Call Bob",
+			Description: "About\nthe launch",
+			Source:      "note",
+			Date:        "2027-01-04",
+			Time:        "09:30",
+			DueAt:       due,
 		}, out)
 		assert.Equal(t, &oauth.Target{Type: "reminder", ID: id.String()}, m.calls[0].Target,
 			"the history has no note")
@@ -139,10 +147,12 @@ func Test_CreateReminder(t *testing.T) {
 	}
 
 	for err, want := range map[error][2]string{
-		documents.ErrNoteRequired:     {oauth.OutcomeError, "give a note"},
-		documents.ErrPrivateNote:      {oauth.OutcomeError, "take no note"},
-		documents.ErrInvalidReminder:  {oauth.OutcomeError, "HH:MM"},
-		documents.ErrTooManyReminders: {oauth.OutcomeDenied, "100 reminders"},
+		documents.ErrNoteRequired:       {oauth.OutcomeError, "give a note"},
+		documents.ErrPrivateNote:        {oauth.OutcomeError, "take no note"},
+		documents.ErrInvalidReminder:    {oauth.OutcomeError, "HH:MM"},
+		documents.ErrNoteTooLong:        {oauth.OutcomeError, "140 characters at most: keep a short title"},
+		documents.ErrDescriptionTooLong: {oauth.OutcomeError, "4000 characters"},
+		documents.ErrTooManyReminders:   {oauth.OutcomeDenied, "100 reminders"},
 	} {
 		t.Run(err.Error(), func(t *testing.T) {
 			h, m := writer(t)
@@ -227,8 +237,9 @@ func Test_UpdateReminder(t *testing.T) {
 	}
 
 	for name, args := range map[string]map[string]any{
-		"nothing": {"reminder": id.String()},
-		"both":    {"reminder": id.String(), "done": true, "disabled": true},
+		"nothing":           {"reminder": id.String()},
+		"both":              {"reminder": id.String(), "done": true, "disabled": true},
+		"a change and done": {"reminder": id.String(), "done": true, "note": "a"},
 	} {
 		t.Run("refuses "+name, func(t *testing.T) {
 			h, _ := writer(t)
@@ -252,6 +263,93 @@ func Test_UpdateReminder(t *testing.T) {
 			assert.Contains(t, toolText(res), text)
 		})
 	}
+}
+
+func Test_UpdateReminder_Edit(t *testing.T) {
+	ws, id := testhelpers.GetTestWorkspace(t).ID(), types.NewIDV7Random()
+
+	t.Run("only what is given", func(t *testing.T) {
+		h, m := writer(t)
+		m.documents.On("UpdateReminder", mock.Anything, documents.UpdateReminderParams{
+			Workspace: ws, User: userID, ID: id, Description: new(""), Date: &monday, Time: new("10:00"),
+		}).Return(documents.Reminder{ID: id, Note: "Call Bob", Date: monday, Time: "10:00"}, nil).Once()
+		var out mcp.Reminder
+		res := call(t, h, "update_reminder", map[string]any{
+			"reminder": id.String(), "description": "", "date": "2027-01-04", "time": " 10:00 ",
+		}, &out)
+		require.False(t, res.IsError, toolText(res))
+		assert.Equal(t, "10:00", out.Time)
+	})
+
+	t.Run("refuses a bad date", func(t *testing.T) {
+		h, _ := writer(t)
+		res := call(t, h, "update_reminder", map[string]any{"reminder": id.String(), "date": "tomorrow"}, nil)
+		assert.True(t, res.IsError)
+		assert.Contains(t, toolText(res), "date is not a day")
+	})
+
+	t.Run("refuses one of a page", func(t *testing.T) {
+		h, m := writer(t)
+		m.documents.On("UpdateReminder", mock.Anything, mock.Anything).
+			Return(documents.Reminder{}, documents.ErrReminderNotEditable).Once()
+		res := call(t, h, "update_reminder", map[string]any{"reminder": id.String(), "note": "a"}, nil)
+		assert.True(t, res.IsError)
+		assert.Contains(t, toolText(res), "set for themselves")
+	})
+}
+
+func Test_GetReminder(t *testing.T) {
+	ws, id, page := testhelpers.GetTestWorkspace(t).ID(), types.NewIDV7Random(), types.NewIDV7Random()
+	long := strings.TrimSpace(strings.Repeat("word ", 200))
+	r := documents.Reminder{
+		ID: id, User: userID, Date: monday, Note: "Call Bob", Description: long, Source: documents.ReminderNote,
+		Document: types.NewNullIDV7FromIDV7(&page), DocumentName: "Plan",
+	}
+	reader := func(t *testing.T) (*mcp.Handler, *mocks) {
+		t.Helper()
+		h, m := getHandler(t)
+		m.expectCaller(t, false, mcp.ScopeRead)
+		m.expectToolCall()
+		m.expectNicknames(false)
+		return h, m
+	}
+
+	t.Run("whole, with its page", func(t *testing.T) {
+		h, m := reader(t)
+		m.documents.On("GetReminder", mock.Anything, ws, documents.Viewer{User: userID}, id).Return(r, nil).Once()
+		var out mcp.Reminder
+		res := call(t, h, "get_reminder", map[string]any{"reminder": id.String()}, &out)
+		require.False(t, res.IsError, toolText(res))
+		assert.Equal(t, long, out.Description)
+		assert.False(t, out.DescriptionCut)
+		assert.Equal(t, page.String(), out.Document)
+		assert.Nil(t, out.For)
+	})
+
+	t.Run("set for another member", func(t *testing.T) {
+		h, m := reader(t)
+		bob, theirs := types.NewIDV7Random(), r
+		theirs.User = bob
+		m.users.On("Get", mock.Anything, bob).Return(testUser(t), nil).Once()
+		m.documents.On("GetReminder", mock.Anything, ws, mock.Anything, id).Return(theirs, nil).Once()
+		var out mcp.Reminder
+		res := call(t, h, "get_reminder", map[string]any{"reminder": id.String()}, &out)
+		require.False(t, res.IsError, toolText(res))
+		require.NotNil(t, out.For)
+		assert.Equal(t, bob.String(), out.For.ID)
+	})
+
+	t.Run("a list has its start", func(t *testing.T) {
+		h, m := reader(t)
+		m.documents.On("ListReminders", mock.Anything, mock.Anything).
+			Return([]documents.Reminder{r}, int64(1), nil).Once()
+		var out mcp.ListRemindersOutput
+		res := call(t, h, "list_reminders", map[string]any{}, &out)
+		require.False(t, res.IsError, toolText(res))
+		require.Len(t, out.Reminders, 1)
+		assert.True(t, out.Reminders[0].DescriptionCut)
+		assert.Less(t, len(out.Reminders[0].Description), 310)
+	})
 }
 
 func Test_ServerInstructions_Planning(t *testing.T) {

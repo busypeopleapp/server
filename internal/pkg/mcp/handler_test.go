@@ -147,7 +147,7 @@ func Test_ToolsList(t *testing.T) {
 			scopes: []oauth.Scope{mcp.ScopeRead},
 			has: []string{
 				"whoami", "list_tasks", "search_tasks", "get_document", "list_events", "read_messages", "get_milestone",
-				"list_reminders",
+				"list_reminders", "get_reminder",
 			},
 			hasNot: []string{
 				"create_task", "update_task", "create_document", "post_message", "answer_invitation",
