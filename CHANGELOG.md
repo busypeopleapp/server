@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.19.0"></a>
+
+## [v1.19.0] - 2026-12-30
+
 ### Feat
 
 #### foundation
@@ -17,7 +21,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### foundation
 - read int parameters at their own size ([#82](https://github.com/busypeopleapp/server/issues/82)) ([38737af](https://github.com/busypeopleapp/server/commit/38737af6c086cc90b7e5a64a1ef0db2f36c78f7b))
-
 
 <a name="v1.18.0"></a>
 
@@ -669,7 +672,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.19.0...HEAD
+[v1.19.0]: https://github.com/busypeopleapp/server/compare/v1.18.0...v1.19.0
 [v1.18.0]: https://github.com/busypeopleapp/server/compare/v1.17.0...v1.18.0
 [v1.17.0]: https://github.com/busypeopleapp/server/compare/v1.16.0...v1.17.0
 [v1.16.0]: https://github.com/busypeopleapp/server/compare/v1.15.0...v1.16.0
