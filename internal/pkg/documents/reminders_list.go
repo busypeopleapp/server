@@ -35,8 +35,6 @@ const (
 	// MaxChatReminders is how many reminders set from chats or alone a
 	// member has, not sent yet, in a workspace.
 	MaxChatReminders = 100
-	// MaxReminderNote is the longest note of a reminder, in characters.
-	MaxReminderNote = 1000
 	// MaxRemindersForOthers is how many reminders a member sets for
 	// others, not sent yet, in a workspace.
 	MaxRemindersForOthers = 50
@@ -69,10 +67,23 @@ var ErrNoSuchReminder = errors.New("no such reminder")
 var ErrReminderSent = errors.New("the reminder is already sent")
 
 // ErrInvalidReminder is returned for a chat reminder with an invalid time
-// ("HH:MM") or time zone, or too long a note.
+// ("HH:MM") or time zone.
 var ErrInvalidReminder = errors.New("invalid reminder")
 
-// ErrPrivateNote is returned for a note on a reminder of a private chat:
+// ErrNoteTooLong is returned for a note of more than [MaxReminderNote]
+// characters set with a description, or of more than
+// [MaxUnsplitReminderNote] without one.
+var ErrNoteTooLong = errors.New("the note of the reminder is too long")
+
+// ErrDescriptionTooLong is returned for a description of more than
+// [MaxReminderDescription] characters.
+var ErrDescriptionTooLong = errors.New("the description of the reminder is too long")
+
+// ErrReminderNotEditable is returned when changing the text or the date of
+// a reminder of a page, which follows it, or one another member set.
+var ErrReminderNotEditable = errors.New("the reminder was not set by its member")
+
+// ErrPrivateNote is returned for a note or a description on a reminder of a private chat:
 // it would be stored readable, out of the chat's end-to-end encryption.
 var ErrPrivateNote = errors.New("reminders of private chats take no note")
 
@@ -90,8 +101,10 @@ var ErrTodoReminder = errors.New("a to-do's reminder is done as its to-do is")
 var ErrNoSuchRecipient = errors.New("no such member reading the chat")
 
 // ErrNoteRequired is returned for a reminder set alone, without a chat,
-// and without a note: it would remind of nothing.
-var ErrNoteRequired = errors.New("a reminder without a chat needs a note")
+// and without a note: it would remind of nothing. So is one with a
+// description and no note: the clients made before the descriptions would
+// show nothing of it.
+var ErrNoteRequired = errors.New("the reminder needs a note")
 
 // Reminder is a member's reminder: of a date of a page, or set from a chat.
 type Reminder struct {
@@ -105,11 +118,13 @@ type Reminder struct {
 	DocumentName string
 	// Chat and ChatName are the chat a reminder was set from, Message the
 	// message it is about (null when none, or deleted since) and Note its
-	// text (never for a private chat).
-	Chat     types.NullIDV7
-	ChatName string
-	Message  types.NullIDV7
-	Note     string
+	// title (never for a private chat); Description, the rest of its text,
+	// maybe on several lines.
+	Chat        types.NullIDV7
+	ChatName    string
+	Message     types.NullIDV7
+	Note        string
+	Description string
 	// Block is the busypeople.id of the page's top-level block holding the
 	// date; null for reminders recorded before blocks were.
 	Block types.NullIDV7
@@ -182,8 +197,8 @@ func (i *Instance) CountReminders(ctx context.Context, params ListRemindersParam
 }
 
 // SetReminderDisabled turns a member's reminder off, or back on, and
-// returns it. ErrNoSuchReminder when it is not theirs, ErrReminderSent
-// once sent. Tells the member (`reminders.changed`).
+// returns it. ErrNoSuchReminder when it is not theirs, or they no longer
+// see its page or task or read its chat, ErrReminderSent once sent. Tells the member (`reminders.changed`).
 func (i *Instance) SetReminderDisabled(
 	ctx context.Context,
 	workspace, user, id types.IDV7,
@@ -193,6 +208,9 @@ func (i *Instance) SetReminderDisabled(
 	err := i.write(ctx, nil, func(q repository.TXQuerier, tx pgx.Tx) error {
 		current, err := i.userReminder(ctx, q, workspace, user, id)
 		if err != nil {
+			return err
+		}
+		if err = i.requireReminderSeen(ctx, q, tx, current); err != nil {
 			return err
 		}
 		if current.SentAt != nil {
@@ -214,13 +232,16 @@ func (i *Instance) SetReminderDisabled(
 
 // SetReminderDone marks a member's reminder done, or not, and returns it,
 // sent or not: done, it is not sent; undone once due, it is settled as
-// sent rather than sent late. ErrNoSuchReminder when it is not theirs,
-// ErrTodoReminder for a to-do's. Tells the member (`reminders.changed`).
+// sent rather than sent late. ErrNoSuchReminder when it is not theirs, or
+// they no longer see its page or task or read its chat, ErrTodoReminder for a to-do's. Tells the member (`reminders.changed`).
 func (i *Instance) SetReminderDone(ctx context.Context, workspace, user, id types.IDV7, done bool) (Reminder, error) {
 	var out Reminder
 	err := i.write(ctx, nil, func(q repository.TXQuerier, tx pgx.Tx) error {
 		current, err := i.userReminder(ctx, q, workspace, user, id)
 		if err != nil {
+			return err
+		}
+		if err = i.requireReminderSeen(ctx, q, tx, current); err != nil {
 			return err
 		}
 		if current.Source == ReminderTodo {
@@ -264,6 +285,44 @@ func (i *Instance) userReminder(
 	return reminderFromDB(row), nil
 }
 
+// requireReminderSeen checks a member still sees the document of their
+// reminder, or reads its chat, if any: ErrNoSuchReminder otherwise.
+func (i *Instance) requireReminderSeen(
+	ctx context.Context,
+	q repository.TXQuerier,
+	tx pgx.Tx,
+	r Reminder,
+) error {
+	if r.Chat.Valid {
+		readable, err := q.SelectReminderChatReadable(ctx, &repository.SelectReminderChatReadableParams{
+			Chat: r.Chat.IDV7, Member: r.User,
+		})
+		if err != nil {
+			i.logger.Warn("failed to check the chat of a reminder", zap.Error(err))
+			return db.Error(err)
+		}
+		if !readable {
+			return ErrNoSuchReminder
+		}
+	}
+	if !r.Document.Valid {
+		return nil
+	}
+	row, err := q.SelectDocumentByID(ctx, r.Document.IDV7)
+	if err != nil {
+		i.logger.Warn("failed to read a reminded page", zap.Error(err))
+		return db.Error(err)
+	}
+	seeing, err := i.seeing(ctx, tx, documentFromDB(row), []types.IDV7{r.User}, map[types.IDV7]bool{})
+	if err != nil {
+		return err
+	}
+	if len(seeing) == 0 {
+		return ErrNoSuchReminder
+	}
+	return nil
+}
+
 // CreateReminderParams carries a reminder a member sets, from a chat or
 // alone.
 type CreateReminderParams struct {
@@ -278,9 +337,13 @@ type CreateReminderParams struct {
 	// Message is the message it is about, if any; the caller checked it is
 	// of the chat and that the member reads the chat.
 	Message types.NullIDV7
-	// Private tells the chat is private: its reminders take no note.
+	// Private tells the chat is private: its reminders take no text.
 	Private bool
-	Note    string
+	// Note is its title, of [MaxReminderNote] characters at most with a
+	// Description. A nil one is a client that knows none: its longer notes
+	// are split, see [SplitReminderNote].
+	Note        string
+	Description *string
 	// Date is the day, Time the time of day ("15:04", empty for 9:00 in
 	// the member's time zone) and Zone the time zone (IANA, empty for the
 	// member's).
@@ -292,25 +355,26 @@ type CreateReminderParams struct {
 // CreateReminder records a reminder a member sets, for themselves
 // (/remindme) or for another active member (/remind @paul): from a chat
 // (who reads it), or alone, with a note (source note). ErrInvalidReminder,
-// ErrNoteRequired, ErrPrivateNote, ErrNoSuchRecipient or
-// ErrTooManyReminders when it cannot be. Tells both.
+// ErrNoteRequired, ErrNoteTooLong, ErrDescriptionTooLong, ErrPrivateNote,
+// ErrNoSuchRecipient or ErrTooManyReminders when it cannot be. Tells both.
 func (i *Instance) CreateReminder(ctx context.Context, p CreateReminderParams) (Reminder, error) {
-	if err := checkChatReminder(p); err != nil {
+	note, description, err := checkChatReminder(p)
+	if err != nil {
 		return Reminder{}, err
 	}
 	var out Reminder
-	err := i.write(ctx, nil, func(q repository.TXQuerier, tx pgx.Tx) error {
+	err = i.write(ctx, nil, func(q repository.TXQuerier, tx pgx.Tx) error {
 		if p.User != p.CreatedBy {
-			if err := i.checkRecipient(ctx, q, p); err != nil {
-				return err
+			if errUser := i.checkRecipient(ctx, q, p); errUser != nil {
+				return errUser
 			}
 		}
-		count, err := q.CountUpcomingSetReminders(ctx, &repository.CountUpcomingSetRemindersParams{
+		count, errCount := q.CountUpcomingSetReminders(ctx, &repository.CountUpcomingSetRemindersParams{
 			Workspace: p.Workspace, User: p.User,
 		})
-		if err != nil {
-			i.logger.Warn("failed to count reminders", zap.Error(err))
-			return db.Error(err)
+		if errCount != nil {
+			i.logger.Warn("failed to count reminders", zap.Error(errCount))
+			return db.Error(errCount)
 		}
 		if count >= MaxChatReminders {
 			return ErrTooManyReminders
@@ -319,19 +383,138 @@ func (i *Instance) CreateReminder(ctx context.Context, p CreateReminderParams) (
 		if !p.Chat.Valid {
 			source = ReminderNote
 		}
-		id, err := q.InsertSetReminder(ctx, &repository.InsertSetReminderParams{
+		id, errInsert := q.InsertSetReminder(ctx, &repository.InsertSetReminderParams{
 			Workspace: p.Workspace, User: p.User, RemindDate: db.FromDate(p.Date), RemindTime: clockTime(p.Time),
 			Zone: db.NullString(p.Zone), Chat: p.Chat, Message: p.Message, Source: source,
-			Note: db.NullString(p.Note), CreatedBy: types.NewNullIDV7FromIDV7(&p.CreatedBy),
+			Note: db.NullString(note), CreatedBy: types.NewNullIDV7FromIDV7(&p.CreatedBy),
+			Description: db.NullString(description),
 		})
-		if err != nil {
-			i.logger.Warn("failed to record a reminder", zap.Error(err))
-			return db.Error(err)
+		if errInsert != nil {
+			i.logger.Warn("failed to record a reminder", zap.Error(errInsert))
+			return db.Error(errInsert)
 		}
-		if out, err = i.userReminder(ctx, q, p.Workspace, p.User, id); err != nil {
-			return err
+		var errRead error
+		if out, errRead = i.userReminder(ctx, q, p.Workspace, p.User, id); errRead != nil {
+			return errRead
 		}
 		return i.liveReminders(ctx, tx, p.Workspace, []types.IDV7{p.User, p.CreatedBy})
+	})
+	return out, err
+}
+
+// UpdateReminderParams carries the changes of a reminder: nil keeps a value,
+// an empty text clears it.
+type UpdateReminderParams struct {
+	Workspace types.IDV7
+	User      types.IDV7
+	ID        types.IDV7
+	// Note and Description are its text: a note stays needed alone, and with
+	// a description.
+	Note        *string
+	Description *string
+	Date        *time.Time
+	// Time is the time of day ("15:04", empty for 9:00) and Zone the time
+	// zone (IANA, empty for the member's).
+	Time *string
+	Zone *string
+}
+
+// GetReminder returns a reminder of a member, or one they set for another.
+// ErrNoSuchReminder when it is neither, or, for their own, when they no
+// longer see its page or read its chat, as [Instance.ListReminders].
+func (i *Instance) GetReminder(
+	ctx context.Context,
+	workspace types.IDV7,
+	viewer Viewer,
+	id types.IDV7,
+) (Reminder, error) {
+	zone, err := i.workspaceZone(ctx, workspace, map[types.IDV7]*time.Location{})
+	if err != nil {
+		return Reminder{}, err
+	}
+	q := i.db.Read().GetRepository()
+	row, err := q.SelectReachableReminder(ctx, &repository.SelectReachableReminderParams{
+		ID: id, Workspace: workspace, Viewer: viewer.User, WorkspaceZone: zone.String(),
+	})
+	if db.IsErrNotFound(err) {
+		return Reminder{}, ErrNoSuchReminder
+	}
+	if err != nil {
+		i.logger.Warn("failed to read a reminder", zap.Error(err))
+		return Reminder{}, db.Error(err)
+	}
+	found := repository.SelectUserReminderRow(*row)
+	r := reminderFromDB(&found)
+	if r.User != viewer.User {
+		return r, nil
+	}
+	switch {
+	case r.Chat.Valid:
+		readable, errChat := q.SelectReminderChatReadable(ctx, &repository.SelectReminderChatReadableParams{
+			Chat: r.Chat.IDV7, Member: viewer.User,
+		})
+		if errChat != nil {
+			i.logger.Warn("failed to check the chat of a reminder", zap.Error(errChat))
+			return Reminder{}, db.Error(errChat)
+		}
+		if !readable {
+			return Reminder{}, ErrNoSuchReminder
+		}
+	case r.Document.Valid:
+		d, errDoc := i.Get(ctx, r.Document.IDV7)
+		if errDoc != nil {
+			return Reminder{}, errDoc
+		}
+		levels, errLevels := i.newAccess(workspace, viewer).documentLevels(ctx, []Document{d})
+		if errLevels != nil {
+			return Reminder{}, errLevels
+		}
+		if levels[d.ID] < LevelView {
+			return Reminder{}, ErrNoSuchReminder
+		}
+	}
+	return r, nil
+}
+
+// UpdateReminder changes the text or the date of a reminder a member set
+// for themselves, from a chat or alone, until it is sent, and returns it.
+// ErrNoSuchReminder when it is not theirs, or they no longer read its chat,
+// ErrReminderNotEditable for a
+// page's or one another member set, ErrReminderSent once sent, else the
+// errors of [Instance.CreateReminder]. Tells the member
+// (`reminders.changed`).
+func (i *Instance) UpdateReminder(ctx context.Context, p UpdateReminderParams) (Reminder, error) {
+	var out Reminder
+	err := i.write(ctx, nil, func(q repository.TXQuerier, tx pgx.Tx) error {
+		current, err := i.userReminder(ctx, q, p.Workspace, p.User, p.ID)
+		if err != nil {
+			return err
+		}
+		if current.Source != ReminderChat && current.Source != ReminderNote || current.CreatedBy.IDV7 != p.User {
+			return ErrReminderNotEditable
+		}
+		if err = i.requireReminderSeen(ctx, q, tx, current); err != nil {
+			return err
+		}
+		if current.SentAt != nil {
+			return ErrReminderSent
+		}
+		params, err := i.checkReminderChanges(ctx, q, current, p)
+		if err != nil {
+			return err
+		}
+		changed, err := q.UpdateSetReminder(ctx, params)
+		if err != nil {
+			i.logger.Warn("failed to change a reminder", zap.Error(err))
+			return db.Error(err)
+		}
+		if changed == 0 { // sent meanwhile
+			return ErrReminderSent
+		}
+		if out, err = i.userReminder(ctx, q, p.Workspace, p.User, p.ID); err != nil {
+			return err
+		}
+		return i.liveReminders(ctx, tx, p.Workspace, []types.IDV7{p.User})
 	})
 	return out, err
 }
@@ -382,6 +565,61 @@ func (i *Instance) CancelReminder(ctx context.Context, workspace, creator, id ty
 		}
 		return i.liveReminders(ctx, tx, workspace, append(users, creator))
 	})
+}
+
+// checkReminderChanges checks the changes of a reminder, and gives what to
+// write.
+func (i *Instance) checkReminderChanges(
+	ctx context.Context,
+	q repository.TXQuerier,
+	current Reminder,
+	p UpdateReminderParams,
+) (*repository.UpdateSetReminderParams, error) {
+	out := &repository.UpdateSetReminderParams{ID: p.ID, Workspace: p.Workspace, User: p.User}
+	// What it becomes, checked as a new one.
+	next := CreateReminderParams{
+		Chat:        current.Chat,
+		Note:        current.Note,
+		Description: &current.Description,
+		Time:        current.Time,
+		Zone:        current.Zone,
+	}
+	if p.Note != nil {
+		next.Note = cleanReminderNote(*p.Note)
+		out.Note = db.FromStringPTR(&next.Note)
+	}
+	if p.Description != nil {
+		next.Description = new(cleanReminderDescription(*p.Description))
+		out.Description = db.FromStringPTR(next.Description)
+	}
+	if p.Date != nil {
+		out.RemindDate = db.FromDate(*p.Date)
+	}
+	if p.Time != nil {
+		next.Time = *p.Time
+		out.SetTime, out.RemindTime = true, clockTime(*p.Time)
+	}
+	if p.Zone != nil {
+		next.Zone = *p.Zone
+		out.Zone = db.FromStringPTR(p.Zone)
+	}
+	text := p.Note != nil || p.Description != nil
+	if text && current.Chat.Valid {
+		var err error
+		if next.Private, err = q.SelectReminderChatPrivate(ctx, current.Chat.IDV7); err != nil {
+			i.logger.Warn("failed to read the chat of a reminder", zap.Error(err))
+			return nil, db.Error(err)
+		}
+	}
+	if !text {
+		// A note longer than the limit, from a server of the version before,
+		// does not keep its date from changing.
+		next.Description = nil
+	}
+	if _, _, err := checkChatReminder(next); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // checkRecipient checks another member can be reminded: an active member
@@ -436,6 +674,7 @@ func reminderFromDB(r *repository.SelectUserReminderRow) Reminder {
 		ChatName:     r.ChatName.String,
 		Message:      r.Message,
 		Note:         r.Note.String,
+		Description:  r.Description.String,
 		Date:         r.RemindDate.Time,
 		Time:         clockOf(r.RemindTime),
 		Zone:         r.Zone.String,
@@ -448,25 +687,35 @@ func reminderFromDB(r *repository.SelectUserReminderRow) Reminder {
 	}
 }
 
-// checkChatReminder checks a reminder's time, zone and note: one set
-// alone needs a note.
-func checkChatReminder(p CreateReminderParams) error {
-	if !p.Chat.Valid && p.Note == "" {
-		return ErrNoteRequired
-	}
+// checkChatReminder checks a reminder's time, zone and text, and returns its
+// note and description: one set alone, or with a description, needs a note.
+func checkChatReminder(p CreateReminderParams) (string, string, error) {
 	if p.Time != "" && !clockTime(p.Time).Valid {
-		return fmt.Errorf("%w: time %q is not HH:MM", ErrInvalidReminder, p.Time)
+		return "", "", fmt.Errorf("%w: time %q is not HH:MM", ErrInvalidReminder, p.Time)
 	}
 	if p.Zone != "" && loadZone(p.Zone) == nil {
-		return fmt.Errorf("%w: unknown time zone %q", ErrInvalidReminder, p.Zone)
+		return "", "", fmt.Errorf("%w: unknown time zone %q", ErrInvalidReminder, p.Zone)
 	}
-	if p.Private && p.Note != "" {
-		return ErrPrivateNote
+	var note, description string
+	if p.Description != nil {
+		note, description = cleanReminderNote(p.Note), cleanReminderDescription(*p.Description)
+	} else {
+		if utf8.RuneCountInString(p.Note) > MaxUnsplitReminderNote {
+			return "", "", ErrNoteTooLong
+		}
+		note, description = SplitReminderNote(p.Note)
 	}
-	if utf8.RuneCountInString(p.Note) > MaxReminderNote {
-		return fmt.Errorf("%w: the note is longer than %d characters", ErrInvalidReminder, MaxReminderNote)
+	switch {
+	case p.Private && (note != "" || description != ""):
+		return "", "", ErrPrivateNote
+	case note == "" && (!p.Chat.Valid || description != ""):
+		return "", "", ErrNoteRequired
+	case utf8.RuneCountInString(note) > MaxReminderNote:
+		return "", "", ErrNoteTooLong
+	case utf8.RuneCountInString(description) > MaxReminderDescription:
+		return "", "", ErrDescriptionTooLong
 	}
-	return nil
+	return note, description, nil
 }
 
 // listedReminder is a listed reminder row as a single one.
@@ -476,6 +725,7 @@ func listedReminder(r *repository.SelectUserRemindersRow) *repository.SelectUser
 		RemindDate: r.RemindDate, RemindTime: r.RemindTime, Zone: r.Zone, CreatedAt: r.CreatedAt,
 		SentAt: r.SentAt, Block: r.Block, Source: r.Source, DisabledAt: r.DisabledAt, Chat: r.Chat,
 		Message: r.Message, Note: r.Note, Done: r.Done, DoneAt: r.DoneAt, Task: r.Task, CreatedBy: r.CreatedBy,
-		DocumentName: r.DocumentName, ChatName: r.ChatName, UserZone: r.UserZone, DueAt: r.DueAt,
+		Description: r.Description, DocumentName: r.DocumentName, ChatName: r.ChatName, UserZone: r.UserZone,
+		DueAt: r.DueAt,
 	}
 }

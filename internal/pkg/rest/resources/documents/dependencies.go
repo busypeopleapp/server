@@ -131,6 +131,13 @@ type Documents interface {
 	SetReminderDisabled(ctx context.Context, workspace, user, id types.IDV7, disabled bool) (docsModule.Reminder, error)
 	SetReminderDone(ctx context.Context, workspace, user, id types.IDV7, done bool) (docsModule.Reminder, error)
 	CreateReminder(ctx context.Context, params docsModule.CreateReminderParams) (docsModule.Reminder, error)
+	GetReminder(
+		ctx context.Context,
+		workspace types.IDV7,
+		viewer docsModule.Viewer,
+		id types.IDV7,
+	) (docsModule.Reminder, error)
+	UpdateReminder(ctx context.Context, params docsModule.UpdateReminderParams) (docsModule.Reminder, error)
 	ListRemindersSetForOthers(
 		ctx context.Context,
 		workspace, creator types.IDV7,
@@ -231,6 +238,7 @@ type Documents interface {
 		viewer docsModule.Viewer,
 		docs []docsModule.Document,
 	) (map[types.IDV7]docsModule.Level, error)
+	CommentTargets(ctx context.Context, bodies []types.IDV7) (map[types.IDV7]docsModule.CommentTarget, error)
 	DocumentAccess(ctx context.Context, workspace, id types.IDV7, tx ...pgx.Tx) (docsModule.AccessList, error)
 	FolderAccess(ctx context.Context, workspace, id types.IDV7, tx ...pgx.Tx) (docsModule.AccessList, error)
 	SetDocumentAccess(

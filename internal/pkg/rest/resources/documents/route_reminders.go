@@ -73,7 +73,7 @@ func (r *Resources) HandlePostReminder(ctx context.Context, in PostReminderInput
 	}
 	params := docsModule.CreateReminderParams{
 		Workspace: in.WorkspaceID, User: in.Session.User, CreatedBy: in.Session.User, Note: in.Note,
-		Date: day, Time: in.Time, Zone: in.Zone,
+		Description: in.Description, Date: day, Time: in.Time, Zone: in.Zone,
 	}
 	if in.For.Valid {
 		params.User = in.For.IDV7
@@ -134,14 +134,35 @@ func (r *Resources) HandleDeleteReminder(ctx context.Context, in ReminderInput) 
 	return nil, nil
 }
 
-// HandlePatchReminder marks a reminder of the caller done or not, sent or
-// not, and turns it off or back on before it is sent.
+// HandleGetReminder gives a reminder of the caller, or one they set for
+// another member: what a notification, or a list, opens.
+func (r *Resources) HandleGetReminder(ctx context.Context, in ReminderInput) (route.Response, error) {
+	viewer, err := r.viewer(ctx, in.AuthenticatedWorkspaceUser)
+	if err != nil {
+		return route.Response{}, err
+	}
+	rem, err := r.documents.GetReminder(ctx, in.WorkspaceID, viewer, in.ReminderID)
+	if err != nil {
+		return route.Response{}, documentError(ctx, err)
+	}
+	return route.Response{StatusCode: http.StatusOK, Response: getReminderOutput(rem)}, nil
+}
+
+// HandlePatchReminder changes the text or the date of a reminder the caller
+// set for themselves, before it is sent; marks one done or not, sent or not;
+// and turns it off or back on before it is sent.
 func (r *Resources) HandlePatchReminder(ctx context.Context, in PatchReminderInput) (route.Response, error) {
-	if in.Done == nil && in.Disabled == nil {
-		return route.Response{}, resterrors.NewInvalidRequest(locale.Get(ctx).Get("set done or disabled"))
+	edited := in.Note != nil || in.Description != nil || in.Date != nil || in.Time != nil || in.Zone != nil
+	if in.Done == nil && in.Disabled == nil && !edited {
+		return route.Response{}, resterrors.NewInvalidRequest(locale.Get(ctx).Get("nothing to change"))
 	}
 	var rem docsModule.Reminder
 	var err error
+	if edited {
+		if rem, err = r.editReminder(ctx, in); err != nil {
+			return route.Response{}, err
+		}
+	}
 	if in.Disabled != nil {
 		if rem, err = r.documents.SetReminderDisabled(
 			ctx, in.WorkspaceID, in.Session.User, in.ReminderID, *in.Disabled,
@@ -172,7 +193,7 @@ func (r *Resources) RegisterReminderRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "List my reminders")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message and note; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.",
+			"Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message, note and description; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.",
 		)),
 	)
 	rest.AddRoute(
@@ -200,7 +221,7 @@ func (r *Resources) RegisterReminderRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Set a reminder")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.",
+			"Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.",
 		)),
 	)
 	rest.AddRoute(s, ResourceID, http.MethodGet, "/reminders/others", r.HandleGetRemindersSetForOthers,
@@ -221,6 +242,22 @@ func (r *Resources) RegisterReminderRoutes(s *rest.Server) {
 			"Cancels a reminder the caller set for another member, before it is sent. The member can turn it off themselves with PATCH.",
 		)),
 	)
+	rest.AddRoute(s, ResourceID, http.MethodGet, "/reminders/{reminder_id}", r.HandleGetReminder,
+		route.WithResponse(http.StatusOK, &ReminderOutput{}, loc.GetD(route.SPECS_DOC_DOMAIN, "The reminder")),
+		route.WithResponse(
+			http.StatusNotFound,
+			&resterrors.Error{},
+			loc.GetD(
+				route.SPECS_DOC_DOMAIN,
+				"Not a reminder of the caller, nor one they set, or of a page or a chat they no longer read",
+			),
+		),
+		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Get a reminder")),
+		route.WithDescription(loc.GetD(
+			route.SPECS_DOC_DOMAIN,
+			"Gives one of the caller's reminders, or one they set for another member: its note and description, and its page and block, or its chat and message, to link to them. Its id is in the data of the notification it sends (reminder).",
+		)),
+	)
 	rest.AddRoute(s, ResourceID, http.MethodPatch, "/reminders/{reminder_id}", r.HandlePatchReminder,
 		route.WithDecodeBody(),
 		route.WithResponse(http.StatusOK, &ReminderOutput{}, loc.GetD(route.SPECS_DOC_DOMAIN, "The reminder")),
@@ -231,15 +268,35 @@ func (r *Resources) RegisterReminderRoutes(s *rest.Server) {
 			&resterrors.Error{},
 			loc.GetD(
 				route.SPECS_DOC_DOMAIN,
-				"Turning off a reminder already sent, or marking a to-do's done (check its to-do instead)",
+				"Turning off or changing a reminder already sent, marking a to-do's done (check its to-do instead), or changing one of a page or set by another member",
 			),
 		),
-		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Mark a reminder done, or turn it off")),
+		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Change a reminder, mark it done, or turn it off")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.",
+			"Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.",
 		)),
 	)
+}
+
+// editReminder changes the text or the date of a reminder.
+func (r *Resources) editReminder(ctx context.Context, in PatchReminderInput) (docsModule.Reminder, error) {
+	params := docsModule.UpdateReminderParams{
+		Workspace: in.WorkspaceID, User: in.Session.User, ID: in.ReminderID,
+		Note: in.Note, Description: in.Description, Time: in.Time, Zone: in.Zone,
+	}
+	if in.Date != nil {
+		day, err := time.Parse(time.DateOnly, *in.Date)
+		if err != nil {
+			return docsModule.Reminder{}, resterrors.NewInvalidRequest(locale.Get(ctx).Get("invalid date"))
+		}
+		params.Date = &day
+	}
+	rem, err := r.documents.UpdateReminder(ctx, params)
+	if err != nil {
+		return docsModule.Reminder{}, documentError(ctx, err)
+	}
+	return rem, nil
 }
 
 // reminderChat returns the chat a reminder is set from, which the caller
@@ -292,7 +349,7 @@ func reminderError(ctx context.Context, err error) error {
 		return restErr
 	case errors.Is(err, docsModule.ErrInvalidReminder):
 		return resterrors.NewInvalidRequest(
-			locale.Get(ctx).Get("invalid reminder: check its time (HH:MM), time zone and note"),
+			locale.Get(ctx).Get("invalid reminder: check its time (HH:MM) and time zone"),
 		)
 	case errors.Is(err, docsModule.ErrTodoReminder):
 		return resterrors.NewConflict(
@@ -303,9 +360,29 @@ func reminderError(ctx context.Context, err error) error {
 		restErr.FieldError("for", locale.Get(ctx).Get("remind an active member who reads this chat"))
 		return restErr
 	case errors.Is(err, docsModule.ErrNoteRequired):
-		restErr := resterrors.NewInvalidRequest(locale.Get(ctx).Get("a reminder without a chat needs a note"))
-		restErr.FieldError("note", locale.Get(ctx).Get("a reminder without a chat needs a note"))
+		restErr := resterrors.NewInvalidRequest(
+			locale.Get(ctx).Get("a reminder without a chat, or with a description, needs a note"),
+		)
+		restErr.FieldError(
+			"note",
+			locale.Get(ctx).Get("a reminder without a chat, or with a description, needs a note"),
+		)
 		return restErr
+	case errors.Is(err, docsModule.ErrNoteTooLong):
+		message := locale.Get(ctx).Get("the note has %d characters at most: put the rest in the description",
+			docsModule.MaxReminderNote)
+		restErr := resterrors.NewInvalidRequest(message)
+		restErr.FieldError("note", message)
+		return restErr
+	case errors.Is(err, docsModule.ErrDescriptionTooLong):
+		message := locale.Get(ctx).Get("the description has %d characters at most", docsModule.MaxReminderDescription)
+		restErr := resterrors.NewInvalidRequest(message)
+		restErr.FieldError("description", message)
+		return restErr
+	case errors.Is(err, docsModule.ErrReminderNotEditable):
+		return resterrors.NewConflict(
+			locale.Get(ctx).Get("only a reminder you set for yourself can be changed: a page's follows its page"),
+		)
 	case errors.Is(err, docsModule.ErrTooManyReminders):
 		return resterrors.NewPlanQuota(locale.Get(ctx).Get("you have too many reminders waiting"))
 	}
@@ -335,6 +412,9 @@ func getReminderOutput(rem docsModule.Reminder) ReminderOutput {
 	}
 	if rem.Note != "" {
 		out.Note = new(rem.Note)
+	}
+	if rem.Description != "" {
+		out.Description = new(rem.Description)
 	}
 	return out
 }

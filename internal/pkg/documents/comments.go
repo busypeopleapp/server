@@ -127,6 +127,33 @@ type commentData struct {
 	Comment  types.IDV7 `json:"comment"`
 }
 
+// CommentTarget is where a comment is: its thread, and the page or the task
+// the thread is on (one of them is set).
+type CommentTarget struct {
+	Thread   types.IDV7
+	Document types.NullIDV7
+	Task     types.NullIDV7
+}
+
+// CommentTargets returns where comments are, by the document of their body;
+// one that is no comment's body is left out. It checks no access: ask for
+// the bodies the caller sees (see [Instance.DocumentLevels]).
+func (i *Instance) CommentTargets(
+	ctx context.Context,
+	bodies []types.IDV7,
+) (map[types.IDV7]CommentTarget, error) {
+	rows, err := i.db.Read().GetRepository().SelectCommentTargets(ctx, bodies)
+	if err != nil {
+		i.logger.Warn("failed to read where comments are", zap.Error(err))
+		return nil, db.Error(err)
+	}
+	out := make(map[types.IDV7]CommentTarget, len(rows))
+	for _, r := range rows {
+		out[r.Body] = CommentTarget{Thread: r.Thread, Document: r.Document, Task: r.Task}
+	}
+	return out, nil
+}
+
 // Threads lists the threads of a page, oldest first, with their comments.
 func (i *Instance) Threads(ctx context.Context, document types.IDV7) ([]Thread, error) {
 	q := i.db.Read().GetRepository()

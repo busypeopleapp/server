@@ -8644,11 +8644,28 @@ type DocumentsPatchFolderInput struct {
 
 // DocumentsPatchReminderInput defines model for documentsPatchReminderInput.
 type DocumentsPatchReminderInput struct {
+	// Date Its new day, YYYY-MM-DD
+	//
+	// Example: 2026-02-22
+	Date *openapi_types.Date `json:"date"`
+
+	// Description Its new description, on several lines if needed (4000 characters at most); empty clears it
+	Description *string `json:"description"`
+
 	// Disabled Whether the reminder is turned off, before it is sent: it is then not sent
 	Disabled *bool `json:"disabled"`
 
 	// Done Whether the reminder is done, sent or not: done, it is not sent; undone once due, it is overdue, not sent late. Not for a to-do's, done as its to-do is
 	Done *bool `json:"done"`
+
+	// Note Its new title, on one line (140 characters at most); empty clears a chat's reminder's, without a description
+	Note *string `json:"note"`
+
+	// Time Its new time of day, HH:MM; empty for 9:00 in the caller's time zone
+	Time *string `json:"time"`
+
+	// Zone Its new time zone (IANA); empty for the caller's
+	Zone *string `json:"zone"`
 }
 
 // DocumentsPathOutput defines model for documentsPathOutput.
@@ -8706,13 +8723,16 @@ type DocumentsPostReminderInput struct {
 	// Example: 2026-02-22
 	Date openapi_types.Date `json:"date"`
 
+	// Description More about it, plain text on several lines if needed (4000 characters at most); clients make its links clickable. Never in a private chat
+	Description *string `json:"description"`
+
 	// For Another active member to remind (/remind @paul), who reads the chat too when there is one; the caller without it
 	For *openapi_types.UUID `json:"for"`
 
 	// Message A message of the chat it is about (with chat only)
 	Message *openapi_types.UUID `json:"message"`
 
-	// Note What to remind of (1000 characters at most), required without chat; never in a private chat, whose content stays encrypted
+	// Note What to remind of: its title, on one line (140 characters at most), required without chat and with a description; never in a private chat, whose content stays encrypted. Without description, for older clients, up to 1000 characters: a longer note is split, the rest becoming the description
 	Note *string `json:"note,omitempty"`
 
 	// Time Its time of day, HH:MM; without it, 9:00 in the caller's time zone
@@ -9009,6 +9029,9 @@ type DocumentsReminderOutput struct {
 	// Date Its day, YYYY-MM-DD
 	Date string `json:"date"`
 
+	// Description More about it, plain text maybe on several lines; null for none. Always with a note
+	Description *string `json:"description"`
+
 	// Disabled Whether the caller turned it off
 	Disabled bool `json:"disabled"`
 
@@ -9036,7 +9059,7 @@ type DocumentsReminderOutput struct {
 	// Message The message of the chat it is about; null when none, or deleted since
 	Message *openapi_types.UUID `json:"message"`
 
-	// Note What it reminds of, set from a chat (never for a private chat) or alone (always)
+	// Note What it reminds of: its title, on one line, set from a chat (never for a private chat) or alone (always)
 	Note *string `json:"note"`
 
 	// Sent Whether it was sent
@@ -9133,6 +9156,18 @@ type DocumentsResolveOutput struct {
 type DocumentsResolvedDocument struct {
 	// Access The caller's level
 	Access *string `json:"access,omitempty"`
+
+	// Comment Where a comment is; left out for the other profiles
+	Comment *struct {
+		// Document The page it is on
+		Document *openapi_types.UUID `json:"document"`
+
+		// Task The task it is on
+		Task *openapi_types.UUID `json:"task"`
+
+		// Thread Its thread
+		Thread openapi_types.UUID `json:"thread"`
+	} `json:"comment"`
 
 	// Deleted It is gone, or of another workspace
 	Deleted *bool `json:"deleted,omitempty"`
@@ -18144,6 +18179,12 @@ type DocumentsRemindersReminderIdDeleteParams struct {
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
+// DocumentsRemindersReminderIdGetParams defines parameters for DocumentsRemindersReminderIdGet.
+type DocumentsRemindersReminderIdGetParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
 // DocumentsRemindersReminderIdPatchParams defines parameters for DocumentsRemindersReminderIdPatch.
 type DocumentsRemindersReminderIdPatchParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
@@ -22698,14 +22739,14 @@ type ClientInterface interface {
 
 	// DocumentsRemindersGet List my reminders
 	//
-	// Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message and note; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.
+	// Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message, note and description; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.
 	//
 	// Corresponds with GET /documents/reminders (the `DocumentsRemindersGet` operationId).
 	DocumentsRemindersGet(ctx context.Context, params *DocumentsRemindersGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DocumentsRemindersPostWithBody Set a reminder
 	//
-	// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
+	// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22714,7 +22755,7 @@ type ClientInterface interface {
 
 	// DocumentsRemindersPost Set a reminder
 	//
-	// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
+	// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22742,18 +22783,25 @@ type ClientInterface interface {
 	// Corresponds with DELETE /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdDelete` operationId).
 	DocumentsRemindersReminderIdDelete(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DocumentsRemindersReminderIdPatchWithBody Mark a reminder done, or turn it off
+	// DocumentsRemindersReminderIdGet Get a reminder
 	//
-	// Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
+	// Gives one of the caller's reminders, or one they set for another member: its note and description, and its page and block, or its chat and message, to link to them. Its id is in the data of the notification it sends (reminder).
+	//
+	// Corresponds with GET /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdGet` operationId).
+	DocumentsRemindersReminderIdGet(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DocumentsRemindersReminderIdPatchWithBody Change a reminder, mark it done, or turn it off
+	//
+	// Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PATCH /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdPatch` operationId).
 	DocumentsRemindersReminderIdPatchWithBody(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DocumentsRemindersReminderIdPatch Mark a reminder done, or turn it off
+	// DocumentsRemindersReminderIdPatch Change a reminder, mark it done, or turn it off
 	//
-	// Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
+	// Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22791,7 +22839,7 @@ type ClientInterface interface {
 
 	// DocumentsResolvePostWithBody Resolve references
 	//
-	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -22802,7 +22850,7 @@ type ClientInterface interface {
 
 	// DocumentsResolvePost Resolve references
 	//
-	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -30463,7 +30511,7 @@ func (c *Client) DocumentsRecentGet(ctx context.Context, params *DocumentsRecent
 
 // DocumentsRemindersGet List my reminders
 //
-// Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message and note; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.
+// Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message, note and description; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.
 //
 // Corresponds with GET /documents/reminders (the `DocumentsRemindersGet` operationId).
 func (c *Client) DocumentsRemindersGet(ctx context.Context, params *DocumentsRemindersGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -30480,7 +30528,7 @@ func (c *Client) DocumentsRemindersGet(ctx context.Context, params *DocumentsRem
 
 // DocumentsRemindersPostWithBody Set a reminder
 //
-// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
+// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
 //
 // Takes any type of body and a specified content type.
 //
@@ -30499,7 +30547,7 @@ func (c *Client) DocumentsRemindersPostWithBody(ctx context.Context, params *Doc
 
 // DocumentsRemindersPost Set a reminder
 //
-// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
+// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -30567,9 +30615,26 @@ func (c *Client) DocumentsRemindersReminderIdDelete(ctx context.Context, reminde
 	return c.Client.Do(req)
 }
 
-// DocumentsRemindersReminderIdPatchWithBody Mark a reminder done, or turn it off
+// DocumentsRemindersReminderIdGet Get a reminder
 //
-// Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
+// Gives one of the caller's reminders, or one they set for another member: its note and description, and its page and block, or its chat and message, to link to them. Its id is in the data of the notification it sends (reminder).
+//
+// Corresponds with GET /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdGet` operationId).
+func (c *Client) DocumentsRemindersReminderIdGet(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDocumentsRemindersReminderIdGetRequest(c.Server, reminderId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DocumentsRemindersReminderIdPatchWithBody Change a reminder, mark it done, or turn it off
+//
+// Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
 //
 // Takes any type of body and a specified content type.
 //
@@ -30586,9 +30651,9 @@ func (c *Client) DocumentsRemindersReminderIdPatchWithBody(ctx context.Context, 
 	return c.Client.Do(req)
 }
 
-// DocumentsRemindersReminderIdPatch Mark a reminder done, or turn it off
+// DocumentsRemindersReminderIdPatch Change a reminder, mark it done, or turn it off
 //
-// Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
+// Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -30666,7 +30731,7 @@ func (c *Client) DocumentsRenderPost(ctx context.Context, params *DocumentsRende
 
 // DocumentsResolvePostWithBody Resolve references
 //
-// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -30687,7 +30752,7 @@ func (c *Client) DocumentsResolvePostWithBody(ctx context.Context, params *Docum
 
 // DocumentsResolvePost Resolve references
 //
-// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -48625,6 +48690,53 @@ func NewDocumentsRemindersReminderIdDeleteRequest(server string, reminderId Remi
 	}
 
 	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewDocumentsRemindersReminderIdGetRequest constructs an http.Request for the DocumentsRemindersReminderIdGet method
+func NewDocumentsRemindersReminderIdGetRequest(server string, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "reminder_id", reminderId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/documents/reminders/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -71279,7 +71391,7 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsRemindersGetWithResponse List my reminders
 	//
-	// Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message and note; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.
+	// Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message, note and description; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -71288,7 +71400,7 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsRemindersPostWithBodyWithResponse Set a reminder
 	//
-	// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
+	// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -71297,7 +71409,7 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsRemindersPostWithResponse Set a reminder
 	//
-	// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
+	// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -71331,18 +71443,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdDelete` operationId).
 	DocumentsRemindersReminderIdDeleteWithResponse(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdDeleteParams, reqEditors ...RequestEditorFn) (*DocumentsRemindersReminderIdDeleteResponse, error)
 
-	// DocumentsRemindersReminderIdPatchWithBodyWithResponse Mark a reminder done, or turn it off
+	// DocumentsRemindersReminderIdGetWithResponse Get a reminder
 	//
-	// Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
+	// Gives one of the caller's reminders, or one they set for another member: its note and description, and its page and block, or its chat and message, to link to them. Its id is in the data of the notification it sends (reminder).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdGet` operationId).
+	DocumentsRemindersReminderIdGetWithResponse(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdGetParams, reqEditors ...RequestEditorFn) (*DocumentsRemindersReminderIdGetResponse, error)
+
+	// DocumentsRemindersReminderIdPatchWithBodyWithResponse Change a reminder, mark it done, or turn it off
+	//
+	// Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdPatch` operationId).
 	DocumentsRemindersReminderIdPatchWithBodyWithResponse(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DocumentsRemindersReminderIdPatchResponse, error)
 
-	// DocumentsRemindersReminderIdPatchWithResponse Mark a reminder done, or turn it off
+	// DocumentsRemindersReminderIdPatchWithResponse Change a reminder, mark it done, or turn it off
 	//
-	// Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
+	// Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -71382,7 +71503,7 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsResolvePostWithBodyWithResponse Resolve references
 	//
-	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -71393,7 +71514,7 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsResolvePostWithResponse Resolve references
 	//
-	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -89606,6 +89727,103 @@ func (r DocumentsRemindersReminderIdDeleteResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DocumentsRemindersReminderIdDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DocumentsRemindersReminderIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DocumentsReminderOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ResterrorsError
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DocumentsRemindersReminderIdGetResponse) GetJSON200() *DocumentsReminderOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DocumentsRemindersReminderIdGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DocumentsRemindersReminderIdGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DocumentsRemindersReminderIdGetResponse) GetJSON404() *ResterrorsError {
+	return r.JSON404
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r DocumentsRemindersReminderIdGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DocumentsRemindersReminderIdGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r DocumentsRemindersReminderIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DocumentsRemindersReminderIdGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DocumentsRemindersReminderIdGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DocumentsRemindersReminderIdGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DocumentsRemindersReminderIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DocumentsRemindersReminderIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DocumentsRemindersReminderIdGetResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -129947,7 +130165,7 @@ func (c *ClientWithResponses) DocumentsRecentGetWithResponse(ctx context.Context
 
 // DocumentsRemindersGetWithResponse List my reminders
 //
-// Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message and note; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.
+// Lists the caller's reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message, note and description; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -129962,7 +130180,7 @@ func (c *ClientWithResponses) DocumentsRemindersGetWithResponse(ctx context.Cont
 
 // DocumentsRemindersPostWithBodyWithResponse Set a reminder
 //
-// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
+// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -129977,7 +130195,7 @@ func (c *ClientWithResponses) DocumentsRemindersPostWithBodyWithResponse(ctx con
 
 // DocumentsRemindersPostWithResponse Set a reminder
 //
-// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
+// Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -130035,9 +130253,24 @@ func (c *ClientWithResponses) DocumentsRemindersReminderIdDeleteWithResponse(ctx
 	return ParseDocumentsRemindersReminderIdDeleteResponse(rsp)
 }
 
-// DocumentsRemindersReminderIdPatchWithBodyWithResponse Mark a reminder done, or turn it off
+// DocumentsRemindersReminderIdGetWithResponse Get a reminder
 //
-// Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
+// Gives one of the caller's reminders, or one they set for another member: its note and description, and its page and block, or its chat and message, to link to them. Its id is in the data of the notification it sends (reminder).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /documents/reminders/{reminder_id} (the `DocumentsRemindersReminderIdGet` operationId).
+func (c *ClientWithResponses) DocumentsRemindersReminderIdGetWithResponse(ctx context.Context, reminderId ReminderIdPath, params *DocumentsRemindersReminderIdGetParams, reqEditors ...RequestEditorFn) (*DocumentsRemindersReminderIdGetResponse, error) {
+	rsp, err := c.DocumentsRemindersReminderIdGet(ctx, reminderId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDocumentsRemindersReminderIdGetResponse(rsp)
+}
+
+// DocumentsRemindersReminderIdPatchWithBodyWithResponse Change a reminder, mark it done, or turn it off
+//
+// Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -130050,9 +130283,9 @@ func (c *ClientWithResponses) DocumentsRemindersReminderIdPatchWithBodyWithRespo
 	return ParseDocumentsRemindersReminderIdPatchResponse(rsp)
 }
 
-// DocumentsRemindersReminderIdPatchWithResponse Mark a reminder done, or turn it off
+// DocumentsRemindersReminderIdPatchWithResponse Change a reminder, mark it done, or turn it off
 //
-// Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
+// Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller's reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do's reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -130116,7 +130349,7 @@ func (c *ClientWithResponses) DocumentsRenderPostWithResponse(ctx context.Contex
 
 // DocumentsResolvePostWithBodyWithResponse Resolve references
 //
-// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -130133,7 +130366,7 @@ func (c *ClientWithResponses) DocumentsResolvePostWithBodyWithResponse(ctx conte
 
 // DocumentsResolvePostWithResponse Resolve references
 //
-// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -149616,6 +149849,88 @@ func ParseDocumentsRemindersReminderIdDeleteResponse(rsp *http.Response) (*Docum
 	}
 
 	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ResterrorsError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDocumentsRemindersReminderIdGetResponse parses an HTTP response from a DocumentsRemindersReminderIdGetWithResponse call
+func ParseDocumentsRemindersReminderIdGetResponse(rsp *http.Response) (*DocumentsRemindersReminderIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DocumentsRemindersReminderIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DocumentsReminderOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest Error400
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {

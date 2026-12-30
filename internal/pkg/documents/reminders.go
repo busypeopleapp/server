@@ -26,16 +26,18 @@ import (
 )
 
 // NotificationReminder is the kind of the reminder of a date mentioned in
-// a page; its data is the page and the date (and time).
+// a page; its data is the reminder, the page and the date (and time).
 const NotificationReminder = "document.reminder"
 
 // NotificationChatReminder is the kind of a reminder set from a chat
-// (/remindme); its data is the chat, maybe a message, the note (never for
-// a private chat) and the date (and time).
+// (/remindme); its data is the reminder, the chat, maybe a message, the note
+// and the start of the description (never for a private chat) and the date
+// (and time).
 const NotificationChatReminder = "chat.reminder"
 
 // NotificationNoteReminder is the kind of a reminder set alone, neither of
-// a page nor of a chat; its data is the note and who set it.
+// a page nor of a chat; its data is the reminder, the note, the start of the
+// description and who set it.
 const NotificationNoteReminder = "reminder"
 
 const (
@@ -71,27 +73,37 @@ type reminder struct {
 
 // chatReminderData is the data of a chat reminder notification.
 type chatReminderData struct {
-	Chat    types.IDV7     `json:"chat"`
-	Message types.NullIDV7 `json:"message,omitzero"`
-	Note    string         `json:"note,omitempty"`
-	Date    string         `json:"date"`
-	Time    string         `json:"time,omitempty"`
+	Reminder types.IDV7     `json:"reminder"`
+	Chat     types.IDV7     `json:"chat"`
+	Message  types.NullIDV7 `json:"message,omitzero"`
+	Note     string         `json:"note,omitempty"`
+	// Excerpt is the start of the description.
+	Excerpt string `json:"excerpt,omitempty"`
+	Date    string `json:"date"`
+	Time    string `json:"time,omitempty"`
 	// CreatedBy is who set it, when another member (/remind @paul).
 	CreatedBy types.NullIDV7 `json:"created_by,omitzero"`
 }
 
 // noteReminderData is the data of the notification of a reminder set
-// alone: its note, and who set it (the member, or another member).
+// alone: its note, the start of its description, and who set it (the
+// member, or another member).
 type noteReminderData struct {
+	Reminder  types.IDV7 `json:"reminder"`
 	Note      string     `json:"note"`
+	Excerpt   string     `json:"excerpt,omitempty"`
 	CreatedBy types.IDV7 `json:"created_by"`
 }
 
 // reminderData is the data of a reminder notification.
 type reminderData struct {
+	Reminder types.IDV7 `json:"reminder"`
 	Document types.IDV7 `json:"document"`
-	Date     string     `json:"date"`
-	Time     string     `json:"time,omitempty"`
+	// Block is the top-level block holding the date; null for a reminder
+	// recorded before blocks were.
+	Block types.NullIDV7 `json:"block,omitzero"`
+	Date  string         `json:"date"`
+	Time  string         `json:"time,omitempty"`
 }
 
 // afterVersion records a version as a co-editing snapshot, or starts
@@ -366,7 +378,11 @@ func (i *Instance) sendReminder(
 		return false, err
 	}
 	data, err := json.Marshal(reminderData{
-		Document: r.Document.IDV7, Date: r.RemindDate.Time.Format(time.DateOnly), Time: clockOf(r.RemindTime),
+		Reminder: r.ID,
+		Document: r.Document.IDV7,
+		Block:    r.Block,
+		Date:     r.RemindDate.Time.Format(time.DateOnly),
+		Time:     clockOf(r.RemindTime),
 	})
 	if err != nil {
 		return false, fmt.Errorf("failed to encode a reminder: %w", err)
@@ -402,8 +418,9 @@ func (i *Instance) sendChatReminder(
 		return false, nil
 	}
 	payload := chatReminderData{
-		Chat: r.Chat.IDV7, Message: r.Message, Note: r.Note.String,
-		Date: r.RemindDate.Time.Format(time.DateOnly), Time: clockOf(r.RemindTime),
+		Reminder: r.ID, Chat: r.Chat.IDV7, Message: r.Message, Note: r.Note.String,
+		Excerpt: reminderExcerpt(r.Description.String),
+		Date:    r.RemindDate.Time.Format(time.DateOnly), Time: clockOf(r.RemindTime),
 	}
 	var actor *types.IDV7
 	if r.CreatedBy.Valid && r.CreatedBy.IDV7 != r.User {
@@ -444,7 +461,9 @@ func (i *Instance) sendNoteReminder(
 	if len(active) == 0 {
 		return false, nil
 	}
-	payload := noteReminderData{Note: r.Note.String, CreatedBy: r.User}
+	payload := noteReminderData{
+		Reminder: r.ID, Note: r.Note.String, Excerpt: reminderExcerpt(r.Description.String), CreatedBy: r.User,
+	}
 	var actor *types.IDV7
 	if r.CreatedBy.Valid {
 		payload.CreatedBy = r.CreatedBy.IDV7
@@ -546,7 +565,8 @@ func (i *Instance) DescribeReminder(
 	if data.Time != "" {
 		when += " " + data.Time
 	}
-	return documentLine(l, mailing.ItemReminder, d.Name, l.Get("Reminder: %s in %s", when, d.Name)), true
+	name := emailName(d, l)
+	return documentLine(l, mailing.ItemReminder, name, l.Get("Reminder: %s in %s", when, name)), true
 }
 
 // DescribeChatReminder reads a chat reminder notification in an email:
@@ -570,6 +590,7 @@ func (i *Instance) DescribeChatReminder(
 			Text:    l.Get("%s reminds you: %s", actor, data.Note),
 			Subject: data.Note,
 			Place:   l.Get("Chats"),
+			Excerpt: emailExcerpt(data.Excerpt),
 		}, true
 	case data.CreatedBy.Valid && actor != "":
 		return notifications.EmailLine{
@@ -591,6 +612,7 @@ func (i *Instance) DescribeChatReminder(
 		Text:    l.Get("Reminder: %s", data.Note),
 		Subject: data.Note,
 		Place:   l.Get("Chats"),
+		Excerpt: emailExcerpt(data.Excerpt),
 	}, true
 }
 
@@ -613,6 +635,7 @@ func (i *Instance) DescribeNoteReminder(
 			Text:    l.Get("%s reminds you: %s", actor, data.Note),
 			Subject: data.Note,
 			Place:   "",
+			Excerpt: emailExcerpt(data.Excerpt),
 		}, true
 	}
 	return notifications.EmailLine{
@@ -620,6 +643,7 @@ func (i *Instance) DescribeNoteReminder(
 		Text:    l.Get("Reminder: %s", data.Note),
 		Subject: data.Note,
 		Place:   "",
+		Excerpt: emailExcerpt(data.Excerpt),
 	}, true
 }
 

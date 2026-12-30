@@ -4623,7 +4623,7 @@ paths:
                 - documents
             summary: Resolve references
             description: |-
-                Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+                Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 
                 Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
             operationId: documents-resolve-post
@@ -7135,7 +7135,7 @@ paths:
             tags:
                 - documents
             summary: List my reminders
-            description: 'Lists the caller''s reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message and note; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.'
+            description: 'Lists the caller''s reminders in the workspace by when they are due: dates of the pages they see asking to be reminded, first dates of to-dos, and reminders set from the chats they read (/remindme). state picks the upcoming, sent, turned off, or overdue ones (to-dos due, sent or not, neither done nor turned off). Each comes with its page and block, or its chat, message, note and description; its date, time and zone, when it is due, whether it was sent, and for a to-do whether it is done. A reminders.changed live event tells the caller when one changes.'
             operationId: documents-reminders-get
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -7177,7 +7177,7 @@ paths:
             tags:
                 - documents
             summary: Set a reminder
-            description: 'Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({note, created_by}) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.'
+            description: 'Sets a reminder for the caller, as /remindme does, or for another active member (for), as /remind @paul does: a day, maybe a time and a time zone. From a chat the caller reads (chat), the member reminded reads it too; it may be about a message of the chat, and have a note and a description (never in a private chat, whose content stays end-to-end encrypted); it is sent as a chat.reminder notification while the member still reads the chat. Without chat, the reminder stands alone: its note is required, as with a description (422 otherwise, as for a member who is not active), and it is sent as a reminder notification ({reminder, note, excerpt, created_by}, excerpt being the start of the description) while the member is still active. Sent within a minute of its time, naming who set it. A member has 100 waiting at most, and sets 50 for others at most.'
             operationId: documents-reminders-post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -7288,6 +7288,42 @@ paths:
                 "503":
                     $ref: '#/components/responses/error503'
     /documents/reminders/{reminder_id}:
+        get:
+            tags:
+                - documents
+            summary: Get a reminder
+            description: 'Gives one of the caller''s reminders, or one they set for another member: its note and description, and its page and block, or its chat and message, to link to them. Its id is in the data of the notification it sends (reminder).'
+            operationId: documents-reminders-reminder_id-get
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/ReminderIdPath'
+            responses:
+                "200":
+                    description: The reminder
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/documentsReminderOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "404":
+                    description: Not a reminder of the caller, nor one they set, or of a page or a chat they no longer read
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/resterrorsError'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
         delete:
             tags:
                 - documents
@@ -7321,8 +7357,8 @@ paths:
         patch:
             tags:
                 - documents
-            summary: Mark a reminder done, or turn it off
-            description: 'Marks one of the caller''s reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do''s reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.'
+            summary: Change a reminder, mark it done, or turn it off
+            description: 'Changes the note, the description, the date, the time or the time zone of a reminder the caller set for themselves, from a chat or alone, before it is sent: a field left out stays, an empty text clears it. Marks one of the caller''s reminders done or not (done), sent or not: done, it is not sent; undone, it is sent when due, or, already due, overdue without being sent late. A to-do''s reminder is done as its to-do is (409): check the to-do or complete its task. disabled turns it off, so it is not sent, or back on, before it is sent. A reminders.changed live event follows. The date stays in the page.'
             operationId: documents-reminders-reminder_id-patch
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -7353,7 +7389,7 @@ paths:
                 "408":
                     $ref: '#/components/responses/error408'
                 "409":
-                    description: Turning off a reminder already sent, or marking a to-do's done (check its to-do instead)
+                    description: Turning off or changing a reminder already sent, marking a to-do's done (check its to-do instead), or changing one of a page or set by another member
                     content:
                         application/json:
                             schema:
@@ -26657,6 +26693,27 @@ components:
                 trashed:
                     type: boolean
                     description: It is in the trash
+                comment:
+                    type: object
+                    properties:
+                        thread:
+                            type: string
+                            format: uuid
+                            description: Its thread
+                        document:
+                            type: string
+                            format: uuid
+                            description: The page it is on
+                            nullable: true
+                        task:
+                            type: string
+                            format: uuid
+                            description: The task it is on
+                            nullable: true
+                    required:
+                        - thread
+                    description: Where a comment is; left out for the other profiles
+                    nullable: true
         documentsResolvedFolder:
             type: object
             properties:
@@ -29019,7 +29076,11 @@ components:
                     nullable: true
                 note:
                     type: string
-                    description: What it reminds of, set from a chat (never for a private chat) or alone (always)
+                    description: 'What it reminds of: its title, on one line, set from a chat (never for a private chat) or alone (always)'
+                    nullable: true
+                description:
+                    type: string
+                    description: More about it, plain text maybe on several lines; null for none. Always with a note
                     nullable: true
                 block:
                     type: string
@@ -29078,6 +29139,7 @@ components:
                 - chat_name
                 - message
                 - note
+                - description
                 - block
                 - date
                 - time
@@ -29132,7 +29194,12 @@ components:
                 note:
                     type: string
                     maxLength: 1000
-                    description: What to remind of (1000 characters at most), required without chat; never in a private chat, whose content stays encrypted
+                    description: 'What to remind of: its title, on one line (140 characters at most), required without chat and with a description; never in a private chat, whose content stays encrypted. Without description, for older clients, up to 1000 characters: a longer note is split, the rest becoming the description'
+                description:
+                    type: string
+                    maxLength: 4000
+                    description: More about it, plain text on several lines if needed (4000 characters at most); clients make its links clickable. Never in a private chat
+                    nullable: true
                 date:
                     type: string
                     format: date
@@ -29158,6 +29225,32 @@ components:
                 disabled:
                     type: boolean
                     description: 'Whether the reminder is turned off, before it is sent: it is then not sent'
+                    nullable: true
+                note:
+                    type: string
+                    maxLength: 1000
+                    description: Its new title, on one line (140 characters at most); empty clears a chat's reminder's, without a description
+                    nullable: true
+                description:
+                    type: string
+                    maxLength: 4000
+                    description: Its new description, on several lines if needed (4000 characters at most); empty clears it
+                    nullable: true
+                date:
+                    type: string
+                    format: date
+                    description: Its new day, YYYY-MM-DD
+                    nullable: true
+                    example: "2026-02-22"
+                time:
+                    type: string
+                    maxLength: 5
+                    description: Its new time of day, HH:MM; empty for 9:00 in the caller's time zone
+                    nullable: true
+                zone:
+                    type: string
+                    maxLength: 64
+                    description: Its new time zone (IANA); empty for the caller's
                     nullable: true
         documentsStartHerePageOutput:
             type: object

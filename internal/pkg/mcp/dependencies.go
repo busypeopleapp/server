@@ -367,7 +367,14 @@ type Documents interface {
 	) error
 	DeleteComment(ctx context.Context, workspace types.IDV7, c documents.Comment) error
 	ListReminders(ctx context.Context, params documents.ListRemindersParams) ([]documents.Reminder, int64, error)
+	GetReminder(
+		ctx context.Context,
+		workspace types.IDV7,
+		viewer documents.Viewer,
+		id types.IDV7,
+	) (documents.Reminder, error)
 	CreateReminder(ctx context.Context, params documents.CreateReminderParams) (documents.Reminder, error)
+	UpdateReminder(ctx context.Context, params documents.UpdateReminderParams) (documents.Reminder, error)
 	SetReminderDone(ctx context.Context, workspace, user, id types.IDV7, done bool) (documents.Reminder, error)
 	SetReminderDisabled(ctx context.Context, workspace, user, id types.IDV7, disabled bool) (documents.Reminder, error)
 }

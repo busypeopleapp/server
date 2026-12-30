@@ -76,6 +76,15 @@ SELECT DISTINCT p.u::UUID AS "user" FROM (
 --
 SELECT t.document, t.task FROM documents_comments c JOIN documents_threads t ON t.id = c.thread WHERE c.body = $1;
 
+-- name: SelectCommentTargets :many
+--
+-- The thread of each comment body, and the page or the task it is on (one
+-- of them is set).
+--
+SELECT c.body, c.thread, t.document, t.task
+FROM documents_comments c JOIN documents_threads t ON t.id = c.thread
+WHERE c.body = ANY(sqlc.arg(bodies)::UUID[]);
+
 -- name: SelectCommentsBodies :many
 --
 -- The apps comment bodies were written with: `created_*` the one that

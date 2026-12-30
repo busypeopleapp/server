@@ -236,16 +236,7 @@ func (i *Instance) DescribeMention(
 	if err != nil {
 		return notifications.EmailLine{}, false
 	}
-	name := d.Name
-	switch d.Profile {
-	case ProfileTaskDescription:
-		name = l.Get("a task description")
-	case ProfileMilestoneDescription:
-		name = l.Get("a milestone description")
-	case ProfileComment:
-		name = l.Get("a comment")
-	case ProfilePage:
-	}
+	name := emailName(d, l)
 	if actor == "" {
 		return documentLine(l, mailing.ItemMention, name, l.Get("You were mentioned in %s", name)), true
 	}
@@ -312,4 +303,19 @@ func appendNew(ids []types.IDV7, id types.IDV7) []types.IDV7 {
 		return ids
 	}
 	return append(ids, id)
+}
+
+// emailName is how an email names a document: a page by its name, a
+// description or a comment, which have none, by what it is.
+func emailName(d Document, l i18n.Locale) string {
+	switch d.Profile {
+	case ProfileTaskDescription:
+		return l.Get("a task description")
+	case ProfileMilestoneDescription:
+		return l.Get("a milestone description")
+	case ProfileComment:
+		return l.Get("a comment")
+	case ProfilePage:
+	}
+	return d.Name
 }
