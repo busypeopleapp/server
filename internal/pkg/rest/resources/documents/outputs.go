@@ -258,6 +258,15 @@ type ResolvedDocument struct {
 	Project    types.NullIDV7 `json:"project,omitzero"     description:"A description's project"`
 	Access     string         `json:"access,omitempty"     description:"The caller's level"`
 	Trashed    bool           `json:"trashed,omitempty"    description:"It is in the trash"`
+	// Comment is where a comment is; nil for the other profiles.
+	Comment *ResolvedComment `json:"comment,omitempty" description:"Where a comment is; left out for the other profiles"`
+}
+
+// ResolvedComment is where a comment is: on a page or on a task.
+type ResolvedComment struct {
+	Thread   types.IDV7     `json:"thread"            validate:"required" description:"Its thread"`
+	Document types.NullIDV7 `json:"document,omitzero"                     description:"The page it is on"`
+	Task     types.NullIDV7 `json:"task,omitzero"                         description:"The task it is on"`
 }
 
 // ResolvedFolder is a referenced folder.

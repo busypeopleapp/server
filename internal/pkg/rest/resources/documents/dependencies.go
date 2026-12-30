@@ -238,6 +238,7 @@ type Documents interface {
 		viewer docsModule.Viewer,
 		docs []docsModule.Document,
 	) (map[types.IDV7]docsModule.Level, error)
+	CommentTargets(ctx context.Context, bodies []types.IDV7) (map[types.IDV7]docsModule.CommentTarget, error)
 	DocumentAccess(ctx context.Context, workspace, id types.IDV7, tx ...pgx.Tx) (docsModule.AccessList, error)
 	FolderAccess(ctx context.Context, workspace, id types.IDV7, tx ...pgx.Tx) (docsModule.AccessList, error)
 	SetDocumentAccess(

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:57+0100\n"
+"POT-Creation-Date: 2026-12-30 11:58+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -77,7 +77,7 @@ msgstr ""
 msgid "%s changed your profile picture"
 msgstr ""
 
-#: internal/pkg/documents/comments.go:400
+#: internal/pkg/documents/comments.go:427
 msgid "%s commented in %s"
 msgstr ""
 
@@ -229,7 +229,7 @@ msgstr ""
 msgid "%s is of Swagger UI %s, not %s: run ./scripts/update_swagger_ui --force"
 msgstr ""
 
-#: internal/pkg/documents/mentions.go:252
+#: internal/pkg/documents/mentions.go:243
 msgid "%s mentioned you in %s"
 msgstr ""
 
@@ -255,12 +255,12 @@ msgstr ""
 msgid "%s refused to join the call you invited it to: %s"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:593
+#: internal/pkg/documents/reminders.go:598
 msgid "%s reminds you of a chat"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:585
-#: internal/pkg/documents/reminders.go:630
+#: internal/pkg/documents/reminders.go:590
+#: internal/pkg/documents/reminders.go:635
 msgid "%s reminds you: %s"
 msgstr ""
 
@@ -1219,7 +1219,7 @@ msgstr ""
 msgid "%w: the screenshot is not a PNG image: %w"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:646
+#: internal/pkg/documents/reminders_list.go:694
 #, go-format
 msgid "%w: time %q is not HH:MM"
 msgstr ""
@@ -1264,7 +1264,7 @@ msgstr ""
 msgid "%w: unknown theme"
 msgstr ""
 
-#: internal/pkg/documents/reminders_list.go:649
+#: internal/pkg/documents/reminders_list.go:697
 #, go-format
 msgid "%w: unknown time zone %q"
 msgstr ""
@@ -1359,10 +1359,10 @@ msgstr ""
 msgid "Chat message"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:587
-#: internal/pkg/documents/reminders.go:595
-#: internal/pkg/documents/reminders.go:602
-#: internal/pkg/documents/reminders.go:609
+#: internal/pkg/documents/reminders.go:592
+#: internal/pkg/documents/reminders.go:600
+#: internal/pkg/documents/reminders.go:607
+#: internal/pkg/documents/reminders.go:614
 msgid "Chats"
 msgstr ""
 
@@ -1493,7 +1493,7 @@ msgstr ""
 msgid "Messages"
 msgstr ""
 
-#: internal/pkg/documents/comments.go:398
+#: internal/pkg/documents/comments.go:425
 msgid "New comment in %s"
 msgstr ""
 
@@ -1585,16 +1585,16 @@ msgstr ""
 msgid "Read the workspace's files"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:600
+#: internal/pkg/documents/reminders.go:605
 msgid "Reminder from a chat"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:607
-#: internal/pkg/documents/reminders.go:638
+#: internal/pkg/documents/reminders.go:612
+#: internal/pkg/documents/reminders.go:643
 msgid "Reminder: %s"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:564
+#: internal/pkg/documents/reminders.go:569
 msgid "Reminder: %s in %s"
 msgstr ""
 
@@ -1712,7 +1712,7 @@ msgid ""
 "You must be an authenticated workspace administrator to access this resource"
 msgstr ""
 
-#: internal/pkg/documents/mentions.go:250
+#: internal/pkg/documents/mentions.go:241
 msgid "You were mentioned in %s"
 msgstr ""
 
@@ -1800,7 +1800,7 @@ msgstr ""
 msgid "a client secret is required"
 msgstr ""
 
-#: internal/pkg/documents/mentions.go:246
+#: internal/pkg/documents/mentions.go:317
 msgid "a comment"
 msgstr ""
 
@@ -1836,7 +1836,7 @@ msgstr ""
 msgid "a message needs its chat"
 msgstr ""
 
-#: internal/pkg/documents/mentions.go:244
+#: internal/pkg/documents/mentions.go:315
 msgid "a milestone description"
 msgstr ""
 
@@ -1917,7 +1917,7 @@ msgstr ""
 msgid "a task cannot be its own parent"
 msgstr ""
 
-#: internal/pkg/documents/mentions.go:242
+#: internal/pkg/documents/mentions.go:313
 msgid "a task description"
 msgstr ""
 
@@ -3929,7 +3929,7 @@ msgstr ""
 msgid "failed to encode a block: %w"
 msgstr ""
 
-#: internal/pkg/documents/comments.go:474
+#: internal/pkg/documents/comments.go:501
 #, go-format
 msgid "failed to encode a comment: %w"
 msgstr ""
@@ -3974,9 +3974,9 @@ msgstr ""
 msgid "failed to encode a png picture: %w"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:384
-#: internal/pkg/documents/reminders.go:427
-#: internal/pkg/documents/reminders.go:472
+#: internal/pkg/documents/reminders.go:388
+#: internal/pkg/documents/reminders.go:431
+#: internal/pkg/documents/reminders.go:476
 #, go-format
 msgid "failed to encode a reminder: %w"
 msgstr ""
@@ -4058,7 +4058,7 @@ msgstr ""
 msgid "failed to encode block lineage: %w"
 msgstr ""
 
-#: internal/pkg/documents/comments.go:696
+#: internal/pkg/documents/comments.go:723
 #, go-format
 msgid "failed to encode block moves: %w"
 msgstr ""
@@ -4590,7 +4590,7 @@ msgstr ""
 msgid "failed to get file: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_resolve.go:217
+#: internal/pkg/rest/resources/documents/route_resolve.go:252
 #, go-format
 msgid "failed to get folder: %w"
 msgstr ""
@@ -4611,7 +4611,7 @@ msgstr ""
 msgid "failed to get group: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_resolve.go:360
+#: internal/pkg/rest/resources/documents/route_resolve.go:395
 #, go-format
 msgid "failed to get groups: %w"
 msgstr ""
@@ -4632,7 +4632,7 @@ msgstr ""
 msgid "failed to get legal text setting: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_resolve.go:328
+#: internal/pkg/rest/resources/documents/route_resolve.go:363
 #, go-format
 msgid "failed to get members: %w"
 msgstr ""
@@ -4770,9 +4770,9 @@ msgstr ""
 msgid "failed to get task by number: %w"
 msgstr ""
 
-#: internal/pkg/documents/access.go:475 internal/pkg/documents/reminders.go:275
+#: internal/pkg/documents/access.go:475 internal/pkg/documents/reminders.go:278
 #: internal/pkg/documents/todos.go:258
-#: internal/pkg/rest/resources/documents/route_resolve.go:295
+#: internal/pkg/rest/resources/documents/route_resolve.go:330
 #, go-format
 msgid "failed to get task: %w"
 msgstr ""
@@ -5559,7 +5559,7 @@ msgstr ""
 msgid "failed to name a licence: %w"
 msgstr ""
 
-#: internal/pkg/documents/comments.go:484
+#: internal/pkg/documents/comments.go:511
 #, go-format
 msgid "failed to notify a comment: %w"
 msgstr ""
@@ -5579,9 +5579,9 @@ msgstr ""
 msgid "failed to notify a picture change: %w"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:393
-#: internal/pkg/documents/reminders.go:437
-#: internal/pkg/documents/reminders.go:482
+#: internal/pkg/documents/reminders.go:397
+#: internal/pkg/documents/reminders.go:441
+#: internal/pkg/documents/reminders.go:486
 #, go-format
 msgid "failed to notify a reminder: %w"
 msgstr ""
@@ -7462,7 +7462,7 @@ msgid "failed to read the workspace default locale: %w"
 msgstr ""
 
 #: internal/pkg/notifications/digest.go:380
-#: internal/pkg/documents/reminders.go:534
+#: internal/pkg/documents/reminders.go:538
 #, go-format
 msgid "failed to read the workspace time zone: %w"
 msgstr ""
@@ -7768,7 +7768,7 @@ msgstr ""
 msgid "failed to register the plan updates handler: %w"
 msgstr ""
 
-#: internal/pkg/documents/reminders.go:656
+#: internal/pkg/documents/reminders.go:661
 #, go-format
 msgid "failed to register the reminder tasks handler: %w"
 msgstr ""
@@ -7878,10 +7878,15 @@ msgstr ""
 
 #: internal/pkg/rest/resources/documents/access.go:70
 #: internal/pkg/rest/resources/documents/route_navigation.go:270
-#: internal/pkg/rest/resources/documents/route_resolve.go:234
+#: internal/pkg/rest/resources/documents/route_resolve.go:269
 #: internal/pkg/rest/resources/documents/route_tree.go:198
 #, go-format
 msgid "failed to resolve folder access: %w"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_resolve.go:230
+#, go-format
+msgid "failed to resolve where comments are: %w"
 msgstr ""
 
 #: internal/pkg/saas/workspaces.go:184

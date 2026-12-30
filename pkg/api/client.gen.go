@@ -9157,6 +9157,18 @@ type DocumentsResolvedDocument struct {
 	// Access The caller's level
 	Access *string `json:"access,omitempty"`
 
+	// Comment Where a comment is; left out for the other profiles
+	Comment *struct {
+		// Document The page it is on
+		Document *openapi_types.UUID `json:"document"`
+
+		// Task The task it is on
+		Task *openapi_types.UUID `json:"task"`
+
+		// Thread Its thread
+		Thread openapi_types.UUID `json:"thread"`
+	} `json:"comment"`
+
 	// Deleted It is gone, or of another workspace
 	Deleted *bool `json:"deleted,omitempty"`
 
@@ -22827,7 +22839,7 @@ type ClientInterface interface {
 
 	// DocumentsResolvePostWithBody Resolve references
 	//
-	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -22838,7 +22850,7 @@ type ClientInterface interface {
 
 	// DocumentsResolvePost Resolve references
 	//
-	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -30719,7 +30731,7 @@ func (c *Client) DocumentsRenderPost(ctx context.Context, params *DocumentsRende
 
 // DocumentsResolvePostWithBody Resolve references
 //
-// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -30740,7 +30752,7 @@ func (c *Client) DocumentsResolvePostWithBody(ctx context.Context, params *Docum
 
 // DocumentsResolvePost Resolve references
 //
-// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -71491,7 +71503,7 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsResolvePostWithBodyWithResponse Resolve references
 	//
-	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -71502,7 +71514,7 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsResolvePostWithResponse Resolve references
 	//
-	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+	// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 	//
 	// Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 	//
@@ -130337,7 +130349,7 @@ func (c *ClientWithResponses) DocumentsRenderPostWithResponse(ctx context.Contex
 
 // DocumentsResolvePostWithBodyWithResponse Resolve references
 //
-// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //
@@ -130354,7 +130366,7 @@ func (c *ClientWithResponses) DocumentsResolvePostWithBodyWithResponse(ctx conte
 
 // DocumentsResolvePostWithResponse Resolve references
 //
-// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+// Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 //
 // Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
 //

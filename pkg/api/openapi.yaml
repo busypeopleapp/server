@@ -4623,7 +4623,7 @@ paths:
                 - documents
             summary: Resolve references
             description: |-
-                Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.
+                Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.
 
                 Integrations: open to the integration tokens holding the pages:read scope (a write scope includes its read scope).
             operationId: documents-resolve-post
@@ -26693,6 +26693,27 @@ components:
                 trashed:
                     type: boolean
                     description: It is in the trash
+                comment:
+                    type: object
+                    properties:
+                        thread:
+                            type: string
+                            format: uuid
+                            description: Its thread
+                        document:
+                            type: string
+                            format: uuid
+                            description: The page it is on
+                            nullable: true
+                        task:
+                            type: string
+                            format: uuid
+                            description: The task it is on
+                            nullable: true
+                    required:
+                        - thread
+                    description: Where a comment is; left out for the other profiles
+                    nullable: true
         documentsResolvedFolder:
             type: object
             properties:

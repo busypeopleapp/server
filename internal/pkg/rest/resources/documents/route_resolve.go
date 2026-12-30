@@ -96,7 +96,7 @@ func (r *Resources) RegisterResolveRoute(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Resolve references")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. It does not need the documents base.",
+			"Return the display data of up to 100 references a page holds, all kinds mixed (document, folder, task, project, member, group, message, event, file), keyed by kind and id; an occurrence of a repeating event is keyed by its id, a slash and its original start (RFC 3339, UTC). What the caller cannot see answers restricted, without a name; what is gone or of another workspace answers deleted. A message of a private (end-to-end encrypted) chat, which documents never quote, answers private, without content; an event the caller sees the busy slot of only comes with busy and its times. A comment comes with its thread and the page or the task it is on (comment). It does not need the documents base.",
 		)),
 		route.WithScope("pages:read"),
 	)
@@ -161,7 +161,7 @@ func (res *resolver) projectVisible(ctx context.Context, id types.IDV7) (project
 	return p, member, nil
 }
 
-// documents resolves documents: pages and descriptions.
+// documents resolves documents: pages, descriptions and comments.
 func (res *resolver) documents(ctx context.Context, ids []types.IDV7, out *ResolveOutput) error {
 	docs := make([]docsModule.Document, 0, len(ids))
 	for _, id := range ids {
@@ -186,6 +186,10 @@ func (res *resolver) documents(ctx context.Context, ids []types.IDV7, out *Resol
 	if err != nil {
 		return fmt.Errorf("failed to resolve document access: %w", err)
 	}
+	comments, err := res.comments(ctx, docs, levels)
+	if err != nil {
+		return err
+	}
 	for _, d := range docs {
 		level := levels[d.ID]
 		if level < docsModule.LevelView {
@@ -199,9 +203,40 @@ func (res *resolver) documents(ctx context.Context, ids []types.IDV7, out *Resol
 			Project: d.Project,
 			Access:  level.String(),
 			Trashed: d.TrashedAt != nil,
+			Comment: comments[d.ID],
 		}
 	}
 	return nil
+}
+
+// comments returns where the comments the caller sees among documents are,
+// by document. A task's is left out for an integration that reads no task.
+func (res *resolver) comments(
+	ctx context.Context,
+	docs []docsModule.Document,
+	levels map[types.IDV7]docsModule.Level,
+) (map[types.IDV7]*ResolvedComment, error) {
+	var bodies []types.IDV7
+	for _, d := range docs {
+		if d.Profile == docsModule.ProfileComment && levels[d.ID] >= docsModule.LevelView {
+			bodies = append(bodies, d.ID)
+		}
+	}
+	if len(bodies) == 0 {
+		return map[types.IDV7]*ResolvedComment{}, nil
+	}
+	targets, err := res.r.documents.CommentTargets(ctx, bodies)
+	if err != nil {
+		return nil, fmt.Errorf("failed to resolve where comments are: %w", err)
+	}
+	out := make(map[types.IDV7]*ResolvedComment, len(targets))
+	for body, t := range targets {
+		if t.Task.Valid && res.lacks(ctx, "tasks:read") {
+			continue
+		}
+		out[body] = &ResolvedComment{Thread: t.Thread, Document: t.Document, Task: t.Task}
+	}
+	return out, nil
 }
 
 // folders resolves folders.

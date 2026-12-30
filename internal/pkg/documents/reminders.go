@@ -99,8 +99,11 @@ type noteReminderData struct {
 type reminderData struct {
 	Reminder types.IDV7 `json:"reminder"`
 	Document types.IDV7 `json:"document"`
-	Date     string     `json:"date"`
-	Time     string     `json:"time,omitempty"`
+	// Block is the top-level block holding the date; null for a reminder
+	// recorded before blocks were.
+	Block types.NullIDV7 `json:"block,omitzero"`
+	Date  string         `json:"date"`
+	Time  string         `json:"time,omitempty"`
 }
 
 // afterVersion records a version as a co-editing snapshot, or starts
@@ -377,6 +380,7 @@ func (i *Instance) sendReminder(
 	data, err := json.Marshal(reminderData{
 		Reminder: r.ID,
 		Document: r.Document.IDV7,
+		Block:    r.Block,
 		Date:     r.RemindDate.Time.Format(time.DateOnly),
 		Time:     clockOf(r.RemindTime),
 	})

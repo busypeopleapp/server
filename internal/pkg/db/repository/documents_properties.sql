@@ -126,7 +126,7 @@ RETURNING workspace, "user";
 -- set alone.
 --
 SELECT r.id, r.workspace, r.document, r."user", r.remind_date, r.remind_time, r.zone, u.time_zone AS user_zone,
-       r.source, r.chat, r.message, r.note, r.created_by, r.description
+       r.source, r.chat, r.message, r.note, r.created_by, r.description, r.block
 FROM documents_reminders r
 JOIN users u ON u.id = r."user"
 LEFT JOIN documents d ON d.id = r.document

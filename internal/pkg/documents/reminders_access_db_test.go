@@ -226,7 +226,7 @@ func Test_ReminderAccess_SQL(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			t.Run("listed, and sent", func(t *testing.T) {
+			t.Run("listed, and sent with its block", func(t *testing.T) {
 				s := newReminderScene(t)
 				body := tt.write(s)
 				s.shown(body, true)
@@ -234,9 +234,12 @@ func Test_ReminderAccess_SQL(t *testing.T) {
 				s.notified = nil
 				_, err := s.i.SendReminders(t.Context(), time.Now())
 				require.NoError(t, err)
+				var block types.IDV7
+				require.NoError(t, s.tx.QueryRow(t.Context(),
+					`SELECT block FROM documents_reminders WHERE document = $1`, body).Scan(&block))
 				require.Len(t, s.notified, 1)
 				assert.JSONEq(t, `{"reminder":"`+s.reminder(body).String()+`","document":"`+body.String()+
-					`","date":"2020-01-06"}`, s.notified[0])
+					`","block":"`+block.String()+`","date":"2020-01-06"}`, s.notified[0])
 				s.shown(body, true)
 			})
 			for sql, of := range tt.hide {
@@ -261,4 +264,21 @@ func Test_ReminderAccess_SQL(t *testing.T) {
 		s.exec(`INSERT INTO users_projects ("user", project) VALUES ($1, $2)`, s.member, s.project)
 		s.shown(s.taskComment(), true)
 	})
+}
+
+func Test_CommentTargets_SQL(t *testing.T) {
+	s := newReminderScene(t)
+	onPage, onTask := s.pageComment(), s.taskComment()
+	threads, err := s.i.Threads(t.Context(), s.page)
+	require.NoError(t, err)
+	require.Len(t, threads, 1)
+	taskThreads, err := s.i.TaskThreads(t.Context(), s.task.ID)
+	require.NoError(t, err)
+	require.Len(t, taskThreads, 1)
+	targets, err := s.i.CommentTargets(t.Context(), []types.IDV7{onPage, onTask, s.page})
+	require.NoError(t, err)
+	assert.Equal(t, map[types.IDV7]documents.CommentTarget{
+		onPage: {Thread: threads[0].ID, Document: types.NewNullIDV7FromIDV7(&s.page)},
+		onTask: {Thread: taskThreads[0].ID, Task: types.NewNullIDV7FromIDV7(&s.task.ID)},
+	}, targets)
 }

@@ -176,6 +176,8 @@ func Test_Instance_SendReminders(t *testing.T) {
 	today := db.FromDate(time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC))
 	sentID, laterID, chatID, chat := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random(),
 		types.NewIDV7Random()
+	// Recorded before blocks were.
+	oldID, block := types.NewIDV7Random(), types.NewIDV7Random()
 	doc := types.NewNullIDV7FromIDV7(&docID)
 	page, fromChat := repository.DocumentReminderSourceMention, repository.DocumentReminderSourceChat
 
@@ -187,30 +189,44 @@ func Test_Instance_SendReminders(t *testing.T) {
 		WithArgs(int32(500), db.FromDate(time.Date(2026, 12, 25, 8, 30, 0, 0, time.UTC))).
 		WillReturnRows(pgxmock.NewRows([]string{
 			"id", "workspace", "document", "user", "remind_date", "remind_time", "zone", "user_zone",
-			"source", "chat", "message", "note", "created_by", "description",
+			"source", "chat", "message", "note", "created_by", "description", "block",
 		}).
 			AddRow(sentID, wsID, doc, paris, today, pgtype.Time{}, pgtype.Text{}, db.FromString("Europe/Paris"),
-				page, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+				page, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, pgtype.Text{},
+				types.NewNullIDV7FromIDV7(&block)).
+			AddRow(oldID, wsID, doc, paris, today, pgtype.Time{}, pgtype.Text{}, db.FromString("Europe/Paris"),
+				page, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, pgtype.Text{},
+				types.NullIDV7{}).
 			AddRow(laterID, wsID, doc, nyc, today, pgtype.Time{}, pgtype.Text{}, pgtype.Text{},
-				page, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, pgtype.Text{}).
+				page, types.NullIDV7{}, types.NullIDV7{}, pgtype.Text{}, types.NullIDV7{}, pgtype.Text{},
+				types.NullIDV7{}).
 			AddRow(chatID, wsID, types.NullIDV7{}, paris, today, pgtype.Time{}, pgtype.Text{},
 				db.FromString("Europe/Paris"), fromChat, types.NewNullIDV7FromIDV7(&chat), types.NullIDV7{},
-				db.FromString("Call Bob"), types.NewNullIDV7FromIDV7(&nyc), db.FromString("About\nthe launch")))
-	m.write.ExpectExec("-- name: MarkReminderSent").WithArgs(sentID).WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+				db.FromString("Call Bob"), types.NewNullIDV7FromIDV7(&nyc), db.FromString("About\nthe launch"),
+				types.NullIDV7{}))
 	m.broker.On("Publish", mock.Anything, broker.ChannelDocuments, mock.MatchedBy(func(msg *messages.DocumentEvent) bool {
 		return msg.EventType == documents.EventRemindersChanged &&
 			assert.ObjectsAreEqual([]types.IDV7{paris}, msg.Users)
 	}), mock.Anything, mock.Anything).
 		Return(types.NewIDV7Random(), nil).
-		Twice()
-	m.write.ExpectQuery("-- name: SelectDocumentByID").WithArgs(docID).
-		WillReturnRows(m.write.NewRows(documentRowColumns).AddRow(docRow{ID: docID, Workspace: wsID}.values()...))
+		Times(3)
 	w := wsMocks.NewWorkspace(t)
-	m.workspaces.On("Get", mock.Anything, wsID, mock.Anything).Return(w, nil).Once()
-	w.On("IsAdmin", mock.Anything, paris, mock.Anything).Return(true, nil).Once()
-	m.notifs.On("Notify", mock.Anything, mock.Anything, mock.MatchedBy(func(p notifications.NotifyParams) bool {
-		return assert.Equal(t, []types.IDV7{paris}, p.Users) && p.Kind == documents.NotificationReminder
-	})).Return(nil, nil).Once()
+	m.workspaces.On("Get", mock.Anything, wsID, mock.Anything).Return(w, nil).Twice()
+	w.On("IsAdmin", mock.Anything, paris, mock.Anything).Return(true, nil).Twice()
+	// The notification names the block, when the reminder has one.
+	for _, r := range []struct {
+		id    types.IDV7
+		block string
+	}{{sentID, `,"block":"` + block.String() + `"`}, {oldID, ""}} {
+		m.write.ExpectExec("-- name: MarkReminderSent").WithArgs(r.id).WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+		m.write.ExpectQuery("-- name: SelectDocumentByID").WithArgs(docID).
+			WillReturnRows(m.write.NewRows(documentRowColumns).AddRow(docRow{ID: docID, Workspace: wsID}.values()...))
+		m.notifs.On("Notify", mock.Anything, mock.Anything, mock.MatchedBy(func(p notifications.NotifyParams) bool {
+			return assert.ObjectsAreEqual([]types.IDV7{paris}, p.Users) && p.Kind == documents.NotificationReminder &&
+				string(p.Data) == `{"reminder":"`+r.id.String()+`","document":"`+docID.String()+`"`+r.block+
+					`,"date":"2026-12-24"}`
+		})).Return(nil, nil).Once()
+	}
 	// The member without a time zone takes the workspace's: not 9:00 yet.
 	m.wsSettings.On("String", mock.Anything, wsID, workhours.WorkspaceTimeZone).Return("America/New_York", nil).Once()
 	// A reminder set from a chat the member still reads.
@@ -227,7 +243,7 @@ func Test_Instance_SendReminders(t *testing.T) {
 
 	n, err := i.SendReminders(t.Context(), now)
 	require.NoError(t, err)
-	assert.Equal(t, 2, n)
+	assert.Equal(t, 3, n)
 }
 
 // projectMock is a project of a workspace.
@@ -263,14 +279,14 @@ func Test_Instance_SendNoteReminders(t *testing.T) {
 		WithArgs(int32(500), db.FromDate(time.Date(2026, 12, 25, 10, 0, 0, 0, time.UTC))).
 		WillReturnRows(pgxmock.NewRows([]string{
 			"id", "workspace", "document", "user", "remind_date", "remind_time", "zone", "user_zone",
-			"source", "chat", "message", "note", "created_by", "description",
+			"source", "chat", "message", "note", "created_by", "description", "block",
 		}).
 			AddRow(sentID, wsID, types.NullIDV7{}, paul, today, pgtype.Time{}, pgtype.Text{}, utc,
 				note, types.NullIDV7{}, types.NullIDV7{}, db.FromString("Send the slides"),
-				types.NewNullIDV7FromIDV7(&julien), db.FromString(strings.Repeat("word ", 60))).
+				types.NewNullIDV7FromIDV7(&julien), db.FromString(strings.Repeat("word ", 60)), types.NullIDV7{}).
 			AddRow(goneID, wsID, types.NullIDV7{}, gone, today, pgtype.Time{}, pgtype.Text{}, utc,
 				note, types.NullIDV7{}, types.NullIDV7{}, db.FromString("Nobody reads me"),
-				types.NewNullIDV7FromIDV7(&gone), pgtype.Text{}))
+				types.NewNullIDV7FromIDV7(&gone), pgtype.Text{}, types.NullIDV7{}))
 	for _, r := range []struct {
 		id, user types.IDV7
 		active   bool

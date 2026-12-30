@@ -1,6 +1,7 @@
 package documents_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -63,6 +64,55 @@ func Test_Resource_Resolve(t *testing.T) {
 		assert.Equal(t, "Specs", out.Folders[folder.String()].Name)
 		assert.True(t, out.Folders[missing.String()].Deleted)
 		assert.Empty(t, out.Tasks)
+	})
+
+	t.Run("comments come with where they are, read at once", func(t *testing.T) {
+		ws := testhelpers.GetTestWorkspace(t)
+		wsID := ws.ID()
+		asMember(ws, user)
+		r, m := getInstance(t)
+		onPage, onTask, hidden, page := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random(),
+			types.NewIDV7Random()
+		for id, profile := range map[types.IDV7]docsModule.Profile{
+			onPage: docsModule.ProfileComment, onTask: docsModule.ProfileComment,
+			hidden: docsModule.ProfileComment, page: docsModule.ProfilePage,
+		} {
+			m.documents.On("Get", mock.Anything, id).
+				Return(docsModule.Document{ID: id, Workspace: wsID, Profile: profile}, nil).Once()
+		}
+		m.documents.On("DocumentLevels", mock.Anything, wsID, docsModule.Viewer{User: user}, mock.Anything).
+			Return(map[types.IDV7]docsModule.Level{
+				onPage: docsModule.LevelComment, onTask: docsModule.LevelView, page: docsModule.LevelView,
+			}, nil).Once()
+		pageThread, taskThread, task := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+		// Only the comments the caller sees are asked for.
+		m.documents.On("CommentTargets", mock.Anything, []types.IDV7{onPage, onTask}).
+			Return(map[types.IDV7]docsModule.CommentTarget{
+				onPage: {Thread: pageThread, Document: types.NewNullIDV7FromIDV7(&page)},
+				onTask: {Thread: taskThread, Task: types.NewNullIDV7FromIDV7(&task)},
+			}, nil).Once()
+
+		in := documents.ResolveInput{WorkspaceID: wsID, Workspace: ws, References: []documents.ReferenceInput{
+			{Kind: "document", ID: onPage}, {Kind: "document", ID: hidden}, {Kind: "document", ID: onTask},
+			{Kind: "document", ID: page},
+		}}
+		in.Session.User = user
+		resp, err := r.HandleResolve(t.Context(), in)
+		require.NoError(t, err)
+		out, ok := resp.Response.(documents.ResolveOutput)
+		require.True(t, ok)
+		for id, want := range map[types.IDV7]string{
+			onPage: `{"profile":"comment","access":"comment","comment":{"thread":"` + pageThread.String() +
+				`","document":"` + page.String() + `"}}`,
+			onTask: `{"profile":"comment","access":"view","comment":{"thread":"` + taskThread.String() +
+				`","task":"` + task.String() + `"}}`,
+			hidden: `{"restricted":true}`,
+			page:   `{"profile":"page","access":"view"}`,
+		} {
+			got, errJSON := json.Marshal(out.Documents[id.String()])
+			require.NoError(t, errJSON)
+			assert.JSONEq(t, want, string(got))
+		}
 	})
 
 	t.Run("tasks and projects follow the project's visibility", func(t *testing.T) {
