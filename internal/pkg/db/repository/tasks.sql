@@ -333,6 +333,16 @@ WHERE t.id = $1;
 --
 SELECT * FROM tasks WHERE description_document = $1;
 
+-- name: SelectTasksByDescriptionDocuments :many
+--
+-- The tasks these documents are the descriptions of, by document. Found
+-- through the project, which both share for good: description_document has
+-- no index.
+--
+SELECT d.id AS document, t.id AS task
+FROM documents d JOIN tasks t ON t.project = d.project AND t.description_document = d.id
+WHERE d.id = ANY(sqlc.arg(documents)::UUID[]) AND d.profile = 'task_description';
+
 -- name: SelectTasks :many
 --
 -- Lists tasks of a project. Optional filters combine with AND; NULL

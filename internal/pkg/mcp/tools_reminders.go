@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/oauth"
+	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -66,7 +68,7 @@ type Reminder struct {
 	Note           string     `json:"note,omitempty"            jsonschema:"what it reminds of: its title"`
 	Description    string     `json:"description,omitempty"     jsonschema:"the details; list_reminders gives their start only, see description_cut"`
 	DescriptionCut bool       `json:"description_cut,omitempty" jsonschema:"the description goes on: read it with get_reminder"`
-	Source         string     `json:"source"                    jsonschema:"note (set alone), chat (set from a conversation), mention (a date of a page) or todo (the date of a to-do of a page)"`
+	Source         string     `json:"source"                    jsonschema:"note (set alone), chat (set from a conversation), mention (a date of a page, a description or a comment) or todo (the date of a to-do there)"`
 	Date           string     `json:"date"                      jsonschema:"its day, YYYY-MM-DD"`
 	Time           string     `json:"time,omitempty"            jsonschema:"its time of day, HH:MM; absent when it has none: it is sent at 09:00"`
 	TimeZone       string     `json:"time_zone,omitempty"       jsonschema:"its time zone; absent for the user's"`
@@ -76,8 +78,12 @@ type Reminder struct {
 	DisabledAt     *time.Time `json:"disabled_at,omitempty"     jsonschema:"when it was turned off; absent when it is on"`
 	SetBy          *UserRef   `json:"set_by,omitempty"          jsonschema:"the other member who set it for the user; absent when the user did"`
 	For            *UserRef   `json:"for,omitempty"             jsonschema:"the other member the user set it for; absent for the user's own"`
-	Document       string     `json:"document,omitempty"        jsonschema:"the id of the page it comes from"`
+	Document       string     `json:"document,omitempty"        jsonschema:"the id of the page it comes from, that of a comment's page included"`
 	DocumentName   string     `json:"document_name,omitempty"`
+	Task           string     `json:"task,omitempty"            jsonschema:"for one from a task's description, or a comment on it: the task's id"`
+	TaskNumber     string     `json:"task_number,omitempty"     jsonschema:"the task's number, like #123"`
+	TaskName       string     `json:"task_name,omitempty"`
+	Thread         string     `json:"thread,omitempty"          jsonschema:"for one from a comment: the id of its thread, on the task (see list_task_comments) or the page"`
 	Channel        string     `json:"channel,omitempty"         jsonschema:"the id of the conversation it is about"`
 	ChannelName    string     `json:"channel_name,omitempty"    jsonschema:"absent for a private conversation"`
 	Message        string     `json:"message,omitempty"         jsonschema:"the id of the message it is about"`
@@ -89,13 +95,13 @@ func (h *Handler) registerReminderTools(full, read *sdk.Server) {
 		name:  "list_reminders",
 		title: "List reminders",
 		description: "Lists the user's own reminders by when they are due: those set alone or from a conversation, " +
-			"and those of the dates and to-dos of pages. Ask for a state: upcoming, overdue, done, sent or disabled.",
+			"and those of the dates and to-dos of pages, task descriptions and comments. Ask for a state: upcoming, overdue, done, sent or disabled.",
 	}, h.listReminders)
 	addTool(h, full, read, toolSpec{
 		name:  "get_reminder",
 		title: "Read a reminder",
 		description: "Reads one of the user's reminders, or one they set for another member, with its whole " +
-			"description, and the page, conversation or message it is about.",
+			"description, and the page, task, comment thread, conversation or message it is about.",
 	}, h.getReminder)
 	addTool(h, full, read, toolSpec{
 		name:  "create_reminder",
@@ -137,7 +143,7 @@ func (h *Handler) listReminders(
 	if err != nil {
 		return ListRemindersOutput{}, nil, reminderError(err)
 	}
-	w := h.newReminderWriter(ctx, c)
+	w := h.newReminderWriter(ctx, c, list...)
 	out := ListRemindersOutput{Reminders: make([]Reminder, 0, len(list)), Total: total}
 	for _, r := range list {
 		listed := w.out(ctx, r)
@@ -158,7 +164,7 @@ func (h *Handler) getReminder(ctx context.Context, c *Caller, in GetReminderInpu
 	if err != nil {
 		return Reminder{}, nil, reminderError(err)
 	}
-	return h.newReminderWriter(ctx, c).out(ctx, r), reminderTarget(r), nil
+	return h.newReminderWriter(ctx, c, r).out(ctx, r), reminderTarget(r), nil
 }
 
 func (h *Handler) createReminder(
@@ -190,7 +196,7 @@ func (h *Handler) createReminder(
 	if err != nil {
 		return Reminder{}, nil, reminderError(err)
 	}
-	return h.newReminderWriter(ctx, c).out(ctx, r), reminderTarget(r), nil
+	return h.newReminderWriter(ctx, c, r).out(ctx, r), reminderTarget(r), nil
 }
 
 func (h *Handler) updateReminder(
@@ -225,7 +231,7 @@ func (h *Handler) updateReminder(
 	if err != nil {
 		return Reminder{}, nil, reminderError(err)
 	}
-	return h.newReminderWriter(ctx, c).out(ctx, r), reminderTarget(r), nil
+	return h.newReminderWriter(ctx, c, r).out(ctx, r), reminderTarget(r), nil
 }
 
 // editReminder changes the text or the date of a reminder.
@@ -295,18 +301,46 @@ func (h *Handler) reminderChat(
 	return nil
 }
 
-// reminderWriter writes reminders for a tool call, each conversation
-// looked up once.
+// reminderWriter writes reminders for a tool call, each conversation, page
+// and task looked up once.
 type reminderWriter struct {
 	h      *Handler
 	c      *Caller
 	people *people
 	// private tells which conversations are private, or cannot be read.
 	private map[types.IDV7]bool
+	// comments are where the comments among the reminders' documents are,
+	// by document.
+	comments map[types.IDV7]documents.CommentTarget
+	// described are the tasks whose description is one of the reminders'
+	// documents, by document.
+	described map[types.IDV7]types.IDV7
+	// pages and tasks are those of comments and descriptions, nil when the user sees them no
+	// more.
+	pages map[types.IDV7]*documents.Document
+	tasks map[types.IDV7]*projects.Task
 }
 
-func (h *Handler) newReminderWriter(ctx context.Context, c *Caller) *reminderWriter {
-	return &reminderWriter{h: h, c: c, people: h.newPeople(ctx, c), private: map[types.IDV7]bool{}}
+// newReminderWriter returns a writer of these reminders. A failure to read
+// where the comments and descriptions are leaves it out: the call itself is
+// done by then.
+func (h *Handler) newReminderWriter(ctx context.Context, c *Caller, list ...documents.Reminder) *reminderWriter {
+	w := &reminderWriter{
+		h: h, c: c, people: h.newPeople(ctx, c), private: map[types.IDV7]bool{},
+		pages: map[types.IDV7]*documents.Document{}, tasks: map[types.IDV7]*projects.Task{},
+	}
+	var bodies []types.IDV7
+	for _, r := range list {
+		if r.Document.Valid {
+			bodies = append(bodies, r.Document.IDV7)
+		}
+	}
+	if len(bodies) > 0 {
+		// Both log their errors.
+		w.comments, _ = h.documents.CommentTargets(ctx, bodies)
+		w.described, _ = h.projects.DescribedTasks(ctx, bodies)
+	}
+	return w
 }
 
 // out writes a reminder.
@@ -327,7 +361,70 @@ func (w *reminderWriter) out(ctx context.Context, r documents.Reminder) Reminder
 	if r.Chat.Valid && !w.isPrivate(ctx, r.Chat.IDV7) {
 		out.ChannelName = r.ChatName
 	}
+	if !r.Document.Valid {
+		return out
+	}
+	if target, ok := w.comments[r.Document.IDV7]; ok {
+		w.comment(ctx, target, &out)
+	} else if task, described := w.described[r.Document.IDV7]; described {
+		out.Document, out.DocumentName = "", ""
+		w.onTask(ctx, task, &out)
+	}
 	return out
+}
+
+// comment writes where the comment a reminder comes from is, instead of the
+// document of its body, which no tool reads. Nothing when the user does not
+// see it.
+func (w *reminderWriter) comment(ctx context.Context, target documents.CommentTarget, out *Reminder) {
+	out.Document, out.DocumentName = "", ""
+	switch {
+	case target.Task.Valid:
+		if w.onTask(ctx, target.Task.IDV7, out) {
+			out.Thread = target.Thread.String()
+		}
+	case target.Document.Valid:
+		if d := w.page(ctx, target.Document.IDV7); d != nil {
+			out.Document, out.DocumentName = d.ID.String(), d.Name
+			out.Thread = target.Thread.String()
+		}
+	}
+}
+
+// onTask writes the task a reminder comes from, and tells whether the user
+// sees it: nothing is written otherwise.
+func (w *reminderWriter) onTask(ctx context.Context, id types.IDV7, out *Reminder) bool {
+	t := w.task(ctx, id)
+	if t == nil {
+		return false
+	}
+	out.Task, out.TaskNumber, out.TaskName = t.ID.String(), "#"+strconv.FormatInt(t.Number, 10), t.Name
+	return true
+}
+
+// task returns a task the user sees, or nil.
+func (w *reminderWriter) task(ctx context.Context, id types.IDV7) *projects.Task {
+	if t, ok := w.tasks[id]; ok {
+		return t
+	}
+	w.tasks[id] = nil
+	if _, t, err := w.h.projects.VisibleTask(ctx, w.h.projectActor(w.c), w.c.Workspace.ID(), id); err == nil {
+		w.tasks[id] = &t
+	}
+	return w.tasks[id]
+}
+
+// page returns a page the user sees, or nil.
+func (w *reminderWriter) page(ctx context.Context, id types.IDV7) *documents.Document {
+	if d, ok := w.pages[id]; ok {
+		return d
+	}
+	w.pages[id] = nil
+	d, _, err := w.h.documents.AccessDocument(ctx, w.c.Workspace.ID(), viewer(w.c), id, documents.LevelView)
+	if err == nil {
+		w.pages[id] = &d
+	}
+	return w.pages[id]
 }
 
 // isPrivate tells whether a conversation is private, so that its name is

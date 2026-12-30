@@ -403,6 +403,27 @@ func (i *Instance) GetTaskByDescriptionDocument(
 	return taskFromDB(row), nil
 }
 
+// DescribedTasks returns the tasks documents are the descriptions of, by
+// document; one that is no task's description is left out. It checks no
+// access.
+func (i *Instance) DescribedTasks(
+	ctx context.Context,
+	docs []types.IDV7,
+	tx ...pgx.Tx,
+) (map[types.IDV7]types.IDV7, error) {
+	rows, err := repository.QWithOptionalTX(i.db.Read().GetRepository(), tx...).
+		SelectTasksByDescriptionDocuments(ctx, docs)
+	if err != nil {
+		i.logger.Warn("failed to look up tasks by description documents", zap.Error(err))
+		return nil, db.Error(err)
+	}
+	out := make(map[types.IDV7]types.IDV7, len(rows))
+	for _, r := range rows {
+		out[r.Document] = r.Task
+	}
+	return out, nil
+}
+
 // ListTasksOrder selects the sort column for [Instance.ListTasks].
 //
 // Each value pairs with [ListTasksParams.OrderDesc] to flip the natural

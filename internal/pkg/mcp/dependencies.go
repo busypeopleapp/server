@@ -97,6 +97,7 @@ type Projects interface {
 	) (projects.Project, projects.Task, error)
 	GetTask(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (projects.Task, error)
 	GetTaskByNumber(ctx context.Context, workspace types.IDV7, number int64, tx ...pgx.Tx) (projects.Task, error)
+	DescribedTasks(ctx context.Context, docs []types.IDV7, tx ...pgx.Tx) (map[types.IDV7]types.IDV7, error)
 	TaskFamily(ctx context.Context, t projects.Task, tx ...pgx.Tx) (projects.Task, *projects.TaskParent, error)
 	CloseTaskWithSubTasks(ctx context.Context, id types.IDV7, actor *types.IDV7, tx ...pgx.Tx) (projects.Task, error)
 	CompleteTaskWithSubTasks(ctx context.Context, id types.IDV7, actor *types.IDV7, tx ...pgx.Tx) (projects.Task, error)
@@ -366,6 +367,7 @@ type Documents interface {
 		actor *types.IDV7,
 	) error
 	DeleteComment(ctx context.Context, workspace types.IDV7, c documents.Comment) error
+	CommentTargets(ctx context.Context, bodies []types.IDV7) (map[types.IDV7]documents.CommentTarget, error)
 	ListReminders(ctx context.Context, params documents.ListRemindersParams) ([]documents.Reminder, int64, error)
 	GetReminder(
 		ctx context.Context,
