@@ -197,8 +197,8 @@ func (i *Instance) CountReminders(ctx context.Context, params ListRemindersParam
 }
 
 // SetReminderDisabled turns a member's reminder off, or back on, and
-// returns it. ErrNoSuchReminder when it is not theirs, ErrReminderSent
-// once sent. Tells the member (`reminders.changed`).
+// returns it. ErrNoSuchReminder when it is not theirs, or they no longer
+// see its page or task or read its chat, ErrReminderSent once sent. Tells the member (`reminders.changed`).
 func (i *Instance) SetReminderDisabled(
 	ctx context.Context,
 	workspace, user, id types.IDV7,
@@ -208,6 +208,9 @@ func (i *Instance) SetReminderDisabled(
 	err := i.write(ctx, nil, func(q repository.TXQuerier, tx pgx.Tx) error {
 		current, err := i.userReminder(ctx, q, workspace, user, id)
 		if err != nil {
+			return err
+		}
+		if err = i.requireReminderSeen(ctx, q, tx, current); err != nil {
 			return err
 		}
 		if current.SentAt != nil {
@@ -229,13 +232,16 @@ func (i *Instance) SetReminderDisabled(
 
 // SetReminderDone marks a member's reminder done, or not, and returns it,
 // sent or not: done, it is not sent; undone once due, it is settled as
-// sent rather than sent late. ErrNoSuchReminder when it is not theirs,
-// ErrTodoReminder for a to-do's. Tells the member (`reminders.changed`).
+// sent rather than sent late. ErrNoSuchReminder when it is not theirs, or
+// they no longer see its page or task or read its chat, ErrTodoReminder for a to-do's. Tells the member (`reminders.changed`).
 func (i *Instance) SetReminderDone(ctx context.Context, workspace, user, id types.IDV7, done bool) (Reminder, error) {
 	var out Reminder
 	err := i.write(ctx, nil, func(q repository.TXQuerier, tx pgx.Tx) error {
 		current, err := i.userReminder(ctx, q, workspace, user, id)
 		if err != nil {
+			return err
+		}
+		if err = i.requireReminderSeen(ctx, q, tx, current); err != nil {
 			return err
 		}
 		if current.Source == ReminderTodo {
@@ -277,6 +283,44 @@ func (i *Instance) userReminder(
 		return Reminder{}, db.Error(err)
 	}
 	return reminderFromDB(row), nil
+}
+
+// requireReminderSeen checks a member still sees the document of their
+// reminder, or reads its chat, if any: ErrNoSuchReminder otherwise.
+func (i *Instance) requireReminderSeen(
+	ctx context.Context,
+	q repository.TXQuerier,
+	tx pgx.Tx,
+	r Reminder,
+) error {
+	if r.Chat.Valid {
+		readable, err := q.SelectReminderChatReadable(ctx, &repository.SelectReminderChatReadableParams{
+			Chat: r.Chat.IDV7, Member: r.User,
+		})
+		if err != nil {
+			i.logger.Warn("failed to check the chat of a reminder", zap.Error(err))
+			return db.Error(err)
+		}
+		if !readable {
+			return ErrNoSuchReminder
+		}
+	}
+	if !r.Document.Valid {
+		return nil
+	}
+	row, err := q.SelectDocumentByID(ctx, r.Document.IDV7)
+	if err != nil {
+		i.logger.Warn("failed to read a reminded page", zap.Error(err))
+		return db.Error(err)
+	}
+	seeing, err := i.seeing(ctx, tx, documentFromDB(row), []types.IDV7{r.User}, map[types.IDV7]bool{})
+	if err != nil {
+		return err
+	}
+	if len(seeing) == 0 {
+		return ErrNoSuchReminder
+	}
+	return nil
 }
 
 // CreateReminderParams carries a reminder a member sets, from a chat or
@@ -434,7 +478,8 @@ func (i *Instance) GetReminder(
 
 // UpdateReminder changes the text or the date of a reminder a member set
 // for themselves, from a chat or alone, until it is sent, and returns it.
-// ErrNoSuchReminder when it is not theirs, ErrReminderNotEditable for a
+// ErrNoSuchReminder when it is not theirs, or they no longer read its chat,
+// ErrReminderNotEditable for a
 // page's or one another member set, ErrReminderSent once sent, else the
 // errors of [Instance.CreateReminder]. Tells the member
 // (`reminders.changed`).
@@ -447,6 +492,9 @@ func (i *Instance) UpdateReminder(ctx context.Context, p UpdateReminderParams) (
 		}
 		if current.Source != ReminderChat && current.Source != ReminderNote || current.CreatedBy.IDV7 != p.User {
 			return ErrReminderNotEditable
+		}
+		if err = i.requireReminderSeen(ctx, q, tx, current); err != nil {
+			return err
 		}
 		if current.SentAt != nil {
 			return ErrReminderSent

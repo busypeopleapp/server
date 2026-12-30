@@ -27,6 +27,8 @@ type setReminder struct {
 	chat, document          types.NullIDV7
 	note, description       string
 	sent                    bool
+	// unread is set when its member no longer reads its chat.
+	unread bool
 }
 
 func (r setReminder) values() []any {
@@ -137,6 +139,10 @@ func Test_Instance_UpdateReminder(t *testing.T) {
 		i, m := getInstance(t)
 		m.write.ExpectBegin()
 		r.expectRead(m)
+		if r.chat.Valid {
+			m.write.ExpectQuery("-- name: SelectReminderChatReadable").WithArgs(chat, user).
+				WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(!r.unread))
+		}
 		if private != nil {
 			m.write.ExpectQuery("-- name: SelectReminderChatPrivate").WithArgs(chat).
 				WillReturnRows(pgxmock.NewRows([]string{"private"}).AddRow(*private))
@@ -172,6 +178,12 @@ func Test_Instance_UpdateReminder(t *testing.T) {
 		long.note, long.description = strings.Repeat("a", 900), ""
 		require.NoError(t, change(t, long, p, nil, 1, null, null, db.FromDate(day), true, pgtype.Time{},
 			db.FromString("Europe/Paris")))
+	})
+
+	t.Run("not from a chat they no longer read", func(t *testing.T) {
+		p, left := params, fromChat
+		p.Date, left.unread = &day, true
+		require.ErrorIs(t, change(t, left, p, nil, 0), documents.ErrNoSuchReminder)
 	})
 
 	t.Run("not once sent, even meanwhile", func(t *testing.T) {
@@ -217,6 +229,55 @@ func Test_Instance_UpdateReminder(t *testing.T) {
 			tt.set(&p)
 			require.ErrorIs(t, change(t, tt.r, p, tt.private, 0), tt.want)
 		})
+	}
+}
+
+func Test_Instance_SetReminder_LeftChat(t *testing.T) {
+	user, chat := types.NewIDV7Random(), types.NewIDV7Random()
+	r := setReminder{
+		id: types.NewIDV7Random(), workspace: types.NewIDV7Random(), user: user, by: user,
+		source: documents.ReminderChat, chat: types.NewNullIDV7FromIDV7(&chat), note: "Call Bob",
+	}
+	i, m := getInstance(t)
+	for name, set := range map[string]func() (documents.Reminder, error){
+		"disabled": func() (documents.Reminder, error) {
+			return i.SetReminderDisabled(t.Context(), r.workspace, user, r.id, true)
+		},
+		"done": func() (documents.Reminder, error) {
+			return i.SetReminderDone(t.Context(), r.workspace, user, r.id, true)
+		},
+	} {
+		m.write.ExpectBegin()
+		r.expectRead(m)
+		m.write.ExpectQuery("-- name: SelectReminderChatReadable").WithArgs(chat, user).
+			WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(false))
+		m.write.ExpectRollback()
+		_, err := set()
+		require.ErrorIs(t, err, documents.ErrNoSuchReminder, name)
+	}
+}
+
+func Test_Instance_DescribeReminder_Name(t *testing.T) {
+	doc := types.NewIDV7Random()
+	for profile, want := range map[documents.Profile]string{
+		documents.ProfilePage:                 "Specs",
+		documents.ProfileComment:              "a comment",
+		documents.ProfileTaskDescription:      "a task description",
+		documents.ProfileMilestoneDescription: "a milestone description",
+	} {
+		i, m := getInstance(t)
+		row := docRow{ID: doc, Profile: repository.DocumentProfile(profile)}
+		if profile == documents.ProfilePage {
+			row.Name = "Specs"
+		}
+		m.read.ExpectQuery("-- name: SelectDocumentByID").WithArgs(doc).
+			WillReturnRows(m.read.NewRows(documentRowColumns).AddRow(row.values()...))
+		line, ok := i.DescribeReminder(t.Context(), nil, notifications.Notification{
+			Data: []byte(`{"document":"` + doc.String() + `","date":"2026-12-24"}`),
+		}, "", i18n.DefaultLocale)
+		require.True(t, ok)
+		assert.Equal(t, "Reminder: 2026-12-24 in "+want, line.Text)
+		assert.Equal(t, want, line.Subject)
 	}
 }
 

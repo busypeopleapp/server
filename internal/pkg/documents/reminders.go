@@ -561,7 +561,8 @@ func (i *Instance) DescribeReminder(
 	if data.Time != "" {
 		when += " " + data.Time
 	}
-	return documentLine(l, mailing.ItemReminder, d.Name, l.Get("Reminder: %s in %s", when, d.Name)), true
+	name := emailName(d, l)
+	return documentLine(l, mailing.ItemReminder, name, l.Get("Reminder: %s in %s", when, name)), true
 }
 
 // DescribeChatReminder reads a chat reminder notification in an email:

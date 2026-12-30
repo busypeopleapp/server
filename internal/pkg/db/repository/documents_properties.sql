@@ -122,7 +122,8 @@ RETURNING workspace, "user";
 --
 -- The reminders not sent yet, nor turned off, nor done, up to a date (the next day, for
 -- zones ahead of UTC), with their member's time zone: of pages not
--- trashed, of chats, and set alone.
+-- trashed, of comments not deleted whose page is not trashed, of chats, and
+-- set alone.
 --
 SELECT r.id, r.workspace, r.document, r."user", r.remind_date, r.remind_time, r.zone, u.time_zone AS user_zone,
        r.source, r.chat, r.message, r.note, r.created_by, r.description
@@ -131,6 +132,10 @@ JOIN users u ON u.id = r."user"
 LEFT JOIN documents d ON d.id = r.document
 WHERE r.sent_at IS NULL AND r.disabled_at IS NULL AND NOT r.done AND r.remind_date <= sqlc.arg(until)::DATE
   AND (r.document IS NULL OR d.trashed_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM documents_comments dc
+                  JOIN documents_threads dt ON dt.id = dc.thread
+                  LEFT JOIN documents cp ON cp.id = dt.document
+                  WHERE dc.body = r.document AND (dc.deleted_at IS NOT NULL OR cp.trashed_at IS NOT NULL))
 ORDER BY r.remind_date, r.id
 LIMIT $1;
 
@@ -141,6 +146,8 @@ UPDATE documents_reminders SET sent_at = NOW() WHERE id = $1;
 --
 -- A member's reminders in a workspace, by when they are due (@workspace_zone
 -- for members without a time zone): of pages not trashed they can see, of
+-- descriptions of projects they can see, of comments not deleted of either
+-- (a comment follows its page or its task's project, as DocumentLevels), of
 -- chats they read, and those set alone. @state picks the overdue ones (due, not done nor
 -- turned off, sent or not; oldest first), the upcoming ones (not due yet,
 -- not done nor turned off; soonest first), the done ones (latest done
@@ -153,6 +160,11 @@ FROM documents_reminders r
 JOIN users u ON u.id = r."user"
 LEFT JOIN documents d ON d.id = r.document
 LEFT JOIN chats c ON c.id = r.chat
+LEFT JOIN documents_comments dc ON dc.body = d.id
+LEFT JOIN documents_threads dt ON dt.id = dc.thread
+LEFT JOIN tasks ct ON ct.id = dt.task
+LEFT JOIN documents pg ON pg.id = COALESCE(dt.document, d.id) AND pg.profile = 'page'
+LEFT JOIN projects p ON p.id = COALESCE(ct.project, d.project)
 WHERE r.workspace = $1 AND r."user" = sqlc.arg('viewer')::UUID
   AND (sqlc.arg(state)::TEXT = ''
        OR (sqlc.arg(state)::TEXT = 'upcoming' AND NOT r.done AND r.disabled_at IS NULL
@@ -166,18 +178,21 @@ WHERE r.workspace = $1 AND r."user" = sqlc.arg('viewer')::UUID
        OR EXISTS (SELECT 1 FROM chats_members cm WHERE cm.chat = r.chat AND cm."user" = r."user")
        OR (c.kind = 'channel' AND c.visibility = 'public'
            AND NOT EXISTS (SELECT 1 FROM chats_bans cb WHERE cb.chat = r.chat AND cb."user" = r."user")))
-  AND (r.document IS NULL OR (d.trashed_at IS NULL AND (sqlc.arg('all_visible')::BOOLEAN
-       OR (NOT d.restricted AND d.folder = ANY(sqlc.arg('visible_folders')::UUID[]))
-       OR EXISTS (SELECT 1 FROM documents_owners o WHERE o.document = d.id AND o."user" = sqlc.arg('viewer')::UUID)
+  AND (r.document IS NULL OR (d.trashed_at IS NULL AND pg.trashed_at IS NULL AND dc.deleted_at IS NULL
+       AND (sqlc.arg('all_visible')::BOOLEAN
+       OR (NOT pg.restricted AND pg.folder = ANY(sqlc.arg('visible_folders')::UUID[]))
+       OR EXISTS (SELECT 1 FROM documents_owners o WHERE o.document = pg.id AND o."user" = sqlc.arg('viewer')::UUID)
        OR EXISTS (
            SELECT 1 FROM documents_acl a
-           WHERE a.document = d.id
+           WHERE a.document = pg.id
              AND (a.principal = 'workspace_members'
                   OR a.principal_user = sqlc.arg('viewer')::UUID
                   OR a.principal_group = ANY(sqlc.arg('viewer_groups')::UUID[])
                   OR (a.principal = 'project_members' AND a.principal_project = ANY(sqlc.arg('viewer_projects')::UUID[]))
                   OR (a.principal = 'project_admins' AND a.principal_project = ANY(sqlc.arg('viewer_admin_projects')::UUID[]))
-                  OR a.principal_chat = ANY(sqlc.arg('viewer_chats')::UUID[]))))))
+                  OR a.principal_chat = ANY(sqlc.arg('viewer_chats')::UUID[])))
+       OR NOT p.private
+       OR p.id = ANY(sqlc.arg('viewer_projects')::UUID[]))))
 ORDER BY CASE WHEN sqlc.arg(state)::TEXT = 'done' THEN r.done_at END DESC NULLS LAST, documents_reminder_due(r.remind_date, r.remind_time, r.zone, u.time_zone, sqlc.arg(workspace_zone)::TEXT), r.id
 LIMIT $2 OFFSET $3;
 
@@ -206,7 +221,8 @@ WHERE id = $1 AND workspace = $2 AND "user" = $3 AND source <> 'todo';
 -- name: SelectUserReminder :one
 --
 -- A member's reminder in a workspace, with its page's name and the
--- member's time zone.
+-- member's time zone; none of a trashed page, or of a comment deleted or of
+-- a trashed page.
 --
 SELECT r.*, d.name AS document_name, c.name AS chat_name, u.time_zone AS user_zone,
        documents_reminder_due(r.remind_date, r.remind_time, r.zone, u.time_zone, sqlc.arg(workspace_zone)::TEXT)::TIMESTAMPTZ AS due_at
@@ -214,12 +230,18 @@ FROM documents_reminders r
 JOIN users u ON u.id = r."user"
 LEFT JOIN documents d ON d.id = r.document
 LEFT JOIN chats c ON c.id = r.chat
-WHERE r.id = $1 AND r.workspace = $2 AND r."user" = $3;
+WHERE r.id = $1 AND r.workspace = $2 AND r."user" = $3
+  AND (r.document IS NULL OR d.trashed_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM documents_comments dc
+                  JOIN documents_threads dt ON dt.id = dc.thread
+                  LEFT JOIN documents cp ON cp.id = dt.document
+                  WHERE dc.body = r.document AND (dc.deleted_at IS NOT NULL OR cp.trashed_at IS NOT NULL));
 
 -- name: SelectReachableReminder :one
 --
 -- A reminder in a workspace, of a member or set by them for another
--- (@viewer), as SelectUserReminder.
+-- (@viewer), as SelectUserReminder; none of a trashed page, or of a comment
+-- deleted or of a trashed page.
 --
 SELECT r.*, d.name AS document_name, c.name AS chat_name, u.time_zone AS user_zone,
        documents_reminder_due(r.remind_date, r.remind_time, r.zone, u.time_zone, sqlc.arg(workspace_zone)::TEXT)::TIMESTAMPTZ AS due_at
@@ -229,7 +251,11 @@ LEFT JOIN documents d ON d.id = r.document
 LEFT JOIN chats c ON c.id = r.chat
 WHERE r.id = $1 AND r.workspace = $2
   AND (r."user" = sqlc.arg(viewer)::UUID OR r.created_by = sqlc.arg(viewer)::UUID)
-  AND (r.document IS NULL OR d.trashed_at IS NULL);
+  AND (r.document IS NULL OR d.trashed_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM documents_comments dc
+                  JOIN documents_threads dt ON dt.id = dc.thread
+                  LEFT JOIN documents cp ON cp.id = dt.document
+                  WHERE dc.body = r.document AND (dc.deleted_at IS NOT NULL OR cp.trashed_at IS NOT NULL));
 
 -- name: SelectReminderChatPrivate :one
 --

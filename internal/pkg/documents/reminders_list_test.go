@@ -20,6 +20,7 @@ import (
 	"busypeople.tech/server/internal/pkg/notifications"
 	"busypeople.tech/server/internal/pkg/workhours"
 	"busypeople.tech/server/pkg/types"
+	wsMocks "busypeople.tech/server/testhelpers/mocks/internals/workspaces"
 )
 
 // reminderColumns are the columns of a reminder with its page's and chat's
@@ -148,10 +149,44 @@ func Test_Instance_SetReminderDisabled(t *testing.T) {
 			WillReturnRows(pgxmock.NewRows(reminderColumns).AddRow(values...))
 	}
 
+	// expectSeen reads whether the caller, an admin or in nothing, sees the
+	// reminder's page.
+	expectSeen := func(t *testing.T, m mocks, admin bool) {
+		t.Helper()
+		m.write.ExpectQuery("-- name: SelectDocumentByID").WithArgs(doc).
+			WillReturnRows(m.write.NewRows(documentRowColumns).AddRow(docRow{ID: doc, Workspace: ws}.values()...))
+		w := wsMocks.NewWorkspace(t)
+		m.workspaces.On("Get", mock.Anything, ws, mock.Anything).Return(w, nil).Once()
+		w.On("IsAdmin", mock.Anything, user, mock.Anything).Return(admin, nil).Once()
+		if !admin {
+			expectLoad(m.write, ws, user, viewerState{})
+			m.write.ExpectQuery("-- name: SelectOwnedDocuments").WithArgs(user, []types.IDV7{doc}).
+				WillReturnRows(pgxmock.NewRows([]string{"document"}))
+			m.write.ExpectQuery("-- name: SelectDocumentsAccessEntries").WithArgs([]types.IDV7{doc}).
+				WillReturnRows(pgxmock.NewRows(aclColumns))
+		}
+	}
+
+	t.Run("a reminder of a page they no longer see does not exist", func(t *testing.T) {
+		i, m := getInstance(t)
+		for _, set := range []func() (documents.Reminder, error){
+			func() (documents.Reminder, error) { return i.SetReminderDisabled(t.Context(), ws, user, id, true) },
+			func() (documents.Reminder, error) { return i.SetReminderDone(t.Context(), ws, user, id, true) },
+		} {
+			m.write.ExpectBegin()
+			expectRead(m, row(pgtype.Timestamptz{}, pgtype.Timestamptz{}))
+			expectSeen(t, m, false)
+			m.write.ExpectRollback()
+			_, err := set()
+			require.ErrorIs(t, err, documents.ErrNoSuchReminder)
+		}
+	})
+
 	t.Run("a reminder of the caller is turned off, and they are told", func(t *testing.T) {
 		i, m := getInstance(t)
 		m.write.ExpectBegin()
 		expectRead(m, row(pgtype.Timestamptz{}, pgtype.Timestamptz{}))
+		expectSeen(t, m, true)
 		m.write.ExpectExec("-- name: SetReminderDisabled").WithArgs(id, ws, user, true).
 			WillReturnResult(pgxmock.NewResult("UPDATE", 1))
 		expectRead(m, row(pgtype.Timestamptz{}, db.FromTime(time.Now())))
@@ -171,6 +206,7 @@ func Test_Instance_SetReminderDisabled(t *testing.T) {
 		sent := db.FromTime(time.Now())
 		m.write.ExpectBegin()
 		expectRead(m, row(sent, pgtype.Timestamptz{}))
+		expectSeen(t, m, true)
 		// Not due yet: nothing to settle.
 		m.write.ExpectExec("-- name: SetReminderDone").WithArgs(id, ws, user, true, false).
 			WillReturnResult(pgxmock.NewResult("UPDATE", 1))
@@ -187,6 +223,7 @@ func Test_Instance_SetReminderDisabled(t *testing.T) {
 		todo[11] = repository.DocumentReminderSourceTodo
 		m.write.ExpectBegin()
 		expectRead(m, todo)
+		expectSeen(t, m, true)
 		m.write.ExpectRollback()
 		_, err = i.SetReminderDone(t.Context(), ws, user, id, true)
 		require.ErrorIs(t, err, documents.ErrTodoReminder)
@@ -206,6 +243,7 @@ func Test_Instance_SetReminderDisabled(t *testing.T) {
 		i, m := getInstance(t)
 		m.write.ExpectBegin()
 		expectRead(m, row(db.FromTime(time.Now()), pgtype.Timestamptz{}))
+		expectSeen(t, m, true)
 		m.write.ExpectRollback()
 		_, err := i.SetReminderDisabled(t.Context(), ws, user, id, false)
 		require.ErrorIs(t, err, documents.ErrReminderSent)
