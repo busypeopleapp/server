@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### database
+- tell AI apps which task or page a reminder comes from ([#84](https://github.com/busypeopleapp/server/issues/84)) ([1758057](https://github.com/busypeopleapp/server/commit/1758057e91d698174c3bf105f9ce4bdb1226faa8))
+
+#### documentation
+- tell AI apps which task or page a reminder comes from ([#84](https://github.com/busypeopleapp/server/issues/84)) ([1758057](https://github.com/busypeopleapp/server/commit/1758057e91d698174c3bf105f9ce4bdb1226faa8))
+
+#### foundation
+- tell AI apps which task or page a reminder comes from ([#84](https://github.com/busypeopleapp/server/issues/84)) ([1758057](https://github.com/busypeopleapp/server/commit/1758057e91d698174c3bf105f9ce4bdb1226faa8))
+
+
 <a name="v1.19.0"></a>
 
 ## [v1.19.0] - 2026-12-30
