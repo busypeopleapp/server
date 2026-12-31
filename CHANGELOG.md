@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### tooling
 - tag all the Go SDKs with the server's version ([#85](https://github.com/busypeopleapp/server/issues/85)) ([060ac39](https://github.com/busypeopleapp/server/commit/060ac39f674a077c765536b4a5d6f5918910c4a4))
 
+### Docs
+
+#### documentation
+- changelog of v1.20.0 ([d4f1309](https://github.com/busypeopleapp/server/commit/d4f13096c3b2925c1cfecce03a74669453b84738))
+
 ### Feat
 
 #### database
