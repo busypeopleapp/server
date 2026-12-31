@@ -28,10 +28,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### documentation
 - tell AI apps which task or page a reminder comes from ([#84](https://github.com/busypeopleapp/server/issues/84)) ([1758057](https://github.com/busypeopleapp/server/commit/1758057e91d698174c3bf105f9ce4bdb1226faa8))
 - let bots ask people with forms, from the buttons of their messages ([#86](https://github.com/busypeopleapp/server/issues/86)) ([eb633bb](https://github.com/busypeopleapp/server/commit/eb633bbe08151bdeb1e014a806391ee81964f753))
+- let bots create, edit and list tasks with the integration SDK ([#87](https://github.com/busypeopleapp/server/issues/87)) ([8af8916](https://github.com/busypeopleapp/server/commit/8af89161c1a61a6181689746461668720232df00))
 
 #### foundation
 - tell AI apps which task or page a reminder comes from ([#84](https://github.com/busypeopleapp/server/issues/84)) ([1758057](https://github.com/busypeopleapp/server/commit/1758057e91d698174c3bf105f9ce4bdb1226faa8))
 - let bots ask people with forms, from the buttons of their messages ([#86](https://github.com/busypeopleapp/server/issues/86)) ([eb633bb](https://github.com/busypeopleapp/server/commit/eb633bbe08151bdeb1e014a806391ee81964f753))
+- let bots create, edit and list tasks with the integration SDK ([#87](https://github.com/busypeopleapp/server/issues/87)) ([8af8916](https://github.com/busypeopleapp/server/commit/8af89161c1a61a6181689746461668720232df00))
 
 #### tooling
 - let bots ask people with forms, from the buttons of their messages ([#86](https://github.com/busypeopleapp/server/issues/86)) ([eb633bb](https://github.com/busypeopleapp/server/commit/eb633bbe08151bdeb1e014a806391ee81964f753))
