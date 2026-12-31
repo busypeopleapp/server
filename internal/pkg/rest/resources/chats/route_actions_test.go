@@ -29,8 +29,8 @@ func Test_Resource_HandlePostAction(t *testing.T) {
 
 	for err, want := range map[error]resterrors.ErrorType{
 		module.ErrNoSuchAction:   resterrors.NotFound,
-		module.ErrActionOver:     resterrors.Conflict,
-		module.ErrActionUnheard:  resterrors.Conflict,
+		module.ErrActionOver:     resterrors.ButtonOver,
+		module.ErrActionUnheard:  resterrors.BotUnavailable,
 		module.ErrForbidden:      resterrors.Forbidden,
 		module.ErrMessageDeleted: resterrors.Conflict,
 	} {

@@ -194,7 +194,10 @@ func (s *Server) serveAnswer(w http.ResponseWriter, r *http.Request) {
 	case f == nil || f.installation != caller(r).ID:
 		writeError(w, http.StatusNotFound, "NotFound")
 		return
-	case !f.going() || f.answered || a.Submission != f.Submission:
+	case !f.going():
+		writeError(w, http.StatusConflict, "FormOver")
+		return
+	case f.answered || a.Submission != f.Submission:
 		writeError(w, http.StatusConflict, "Conflict")
 		return
 	}

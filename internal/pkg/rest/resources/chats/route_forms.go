@@ -110,7 +110,7 @@ func (r *Resources) RegisterFormRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Open the form of a button of a bot's message")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 when the button can no longer be used, or when the integration does not answer now.",
+			"Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.",
 		)),
 	)
 	rest.AddRoute(s, FormsResourceID, http.MethodGet, "/{id}", gate(r, r.HandleGetForm),
@@ -129,7 +129,7 @@ func (r *Resources) RegisterFormRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Submit a form")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 when the number is not the next one, or the form is waiting or over.",
+			"Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.",
 		)),
 	)
 	rest.AddNoOutputRoute(s, FormsResourceID, http.MethodDelete, "/{id}", gate(r, r.HandleDeleteForm),
@@ -150,7 +150,7 @@ func (r *Resources) RegisterFormRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Answer a form")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 when the submission was answered, is not the last one, or the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.",
+			"The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.",
 		)),
 	)
 }

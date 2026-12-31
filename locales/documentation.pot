@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:57+0100\n"
+"POT-Creation-Date: 2026-12-31 10:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -574,11 +574,11 @@ msgstr ""
 msgid "An invitation was sent less than an hour ago"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:153
+#: internal/pkg/rest/resterrors/errors.go:156
 msgid "An optional list of details for the error"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:154
+#: internal/pkg/rest/resterrors/errors.go:157
 msgid "An optional list of errors for each field when submitting a form"
 msgstr ""
 
@@ -670,11 +670,11 @@ msgstr ""
 msgid "AppUpdateRequired: the app is older than the instance's minimum version of it (see app_min_versions of GET /settings/public): update it"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:178
+#: internal/pkg/rest/resterrors/errors.go:181
 msgid "AppUpdateRequired: the kind of app refused: desktop, android, iphone, ipad or cli"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:179
+#: internal/pkg/rest/resterrors/errors.go:182
 msgid "AppUpdateRequired: the oldest version of that app the instance takes (major.minor.patch)"
 msgstr ""
 
@@ -908,15 +908,15 @@ msgstr ""
 msgid "CallNodeEmbedded: the node is the embedded SFU"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:184
+#: internal/pkg/rest/resterrors/errors.go:187
 msgid "CallNodeInUse, for a TURN server: its open relays"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:182
+#: internal/pkg/rest/resterrors/errors.go:185
 msgid "CallNodeInUse, for an SFU: its ongoing calls"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:183
+#: internal/pkg/rest/resterrors/errors.go:186
 msgid "CallNodeInUse, for an SFU: the devices in its calls"
 msgstr ""
 
@@ -2331,7 +2331,7 @@ msgstr ""
 msgid "Event deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:170
+#: internal/pkg/rest/resterrors/errors.go:173
 msgid "EventCallNotOpen: when the call opens"
 msgstr ""
 
@@ -3843,7 +3843,7 @@ msgstr ""
 msgid "Identifier of the project"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:204
+#: internal/pkg/rest/resterrors/errors.go:207
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -6032,7 +6032,7 @@ msgstr ""
 msgid "Messages, oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:164
+#: internal/pkg/rest/resterrors/errors.go:167
 msgid "MfaInvalid, GuestCodeInvalid: how many codes are still accepted"
 msgstr ""
 
@@ -6286,7 +6286,7 @@ msgstr ""
 msgid "Name of the parent task; absent once it is deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:205
+#: internal/pkg/rest/resterrors/errors.go:208
 msgid "Name of the project group"
 msgstr ""
 
@@ -7285,7 +7285,7 @@ msgid "Opens a thread with its first comment; mark the commented text with a com
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_forms.go:111
-msgid "Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 when the button can no longer be used, or when the integration does not answer now."
+msgid "Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later."
 msgstr ""
 
 #: internal/pkg/rest/statusesrest/inputs.go:18
@@ -7899,11 +7899,11 @@ msgstr ""
 msgid "ProjectArchived: the project is archived; Conflict: the comment already has 50 distinct emoji"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:192
+#: internal/pkg/rest/resterrors/errors.go:195
 msgid "ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, TaskStatusManagedByGroup: the project group the member, the admin right, the label category or the task statuses come from"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:191
+#: internal/pkg/rest/resterrors/errors.go:194
 msgid "ProjectMoveConflicts: every label conflict stopping the move"
 msgstr ""
 
@@ -8017,7 +8017,7 @@ msgstr ""
 msgid "Rate-limited responses carry X-Ratelimit-Limit (requests allowed per minute), X-Ratelimit-Remaining and X-Ratelimit-Reset (Unix time the window resets); limits per route are in the x-ratelimit-anonymous / x-ratelimit-authenticated extensions, defaults at the spec root."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:168
+#: internal/pkg/rest/resterrors/errors.go:171
 msgid "RateLimit, when asking for a guest's code or sending a member's invitation again: seconds to wait before trying again"
 msgstr ""
 
@@ -9200,7 +9200,7 @@ msgid "Send co-editing steps"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_forms.go:130
-msgid "Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 when the number is not the next one, or the form is waiting or over."
+msgid "Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again."
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:478
@@ -9249,7 +9249,7 @@ msgstr ""
 msgid "Session exists and is valid"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:175
+#: internal/pkg/rest/resterrors/errors.go:178
 msgid "SessionEnded: why the session ended: signed_out (it signed itself out), ended_elsewhere (ended from another session), password_changed or password_reset (the other sessions were signed out with a password change or reset), ended_by_admin (an instance admin, or an admin of its workspace, signed it out), account_deactivated (an instance admin deactivated the account)"
 msgstr ""
 
@@ -9506,7 +9506,7 @@ msgstr ""
 msgid "Sign out every session of the user (reason password_reset); false when left out"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:173
+#: internal/pkg/rest/resterrors/errors.go:176
 msgid "SignInMethodRevoked: the session's sign-in method, which the workspace no longer allows"
 msgstr ""
 
@@ -9915,7 +9915,7 @@ msgstr ""
 msgid "Streams the raw bytes of a registered file to the upload link an app was given for it (MCP tool create_upload). The link's token is the only credential: it names the file and the size it declared, works once and expires (setting files.upload_url_duration). The body is sent verbatim, not as JSON, and may not pass the declared size."
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:156
+#: internal/pkg/rest/resterrors/errors.go:159
 msgid "Structured values of some errors"
 msgstr ""
 
@@ -10354,7 +10354,7 @@ msgid "The answer is taken"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_forms.go:151
-msgid "The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 when the submission was answered, is not the last one, or the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute."
+msgid "The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute."
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/route_app_passwords.go:85
@@ -10880,7 +10880,7 @@ msgstr ""
 msgid "The calls the bot is invited to or in now"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:199
+#: internal/pkg/rest/resterrors/errors.go:202
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr ""
@@ -12940,7 +12940,7 @@ msgstr ""
 msgid "Translated label of the value; absent when the value speaks for itself"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:152
+#: internal/pkg/rest/resterrors/errors.go:155
 msgid "Translated message describing the error"
 msgstr ""
 
@@ -13061,7 +13061,7 @@ msgstr ""
 msgid "Turns its call on or off, for the whole series (not with scope one); an all-day event has none: send false with all_day"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:151
+#: internal/pkg/rest/resterrors/errors.go:154
 msgid "Type of the error"
 msgstr ""
 
@@ -13561,7 +13561,7 @@ msgid "Users whose devices to add to a group, up to 100"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_actions.go:43
-msgid "Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request."
+msgid "Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request."
 msgstr ""
 
 #: internal/pkg/rest/resources/storages/route_post_validate.go:50
@@ -15242,7 +15242,7 @@ msgstr ""
 msgid "audio or video (default), when it starts"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:198
+#: internal/pkg/rest/resterrors/errors.go:201
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr ""
 

@@ -94,6 +94,9 @@ GuestCallWaiting			// 409: Nobody from the workspace is in the call yet
 GuestCallFull			// 409: The call is full
 EventCallNotOpen			// 409: The call of this event is not open yet
 EventClosed				// 409: The event no longer takes answers
+ButtonOver				// 409: This button can no longer be used
+BotUnavailable			// 409: This bot does not answer right now: try again later
+FormOver				// 409: This form is over
 BotAlreadyInCall		// 409: This call already has a bot
 BotCannotJoinCalls		// 409: This member is not a bot that can join calls now
 BotNotAllowedInThisCall	// 409: This call does not take bots

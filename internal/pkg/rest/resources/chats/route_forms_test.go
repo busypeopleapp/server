@@ -86,11 +86,11 @@ func Test_Resource_HandlePostSubmission(t *testing.T) {
 
 	for err, want := range map[error]resterrors.ErrorType{
 		module.ErrNoSuchForm:       resterrors.NotFound,
-		module.ErrFormOver:         resterrors.Conflict,
+		module.ErrFormOver:         resterrors.FormOver,
 		module.ErrFormWaiting:      resterrors.Conflict,
 		module.ErrFormSubmission:   resterrors.Conflict,
-		module.ErrActionOver:       resterrors.Conflict,
-		module.ErrActionUnheard:    resterrors.Conflict,
+		module.ErrActionOver:       resterrors.ButtonOver,
+		module.ErrActionUnheard:    resterrors.BotUnavailable,
 		module.ErrForbidden:        resterrors.Forbidden,
 		module.ErrPeopleOnly:       resterrors.Forbidden,
 		module.ErrFormValues:       resterrors.InvalidRequest,
@@ -164,7 +164,7 @@ func Test_Resource_HandlePutForm(t *testing.T) {
 
 	for err, want := range map[error]resterrors.ErrorType{
 		module.ErrFormAnswered: resterrors.Conflict,
-		module.ErrFormOver:     resterrors.Conflict,
+		module.ErrFormOver:     resterrors.FormOver,
 		module.ErrNoSuchForm:   resterrors.NotFound,
 		&module.InvalidFormError{Problems: []string{"open: the bot sees no such page"}}: resterrors.InvalidRequest,
 	} {

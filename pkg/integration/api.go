@@ -32,7 +32,8 @@ type MessageEdit struct {
 	// Body is the new text; empty keeps it.
 	Body string `json:"body,omitempty"`
 	// Actions replace the message's: nil keeps them, an empty slice
-	// removes them. A callback used once works again when given again.
+	// removes them. One with Once that was used stays used when given again
+	// with its key; another key makes it work again.
 	Actions []Action `json:"actions,omitzero"`
 }
 

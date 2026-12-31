@@ -136,8 +136,8 @@ type EditParams struct {
 	// Body is the new text; nil keeps it.
 	Body *string
 	// Actions replace those of a bot's message: nil keeps them, none
-	// removes them. A callback already used once works again when given
-	// again.
+	// removes them. One that works once and was used stays used when given
+	// again with its key.
 	Actions []Action
 }
 

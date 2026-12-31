@@ -242,9 +242,9 @@ func messageError(ctx context.Context, err error) *resterrors.Error {
 	case errors.Is(err, module.ErrNoSuchAction):
 		return resterrors.NewNotFound(loc.Get("this message has no such button"))
 	case errors.Is(err, module.ErrActionOver):
-		return resterrors.NewConflict(loc.Get("this button can no longer be used"))
+		return resterrors.NewButtonOver(loc.Get("this button can no longer be used"))
 	case errors.Is(err, module.ErrActionUnheard):
-		return resterrors.NewConflict(loc.Get("this bot does not answer right now"))
+		return resterrors.NewBotUnavailable(loc.Get("this bot does not answer right now"))
 	case errors.Is(err, module.ErrMessageDeleted):
 		return resterrors.NewConflict(loc.Get("message is deleted"))
 	case errors.Is(err, module.ErrQuota):
@@ -310,7 +310,7 @@ func formError(ctx context.Context, err error) *resterrors.Error {
 	case errors.Is(err, module.ErrNoSuchForm):
 		return resterrors.NewNotFound(loc.Get("form does not exist"))
 	case errors.Is(err, module.ErrFormOver):
-		return resterrors.NewConflict(loc.Get("this form is over"))
+		return resterrors.NewFormOver(loc.Get("this form is over"))
 	case errors.Is(err, module.ErrFormWaiting):
 		return resterrors.NewConflict(loc.Get("this form is waiting for an answer"))
 	case errors.Is(err, module.ErrFormSubmission):
