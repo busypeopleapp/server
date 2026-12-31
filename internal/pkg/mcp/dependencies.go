@@ -454,6 +454,21 @@ type Chats interface {
 		p chats.SearchParams,
 	) ([]chats.SearchResult, bool, error)
 	Send(ctx context.Context, workspace, chat types.IDV7, p chats.SendParams, tx ...pgx.Tx) (chats.Message, error)
+	OpenForm(
+		ctx context.Context,
+		workspace, chat, message types.IDV7,
+		key string,
+		actor chats.Actor,
+		tx ...pgx.Tx,
+	) (chats.BotForm, bool, error)
+	Form(ctx context.Context, workspace, id types.IDV7, actor chats.Actor, tx ...pgx.Tx) (chats.BotForm, error)
+	SubmitForm(
+		ctx context.Context,
+		workspace, id types.IDV7,
+		s chats.FormSubmission,
+		actor chats.Actor,
+		tx ...pgx.Tx,
+	) (chats.BotForm, error)
 }
 
 // Emoji lists the custom emoji of a workspace, for the emoji tool.

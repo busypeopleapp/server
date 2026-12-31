@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 07:48+0100\n"
+"POT-Creation-Date: 2026-12-31 07:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -4740,7 +4740,7 @@ msgid "Kind of client; the list may grow: show an unknown value as unknown"
 msgstr ""
 
 #: internal/pkg/rest/resources/oauth/outputs.go:63
-msgid "Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message or notification)"
+msgid "Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message, form, reminder or notification)"
 msgstr ""
 
 #: internal/pkg/rest/resources/integrations/outputs.go:224

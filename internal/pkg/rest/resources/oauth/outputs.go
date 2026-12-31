@@ -60,7 +60,7 @@ type GrantsListOutput struct {
 
 // CallTargetOutput is what a call acted on.
 type CallTargetOutput struct {
-	Type  string `json:"type"  validate:"required" description:"Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message or notification)"`
+	Type  string `json:"type"  validate:"required" description:"Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message, form, reminder or notification)"`
 	ID    string `json:"id"    validate:"required"`
 	Label string `json:"label" validate:"required"`
 }

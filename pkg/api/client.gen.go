@@ -11731,7 +11731,7 @@ type OauthCallOutput struct {
 		Id    string `json:"id"`
 		Label string `json:"label"`
 
-		// Type Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message or notification)
+		// Type Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message, form, reminder or notification)
 		Type string `json:"type"`
 	} `json:"target"`
 

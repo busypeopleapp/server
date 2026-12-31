@@ -33080,7 +33080,7 @@ components:
                     properties:
                         type:
                             type: string
-                            description: 'Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message or notification)'
+                            description: 'Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message, form, reminder or notification)'
                         id:
                             type: string
                         label:

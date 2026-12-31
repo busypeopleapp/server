@@ -147,13 +147,14 @@ func Test_ToolsList(t *testing.T) {
 			scopes: []oauth.Scope{mcp.ScopeRead},
 			has: []string{
 				"whoami", "list_tasks", "search_tasks", "get_document", "list_events", "read_messages", "get_milestone",
-				"list_reminders", "get_reminder",
+				"list_reminders", "get_reminder", "get_form",
 			},
 			hasNot: []string{
 				"create_task", "update_task", "create_document", "post_message", "answer_invitation",
 				"create_milestone", "update_milestone", "close_sprint", "create_label", "update_label",
 				"delete_label", "delete_milestone", "update_sprint_settings", "update_project", "update_document",
 				"move_document", "delete_document", "create_reminder", "update_reminder", "delete_event",
+				"open_form", "submit_form",
 			},
 		},
 		{
@@ -164,6 +165,7 @@ func Test_ToolsList(t *testing.T) {
 				"update_milestone", "close_sprint", "create_label", "update_label", "delete_label",
 				"delete_milestone", "update_sprint_settings", "update_project", "update_document", "move_document",
 				"delete_document", "list_reminders", "create_reminder", "update_reminder", "delete_event",
+				"open_form", "submit_form", "get_form",
 			},
 		},
 	}

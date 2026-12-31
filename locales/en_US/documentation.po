@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 07:48+0100\n"
+"POT-Creation-Date: 2026-12-31 07:36+0100\n"
 "PO-Revision-Date: 2026-02-18 00:27+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5588,7 +5588,8 @@ msgstr ""
 #: internal/pkg/rest/resources/oauth/outputs.go:63
 msgid ""
 "Kind of object, as the resource names them (for MCP: task, project, "
-"project_group, document, event, calendar, channel, message or notification)"
+"project_group, document, event, calendar, channel, message, form, reminder "
+"or notification)"
 msgstr ""
 
 #: internal/pkg/rest/resources/integrations/outputs.go:224
