@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 07:36+0100\n"
+"POT-Creation-Date: 2026-12-31 08:06+0100\n"
 "PO-Revision-Date: 2026-11-11 11:26+0100\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -5255,7 +5255,7 @@ msgstr "Identifiant de l’identité"
 msgid "Identifier of the identity provider"
 msgstr "Identifiant du fournisseur d’identité"
 
-#: internal/pkg/rest/resources/chats/outputs.go:560
+#: internal/pkg/rest/resources/chats/outputs.go:561
 #: internal/pkg/rest/resources/workspaces/outputs.go:118
 #: internal/pkg/rest/resources/integrations/inputs.go:19
 #: internal/pkg/rest/resources/integrations/inputs.go:41
@@ -6450,7 +6450,7 @@ msgid "Its manifest has no settings_url, or it is not set up yet"
 msgstr ""
 "Son manifeste n’a pas de settings_url, ou elle n’est pas encore configurée"
 
-#: internal/pkg/rest/resources/chats/outputs.go:561
+#: internal/pkg/rest/resources/chats/outputs.go:562
 msgid "Its name"
 msgstr "Son nom"
 
@@ -17644,6 +17644,14 @@ msgstr ""
 "Le fuseau horaire (nom IANA) qui s’applique à eux : le leur, sinon celui de "
 "l’espace de travail, sinon UTC"
 
+#: internal/pkg/rest/resources/chats/outputs.go:555
+msgid ""
+"The time zone (IANA name) that today and now follow in the form: the "
+"caller's, else the workspace's, else UTC"
+msgstr ""
+"Le fuseau horaire (nom IANA) que suivent today et now dans le formulaire : "
+"celui de l’appelant, sinon celui de l’espace de travail, sinon UTC"
+
 #: internal/pkg/rest/resources/documents/route_navigation.go:209
 msgid "The trash"
 msgstr "La corbeille"
@@ -19412,7 +19420,7 @@ msgstr ""
 "Ce qui ne va pas selon l'intégration, par identifiant de champ ; null si "
 "tout va bien"
 
-#: internal/pkg/rest/resources/chats/outputs.go:566
+#: internal/pkg/rest/resources/chats/outputs.go:567
 msgid "What the integration says, by locale"
 msgstr "Ce que dit l'intégration, par langue"
 
@@ -19758,7 +19766,7 @@ msgstr "Quand l’enrôlement expire"
 msgid "When the enrollment expires without its confirmation"
 msgstr "Quand l’enrôlement expire sans sa confirmation"
 
-#: internal/pkg/rest/resources/chats/outputs.go:555
+#: internal/pkg/rest/resources/chats/outputs.go:556
 msgid "When the form is deleted, unless it changes"
 msgstr "Quand le formulaire est supprimé, sauf s'il change"
 

@@ -34,7 +34,8 @@ func Test_Resource_HandlePostForm(t *testing.T) {
 	for created, want := range map[bool]int{true: http.StatusCreated, false: http.StatusOK} {
 		r, m := getInstance(t)
 		form := module.BotForm{ID: types.NewIDV7Random(), State: repository.ChatFormStateOpen, Name: "Minutes",
-			Form: &forms.Form{Version: 1, Title: forms.Text{"en_US": "Ask"}}}
+			TimeZone: "Europe/Paris",
+			Form:     &forms.Form{Version: 1, Title: forms.Text{"en_US": "Ask"}}}
 		m.EXPECT().OpenForm(mock.Anything, ws, chat, id, "ask", module.Actor{User: me}).
 			Return(form, created, nil).Once()
 		resp, err := r.HandlePostForm(t.Context(), in)
@@ -43,6 +44,7 @@ func Test_Resource_HandlePostForm(t *testing.T) {
 		out := formOutput(t, resp)
 		assert.Equal(t, form.ID, out.ID)
 		assert.Equal(t, "Minutes", out.Integration.Name)
+		assert.Equal(t, "Europe/Paris", out.TimeZone)
 		assert.Contains(t, string(out.Form), `"Ask"`)
 		// What there is not is null, never absent.
 		raw, err := json.Marshal(out)

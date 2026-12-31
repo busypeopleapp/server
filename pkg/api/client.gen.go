@@ -7007,6 +7007,9 @@ type ChatsFormOutput struct {
 	// Submission The last submission, 0 at first: the next one is this plus one
 	Submission int32 `json:"submission"`
 
+	// TimeZone The time zone (IANA name) that today and now follow in the form: the caller's, else the workspace's, else UTC
+	TimeZone string `json:"time_zone"`
+
 	// Values The last values submitted, by input id; null when there are none
 	Values map[string]any `json:"values"`
 }

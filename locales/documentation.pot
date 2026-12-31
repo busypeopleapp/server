@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 07:38+0100\n"
+"POT-Creation-Date: 2026-12-31 08:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -3633,7 +3633,7 @@ msgstr ""
 msgid "Identifier of the identity provider"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:560
+#: internal/pkg/rest/resources/chats/outputs.go:561
 #: internal/pkg/rest/resources/workspaces/outputs.go:118
 #: internal/pkg/rest/resources/integrations/inputs.go:19
 #: internal/pkg/rest/resources/integrations/inputs.go:41
@@ -4521,7 +4521,7 @@ msgstr ""
 msgid "Its manifest has no settings_url, or it is not set up yet"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:561
+#: internal/pkg/rest/resources/chats/outputs.go:562
 msgid "Its name"
 msgstr ""
 
@@ -12468,6 +12468,10 @@ msgstr ""
 msgid "The time zone (IANA name) that applies to them: theirs, else the workspace's, else UTC"
 msgstr ""
 
+#: internal/pkg/rest/resources/chats/outputs.go:555
+msgid "The time zone (IANA name) that today and now follow in the form: the caller's, else the workspace's, else UTC"
+msgstr ""
+
 #: internal/pkg/rest/resources/documents/route_navigation.go:209
 msgid "The trash"
 msgstr ""
@@ -13824,7 +13828,7 @@ msgstr ""
 msgid "What the integration says is wrong, by input id; null when nothing is"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:566
+#: internal/pkg/rest/resources/chats/outputs.go:567
 msgid "What the integration says, by locale"
 msgstr ""
 
@@ -14097,7 +14101,7 @@ msgstr ""
 msgid "When the enrollment expires without its confirmation"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:555
+#: internal/pkg/rest/resources/chats/outputs.go:556
 msgid "When the form is deleted, unless it changes"
 msgstr ""
 

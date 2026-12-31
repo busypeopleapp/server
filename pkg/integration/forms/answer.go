@@ -61,7 +61,7 @@ func ParseAnswer(raw []byte) (*Answer, error) {
 	r := &reader{}
 	// The form is nearly all of it.
 	const around = 4 << 10
-	if len(raw) > MaxFormSize+around {
+	if len(raw) > maxEscape*(MaxFormSize+around) {
 		r.addf("form", "must have at most %d bytes", MaxFormSize)
 		return nil, r.err()
 	}
@@ -81,6 +81,10 @@ func ParseAnswer(raw []byte) (*Answer, error) {
 	switch a.Result {
 	case ResultForm:
 		if form, ok := o.get("form", true); ok {
+			if !fits(form, len(raw), MaxFormSize) {
+				r.addf("form", "must have at most %d bytes", MaxFormSize)
+				return nil, r.err()
+			}
 			a.Form = r.form("form", form)
 		}
 	case ResultErrors:

@@ -215,3 +215,80 @@ func TestForm(t *testing.T) {
 		t.Errorf("problems %v", invalid)
 	}
 }
+
+// A form at the limit stays valid however its JSON is written.
+func TestFormSize(t *testing.T) {
+	f := forms.Form{Title: forms.Text{"en_US": "Big"}, Groups: []forms.Group{{Items: []forms.Item{
+		{Type: forms.TypeSubmit, ID: "ok", Label: forms.Text{"en_US": "OK"}},
+	}}}}
+	for len(f.Groups) < 16 {
+		f.Groups = append(f.Groups, forms.Group{Items: []forms.Item{
+			{Type: forms.TypeInfo, Text: forms.Text{"en_US": strings.Repeat("<", 4000)}},
+		}})
+	}
+	raw, err := json.Marshal(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	short := strings.ReplaceAll(string(raw), `\u003c`, "<")
+	if len(short) > forms.MaxFormSize || len(raw) <= forms.MaxFormSize {
+		t.Fatalf("the form has %d bytes, %d escaped", len(short), len(raw))
+	}
+	for name, one := range map[string]string{"short": short, "escaped": string(raw)} {
+		if _, err = forms.Parse([]byte(one), forms.MaxFormSize); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+		if _, err = forms.ParseAnswer([]byte(`{"submission":1,"result":"form","form":` + one + `}`)); err != nil {
+			t.Errorf("%s, in an answer: %v", name, err)
+		}
+	}
+	if err = f.Validate(); err != nil {
+		t.Error(err)
+	}
+	f.Groups = append(f.Groups, f.Groups[1], f.Groups[1])
+	if err = f.Validate(); err == nil {
+		t.Error("a form too big is taken")
+	}
+	if raw, err = json.Marshal(f); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = forms.ParseAnswer([]byte(`{"submission":1,"result":"form","form":` + string(raw) + `}`)); err == nil {
+		t.Error("a form too big is taken in an answer")
+	}
+}
+
+func TestVisible(t *testing.T) {
+	text := func(s string) forms.Text { return forms.Text{"en_US": s} }
+	filled := &forms.Condition{Input: "why", Filled: new(true)}
+	f := forms.Form{Title: text("Ask"), Groups: []forms.Group{
+		{Items: []forms.Item{
+			{Type: forms.TypeText, ID: "why", Label: text("Why")},
+			{Type: forms.TypeInfo, Text: text("Thanks"), VisibleIf: filled},
+		}},
+		{VisibleIf: filled, Items: []forms.Item{{Type: forms.TypeText, ID: "more", Label: text("More")}}},
+		{Items: []forms.Item{
+			{Type: forms.TypeSubmit, ID: "send", Label: text("Send"), VisibleIf: filled},
+			{Type: forms.TypeSubmit, ID: "skip", Label: text("Skip")},
+		}},
+	}}
+	names := func(f forms.Form) string {
+		var out []string
+		for _, g := range f.Groups {
+			for _, it := range g.Items {
+				out = append(out, string(it.Type)+":"+it.ID)
+			}
+			out = append(out, "|")
+		}
+		return strings.Join(out, " ")
+	}
+	if got := names(f.Visible(nil)); got != "text:why | submit:skip |" {
+		t.Errorf("empty, it shows %s", got)
+	}
+	const all = "text:why info: | text:more | submit:send submit:skip |"
+	if got := names(f.Visible([]byte(`{"why":"x"}`))); got != all {
+		t.Errorf("filled, it shows %s", got)
+	}
+	if got := names(f); got != all {
+		t.Errorf("the form itself changed: %s", got)
+	}
+}

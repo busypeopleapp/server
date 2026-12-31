@@ -16,13 +16,19 @@ func Parse(raw []byte, maxSize int) (*Form, error) {
 // start with its path.
 func ParseAt(path string, raw []byte, maxSize int) (*Form, error) {
 	r := &reader{}
-	if len(raw) > maxSize {
-		r.addf(path, "a form must have at most %d bytes", maxSize)
-		return nil, r.err()
+	var v any
+	var err error
+	// Past the first bound, it is not even read.
+	tooBig := len(raw) > maxEscape*maxSize
+	if !tooBig {
+		if v, err = decode(raw); err != nil {
+			r.addf(path, "%s", err.Error())
+			return nil, r.err()
+		}
+		tooBig = !fits(v, len(raw), maxSize)
 	}
-	v, err := decode(raw)
-	if err != nil {
-		r.addf(path, "%s", err.Error())
+	if tooBig {
+		r.addf(path, "a form must have at most %d bytes", maxSize)
 		return nil, r.err()
 	}
 	f := r.form(path, v)

@@ -129,6 +129,7 @@ stateDiagram-v2
 | `AnswerForm` | The bot    | Takes the next step, errors, or the end. Only for the last submission, once (`ErrFormAnswered`); a late answer is taken as long as nothing was submitted since. An `*InvalidFormError` lists everything wrong |
 
 - **Items picked** (members, chats, projects, labels, pages) must be seen by the person (`not_found` otherwise) and by the bot (`bot_access`), 200 at most in one submission. With a button that skips the rules (`validate: false`), those not seen are left out instead.
+- **Time zone.** `today`, `now` and the event follow the zone of the person's profile, else the workspace's. The form tells which one (`TimeZone`), for the apps to check dates as the server does.
 - **People only.** A button with `people_only` refuses AI apps (`ErrPeopleOnly`), told by [viaapp](../viaapp/README.md).
 - **Context.** What the integration keeps in a form for itself (`context`) only goes back to it: messages are read, sent live and told without it (`payloadForApps`).
 - **Live.** Each change is told to the sockets of the person who opened the form, on all their devices, as a `form.updated` [frame](../realtime/README.md#forms) (`{id, state, submission}`). The apps then read the form.

@@ -102,7 +102,10 @@ type BotForm struct {
 	// Failure is why the form came back without an answer.
 	Failure string
 	// Open is what to open at the end.
-	Open      *ActionTarget
+	Open *ActionTarget
+	// TimeZone is the one its dates follow (today, now): the person's, else
+	// the workspace's.
+	TimeZone  string
 	ExpiresAt time.Time
 }
 
@@ -155,11 +158,15 @@ func (i *Instance) OpenForm(
 	if err != nil {
 		return BotForm{}, false, err
 	}
+	zone, locale, err := i.placeOf(ctx, workspace, actor.User, o.tx)
+	if err != nil {
+		return BotForm{}, false, err
+	}
 	ongoing, err := o.q.SelectOngoingChatForm(ctx, &repository.SelectOngoingChatFormParams{
 		Workspace: workspace, Message: message, Key: key, UserID: actor.User,
 	})
 	if err == nil {
-		out, viewErr := botForm(ongoing, in)
+		out, viewErr := botForm(ongoing, in, zone)
 		return out, false, viewErr
 	}
 	if !db.IsErrNotFound(err) {
@@ -183,11 +190,13 @@ func (i *Instance) OpenForm(
 		return BotForm{}, false, db.Error(err)
 	}
 	if first == nil {
-		if err = i.tellForm(ctx, o, integrationevents.FormOpened, created, integrations.FormObject{}); err != nil {
+		if err = i.tellForm(ctx, o, integrationevents.FormOpened, created, integrations.FormObject{
+			Locale: locale, TimeZone: zone.String(),
+		}); err != nil {
 			return BotForm{}, false, err
 		}
 	}
-	out, err := botForm(created, in)
+	out, err := botForm(created, in, zone)
 	if err != nil {
 		return BotForm{}, false, err
 	}
@@ -209,7 +218,11 @@ func (i *Instance) Form(ctx context.Context, workspace, id types.IDV7, actor Act
 	if err != nil && !errors.Is(err, integrations.ErrNoSuchIntegration) {
 		return BotForm{}, fmt.Errorf("failed to read the integration of a bot: %w", err)
 	}
-	return botForm(row, in)
+	zone, _, err := i.placeOf(ctx, workspace, actor.User, tx...)
+	if err != nil {
+		return BotForm{}, err
+	}
+	return botForm(row, in, zone)
 }
 
 // SubmitForm sends what a person filled in to the integration
@@ -238,7 +251,7 @@ func (i *Instance) SubmitForm(
 	if err != nil {
 		return BotForm{}, err
 	}
-	zone, locale, err := i.placeOf(ctx, o, workspace, actor.User)
+	zone, locale, err := i.placeOf(ctx, workspace, actor.User, o.tx)
 	if err != nil {
 		return BotForm{}, err
 	}
@@ -278,7 +291,7 @@ func (i *Instance) SubmitForm(
 	}); err != nil {
 		return BotForm{}, err
 	}
-	out, err := botForm(updated, in)
+	out, err := botForm(updated, in, zone)
 	if err != nil {
 		return BotForm{}, err
 	}
@@ -595,8 +608,8 @@ func (i *Instance) saveForm(
 	return row, nil
 }
 
-// tellForm tells a bot about a form. The event has the person's language and
-// time zone.
+// tellForm tells a bot about a form. obj has the person's language and time
+// zone.
 func (i *Instance) tellForm(
 	ctx context.Context,
 	o *op,
@@ -604,13 +617,6 @@ func (i *Instance) tellForm(
 	row *repository.ChatsForm,
 	obj integrations.FormObject,
 ) error {
-	if obj.Locale == "" {
-		zone, locale, err := i.placeOf(ctx, o, row.Workspace, row.User)
-		if err != nil {
-			return err
-		}
-		obj.Locale, obj.TimeZone = locale, zone.String()
-	}
 	obj.Form, obj.Submission, obj.Key, obj.Chat, obj.Message = row.ID, row.Submission, row.Key, row.Chat, row.Message
 	if err := i.integrations.Publish(ctx, o.tx, integrationevents.Change{
 		Workspace: row.Workspace, Type: event, Actor: &row.User, Scope: &row.Chat, Object: row.ID,
@@ -622,8 +628,12 @@ func (i *Instance) tellForm(
 }
 
 // placeOf gives the time zone and the language of a person.
-func (i *Instance) placeOf(ctx context.Context, o *op, workspace, user types.IDV7) (*time.Location, string, error) {
-	u, err := i.users.Get(ctx, user, o.tx)
+func (i *Instance) placeOf(
+	ctx context.Context,
+	workspace, user types.IDV7,
+	tx ...pgx.Tx,
+) (*time.Location, string, error) {
+	u, err := i.users.Get(ctx, user, tx...)
 	if err != nil {
 		return nil, "", fmt.Errorf("failed to read who uses a form: %w", err)
 	}
@@ -660,11 +670,11 @@ func answerErrors(params *repository.UpdateChatFormParams, row *repository.Chats
 }
 
 // botForm is a form as its person gets it.
-func botForm(row *repository.ChatsForm, in integrations.Integration) (BotForm, error) {
+func botForm(row *repository.ChatsForm, in integrations.Integration, zone *time.Location) (BotForm, error) {
 	out := BotForm{
 		ID: row.ID, State: row.State, Submission: row.Submission, Integration: row.Integration,
 		Name: in.Manifest.Name, Values: row.Filled, Failure: db.ToString(row.Failure),
-		ExpiresAt: row.UpdatedAt.Add(FormTTL),
+		TimeZone: zone.String(), ExpiresAt: row.UpdatedAt.Add(FormTTL),
 	}
 	if len(row.Form) > 0 {
 		f, err := formFromDB(row.Form)

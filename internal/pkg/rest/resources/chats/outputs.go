@@ -552,6 +552,7 @@ type FormOutput struct {
 	Message     map[string]string          `json:"message"                         description:"What the integration says, by locale; null when it says nothing"`
 	Failure     *string                    `json:"failure"                         description:"timeout when the integration did not answer in time; null otherwise"`
 	Open        json.RawMessage            `json:"open"                            description:"What to open once done, as the target of a button (type, id or url, number, calendar); null when there is nothing"`
+	TimeZone    string                     `json:"time_zone"   validate:"required" description:"The time zone (IANA name) that today and now follow in the form: the caller's, else the workspace's, else UTC"`
 	ExpiresAt   time.Time                  `json:"expires_at"  validate:"required" description:"When the form is deleted, unless it changes"`
 }
 
@@ -571,7 +572,7 @@ func newFormOutput(f module.BotForm) (FormOutput, error) {
 	out := FormOutput{
 		ID: f.ID, State: string(f.State), Submission: f.Submission,
 		Integration: FormIntegrationOutput{ID: f.Integration, Name: f.Name},
-		Values:      f.Values, Message: f.Message, ExpiresAt: f.ExpiresAt,
+		Values:      f.Values, Message: f.Message, TimeZone: f.TimeZone, ExpiresAt: f.ExpiresAt,
 	}
 	if f.Failure != "" {
 		out.Failure = &f.Failure

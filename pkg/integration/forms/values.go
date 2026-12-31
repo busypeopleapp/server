@@ -124,10 +124,25 @@ func (f Form) Shown(values []byte) map[string]bool {
 	return out
 }
 
+// Visible is the form without what its conditions hide with these values, a
+// JSON object by input id: its groups, inputs, texts and buttons to show. A
+// group whose items are all hidden is left out. Check the whole form, not
+// this one: the inputs it lacks are unknown to it.
+func (f Form) Visible(values []byte) Form {
+	given, err := decodeValues(values)
+	if err != nil {
+		given = nil
+	}
+	f.Groups = f.walk(given).groups
+	return f
+}
+
 // walked is a form with values: what it shows, and the value of each input
 // shown.
 type walked struct {
-	items  []Item
+	items []Item
+	// groups are those shown, with only their items shown.
+	groups []Group
 	values map[string]any
 	states map[string]fitState
 	// known are the inputs of the form, hidden ones too.
@@ -141,6 +156,7 @@ func (f Form) walk(given map[string]any) walked {
 	inputs := map[string]Item{}
 	for _, g := range f.Groups {
 		groupShown := g.VisibleIf.holds(w.values, inputs)
+		first := len(w.items)
 		for _, it := range g.Items {
 			if it.Type.Input() {
 				w.known[it.ID] = true
@@ -152,18 +168,28 @@ func (f Form) walk(given map[string]any) walked {
 			if !it.Type.Input() {
 				continue
 			}
-			v := given[it.ID]
-			if it.Readonly {
-				v = it.Value
-			}
-			clean, state := it.fit(v)
-			w.states[it.ID], inputs[it.ID] = state, it
-			if state == fitOK || state == fitBadFormat {
-				w.values[it.ID] = clean
-			}
+			inputs[it.ID] = it
+			w.take(it, given[it.ID])
+		}
+		if len(w.items) > first {
+			g.Items = slices.Clone(w.items[first:])
+			w.groups = append(w.groups, g)
 		}
 	}
 	return w
+}
+
+// take keeps the value given for an input shown, or its own when it is
+// read-only.
+func (w *walked) take(it Item, v any) {
+	if it.Readonly {
+		v = it.Value
+	}
+	clean, state := it.fit(v)
+	w.states[it.ID] = state
+	if state == fitOK || state == fitBadFormat {
+		w.values[it.ID] = clean
+	}
 }
 
 // holds tells whether a condition is true; one that is nil always is.

@@ -74,13 +74,14 @@ type Form struct {
 	Integration string `json:"integration,omitempty" jsonschema:"the integration that asks"`
 	// Step is a [forms.Form]: any keeps its schema, a large one, out of the
 	// tool list.
-	Step      any               `json:"form,omitempty"    jsonschema:"what to fill in: title, description, and groups of items (see open_form)"`
-	Values    map[string]any    `json:"values,omitempty"  jsonschema:"the values last submitted, when the same step is to correct"`
-	Errors    map[string]string `json:"errors,omitempty"  jsonschema:"what the integration refused, by input id"`
-	Message   string            `json:"message,omitempty" jsonschema:"what the integration says"`
-	Failure   string            `json:"failure,omitempty" jsonschema:"timeout: the integration did not answer in time"`
-	Opens     *FormOpens        `json:"opens,omitempty"   jsonschema:"what the integration gives at the end"`
-	ExpiresAt time.Time         `json:"expires_at"        jsonschema:"when it is deleted if nothing changes"`
+	Step      any               `json:"form,omitempty"      jsonschema:"what to fill in: title, description, and groups of items (see open_form)"`
+	Values    map[string]any    `json:"values,omitempty"    jsonschema:"the values last submitted, when the same step is to correct"`
+	Errors    map[string]string `json:"errors,omitempty"    jsonschema:"what the integration refused, by input id"`
+	Message   string            `json:"message,omitempty"   jsonschema:"what the integration says"`
+	Failure   string            `json:"failure,omitempty"   jsonschema:"timeout: the integration did not answer in time"`
+	Opens     *FormOpens        `json:"opens,omitempty"     jsonschema:"what the integration gives at the end"`
+	TimeZone  string            `json:"time_zone,omitempty" jsonschema:"the time zone that today and now follow in the form"`
+	ExpiresAt time.Time         `json:"expires_at"          jsonschema:"when it is deleted if nothing changes"`
 }
 
 // FormOpens is what the end of a form opens.
@@ -235,6 +236,7 @@ func formOut(c *Caller, f chats.BotForm) Form {
 		Integration: f.Name,
 		Message:     integrations.LocalizedText(f.Message).Resolve(locale),
 		Failure:     f.Failure,
+		TimeZone:    f.TimeZone,
 		ExpiresAt:   f.ExpiresAt,
 	}
 	if f.Form != nil {

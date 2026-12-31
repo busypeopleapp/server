@@ -25389,6 +25389,9 @@ components:
                     type: object
                     additionalProperties: true
                     description: What to open once done, as the target of a button (type, id or url, number, calendar); null when there is nothing
+                time_zone:
+                    type: string
+                    description: 'The time zone (IANA name) that today and now follow in the form: the caller''s, else the workspace''s, else UTC'
                 expires_at:
                     type: string
                     format: date-time
@@ -25404,6 +25407,7 @@ components:
                 - message
                 - failure
                 - open
+                - time_zone
                 - expires_at
         chatsPostSubmissionInput:
             type: object

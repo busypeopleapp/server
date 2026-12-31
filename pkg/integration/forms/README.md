@@ -10,6 +10,7 @@ The forms that the buttons of a bot's messages open in BusyPeople: what they are
 | `Parse(raw, max)`, `ParseAt` | The same on JSON, bounded in size. An unknown field is refused, to catch typing mistakes                                                                         |
 | `Form.Check(Submission)`     | Checks what a person filled in: a `Result` with the values to give the integration, the rules broken by input, and the items picked, which the caller must check |
 | `Form.Shown(values)`         | The inputs shown with these values                                                                                                                               |
+| `Form.Visible(values)`       | The form with only what its conditions show with these values, texts and buttons included: what an app in Go draws                                               |
 | `Form.ForApp()`              | The form as the apps get it, without its `Context`                                                                                                               |
 | `ParseAnswer(raw)`           | Reads what an integration answers: another form, errors, or the end                                                                                              |
 
@@ -19,8 +20,9 @@ The forms that the buttons of a bot's messages open in BusyPeople: what they are
 - What is hidden (`visible_if`) is neither checked nor given, and counts as empty for the conditions that follow.
 - A read-only input gives its own `value` back, whatever the app sends, and no rule applies to it.
 - A button with `validate: false` skips the rules and the formats, not the types nor the length limit.
-- Patterns are RE2 and must match the whole text. Apps do not check them: `Broken` comes from the server.
+- Patterns are RE2 and must match the whole text. The apps that do not use this package leave them to the server: other languages read some expressions differently.
 - `today` and `now` follow the time zone of `Submission.Now`.
+- Sizes are those of the JSON without spaces nor needless escapes: a form encoded again, `<` written `\u003c` for example, stays valid.
 - Broken rules are named as in `Rule`. `not_found`, `bot_access` and `unknown` cannot have a message of the form.
 
 ## The protocol's files

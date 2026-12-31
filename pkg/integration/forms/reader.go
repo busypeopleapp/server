@@ -56,6 +56,26 @@ func decode(raw []byte) (any, error) {
 	return v, nil
 }
 
+// maxEscape is how many times bigger a JSON gets when its characters are
+// escaped: < is written \u003c by the encoders safe for HTML.
+const maxEscape = 6
+
+// fits tells whether v, read from length bytes of JSON, has at most maxSize
+// bytes when written as short as it can be.
+func fits(v any, length, maxSize int) bool {
+	if length <= maxSize {
+		return true
+	}
+	var b bytes.Buffer
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(false)
+	if err := e.Encode(v); err != nil {
+		return false
+	}
+	// The encoder ends with a line break.
+	return b.Len()-1 <= maxSize
+}
+
 func (r *reader) addf(path, format string, args ...any) {
 	if len(r.problems) >= maxProblems {
 		return

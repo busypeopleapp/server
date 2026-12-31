@@ -128,6 +128,7 @@ func TestInstance_OpenForm(t *testing.T) {
 		m.write.ExpectBegin()
 		f.expectMessage(m, payloadOf(t, formButton("ask", f.step)))
 		f.expectHeard(m, hearingForms())
+		f.expectPlace(t, m)
 		m.write.ExpectQuery("-- name: SelectOngoingChatForm").WithArgs(f.ws, f.message, "ask", f.me).
 			WillReturnError(errNoRows)
 		m.write.ExpectQuery("-- name: InsertChatForm").WithArgs(anyArgs(11)...).
@@ -139,6 +140,7 @@ func TestInstance_OpenForm(t *testing.T) {
 		opened(1)
 		assert.True(t, created)
 		assert.Empty(t, out.Form.Context)
+		assert.Equal(t, "UTC", out.TimeZone)
 		assert.Empty(t, formsTold(m))
 	})
 

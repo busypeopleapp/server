@@ -58,7 +58,7 @@ func newBooking(t *testing.T, m *mocks) *booking {
 	t.Helper()
 	b := &booking{t: t, form: chats.BotForm{
 		ID: types.NewIDV7Random(), State: repository.ChatFormStateOpen, Name: "Visits", Form: step(t, dayStep),
-		ExpiresAt: time.Now().Add(time.Hour),
+		TimeZone: "Europe/Paris", ExpiresAt: time.Now().Add(time.Hour),
 	}}
 	m.chats.On("RequireEnabled", mock.Anything, mock.Anything).Return(nil).Maybe()
 	m.chats.EXPECT().Form(mock.Anything, mock.Anything, b.form.ID, mock.Anything).RunAndReturn(b.read).Maybe()
@@ -139,6 +139,7 @@ func Test_Forms_twoSteps(t *testing.T) {
 		require.False(t, res.IsError, toolText(res))
 		assert.Equal(t, "open", got.State)
 		assert.Equal(t, "Visits", got.Integration)
+		assert.Equal(t, "Europe/Paris", got.TimeZone)
 		first := stepOf(t, got)
 		assert.Equal(t, forms.Text{"fr_FR": "Réserver une visite"}, first.Title, "in the user's language only")
 		assert.Equal(t, forms.Text{"fr_FR": "Choisissez-en un"}, first.Groups[0].Items[0].Messages[forms.RuleRequired])

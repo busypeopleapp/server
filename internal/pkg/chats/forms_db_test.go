@@ -91,6 +91,7 @@ func newBotForms(t *testing.T) *botForms {
 		u.On("Locale").Return(i18n.DefaultLocale).Maybe()
 		u.On("TimeZone").Return(new("Europe/Paris")).Maybe()
 		m.users.On("Get", mock.Anything, id, mock.Anything).Return(u, nil).Maybe()
+		m.users.On("Get", mock.Anything, id).Return(u, nil).Maybe()
 	}
 	paris, err := time.LoadLocation("Europe/Paris")
 	require.NoError(t, err)
@@ -192,6 +193,7 @@ func Test_BotForms_twoSteps_SQL(t *testing.T) {
 	assert.Equal(t, repository.ChatFormStateOpen, got.State)
 	assert.Equal(t, "Taken", got.Errors["title"]["en_US"])
 	assert.JSONEq(t, `{"title":"One"}`, string(got.Values))
+	assert.Equal(t, "Europe/Paris", got.TimeZone)
 	require.ErrorIs(t, f.answer(t, form.ID, &forms.Answer{Submission: 1, Result: forms.ResultDone}),
 		chats.ErrFormAnswered)
 

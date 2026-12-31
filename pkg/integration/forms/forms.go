@@ -17,7 +17,9 @@ const Version = 1
 // The limits of a form.
 const (
 	// MaxFormSize bounds a form given in an answer, and MaxButtonFormSize
-	// one given in a message's button, in bytes of JSON.
+	// one given in a message's button, in bytes of JSON: without spaces
+	// between the values, nor characters escaped that need not be, so that
+	// encoding a form again never makes it too big.
 	MaxFormSize       = 64 << 10
 	MaxButtonFormSize = 8 << 10
 	// MaxValuesSize bounds all the values of a submission, in bytes of JSON.
