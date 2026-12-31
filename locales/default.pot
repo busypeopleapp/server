@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:07+0100\n"
+"POT-Creation-Date: 2026-12-31 08:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -3852,7 +3852,7 @@ msgstr ""
 msgid "failed to decode the status of call node %s: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:465
+#: internal/pkg/chats/actions.go:469
 #, go-format
 msgid "failed to decode what a message carries: %w"
 msgstr ""
@@ -4279,7 +4279,7 @@ msgid "failed to encode the status of a node: %w"
 msgstr ""
 
 #: internal/pkg/chats/forms.go:279
-#: internal/pkg/mcp/tools_forms.go:161
+#: internal/pkg/mcp/tools_forms.go:162
 #, go-format,go-format
 msgid "failed to encode the values of a form: %w"
 msgstr ""
@@ -7229,7 +7229,7 @@ msgstr ""
 msgid "failed to read the emoji: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:427
+#: internal/pkg/chats/actions.go:431
 #, go-format
 msgid "failed to read the event of an action: %w"
 msgstr ""
@@ -7311,9 +7311,9 @@ msgstr ""
 msgid "failed to read the instance's domain: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:253
-#: internal/pkg/chats/actions.go:283
-#: internal/pkg/chats/actions.go:303
+#: internal/pkg/chats/actions.go:256
+#: internal/pkg/chats/actions.go:286
+#: internal/pkg/chats/actions.go:306
 #: internal/pkg/chats/calls_bots.go:451
 #: internal/pkg/chats/forms.go:219
 #: internal/pkg/chats/forms.go:412
@@ -7454,7 +7454,7 @@ msgstr ""
 msgid "failed to read the packages compiled: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:398
+#: internal/pkg/chats/actions.go:402
 #, go-format
 msgid "failed to read the page of an action: %w"
 msgstr ""
@@ -7739,7 +7739,7 @@ msgstr ""
 msgid "failed to read whether integrations are allowed: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:263
+#: internal/pkg/chats/actions.go:266
 #: internal/pkg/rest/resources/workspaces/bots.go:42
 #: internal/pkg/rest/resources/workspaces/route_get_members.go:116
 #: internal/pkg/rest/resources/integrations/route_admin.go:367
@@ -8488,7 +8488,7 @@ msgstr ""
 msgid "failed to tell a bot about a form: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:208
+#: internal/pkg/chats/actions.go:211
 #, go-format
 msgid "failed to tell a bot about an action: %w"
 msgstr ""

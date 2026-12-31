@@ -44,13 +44,18 @@ type Action struct {
 	Name map[string]string `json:"name"`
 	// Style is how it looks; plain when empty.
 	Style ActionStyle `json:"style,omitempty"`
-	// Target is what it does: [OpenPage], [OpenURL], [Callback]...
-	Target ActionTarget `json:"target"`
+	// Target is what it does: [OpenPage], [OpenURL], [Callback]... None when
+	// Disabled.
+	Target ActionTarget `json:"target,omitzero"`
+	// Disabled only shows the name, greyed out: to say what happened, in
+	// place of a button that was used ([Client.EditMessage]). It takes only
+	// a Name and a Style.
+	Disabled bool `json:"disabled,omitempty"`
 	// ExpiresAt is when it stops working; never when nil.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	// Once makes a [Callback] work for the first person who uses it only:
 	// everyone then sees who did. For [OpenForm], the first who completes
-	// the form.
+	// the form. It stays used when an edit gives it again with its key.
 	Once bool `json:"once,omitempty"`
 	// Used is who used an action that works once; set by the server.
 	Used *ActionUse `json:"used,omitempty"`

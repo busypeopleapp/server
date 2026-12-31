@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:06+0100\n"
+"POT-Creation-Date: 2026-12-31 08:55+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -3923,7 +3923,7 @@ msgstr "échec du décodage des liens de confidentialité d’un bot : %w"
 msgid "failed to decode the status of call node %s: %w"
 msgstr "échec du décodage de l’état du nœud d’appels %s : %w"
 
-#: internal/pkg/chats/actions.go:465
+#: internal/pkg/chats/actions.go:469
 #, go-format
 msgid "failed to decode what a message carries: %w"
 msgstr "échec du décodage de ce que porte un message : %w"
@@ -4343,7 +4343,7 @@ msgstr "impossible d’encoder les options d’enregistrement : %w"
 msgid "failed to encode the status of a node: %w"
 msgstr "échec de l’encodage de l’état d’un nœud : %w"
 
-#: internal/pkg/chats/forms.go:279 internal/pkg/mcp/tools_forms.go:161
+#: internal/pkg/chats/forms.go:279 internal/pkg/mcp/tools_forms.go:162
 #, go-format
 msgid "failed to encode the values of a form: %w"
 msgstr "échec de l'encodage des valeurs d'un formulaire : %w"
@@ -7275,7 +7275,7 @@ msgstr "échec de la lecture du document : %w"
 msgid "failed to read the emoji: %w"
 msgstr "impossible de lire l’emoji : %w"
 
-#: internal/pkg/chats/actions.go:427
+#: internal/pkg/chats/actions.go:431
 #, go-format
 msgid "failed to read the event of an action: %w"
 msgstr "échec de la lecture de l'événement d'une action : %w"
@@ -7359,8 +7359,8 @@ msgstr "impossible de lire l’interrupteur %s de l’instance : %w"
 msgid "failed to read the instance's domain: %w"
 msgstr "impossible de lire le domaine de l'instance : %w"
 
-#: internal/pkg/chats/actions.go:253 internal/pkg/chats/actions.go:283
-#: internal/pkg/chats/actions.go:303 internal/pkg/chats/calls_bots.go:451
+#: internal/pkg/chats/actions.go:256 internal/pkg/chats/actions.go:286
+#: internal/pkg/chats/actions.go:306 internal/pkg/chats/calls_bots.go:451
 #: internal/pkg/chats/forms.go:219 internal/pkg/chats/forms.go:412
 #, go-format
 msgid "failed to read the integration of a bot: %w"
@@ -7498,7 +7498,7 @@ msgstr "échec de la lecture du paquet : %w"
 msgid "failed to read the packages compiled: %w"
 msgstr "échec de la lecture des paquets compilés : %w"
 
-#: internal/pkg/chats/actions.go:398
+#: internal/pkg/chats/actions.go:402
 #, go-format
 msgid "failed to read the page of an action: %w"
 msgstr "échec de la lecture de la page d'une action : %w"
@@ -7785,7 +7785,7 @@ msgstr "impossible de lire si l’accès invité est autorisé : %w"
 msgid "failed to read whether integrations are allowed: %w"
 msgstr "impossible de vérifier si les intégrations sont autorisées : %w"
 
-#: internal/pkg/chats/actions.go:263
+#: internal/pkg/chats/actions.go:266
 #: internal/pkg/rest/resources/workspaces/bots.go:42
 #: internal/pkg/rest/resources/workspaces/route_get_members.go:116
 #: internal/pkg/rest/resources/integrations/route_admin.go:367
@@ -8542,7 +8542,7 @@ msgstr "échec de la prise du verrou %s : %w"
 msgid "failed to tell a bot about a form: %w"
 msgstr "échec de l'envoi d'un formulaire à un bot : %w"
 
-#: internal/pkg/chats/actions.go:208
+#: internal/pkg/chats/actions.go:211
 #, go-format
 msgid "failed to tell a bot about an action: %w"
 msgstr "échec de l'envoi d'une action à un bot : %w"

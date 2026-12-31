@@ -144,7 +144,15 @@ func TestInstance_Send_invalidActions(t *testing.T) {
 		"a key used twice": {
 			[]chats.Action{callback("a"), callback("a")}, "actions[1].target: another action has this key",
 		},
-		"an unknown target": {[]chats.Action{named(chats.ActionTarget{Type: "rocket"})}, "actions[0].target: unknown"},
+		"no target": {[]chats.Action{named(chats.ActionTarget{})}, "actions[0].target: is required"},
+		"disabled, with a target": {
+			[]chats.Action{with(func(a *chats.Action) { a.Disabled = true })}, "actions[0].disabled",
+		},
+		"disabled, once": {
+			[]chats.Action{{Name: link.Name, Disabled: true, Once: true}}, "actions[0].disabled",
+		},
+		"disabled, without a name": {[]chats.Action{{Disabled: true}}, "actions[0].name"},
+		"an unknown target":        {[]chats.Action{named(chats.ActionTarget{Type: "rocket"})}, "actions[0].target: unknown"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			err := send(t, chats.SendParams{Body: "x", Actions: tc.actions, Actor: chats.Actor{User: bot, Bot: true}})
@@ -349,6 +357,50 @@ func TestInstance_EditMessage_actions(t *testing.T) {
 		saved(m, id, "x", before, []byte(voice+"}"))
 		_, err := i.EditMessage(t.Context(), ws, c.id, id, chats.EditParams{Actions: []chats.Action{}}, author)
 		require.NoError(t, err)
+	})
+
+	t.Run("replaced by a disabled one", func(t *testing.T) {
+		i, m := getInstance(t)
+		id := types.NewIDV7Random()
+		after := []byte(`{"actions":[{"name":{"en_US":"Thanks"},"style":"info","disabled":true}]}`)
+		begin(t, m, id, payloadOf(t, old))
+		expectIntegrationOf(m, ws, bot, hearing(), nil)
+		saved(m, id, "x", payloadOf(t, old), after)
+		_, err := i.EditMessage(t.Context(), ws, c.id, id, chats.EditParams{Actions: []chats.Action{{
+			Name: integrations.LocalizedText{"en_US": "Thanks"}, Style: chats.ActionStyleInfo, Disabled: true,
+		}}}, author)
+		require.NoError(t, err)
+	})
+
+	t.Run("one used stays used, unless its key changes", func(t *testing.T) {
+		once := callback("once")
+		once.Once = true
+		used := once
+		used.Used = &chats.ActionUse{By: types.NewIDV7Random(), At: time.Now().UTC()}
+		renamed := once
+		renamed.Name = integrations.LocalizedText{"en_US": "Again"}
+		kept := renamed
+		kept.Used = used.Used
+		other := once
+		other.Target.Key = "other"
+		always := callback("once")
+		for name, tc := range map[string]struct{ given, stored chats.Action }{
+			"the same key":       {renamed, kept},
+			"another key":        {other, other},
+			"no longer once":     {always, always},
+			"used is not theirs": {func() chats.Action { a := other; a.Used = used.Used; return a }(), other},
+		} {
+			t.Run(name, func(t *testing.T) {
+				i, m := getInstance(t)
+				id := types.NewIDV7Random()
+				begin(t, m, id, payloadOf(t, used))
+				expectIntegrationOf(m, ws, bot, hearing(), nil)
+				saved(m, id, "x", payloadOf(t, used), payloadOf(t, tc.stored))
+				_, err := i.EditMessage(t.Context(), ws, c.id, id,
+					chats.EditParams{Actions: []chats.Action{tc.given}}, author)
+				require.NoError(t, err)
+			})
+		}
 	})
 
 	t.Run("the same ones change nothing", func(t *testing.T) {

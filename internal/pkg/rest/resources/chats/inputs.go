@@ -184,11 +184,12 @@ type VoiceInput struct {
 
 // ActionInput is a button under a bot's message.
 type ActionInput struct {
-	Name      map[string]string `description:"What the button shows, by locale, en_US required: up to 64 characters each"                                               json:"name"                 validate:"required,max=100"`
-	Style     string            `description:"How it looks: primary, danger or info; plain when absent"                                                                 json:"style,omitempty"      validate:"omitempty,oneof=primary danger info"`
-	Target    ActionTargetInput `description:"What it does"                                                                                                             json:"target"               validate:"required"`
-	ExpiresAt *time.Time        `description:"When it stops working; never when absent"                                                                                 json:"expires_at,omitempty"`
-	Once      bool              `description:"For a callback or a form: it works for the first person who uses it (or completes the form) only, and then shows who did" json:"once,omitempty"`
+	Name      map[string]string  `description:"What the button shows, by locale, en_US required: up to 64 characters each"                                               json:"name"                 validate:"required,max=100"`
+	Style     string             `description:"How it looks: primary, danger or info; plain when absent"                                                                 json:"style,omitempty"      validate:"omitempty,oneof=primary danger info"`
+	Target    *ActionTargetInput `description:"What it does: required, unless disabled"                                                                                  json:"target,omitempty"     validate:"omitempty"`
+	Disabled  bool               `description:"Only shows the name, greyed out, and does nothing: without target, expires_at nor once"                                   json:"disabled,omitempty"`
+	ExpiresAt *time.Time         `description:"When it stops working; never when absent"                                                                                 json:"expires_at,omitempty"`
+	Once      bool               `description:"For a callback or a form: it works for the first person who uses it (or completes the form) only, and then shows who did" json:"once,omitempty"`
 }
 
 // ActionTargetInput is what a button does.

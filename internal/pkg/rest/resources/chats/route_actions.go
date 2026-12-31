@@ -55,16 +55,19 @@ func messageActions(in []ActionInput) []module.Action {
 	}
 	out := make([]module.Action, 0, len(in))
 	for _, a := range in {
-		out = append(out, module.Action{
-			Name:  integrations.LocalizedText(a.Name),
-			Style: module.ActionStyle(a.Style),
-			Target: module.ActionTarget{
-				Type: module.ActionTargetType(a.Target.Type), ID: a.Target.ID, URL: a.Target.URL, Key: a.Target.Key,
-				RawForm: a.Target.Form,
-			},
+		action := module.Action{
+			Name:      integrations.LocalizedText(a.Name),
+			Style:     module.ActionStyle(a.Style),
+			Disabled:  a.Disabled,
 			ExpiresAt: a.ExpiresAt,
 			Once:      a.Once,
-		})
+		}
+		if t := a.Target; t != nil {
+			action.Target = module.ActionTarget{
+				Type: module.ActionTargetType(t.Type), ID: t.ID, URL: t.URL, Key: t.Key, RawForm: t.Form,
+			}
+		}
+		out = append(out, action)
 	}
 	return out
 }

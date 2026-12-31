@@ -166,6 +166,10 @@ func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 		Actions []any  `json:"actions"`
 	}
 	_ = json.Unmarshal(s.record(r, "message_edit"), &in)
+	if problems := buttonProblems(in.Actions); len(problems) > 0 {
+		writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", problems...)
+		return
+	}
 	s.mtx.Lock()
 	m := s.messages[r.PathValue("message")]
 	found := m != nil && m["chat"] == r.PathValue("id")
@@ -175,6 +179,7 @@ func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 			m["body"] = in.Body
 		}
 		if in.Actions != nil {
+			keepUsed(m, in.Actions)
 			setActions(m, in.Actions)
 		}
 		m["edited_at"] = time.Now().UTC()

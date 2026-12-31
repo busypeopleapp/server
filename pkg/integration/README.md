@@ -336,9 +336,36 @@ bot.OnMessageAction(func(ctx context.Context, e *integration.MessageActionEvent)
 | `OpenForm`                                                     | Opens a [form](#forms) in BusyPeople                                                                    |
 
 - `Name` is per locale, `en_US` required, 64 characters each: everyone sees theirs. `Style` is `ActionPrimary`, `ActionDanger`, `ActionInfo` or nothing.
+- `Disabled` only shows the name, greyed out, without a target: see [below](#changing-the-buttons).
 - `ExpiresAt` ends an action. `Once` lets a callback work for one person (a form, for the first who completes it): the server then shows who used it.
 - The server refuses the message when an action is wrong or opens what the bot does not see: `APIError.Details` lists why.
 - A server older than the actions posts the message without them: `len(msg.Actions()) == 0` tells it, to put a link in the text instead (`EditMessage`).
+
+### Changing the buttons
+
+`EditMessage` changes the buttons of a message at any time, for everyone in the chat. To say that a form was filled in, put a disabled button in its place once the form is done:
+
+```go
+bot.OnForm("refuse", func(ctx context.Context, e *integration.FormEvent) error {
+	refuse(e.Context, e.Actor.ID, e.Values.String("reason"))
+	if err := e.Done(ctx, forms.Text{"en_US": "Refused"}); err != nil {
+		return err
+	}
+	_, err := e.Client().EditMessage(ctx, e.Chat, e.Message, integration.MessageEdit{
+		Actions: []integration.Action{{
+			Name:     map[string]string{"en_US": "Form filled, thanks", "fr_FR": "Formulaire rempli, merci"},
+			Disabled: true,
+		}},
+	})
+	return err
+})
+```
+
+- **`Actions` replaces them all:** give again those to keep. Nil keeps them as they are, an empty list removes them.
+- **After the last step only:** once its button is gone, a form can no longer be submitted, by its person nor by the others who have it open. When each person must fill it in, leave the button.
+- **`Once` may be enough:** the server disables the button and shows who used it, without an edit. It stays used when you give it again with the same key; give it another key to make it work again.
+- **Only the text changes** with a `Body` and no `Actions`.
+- A server older than `Disabled` refuses it (`APIError`, 422): remove the button instead. An older app does not show it.
 
 ## Forms
 

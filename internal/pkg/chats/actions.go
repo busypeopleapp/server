@@ -105,9 +105,12 @@ const (
 type Action struct {
 	// Name is what it shows, by locale, en_US required: a message is sent
 	// to everyone at once, so clients choose the language.
-	Name   integrations.LocalizedText `json:"name"`
-	Style  ActionStyle                `json:"style,omitempty"`
-	Target ActionTarget               `json:"target"`
+	Name  integrations.LocalizedText `json:"name"`
+	Style ActionStyle                `json:"style,omitempty"`
+	// Target is what it does; none when Disabled.
+	Target ActionTarget `json:"target,omitzero"`
+	// Disabled only shows the name: the button does nothing.
+	Disabled bool `json:"disabled,omitempty"`
 	// ExpiresAt is when it stops working; nil for never.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	// Once makes a callback work for the first person who uses it only, and
@@ -369,6 +372,7 @@ func (i *Instance) replaceActions(
 	if err != nil {
 		return nil, false, err
 	}
+	keepUsed(payload.Actions, actions)
 	if sameActions(payload.Actions, actions) {
 		return row.Payload, false, nil
 	}
@@ -556,6 +560,12 @@ func cleanAction(a Action, field string, now time.Time) (Action, []string) {
 	default:
 		problems = append(problems, field+".style: primary, danger or info")
 	}
+	if a.Disabled {
+		if a.Target.Type != "" || a.ExpiresAt != nil || a.Once {
+			problems = append(problems, field+".disabled: takes no target, expires_at nor once")
+		}
+		return Action{Name: name, Style: a.Style, Disabled: true}, problems
+	}
 	clean := Action{Name: name, Style: a.Style, Once: a.Once}
 	if a.ExpiresAt != nil {
 		clean.ExpiresAt = new(a.ExpiresAt.UTC())
@@ -603,10 +613,29 @@ func cleanTarget(t ActionTarget) (ActionTarget, string) {
 		}
 		out.Key = t.Key
 	case ActionSettings, ActionIntegration, ActionReminders:
+	case "":
+		return out, "is required, unless the action is disabled"
 	default:
 		return out, "unknown type"
 	}
 	return out, ""
+}
+
+// keepUsed marks as used the actions that replace others when they work once
+// and were used already: the same callback or form, by its key.
+func keepUsed(before, after []Action) {
+	for n := range after {
+		a := &after[n]
+		if !a.Once {
+			continue
+		}
+		idx := slices.IndexFunc(before, func(b Action) bool {
+			return b.Used != nil && b.Target.Type == a.Target.Type && b.Target.Key == a.Target.Key
+		})
+		if idx >= 0 {
+			a.Used = before[idx].Used
+		}
+	}
 }
 
 // sameActions tells whether actions are those a message has already.

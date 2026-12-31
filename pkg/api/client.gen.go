@@ -6545,6 +6545,9 @@ type CallsrestICEServerOutput struct {
 
 // ChatsActionInput defines model for chatsActionInput.
 type ChatsActionInput struct {
+	// Disabled Only shows the name, greyed out, and does nothing: without target, expires_at nor once
+	Disabled *bool `json:"disabled,omitempty"`
+
 	// ExpiresAt When it stops working; never when absent
 	ExpiresAt *time.Time `json:"expires_at"`
 
@@ -6557,8 +6560,8 @@ type ChatsActionInput struct {
 	// Style How it looks: primary, danger or info; plain when absent
 	Style *ChatsActionInputStyle `json:"style,omitempty"`
 
-	// Target What it does
-	Target struct {
+	// Target What it does: required, unless disabled
+	Target *struct {
 		// Form The first form, up to 8 KiB, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol); the integration is asked for it (form.opened) when absent
 		Form *map[string]any `json:"form,omitempty"`
 
@@ -7143,7 +7146,7 @@ type ChatsMessageHistoryOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -7260,7 +7263,7 @@ type ChatsMessageOutput struct {
 	// Mentions Members mentioned
 	Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once
+	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 	Payload *map[string]any `json:"payload,omitempty"`
 
 	// Pinned Whether the message is pinned
@@ -7465,7 +7468,7 @@ type ChatsPinOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -7888,7 +7891,7 @@ type ChatsSearchResultOutput struct {
 	// Mentions Members mentioned
 	Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once
+	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 	Payload *map[string]any `json:"payload,omitempty"`
 
 	// Pinned Whether the message is pinned
@@ -8045,7 +8048,7 @@ type ChatsThreadOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned

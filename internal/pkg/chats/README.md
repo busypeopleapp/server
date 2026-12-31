@@ -85,6 +85,7 @@ The bot of an integration may put up to 5 buttons under its messages (`SendParam
 | `name`       | What the button shows, by locale (`en_US` required, 64 characters each). A live event is the same for everyone, so all the languages are sent and the client chooses |
 | `style`      | `primary`, `danger` or `info`; plain when absent                                                                                                                     |
 | `target`     | What it does, below                                                                                                                                                  |
+| `disabled`   | The button only shows its name, greyed out: no `target`, `expires_at` nor `once`. To say what happened in place of a button ("Form filled, thanks")                  |
 | `expires_at` | When it stops working. Clients stop showing it as usable; the server refuses a callback used later                                                                   |
 | `once`       | For a callback: it works for the first person who uses it only. For a form: for the first who completes it                                                           |
 | `used`       | `{by, at}`: who used a callback or a form that works once, set by the server                                                                                         |
@@ -100,7 +101,7 @@ The bot of an integration may put up to 5 buttons under its messages (`SendParam
 | `form`                                     | Opens a [form](#forms)                                               | `key`, as for a callback, and `form.submitted` in the manifest's events. `form`: the first form, 8 KiB at most; without it, `form.opened` too |
 
 - **Checks.** `Send` and `EditMessage` refuse wrong actions with an `*InvalidActionsError` listing what is wrong, and those of anyone but a bot with `ErrActionsNotAllowed`. An action gives no access: someone who may not see its item gets the usual "not found".
-- **Editing.** `EditParams.Actions` replaces them: nil keeps them, an empty list removes them. The text may stay as it is. A callback given again works again.
+- **Editing.** `EditParams.Actions` replaces them: nil keeps them, an empty list removes them. The text may stay as it is. A callback or a form that works once stays used when it is given again with its key; another key makes it work again.
 - **Callbacks.** `UseAction`, for the members of the chat, tells the bot who used it, through [integrationevents](../integrationevents/README.md). One that works once is marked as used in the same transaction (`message.updated`): of two people at once, the second gets `ErrActionOver`. It answers `ErrActionUnheard` when the integration is removed, not set up, off, or no longer asks for the event. Bots use none (`ErrForbidden`).
 - **Events** are found by the [calendars](../calendars/README.md), which use this package: they register with `SetEventLocator`.
 

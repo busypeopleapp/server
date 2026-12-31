@@ -253,3 +253,43 @@ func TestAnswerForm_invalid(t *testing.T) {
 		t.Errorf("a wrong button answered %v", err)
 	}
 }
+
+// A bot replaces the button of a form once it is done.
+func TestOnForm_buttonChanged(t *testing.T) {
+	action := askButton(askForm())
+	action.Once = true
+	thanks := integration.Action{Name: map[string]string{"en_US": "Form filled, thanks"}, Disabled: true}
+	got := make(chan []integration.Action, 2)
+	b := newFormBot(t, action, func(ctx context.Context, e *integration.FormEvent) error {
+		if err := e.Done(ctx, nil); err != nil {
+			return err
+		}
+		for _, with := range []integration.Action{action, thanks} {
+			msg, err := e.Client().EditMessage(ctx, e.Chat, e.Message,
+				integration.MessageEdit{Actions: []integration.Action{with}})
+			if err != nil {
+				return err
+			}
+			got <- msg.Actions()
+		}
+		return nil
+	})
+	form, _, err := b.fake.OpenForm(b.in, b.alice, b.message, "ask")
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload, err := b.fake.SubmitForm(form, "ok", map[string]any{"name": "Ann"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.deliver(t, payload)
+	if again := <-got; len(again) != 1 || again[0].Used == nil || again[0].Used.By != b.alice {
+		t.Fatalf("given again, the button is %+v", again)
+	}
+	if after := <-got; len(after) != 1 || !after[0].Disabled || after[0].Name["en_US"] != "Form filled, thanks" {
+		t.Fatalf("the button became %+v", after)
+	}
+	if _, _, err = b.fake.OpenForm(b.in, b.alice, b.message, "ask"); !errors.Is(err, integrationtest.ErrNoFormButton) {
+		t.Fatalf("the disabled button answered %v", err)
+	}
+}

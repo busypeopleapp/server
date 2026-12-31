@@ -298,6 +298,7 @@ func Test_ReadMessages_buttons(t *testing.T) {
 		{Name: name, Target: chats.ActionTarget{Type: chats.ActionForm, Key: "once"}, Once: true,
 			Used: &chats.ActionUse{By: userID, At: past}},
 		{Name: name, Target: chats.ActionTarget{Type: chats.ActionTask, ID: &task, Number: 12}},
+		{Name: name, Disabled: true},
 		{Name: name, Target: chats.ActionTarget{Type: chats.ActionSettings}},
 	}})
 	require.NoError(t, err)
@@ -317,16 +318,17 @@ func Test_ReadMessages_buttons(t *testing.T) {
 		require.False(t, res.IsError, toolText(res))
 		got := out.Messages[0].Buttons
 		if admin {
-			require.Len(t, got, 5)
-			assert.Equal(t, "settings", got[4].Does)
+			require.Len(t, got, 6)
+			assert.Equal(t, "settings", got[5].Does)
 			continue
 		}
-		require.Len(t, got, 4, "the settings are for admins")
+		require.Len(t, got, 5, "the settings are for admins")
 		assert.Equal(t, mcp.Button{Name: "Refuser", Does: "form", Key: "refuse", State: mcp.ButtonUsable}, got[0])
 		assert.Equal(t, mcp.ButtonExpired, got[1].State)
 		assert.Equal(t, mcp.ButtonUsed, got[2].State)
 		assert.Equal(t, userID.String(), got[2].UsedBy.ID)
 		assert.Equal(t, int64(12), got[3].Number)
 		assert.Equal(t, task.String(), got[3].ID)
+		assert.Equal(t, mcp.Button{Name: "Refuser", State: mcp.ButtonDisabled}, got[4])
 	}
 }

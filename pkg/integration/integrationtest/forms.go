@@ -226,6 +226,34 @@ type button struct {
 	raw map[string]any
 }
 
+// keepUsed marks as used the buttons that replace others when they work once
+// and were used already, as the server does.
+func keepUsed(message map[string]any, actions []any) {
+	payload, _ := message["payload"].(map[string]any)
+	before, _ := payload["actions"].([]any)
+	id := func(one any) (map[string]any, string) {
+		a, _ := one.(map[string]any)
+		target, _ := a["target"].(map[string]any)
+		return a, fmt.Sprint(target["type"], " ", target["key"])
+	}
+	used := map[string]any{}
+	for _, one := range before {
+		if a, key := id(one); a["used"] != nil {
+			used[key] = a["used"]
+		}
+	}
+	for _, one := range actions {
+		a, key := id(one)
+		if a == nil {
+			continue
+		}
+		delete(a, "used")
+		if a["once"] == true && used[key] != nil {
+			a["used"] = used[key]
+		}
+	}
+}
+
 // formButton finds a button of a message that opens a form, not used.
 func formButton(message map[string]any, key string) *button {
 	payload, _ := message["payload"].(map[string]any)
@@ -244,11 +272,15 @@ func formButton(message map[string]any, key string) *button {
 	return nil
 }
 
-// buttonProblems tells what is wrong with the forms of the buttons posted.
+// buttonProblems tells what is wrong with the buttons posted: their forms,
+// and what the disabled ones have.
 func buttonProblems(actions any) []string {
 	raw, _ := json.Marshal(actions) //nolint:errchkjson // decoded from JSON
 	var list []struct {
-		Target struct {
+		Disabled  bool `json:"disabled"`
+		Once      bool `json:"once"`
+		ExpiresAt any  `json:"expires_at"`
+		Target    struct {
 			Type string          `json:"type"`
 			Form json.RawMessage `json:"form"`
 		} `json:"target"`
@@ -256,6 +288,15 @@ func buttonProblems(actions any) []string {
 	_ = json.Unmarshal(raw, &list)
 	var problems []string
 	for n, a := range list {
+		switch {
+		case a.Disabled && (a.Target.Type != "" || a.Once || a.ExpiresAt != nil):
+			problems = append(problems, fmt.Sprintf("actions[%d].disabled: takes no target, expires_at nor once", n))
+			continue
+		case !a.Disabled && a.Target.Type == "":
+			problems = append(problems,
+				fmt.Sprintf("actions[%d].target: is required, unless the action is disabled", n))
+			continue
+		}
 		if a.Target.Type != "form" || len(a.Target.Form) == 0 {
 			continue
 		}

@@ -24383,7 +24383,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                 thread_root:
                     type: string
                     format: uuid
@@ -24944,7 +24944,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                 thread_root:
                     type: string
                     format: uuid
@@ -25155,7 +25155,11 @@ components:
                             description: The first form, up to 8 KiB, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol); the integration is asked for it (form.opened) when absent
                     required:
                         - type
-                    description: What it does
+                    description: 'What it does: required, unless disabled'
+                    nullable: true
+                disabled:
+                    type: boolean
+                    description: 'Only shows the name, greyed out, and does nothing: without target, expires_at nor once'
                 expires_at:
                     type: string
                     format: date-time
@@ -25166,7 +25170,6 @@ components:
                     description: 'For a callback or a form: it works for the first person who uses it (or completes the form) only, and then shows who did'
             required:
                 - name
-                - target
         chatsPostMessageInput:
             type: object
             properties:
@@ -25512,7 +25515,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -25770,7 +25773,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -26042,7 +26045,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                         thread_root:
                             type: string
                             format: uuid

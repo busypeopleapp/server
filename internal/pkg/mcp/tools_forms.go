@@ -27,20 +27,21 @@ const FormAnswerWait = 20 * time.Second
 
 // The states of a [Button].
 const (
-	ButtonUsable  = "usable"
-	ButtonExpired = "expired"
-	ButtonUsed    = "used"
+	ButtonUsable   = "usable"
+	ButtonExpired  = "expired"
+	ButtonUsed     = "used"
+	ButtonDisabled = "disabled"
 )
 
 // Button is a button under a message of an integration's bot.
 type Button struct {
 	Name      string     `json:"name"`
-	Does      string     `json:"does"                 jsonschema:"form: opens a form, which open_form does; callback: tells the bot, which only a person can do, in BusyPeople; url, page, task, chat, event, project, reminders, settings or integration: opens that"`
+	Does      string     `json:"does,omitempty"       jsonschema:"form: opens a form, which open_form does; callback: tells the bot, which only a person can do, in BusyPeople; url, page, task, chat, event, project, reminders, settings or integration: opens that"`
 	Key       string     `json:"key,omitempty"        jsonschema:"names a form button, for open_form, or a callback"`
 	ID        string     `json:"id,omitempty"         jsonschema:"the id of the item it opens"`
 	Number    int64      `json:"number,omitempty"     jsonschema:"the number of the task it opens"`
 	URL       string     `json:"url,omitempty"`
-	State     string     `json:"state"                jsonschema:"usable, expired or used (it works once)"`
+	State     string     `json:"state"                jsonschema:"usable, expired, used (it works once) or disabled (it only shows its name)"`
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	UsedBy    *UserRef   `json:"used_by,omitempty"`
 }
@@ -350,6 +351,8 @@ func buttonsOut(ctx context.Context, m chats.Message, people *people) []Button {
 			ExpiresAt: a.ExpiresAt,
 		}
 		switch {
+		case a.Disabled:
+			b.State = ButtonDisabled
 		case a.Used != nil:
 			b.State, b.UsedBy = ButtonUsed, new(people.ref(ctx, a.Used.By))
 		case a.ExpiresAt != nil && !a.ExpiresAt.After(time.Now()):
