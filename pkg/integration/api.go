@@ -90,6 +90,22 @@ func (c *Client) OpenDirectChat(ctx context.Context, user string) (*Chat, error)
 	return out, nil
 }
 
+// OpenTopic opens the topic of a task, its chat, creating it the first time,
+// and makes the bot a member (chats:write and tasks:read): post in it with
+// [Client.PostMessage], with buttons if needed. It is [ErrNotFound] for a
+// task the bot does not see. The topic of a task that is completed or
+// archived is read-only ([Chat.State]).
+func (c *Client) OpenTopic(ctx context.Context, task string) (*Chat, error) {
+	in := struct {
+		Task string `json:"task"`
+	}{task}
+	out := &Chat{}
+	if err := c.Do(ctx, http.MethodPost, "/chats/topics", in, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CommentTask comments on a task (tasks:write): a reply in a thread, or
 // a new thread when thread is empty. text is plain text with <@user id>
 // mentions ([CommentDoc]).

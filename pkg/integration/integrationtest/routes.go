@@ -219,6 +219,33 @@ func (s *Server) serveDirect(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// serveTopic opens the topic of a task.
+func (s *Server) serveTopic(w http.ResponseWriter, r *http.Request) {
+	const scope = "tasks:read"
+	if !grants(caller(r).Scopes, scope) {
+		writeError(w, http.StatusForbidden, "IntegrationScope", scope)
+		return
+	}
+	var in struct {
+		Task string `json:"task"`
+	}
+	_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&in)
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	t := s.tasks[in.Task]
+	if t == nil {
+		writeError(w, http.StatusNotFound, "NotFound")
+		return
+	}
+	if s.topics[in.Task] == "" {
+		s.topics[in.Task] = NewID()
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"id": s.topics[in.Task], "kind": "topic", "visibility": "closed", "state": "open",
+		"name": fmt.Sprintf("#%v %v", t["number"], t["name"]), "created_at": time.Now().UTC(),
+	})
+}
+
 // serveThread records a comment opening a thread, and answers the
 // thread.
 func (s *Server) serveThread(kind string) http.HandlerFunc {

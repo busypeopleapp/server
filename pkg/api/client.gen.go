@@ -22038,7 +22038,9 @@ type ClientInterface interface {
 
 	// ChatsTopicsPostWithBody Open a task topic
 	//
-	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22047,7 +22049,9 @@ type ClientInterface interface {
 
 	// ChatsTopicsPost Open a task topic
 	//
-	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -28882,7 +28886,9 @@ func (c *Client) ChatsSyncGet(ctx context.Context, params *ChatsSyncGetParams, r
 
 // ChatsTopicsPostWithBody Open a task topic
 //
-// # Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type.
 //
@@ -28901,7 +28907,9 @@ func (c *Client) ChatsTopicsPostWithBody(ctx context.Context, params *ChatsTopic
 
 // ChatsTopicsPost Open a task topic
 //
-// # Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -71111,7 +71119,9 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsTopicsPostWithBodyWithResponse Open a task topic
 	//
-	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -71120,7 +71130,9 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsTopicsPostWithResponse Open a task topic
 	//
-	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -129804,7 +129816,9 @@ func (c *ClientWithResponses) ChatsSyncGetWithResponse(ctx context.Context, para
 
 // ChatsTopicsPostWithBodyWithResponse Open a task topic
 //
-// # Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -129819,7 +129833,9 @@ func (c *ClientWithResponses) ChatsTopicsPostWithBodyWithResponse(ctx context.Co
 
 // ChatsTopicsPostWithResponse Open a task topic
 //
-// # Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

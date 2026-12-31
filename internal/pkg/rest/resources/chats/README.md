@@ -132,6 +132,9 @@ Integration tokens reach these routes only, as the integration's bot (see [Integ
 | POST   | `/chats/{id}/join`                                    | `chats:write` |
 | POST   | `/chats/{id}/leave`                                   | `chats:write` |
 | POST   | `/chats/direct`                                       | `chats:write` |
+| POST   | `/chats/topics`                                       | `chats:write` |
+
+`POST /chats/topics` also needs `tasks:read`, which its handler checks: the bot opens the topic of a task it sees, and is then a member of it. In a private project, that takes being a member of the project.
 
 ## Dependencies
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 19:37+0100\n"
+"POT-Creation-Date: 2026-12-31 07:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -7256,7 +7256,7 @@ msgstr ""
 msgid "Open a long session (remember me), like long when signing in"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_topics.go:33
+#: internal/pkg/rest/resources/chats/route_topics.go:40
 msgid "Open a task topic"
 msgstr ""
 
@@ -8842,8 +8842,8 @@ msgstr ""
 msgid "Returns the status, review date, reviewers and labels of a page. Needs the view level."
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_topics.go:34
-msgid "Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member"
+#: internal/pkg/rest/resources/chats/route_topics.go:41
+msgid "Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too"
 msgstr ""
 
 #: internal/pkg/rest/resources/monitoring/route_version_get.go:29
@@ -12440,7 +12440,7 @@ msgstr ""
 msgid "The task's status right after the change; null: todo"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_topics.go:32
+#: internal/pkg/rest/resources/chats/route_topics.go:39
 msgid "The task's topic"
 msgstr ""
 

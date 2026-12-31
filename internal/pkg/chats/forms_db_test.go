@@ -17,10 +17,12 @@ import (
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/integrationevents"
 	"busypeople.tech/server/internal/pkg/integrations"
+	"busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/internal/pkg/realtime"
 	"busypeople.tech/server/pkg/integration/forms"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
+	projectsMocks "busypeople.tech/server/testhelpers/mocks/internals/projects"
 	usersMocks "busypeople.tech/server/testhelpers/mocks/internals/users"
 )
 
@@ -339,4 +341,49 @@ func Test_BotForms_ends_SQL(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, repository.ChatFormStateCanceled, f.read(t, form.ID, f.ada).State)
 	})
+}
+
+// A bot opens the topic of a task it sees, and puts a button there.
+func Test_BotOpensTopic_SQL(t *testing.T) {
+	f := newBotForms(t)
+	f.m.workspaceSettings.On("Int", mock.Anything, f.ws, chats.WorkspaceMessageMaxLength).
+		Return(int64(4000), nil).
+		Maybe()
+	project, task := types.NewIDV7Random(), types.NewIDV7Random()
+	for private, member := range map[bool]bool{false: false, true: true} {
+		p := projectsMocks.NewProject(t)
+		p.On("Workspace").Return(f.ws).Maybe()
+		p.On("Private").Return(private).Maybe()
+		p.On("IsMember", mock.Anything, f.minutes).Return(member, nil).Maybe()
+		p.On("IsMember", mock.Anything, f.other).Return(false, nil).Maybe()
+		p.On("IsAdmin", mock.Anything, mock.Anything, mock.Anything).Return(false, nil).Maybe()
+		f.m.projects.ExpectedCalls = nil
+		f.m.projects.On("Get", mock.Anything, project).Return(p, nil)
+		f.m.projects.On("GetTask", mock.Anything, task).Return(projects.Task{
+			ID: task, Number: 12, Project: project, Name: "Ship it",
+			CreatedBy: types.NewNullIDV7FromIDV7(&f.minutes), Assignee: types.NewNullIDV7FromIDV7(&f.ada),
+		}, nil)
+
+		topic, err := f.OpenTopic(t.Context(), f.ws, task, f.bot)
+		require.NoError(t, err)
+		assert.Equal(t, "#12 Ship it", topic.Name)
+		require.NotNil(t, topic.Membership)
+		again, err := f.OpenTopic(t.Context(), f.ws, task, f.bot)
+		require.NoError(t, err)
+		assert.Equal(t, topic.ID, again.ID)
+
+		msg, err := f.Send(t.Context(), f.ws, topic.ID, chats.SendParams{
+			ID: types.NewIDV7Random(), Body: "Ready?", Actor: f.bot,
+			Actions: []chats.Action{formButton("ready", nil)},
+		})
+		require.NoError(t, err)
+		_, created, err := f.OpenForm(t.Context(), f.ws, topic.ID, msg.ID, "ready", chats.Actor{User: f.ada})
+		require.NoError(t, err, "the assignee is in the topic")
+		assert.True(t, created)
+
+		if private {
+			_, err = f.OpenTopic(t.Context(), f.ws, task, chats.Actor{User: f.other, Bot: true})
+			require.ErrorIs(t, err, chats.ErrNoSuchTask)
+		}
+	}
 }

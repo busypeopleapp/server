@@ -147,7 +147,7 @@ A message sent with an AI app through MCP (see [viaapp](../viaapp/README.md)) st
 
 ## Topics
 
-A topic is the chat of a task (`subject_type` `task`, unique per task). `OpenTopic` returns it, creating it the first time with the task's creator and assignee, and makes the actor a member; anyone who can see the task may (members of a private project, workspace admins, anyone for a public project), others get `ErrNoSuchTask`. Project admins are added as topic admins.
+A topic is the chat of a task (`subject_type` `task`, unique per task). `OpenTopic` returns it, creating it the first time with the task's creator and assignee, and makes the actor a member; anyone who can see the task may (members of a private project, workspace admins, anyone for a public project), others get `ErrNoSuchTask`. The bot of an integration does it as any member, to put [buttons](#actions) on a task it created for example. Project admins are added as topic admins.
 
 Once-only handlers on `ChannelNormal` keep topics in line with their task:
 

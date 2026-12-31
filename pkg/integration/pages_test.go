@@ -151,6 +151,43 @@ func TestDirectChat(t *testing.T) {
 	}
 }
 
+// TestOpenTopic opens the topic of a task, and puts a form on a button there.
+func TestOpenTopic(t *testing.T) {
+	b := newFormBotWith(t, []string{"chats:write", "tasks:write"}, askButton(askForm()), nil)
+	c, err := b.bot.Client(t.Context(), b.in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	task, _ := b.fake.AddTask(integrationtest.NewID(), "Ship it")["id"].(string)
+	var chat *integration.Chat
+	for range 2 {
+		if chat, err = c.OpenTopic(t.Context(), task); err != nil || chat.Kind != "topic" ||
+			chat.Name != "#1 Ship it" || chat.ID != b.fake.Topic(task) {
+			t.Fatalf("OpenTopic answered %+v, %v", chat, err)
+		}
+	}
+	msg, err := c.PostMessage(t.Context(), chat.ID, integration.NewMessage{
+		Body: "Done?", Actions: []integration.Action{askButton(askForm())},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = b.fake.OpenForm(b.in, b.alice, msg.ID, "ask"); err != nil {
+		t.Errorf("the button of the topic does not open its form: %v", err)
+	}
+	if _, err = c.OpenTopic(t.Context(), integrationtest.NewID()); !errors.Is(err, integration.ErrNotFound) {
+		t.Errorf("the topic of an unknown task answered %v", err)
+	}
+
+	b = newFormBot(t, askButton(askForm()), nil)
+	if c, err = b.bot.Client(t.Context(), b.in); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = c.OpenTopic(t.Context(), task); !errors.Is(err, integration.ErrScope) {
+		t.Errorf("without reading tasks, OpenTopic answered %v", err)
+	}
+}
+
 func TestPageApprovedAndURL(t *testing.T) {
 	fake := integrationtest.NewServer()
 	defer fake.Close()

@@ -2577,7 +2577,10 @@ paths:
             tags:
                 - chats
             summary: Open a task topic
-            description: Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+            description: |-
+                Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+
+                Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
             operationId: chats-topics-post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -2608,6 +2611,7 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
+            x-integration-scope: chats:write
     /chats/{id}:
         get:
             tags:

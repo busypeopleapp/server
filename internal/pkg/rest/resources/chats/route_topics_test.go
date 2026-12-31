@@ -9,6 +9,7 @@ import (
 
 	module "busypeople.tech/server/internal/pkg/chats"
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/rest/resources/chats"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
 	"busypeople.tech/server/pkg/types"
@@ -38,5 +39,20 @@ func Test_Resource_HandlePostTopic(t *testing.T) {
 			AuthenticatedWorkspaceUser: wsUser(t, ws, me, false), Task: task,
 		})
 		assert.Equal(t, resterrors.NotFound, restType(t, err))
+	})
+
+	t.Run("an integration needs to read tasks too", func(t *testing.T) {
+		r, m := getInstance(t)
+		in := chats.PostTopicInput{AuthenticatedWorkspaceUser: wsUser(t, ws, me, false), Task: task}
+		with := func(scopes ...integrations.Scope) error {
+			ctx := integrations.WithAccess(t.Context(), integrations.Access{Scopes: scopes})
+			_, err := r.HandlePostTopic(ctx, in)
+			return err
+		}
+		assert.Equal(t, resterrors.IntegrationScope, restType(t, with(integrations.ScopeChatsWrite)))
+		m.EXPECT().OpenTopic(mock.Anything, ws, task, mock.Anything).
+			Return(module.ChatWithMember{ID: id, Kind: repository.ChatKindTopic}, nil).Twice()
+		require.NoError(t, with(integrations.ScopeChatsWrite, integrations.ScopeTasksRead))
+		require.NoError(t, with(integrations.ScopeChatsWrite, integrations.ScopeTasksWrite))
 	})
 }

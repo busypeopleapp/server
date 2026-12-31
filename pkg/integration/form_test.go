@@ -52,10 +52,20 @@ func newFormBot(
 	fn func(ctx context.Context, e *integration.FormEvent) error,
 ) *formBot {
 	t.Helper()
+	return newFormBotWith(t, []string{"chats:write"}, action, fn)
+}
+
+func newFormBotWith(
+	t *testing.T,
+	scopes []string,
+	action integration.Action,
+	fn func(ctx context.Context, e *integration.FormEvent) error,
+) *formBot {
+	t.Helper()
 	fake := integrationtest.NewServer()
 	t.Cleanup(fake.Close)
 	store := integration.NewMemoryStore()
-	in := fake.AddInstallation("Bot", []string{"chats:write"}, []string{"form.opened", "form.submitted"})
+	in := fake.AddInstallation("Bot", scopes, []string{"form.opened", "form.submitted"})
 	if err := store.Save(t.Context(), exchange(t, fake, in.ID)); err != nil {
 		t.Fatal(err)
 	}
