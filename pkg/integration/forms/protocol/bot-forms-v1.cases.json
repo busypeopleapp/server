@@ -1,0 +1,7189 @@
+{
+  "forms": [
+    {
+      "name": "one input",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "only buttons",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "every type",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "text",
+                "label": {
+                  "en_US": "Text"
+                }
+              },
+              {
+                "type": "multiline",
+                "id": "multiline",
+                "label": {
+                  "en_US": "Multiline"
+                }
+              },
+              {
+                "type": "email",
+                "id": "email",
+                "label": {
+                  "en_US": "Email"
+                }
+              },
+              {
+                "type": "url",
+                "id": "url",
+                "label": {
+                  "en_US": "Url"
+                }
+              },
+              {
+                "type": "phone",
+                "id": "phone",
+                "label": {
+                  "en_US": "Phone"
+                }
+              },
+              {
+                "type": "number",
+                "id": "number",
+                "label": {
+                  "en_US": "Number"
+                }
+              },
+              {
+                "type": "checkbox",
+                "id": "checkbox",
+                "label": {
+                  "en_US": "Checkbox"
+                }
+              },
+              {
+                "type": "switch",
+                "id": "switch",
+                "label": {
+                  "en_US": "Switch"
+                }
+              },
+              {
+                "type": "date",
+                "id": "date",
+                "label": {
+                  "en_US": "Date"
+                }
+              },
+              {
+                "type": "time",
+                "id": "time",
+                "label": {
+                  "en_US": "Time"
+                }
+              },
+              {
+                "type": "datetime",
+                "id": "datetime",
+                "label": {
+                  "en_US": "Datetime"
+                }
+              },
+              {
+                "type": "member",
+                "id": "member",
+                "label": {
+                  "en_US": "Member"
+                }
+              },
+              {
+                "type": "chat",
+                "id": "chat",
+                "label": {
+                  "en_US": "Chat"
+                }
+              },
+              {
+                "type": "project",
+                "id": "project",
+                "label": {
+                  "en_US": "Project"
+                }
+              },
+              {
+                "type": "page",
+                "id": "page",
+                "label": {
+                  "en_US": "Page"
+                }
+              },
+              {
+                "type": "select",
+                "id": "select",
+                "label": {
+                  "en_US": "Select"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "id": "label",
+                "label": {
+                  "en_US": "Label"
+                },
+                "project": "01a2c6da-c897-7ff9-8a02-bb3750c4d388"
+              },
+              {
+                "type": "info",
+                "text": {
+                  "en_US": "**Hello**"
+                },
+                "callout": "tip"
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "a starting value that breaks a rule",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                },
+                "value": "ab",
+                "rules": {
+                  "min_length": 3
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "a condition on an input placed before",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "checkbox",
+                "id": "more",
+                "label": {
+                  "en_US": "More"
+                }
+              },
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                },
+                "visible_if": {
+                  "input": "more",
+                  "equals": true
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "a language nobody knows",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                },
+                "help": {
+                  "en_US": "Help",
+                  "xx_XX": "?"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "another version",
+      "form": {
+        "version": 2,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "version"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "no title",
+      "form": {
+        "version": 1,
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "title"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "no en_US",
+      "form": {
+        "version": 1,
+        "title": {
+          "fr_FR": "Formulaire"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "title"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "a title too long",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "title.en_US"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "unknown field",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                },
+                "requierd": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].requierd"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "a field of another type",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].options"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "a rule of another type",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "n",
+                "label": {
+                  "en_US": "N"
+                },
+                "rules": {
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].rules.min_length"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "a count without multiple",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "s",
+                "label": {
+                  "en_US": "S"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "rules": {
+                  "max_items": 1
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].rules.max_items"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "unknown type",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "password",
+                "id": "secret",
+                "label": {
+                  "en_US": "Secret"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].type"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "a wrong id",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "My name",
+                "label": {
+                  "en_US": "My name"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].id"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "no option",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "s",
+                "label": {
+                  "en_US": "S"
+                },
+                "options": []
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].options"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "a list without multiple",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "s",
+                "label": {
+                  "en_US": "S"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "value": [
+                  "a"
+                ]
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].value"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "a condition without test",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              },
+              {
+                "type": "text",
+                "id": "b",
+                "label": {
+                  "en_US": "B"
+                },
+                "visible_if": {
+                  "input": "a"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[1].visible_if"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "a condition with two tests",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              },
+              {
+                "type": "text",
+                "id": "b",
+                "label": {
+                  "en_US": "B"
+                },
+                "visible_if": {
+                  "input": "a",
+                  "equals": "x",
+                  "filled": true
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[1].visible_if"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "too many groups",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t0",
+                "label": {
+                  "en_US": "T0"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t1",
+                "label": {
+                  "en_US": "T1"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t2",
+                "label": {
+                  "en_US": "T2"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t3",
+                "label": {
+                  "en_US": "T3"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t4",
+                "label": {
+                  "en_US": "T4"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t5",
+                "label": {
+                  "en_US": "T5"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t6",
+                "label": {
+                  "en_US": "T6"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t7",
+                "label": {
+                  "en_US": "T7"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t8",
+                "label": {
+                  "en_US": "T8"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t9",
+                "label": {
+                  "en_US": "T9"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t10",
+                "label": {
+                  "en_US": "T10"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t11",
+                "label": {
+                  "en_US": "T11"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t12",
+                "label": {
+                  "en_US": "T12"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t13",
+                "label": {
+                  "en_US": "T13"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t14",
+                "label": {
+                  "en_US": "T14"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t15",
+                "label": {
+                  "en_US": "T15"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t16",
+                "label": {
+                  "en_US": "T16"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t17",
+                "label": {
+                  "en_US": "T17"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t18",
+                "label": {
+                  "en_US": "T18"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t19",
+                "label": {
+                  "en_US": "T19"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "several problems at once",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "Name",
+                "label": {
+                  "en_US": "Name"
+                }
+              },
+              {
+                "type": "password",
+                "id": "p",
+                "label": {
+                  "en_US": "P"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].id",
+        "groups[0].items[1].type"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "no submit",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "name",
+                "label": {
+                  "en_US": "Name"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "an id used twice",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[1].items[0].id"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "an option twice",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "s",
+                "label": {
+                  "en_US": "S"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].options[1].id"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "collapsed without title",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "collapsed": true,
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].collapsed"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "too many buttons",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "b0",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "b1",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "b2",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "b3",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "b4",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[1].items"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "too many inputs",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t0_0",
+                "label": {
+                  "en_US": "T0_0"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_1",
+                "label": {
+                  "en_US": "T0_1"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_2",
+                "label": {
+                  "en_US": "T0_2"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_3",
+                "label": {
+                  "en_US": "T0_3"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_4",
+                "label": {
+                  "en_US": "T0_4"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_5",
+                "label": {
+                  "en_US": "T0_5"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_6",
+                "label": {
+                  "en_US": "T0_6"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_7",
+                "label": {
+                  "en_US": "T0_7"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_8",
+                "label": {
+                  "en_US": "T0_8"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_9",
+                "label": {
+                  "en_US": "T0_9"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_10",
+                "label": {
+                  "en_US": "T0_10"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_11",
+                "label": {
+                  "en_US": "T0_11"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_12",
+                "label": {
+                  "en_US": "T0_12"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_13",
+                "label": {
+                  "en_US": "T0_13"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_14",
+                "label": {
+                  "en_US": "T0_14"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_15",
+                "label": {
+                  "en_US": "T0_15"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t0_16",
+                "label": {
+                  "en_US": "T0_16"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t1_0",
+                "label": {
+                  "en_US": "T1_0"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_1",
+                "label": {
+                  "en_US": "T1_1"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_2",
+                "label": {
+                  "en_US": "T1_2"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_3",
+                "label": {
+                  "en_US": "T1_3"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_4",
+                "label": {
+                  "en_US": "T1_4"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_5",
+                "label": {
+                  "en_US": "T1_5"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_6",
+                "label": {
+                  "en_US": "T1_6"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_7",
+                "label": {
+                  "en_US": "T1_7"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_8",
+                "label": {
+                  "en_US": "T1_8"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_9",
+                "label": {
+                  "en_US": "T1_9"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_10",
+                "label": {
+                  "en_US": "T1_10"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_11",
+                "label": {
+                  "en_US": "T1_11"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_12",
+                "label": {
+                  "en_US": "T1_12"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_13",
+                "label": {
+                  "en_US": "T1_13"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_14",
+                "label": {
+                  "en_US": "T1_14"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_15",
+                "label": {
+                  "en_US": "T1_15"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t1_16",
+                "label": {
+                  "en_US": "T1_16"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "t2_0",
+                "label": {
+                  "en_US": "T2_0"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_1",
+                "label": {
+                  "en_US": "T2_1"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_2",
+                "label": {
+                  "en_US": "T2_2"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_3",
+                "label": {
+                  "en_US": "T2_3"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_4",
+                "label": {
+                  "en_US": "T2_4"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_5",
+                "label": {
+                  "en_US": "T2_5"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_6",
+                "label": {
+                  "en_US": "T2_6"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_7",
+                "label": {
+                  "en_US": "T2_7"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_8",
+                "label": {
+                  "en_US": "T2_8"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_9",
+                "label": {
+                  "en_US": "T2_9"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_10",
+                "label": {
+                  "en_US": "T2_10"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_11",
+                "label": {
+                  "en_US": "T2_11"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_12",
+                "label": {
+                  "en_US": "T2_12"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_13",
+                "label": {
+                  "en_US": "T2_13"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_14",
+                "label": {
+                  "en_US": "T2_14"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_15",
+                "label": {
+                  "en_US": "T2_15"
+                }
+              },
+              {
+                "type": "text",
+                "id": "t2_16",
+                "label": {
+                  "en_US": "T2_16"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "a condition on an input placed after",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "visible_if": {
+                  "input": "b",
+                  "filled": true
+                }
+              },
+              {
+                "type": "text",
+                "id": "b",
+                "label": {
+                  "en_US": "B"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].visible_if.input"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "a condition the input can never meet",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "s",
+                "label": {
+                  "en_US": "S"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "id": "b",
+                "label": {
+                  "en_US": "B"
+                },
+                "visible_if": {
+                  "input": "s",
+                  "equals": "z"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[1].visible_if.equals"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "a label without project",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "label",
+                "id": "l",
+                "label": {
+                  "en_US": "L"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].project"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "a project on another picker",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "member",
+                "id": "m",
+                "label": {
+                  "en_US": "M"
+                },
+                "project": "01a2c6da-c897-7ff9-8a02-bb3750c4d388"
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].project"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "a pattern that is none",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "pattern": "("
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].rules.pattern"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "a pattern only JavaScript reads",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "pattern": "(?=a)a"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].rules.pattern"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "a value that is no option",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "s",
+                "label": {
+                  "en_US": "S"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "value": "z"
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].value"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "a value that is no date",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "date",
+                "id": "d",
+                "label": {
+                  "en_US": "D"
+                },
+                "value": "2027-02-30"
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].value"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "min above max",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "n",
+                "label": {
+                  "en_US": "N"
+                },
+                "rules": {
+                  "min": 5,
+                  "max": 1
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].rules.min"
+      ],
+      "refused_by_schema": false
+    },
+    {
+      "name": "min_length above max_length",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min_length": 5,
+                  "max_length": 1
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].rules.min_length"
+      ],
+      "refused_by_schema": false
+    }
+  ],
+  "values": [
+    {
+      "name": "a text",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "Hello"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "Hello"
+      }
+    },
+    {
+      "name": "an empty text is left out",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min_length": 3
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": ""
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {}
+    },
+    {
+      "name": "spaces only are empty",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "   "
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {}
+    },
+    {
+      "name": "a required text missing",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "required": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {},
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "required"
+        ]
+      }
+    },
+    {
+      "name": "a required text of spaces only",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "required": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "  "
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "required"
+        ]
+      }
+    },
+    {
+      "name": "a text on two lines",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "a\nb"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "a number for a text",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": 3
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "line breaks of a multiline",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "multiline",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "a\r\nb\rc"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "a\nb\nc"
+      }
+    },
+    {
+      "name": "too short",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min_length": 3
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "ab"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "min_length"
+        ]
+      }
+    },
+    {
+      "name": "characters, not bytes",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "max_length": 3
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "é€😀"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "é€😀"
+      }
+    },
+    {
+      "name": "too long",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "max_length": 3
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "abcd"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "max_length"
+        ]
+      }
+    },
+    {
+      "name": "too long without a rule",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "multiline",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "max_length"
+        ]
+      }
+    },
+    {
+      "name": "a pattern matches the whole text",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "pattern": "[A-Z]{3}|x"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "ABC"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "ABC"
+      },
+      "server_only": true
+    },
+    {
+      "name": "a pattern matches a part only",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "pattern": "[A-Z]{3}|x"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "xABC"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "pattern"
+        ]
+      },
+      "server_only": true
+    },
+    {
+      "name": "several rules broken, in order",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min_length": 3,
+                  "pattern": "[a-z]+"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "A"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "min_length",
+          "pattern"
+        ]
+      },
+      "server_only": true
+    },
+    {
+      "name": "an email address is trimmed",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "email",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": " alice@example.com "
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "alice@example.com"
+      }
+    },
+    {
+      "name": "half an email address",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "email",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "alice@"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "a web address",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "url",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "https://example.com/a?b=c"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "https://example.com/a?b=c"
+      }
+    },
+    {
+      "name": "a web address of another kind",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "url",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "javascript:alert(1)"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "a web address with a password",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "url",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "https://me:secret@example.com"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "a phone number",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "phone",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "+33612345678"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "+33612345678"
+      }
+    },
+    {
+      "name": "a phone number without its country",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "phone",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "0612345678"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "a number",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": 1.5
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": 1.5
+      }
+    },
+    {
+      "name": "zero is a value",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "required": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": 0
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": 0
+      }
+    },
+    {
+      "name": "a text for a number",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "3"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "min is included",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min": 1,
+                  "max": 5
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": 1
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": 1
+      }
+    },
+    {
+      "name": "below min",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min": 1
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": 0
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "min"
+        ]
+      }
+    },
+    {
+      "name": "above max",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "max": 5
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": 5.1
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "max"
+        ]
+      }
+    },
+    {
+      "name": "a decimal step",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "step": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": 0.3
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": 0.3
+      }
+    },
+    {
+      "name": "a step counted from min",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min": 1,
+                  "step": 2
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": 4
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "step"
+        ]
+      }
+    },
+    {
+      "name": "a box not ticked is off",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "checkbox",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {},
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": false
+      }
+    },
+    {
+      "name": "a required box must be ticked",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "checkbox",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "required": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": false
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "required"
+        ]
+      }
+    },
+    {
+      "name": "a required switch may be off",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "switch",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "required": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": false
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": false
+      }
+    },
+    {
+      "name": "a date",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "date",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "2027-01-04"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "2027-01-04"
+      }
+    },
+    {
+      "name": "a date that does not exist",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "date",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "2027-02-30"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "today is included",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "date",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min": "today"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "2027-01-04"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "2027-01-04"
+      }
+    },
+    {
+      "name": "yesterday is before today",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "date",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min": "today"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "2027-01-03"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "min"
+        ]
+      }
+    },
+    {
+      "name": "a time",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "time",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min": "09:00",
+                  "max": "18:00"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "18:00"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "18:00"
+      }
+    },
+    {
+      "name": "a time too late",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "time",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "max": "18:00"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "18:01"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "max"
+        ]
+      }
+    },
+    {
+      "name": "a time with seconds",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "time",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "18:00:00"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "a datetime of another offset, after now",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "datetime",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min": "now"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "2027-01-04T08:30:01Z"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "2027-01-04T08:30:01Z"
+      }
+    },
+    {
+      "name": "a datetime before now",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "datetime",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "rules": {
+                  "min": "now"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "2027-01-04T09:29:59+01:00"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "min"
+        ]
+      }
+    },
+    {
+      "name": "a datetime without offset",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "datetime",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "2027-01-04T09:30:00"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "an option",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "b"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "b"
+      }
+    },
+    {
+      "name": "no such option",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "z"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "several options",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "multiple": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": [
+          "c",
+          "a"
+        ]
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": [
+          "c",
+          "a"
+        ]
+      }
+    },
+    {
+      "name": "an empty list is empty",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "multiple": true,
+                "required": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": []
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "required"
+        ]
+      }
+    },
+    {
+      "name": "an option twice",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "multiple": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": [
+          "a",
+          "a"
+        ]
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "too few options",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "multiple": true,
+                "rules": {
+                  "min_items": 2
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": [
+          "a"
+        ]
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "min_items"
+        ]
+      }
+    },
+    {
+      "name": "too many options",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "multiple": true,
+                "rules": {
+                  "max_items": 1
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": [
+          "a",
+          "b"
+        ]
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "max_items"
+        ]
+      }
+    },
+    {
+      "name": "one for a list",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "multiple": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "a"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "a member",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "member",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "01a2c6da-c897-7ff9-8a02-bb3750c4d388"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "01a2c6da-c897-7ff9-8a02-bb3750c4d388"
+      }
+    },
+    {
+      "name": "a member by name",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "member",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "Alice"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "several members",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "member",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "multiple": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": [
+          "01a2c6da-c897-7ff9-8a02-bb3750c4d388",
+          "01a2b1f0-41c2-7d10-8f6e-2b9d1c0a7e55"
+        ]
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": [
+          "01a2c6da-c897-7ff9-8a02-bb3750c4d388",
+          "01a2b1f0-41c2-7d10-8f6e-2b9d1c0a7e55"
+        ]
+      }
+    },
+    {
+      "name": "a read-only value cannot be changed",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "readonly": true,
+                "value": "mine"
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "yours"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "mine"
+      }
+    },
+    {
+      "name": "a read-only value is not checked",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "readonly": true,
+                "value": "ab",
+                "rules": {
+                  "min_length": 3
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {},
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "ab"
+      }
+    },
+    {
+      "name": "a value for no input",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "b": "x"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "b": [
+          "unknown"
+        ]
+      }
+    },
+    {
+      "name": "a hidden input is neither checked nor sent",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "value": "a"
+              },
+              {
+                "type": "date",
+                "id": "due",
+                "label": {
+                  "en_US": "Due"
+                },
+                "required": true,
+                "visible_if": {
+                  "input": "a",
+                  "equals": "b"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "a",
+        "due": "nonsense"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "a"
+      }
+    },
+    {
+      "name": "a shown input is checked",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "value": "a"
+              },
+              {
+                "type": "date",
+                "id": "due",
+                "label": {
+                  "en_US": "Due"
+                },
+                "required": true,
+                "visible_if": {
+                  "input": "a",
+                  "equals": "b"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "b"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "due": [
+          "required"
+        ]
+      }
+    },
+    {
+      "name": "equals among several",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ],
+                "multiple": true
+              },
+              {
+                "type": "text",
+                "id": "more",
+                "label": {
+                  "en_US": "More"
+                },
+                "required": true,
+                "visible_if": {
+                  "input": "a",
+                  "equals": "b"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": [
+          "a",
+          "b"
+        ]
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "more": [
+          "required"
+        ]
+      }
+    },
+    {
+      "name": "in",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "id": "more",
+                "label": {
+                  "en_US": "More"
+                },
+                "required": true,
+                "visible_if": {
+                  "input": "a",
+                  "in": [
+                    "b",
+                    "c"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "c"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "more": [
+          "required"
+        ]
+      }
+    },
+    {
+      "name": "not in",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "select",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "options": [
+                  {
+                    "id": "a",
+                    "label": {
+                      "en_US": "A"
+                    }
+                  },
+                  {
+                    "id": "b",
+                    "label": {
+                      "en_US": "B"
+                    }
+                  },
+                  {
+                    "id": "c",
+                    "label": {
+                      "en_US": "C"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "id": "more",
+                "label": {
+                  "en_US": "More"
+                },
+                "required": true,
+                "visible_if": {
+                  "input": "a",
+                  "in": [
+                    "b",
+                    "c"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "a"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "a": "a"
+      }
+    },
+    {
+      "name": "filled",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              },
+              {
+                "type": "text",
+                "id": "more",
+                "label": {
+                  "en_US": "More"
+                },
+                "required": true,
+                "visible_if": {
+                  "input": "a",
+                  "filled": true
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": "x"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "more": [
+          "required"
+        ]
+      }
+    },
+    {
+      "name": "not filled",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              },
+              {
+                "type": "text",
+                "id": "more",
+                "label": {
+                  "en_US": "More"
+                },
+                "required": true,
+                "visible_if": {
+                  "input": "a",
+                  "filled": false
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "a": " "
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "more": [
+          "required"
+        ]
+      }
+    },
+    {
+      "name": "what is hidden counts as empty",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "checkbox",
+                "id": "one",
+                "label": {
+                  "en_US": "One"
+                }
+              },
+              {
+                "type": "text",
+                "id": "two",
+                "label": {
+                  "en_US": "Two"
+                },
+                "visible_if": {
+                  "input": "one",
+                  "equals": true
+                }
+              },
+              {
+                "type": "text",
+                "id": "three",
+                "label": {
+                  "en_US": "Three"
+                },
+                "required": true,
+                "visible_if": {
+                  "input": "two",
+                  "filled": true
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "one": false,
+        "two": "x"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "one": false
+      }
+    },
+    {
+      "name": "the items of a hidden group",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "switch",
+                "id": "one",
+                "label": {
+                  "en_US": "One"
+                }
+              }
+            ]
+          },
+          {
+            "visible_if": {
+              "input": "one",
+              "equals": true
+            },
+            "items": [
+              {
+                "type": "text",
+                "id": "two",
+                "label": {
+                  "en_US": "Two"
+                },
+                "required": true
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "send",
+      "values": {
+        "one": false
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "one": false
+      }
+    },
+    {
+      "name": "without validation, rules are not checked",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "required": true
+              },
+              {
+                "type": "email",
+                "id": "mail",
+                "label": {
+                  "en_US": "Mail"
+                }
+              },
+              {
+                "type": "number",
+                "id": "n",
+                "label": {
+                  "en_US": "N"
+                },
+                "rules": {
+                  "min": 5
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "back",
+      "values": {
+        "mail": "alice@",
+        "n": 1
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "expected": {
+        "mail": "alice@",
+        "n": 1
+      }
+    },
+    {
+      "name": "without validation, types are",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "number",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                }
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "style": "primary"
+              },
+              {
+                "type": "submit",
+                "id": "back",
+                "label": {
+                  "en_US": "Back"
+                },
+                "validate": false
+              },
+              {
+                "type": "cancel"
+              }
+            ]
+          }
+        ]
+      },
+      "button": "back",
+      "values": {
+        "a": "x"
+      },
+      "now": "2027-01-04T09:30:00+01:00",
+      "fields": {
+        "a": [
+          "format"
+        ]
+      }
+    }
+  ],
+  "answers": [
+    {
+      "name": "a form",
+      "answer": {
+        "submission": 0,
+        "result": "form",
+        "form": {
+          "version": 1,
+          "title": {
+            "en_US": "Form"
+          },
+          "groups": [
+            {
+              "items": [
+                {
+                  "type": "text",
+                  "id": "a",
+                  "label": {
+                    "en_US": "A"
+                  }
+                }
+              ]
+            },
+            {
+              "items": [
+                {
+                  "type": "submit",
+                  "id": "send",
+                  "label": {
+                    "en_US": "Send"
+                  },
+                  "style": "primary"
+                },
+                {
+                  "type": "submit",
+                  "id": "back",
+                  "label": {
+                    "en_US": "Back"
+                  },
+                  "validate": false
+                },
+                {
+                  "type": "cancel"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "problems": []
+    },
+    {
+      "name": "errors",
+      "answer": {
+        "submission": 1,
+        "result": "errors",
+        "errors": {
+          "a": {
+            "en_US": "No"
+          }
+        }
+      },
+      "problems": []
+    },
+    {
+      "name": "a message only",
+      "answer": {
+        "submission": 1,
+        "result": "errors",
+        "message": {
+          "en_US": "No"
+        }
+      },
+      "problems": []
+    },
+    {
+      "name": "done",
+      "answer": {
+        "submission": 1,
+        "result": "done"
+      },
+      "problems": []
+    },
+    {
+      "name": "done, and opens a task",
+      "answer": {
+        "submission": 1,
+        "result": "done",
+        "open": {
+          "type": "task",
+          "id": "01a2c6da-c897-7ff9-8a02-bb3750c4d388"
+        }
+      },
+      "problems": []
+    },
+    {
+      "name": "no form",
+      "answer": {
+        "submission": 1,
+        "result": "form"
+      },
+      "problems": [
+        "form"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "a wrong form",
+      "answer": {
+        "submission": 1,
+        "result": "form",
+        "form": {
+          "version": 1,
+          "title": {
+            "en_US": "Form"
+          },
+          "groups": [
+            {
+              "items": [
+                {
+                  "type": "text",
+                  "id": "A b",
+                  "label": {
+                    "en_US": "A b"
+                  }
+                }
+              ]
+            },
+            {
+              "items": [
+                {
+                  "type": "submit",
+                  "id": "send",
+                  "label": {
+                    "en_US": "Send"
+                  },
+                  "style": "primary"
+                },
+                {
+                  "type": "submit",
+                  "id": "back",
+                  "label": {
+                    "en_US": "Back"
+                  },
+                  "validate": false
+                },
+                {
+                  "type": "cancel"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "problems": [
+        "form.groups[0].items[0].id"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "errors without any",
+      "answer": {
+        "submission": 1,
+        "result": "errors"
+      },
+      "problems": [
+        "errors"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "errors for a form opened",
+      "answer": {
+        "submission": 0,
+        "result": "errors",
+        "message": {
+          "en_US": "No"
+        }
+      },
+      "problems": [
+        "submission"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "unknown result",
+      "answer": {
+        "submission": 1,
+        "result": "ok"
+      },
+      "problems": [
+        "result"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "no submission",
+      "answer": {
+        "result": "done"
+      },
+      "problems": [
+        "submission"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an address without https",
+      "answer": {
+        "submission": 1,
+        "result": "done",
+        "open": {
+          "type": "url",
+          "url": "http://example.com"
+        }
+      },
+      "problems": [
+        "open.url"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an address with a password",
+      "answer": {
+        "submission": 1,
+        "result": "done",
+        "open": {
+          "type": "url",
+          "url": "https://me:secret@example.com"
+        }
+      },
+      "problems": [
+        "open.url"
+      ],
+      "refused_by_schema": false
+    }
+  ]
+}

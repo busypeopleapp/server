@@ -1,0 +1,276 @@
+{
+  "step1": {
+    "version": 1,
+    "title": {
+      "en_US": "Reply to Alice",
+      "fr_FR": "Répondre à Alice"
+    },
+    "context": "conversation-8412",
+    "groups": [
+      {
+        "items": [
+          {
+            "type": "info",
+            "text": {
+              "en_US": "To **alice@example.com**: Invoice 2041 is wrong",
+              "fr_FR": "À **alice@example.com** : Invoice 2041 is wrong"
+            }
+          },
+          {
+            "type": "multiline",
+            "id": "instruction",
+            "label": {
+              "en_US": "What do you want to say?",
+              "fr_FR": "Que voulez-vous dire ?"
+            },
+            "placeholder": {
+              "en_US": "Tell him it will be handled next week",
+              "fr_FR": "Dis-lui que ce sera traité la semaine prochaine"
+            },
+            "required": true,
+            "rules": {
+              "max_length": 2000
+            },
+            "messages": {
+              "required": {
+                "en_US": "Say in a few words what to answer",
+                "fr_FR": "Dites en quelques mots quoi répondre"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "items": [
+          {
+            "type": "submit",
+            "id": "write",
+            "style": "primary",
+            "label": {
+              "en_US": "Write the reply",
+              "fr_FR": "Rédiger la réponse"
+            },
+            "waiting": {
+              "en_US": "Writing the reply...",
+              "fr_FR": "Rédaction de la réponse..."
+            }
+          },
+          {
+            "type": "submit",
+            "id": "manual",
+            "label": {
+              "en_US": "Write it myself",
+              "fr_FR": "L'écrire moi-même"
+            },
+            "validate": false
+          },
+          {
+            "type": "cancel"
+          }
+        ]
+      }
+    ]
+  },
+  "step2": {
+    "submission": 1,
+    "result": "form",
+    "form": {
+      "version": 1,
+      "title": {
+        "en_US": "Check the reply",
+        "fr_FR": "Vérifier la réponse"
+      },
+      "context": "conversation-8412",
+      "groups": [
+        {
+          "items": [
+            {
+              "type": "multiline",
+              "id": "reply",
+              "label": {
+                "en_US": "Reply",
+                "fr_FR": "Réponse"
+              },
+              "required": true,
+              "value": "Hello Alice,\n\nThank you for your message..."
+            },
+            {
+              "type": "text",
+              "id": "change",
+              "label": {
+                "en_US": "Change something?",
+                "fr_FR": "Changer quelque chose ?"
+              },
+              "placeholder": {
+                "en_US": "Shorter, more formal...",
+                "fr_FR": "Plus court, plus formel..."
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "type": "submit",
+              "id": "send",
+              "style": "primary",
+              "label": {
+                "en_US": "Send",
+                "fr_FR": "Envoyer"
+              },
+              "waiting": {
+                "en_US": "Sending...",
+                "fr_FR": "Envoi..."
+              },
+              "people_only": true
+            },
+            {
+              "type": "submit",
+              "id": "rewrite",
+              "label": {
+                "en_US": "Rewrite",
+                "fr_FR": "Réécrire"
+              },
+              "waiting": {
+                "en_US": "Writing the reply...",
+                "fr_FR": "Rédaction de la réponse..."
+              }
+            },
+            {
+              "type": "cancel"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "errs": {
+    "submission": 2,
+    "result": "errors",
+    "errors": {
+      "reply": {
+        "en_US": "Fill in [date] before sending",
+        "fr_FR": "Complétez [date] avant d'envoyer"
+      }
+    }
+  },
+  "errs2": {
+    "submission": 2,
+    "result": "errors",
+    "message": {
+      "en_US": "The mail server doesn't answer. Try again in a minute."
+    }
+  },
+  "done": {
+    "submission": 3,
+    "result": "done",
+    "message": {
+      "en_US": "Reply sent",
+      "fr_FR": "Réponse envoyée"
+    }
+  },
+  "task": {
+    "version": 1,
+    "title": {
+      "en_US": "Create a task",
+      "fr_FR": "Créer une tâche"
+    },
+    "groups": [
+      {
+        "items": [
+          {
+            "type": "text",
+            "id": "title",
+            "label": {
+              "en_US": "Title",
+              "fr_FR": "Titre"
+            },
+            "required": true,
+            "value": "Invoice 2041 is wrong",
+            "rules": {
+              "max_length": 200
+            }
+          },
+          {
+            "type": "project",
+            "id": "project",
+            "label": {
+              "en_US": "Project",
+              "fr_FR": "Projet"
+            },
+            "required": true
+          },
+          {
+            "type": "member",
+            "id": "assignees",
+            "label": {
+              "en_US": "Assign to",
+              "fr_FR": "Assigner à"
+            },
+            "multiple": true,
+            "rules": {
+              "max_items": 5
+            }
+          },
+          {
+            "type": "select",
+            "id": "when",
+            "label": {
+              "en_US": "Due",
+              "fr_FR": "Échéance"
+            },
+            "display": "options",
+            "value": "none",
+            "options": [
+              {
+                "id": "none",
+                "label": {
+                  "en_US": "No date",
+                  "fr_FR": "Sans date"
+                }
+              },
+              {
+                "id": "date",
+                "label": {
+                  "en_US": "On a date",
+                  "fr_FR": "À une date"
+                }
+              }
+            ]
+          },
+          {
+            "type": "date",
+            "id": "due",
+            "label": {
+              "en_US": "Date"
+            },
+            "required": true,
+            "rules": {
+              "min": "today"
+            },
+            "visible_if": {
+              "input": "when",
+              "equals": "date"
+            }
+          }
+        ]
+      },
+      {
+        "items": [
+          {
+            "type": "submit",
+            "id": "create",
+            "style": "primary",
+            "label": {
+              "en_US": "Create",
+              "fr_FR": "Créer"
+            }
+          },
+          {
+            "type": "cancel"
+          }
+        ]
+      }
+    ]
+  }
+}
