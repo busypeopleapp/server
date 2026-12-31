@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+<a name="v1.20.0"></a>
+
+## [v1.20.0] - 2026-12-31
+
 ### Ci
 
 #### documentation
@@ -40,7 +44,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### translations
 - let bots ask people with forms, from the buttons of their messages ([#86](https://github.com/busypeopleapp/server/issues/86)) ([eb633bb](https://github.com/busypeopleapp/server/commit/eb633bbe08151bdeb1e014a806391ee81964f753))
-
 
 <a name="v1.19.0"></a>
 
@@ -711,7 +714,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Feat
 - first version ([7fe8795](https://github.com/busypeopleapp/server/commit/7fe87955b737dc1214eaca547c0d8870862cb0af))
 
-[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.19.0...HEAD
+[Unreleased]: https://github.com/busypeopleapp/server/compare/v1.20.0...HEAD
+[v1.20.0]: https://github.com/busypeopleapp/server/compare/v1.19.0...v1.20.0
 [v1.19.0]: https://github.com/busypeopleapp/server/compare/v1.18.0...v1.19.0
 [v1.18.0]: https://github.com/busypeopleapp/server/compare/v1.17.0...v1.18.0
 [v1.17.0]: https://github.com/busypeopleapp/server/compare/v1.16.0...v1.17.0
