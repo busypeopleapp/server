@@ -196,7 +196,15 @@ Each `Client` gets its access tokens from the installation's `token_url` (`grant
 | `SavePageLive`, `SavePage`                      | `PUT /documents/{id}/live`, `POST /documents/{id}/versions` (see [Pages](#pages))                  | `pages:write` |
 | `ListCalls`, `GetCall`, `JoinCall`, `LeaveCall` | `GET /calls/bots`, `GET /calls/bots/{id}`, `POST .../join`, `POST .../leave` (see [Calls](#calls)) | `calls:read`  |
 | `RefuseCall`                                    | `POST /calls/bots/{id}/refuse` (tells who invited the bot, with a reason)                          | `calls:read`  |
-| `GetTask`                                       | `GET /projects/{id}/tasks/{task}`                                                                  | `tasks:read`  |
+| `GetTask`, `GetTaskByNumber`                    | `GET /projects/{id}/tasks/{task}`, `GET /projects/tasks/by_number/{number}`                        | `tasks:read`  |
+| `ListTasks`                                     | `GET /projects/{id}/tasks` (filters, order, `Range`)                                               | `tasks:read`  |
+| `CreateTask`, `UpdateTask`                      | `POST /projects/{id}/tasks`, `PATCH /projects/{id}/tasks/{task}`                                   | `tasks:write` |
+| `CompleteTask`, `CloseTask`, `ReopenTask`       | `PUT /projects/{id}/tasks/{task}/completed`, `PUT .../closed`                                      | `tasks:write` |
+| `ArchiveTask`, `UnarchiveTask`                  | `PUT /projects/{id}/tasks/{task}/archived`                                                         | `tasks:write` |
+| `MoveTask`                                      | `PUT /projects/{id}/tasks/{task}/position` (the order, the status, the parent)                     | `tasks:write` |
+| `ListProjects`                                  | `GET /projects/my` (the bot's)                                                                     | `tasks:read`  |
+| `ListTaskStatuses`, `ListTaskLabels`            | `GET /projects/{id}/task-statuses`, `GET /projects/{id}/labels`                                    | `tasks:read`  |
+| `ListMilestones`                                | `GET /projects/{id}/milestones`                                                                    | `tasks:read`  |
 | `GetMember`                                     | `GET /workspaces/members/{user}`                                                                   | none          |
 | `GetMembers`                                    | `GET /workspaces/members_batch` (50 at most)                                                       | none          |
 | `ListMembers`                                   | `GET /workspaces/members` (`text`, `kind`, `Range`)                                                | none          |
@@ -205,6 +213,22 @@ Each `Client` gets its access tokens from the installation's `token_url` (`grant
 | `RealtimeTicket`                                | `POST /realtime/tickets`                                                                           | none          |
 
 A `Member` tells how to write to them, without any scope: `EffectiveLocale` is their language (`fr_FR`), else the workspace's default, else `en_US`; `EffectiveTimeZone` is the time zone of their profile (`Europe/Paris`), else the workspace's, else `UTC`. `TimeZone` is their profile's alone, `nil` when they never set one. Both effective fields are empty from a server too old to send them: write in English then, with `TimeZone`, else UTC.
+
+A bot creates and changes tasks in the projects it is a member of (`ListProjects`):
+
+```go
+task, err := c.CreateTask(ctx, project, integration.NewTask{
+	Name: "Ship it", Description: "What is **left**", Labels: []string{"priority::high"},
+})
+// Only what is given changes; an empty id, a zero date or an empty slice removes.
+task, err = c.UpdateTask(ctx, project, task.ID, integration.TaskEdit{Assignee: &alice, DueDate: &time.Time{}})
+task, err = c.CompleteTask(ctx, project, task.ID, false) // Without its sub-tasks.
+```
+
+- **Retries:** calling `CreateTask` again creates another task. After an error that is not an `*APIError`, such as a timeout, the task may exist.
+- **Description:** it is a document of its own. Change it with `SavePage` on the task's `DescriptionDocument`, with `pages:write`.
+- **Deleting:** integrations cannot delete tasks: archive them.
+- **Events:** the tasks they carry have no `DescriptionDocument` nor `Labels`: read them with `GetTask`.
 
 Comments are ProseMirror documents: `CommentDoc` makes one from plain text (paragraphs, line breaks, `<@user id>` mentions), as `CommentTask` and `CommentPage` do. Messages take Markdown.
 
@@ -551,7 +575,7 @@ With an [address check](#addresses), a refused address only matters when nothing
 
 ## Tests
 
-Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SetupRequest` (the setup posted by the server, without a browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `EmitMessageAction` (someone uses a callback of a message posted), `OpenForm`, `SubmitForm`, `CancelForm`, `TimeOutForm` and `Form` (someone fills in a form of a message posted), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Topic` (the topic a bot opened for a task), `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`, `SetCallICEServers` (the STUN and TURN servers of the next calls). Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SetupRequest` (the setup posted by the server, without a browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `EmitMessageAction` (someone uses a callback of a message posted), `OpenForm`, `SubmitForm`, `CancelForm`, `TimeOutForm` and `Form` (someone fills in a form of a message posted), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddProject`, `AddTaskStatus`, `AddTaskLabel`, `AddMilestone` and `AddTask` (the projects, and what their tasks may have), `Tasks` and `TaskDescription` (the tasks as they are now), `Topic` (the topic a bot opened for a task), `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`, `SetCallICEServers` (the STUN and TURN servers of the next calls). Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
 
 Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio: its WebSocket is on the loopback address, the audio on the machine's own addresses, so a bot with an [address check](#addresses) must accept both. `SetCandidates` gives the bots other addresses for the audio. It is a package of its own, to compile the WebRTC library only where it is needed:
 

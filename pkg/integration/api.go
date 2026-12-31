@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
-	"strconv"
 	"time"
 )
 
@@ -111,8 +110,7 @@ func (c *Client) OpenTopic(ctx context.Context, task string) (*Chat, error) {
 // a new thread when thread is empty. text is plain text with <@user id>
 // mentions ([CommentDoc]).
 func (c *Client) CommentTask(ctx context.Context, project, task, thread, text string) (*Comment, error) {
-	base := "/projects/" + url.PathEscape(project) + "/tasks/" + url.PathEscape(task) + "/threads"
-	return c.comment(ctx, base, thread, text)
+	return c.comment(ctx, taskPath(project, task)+"/threads", thread, text)
 }
 
 // CommentPage comments on a page (pages:write): a reply in a thread, or
@@ -125,8 +123,7 @@ func (c *Client) CommentPage(ctx context.Context, page, thread, text string) (*C
 // GetTask reads a task of a project (tasks:read).
 func (c *Client) GetTask(ctx context.Context, project, task string) (*Task, error) {
 	out := &Task{}
-	path := "/projects/" + url.PathEscape(project) + "/tasks/" + url.PathEscape(task)
-	if err := c.Do(ctx, http.MethodGet, path, nil, out); err != nil {
+	if err := c.Do(ctx, http.MethodGet, taskPath(project, task), nil, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -171,18 +168,7 @@ func (c *Client) ListMembers(ctx context.Context, query MembersQuery) ([]Member,
 	if len(q) > 0 {
 		path += "?" + q.Encode()
 	}
-	var header http.Header
-	if query.Limit > 0 {
-		header = http.Header{"Range": {"items=" + strconv.Itoa(query.Offset) + "-" +
-			strconv.Itoa(query.Offset+query.Limit-1)}}
-	}
-	var out struct {
-		List []Member `json:"list"`
-	}
-	if err := c.do(ctx, http.MethodGet, path, header, nil, &out); err != nil {
-		return nil, err
-	}
-	return out.List, nil
+	return readList[Member](ctx, c, path, itemsRange(query.Offset, query.Limit))
 }
 
 // Me reads the installation's bot, as a member.

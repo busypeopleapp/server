@@ -62,6 +62,8 @@ type fakePage struct {
 	liveUntil   time.Time
 	// edited tells members edit it.
 	edited bool
+	// description tells it is a task's description, that every bot sees.
+	description bool
 }
 
 // Pages are the pages the integrations created, oldest first.
@@ -70,6 +72,9 @@ func (s *Server) Pages() []Page {
 	defer s.mtx.Unlock()
 	out := make([]Page, 0, len(s.pages))
 	for _, p := range s.pages {
+		if p.description {
+			continue
+		}
 		page := p.Page
 		page.Live = p.live()
 		out = append(out, page)
@@ -244,7 +249,7 @@ func (s *Server) serveVersions(w http.ResponseWriter, r *http.Request) {
 	s.mtx.Lock()
 	defer s.mtx.Unlock()
 	p := s.pages[r.PathValue("id")]
-	if p == nil || p.owner != caller(r).ID {
+	if !p.seenBy(caller(r).ID) {
 		writeError(w, http.StatusNotFound, "NotFound")
 		return
 	}
@@ -275,7 +280,7 @@ func (s *Server) serveSave(live bool) http.HandlerFunc {
 		defer s.mtx.Unlock()
 		p := s.pages[r.PathValue("id")]
 		switch {
-		case p == nil || p.owner != caller(r).ID:
+		case !p.seenBy(caller(r).ID):
 			writeError(w, http.StatusNotFound, "NotFound")
 			return
 		case in.BaseVersion != nil && *in.BaseVersion != p.Version:
@@ -301,6 +306,11 @@ func (p *fakePage) save(markdown string, content json.RawMessage, live bool) {
 	if live {
 		p.liveUntil = now.Add(LiveLifetime)
 	}
+}
+
+// seenBy tells whether an installation may read and write the page.
+func (p *fakePage) seenBy(installation string) bool {
+	return p != nil && (p.description || p.owner == installation)
 }
 
 // live tells the page is written live.
