@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Ci
+
+#### documentation
+- tag all the Go SDKs with the server's version ([#85](https://github.com/busypeopleapp/server/issues/85)) ([060ac39](https://github.com/busypeopleapp/server/commit/060ac39f674a077c765536b4a5d6f5918910c4a4))
+
+#### foundation
+- tag all the Go SDKs with the server's version ([#85](https://github.com/busypeopleapp/server/issues/85)) ([060ac39](https://github.com/busypeopleapp/server/commit/060ac39f674a077c765536b4a5d6f5918910c4a4))
+
+#### tooling
+- tag all the Go SDKs with the server's version ([#85](https://github.com/busypeopleapp/server/issues/85)) ([060ac39](https://github.com/busypeopleapp/server/commit/060ac39f674a077c765536b4a5d6f5918910c4a4))
+
 ### Feat
 
 #### database
