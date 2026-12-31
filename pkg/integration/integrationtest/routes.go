@@ -276,18 +276,6 @@ func (s *Server) serveComment(kind string) http.HandlerFunc {
 	}
 }
 
-// serveTask answers a task.
-func (s *Server) serveTask(w http.ResponseWriter, r *http.Request) {
-	s.mtx.Lock()
-	t := s.tasks[r.PathValue("task")]
-	s.mtx.Unlock()
-	if t == nil || t["project"] != r.PathValue("id") {
-		writeError(w, http.StatusNotFound, "NotFound")
-		return
-	}
-	writeJSON(w, http.StatusOK, t)
-}
-
 // serveMember answers a member.
 func (s *Server) serveMember(w http.ResponseWriter, r *http.Request) {
 	s.mtx.Lock()

@@ -54,8 +54,9 @@ type Installation struct {
 type Posted struct {
 	// Installation wrote it, as its bot.
 	Installation string
-	// Kind is message, message_edit, form_answer, task_comment, page_comment, page_live (a live save)
-	// or page_version (a normal one).
+	// Kind is message, message_edit, form_answer, task (created), task_edit
+	// (any change of one), task_comment, page_comment, page_live (a live
+	// save) or page_version (a normal one).
 	Kind string
 	// Path is the route called.
 	Path string
@@ -78,6 +79,7 @@ type Server struct {
 	tokens        map[string]token
 	tickets       map[string]string
 	members       map[string]map[string]any
+	projects      map[string]*fakeProject
 	tasks         map[string]map[string]any
 	posted        []Posted
 	tokenRequests int
@@ -126,6 +128,7 @@ func NewServer() *Server {
 		tokens:        map[string]token{},
 		tickets:       map[string]string{},
 		members:       map[string]map[string]any{},
+		projects:      map[string]*fakeProject{},
 		tasks:         map[string]map[string]any{},
 		folders:       map[string]*fakeFolder{},
 		pages:         map[string]*fakePage{},
@@ -149,12 +152,12 @@ func NewServer() *Server {
 		s.api("tasks:write", s.serveComment("task_comment")))
 	mux.Handle("POST /documents/{id}/threads", s.api("pages:write", s.serveThread("page_comment")))
 	mux.Handle("POST /documents/{id}/threads/{thread}/comments", s.api("pages:write", s.serveComment("page_comment")))
-	mux.Handle("GET /projects/{id}/tasks/{task}", s.api("tasks:read", s.serveTask))
 	mux.Handle("GET /workspaces/members/{user}", s.api("*", s.serveMember))
 	mux.Handle("GET /workspaces/members", s.api("*", s.serveMembers))
 	mux.Handle("GET /workspaces/members_batch", s.api("*", s.serveMembersBatch))
 	mux.Handle("POST /chats/direct", s.api("chats:write", s.serveDirect))
 	mux.Handle("POST /chats/topics", s.api("chats:write", s.serveTopic))
+	s.routeTasks(mux)
 	s.routePages(mux)
 	s.routeCalls(mux)
 	s.Server = httptest.NewTLSServer(mux)
@@ -266,19 +269,6 @@ func (s *Server) SetMemberLocale(user, locale string) {
 // answers, as by an older server for a member who never set one.
 func (s *Server) SetMemberTimeZone(user, zone string) {
 	s.setMember(user, map[string]any{"time_zone": zone, keyEffectiveTimeZone: zone})
-}
-
-// AddTask adds a task to a project; it returns the task.
-func (s *Server) AddTask(project, name string) map[string]any {
-	id := NewID()
-	s.mtx.Lock()
-	defer s.mtx.Unlock()
-	t := map[string]any{
-		"id": id, "number": len(s.tasks) + 1, "project": project, "name": name,
-		"created_at": time.Now().UTC(), "updated_at": time.Now().UTC(), "labels": []any{},
-	}
-	s.tasks[id] = t
-	return t
 }
 
 // DirectChat is the direct chat an installation's bot opened with a

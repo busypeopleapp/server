@@ -77,6 +77,11 @@ type Task struct {
 	CreatedBy   string     `json:"created_by,omitempty"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
+	// DescriptionDocument is the document of its description, for
+	// [Client.SavePage] (pages:write). The REST API gives it, and Labels;
+	// the events do not: read the task with [Client.GetTask].
+	DescriptionDocument string  `json:"description_document,omitempty"`
+	Labels              []Label `json:"labels,omitempty"`
 }
 
 // TaskRef is a task deleted: its id and project.
