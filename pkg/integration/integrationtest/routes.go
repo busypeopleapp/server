@@ -142,6 +142,10 @@ func (s *Server) servePost(kind string) http.HandlerFunc {
 			writeError(w, http.StatusBadRequest, "InvalidRequest", "id is required")
 			return
 		}
+		if problems := buttonProblems(m["actions"]); len(problems) > 0 {
+			writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", problems...)
+			return
+		}
 		m["chat"] = r.PathValue("id")
 		m["author"] = caller(r).BotID
 		m["kind"] = "text"

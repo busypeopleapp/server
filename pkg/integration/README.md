@@ -273,6 +273,7 @@ Each `On...` method adds its event to the manifest and receives it typed; `On(ty
 | `task.commented`                                        | `OnTaskCommented`                                                            | `TaskCommentedEvent`  | `Task`, `Thread`                                                                           |
 | `message.created`, `message.updated`, `message.deleted` | `OnMessageCreated`, `OnMessageUpdated`, `OnMessageDeleted`                   | `MessageEvent`        | `Message`                                                                                  |
 | `message.action`                                        | `OnMessageAction`                                                            | `MessageActionEvent`  | `Key`, `Chat`, `Message` ([Actions](#actions))                                             |
+| `form.opened`, `form.submitted`                         | `OnForm`, by the key of the button                                           | `FormEvent`           | `Values`, `Button`, `Context`, `Key`... ([Forms](#forms))                                  |
 | `chat.member_added`, `chat.member_removed`              | `OnChatMemberAdded`, `OnChatMemberRemoved`                                   | `ChatMembersEvent`    | `Chat`, `Users`                                                                            |
 | `page.created`, `page.updated`                          | `OnPageCreated`, `OnPageUpdated`                                             | `PageEvent`           | `Page`                                                                                     |
 | `page.commented`                                        | `OnPageCommented`                                                            | `PageCommentedEvent`  | `Page`, `Thread`, `Comment`                                                                |
@@ -331,11 +332,55 @@ bot.OnMessageAction(func(ctx context.Context, e *integration.MessageActionEvent)
 | `OpenSettings`, `OpenIntegration`                              | Opens the integration's own [settings](#settings), or its page in BusyPeople. Shown to admins only      |
 | `OpenReminders`                                                | Opens the reader's reminders                                                                            |
 | `Callback`                                                     | Tells the bot who clicked: `OnMessageAction` adds `message.action` to the manifest (needs `chats:read`) |
+| `OpenForm`                                                     | Opens a [form](#forms) in BusyPeople                                                                    |
 
 - `Name` is per locale, `en_US` required, 64 characters each: everyone sees theirs. `Style` is `ActionPrimary`, `ActionDanger`, `ActionInfo` or nothing.
-- `ExpiresAt` ends an action. `Once` lets a callback work for one person: the server then shows who used it.
+- `ExpiresAt` ends an action. `Once` lets a callback work for one person (a form, for the first who completes it): the server then shows who used it.
 - The server refuses the message when an action is wrong or opens what the bot does not see: `APIError.Details` lists why.
 - A server older than the actions posts the message without them: `len(msg.Actions()) == 0` tells it, to put a link in the text instead (`EditMessage`).
+
+## Forms
+
+A button can open a form, that BusyPeople draws in each app: the bot describes it with package [`forms`](forms/README.md), and answers each submission with another step, what to correct, or the end.
+
+```go
+ask := &forms.Form{
+	Title:   forms.Text{"en_US": "Refuse the request", "fr_FR": "Refuser la demande"},
+	Context: "request-318", // For the bot only: given back with each submission.
+	Groups: []forms.Group{
+		{Items: []forms.Item{{
+			Type: forms.TypeMultiline, ID: "reason", Required: true,
+			Label: forms.Text{"en_US": "Reason", "fr_FR": "Motif"},
+		}}},
+		{Items: []forms.Item{
+			{Type: forms.TypeSubmit, ID: "refuse", Style: forms.StyleDanger, Label: forms.Text{"en_US": "Refuse", "fr_FR": "Refuser"}},
+			{Type: forms.TypeCancel},
+		}},
+	},
+}
+action := integration.Action{
+	Name:   map[string]string{"en_US": "Refuse", "fr_FR": "Refuser"},
+	Target: integration.OpenForm("refuse", ask),
+}
+
+bot.OnForm("refuse", func(ctx context.Context, e *integration.FormEvent) error {
+	if !stillOpen(e.Context) {
+		return e.Errors(ctx, nil, forms.Text{"en_US": "This request was already answered"})
+	}
+	refuse(e.Context, e.Actor.ID, e.Values.String("reason"))
+	return e.Done(ctx, forms.Text{"en_US": "Refused"})
+})
+```
+
+- **Values** follow the form's rules: the server checked them. `String`, `Strings`, `Number` and `Bool` read them by input. They are what a person typed: never trust them further, and never log them.
+- **Answers:** `Next(ctx, form)` gives the next step, `Errors(ctx, inputs, message)` keeps the form with what to correct, and `Done(ctx, message, open...)` ends it, opening an item when given one (`integration.OpenTask(id)`).
+- **Within 60 seconds**, else the person gets the form back. A handler that takes more than 10 s makes the server send its webhook again (`OnForm` still runs once per submission), or the next events of the WebSocket wait: give long work, such as a call to an AI model, to a goroutine that answers. An answer that comes too late gets `ErrFormAnswered`.
+- **Without a form,** `OpenForm(key, nil)` asks the bot for it each time: `e.Opened()` is true, and `Next` answers. For a form that depends on the person or the moment, or bigger than 8 KiB.
+- `form.Validate()` tells everything wrong with a form, as the server would. The pickers also need a scope: `chats:read` for chats, `tasks:read` for projects and labels, `pages:read` for pages.
+- `Client.AnswerForm` answers from elsewhere than the handler.
+- A server older than the forms refuses the message, and a manifest asking for their events.
+
+[`examples/form`](examples/form) books a visit in two steps.
 
 ## Pages
 
@@ -478,7 +523,7 @@ With an [address check](#addresses), a refused address only matters when nothing
 
 ## Tests
 
-Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SetupRequest` (the setup posted by the server, without a browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `EmitMessageAction` (someone uses a callback of a message posted), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`, `SetCallICEServers` (the STUN and TURN servers of the next calls). Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SetupRequest` (the setup posted by the server, without a browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `EmitMessageAction` (someone uses a callback of a message posted), `OpenForm`, `SubmitForm`, `CancelForm`, `TimeOutForm` and `Form` (someone fills in a form of a message posted), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddTask`, `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`, `SetCallICEServers` (the STUN and TURN servers of the next calls). Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
 
 Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio: its WebSocket is on the loopback address, the audio on the machine's own addresses, so a bot with an [address check](#addresses) must accept both. `SetCandidates` gives the bots other addresses for the audio. It is a package of its own, to compile the WebRTC library only where it is needed:
 

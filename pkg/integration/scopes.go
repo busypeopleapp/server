@@ -69,6 +69,12 @@ const (
 	// EventMessageAction is someone using a [Callback] action of one of
 	// the bot's messages ([MessageActionEvent]).
 	EventMessageAction EventType = "message.action"
+	// EventFormOpened is someone opening a form of the bot whose button came
+	// without it ([FormEvent]).
+	EventFormOpened EventType = "form.opened"
+	// EventFormSubmitted is someone submitting a form of the bot
+	// ([FormEvent]).
+	EventFormSubmitted EventType = "form.submitted"
 	// EventChatMemberAdded is members joining a chat the bot is in, or
 	// the bot joining one ([ChatMembersEvent]).
 	EventChatMemberAdded EventType = "chat.member_added"
@@ -124,8 +130,8 @@ const (
 // knownEvents are the events the SDK knows.
 var knownEvents = []EventType{
 	EventBotMentioned, EventTaskCreated, EventTaskUpdated, EventTaskDeleted, EventTaskCommented, EventTaskAssigned,
-	EventMessageCreated, EventMessageUpdated, EventMessageDeleted, EventMessageAction, EventChatMemberAdded,
-	EventChatMemberRemoved,
+	EventMessageCreated, EventMessageUpdated, EventMessageDeleted, EventMessageAction, EventFormOpened,
+	EventFormSubmitted, EventChatMemberAdded, EventChatMemberRemoved,
 	EventPageCreated, EventPageUpdated, EventPageCommented, EventPageApproved, EventCalendarEventCreated,
 	EventCalendarEventUpdated, EventCalendarEventInvited, EventFileCreated, EventFileDeleted, EventCallInvited,
 	EventCallConsentChanged, EventCallBotRemoved, EventCallEnded, EventInstallationUpdated, EventInstallationDeleted,
