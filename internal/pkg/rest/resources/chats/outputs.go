@@ -3,6 +3,7 @@ package chats
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"time"
 
 	module "busypeople.tech/server/internal/pkg/chats"
@@ -151,7 +152,7 @@ type MessageOutput struct {
 	Mentions           []types.IDV7             `json:"mentions,omitempty"                                                                           description:"Members mentioned"`
 	MentionChannel     bool                     `json:"mention_channel,omitempty"                                                                    description:"Mentions every member (@channel)"`
 	MentionHere        bool                     `json:"mention_here,omitempty"                                                                       description:"Mentions the members online (@here)"`
-	Payload            json.RawMessage          `json:"payload,omitempty"                                                                            description:"System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once"`
+	Payload            json.RawMessage          `json:"payload,omitempty"                                                                            description:"System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one), expires_at, once, and used (by, at) for a callback or a form that worked once"`
 	ThreadRoot         *types.IDV7              `json:"thread_root,omitempty"                                                                        description:"Thread the message replies in"`
 	ReplyTo            *types.IDV7              `json:"reply_to,omitempty"                                                                           description:"Message quoted"`
 	ThreadRepliesCount uint32                   `json:"thread_replies_count,omitempty"                                                               description:"Replies in the message's thread"`
@@ -537,4 +538,60 @@ func getBackgroundOutput(b module.Background) BackgroundOutput {
 		Shared:    b.Shared,
 		CreatedAt: b.CreatedAt,
 	}
+}
+
+// FormOutput is a form of an integration that the caller opened.
+type FormOutput struct {
+	ID          types.IDV7                 `json:"id"          validate:"required" description:"Identifier of the form"`
+	State       string                     `json:"state"       validate:"required" description:"waiting (for the integration), open (to fill in), done, canceled or failed (the integration gave no form)"`
+	Submission  int32                      `json:"submission"                      description:"The last submission, 0 at first: the next one is this plus one"`
+	Integration FormIntegrationOutput      `json:"integration" validate:"required" description:"Who asks"`
+	Form        json.RawMessage            `json:"form"                            description:"The form to fill in, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol); null before the first one and at the end"`
+	Values      json.RawMessage            `json:"values"                          description:"The last values submitted, by input id; null when there are none"`
+	Errors      map[string]FormErrorOutput `json:"errors"                          description:"What the integration says is wrong, by input id; null when nothing is"`
+	Message     map[string]string          `json:"message"                         description:"What the integration says, by locale; null when it says nothing"`
+	Failure     *string                    `json:"failure"                         description:"timeout when the integration did not answer in time; null otherwise"`
+	Open        json.RawMessage            `json:"open"                            description:"What to open once done, as the target of a button (type, id or url, number, calendar); null when there is nothing"`
+	ExpiresAt   time.Time                  `json:"expires_at"  validate:"required" description:"When the form is deleted, unless it changes"`
+}
+
+// FormIntegrationOutput is the integration of a form.
+type FormIntegrationOutput struct {
+	ID   types.IDV7 `json:"id"   validate:"required" description:"Identifier of the integration"`
+	Name string     `json:"name"                     description:"Its name"`
+}
+
+// FormErrorOutput is what is wrong with an input.
+type FormErrorOutput struct {
+	Text map[string]string `json:"text" validate:"required" description:"What the integration says, by locale"`
+}
+
+// newFormOutput builds the output of a form.
+func newFormOutput(f module.BotForm) (FormOutput, error) {
+	out := FormOutput{
+		ID: f.ID, State: string(f.State), Submission: f.Submission,
+		Integration: FormIntegrationOutput{ID: f.Integration, Name: f.Name},
+		Values:      f.Values, Message: f.Message, ExpiresAt: f.ExpiresAt,
+	}
+	if f.Failure != "" {
+		out.Failure = &f.Failure
+	}
+	if len(f.Errors) > 0 {
+		out.Errors = make(map[string]FormErrorOutput, len(f.Errors))
+		for id, text := range f.Errors {
+			out.Errors[id] = FormErrorOutput{Text: text}
+		}
+	}
+	var err error
+	if f.Form != nil {
+		if out.Form, err = json.Marshal(f.Form); err != nil {
+			return FormOutput{}, fmt.Errorf("failed to encode a form: %w", err)
+		}
+	}
+	if f.Open != nil {
+		if out.Open, err = json.Marshal(f.Open); err != nil {
+			return FormOutput{}, fmt.Errorf("failed to encode what a form opens: %w", err)
+		}
+	}
+	return out, nil
 }

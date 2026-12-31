@@ -476,6 +476,9 @@ func (i *Instance) DeleteMessage(ctx context.Context, workspace, chat, id types.
 	if err = o.unpin(ctx, workspace, chat, id, &actor.User); err != nil {
 		return err
 	}
+	if err = o.cancelForms(ctx, workspace, id); err != nil {
+		return err
+	}
 	if err = o.appendEvent(
 		ctx,
 		workspace,
@@ -511,7 +514,7 @@ func messageFromDB(r *repository.ChatsMessage, reveal bool) Message {
 		Mentions:           r.Mentions,
 		MentionChannel:     r.MentionChannel,
 		MentionHere:        r.MentionHere,
-		Payload:            r.Payload,
+		Payload:            payloadForApps(r.Payload),
 		ThreadRoot:         idPTR(r.ThreadRoot),
 		ReplyTo:            idPTR(r.ReplyTo),
 		ThreadRepliesCount: r.ThreadRepliesCount,

@@ -60,6 +60,7 @@ func messageActions(in []ActionInput) []module.Action {
 			Style: module.ActionStyle(a.Style),
 			Target: module.ActionTarget{
 				Type: module.ActionTargetType(a.Target.Type), ID: a.Target.ID, URL: a.Target.URL, Key: a.Target.Key,
+				RawForm: a.Target.Form,
 			},
 			ExpiresAt: a.ExpiresAt,
 			Once:      a.Once,

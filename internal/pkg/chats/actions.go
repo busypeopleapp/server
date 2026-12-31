@@ -1,6 +1,7 @@
 package chats
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -20,6 +21,7 @@ import (
 	"busypeople.tech/server/internal/pkg/integrationevents"
 	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/workhours"
+	"busypeople.tech/server/pkg/integration/forms"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -95,6 +97,8 @@ const (
 	ActionReminders ActionTargetType = "reminders"
 	// ActionCallback tells the bot who used the action (message.action).
 	ActionCallback ActionTargetType = "callback"
+	// ActionForm opens a form of the bot ([Instance.OpenForm]).
+	ActionForm ActionTargetType = "form"
 )
 
 // Action is a button under a bot's message.
@@ -106,9 +110,10 @@ type Action struct {
 	Target ActionTarget               `json:"target"`
 	// ExpiresAt is when it stops working; nil for never.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
-	// Once makes a callback work for the first person who uses it only.
+	// Once makes a callback work for the first person who uses it only, and
+	// a form for the first who completes it.
 	Once bool `json:"once,omitempty"`
-	// Used is who used a callback that works once, set by the server.
+	// Used is who used an action that works once, set by the server.
 	Used *ActionUse `json:"used,omitempty"`
 }
 
@@ -119,8 +124,14 @@ type ActionTarget struct {
 	ID *types.IDV7 `json:"id,omitempty"`
 	// URL is the address to open.
 	URL string `json:"url,omitempty"`
-	// Key names a callback for its bot, unique in the message.
+	// Key names a callback or a form for its bot, unique in the message.
 	Key string `json:"key,omitempty"`
+	// Form is the first form, when the action has it: the bot is asked for
+	// it otherwise. Its context is only for the bot ([payloadForApps]).
+	Form *forms.Form `json:"form,omitempty"`
+	// RawForm is the form as sent, which [Instance.Send] and
+	// [Instance.EditMessage] read into Form.
+	RawForm json.RawMessage `json:"-"`
 	// Number is the number of a task, and Calendar the calendar of an
 	// event, for clients to link to them; set by the server.
 	Number   int64       `json:"number,omitempty"`
@@ -173,23 +184,13 @@ func (i *Instance) UseAction(
 	if row.DeletedAt.Valid {
 		return ErrMessageDeleted
 	}
-	payload, err := payloadOf(row)
+	now := time.Now()
+	payload, action, err := usableAction(row, ActionCallback, key, now)
 	if err != nil {
 		return err
 	}
-	idx := slices.IndexFunc(payload.Actions, func(a Action) bool {
-		return a.Target.Type == ActionCallback && a.Target.Key == key
-	})
-	if idx < 0 || !row.Author.Valid {
-		return ErrNoSuchAction
-	}
-	now := time.Now()
-	action := &payload.Actions[idx]
-	if action.Used != nil || action.ExpiresAt != nil && !now.Before(*action.ExpiresAt) {
-		return ErrActionOver
-	}
 	bot := row.Author.IDV7
-	if err = i.checkHeard(ctx, o, workspace, bot); err != nil {
+	if _, err = i.checkHeard(ctx, o, workspace, bot, integrations.Integration.HearsActions); err != nil {
 		return err
 	}
 	msg := messageFromDB(row, false)
@@ -236,26 +237,32 @@ func (i *Instance) saveActions(
 	return msg, o.appendEvent(ctx, c.Workspace, c.ID, EventMessageUpdated, msg, nil, nil)
 }
 
-// checkHeard checks that a bot hears of the actions of its messages now.
-func (i *Instance) checkHeard(ctx context.Context, o *op, workspace, bot types.IDV7) error {
+// checkHeard checks that a bot hears now of what people do with its
+// messages, as hears tells, and gives its integration.
+func (i *Instance) checkHeard(
+	ctx context.Context,
+	o *op,
+	workspace, bot types.IDV7,
+	hears func(integrations.Integration) bool,
+) (integrations.Integration, error) {
 	in, err := i.callBots.BotIntegration(ctx, workspace, bot, o.tx)
 	if errors.Is(err, integrations.ErrNoSuchIntegration) {
-		return ErrActionUnheard
+		return in, ErrActionUnheard
 	}
 	if err != nil {
-		return fmt.Errorf("failed to read the integration of a bot: %w", err)
+		return in, fmt.Errorf("failed to read the integration of a bot: %w", err)
 	}
-	if !in.HearsActions() {
-		return ErrActionUnheard
+	if !hears(in) {
+		return in, ErrActionUnheard
 	}
 	err = i.callBots.Availability(ctx, workspace)
 	if errors.Is(err, integrations.ErrUnavailable) {
-		return ErrActionUnheard
+		return in, ErrActionUnheard
 	}
 	if err != nil {
-		return fmt.Errorf("failed to read whether integrations are on: %w", err)
+		return in, fmt.Errorf("failed to read whether integrations are on: %w", err)
 	}
-	return nil
+	return in, nil
 }
 
 // checkBotReads refuses what a person writes in a direct chat with a bot
@@ -330,6 +337,8 @@ func (i *Instance) checkTarget(
 		if in.Manifest.SettingsURL == "" {
 			return "the manifest has no settings_url", nil
 		}
+	case ActionForm:
+		return i.checkFormTarget(ctx, o, workspace, in, t, actor)
 	case ActionURL, ActionIntegration, ActionReminders:
 	case ActionPage, ActionTask, ActionChat, ActionEvent, ActionProject:
 		sees, err := i.locate(ctx, o, workspace, t, actor)
@@ -458,6 +467,54 @@ func payloadOf(r *repository.ChatsMessage) (messagePayload, error) {
 	return p, nil
 }
 
+// usableAction gives an action of a bot's message that still works, by its
+// type and key, within what the message carries: changing it changes that.
+func usableAction(
+	row *repository.ChatsMessage,
+	t ActionTargetType,
+	key string,
+	now time.Time,
+) (messagePayload, *Action, error) {
+	payload, err := payloadOf(row)
+	if err != nil {
+		return payload, nil, err
+	}
+	idx := slices.IndexFunc(payload.Actions, func(a Action) bool {
+		return a.Target.Type == t && a.Target.Key == key
+	})
+	if idx < 0 || !row.Author.Valid {
+		return payload, nil, ErrNoSuchAction
+	}
+	action := &payload.Actions[idx]
+	if action.Used != nil || action.ExpiresAt != nil && !now.Before(*action.ExpiresAt) {
+		return payload, nil, ErrActionOver
+	}
+	return payload, action, nil
+}
+
+// payloadForApps is what a message carries as anyone but its bot gets it:
+// without the contexts of its forms.
+func payloadForApps(raw []byte) json.RawMessage {
+	if !bytes.Contains(raw, []byte(`"context"`)) {
+		return raw
+	}
+	var p messagePayload
+	if err := json.Unmarshal(raw, &p); err != nil || len(p.Actions) == 0 {
+		// A system message, which has no actions.
+		return raw
+	}
+	for n := range p.Actions {
+		if f := p.Actions[n].Target.Form; f != nil {
+			p.Actions[n].Target.Form = new(f.ForApp())
+		}
+	}
+	out, err := p.encode()
+	if err != nil {
+		return nil
+	}
+	return out
+}
+
 // cleanActions checks the actions a bot puts on a message, but what they
 // open ([Instance.checkActionTargets]), and gives them as stored.
 func cleanActions(actions []Action, actor Actor, now time.Time) ([]Action, error) {
@@ -506,12 +563,19 @@ func cleanAction(a Action, field string, now time.Time) (Action, []string) {
 			problems = append(problems, field+".expires_at: must be in the future")
 		}
 	}
-	if a.Once && a.Target.Type != ActionCallback {
-		problems = append(problems, field+".once: for a callback only")
+	if a.Once && a.Target.Type != ActionCallback && a.Target.Type != ActionForm {
+		problems = append(problems, field+".once: for a callback or a form only")
 	}
 	target, problem := cleanTarget(a.Target)
 	if problem != "" {
 		problems = append(problems, field+".target: "+problem)
+	}
+	if target.Type == ActionForm && len(a.Target.RawForm) > 0 {
+		form, err := forms.ParseAt(field+".target.form", a.Target.RawForm, forms.MaxButtonFormSize)
+		if invalid, ok := errors.AsType[*forms.InvalidError](err); ok {
+			problems = append(problems, invalid.Problems...)
+		}
+		target.Form = form
 	}
 	clean.Target = target
 	return clean, problems
@@ -533,7 +597,7 @@ func cleanTarget(t ActionTarget) (ActionTarget, string) {
 		if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || len(out.URL) > maxActionURLLength {
 			return out, fmt.Sprintf("url must be an https:// address of at most %d characters", maxActionURLLength)
 		}
-	case ActionCallback:
+	case ActionCallback, ActionForm:
 		if t.Key == "" || len(t.Key) > MaxActionKeyLength || !utf8.ValidString(t.Key) {
 			return out, fmt.Sprintf("key is required, of at most %d bytes", MaxActionKeyLength)
 		}

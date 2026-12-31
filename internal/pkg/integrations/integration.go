@@ -150,6 +150,13 @@ func (in Integration) HearsActions() bool {
 	return in.RemovedAt == nil && in.SetUp && in.wants(EventMessageAction)
 }
 
+// HearsForms tells whether the forms that people submit reach the bot, and
+// with opened, the forms it is asked for: it is in place and set up, and
+// hears form.submitted (and form.opened), with chats:read.
+func (in Integration) HearsForms(opened bool) bool {
+	return in.RemovedAt == nil && in.SetUp && in.wants(EventFormSubmitted) && (!opened || in.wants(EventFormOpened))
+}
+
 // OnlySends tells whether people cannot write to the bot in a direct chat:
 // its manifest says it reads nothing there.
 func (in Integration) OnlySends() bool {

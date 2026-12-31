@@ -113,6 +113,34 @@ func TestMiddleware_Integration_RecordsTheRouteTemplate(t *testing.T) {
 	assert.Equal(t, integrations.OutcomeClientError, got.Outcome)
 }
 
+func TestMiddleware_Integration_UncountedRoute(t *testing.T) {
+	m, mk := getInstance(t)
+	a := testAccess()
+	m.SetRoutes([]route.Options{
+		{Method: http.MethodGet, Path: "/forms/{id}", IntegrationsUncounted: true},
+		{Method: http.MethodGet, Path: "/chats/{id}"},
+	})
+	mk.integrations.EXPECT().Authenticate(mock.Anything, integrationToken).Return(a, nil).Twice()
+	mk.integrations.EXPECT().RecordCall(mock.Anything).Return().Twice()
+	mk.users.EXPECT().Get(mock.Anything, a.Bot).Return(botUser(a), nil).Once()
+	router := mux.NewRouter()
+	router.Use(m.Middleware)
+	for _, path := range []string{"/forms/{id}", "/chats/{id}"} {
+		router.HandleFunc(path, func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
+	}
+
+	// Served although the integration has no call left this minute.
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, integrationRequest("/forms/"+types.NewIDV7Random().String()))
+	assert.Equal(t, http.StatusNoContent, rec.Code)
+
+	mk.integrations.EXPECT().CountCall(mock.Anything, a).
+		Return(integrations.Rate{FirstRefused: true, Reset: time.Now().Add(time.Minute)}, nil).Once()
+	rec = httptest.NewRecorder()
+	router.ServeHTTP(rec, integrationRequest("/chats/"+types.NewIDV7Random().String()))
+	assert.Equal(t, http.StatusTooManyRequests, rec.Code)
+}
+
 func TestMiddleware_Integration_TargetOfAPlainID(t *testing.T) {
 	m, mk := getInstance(t)
 	a := testAccess()

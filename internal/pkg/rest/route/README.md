@@ -36,6 +36,7 @@ Options configure a route when registering it via `rest.AddRoute`:
 | `WithCustomMetric(string)`           | Name the route in the request metrics (`custom` label): only for routes worth watching on their own, a bounded static name `[a-z][a-z0-9_]*`, 64 characters at most         |
 | `WithSummary(string)`                | Set route summary (OpenAPI)                                                                                                                                                 |
 | `WithDeprecated()`                   | Mark route as deprecated (OpenAPI)                                                                                                                                          |
+| `WithoutIntegrationCount()`          | Leave the calls of the route out of the calls per minute of the integrations: for those that answer what people do                                                          |
 | `WithPagination()`                   | Enable pagination input parsing (Range header)                                                                                                                              |
 | `WithPaginatedResponse()`            | Add 200/206/416 responses for paginated endpoints                                                                                                                           |
 | `WithResponse()`                     | Add a response descriptor for a given status code: its body a pointer to a struct (a list is a struct wrapping it), or `nil` for no content; anything else fails at startup |

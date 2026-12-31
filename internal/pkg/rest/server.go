@@ -51,6 +51,8 @@ func (s *Server) Start(ctx context.Context) error {
 		WriteTimeout: -1,
 	}
 
+	s.authMiddleware.SetRoutes(s.routes)
+
 	// Middleware execution order matters.
 	// Each middleware may depend on context values set by a previous one.
 	// When adding or reordering middlewares, verify that all upstream

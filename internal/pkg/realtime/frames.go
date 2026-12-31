@@ -78,6 +78,9 @@ const (
 	FrameReady = "realtime.ready"
 	// FramePresence carries a user's presence change.
 	FramePresence = "presence"
+	// FrameFormUpdated tells a person that a form of a bot they opened
+	// changed (`{id, state, submission}`): their apps read it again.
+	FrameFormUpdated = "form.updated"
 	// FrameTyping tells that someone is typing in a chat.
 	FrameTyping = "typing"
 	// FrameCallSignal relays a call signaling message (reserved).

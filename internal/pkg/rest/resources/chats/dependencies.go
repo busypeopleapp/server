@@ -10,6 +10,7 @@ import (
 	"busypeople.tech/server/internal/pkg/guests"
 	"busypeople.tech/server/internal/pkg/rest/viaapprest"
 	"busypeople.tech/server/internal/pkg/viaapp"
+	"busypeople.tech/server/pkg/integration/forms"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -129,6 +130,29 @@ type Chats interface {
 		ctx context.Context,
 		workspace, chat, message types.IDV7,
 		key string,
+		actor module.Actor,
+		tx ...pgx.Tx,
+	) error
+	OpenForm(
+		ctx context.Context,
+		workspace, chat, message types.IDV7,
+		key string,
+		actor module.Actor,
+		tx ...pgx.Tx,
+	) (module.BotForm, bool, error)
+	Form(ctx context.Context, workspace, id types.IDV7, actor module.Actor, tx ...pgx.Tx) (module.BotForm, error)
+	SubmitForm(
+		ctx context.Context,
+		workspace, id types.IDV7,
+		s module.FormSubmission,
+		actor module.Actor,
+		tx ...pgx.Tx,
+	) (module.BotForm, error)
+	CancelForm(ctx context.Context, workspace, id types.IDV7, actor module.Actor, tx ...pgx.Tx) error
+	AnswerForm(
+		ctx context.Context,
+		workspace, id types.IDV7,
+		a *forms.Answer,
 		actor module.Actor,
 		tx ...pgx.Tx,
 	) error

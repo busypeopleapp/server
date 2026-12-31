@@ -6,6 +6,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
+	"busypeople.tech/server/internal/pkg/viaapp"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -88,6 +89,30 @@ type MessageActionObject struct {
 	Key     string     `json:"key"`
 	Chat    types.IDV7 `json:"chat"`
 	Message any        `json:"message"`
+}
+
+// FormObject is a form of the bot that someone opened or submitted. Who did
+// is the event's actor.
+type FormObject struct {
+	// Form is its id, to answer it, and Submission the number to answer: 0
+	// when it was opened.
+	Form       types.IDV7 `json:"form"`
+	Submission int32      `json:"submission"`
+	// Key is the button's, in Message of Chat.
+	Key     string     `json:"key"`
+	Chat    types.IDV7 `json:"chat"`
+	Message types.IDV7 `json:"message"`
+	// Locale and TimeZone are the person's.
+	Locale   string `json:"locale"`
+	TimeZone string `json:"time_zone"`
+	// Button is the one pressed, and Values what the person filled in, by
+	// input, without what is empty or hidden.
+	Button string         `json:"button,omitempty"`
+	Values map[string]any `json:"values,omitempty"`
+	// Context is what the integration put in the form submitted.
+	Context string `json:"context,omitempty"`
+	// ViaApp is the AI app that submitted for the person.
+	ViaApp *viaapp.Mark `json:"via_app,omitempty"`
 }
 
 // PagesFolder is what the folder of an integration's pages follows.

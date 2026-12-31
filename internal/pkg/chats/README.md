@@ -80,32 +80,64 @@ Messages have client-generated UUIDv7 ids, refused when their timestamp is more 
 
 The bot of an integration may put up to 5 buttons under its messages (`SendParams.Actions`, [actions.go](actions.go)), but not under a poll. They are in the message's `payload.actions`, each with:
 
-| Field        | Description                                                                                                                                                                        |
-|--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `name`       | What the button shows, by locale (`en_US` required, 64 characters each). A live event is the same for everyone, so all the languages are sent and the client chooses               |
-| `style`      | `primary`, `danger` or `info`; plain when absent                                                                                                                                   |
-| `target`     | What it does, below                                                                                                                                                                |
-| `expires_at` | When it stops working. Clients stop showing it as usable; the server refuses a callback used later                                                                                 |
-| `once`       | For a callback: it works for the first person who uses it only                                                                                                                     |
-| `used`       | `{by, at}`: who used a callback that works once, set by the server                                                                                                                 |
+| Field        | Description                                                                                                                                                          |
+|--------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `name`       | What the button shows, by locale (`en_US` required, 64 characters each). A live event is the same for everyone, so all the languages are sent and the client chooses |
+| `style`      | `primary`, `danger` or `info`; plain when absent                                                                                                                     |
+| `target`     | What it does, below                                                                                                                                                  |
+| `expires_at` | When it stops working. Clients stop showing it as usable; the server refuses a callback used later                                                                   |
+| `once`       | For a callback: it works for the first person who uses it only. For a form: for the first who completes it                                                           |
+| `used`       | `{by, at}`: who used a callback or a form that works once, set by the server                                                                                         |
 
-| `target.type`                               | Does                                                                  | Needs                                                                                                      |
-|---------------------------------------------|-----------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
-| `page`, `task`, `chat`, `event`, `project`  | Opens the item                                                        | `id`, of an item the bot sees. The server adds the task's `number` and the event's `calendar`, for links   |
-| `url`                                       | Opens a link in a new tab                                             | `url`: https, without credentials, 2048 characters at most                                                 |
-| `settings`                                  | Opens the integration's own settings. Clients show it to admins only  | A `settings_url` in the manifest                                                                           |
-| `integration`                               | Opens the integration's page. Clients show it to admins only          |                                                                                                            |
-| `reminders`                                 | Opens the reader's reminders                                          |                                                                                                            |
-| `callback`                                  | Tells the bot (`message.action`)                                      | `key` (128 bytes at most, unique in the message), and `message.action` in the manifest's events            |
+| `target.type`                              | Does                                                                 | Needs                                                                                                                                         |
+|--------------------------------------------|----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `page`, `task`, `chat`, `event`, `project` | Opens the item                                                       | `id`, of an item the bot sees. The server adds the task's `number` and the event's `calendar`, for links                                      |
+| `url`                                      | Opens a link in a new tab                                            | `url`: https, without credentials, 2048 characters at most                                                                                    |
+| `settings`                                 | Opens the integration's own settings. Clients show it to admins only | A `settings_url` in the manifest                                                                                                              |
+| `integration`                              | Opens the integration's page. Clients show it to admins only         |                                                                                                                                               |
+| `reminders`                                | Opens the reader's reminders                                         |                                                                                                                                               |
+| `callback`                                 | Tells the bot (`message.action`)                                     | `key` (128 bytes at most, unique in the message), and `message.action` in the manifest's events                                               |
+| `form`                                     | Opens a [form](#forms)                                               | `key`, as for a callback, and `form.submitted` in the manifest's events. `form`: the first form, 8 KiB at most; without it, `form.opened` too |
 
 - **Checks.** `Send` and `EditMessage` refuse wrong actions with an `*InvalidActionsError` listing what is wrong, and those of anyone but a bot with `ErrActionsNotAllowed`. An action gives no access: someone who may not see its item gets the usual "not found".
 - **Editing.** `EditParams.Actions` replaces them: nil keeps them, an empty list removes them. The text may stay as it is. A callback given again works again.
 - **Callbacks.** `UseAction`, for the members of the chat, tells the bot who used it, through [integrationevents](../integrationevents/README.md). One that works once is marked as used in the same transaction (`message.updated`): of two people at once, the second gets `ErrActionOver`. It answers `ErrActionUnheard` when the integration is removed, not set up, off, or no longer asks for the event. Bots use none (`ErrForbidden`).
 - **Events** are found by the [calendars](../calendars/README.md), which use this package: they register with `SetEventLocator`.
 
+### Forms
+
+A button of type `form` opens a form of the integration in the apps: it describes groups of inputs, texts and buttons, and the apps draw it. What a form is, and how its values are checked, is in [`pkg/integration/forms`](../../../pkg/integration/forms/README.md), which the SDK shares; the rest is in [forms.go](forms.go), [forms_access.go](forms_access.go) and [forms_sweep.go](forms_sweep.go).
+
+```mermaid
+stateDiagram-v2
+  [*] --> waiting: button without form
+  [*] --> open: form in the button
+  waiting --> open: form, errors, or no answer in 60 s
+  open --> waiting: submitted
+  waiting --> done: done
+  open --> canceled: canceled
+  waiting --> canceled: canceled
+  waiting --> failed: no first form in 60 s
+```
+
+| Method       | Who        | Does                                                                                                                                                                                                          |
+|--------------|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `OpenForm`   | A member   | Opens the form of a button, or gives back the one they are filling in: one per person and button. Without a form in the button, the bot is asked for it (`form.opened`)                                       |
+| `Form`       | Who opened | Reads it, without its `context`                                                                                                                                                                               |
+| `SubmitForm` | Who opened | Checks everything again (membership, button, bot, number, rules, items picked), then tells the bot (`form.submitted`). A `*BrokenRulesError` gives the rules broken by input, never the values                |
+| `CancelForm` | Who opened | Ends it                                                                                                                                                                                                       |
+| `AnswerForm` | The bot    | Takes the next step, errors, or the end. Only for the last submission, once (`ErrFormAnswered`); a late answer is taken as long as nothing was submitted since. An `*InvalidFormError` lists everything wrong |
+
+- **Items picked** (members, chats, projects, labels, pages) must be seen by the person (`not_found` otherwise) and by the bot (`bot_access`), 200 at most in one submission. With a button that skips the rules (`validate: false`), those not seen are left out instead.
+- **People only.** A button with `people_only` refuses AI apps (`ErrPeopleOnly`), told by [viaapp](../viaapp/README.md).
+- **Context.** What the integration keeps in a form for itself (`context`) only goes back to it: messages are read, sent live and told without it (`payloadForApps`).
+- **Live.** Each change is told to the sockets of the person who opened the form, on all their devices, as a `form.updated` [frame](../realtime/README.md#forms) (`{id, state, submission}`). The apps then read the form.
+- **Sweep.** `SweepForms`, every 5 s on each server, opens again the forms not answered within 60 s (`failure` `timeout`; `failed` without a first form), cancels those of removed integrations, and deletes those left for an hour (told as `expired`). Deleting a message cancels its forms.
+- **Privacy.** What was typed is dropped as soon as the form is over. It is never in the logs, the metrics, the errors, the search nor the exports; the event told to the bot keeps it as long as any event.
+
 ### Bots that only send
 
-In a direct chat with a bot whose [manifest](../integrations/README.md#manifest) says `"direct_chats": "read_only"`, people cannot send messages, files or polls, edit a message, nor start a call: `ErrBotOnlySends`, which is also an `ErrReadOnly`. They still react, pin, vote, mute, use the actions and delete their own messages. The chat's state stays `open`; the bot posts as usual, and hears its mentions in channels.
+In a direct chat with a bot whose [manifest](../integrations/README.md#manifest) says `"direct_chats": "read_only"`, people cannot send messages, files or polls, edit a message, nor start a call: `ErrBotOnlySends`, which is also an `ErrReadOnly`. They still react, pin, vote, mute, use the actions, fill in forms and delete their own messages. The chat's state stays `open`; the bot posts as usual, and hears its mentions in channels.
 
 System messages (`kind` `system`, no author) tell members what changed; their `payload` is a [`SystemData`](system.go): `members_added`, `member_joined`, `member_left`, `member_removed`, `chat_renamed`, `chat_archived`, `chat_unarchived`. They take a seq like any message but do not count as activity. Direct chats have none.
 
@@ -533,6 +565,10 @@ Declared in [metrics.go](metrics.go) (`bp_chats_<category>_...`). Messages are c
 | `messages_actions_total`    | counter   |                     | Callbacks of bots' messages used                                                                                                                                                  |
 | `messages_deleted_total`    | counter   |                     | Messages deleted                                                                                                                                                                  |
 | `messages_reactions_total`  | counter   | `action`            | Reactions: `added` or `removed`                                                                                                                                                   |
+| `forms_opened_total`        | counter   |                     | Forms opened                                                                                                                                                                      |
+| `forms_submissions_total`   | counter   | `result`            | Forms submitted: `sent` to the integration, or `refused` (rules broken)                                                                                                           |
+| `forms_answers_total`       | counter   | `result`            | Answers of integrations taken: `form`, `errors` or `done`                                                                                                                         |
+| `forms_timeouts_total`      | counter   |                     | Forms whose integration did not answer within 60 s                                                                                                                                |
 | `chats_created_total`       | counter   | `kind`              | Chats created: `direct`, `group`, `channel` or `topic`                                                                                                                            |
 | `calls_started_total`       | counter   |                     | Calls started                                                                                                                                                                     |
 | `calls_ended_total`         | counter   | `reason`            | Calls ended: `empty`, `missed`, `declined`, `expired`, `initiator`, `admin` or `quota`; counted once committed (right away in a caller's transaction, such as a broker handler's) |
@@ -551,13 +587,13 @@ Declared in [metrics.go](metrics.go) (`bp_chats_<category>_...`). Messages are c
 | [`Workspaces`](../workspaces/README.md)               | Workspace membership checks, plan assignment                                                         |
 | [`Broker`](../broker/README.md)                       | Chat events, delivery handler                                                                        |
 | [`IntegrationEvents`](../integrationevents/README.md) | Messages (never encrypted ones), members and mentions, told to the workspace's integrations          |
-| [`Realtime`](../realtime/README.md)                   | Delivery to sockets, relay, typing frames                                                            |
+| [`Realtime`](../realtime/README.md)                   | Delivery to sockets, relay, typing frames, forms that changed                                        |
 | [`Plans`](../plans/README.md)                         | Message quota                                                                                        |
 | [`Files`](../files/README.md)                         | Deleting the files of deleted chats                                                                  |
 | [`CallBots`](../integrations/README.md#bots)          | Which members are bots that join calls, and the integration of a bot (the integrations' `Directory`) |
-| [`Documents`](../documents/README.md)                 | The description of the task a bot is told of, and the pages the actions open                         |
+| [`Documents`](../documents/README.md)                 | The description of the task a bot is told of, and the pages the actions open and the forms pick      |
 | [`Notifications`](../notifications/README.md)         | Bots that did not join, to who invited them                                                          |
-| [`Projects`](../projects/README.md)                   | Tasks and projects of topics                                                                         |
+| [`Projects`](../projects/README.md)                   | Tasks and projects of topics, and those picked in forms                                              |
 | [`Mailing`](../mailing/README.md)                     | Chat notification emails                                                                             |
 | [`Users`](../users/README.md)                         | Recipients and display names of emails                                                               |
 | [`AdminLogs`](../adminlogs/README.md)                 | Workspace admin actions                                                                              |

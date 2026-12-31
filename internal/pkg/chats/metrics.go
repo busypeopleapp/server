@@ -15,6 +15,18 @@ actions_total    // counter: Callbacks of bots' messages used
 */
 type MessagesMetric string
 
+// FormsMetric are the metrics of the forms of bots. See README.md.
+// metrics: chats/forms
+/*
+ENUM(
+opened_total       // counter: Forms opened from the buttons of bots' messages
+submissions_total  // counter[result]: Forms submitted, by result: sent (to the integration) or refused (a rule broken)
+answers_total      // counter[result]: Answers of integrations to forms, by result: form, errors or done
+timeouts_total     // counter: Forms whose integration did not answer in time
+).
+*/
+type FormsMetric string
+
 // CreationsMetric are the metrics of the chats themselves. See README.md.
 // metrics: chats/chats
 /*

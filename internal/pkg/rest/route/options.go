@@ -26,6 +26,7 @@ type Options struct {
 	HiddenFromSpecs                bool
 	Input                          any
 	InputDecoder                   InputDecoder
+	IntegrationsUncounted          bool
 	Method                         string
 	Name                           string
 	PaginationInput                bool
@@ -248,6 +249,17 @@ func WithRatelimitAuthenticated(limit uint32) Option {
 func WithoutRatelimitAuthenticated() Option {
 	return func(opts *Options) error {
 		opts.RatelimitAuthenticatedDisabled = true
+		return nil
+	}
+}
+
+// WithoutIntegrationCount leaves the calls of the route out of the calls per
+// minute of the integrations: those that answer what people do, which must
+// not fail because the integration works a lot. The rate limit of the route
+// ([WithRatelimitAuthenticated]) still applies to its bot.
+func WithoutIntegrationCount() Option {
+	return func(opts *Options) error {
+		opts.IntegrationsUncounted = true
 		return nil
 	}
 }

@@ -84,7 +84,7 @@ A bot takes part in [calls](../chats/README.md#bots-in-calls) when its manifest 
 
 People cannot write to a bot whose manifest says `"direct_chats": "read_only"` in their direct chat with it, nor call it: it only sends (`OnlySends`; see [chats](../chats/README.md#bots-that-only-send)). The member routes give it as `bot.direct_chats_read_only`. It applies to its direct chats only, those open already included, as soon as the manifest is fetched: like any change that adds no scope, no admin has to approve it. A manifest saying `open` is stored as one saying nothing.
 
-The messages of a bot may carry [actions](../chats/README.md#actions). `HearsActions` tells whether its callbacks reach it (in place, set up, hearing `message.action`). For the chats, `Directory.BotIntegration` gives the integration of a bot, whatever its state, and `Directory.Availability` whether integrations are on.
+The messages of a bot may carry [actions](../chats/README.md#actions). `HearsActions` tells whether its callbacks reach it (in place, set up, hearing `message.action`), and `HearsForms` its [forms](../chats/README.md#forms) (`form.submitted`, and `form.opened` for a button without its form). For the chats, `Directory.BotIntegration` gives the integration of a bot, whatever its state, and `Directory.Availability` whether integrations are on.
 
 Admins cannot manage a bot as a person (admin rights, names, picture, invitation, removal): its integration does. A removed integration's bot leaves the workspace, and what it wrote stays its own, shown as a removed bot; its direct chats become read-only. Adding the same manifest URL again brings back the same integration and bot, and opens these chats again with the members still there; when someone took its handle meanwhile, it gets a new one (mentions keep working: they store the id).
 
@@ -241,6 +241,8 @@ What changed and who sees it are read in the handler's transaction, on the prima
 | `message.updated`      | `chats:read`            | A message edited, or a call message updated                                                                                     | [Message](#message)               |
 | `message.deleted`      | `chats:read`            | A message deleted                                                                                                               | [Message](#message)               |
 | `message.action`       | `chats:read`            | Someone used a callback, one of the [actions](../chats/README.md#actions) of a message of the bot                               | [Message action](#message-action) |
+| `form.opened`          | `chats:read`            | Someone opened a [form](../chats/README.md#forms) of the bot whose button came without it                                       | [Form](#form)                     |
+| `form.submitted`       | `chats:read`            | Someone submitted a form of the bot, following its rules                                                                        | [Form](#form)                     |
 | `chat.member_added`    | `chats:read`            | Members joined a chat the bot is in (or the bot joined it)                                                                      | `{chat, users}`                   |
 | `chat.member_removed`  | `chats:read`            | Members left a chat the bot is in (or the bot left it)                                                                          | `{chat, users}`                   |
 | `page.created`         | `pages:read`            | A page created                                                                                                                  | [Page](#page)                     |
@@ -303,6 +305,21 @@ The message as the chats' live events carry it: `{id, chat, seq, author, kind, b
 #### Message action
 
 `{key, chat, message}`: the callback's key, the chat and the bot's [Message](#message). The `actor` is who used it. Only the bot that wrote the message gets it.
+
+#### Form
+
+| Field                    | Events           | Description                                                                     |
+|--------------------------|------------------|---------------------------------------------------------------------------------|
+| `form`                   | Both             | The form's id, to answer it: `PUT /forms/{id}`, with `chats:write`, within 60 s |
+| `submission`             | Both             | `0` when opened, then 1, 2, 3...: the answer gives it back                      |
+| `key`, `chat`, `message` | Both             | The button, and where it is                                                     |
+| `locale`, `time_zone`    | Both             | The person's                                                                    |
+| `button`                 | `form.submitted` | The submit button pressed                                                       |
+| `values`                 | `form.submitted` | What the person filled in, by input id, without what is empty or hidden         |
+| `context`                | `form.submitted` | What the integration put in the form                                            |
+| `via_app`                | `form.submitted` | The AI app that submitted for the person (`{id, name, logo_uri}`), if any       |
+
+The `actor` is the person. Only the bot of the form gets them.
 
 #### Page
 
