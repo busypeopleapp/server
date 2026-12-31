@@ -8,9 +8,9 @@
 #   - from next: fast-forwards main to that commit (main only ever holds
 #     released code), and fails if main has commits next lacks (a hotfix not
 #     merged back yet: merge main into next first);
-# then tags that commit VERSION, pkg/api/VERSION, pkg/e2ee/VERSION and
-# pkg/realtime/VERSION (the Go clients are versioned with the server, even
-# when nothing of theirs changed). The tag, made with the release bot's
+# then tags that commit VERSION, and pkg/<sdk>/VERSION for each Go SDK (SDKS
+# below: they are versioned with the server, even when nothing of theirs
+# changed). The tag, made with the release bot's
 # token, starts the publish workflow, and the changelog at the tag already
 # lists its version instead of "Unreleased". Releases are BusyPeople staff's
 # job: only maintainers can run this workflow and create v* tags.
@@ -77,8 +77,10 @@ jobs:
           FROM: ${{ inputs.from }}
           GH_TOKEN: ${{ steps.bot.outputs.token }}
           BOT: ${{ steps.bot.outputs.app-slug }}
+          # The Go modules under pkg/, as SDK_DIRS in the Makefile.
+          SDKS: api e2ee integration realtime saasclient
         run: |
-          for tag in "$VERSION" "pkg/api/${VERSION}" "pkg/e2ee/${VERSION}" "pkg/realtime/${VERSION}"; do
+          for tag in "$VERSION" $(printf "pkg/%s/${VERSION} " $SDKS); do
             if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
               echo "${tag} is already tagged"; exit 1
             fi
@@ -115,11 +117,11 @@ jobs:
               echo "main moved meanwhile and can't fast-forward to ${commit}: merge main into next, then release again"; exit 1
             fi
           fi
-          # The Go client's tag first: it exists by the time the server's
-          # starts the publish workflow.
-          .github/scripts/create-tag.sh "pkg/api/${VERSION}" "$commit"
-          .github/scripts/create-tag.sh "pkg/e2ee/${VERSION}" "$commit"
-          .github/scripts/create-tag.sh "pkg/realtime/${VERSION}" "$commit"
+          # The SDKs' tags first: they exist by the time the server's starts
+          # the publish workflow.
+          for sdk in $SDKS; do
+            .github/scripts/create-tag.sh "pkg/${sdk}/${VERSION}" "$commit"
+          done
           .github/scripts/create-tag.sh "$VERSION" "$commit"
           # A hotfix released from main goes back into next with a real merge
           # commit (a squashed one would stop main from fast-forwarding to

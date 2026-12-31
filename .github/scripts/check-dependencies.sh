@@ -9,9 +9,7 @@
 #                                     Go    v1.2.4-0.20261222075735-e94dc9257bb7
 #                                     npm   1.2.4-staging.ge94dc92
 #   check-dependencies.sh release   main and releases: releases only (v1.2.3
-#                                   in Go, 1.2.3 with npm); the server's
-#                                   pkg/saasclient, never tagged, stays at
-#                                   a commit
+#                                   in Go, 1.2.3 with npm)
 #
 # Always refused, for our packages: ranges, tags like latest, and file:,
 # link:, git and URL dependencies. In go.mod and go.work, also a replace of
@@ -53,8 +51,6 @@ pseudo="v0\\.0\\.0-[0-9]{14}-[0-9a-f]{12}|v$release-0\\.[0-9]{14}-[0-9a-f]{12}|v
 mods=$(git ls-files -- 'go.mod' '**/go.mod')
 own=$(for f in $mods; do awk '$1 == "module" { print $2; exit }' "$f"; done)
 
-untagged=busypeople.tech/server/pkg/saasclient
-
 is_ours() { case $1 in busypeople.tech/* | github.com/busypeopleapp/*) ;; *) return 1 ;; esac }
 is_own() { [[ $'\n'$own$'\n' == *$'\n'"$1"$'\n'* ]]; }
 
@@ -94,7 +90,7 @@ for f in $mods $(git ls-files -- 'go.work' '**/go.work'); do
 				continue
 			elif ! matches "$a" "$pseudo"; then
 				refuse "$f: $module $a is not a release (v1.2.3)"
-			elif [ "$mode" = release ] && [ "$module" != "$untagged" ]; then
+			elif [ "$mode" = release ]; then
 				refuse "$f: $module $a is an unreleased commit: main and releases need a release (v1.2.3)"
 			elif [ "${CHECK_COMMITS:-}" = true ]; then
 				case $module in
