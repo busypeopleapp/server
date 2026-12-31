@@ -29,7 +29,7 @@ Options (package `route`):
 | Input              | `WithDecodeBody()` (JSON body), `WithReadTimeout(d)` (big bodies)                                                                                                                                                                                  |
 | Specification      | `WithSummary(s)`, `WithDescription(s)`, `WithResponse(status, schema, description)`, `WithPagination()` with `WithPaginatedResponse(schema, description)` (200 and 206), `WithDeprecated()`, `WithoutSpecs()` (internal routes such as the probes) |
 | Access             | `WithAllowedInRestrictedSession()` (session and second-factor enrollment routes only), `WithScope("<area>:read\|write")` or `WithAnyIntegration()` (integration tokens), `WithAllowedInReadOnly()` and `WithAllowedInLocked()` (workspace states)  |
-| Limits and metrics | `WithRouteTimeout(d)`, `WithRatelimitAnonymous(n)`, `WithRatelimitAuthenticated(n)`, `WithoutRatelimitAnonymous()`, `WithoutRatelimitAuthenticated()`, `WithCustomMetric(name)`                                                                    |
+| Limits and metrics | `WithRouteTimeout(d)`, `WithRatelimitAnonymous(n)`, `WithRatelimitAuthenticated(n)`, `WithoutRatelimitAnonymous()`, `WithoutRatelimitAuthenticated()`, `WithoutIntegrationCount()`, `WithCustomMetric(name)`                                       |
 
 - Without an access option, a route refuses restricted sessions and integration tokens, refuses writes (anything but GET, HEAD, OPTIONS) in a read_only workspace, and refuses everything in a locked one. Add an option only when the route must serve them.
 - Every response schema is a pointer to a struct (`&SessionOutput{}`), or `nil` without content: the server checks it at startup.

@@ -2,7 +2,7 @@
 // talks to, so that integrations (and the SDK) are tested without one: the
 // setup exchange, the token endpoint, the realtime tickets and WebSocket,
 // webhooks signed the server's way, and a few REST routes (messages,
-// comments, tasks, members, direct chats, pages, calls). Package calltest
+// comments, forms, tasks, members, direct chats, pages, calls). Package calltest
 // adds the media server of the calls. It follows the server's answers, status codes
 // and error types, but keeps everything in memory and checks only what an
 // integration relies on.
@@ -54,7 +54,7 @@ type Installation struct {
 type Posted struct {
 	// Installation wrote it, as its bot.
 	Installation string
-	// Kind is message, message_edit, task_comment, page_comment, page_live (a live save)
+	// Kind is message, message_edit, form_answer, task_comment, page_comment, page_live (a live save)
 	// or page_version (a normal one).
 	Kind string
 	// Path is the route called.
@@ -86,8 +86,10 @@ type Server struct {
 	folders       map[string]*fakeFolder
 	pages         map[string]*fakePage
 	directs       map[string]string
+	topics        map[string]string
 	messages      map[string]map[string]any
 	calls         map[string]*fakeCall
+	forms         map[string]*fakeForm
 	media         CallMedia
 	iceServers    []CallICEServer
 }
@@ -128,8 +130,10 @@ func NewServer() *Server {
 		folders:       map[string]*fakeFolder{},
 		pages:         map[string]*fakePage{},
 		directs:       map[string]string{},
+		topics:        map[string]string{},
 		messages:      map[string]map[string]any{},
 		calls:         map[string]*fakeCall{},
+		forms:         map[string]*fakeForm{},
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /integrations/exchange", s.serveExchange)
@@ -139,6 +143,7 @@ func NewServer() *Server {
 	mux.Handle("POST /realtime/tickets", s.api("*", s.serveTicket))
 	mux.Handle("POST /chats/{id}/messages", s.api("chats:write", s.servePost("message")))
 	mux.Handle("PATCH /chats/{id}/messages/{message}", s.api("chats:write", s.serveEditMessage))
+	mux.Handle("PUT /forms/{id}", s.api("chats:write", s.serveAnswer))
 	mux.Handle("POST /projects/{id}/tasks/{task}/threads", s.api("tasks:write", s.serveThread("task_comment")))
 	mux.Handle("POST /projects/{id}/tasks/{task}/threads/{thread}/comments",
 		s.api("tasks:write", s.serveComment("task_comment")))
@@ -149,6 +154,7 @@ func NewServer() *Server {
 	mux.Handle("GET /workspaces/members", s.api("*", s.serveMembers))
 	mux.Handle("GET /workspaces/members_batch", s.api("*", s.serveMembersBatch))
 	mux.Handle("POST /chats/direct", s.api("chats:write", s.serveDirect))
+	mux.Handle("POST /chats/topics", s.api("chats:write", s.serveTopic))
 	s.routePages(mux)
 	s.routeCalls(mux)
 	s.Server = httptest.NewTLSServer(mux)
@@ -281,6 +287,13 @@ func (s *Server) DirectChat(installation, user string) string {
 	s.mtx.Lock()
 	defer s.mtx.Unlock()
 	return s.directs[installation+" "+user]
+}
+
+// Topic is the topic of a task; empty when no bot opened it.
+func (s *Server) Topic(task string) string {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	return s.topics[task]
 }
 
 // Posted is what the integrations wrote, in order.

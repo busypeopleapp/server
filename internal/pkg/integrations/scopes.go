@@ -51,6 +51,8 @@ const (
 	EventMessageUpdated      Event = "message.updated"
 	EventMessageDeleted      Event = "message.deleted"
 	EventMessageAction       Event = "message.action"
+	EventFormOpened          Event = "form.opened"
+	EventFormSubmitted       Event = "form.submitted"
 	EventChatMemberAdded     Event = "chat.member_added"
 	EventChatMemberRemoved   Event = "chat.member_removed"
 	EventPageCreated         Event = "page.created"
@@ -94,6 +96,8 @@ var eventScopes = map[Event]Scope{
 	EventMessageUpdated:      ScopeChatsRead,
 	EventMessageDeleted:      ScopeChatsRead,
 	EventMessageAction:       ScopeChatsRead,
+	EventFormOpened:          ScopeChatsRead,
+	EventFormSubmitted:       ScopeChatsRead,
 	EventChatMemberAdded:     ScopeChatsRead,
 	EventChatMemberRemoved:   ScopeChatsRead,
 	EventPageCreated:         ScopePagesRead,

@@ -71,9 +71,13 @@ type Users interface {
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (users.User, error)
 }
 
-// Projects is the subset of the projects handler used by task topics.
+// Projects is the subset of the projects handler used by task topics, and by
+// the forms of bots for the projects people choose.
 type Projects interface {
 	Get(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (projects.Project, error)
+	VisibleProject(
+		ctx context.Context, actor projects.Actor, workspace, id types.IDV7, tx ...pgx.Tx,
+	) (projects.Project, error)
 	GetTask(ctx context.Context, id types.IDV7, tx ...pgx.Tx) (projects.Task, error)
 }
 

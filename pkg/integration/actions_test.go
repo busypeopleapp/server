@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -50,6 +51,12 @@ func TestActions(t *testing.T) {
 			}},
 			`{"actions":[{"name":{"en_US":"Settings"},"target":{"type":"settings"}}]}`, 1,
 		},
+		{
+			integration.MessageEdit{Actions: []integration.Action{
+				{Name: map[string]string{"en_US": "Thanks"}, Disabled: true},
+			}},
+			`{"actions":[{"name":{"en_US":"Thanks"},"disabled":true}]}`, 1,
+		},
 		{integration.MessageEdit{Actions: []integration.Action{}}, `{"actions":[]}`, 0},
 	} {
 		msg, err = c.EditMessage(t.Context(), chat, msg.ID, tc.edit)
@@ -66,6 +73,30 @@ func TestActions(t *testing.T) {
 	_, err = c.EditMessage(t.Context(), chat, integrationtest.NewID(), integration.MessageEdit{Body: "x"})
 	if !errors.Is(err, integration.ErrNotFound) {
 		t.Errorf("EditMessage answered %v for an unknown message", err)
+	}
+}
+
+func TestEditMessage_wrongDisabled(t *testing.T) {
+	fake := integrationtest.NewServer()
+	defer fake.Close()
+	in := fake.AddInstallation("Bot", []string{"chats:write"}, nil)
+	c := integration.NewClient(exchange(t, fake, in.ID), integration.WithHTTPClient(fake.Client()))
+	name := map[string]string{"en_US": "Thanks"}
+	chat := integrationtest.NewID()
+	msg, err := c.PostMessage(t.Context(), chat, integration.NewMessage{Body: "x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for want, action := range map[string]integration.Action{
+		"actions[0].disabled": {Name: name, Disabled: true, Target: integration.Callback("a")},
+		"actions[0].target":   {Name: name},
+	} {
+		_, err = c.EditMessage(t.Context(), chat, msg.ID,
+			integration.MessageEdit{Actions: []integration.Action{action}})
+		apiErr, ok := errors.AsType[*integration.APIError](err)
+		if !ok || len(apiErr.Details) != 1 || !strings.HasPrefix(apiErr.Details[0], want) {
+			t.Errorf("EditMessage answered %v, want %s", err, want)
+		}
 	}
 }
 

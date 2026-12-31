@@ -105,6 +105,7 @@ func registerMessageRoutes(r *Resources, server *rest.Server) {
 	r.RegisterPatchMessageRoute(server)
 	r.RegisterDeleteMessageRoute(server)
 	r.RegisterPostActionRoute(server)
+	r.RegisterFormRoutes(server)
 	r.RegisterGetThreadRoute(server)
 	r.RegisterGetMessageEditsRoute(server)
 	r.RegisterPutReactionRoute(server)
@@ -241,15 +242,18 @@ func messageError(ctx context.Context, err error) *resterrors.Error {
 	case errors.Is(err, module.ErrNoSuchAction):
 		return resterrors.NewNotFound(loc.Get("this message has no such button"))
 	case errors.Is(err, module.ErrActionOver):
-		return resterrors.NewConflict(loc.Get("this button can no longer be used"))
+		return resterrors.NewButtonOver(loc.Get("this button can no longer be used"))
 	case errors.Is(err, module.ErrActionUnheard):
-		return resterrors.NewConflict(loc.Get("this bot does not answer right now"))
+		return resterrors.NewBotUnavailable(loc.Get("this bot does not answer right now"))
 	case errors.Is(err, module.ErrMessageDeleted):
 		return resterrors.NewConflict(loc.Get("message is deleted"))
 	case errors.Is(err, module.ErrQuota):
 		return resterrors.NewPlanQuota(loc.Get("the workspace reached its message quota"))
 	}
 	if restErr := fileError(ctx, err); restErr != nil {
+		return restErr
+	}
+	if restErr := formError(ctx, err); restErr != nil {
 		return restErr
 	}
 	return stateError(ctx, err)
@@ -281,6 +285,44 @@ func fileError(ctx context.Context, err error) *resterrors.Error {
 			"voice",
 			loc.Get("a voice message is one audio file of up to 15 minutes, no larger than its duration allows"),
 		)
+	}
+	return nil
+}
+
+// formError maps the errors of the forms of bots to REST errors; nil for any
+// other error.
+func formError(ctx context.Context, err error) *resterrors.Error {
+	loc := locale.Get(ctx)
+	if invalid, ok := errors.AsType[*module.InvalidFormError](err); ok {
+		return resterrors.NewInvalidRequest(invalid.Problems...)
+	}
+	// The rules by their names: the apps have a text for each.
+	if broken, ok := errors.AsType[*module.BrokenRulesError](err); ok {
+		e := resterrors.NewInvalidRequest()
+		for input, rules := range broken.Fields {
+			for _, rule := range rules {
+				e.FieldError(input, string(rule))
+			}
+		}
+		return e
+	}
+	switch {
+	case errors.Is(err, module.ErrNoSuchForm):
+		return resterrors.NewNotFound(loc.Get("form does not exist"))
+	case errors.Is(err, module.ErrFormOver):
+		return resterrors.NewFormOver(loc.Get("this form is over"))
+	case errors.Is(err, module.ErrFormWaiting):
+		return resterrors.NewConflict(loc.Get("this form is waiting for an answer"))
+	case errors.Is(err, module.ErrFormSubmission):
+		return resterrors.NewConflict(loc.Get("this form was sent from elsewhere meanwhile"))
+	case errors.Is(err, module.ErrFormAnswered):
+		return resterrors.NewConflict(loc.Get("this submission was answered, or is not the last one"))
+	case errors.Is(err, module.ErrPeopleOnly):
+		return resterrors.NewForbidden(loc.Get("only a person can use this button, not an app"))
+	case errors.Is(err, module.ErrFormValues):
+		return resterrors.NewInvalidRequest(loc.Get("give the values of the form by input, up to 256 KiB"))
+	case errors.Is(err, module.ErrNoSuchFormButton):
+		return resterrors.NewInvalidRequest(loc.Get("this form shows no such button"))
 	}
 	return nil
 }

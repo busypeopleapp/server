@@ -17,6 +17,7 @@ import (
 	"busypeople.tech/server/internal/pkg/mfa"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
+	"busypeople.tech/server/internal/pkg/rest/route"
 	"busypeople.tech/server/internal/pkg/users"
 )
 
@@ -36,6 +37,9 @@ type Middleware struct {
 	integrations Integrations
 	logger       *zap.Logger
 	mfa          MFA
+	// uncounted are the routes left out of the integrations' calls per
+	// minute, by method and path template.
+	uncounted map[string]bool
 }
 
 // New creates the authentication middleware. Bridged (fx.From) params come first
@@ -47,6 +51,17 @@ func New(auth Auth, users Users, in Integrations, m MFA, logger *zap.Logger) *Mi
 		integrations: in,
 		logger:       log.ComponentLogger(logger, "middlewares", "auth"),
 		mfa:          m,
+	}
+}
+
+// SetRoutes tells the routes of the server, before it starts: some are left
+// out of the integrations' calls per minute ([route.WithoutIntegrationCount]).
+func (c *Middleware) SetRoutes(routes []route.Options) {
+	c.uncounted = map[string]bool{}
+	for _, r := range routes {
+		if r.IntegrationsUncounted {
+			c.uncounted[r.Method+" "+r.Path] = true
+		}
 	}
 }
 

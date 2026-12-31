@@ -25,7 +25,7 @@ The bearer token may also be an [integration's](../../../integrations/README.md)
 ## Integration tokens
 
 1. `Integrations.Authenticate` reads the token. Unknown or expired: `401 BadAuthentication`. Integrations off (instance, plan or workspace switch): `403 IntegrationsOff`, its detail naming the switch.
-2. `Integrations.CountCall` counts the call against the integration's calls per minute (`integrations.calls_per_minute`). Past it: `429 RateLimited` with `Retry-After` (seconds to the next minute). A count that fails lets the call through.
+2. `Integrations.CountCall` counts the call against the integration's calls per minute (`integrations.calls_per_minute`). Past it: `429 RateLimited` with `Retry-After` (seconds to the next minute). A count that fails lets the call through. A route with `route.WithoutIntegrationCount()` is not counted: `SetRoutes`, which the server calls before it starts, tells them.
 3. The bot is read (`Users.Get`) and put in the context as the user, with the token and the `integrations.Access` (`integrations.GetAccess`). There is no session: the input checks give the bot's input a `Session` naming the bot only.
 4. When the request ends, the call is recorded (`Integrations.RecordCall`): the route's template (never the path), the scope it declares, the status, the outcome, the last identifier of the path and the duration. Of the calls refused past the rate limit, only the first of each minute goes to the history; all count in the metrics.
 

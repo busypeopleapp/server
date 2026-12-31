@@ -193,6 +193,7 @@ func (i *Instance) Start() error {
 	go i.runEmailsJob()
 	go i.runCallsJob()
 	go i.runCallBotsJob()
+	go i.runFormsJob()
 	return nil
 }
 

@@ -35,7 +35,11 @@ const (
 	MessageDeleted = "message.deleted"
 	// MessageAction is a member who used an action of a bot's message, for
 	// the bot among the users it is about.
-	MessageAction     = "message.action"
+	MessageAction = "message.action"
+	// FormOpened and FormSubmitted are a member who opened or submitted a
+	// form of a bot, for the bot among the users they are about.
+	FormOpened        = "form.opened"
+	FormSubmitted     = "form.submitted"
 	ChatMemberAdded   = "chat.member_added"
 	ChatMemberRemoved = "chat.member_removed"
 	PageCreated       = "page.created"

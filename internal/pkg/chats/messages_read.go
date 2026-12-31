@@ -204,7 +204,7 @@ func (i *Instance) MessageEdits(
 			Version:    e.Version,
 			Body:       db.ToString(e.Body),
 			Mentions:   e.Mentions,
-			Payload:    e.Payload,
+			Payload:    payloadForApps(e.Payload),
 			Ciphertext: e.Ciphertext,
 			Epoch:      db.ToInt8PTR(e.Epoch),
 			Generation: db.ToInt8PTR(e.MlsGeneration),

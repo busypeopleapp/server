@@ -1,6 +1,10 @@
 package integration
 
-import "time"
+import (
+	"time"
+
+	"busypeople.tech/server/pkg/integration/forms"
+)
 
 // MaxActions is the most actions of a message.
 const MaxActions = 5
@@ -30,6 +34,7 @@ const (
 	TargetIntegration = "integration"
 	TargetReminders   = "reminders"
 	TargetCallback    = "callback"
+	TargetForm        = "form"
 )
 
 // Action is a button under a message of the bot.
@@ -39,12 +44,18 @@ type Action struct {
 	Name map[string]string `json:"name"`
 	// Style is how it looks; plain when empty.
 	Style ActionStyle `json:"style,omitempty"`
-	// Target is what it does: [OpenPage], [OpenURL], [Callback]...
-	Target ActionTarget `json:"target"`
+	// Target is what it does: [OpenPage], [OpenURL], [Callback]... None when
+	// Disabled.
+	Target ActionTarget `json:"target,omitzero"`
+	// Disabled only shows the name, greyed out: to say what happened, in
+	// place of a button that was used ([Client.EditMessage]). It takes only
+	// a Name and a Style.
+	Disabled bool `json:"disabled,omitempty"`
 	// ExpiresAt is when it stops working; never when nil.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	// Once makes a [Callback] work for the first person who uses it only:
-	// everyone then sees who did.
+	// everyone then sees who did. For [OpenForm], the first who completes
+	// the form. It stays used when an edit gives it again with its key.
 	Once bool `json:"once,omitempty"`
 	// Used is who used an action that works once; set by the server.
 	Used *ActionUse `json:"used,omitempty"`
@@ -58,8 +69,10 @@ type ActionTarget struct {
 	ID string `json:"id,omitempty"`
 	// URL is the address to open.
 	URL string `json:"url,omitempty"`
-	// Key names a callback.
+	// Key names a callback or a form.
 	Key string `json:"key,omitempty"`
+	// Form is the first step of a form, when the button has it.
+	Form *forms.Form `json:"form,omitempty"`
 }
 
 // ActionUse is who used an action, and when.
@@ -121,4 +134,13 @@ func OpenReminders() ActionTarget {
 // at most, unique in the message): handle it with [Bot.OnMessageAction].
 func Callback(key string) ActionTarget {
 	return ActionTarget{Type: TargetCallback, Key: key}
+}
+
+// OpenForm opens a form in BusyPeople, with key (128 bytes at most, unique in
+// the message): handle what people fill in with [Bot.OnForm]. The form opens
+// at once; it is at most [forms.MaxButtonFormSize]. With nil, the bot is
+// asked for it each time ([FormEvent.Opened]): when it depends on the person
+// or the moment, or is bigger.
+func OpenForm(key string, form *forms.Form) ActionTarget {
+	return ActionTarget{Type: TargetForm, Key: key, Form: form}
 }

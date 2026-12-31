@@ -37,6 +37,8 @@ type Bot struct {
 	clients  map[string]*Client
 	cursors  map[string]string
 	stream   *streamer
+	// formRuns are the submissions being handled ([Bot.OnForm]).
+	formRuns map[string]*formRun
 }
 
 // New creates an integration from its manifest, keeping its
@@ -51,6 +53,7 @@ func New(m Manifest, store Store, opts ...Option) *Bot {
 		handlers:     make(map[EventType][]HandlerFunc),
 		clients:      map[string]*Client{},
 		cursors:      map[string]string{},
+		formRuns:     map[string]*formRun{},
 		mux:          http.NewServeMux(),
 	}
 	if u, err := url.Parse(m.BaseURL); err == nil {

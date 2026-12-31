@@ -142,6 +142,10 @@ func (s *Server) servePost(kind string) http.HandlerFunc {
 			writeError(w, http.StatusBadRequest, "InvalidRequest", "id is required")
 			return
 		}
+		if problems := buttonProblems(m["actions"]); len(problems) > 0 {
+			writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", problems...)
+			return
+		}
 		m["chat"] = r.PathValue("id")
 		m["author"] = caller(r).BotID
 		m["kind"] = "text"
@@ -162,6 +166,10 @@ func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 		Actions []any  `json:"actions"`
 	}
 	_ = json.Unmarshal(s.record(r, "message_edit"), &in)
+	if problems := buttonProblems(in.Actions); len(problems) > 0 {
+		writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", problems...)
+		return
+	}
 	s.mtx.Lock()
 	m := s.messages[r.PathValue("message")]
 	found := m != nil && m["chat"] == r.PathValue("id")
@@ -171,6 +179,7 @@ func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 			m["body"] = in.Body
 		}
 		if in.Actions != nil {
+			keepUsed(m, in.Actions)
 			setActions(m, in.Actions)
 		}
 		m["edited_at"] = time.Now().UTC()
@@ -213,6 +222,33 @@ func (s *Server) serveDirect(w http.ResponseWriter, r *http.Request) {
 			"id": id, "kind": "direct", "visibility": "closed", "state": "open", "created_at": time.Now().UTC(),
 		})
 	}
+}
+
+// serveTopic opens the topic of a task.
+func (s *Server) serveTopic(w http.ResponseWriter, r *http.Request) {
+	const scope = "tasks:read"
+	if !grants(caller(r).Scopes, scope) {
+		writeError(w, http.StatusForbidden, "IntegrationScope", scope)
+		return
+	}
+	var in struct {
+		Task string `json:"task"`
+	}
+	_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&in)
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	t := s.tasks[in.Task]
+	if t == nil {
+		writeError(w, http.StatusNotFound, "NotFound")
+		return
+	}
+	if s.topics[in.Task] == "" {
+		s.topics[in.Task] = NewID()
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"id": s.topics[in.Task], "kind": "topic", "visibility": "closed", "state": "open",
+		"name": fmt.Sprintf("#%v %v", t["number"], t["name"]), "created_at": time.Now().UTC(),
+	})
 }
 
 // serveThread records a comment opening a thread, and answers the

@@ -1,0 +1,1180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BusyPeople bot forms, version 1",
+  "$ref": "#/$defs/form",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "text": {
+      "type": "object",
+      "required": [
+        "en_US"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z]{2,3}_[A-Z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "scalar": {
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/id"
+        },
+        "equals": {
+          "$ref": "#/$defs/scalar"
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scalar"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "filled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "additionalProperties": false,
+      "minProperties": 2,
+      "maxProperties": 2
+    },
+    "option": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "label": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "description": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 300
+          }
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "messages": {
+      "type": "object",
+      "properties": {
+        "required": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        },
+        "min_length": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        },
+        "max_length": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        },
+        "pattern": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        },
+        "format": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        },
+        "min": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        },
+        "max": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        },
+        "step": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        },
+        "min_items": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        },
+        "max_items": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 200
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "input_text": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "multiline",
+            "email",
+            "url",
+            "phone"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "placeholder": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "help": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 500
+          }
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 16000
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "min_length": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16000
+            },
+            "max_length": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16000
+            },
+            "pattern": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "messages": {
+          "$ref": "#/$defs/messages"
+        },
+        "visible_if": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "input_number": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "number"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "placeholder": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "help": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 500
+          }
+        },
+        "value": {
+          "type": "number"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "messages": {
+          "$ref": "#/$defs/messages"
+        },
+        "visible_if": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "input_boolean": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "checkbox",
+            "switch"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "placeholder": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "help": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 500
+          }
+        },
+        "value": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "messages": {
+          "$ref": "#/$defs/messages"
+        },
+        "visible_if": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "input_date": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "date",
+            "time",
+            "datetime"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "placeholder": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "help": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 500
+          }
+        },
+        "value": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "string"
+            },
+            "max": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "messages": {
+          "$ref": "#/$defs/messages"
+        },
+        "visible_if": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "input_select": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "select"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "placeholder": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "help": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 500
+          }
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 200,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "min_items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "max_items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "messages": {
+          "$ref": "#/$defs/messages"
+        },
+        "visible_if": {
+          "$ref": "#/$defs/condition"
+        },
+        "multiple": {
+          "type": "boolean"
+        },
+        "display": {
+          "enum": [
+            "menu",
+            "options"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "label",
+        "options"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "multiple": {
+            "const": true
+          }
+        },
+        "required": [
+          "multiple"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "array"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "rules": {
+            "maxProperties": 0
+          }
+        }
+      }
+    },
+    "input_picker": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "member",
+            "chat",
+            "project",
+            "label",
+            "page"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "placeholder": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "help": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 500
+          }
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/uuid"
+              },
+              "maxItems": 200,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "min_items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "max_items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "messages": {
+          "$ref": "#/$defs/messages"
+        },
+        "visible_if": {
+          "$ref": "#/$defs/condition"
+        },
+        "multiple": {
+          "type": "boolean"
+        },
+        "project": {
+          "$ref": "#/$defs/uuid"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "label"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "multiple": {
+            "const": true
+          }
+        },
+        "required": [
+          "multiple"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "array"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "rules": {
+            "maxProperties": 0
+          }
+        }
+      }
+    },
+    "info": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "info"
+        },
+        "text": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 4000
+          }
+        },
+        "callout": {
+          "enum": [
+            "info",
+            "tip",
+            "warning",
+            "danger",
+            "success"
+          ]
+        },
+        "visible_if": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "submit": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "submit"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 64
+          }
+        },
+        "style": {
+          "enum": [
+            "primary",
+            "danger",
+            "info"
+          ]
+        },
+        "waiting": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "validate": {
+          "type": "boolean"
+        },
+        "confirm": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 300
+          }
+        },
+        "people_only": {
+          "type": "boolean"
+        },
+        "visible_if": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "cancel": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "cancel"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "oneOf": [
+        {
+          "$ref": "#/$defs/input_text"
+        },
+        {
+          "$ref": "#/$defs/input_number"
+        },
+        {
+          "$ref": "#/$defs/input_boolean"
+        },
+        {
+          "$ref": "#/$defs/input_date"
+        },
+        {
+          "$ref": "#/$defs/input_select"
+        },
+        {
+          "$ref": "#/$defs/input_picker"
+        },
+        {
+          "$ref": "#/$defs/info"
+        },
+        {
+          "$ref": "#/$defs/submit"
+        },
+        {
+          "$ref": "#/$defs/cancel"
+        }
+      ]
+    },
+    "group": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "description": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 500
+          }
+        },
+        "collapsed": {
+          "type": "boolean"
+        },
+        "visible_if": {
+          "$ref": "#/$defs/condition"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "form": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "title": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 120
+          }
+        },
+        "description": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/text"
+            }
+          ],
+          "additionalProperties": {
+            "maxLength": 500
+          }
+        },
+        "context": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/group"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "version",
+        "title",
+        "groups"
+      ],
+      "additionalProperties": false
+    },
+    "open": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "page",
+                "task",
+                "chat",
+                "event",
+                "project"
+              ]
+            },
+            "id": {
+              "$ref": "#/$defs/uuid"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "url"
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https://",
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "type",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "answer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "submission": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "result": {
+              "const": "form"
+            },
+            "form": {
+              "$ref": "#/$defs/form"
+            }
+          },
+          "required": [
+            "submission",
+            "result",
+            "form"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "submission": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "result": {
+              "const": "errors"
+            },
+            "errors": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/text"
+                  }
+                ],
+                "additionalProperties": {
+                  "maxLength": 300
+                }
+              },
+              "minProperties": 1
+            },
+            "message": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "additionalProperties": {
+                "maxLength": 300
+              }
+            }
+          },
+          "required": [
+            "submission",
+            "result"
+          ],
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": [
+                "errors"
+              ]
+            },
+            {
+              "required": [
+                "message"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "submission": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "result": {
+              "const": "done"
+            },
+            "message": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "additionalProperties": {
+                "maxLength": 300
+              }
+            },
+            "open": {
+              "$ref": "#/$defs/open"
+            }
+          },
+          "required": [
+            "submission",
+            "result"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

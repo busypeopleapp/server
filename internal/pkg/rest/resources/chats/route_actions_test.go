@@ -29,8 +29,8 @@ func Test_Resource_HandlePostAction(t *testing.T) {
 
 	for err, want := range map[error]resterrors.ErrorType{
 		module.ErrNoSuchAction:   resterrors.NotFound,
-		module.ErrActionOver:     resterrors.Conflict,
-		module.ErrActionUnheard:  resterrors.Conflict,
+		module.ErrActionOver:     resterrors.ButtonOver,
+		module.ErrActionUnheard:  resterrors.BotUnavailable,
 		module.ErrForbidden:      resterrors.Forbidden,
 		module.ErrMessageDeleted: resterrors.Conflict,
 	} {
@@ -47,12 +47,12 @@ func Test_Resource_MessageActions(t *testing.T) {
 	ws, me, chat, id := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
 	in := []chats.ActionInput{{
 		Name: map[string]string{"en_US": "Done"}, Style: "info", Once: true,
-		Target: chats.ActionTargetInput{Type: "callback", Key: "done"},
-	}}
+		Target: &chats.ActionTargetInput{Type: "callback", Key: "done"},
+	}, {Name: map[string]string{"en_US": "Thanks"}, Disabled: true}}
 	want := []module.Action{{
 		Name: integrations.LocalizedText{"en_US": "Done"}, Style: module.ActionStyleInfo, Once: true,
 		Target: module.ActionTarget{Type: module.ActionCallback, Key: "done"},
-	}}
+	}, {Name: integrations.LocalizedText{"en_US": "Thanks"}, Disabled: true}}
 
 	t.Run("posted", func(t *testing.T) {
 		r, m := getInstance(t)

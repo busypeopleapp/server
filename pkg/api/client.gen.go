@@ -746,6 +746,7 @@ const (
 	ChatsActionInputTargetTypeCallback    ChatsActionInputTargetType = "callback"
 	ChatsActionInputTargetTypeChat        ChatsActionInputTargetType = "chat"
 	ChatsActionInputTargetTypeEvent       ChatsActionInputTargetType = "event"
+	ChatsActionInputTargetTypeForm        ChatsActionInputTargetType = "form"
 	ChatsActionInputTargetTypeIntegration ChatsActionInputTargetType = "integration"
 	ChatsActionInputTargetTypePage        ChatsActionInputTargetType = "page"
 	ChatsActionInputTargetTypeProject     ChatsActionInputTargetType = "project"
@@ -763,6 +764,8 @@ func (e ChatsActionInputTargetType) Valid() bool {
 	case ChatsActionInputTargetTypeChat:
 		return true
 	case ChatsActionInputTargetTypeEvent:
+		return true
+	case ChatsActionInputTargetTypeForm:
 		return true
 	case ChatsActionInputTargetTypeIntegration:
 		return true
@@ -3010,6 +3013,8 @@ const (
 	BotCannotJoinCalls           ResterrorsErrorType = "BotCannotJoinCalls"
 	BotInvitationExpired         ResterrorsErrorType = "BotInvitationExpired"
 	BotNotAllowedInThisCall      ResterrorsErrorType = "BotNotAllowedInThisCall"
+	BotUnavailable               ResterrorsErrorType = "BotUnavailable"
+	ButtonOver                   ResterrorsErrorType = "ButtonOver"
 	CallKeyRotating              ResterrorsErrorType = "CallKeyRotating"
 	CallNodeEmbedded             ResterrorsErrorType = "CallNodeEmbedded"
 	CallNodeInUse                ResterrorsErrorType = "CallNodeInUse"
@@ -3031,6 +3036,7 @@ const (
 	EventClosed                  ResterrorsErrorType = "EventClosed"
 	ExpiredOTT                   ResterrorsErrorType = "ExpiredOTT"
 	Forbidden                    ResterrorsErrorType = "Forbidden"
+	FormOver                     ResterrorsErrorType = "FormOver"
 	Gone                         ResterrorsErrorType = "Gone"
 	GuestAccessDisabled          ResterrorsErrorType = "GuestAccessDisabled"
 	GuestCallEnded               ResterrorsErrorType = "GuestCallEnded"
@@ -3129,6 +3135,10 @@ func (e ResterrorsErrorType) Valid() bool {
 		return true
 	case BotNotAllowedInThisCall:
 		return true
+	case BotUnavailable:
+		return true
+	case ButtonOver:
+		return true
 	case CallKeyRotating:
 		return true
 	case CallNodeEmbedded:
@@ -3170,6 +3180,8 @@ func (e ResterrorsErrorType) Valid() bool {
 	case ExpiredOTT:
 		return true
 	case Forbidden:
+		return true
+	case FormOver:
 		return true
 	case Gone:
 		return true
@@ -6542,27 +6554,33 @@ type CallsrestICEServerOutput struct {
 
 // ChatsActionInput defines model for chatsActionInput.
 type ChatsActionInput struct {
+	// Disabled Only shows the name, greyed out, and does nothing: without target, expires_at nor once
+	Disabled *bool `json:"disabled,omitempty"`
+
 	// ExpiresAt When it stops working; never when absent
 	ExpiresAt *time.Time `json:"expires_at"`
 
 	// Name What the button shows, by locale, en_US required: up to 64 characters each
 	Name map[string]string `json:"name"`
 
-	// Once For a callback: it works for the first person who uses it only, and then shows who did
+	// Once For a callback or a form: it works for the first person who uses it (or completes the form) only, and then shows who did
 	Once *bool `json:"once,omitempty"`
 
 	// Style How it looks: primary, danger or info; plain when absent
 	Style *ChatsActionInputStyle `json:"style,omitempty"`
 
-	// Target What it does
-	Target struct {
+	// Target What it does: required, unless disabled
+	Target *struct {
+		// Form The first form, up to 8 KiB, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol); the integration is asked for it (form.opened) when absent
+		Form *map[string]any `json:"form,omitempty"`
+
 		// Id The page, task, chat, event or project to open
 		Id *openapi_types.UUID `json:"id"`
 
-		// Key What the integration calls the callback, unique in the message: up to 128 bytes
+		// Key What the integration calls the callback or the form, unique in the message: up to 128 bytes
 		Key *string `json:"key,omitempty"`
 
-		// Type page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), or callback (send message.action to the integration, with key)
+		// Type page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), callback (send message.action to the integration, with key) or form (open a form of the integration, with key)
 		Type ChatsActionInputTargetType `json:"type"`
 
 		// Url The https address to open
@@ -6573,7 +6591,7 @@ type ChatsActionInput struct {
 // ChatsActionInputStyle How it looks: primary, danger or info; plain when absent
 type ChatsActionInputStyle string
 
-// ChatsActionInputTargetType page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), or callback (send message.action to the integration, with key)
+// ChatsActionInputTargetType page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), callback (send message.action to the integration, with key) or form (open a form of the integration, with key)
 type ChatsActionInputTargetType string
 
 // ChatsAddedMembersOutput defines model for chatsAddedMembersOutput.
@@ -6957,6 +6975,57 @@ type ChatsEventsOutput struct {
 	More bool `json:"more"`
 }
 
+// ChatsFormErrorOutput defines model for chatsFormErrorOutput.
+type ChatsFormErrorOutput struct {
+	// Text What the integration says, by locale
+	Text map[string]string `json:"text"`
+}
+
+// ChatsFormOutput defines model for chatsFormOutput.
+type ChatsFormOutput struct {
+	// Errors What the integration says is wrong, by input id; null when nothing is
+	Errors map[string]ChatsFormErrorOutput `json:"errors"`
+
+	// ExpiresAt When the form is deleted, unless it changes
+	ExpiresAt time.Time `json:"expires_at"`
+
+	// Failure timeout when the integration did not answer in time; null otherwise
+	Failure *string `json:"failure"`
+
+	// Form The form to fill in, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol); null before the first one and at the end
+	Form map[string]any `json:"form"`
+
+	// Id Identifier of the form
+	Id openapi_types.UUID `json:"id"`
+
+	// Integration Who asks
+	Integration struct {
+		// Id Identifier of the integration
+		Id openapi_types.UUID `json:"id"`
+
+		// Name Its name
+		Name string `json:"name"`
+	} `json:"integration"`
+
+	// Message What the integration says, by locale; null when it says nothing
+	Message map[string]string `json:"message"`
+
+	// Open What to open once done, as the target of a button (type, id or url, number, calendar); null when there is nothing
+	Open map[string]any `json:"open"`
+
+	// State waiting (for the integration), open (to fill in), done, canceled or failed (the integration gave no form)
+	State string `json:"state"`
+
+	// Submission The last submission, 0 at first: the next one is this plus one
+	Submission int32 `json:"submission"`
+
+	// TimeZone The time zone (IANA name) that today and now follow in the form: the caller's, else the workspace's, else UTC
+	TimeZone string `json:"time_zone"`
+
+	// Values The last values submitted, by input id; null when there are none
+	Values map[string]any `json:"values"`
+}
+
 // ChatsListOutput defines model for chatsListOutput.
 type ChatsListOutput struct {
 	// List Chats, most recently active first
@@ -7086,7 +7155,7 @@ type ChatsMessageHistoryOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -7203,7 +7272,7 @@ type ChatsMessageOutput struct {
 	// Mentions Members mentioned
 	Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
+	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 	Payload *map[string]any `json:"payload,omitempty"`
 
 	// Pinned Whether the message is pinned
@@ -7408,7 +7477,7 @@ type ChatsPinOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -7605,6 +7674,12 @@ type ChatsPostDirectInput struct {
 	User openapi_types.UUID `json:"user"`
 }
 
+// ChatsPostFormInput defines model for chatsPostFormInput.
+type ChatsPostFormInput struct {
+	// Key The key of the button
+	Key string `json:"key"`
+}
+
 // ChatsPostMembersInput defines model for chatsPostMembersInput.
 type ChatsPostMembersInput struct {
 	// Users People to add (up to 100)
@@ -7680,6 +7755,18 @@ type ChatsPostReadInput struct {
 	Seq int64 `json:"seq"`
 }
 
+// ChatsPostSubmissionInput defines model for chatsPostSubmissionInput.
+type ChatsPostSubmissionInput struct {
+	// Button The id of the submit button pressed
+	Button string `json:"button"`
+
+	// Submission The last submission known, plus one: it stops a form from being sent twice
+	Submission int32 `json:"submission"`
+
+	// Values The values by input id, up to 256 KiB: strings, numbers, booleans, or lists of ids
+	Values *map[string]any `json:"values,omitempty"`
+}
+
 // ChatsPostThreadReadInput defines model for chatsPostThreadReadInput.
 type ChatsPostThreadReadInput struct {
 	// Seq Last reply read; positions only move forward
@@ -7700,6 +7787,27 @@ type ChatsPutCallConsentInput struct {
 
 // ChatsPutCallConsentInputAnswer accepted (the bot gets the caller's audio) or refused
 type ChatsPutCallConsentInputAnswer string
+
+// ChatsPutFormInput defines model for chatsPutFormInput.
+type ChatsPutFormInput struct {
+	// Errors For errors: what is wrong, by input id, each by locale, en_US required: up to 300 characters
+	Errors *map[string]any `json:"errors,omitempty"`
+
+	// Form For form: the form, up to 64 KiB, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol)
+	Form *map[string]any `json:"form,omitempty"`
+
+	// Message For errors and done: what to tell the person, by locale, en_US required: up to 300 characters
+	Message *map[string]any `json:"message,omitempty"`
+
+	// Open For done: what to open, {type, id} of a page, task, chat, event or project that the bot sees, or {type: url, url} of an https address
+	Open *map[string]any `json:"open,omitempty"`
+
+	// Result form (the first form, or the next step), errors (the same form, to correct) or done (the end)
+	Result string `json:"result"`
+
+	// Submission The number of the event it answers: 0 for form.opened
+	Submission *int32 `json:"submission"`
+}
 
 // ChatsPutNotificationsInput defines model for chatsPutNotificationsInput.
 type ChatsPutNotificationsInput struct {
@@ -7792,7 +7900,7 @@ type ChatsSearchResultOutput struct {
 	// Mentions Members mentioned
 	Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
+	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 	Payload *map[string]any `json:"payload,omitempty"`
 
 	// Pinned Whether the message is pinned
@@ -7949,7 +8057,7 @@ type ChatsThreadOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -11638,7 +11746,7 @@ type OauthCallOutput struct {
 		Id    string `json:"id"`
 		Label string `json:"label"`
 
-		// Type Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message or notification)
+		// Type Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message, form, reminder or notification)
 		Type string `json:"type"`
 	} `json:"target"`
 
@@ -16658,6 +16766,9 @@ type FileIdPath = openapi_types.UUID
 // FolderIdPath defines model for FolderIdPath.
 type FolderIdPath = openapi_types.UUID
 
+// FormIdPath defines model for FormIdPath.
+type FormIdPath = openapi_types.UUID
+
 // FromQuery defines model for FromQuery.
 type FromQuery = time.Time
 
@@ -17870,6 +17981,12 @@ type ChatsIdMessagesMessageIdEditsGetParams struct {
 	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
 }
 
+// ChatsIdMessagesMessageIdFormsPostParams defines parameters for ChatsIdMessagesMessageIdFormsPost.
+type ChatsIdMessagesMessageIdFormsPostParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
 // ChatsIdMessagesMessageIdOptionsPostParams defines parameters for ChatsIdMessagesMessageIdOptionsPost.
 type ChatsIdMessagesMessageIdOptionsPostParams struct {
 	// XBusypeopleWorkspace Workspace identifier to use
@@ -18736,6 +18853,30 @@ type FilesIdVariantsKindWidthGetParams struct {
 
 // FilesIdVariantsKindWidthGetParamsKind defines parameters for FilesIdVariantsKindWidthGet.
 type FilesIdVariantsKindWidthGetParamsKind string
+
+// FormsIdDeleteParams defines parameters for FormsIdDelete.
+type FormsIdDeleteParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// FormsIdGetParams defines parameters for FormsIdGet.
+type FormsIdGetParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// FormsIdPutParams defines parameters for FormsIdPut.
+type FormsIdPutParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
+
+// FormsIdSubmissionsPostParams defines parameters for FormsIdSubmissionsPost.
+type FormsIdSubmissionsPostParams struct {
+	// XBusypeopleWorkspace Workspace identifier to use
+	XBusypeopleWorkspace WorkspaceHeader `json:"x-busypeople-workspace"`
+}
 
 // GuestCallGetParams defines parameters for GuestCallGet.
 type GuestCallGetParams struct {
@@ -20565,6 +20706,9 @@ type ChatsIdMessagesMessageIdPatchJSONRequestBody = ChatsPatchMessageInput
 // ChatsIdMessagesMessageIdActionsPostJSONRequestBody defines body for ChatsIdMessagesMessageIdActionsPost for application/json ContentType.
 type ChatsIdMessagesMessageIdActionsPostJSONRequestBody = ChatsPostActionInput
 
+// ChatsIdMessagesMessageIdFormsPostJSONRequestBody defines body for ChatsIdMessagesMessageIdFormsPost for application/json ContentType.
+type ChatsIdMessagesMessageIdFormsPostJSONRequestBody = ChatsPostFormInput
+
 // ChatsIdMessagesMessageIdOptionsPostJSONRequestBody defines body for ChatsIdMessagesMessageIdOptionsPost for application/json ContentType.
 type ChatsIdMessagesMessageIdOptionsPostJSONRequestBody = ChatsPostPollOptionInput
 
@@ -20708,6 +20852,12 @@ type E2eeVerificationsUserIdPutJSONRequestBody = E2eePutVerificationInput
 
 // FilesPostJSONRequestBody defines body for FilesPost for application/json ContentType.
 type FilesPostJSONRequestBody = FilesPostInput
+
+// FormsIdPutJSONRequestBody defines body for FormsIdPut for application/json ContentType.
+type FormsIdPutJSONRequestBody = ChatsPutFormInput
+
+// FormsIdSubmissionsPostJSONRequestBody defines body for FormsIdSubmissionsPost for application/json ContentType.
+type FormsIdSubmissionsPostJSONRequestBody = ChatsPostSubmissionInput
 
 // GuestCallBotsBotConsentPutJSONRequestBody defines body for GuestCallBotsBotConsentPut for application/json ContentType.
 type GuestCallBotsBotConsentPutJSONRequestBody = GuestPutCallConsentInput
@@ -21903,7 +22053,9 @@ type ClientInterface interface {
 
 	// ChatsTopicsPostWithBody Open a task topic
 	//
-	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -21912,7 +22064,9 @@ type ClientInterface interface {
 
 	// ChatsTopicsPost Open a task topic
 	//
-	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22279,7 +22433,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesMessageIdActionsPostWithBody Use a button of a bot's message
 	//
-	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22288,7 +22442,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesMessageIdActionsPost Use a button of a bot's message
 	//
-	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22310,6 +22464,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /chats/{id}/messages/{message_id}/edits (the `ChatsIdMessagesMessageIdEditsGet` operationId).
 	ChatsIdMessagesMessageIdEditsGet(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdEditsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdMessagesMessageIdFormsPostWithBody Open the form of a button of a bot's message
+	//
+	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /chats/{id}/messages/{message_id}/forms (the `ChatsIdMessagesMessageIdFormsPost` operationId).
+	ChatsIdMessagesMessageIdFormsPostWithBody(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ChatsIdMessagesMessageIdFormsPost Open the form of a button of a bot's message
+	//
+	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /chats/{id}/messages/{message_id}/forms (the `ChatsIdMessagesMessageIdFormsPost` operationId).
+	ChatsIdMessagesMessageIdFormsPost(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, body ChatsIdMessagesMessageIdFormsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ChatsIdMessagesMessageIdOptionsPostWithBody Add a poll option
 	//
@@ -23875,6 +24047,60 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /files/{id}/variants/{kind}/{width} (the `FilesIdVariantsKindWidthGet` operationId).
 	FilesIdVariantsKindWidthGet(ctx context.Context, id FileIdPath, kind FilesIdVariantsKindWidthGetParamsKind, width int32, params *FilesIdVariantsKindWidthGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FormsIdDelete Cancel a form
+	//
+	// Ends a form the caller opened, without sending it. Nothing changes when it is over already.
+	//
+	// Corresponds with DELETE /forms/{id} (the `FormsIdDelete` operationId).
+	FormsIdDelete(ctx context.Context, id FormIdPath, params *FormsIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FormsIdGet Read a form
+	//
+	// Reads a form the caller opened: after the form.updated frame, or once connected again.
+	//
+	// Corresponds with GET /forms/{id} (the `FormsIdGet` operationId).
+	FormsIdGet(ctx context.Context, id FormIdPath, params *FormsIdGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FormsIdPutWithBody Answer a form
+	//
+	// The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /forms/{id} (the `FormsIdPut` operationId).
+	FormsIdPutWithBody(ctx context.Context, id FormIdPath, params *FormsIdPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FormsIdPut Answer a form
+	//
+	// The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /forms/{id} (the `FormsIdPut` operationId).
+	FormsIdPut(ctx context.Context, id FormIdPath, params *FormsIdPutParams, body FormsIdPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FormsIdSubmissionsPostWithBody Submit a form
+	//
+	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /forms/{id}/submissions (the `FormsIdSubmissionsPost` operationId).
+	FormsIdSubmissionsPostWithBody(ctx context.Context, id FormIdPath, params *FormsIdSubmissionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FormsIdSubmissionsPost Submit a form
+	//
+	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /forms/{id}/submissions (the `FormsIdSubmissionsPost` operationId).
+	FormsIdSubmissionsPost(ctx context.Context, id FormIdPath, params *FormsIdSubmissionsPostParams, body FormsIdSubmissionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GuestCallGet Read a call as a guest
 	//
@@ -28675,7 +28901,9 @@ func (c *Client) ChatsSyncGet(ctx context.Context, params *ChatsSyncGetParams, r
 
 // ChatsTopicsPostWithBody Open a task topic
 //
-// # Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type.
 //
@@ -28694,7 +28922,9 @@ func (c *Client) ChatsTopicsPostWithBody(ctx context.Context, params *ChatsTopic
 
 // ChatsTopicsPost Open a task topic
 //
-// # Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -29491,7 +29721,7 @@ func (c *Client) ChatsIdMessagesMessageIdPatch(ctx context.Context, id ChatIdPat
 
 // ChatsIdMessagesMessageIdActionsPostWithBody Use a button of a bot's message
 //
-// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
 //
 // Takes any type of body and a specified content type.
 //
@@ -29510,7 +29740,7 @@ func (c *Client) ChatsIdMessagesMessageIdActionsPostWithBody(ctx context.Context
 
 // ChatsIdMessagesMessageIdActionsPost Use a button of a bot's message
 //
-// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -29553,6 +29783,44 @@ func (c *Client) ChatsIdMessagesMessageIdClosePost(ctx context.Context, id ChatI
 // Corresponds with GET /chats/{id}/messages/{message_id}/edits (the `ChatsIdMessagesMessageIdEditsGet` operationId).
 func (c *Client) ChatsIdMessagesMessageIdEditsGet(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdEditsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewChatsIdMessagesMessageIdEditsGetRequest(c.Server, id, messageId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdMessagesMessageIdFormsPostWithBody Open the form of a button of a bot's message
+//
+// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /chats/{id}/messages/{message_id}/forms (the `ChatsIdMessagesMessageIdFormsPost` operationId).
+func (c *Client) ChatsIdMessagesMessageIdFormsPostWithBody(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdMessagesMessageIdFormsPostRequestWithBody(c.Server, id, messageId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ChatsIdMessagesMessageIdFormsPost Open the form of a button of a bot's message
+//
+// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /chats/{id}/messages/{message_id}/forms (the `ChatsIdMessagesMessageIdFormsPost` operationId).
+func (c *Client) ChatsIdMessagesMessageIdFormsPost(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, body ChatsIdMessagesMessageIdFormsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChatsIdMessagesMessageIdFormsPostRequest(c.Server, id, messageId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -33048,6 +33316,120 @@ func (c *Client) FilesIdContentPut(ctx context.Context, id FileIdPath, params *F
 // Corresponds with GET /files/{id}/variants/{kind}/{width} (the `FilesIdVariantsKindWidthGet` operationId).
 func (c *Client) FilesIdVariantsKindWidthGet(ctx context.Context, id FileIdPath, kind FilesIdVariantsKindWidthGetParamsKind, width int32, params *FilesIdVariantsKindWidthGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewFilesIdVariantsKindWidthGetRequest(c.Server, id, kind, width, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// FormsIdDelete Cancel a form
+//
+// Ends a form the caller opened, without sending it. Nothing changes when it is over already.
+//
+// Corresponds with DELETE /forms/{id} (the `FormsIdDelete` operationId).
+func (c *Client) FormsIdDelete(ctx context.Context, id FormIdPath, params *FormsIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFormsIdDeleteRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// FormsIdGet Read a form
+//
+// Reads a form the caller opened: after the form.updated frame, or once connected again.
+//
+// Corresponds with GET /forms/{id} (the `FormsIdGet` operationId).
+func (c *Client) FormsIdGet(ctx context.Context, id FormIdPath, params *FormsIdGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFormsIdGetRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// FormsIdPutWithBody Answer a form
+//
+// The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /forms/{id} (the `FormsIdPut` operationId).
+func (c *Client) FormsIdPutWithBody(ctx context.Context, id FormIdPath, params *FormsIdPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFormsIdPutRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// FormsIdPut Answer a form
+//
+// The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /forms/{id} (the `FormsIdPut` operationId).
+func (c *Client) FormsIdPut(ctx context.Context, id FormIdPath, params *FormsIdPutParams, body FormsIdPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFormsIdPutRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// FormsIdSubmissionsPostWithBody Submit a form
+//
+// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /forms/{id}/submissions (the `FormsIdSubmissionsPost` operationId).
+func (c *Client) FormsIdSubmissionsPostWithBody(ctx context.Context, id FormIdPath, params *FormsIdSubmissionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFormsIdSubmissionsPostRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// FormsIdSubmissionsPost Submit a form
+//
+// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /forms/{id}/submissions (the `FormsIdSubmissionsPost` operationId).
+func (c *Client) FormsIdSubmissionsPost(ctx context.Context, id FormIdPath, params *FormsIdSubmissionsPostParams, body FormsIdSubmissionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFormsIdSubmissionsPostRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -46259,6 +46641,73 @@ func NewChatsIdMessagesMessageIdEditsGetRequest(server string, id ChatIdPath, me
 	return req, nil
 }
 
+// NewChatsIdMessagesMessageIdFormsPostRequest calls the generic ChatsIdMessagesMessageIdFormsPost builder with application/json body
+func NewChatsIdMessagesMessageIdFormsPostRequest(server string, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, body ChatsIdMessagesMessageIdFormsPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewChatsIdMessagesMessageIdFormsPostRequestWithBody(server, id, messageId, params, "application/json", bodyReader)
+}
+
+// NewChatsIdMessagesMessageIdFormsPostRequestWithBody constructs an http.Request for the ChatsIdMessagesMessageIdFormsPost method, with any body, and a specified content type
+func NewChatsIdMessagesMessageIdFormsPostRequestWithBody(server string, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "message_id", messageId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/chats/" + pathParam0 + "/messages/" + pathParam1 + "/forms"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewChatsIdMessagesMessageIdOptionsPostRequest calls the generic ChatsIdMessagesMessageIdOptionsPost builder with application/json body
 func NewChatsIdMessagesMessageIdOptionsPostRequest(server string, id ChatIdPath, messageId PollMessageIdPath, params *ChatsIdMessagesMessageIdOptionsPostParams, body ChatsIdMessagesMessageIdOptionsPostJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -54088,6 +54537,220 @@ func NewFilesIdVariantsKindWidthGetRequest(server string, id FileIdPath, kind Fi
 	if err != nil {
 		return nil, err
 	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewFormsIdDeleteRequest constructs an http.Request for the FormsIdDelete method
+func NewFormsIdDeleteRequest(server string, id FormIdPath, params *FormsIdDeleteParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/forms/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewFormsIdGetRequest constructs an http.Request for the FormsIdGet method
+func NewFormsIdGetRequest(server string, id FormIdPath, params *FormsIdGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/forms/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewFormsIdPutRequest calls the generic FormsIdPut builder with application/json body
+func NewFormsIdPutRequest(server string, id FormIdPath, params *FormsIdPutParams, body FormsIdPutJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewFormsIdPutRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewFormsIdPutRequestWithBody constructs an http.Request for the FormsIdPut method, with any body, and a specified content type
+func NewFormsIdPutRequestWithBody(server string, id FormIdPath, params *FormsIdPutParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/forms/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-busypeople-workspace", params.XBusypeopleWorkspace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uuid"})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-busypeople-workspace", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewFormsIdSubmissionsPostRequest calls the generic FormsIdSubmissionsPost builder with application/json body
+func NewFormsIdSubmissionsPostRequest(server string, id FormIdPath, params *FormsIdSubmissionsPostParams, body FormsIdSubmissionsPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewFormsIdSubmissionsPostRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewFormsIdSubmissionsPostRequestWithBody constructs an http.Request for the FormsIdSubmissionsPost method, with any body, and a specified content type
+func NewFormsIdSubmissionsPostRequestWithBody(server string, id FormIdPath, params *FormsIdSubmissionsPostParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/forms/" + pathParam0 + "/submissions"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 
@@ -70471,7 +71134,9 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsTopicsPostWithBodyWithResponse Open a task topic
 	//
-	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70480,7 +71145,9 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsTopicsPostWithResponse Open a task topic
 	//
-	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+	// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70887,7 +71554,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesMessageIdActionsPostWithBodyWithResponse Use a button of a bot's message
 	//
-	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70896,7 +71563,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesMessageIdActionsPostWithResponse Use a button of a bot's message
 	//
-	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70922,6 +71589,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /chats/{id}/messages/{message_id}/edits (the `ChatsIdMessagesMessageIdEditsGet` operationId).
 	ChatsIdMessagesMessageIdEditsGetWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdEditsGetParams, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdEditsGetResponse, error)
+
+	// ChatsIdMessagesMessageIdFormsPostWithBodyWithResponse Open the form of a button of a bot's message
+	//
+	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chats/{id}/messages/{message_id}/forms (the `ChatsIdMessagesMessageIdFormsPost` operationId).
+	ChatsIdMessagesMessageIdFormsPostWithBodyWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdFormsPostResponse, error)
+
+	// ChatsIdMessagesMessageIdFormsPostWithResponse Open the form of a button of a bot's message
+	//
+	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /chats/{id}/messages/{message_id}/forms (the `ChatsIdMessagesMessageIdFormsPost` operationId).
+	ChatsIdMessagesMessageIdFormsPostWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, body ChatsIdMessagesMessageIdFormsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdFormsPostResponse, error)
 
 	// ChatsIdMessagesMessageIdOptionsPostWithBodyWithResponse Add a poll option
 	//
@@ -72681,6 +73366,64 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /files/{id}/variants/{kind}/{width} (the `FilesIdVariantsKindWidthGet` operationId).
 	FilesIdVariantsKindWidthGetWithResponse(ctx context.Context, id FileIdPath, kind FilesIdVariantsKindWidthGetParamsKind, width int32, params *FilesIdVariantsKindWidthGetParams, reqEditors ...RequestEditorFn) (*FilesIdVariantsKindWidthGetResponse, error)
+
+	// FormsIdDeleteWithResponse Cancel a form
+	//
+	// Ends a form the caller opened, without sending it. Nothing changes when it is over already.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /forms/{id} (the `FormsIdDelete` operationId).
+	FormsIdDeleteWithResponse(ctx context.Context, id FormIdPath, params *FormsIdDeleteParams, reqEditors ...RequestEditorFn) (*FormsIdDeleteResponse, error)
+
+	// FormsIdGetWithResponse Read a form
+	//
+	// Reads a form the caller opened: after the form.updated frame, or once connected again.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /forms/{id} (the `FormsIdGet` operationId).
+	FormsIdGetWithResponse(ctx context.Context, id FormIdPath, params *FormsIdGetParams, reqEditors ...RequestEditorFn) (*FormsIdGetResponse, error)
+
+	// FormsIdPutWithBodyWithResponse Answer a form
+	//
+	// The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /forms/{id} (the `FormsIdPut` operationId).
+	FormsIdPutWithBodyWithResponse(ctx context.Context, id FormIdPath, params *FormsIdPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FormsIdPutResponse, error)
+
+	// FormsIdPutWithResponse Answer a form
+	//
+	// The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.
+	//
+	// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /forms/{id} (the `FormsIdPut` operationId).
+	FormsIdPutWithResponse(ctx context.Context, id FormIdPath, params *FormsIdPutParams, body FormsIdPutJSONRequestBody, reqEditors ...RequestEditorFn) (*FormsIdPutResponse, error)
+
+	// FormsIdSubmissionsPostWithBodyWithResponse Submit a form
+	//
+	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /forms/{id}/submissions (the `FormsIdSubmissionsPost` operationId).
+	FormsIdSubmissionsPostWithBodyWithResponse(ctx context.Context, id FormIdPath, params *FormsIdSubmissionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FormsIdSubmissionsPostResponse, error)
+
+	// FormsIdSubmissionsPostWithResponse Submit a form
+	//
+	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /forms/{id}/submissions (the `FormsIdSubmissionsPost` operationId).
+	FormsIdSubmissionsPostWithResponse(ctx context.Context, id FormIdPath, params *FormsIdSubmissionsPostParams, body FormsIdSubmissionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*FormsIdSubmissionsPostResponse, error)
 
 	// GuestCallGetWithResponse Read a call as a guest
 	//
@@ -85953,6 +86696,103 @@ func (r ChatsIdMessagesMessageIdEditsGetResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ChatsIdMessagesMessageIdEditsGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ChatsIdMessagesMessageIdFormsPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ChatsFormOutput
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *ChatsFormOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetJSON200() *ChatsFormOutput {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetJSON201() *ChatsFormOutput {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ChatsIdMessagesMessageIdFormsPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ChatsIdMessagesMessageIdFormsPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ChatsIdMessagesMessageIdFormsPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ChatsIdMessagesMessageIdFormsPostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -99493,6 +100333,352 @@ func (r FilesIdVariantsKindWidthGetResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r FilesIdVariantsKindWidthGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type FormsIdDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r FormsIdDeleteResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r FormsIdDeleteResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r FormsIdDeleteResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r FormsIdDeleteResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FormsIdDeleteResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r FormsIdDeleteResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r FormsIdDeleteResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r FormsIdDeleteResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r FormsIdDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FormsIdDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r FormsIdDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type FormsIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ChatsFormOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r FormsIdGetResponse) GetJSON200() *ChatsFormOutput {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r FormsIdGetResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r FormsIdGetResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r FormsIdGetResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r FormsIdGetResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FormsIdGetResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r FormsIdGetResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r FormsIdGetResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r FormsIdGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r FormsIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FormsIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r FormsIdGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type FormsIdPutResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r FormsIdPutResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r FormsIdPutResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r FormsIdPutResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r FormsIdPutResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FormsIdPutResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r FormsIdPutResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r FormsIdPutResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r FormsIdPutResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r FormsIdPutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FormsIdPutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r FormsIdPutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type FormsIdSubmissionsPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *ChatsFormOutput
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON408 the response for an HTTP 408 `application/json` response
+	JSON408 *Error408
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON426 the response for an HTTP 426 `application/json` response
+	JSON426 *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error503
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r FormsIdSubmissionsPostResponse) GetJSON202() *ChatsFormOutput {
+	return r.JSON202
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r FormsIdSubmissionsPostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r FormsIdSubmissionsPostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON408 returns the response for an HTTP 408 `application/json` response
+func (r FormsIdSubmissionsPostResponse) GetJSON408() *Error408 {
+	return r.JSON408
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r FormsIdSubmissionsPostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON426 returns the response for an HTTP 426 `application/json` response
+func (r FormsIdSubmissionsPostResponse) GetJSON426() *Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt {
+	return r.JSON426
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r FormsIdSubmissionsPostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r FormsIdSubmissionsPostResponse) GetJSON503() *Error503 {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r FormsIdSubmissionsPostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r FormsIdSubmissionsPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FormsIdSubmissionsPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r FormsIdSubmissionsPostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -128645,7 +129831,9 @@ func (c *ClientWithResponses) ChatsSyncGetWithResponse(ctx context.Context, para
 
 // ChatsTopicsPostWithBodyWithResponse Open a task topic
 //
-// # Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -128660,7 +129848,9 @@ func (c *ClientWithResponses) ChatsTopicsPostWithBodyWithResponse(ctx context.Co
 
 // ChatsTopicsPostWithResponse Open a task topic
 //
-// # Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+// Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -129325,7 +130515,7 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdPatchWithResponse(ctx cont
 
 // ChatsIdMessagesMessageIdActionsPostWithBodyWithResponse Use a button of a bot's message
 //
-// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -129340,7 +130530,7 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdActionsPostWithBodyWithRes
 
 // ChatsIdMessagesMessageIdActionsPostWithResponse Use a button of a bot's message
 //
-// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -129383,6 +130573,36 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdEditsGetWithResponse(ctx c
 		return nil, err
 	}
 	return ParseChatsIdMessagesMessageIdEditsGetResponse(rsp)
+}
+
+// ChatsIdMessagesMessageIdFormsPostWithBodyWithResponse Open the form of a button of a bot's message
+//
+// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chats/{id}/messages/{message_id}/forms (the `ChatsIdMessagesMessageIdFormsPost` operationId).
+func (c *ClientWithResponses) ChatsIdMessagesMessageIdFormsPostWithBodyWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdFormsPostResponse, error) {
+	rsp, err := c.ChatsIdMessagesMessageIdFormsPostWithBody(ctx, id, messageId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdMessagesMessageIdFormsPostResponse(rsp)
+}
+
+// ChatsIdMessagesMessageIdFormsPostWithResponse Open the form of a button of a bot's message
+//
+// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /chats/{id}/messages/{message_id}/forms (the `ChatsIdMessagesMessageIdFormsPost` operationId).
+func (c *ClientWithResponses) ChatsIdMessagesMessageIdFormsPostWithResponse(ctx context.Context, id ChatIdPath, messageId MessageIdPath, params *ChatsIdMessagesMessageIdFormsPostParams, body ChatsIdMessagesMessageIdFormsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*ChatsIdMessagesMessageIdFormsPostResponse, error) {
+	rsp, err := c.ChatsIdMessagesMessageIdFormsPost(ctx, id, messageId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChatsIdMessagesMessageIdFormsPostResponse(rsp)
 }
 
 // ChatsIdMessagesMessageIdOptionsPostWithBodyWithResponse Add a poll option
@@ -132300,6 +133520,100 @@ func (c *ClientWithResponses) FilesIdVariantsKindWidthGetWithResponse(ctx contex
 		return nil, err
 	}
 	return ParseFilesIdVariantsKindWidthGetResponse(rsp)
+}
+
+// FormsIdDeleteWithResponse Cancel a form
+//
+// Ends a form the caller opened, without sending it. Nothing changes when it is over already.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /forms/{id} (the `FormsIdDelete` operationId).
+func (c *ClientWithResponses) FormsIdDeleteWithResponse(ctx context.Context, id FormIdPath, params *FormsIdDeleteParams, reqEditors ...RequestEditorFn) (*FormsIdDeleteResponse, error) {
+	rsp, err := c.FormsIdDelete(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFormsIdDeleteResponse(rsp)
+}
+
+// FormsIdGetWithResponse Read a form
+//
+// Reads a form the caller opened: after the form.updated frame, or once connected again.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /forms/{id} (the `FormsIdGet` operationId).
+func (c *ClientWithResponses) FormsIdGetWithResponse(ctx context.Context, id FormIdPath, params *FormsIdGetParams, reqEditors ...RequestEditorFn) (*FormsIdGetResponse, error) {
+	rsp, err := c.FormsIdGet(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFormsIdGetResponse(rsp)
+}
+
+// FormsIdPutWithBodyWithResponse Answer a form
+//
+// The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /forms/{id} (the `FormsIdPut` operationId).
+func (c *ClientWithResponses) FormsIdPutWithBodyWithResponse(ctx context.Context, id FormIdPath, params *FormsIdPutParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FormsIdPutResponse, error) {
+	rsp, err := c.FormsIdPutWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFormsIdPutResponse(rsp)
+}
+
+// FormsIdPutWithResponse Answer a form
+//
+// The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.
+//
+// Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /forms/{id} (the `FormsIdPut` operationId).
+func (c *ClientWithResponses) FormsIdPutWithResponse(ctx context.Context, id FormIdPath, params *FormsIdPutParams, body FormsIdPutJSONRequestBody, reqEditors ...RequestEditorFn) (*FormsIdPutResponse, error) {
+	rsp, err := c.FormsIdPut(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFormsIdPutResponse(rsp)
+}
+
+// FormsIdSubmissionsPostWithBodyWithResponse Submit a form
+//
+// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /forms/{id}/submissions (the `FormsIdSubmissionsPost` operationId).
+func (c *ClientWithResponses) FormsIdSubmissionsPostWithBodyWithResponse(ctx context.Context, id FormIdPath, params *FormsIdSubmissionsPostParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FormsIdSubmissionsPostResponse, error) {
+	rsp, err := c.FormsIdSubmissionsPostWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFormsIdSubmissionsPostResponse(rsp)
+}
+
+// FormsIdSubmissionsPostWithResponse Submit a form
+//
+// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /forms/{id}/submissions (the `FormsIdSubmissionsPost` operationId).
+func (c *ClientWithResponses) FormsIdSubmissionsPostWithResponse(ctx context.Context, id FormIdPath, params *FormsIdSubmissionsPostParams, body FormsIdSubmissionsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*FormsIdSubmissionsPostResponse, error) {
+	rsp, err := c.FormsIdSubmissionsPost(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFormsIdSubmissionsPostResponse(rsp)
 }
 
 // GuestCallGetWithResponse Read a call as a guest
@@ -146664,6 +147978,88 @@ func ParseChatsIdMessagesMessageIdEditsGetResponse(rsp *http.Response) (*ChatsId
 	return response, nil
 }
 
+// ParseChatsIdMessagesMessageIdFormsPostResponse parses an HTTP response from a ChatsIdMessagesMessageIdFormsPostWithResponse call
+func ParseChatsIdMessagesMessageIdFormsPostResponse(rsp *http.Response) (*ChatsIdMessagesMessageIdFormsPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ChatsIdMessagesMessageIdFormsPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ChatsFormOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ChatsFormOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseChatsIdMessagesMessageIdOptionsPostResponse parses an HTTP response from a ChatsIdMessagesMessageIdOptionsPostWithResponse call
 func ParseChatsIdMessagesMessageIdOptionsPostResponse(rsp *http.Response) (*ChatsIdMessagesMessageIdOptionsPostResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -158474,6 +159870,298 @@ func ParseFilesIdVariantsKindWidthGetResponse(rsp *http.Response) (*FilesIdVaria
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFormsIdDeleteResponse parses an HTTP response from a FormsIdDeleteWithResponse call
+func ParseFormsIdDeleteResponse(rsp *http.Response) (*FormsIdDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FormsIdDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFormsIdGetResponse parses an HTTP response from a FormsIdGetWithResponse call
+func ParseFormsIdGetResponse(rsp *http.Response) (*FormsIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FormsIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ChatsFormOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFormsIdPutResponse parses an HTTP response from a FormsIdPutWithResponse call
+func ParseFormsIdPutResponse(rsp *http.Response) (*FormsIdPutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FormsIdPutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest Error408
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 426:
+		var dest Error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON426 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error503
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFormsIdSubmissionsPostResponse parses an HTTP response from a FormsIdSubmissionsPostWithResponse call
+func ParseFormsIdSubmissionsPostResponse(rsp *http.Response) (*FormsIdSubmissionsPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FormsIdSubmissionsPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest ChatsFormOutput
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
 		var dest Error408

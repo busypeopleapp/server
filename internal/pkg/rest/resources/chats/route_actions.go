@@ -42,7 +42,7 @@ func (r *Resources) RegisterPostActionRoute(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Use a button of a bot's message")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.",
+			"Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.",
 		)),
 	)
 }
@@ -55,15 +55,19 @@ func messageActions(in []ActionInput) []module.Action {
 	}
 	out := make([]module.Action, 0, len(in))
 	for _, a := range in {
-		out = append(out, module.Action{
-			Name:  integrations.LocalizedText(a.Name),
-			Style: module.ActionStyle(a.Style),
-			Target: module.ActionTarget{
-				Type: module.ActionTargetType(a.Target.Type), ID: a.Target.ID, URL: a.Target.URL, Key: a.Target.Key,
-			},
+		action := module.Action{
+			Name:      integrations.LocalizedText(a.Name),
+			Style:     module.ActionStyle(a.Style),
+			Disabled:  a.Disabled,
 			ExpiresAt: a.ExpiresAt,
 			Once:      a.Once,
-		})
+		}
+		if t := a.Target; t != nil {
+			action.Target = module.ActionTarget{
+				Type: module.ActionTargetType(t.Type), ID: t.ID, URL: t.URL, Key: t.Key, RawForm: t.Form,
+			}
+		}
+		out = append(out, action)
 	}
 	return out
 }

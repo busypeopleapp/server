@@ -86,6 +86,7 @@ type Message struct {
 	CreatedAt   time.Time  `json:"created_at"`
 	EditedAt    *time.Time `json:"edited_at,omitempty"`
 	ViaApp      string     `json:"via_app,omitempty"      jsonschema:"the AI app the message was written with, through MCP, acting as its author; absent when written in BusyPeople"`
+	Buttons     []Button   `json:"buttons,omitempty"      jsonschema:"the buttons under a message of an integration's bot"`
 }
 
 // registerChannelTools adds the tools on conversations.
@@ -97,9 +98,10 @@ func (h *Handler) registerChannelTools(full, read *sdk.Server) {
 			"with their unread counts. End-to-end encrypted private conversations are never available here.",
 	}, h.listChannels)
 	addTool(h, full, read, toolSpec{
-		name:        "read_messages",
-		title:       "Read messages",
-		description: "Reads the latest messages of a conversation, or earlier ones, oldest first.",
+		name:  "read_messages",
+		title: "Read messages",
+		description: "Reads the latest messages of a conversation, or earlier ones, oldest first, with the buttons " +
+			"of integrations' messages.",
 	}, h.readMessages)
 	addTool(h, full, read, toolSpec{
 		name:        "search_messages",
@@ -113,6 +115,7 @@ func (h *Handler) registerChannelTools(full, read *sdk.Server) {
 			"thread. It cannot post in end-to-end encrypted private conversations.",
 		write: true,
 	}, h.postMessage)
+	h.registerFormTools(full, read)
 }
 
 func (h *Handler) listChannels(
@@ -272,6 +275,7 @@ func messageOut(ctx context.Context, m chats.Message, chatName string, people *p
 		CreatedAt:   m.CreatedAt,
 		EditedAt:    m.EditedAt,
 		ViaApp:      appName(m.ViaApp),
+		Buttons:     buttonsOut(ctx, m, people),
 	}
 }
 

@@ -1,6 +1,7 @@
 package chats
 
 import (
+	"encoding/json"
 	"time"
 
 	"busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
@@ -183,19 +184,21 @@ type VoiceInput struct {
 
 // ActionInput is a button under a bot's message.
 type ActionInput struct {
-	Name      map[string]string `description:"What the button shows, by locale, en_US required: up to 64 characters each"             json:"name"                 validate:"required,max=100"`
-	Style     string            `description:"How it looks: primary, danger or info; plain when absent"                               json:"style,omitempty"      validate:"omitempty,oneof=primary danger info"`
-	Target    ActionTargetInput `description:"What it does"                                                                           json:"target"               validate:"required"`
-	ExpiresAt *time.Time        `description:"When it stops working; never when absent"                                               json:"expires_at,omitempty"`
-	Once      bool              `description:"For a callback: it works for the first person who uses it only, and then shows who did" json:"once,omitempty"`
+	Name      map[string]string  `description:"What the button shows, by locale, en_US required: up to 64 characters each"                                               json:"name"                 validate:"required,max=100"`
+	Style     string             `description:"How it looks: primary, danger or info; plain when absent"                                                                 json:"style,omitempty"      validate:"omitempty,oneof=primary danger info"`
+	Target    *ActionTargetInput `description:"What it does: required, unless disabled"                                                                                  json:"target,omitempty"     validate:"omitempty"`
+	Disabled  bool               `description:"Only shows the name, greyed out, and does nothing: without target, expires_at nor once"                                   json:"disabled,omitempty"`
+	ExpiresAt *time.Time         `description:"When it stops working; never when absent"                                                                                 json:"expires_at,omitempty"`
+	Once      bool               `description:"For a callback or a form: it works for the first person who uses it (or completes the form) only, and then shows who did" json:"once,omitempty"`
 }
 
 // ActionTargetInput is what a button does.
 type ActionTargetInput struct {
-	Type string      `description:"page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), or callback (send message.action to the integration, with key)" json:"type"          validate:"required,oneof=page task chat event project url settings integration reminders callback"`
-	ID   *types.IDV7 `description:"The page, task, chat, event or project to open"                                                                                                                                                                                                                                            json:"id,omitempty"`
-	URL  string      `description:"The https address to open"                                                                                                                                                                                                                                                                 json:"url,omitempty" validate:"max=2048"`
-	Key  string      `description:"What the integration calls the callback, unique in the message: up to 128 bytes"                                                                                                                                                                                                           json:"key,omitempty" validate:"max=128"`
+	Type string          `description:"page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), callback (send message.action to the integration, with key) or form (open a form of the integration, with key)" json:"type"           validate:"required,oneof=page task chat event project url settings integration reminders callback form"`
+	ID   *types.IDV7     `description:"The page, task, chat, event or project to open"                                                                                                                                                                                                                                                                                            json:"id,omitempty"`
+	URL  string          `description:"The https address to open"                                                                                                                                                                                                                                                                                                                 json:"url,omitempty"  validate:"max=2048"`
+	Key  string          `description:"What the integration calls the callback or the form, unique in the message: up to 128 bytes"                                                                                                                                                                                                                                               json:"key,omitempty"  validate:"max=128"`
+	Form json.RawMessage `description:"The first form, up to 8 KiB, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol); the integration is asked for it (form.opened) when absent"                                                                                                                                                                 json:"form,omitempty"`
 }
 
 // PostActionInput uses a callback of a bot's message.
@@ -205,6 +208,45 @@ type PostActionInput struct {
 	ID        types.IDV7 `path:"id"         description:"Identifier of the chat"`
 	MessageID types.IDV7 `path:"message_id" description:"Identifier of the message"`
 	Key       string     `                  description:"The key of the callback"   json:"key" validate:"required,max=128"`
+}
+
+// PostFormInput opens the form of a button of a bot's message.
+type PostFormInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID        types.IDV7 `path:"id"         description:"Identifier of the chat"`
+	MessageID types.IDV7 `path:"message_id" description:"Identifier of the message"`
+	Key       string     `                  description:"The key of the button"     json:"key" validate:"required,max=128"`
+}
+
+// FormInput designates a form its caller opened.
+type FormInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID types.IDV7 `path:"id" description:"Identifier of the form"`
+}
+
+// PostSubmissionInput submits a form.
+type PostSubmissionInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7      `path:"id" description:"Identifier of the form"`
+	Submission int32           `          description:"The last submission known, plus one: it stops a form from being sent twice"         json:"submission"       validate:"min=1,max=1000"`
+	Button     string          `          description:"The id of the submit button pressed"                                                json:"button"           validate:"required,max=64"`
+	Values     json.RawMessage `          description:"The values by input id, up to 256 KiB: strings, numbers, booleans, or lists of ids" json:"values,omitempty"`
+}
+
+// PutFormInput is what an integration answers to a form.
+type PutFormInput struct {
+	workspace.AuthenticatedWorkspaceUser
+
+	ID         types.IDV7      `path:"id" description:"Identifier of the form"`
+	Submission *int32          `          description:"The number of the event it answers: 0 for form.opened"                                                                                 json:"submission"        validate:"required"`
+	Result     string          `          description:"form (the first form, or the next step), errors (the same form, to correct) or done (the end)"                                         json:"result"            validate:"required"`
+	Form       json.RawMessage `          description:"For form: the form, up to 64 KiB, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol)"                   json:"form,omitempty"`
+	Errors     json.RawMessage `          description:"For errors: what is wrong, by input id, each by locale, en_US required: up to 300 characters"                                          json:"errors,omitempty"`
+	Message    json.RawMessage `          description:"For errors and done: what to tell the person, by locale, en_US required: up to 300 characters"                                         json:"message,omitempty"`
+	Open       json.RawMessage `          description:"For done: what to open, {type, id} of a page, task, chat, event or project that the bot sees, or {type: url, url} of an https address" json:"open,omitempty"`
 }
 
 // MessageInput designates a message of a chat.

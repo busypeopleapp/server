@@ -440,6 +440,10 @@ func TestInstance_DeleteMessage(t *testing.T) {
 			WillReturnResult(pgxmock.NewResult("DELETE", 0))
 		m.write.ExpectExec("-- name: DeleteChatPin").WithArgs(ws, channel.id, id).
 			WillReturnResult(pgxmock.NewResult("DELETE", 0))
+		form := []any{ws, types.NewIDV7Random(), other, repository.ChatFormStateCanceled, int32(1)}
+		m.write.ExpectQuery("-- name: CancelChatFormsOfMessage").WithArgs(ws, id).
+			WillReturnRows(m.write.NewRows(formChangeColumns).AddRow(form...))
+		m.realtime.EXPECT().Relay(mock.Anything, ws, []types.IDV7{other}, mock.Anything).Return(nil).Once()
 		expectMessageEvent(m, channel, 12, chats.EventMessageDeleted, true)
 		m.adminLogs.On("Create", mock.Anything, mock.MatchedBy(func(p adminlogs.CreateParams) bool {
 			return p.Action == repository.AdminLogActionDelete && p.Metadata["message"] == id.String()

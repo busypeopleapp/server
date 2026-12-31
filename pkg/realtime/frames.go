@@ -30,6 +30,7 @@ const (
 	FrameWorkspaceEmoji           = "workspace.emoji"
 	FrameIntegrationUpdated       = "workspace.integration.updated"
 	FrameIntegrationDeleted       = "workspace.integration.deleted"
+	FrameFormUpdated              = "form.updated"
 	FrameGap                      = "realtime.gap"
 	FrameReady                    = "realtime.ready"
 	FramePresence                 = "presence"

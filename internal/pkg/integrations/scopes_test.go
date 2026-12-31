@@ -49,6 +49,8 @@ func Test_Event_Allowed(t *testing.T) {
 		"an unknown event":         {integrations.Event("x.y"), []integrations.Scope{integrations.ScopeTasksRead}, false},
 		"a chat event, chats read": {integrations.EventChatMemberAdded, []integrations.Scope{integrations.ScopeChatsRead}, true},
 		"a call event, calls read": {integrations.EventCallInvited, []integrations.Scope{integrations.ScopeCallsRead}, true},
+		"a form event, chats read": {integrations.EventFormSubmitted, []integrations.Scope{integrations.ScopeChatsRead}, true},
+		"a form event, tasks read": {integrations.EventFormOpened, []integrations.Scope{integrations.ScopeTasksRead}, false},
 		"a call event, chats read": {integrations.EventCallInvited, []integrations.Scope{integrations.ScopeChatsRead}, false},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -59,7 +61,7 @@ func Test_Event_Allowed(t *testing.T) {
 
 func Test_Events(t *testing.T) {
 	events := integrations.Events()
-	assert.Len(t, events, 27)
+	assert.Len(t, events, 29)
 	assert.True(t, slices.IsSorted(events))
 	for _, e := range events {
 		assert.True(t, e.Known(), e)

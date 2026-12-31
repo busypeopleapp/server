@@ -104,7 +104,10 @@ func (c *Middleware) serveIntegration(w http.ResponseWriter, r *http.Request, to
 	call := &integrationCall{}
 	ctx = context.WithValue(ctx, callKey{}, call)
 	sw := &statusWriter{ResponseWriter: w, status: http.StatusOK}
-	rate, err := c.integrations.CountCall(ctx, access)
+	rate := integrations.Rate{Allowed: true}
+	if !c.isUncounted(r) {
+		rate, err = c.integrations.CountCall(ctx, access)
+	}
 	if err != nil {
 		// Counting failed: the call goes on, rather than fail for it.
 		c.logger.Warn("failed to count an integration call", zap.Error(err))
@@ -134,6 +137,17 @@ func (c *Middleware) serveIntegration(w http.ResponseWriter, r *http.Request, to
 	ctx = authctx.WithUser(ctx, bot)
 	ctx = integrations.WithAccess(ctx, access)
 	next.ServeHTTP(sw, r.WithContext(ctx))
+}
+
+// isUncounted tells whether the route of a request is left out of the
+// integrations' calls per minute.
+func (c *Middleware) isUncounted(r *http.Request) bool {
+	cur := mux.CurrentRoute(r)
+	if cur == nil {
+		return false
+	}
+	tpl, err := cur.GetPathTemplate()
+	return err == nil && c.uncounted[r.Method+" "+tpl]
 }
 
 // refuseIntegrationToken answers a request whose integration token was

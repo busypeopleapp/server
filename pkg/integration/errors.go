@@ -48,6 +48,9 @@ var (
 	// ErrPageLiveEdited tells members edit the page, or another
 	// integration writes it live: it cannot be written live now.
 	ErrPageLiveEdited = errors.New("the page is being edited")
+	// ErrFormAnswered tells an answer to a form comes too late: it was
+	// answered already, submitted again, canceled or deleted since.
+	ErrFormAnswered = errors.New("the form was answered already, or is over")
 	// ErrInvalidSettingsCode tells a settings code cannot be exchanged
 	// ([Client.ExchangeSettings]): it is unknown, expired, already used or of
 	// another installation, or who opened the settings no longer is an admin.

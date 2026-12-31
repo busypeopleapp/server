@@ -2577,7 +2577,10 @@ paths:
             tags:
                 - chats
             summary: Open a task topic
-            description: Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member
+            description: |-
+                Returns the topic of a task the caller can see, creating it the first time with the task's creator and assignee, and makes the caller a member. An integration needs tasks:read too
+
+                Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
             operationId: chats-topics-post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -2608,6 +2611,7 @@ paths:
                     $ref: '#/components/responses/error500'
                 "503":
                     $ref: '#/components/responses/error503'
+            x-integration-scope: chats:write
     /chats/{id}:
         get:
             tags:
@@ -3263,7 +3267,7 @@ paths:
             tags:
                 - chats
             summary: Use a button of a bot's message
-            description: 'Uses a callback of a bot''s message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 when it expired, when someone already used one that works once, or when the integration does not answer now. The other buttons need no request.'
+            description: 'Uses a callback of a bot''s message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.'
             operationId: chats-id-messages-message_id-actions-post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -3278,6 +3282,180 @@ paths:
             responses:
                 "204":
                     description: The bot is told
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+    /chats/{id}/messages/{message_id}/forms:
+        post:
+            tags:
+                - chats
+            summary: Open the form of a button of a bot's message
+            description: 'Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.'
+            operationId: chats-id-messages-message_id-forms-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/ChatIdPath'
+                - $ref: '#/components/parameters/MessageIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/chatsPostFormInput'
+                required: true
+            responses:
+                "200":
+                    description: The form already open
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/chatsFormOutput'
+                "201":
+                    description: The form opened
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/chatsFormOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+    /forms/{id}:
+        get:
+            tags:
+                - forms
+            summary: Read a form
+            description: 'Reads a form the caller opened: after the form.updated frame, or once connected again.'
+            operationId: forms-id-get
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/FormIdPath'
+            responses:
+                "200":
+                    description: The form
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/chatsFormOutput'
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+        put:
+            tags:
+                - forms
+            summary: Answer a form
+            description: |-
+                The answer of an integration to form.opened or form.submitted, within 60 seconds: another form, errors, or the end. For the integration of the form only. 409 Conflict when the submission was answered or is not the last one, FormOver when the form is over; 422 with everything wrong in details. Not counted in the integration's calls per minute.
+
+                Integrations: open to the integration tokens holding the chats:write scope (a write scope includes its read scope).
+            operationId: forms-id-put
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/FormIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/chatsPutFormInput'
+                required: true
+            responses:
+                "204":
+                    description: The answer is taken
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+            x-integration-scope: chats:write
+        delete:
+            tags:
+                - forms
+            summary: Cancel a form
+            description: Ends a form the caller opened, without sending it. Nothing changes when it is over already.
+            operationId: forms-id-delete
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/FormIdPath'
+            responses:
+                "204":
+                    description: The form is canceled
+                "400":
+                    $ref: '#/components/responses/error400'
+                "403":
+                    $ref: '#/components/responses/error403'
+                "408":
+                    $ref: '#/components/responses/error408'
+                "422":
+                    $ref: '#/components/responses/error422'
+                "426":
+                    $ref: '#/components/responses/error426AppUpdateRequiredTheAppIsOlderThanTheInstanceSMinimumVersionOfItSeeAppMinVersionsOfGETSettingsPublicUpdateIt'
+                "500":
+                    $ref: '#/components/responses/error500'
+                "503":
+                    $ref: '#/components/responses/error503'
+    /forms/{id}/submissions:
+        post:
+            tags:
+                - forms
+            summary: Submit a form
+            description: 'Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.'
+            operationId: forms-id-submissions-post
+            parameters:
+                - $ref: '#/components/parameters/WorkspaceHeader'
+                - $ref: '#/components/parameters/FormIdPath'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/chatsPostSubmissionInput'
+                required: true
+            responses:
+                "202":
+                    description: The form, waiting for the integration
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/chatsFormOutput'
                 "400":
                     $ref: '#/components/responses/error400'
                 "403":
@@ -20918,6 +21096,9 @@ components:
                         - GuestCallFull
                         - EventCallNotOpen
                         - EventClosed
+                        - ButtonOver
+                        - BotUnavailable
+                        - FormOver
                         - BotAlreadyInCall
                         - BotCannotJoinCalls
                         - BotNotAllowedInThisCall
@@ -24205,7 +24386,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                 thread_root:
                     type: string
                     format: uuid
@@ -24766,7 +24947,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                 thread_root:
                     type: string
                     format: uuid
@@ -24956,7 +25137,8 @@ components:
                                 - integration
                                 - reminders
                                 - callback
-                            description: page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), or callback (send message.action to the integration, with key)
+                                - form
+                            description: page, task, chat, event or project (open the one of id, which the bot must see), url (open url), settings (the integration's own settings) or integration (its page), both for workspace admins, reminders (the reader's), callback (send message.action to the integration, with key) or form (open a form of the integration, with key)
                         id:
                             type: string
                             format: uuid
@@ -24969,10 +25151,18 @@ components:
                         key:
                             type: string
                             maxLength: 128
-                            description: 'What the integration calls the callback, unique in the message: up to 128 bytes'
+                            description: 'What the integration calls the callback or the form, unique in the message: up to 128 bytes'
+                        form:
+                            type: object
+                            additionalProperties: true
+                            description: The first form, up to 8 KiB, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol); the integration is asked for it (form.opened) when absent
                     required:
                         - type
-                    description: What it does
+                    description: 'What it does: required, unless disabled'
+                    nullable: true
+                disabled:
+                    type: boolean
+                    description: 'Only shows the name, greyed out, and does nothing: without target, expires_at nor once'
                 expires_at:
                     type: string
                     format: date-time
@@ -24980,10 +25170,9 @@ components:
                     nullable: true
                 once:
                     type: boolean
-                    description: 'For a callback: it works for the first person who uses it only, and then shows who did'
+                    description: 'For a callback or a form: it works for the first person who uses it (or completes the form) only, and then shows who did'
             required:
                 - name
-                - target
         chatsPostMessageInput:
             type: object
             properties:
@@ -25131,6 +25320,153 @@ components:
                     description: The key of the callback
             required:
                 - key
+        chatsPostFormInput:
+            type: object
+            properties:
+                key:
+                    type: string
+                    maxLength: 128
+                    description: The key of the button
+            required:
+                - key
+        chatsFormErrorOutput:
+            type: object
+            properties:
+                text:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: What the integration says, by locale
+            required:
+                - text
+        chatsFormOutput:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                    description: Identifier of the form
+                state:
+                    type: string
+                    description: waiting (for the integration), open (to fill in), done, canceled or failed (the integration gave no form)
+                submission:
+                    type: integer
+                    maximum: 2147483647
+                    minimum: -2147483648
+                    format: int32
+                    description: 'The last submission, 0 at first: the next one is this plus one'
+                integration:
+                    type: object
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                            description: Identifier of the integration
+                        name:
+                            type: string
+                            description: Its name
+                    required:
+                        - id
+                        - name
+                    description: Who asks
+                form:
+                    type: object
+                    additionalProperties: true
+                    description: The form to fill in, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol); null before the first one and at the end
+                values:
+                    type: object
+                    additionalProperties: true
+                    description: The last values submitted, by input id; null when there are none
+                errors:
+                    type: object
+                    additionalProperties:
+                        $ref: '#/components/schemas/chatsFormErrorOutput'
+                    description: What the integration says is wrong, by input id; null when nothing is
+                message:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: What the integration says, by locale; null when it says nothing
+                failure:
+                    type: string
+                    description: timeout when the integration did not answer in time; null otherwise
+                    nullable: true
+                open:
+                    type: object
+                    additionalProperties: true
+                    description: What to open once done, as the target of a button (type, id or url, number, calendar); null when there is nothing
+                time_zone:
+                    type: string
+                    description: 'The time zone (IANA name) that today and now follow in the form: the caller''s, else the workspace''s, else UTC'
+                expires_at:
+                    type: string
+                    format: date-time
+                    description: When the form is deleted, unless it changes
+            required:
+                - id
+                - state
+                - submission
+                - integration
+                - form
+                - values
+                - errors
+                - message
+                - failure
+                - open
+                - time_zone
+                - expires_at
+        chatsPostSubmissionInput:
+            type: object
+            properties:
+                submission:
+                    type: integer
+                    maximum: 1000
+                    minimum: 1
+                    format: int32
+                    description: 'The last submission known, plus one: it stops a form from being sent twice'
+                button:
+                    type: string
+                    maxLength: 64
+                    description: The id of the submit button pressed
+                values:
+                    type: object
+                    additionalProperties: true
+                    description: 'The values by input id, up to 256 KiB: strings, numbers, booleans, or lists of ids'
+            required:
+                - submission
+                - button
+        chatsPutFormInput:
+            type: object
+            properties:
+                submission:
+                    type: integer
+                    maximum: 2147483647
+                    minimum: -2147483648
+                    format: int32
+                    description: 'The number of the event it answers: 0 for form.opened'
+                    nullable: true
+                result:
+                    type: string
+                    description: form (the first form, or the next step), errors (the same form, to correct) or done (the end)
+                form:
+                    type: object
+                    additionalProperties: true
+                    description: 'For form: the form, up to 64 KiB, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol)'
+                errors:
+                    type: object
+                    additionalProperties: true
+                    description: 'For errors: what is wrong, by input id, each by locale, en_US required: up to 300 characters'
+                message:
+                    type: object
+                    additionalProperties: true
+                    description: 'For errors and done: what to tell the person, by locale, en_US required: up to 300 characters'
+                open:
+                    type: object
+                    additionalProperties: true
+                    description: 'For done: what to open, {type, id} of a page, task, chat, event or project that the bot sees, or {type: url, url} of an https address'
+            required:
+                - submission
+                - result
         chatsThreadOutput:
             type: object
             properties:
@@ -25182,7 +25518,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -25440,7 +25776,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -25712,7 +26048,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task and the calendar of an event), expires_at, once, and used (by, at) for a callback that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -32754,7 +33090,7 @@ components:
                     properties:
                         type:
                             type: string
-                            description: 'Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message or notification)'
+                            description: 'Kind of object, as the resource names them (for MCP: task, project, project_group, document, event, calendar, channel, message, form, reminder or notification)'
                         id:
                             type: string
                         label:
@@ -41346,6 +41682,14 @@ components:
             schema:
                 type: string
                 format: uuid
+        FormIdPath:
+            name: id
+            in: path
+            description: Identifier of the form
+            required: true
+            schema:
+                type: string
+                format: uuid
         FromQuery:
             name: from
             in: query
@@ -41833,6 +42177,7 @@ tags:
     - name: e2ee
     - name: exports
     - name: files
+    - name: forms
     - name: guest
     - name: guests
     - name: home

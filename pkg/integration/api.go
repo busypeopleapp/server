@@ -32,7 +32,8 @@ type MessageEdit struct {
 	// Body is the new text; empty keeps it.
 	Body string `json:"body,omitempty"`
 	// Actions replace the message's: nil keeps them, an empty slice
-	// removes them. A callback used once works again when given again.
+	// removes them. One with Once that was used stays used when given again
+	// with its key; another key makes it work again.
 	Actions []Action `json:"actions,omitzero"`
 }
 
@@ -85,6 +86,22 @@ func (c *Client) OpenDirectChat(ctx context.Context, user string) (*Chat, error)
 	}{user}
 	out := &Chat{}
 	if err := c.Do(ctx, http.MethodPost, "/chats/direct", in, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// OpenTopic opens the topic of a task, its chat, creating it the first time,
+// and makes the bot a member (chats:write and tasks:read): post in it with
+// [Client.PostMessage], with buttons if needed. It is [ErrNotFound] for a
+// task the bot does not see. The topic of a task that is completed or
+// archived is read-only ([Chat.State]).
+func (c *Client) OpenTopic(ctx context.Context, task string) (*Chat, error) {
+	in := struct {
+		Task string `json:"task"`
+	}{task}
+	out := &Chat{}
+	if err := c.Do(ctx, http.MethodPost, "/chats/topics", in, out); err != nil {
 		return nil, err
 	}
 	return out, nil
