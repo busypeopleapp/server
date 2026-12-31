@@ -1,6 +1,6 @@
 # saasclient
 
-The Go client of an instance's [`/saas` routes](../../internal/pkg/rest/resources/saas/README.md), to build a SaaS that sells workspaces of your instances (see [Building your own SaaS](../../internal/pkg/saas/README.md#building-your-own-saas)). It is a Go module of its own, `busypeople.tech/server/pkg/saasclient`, tagged `pkg/saasclient/vX.Y.Z`: it imports only the standard library, so the SaaS pulls none of the server's dependencies.
+The Go client of an instance's [`/saas` routes](../../internal/pkg/rest/resources/saas/README.md), to build a SaaS that sells workspaces of your instances (see [Building your own SaaS](../../internal/pkg/saas/README.md#building-your-own-saas)). It is a Go module of its own, `busypeople.tech/server/pkg/saasclient`, versioned with the server: each release `vX.Y.Z` of the server is also tagged `pkg/saasclient/vX.Y.Z`. It imports only the standard library, so the SaaS pulls none of the server's dependencies.
 
 ```sh
 go get busypeople.tech/server/pkg/saasclient

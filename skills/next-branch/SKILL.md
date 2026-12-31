@@ -27,19 +27,19 @@ A pull request lands on `next` as one squashed commit. The `Changelog` workflow 
 
 Maintainers only: never create a tag or run these on your own.
 
-- **Release:** the `Release` workflow, from `next`, writes the changelog, moves `main` to that commit and tags it. It tags the Go clients `pkg/api`, `pkg/e2ee` and `pkg/realtime` with the same version.
+- **Release:** the `Release` workflow, from `next`, writes the changelog, moves `main` to that commit and tags it. It tags all the Go SDKs (`pkg/api`, `pkg/e2ee`, `pkg/integration`, `pkg/realtime`, `pkg/saasclient`) with the same version.
 - **Hotfix:** merged into `main`, then released from `main`. The workflow merges `main` back into `next`, as a merge commit. While `next` lacks a commit of `main`, it can't be released.
 
 ## Using next from another project
 
-The Go clients need no publication: another module can require a commit of `next`.
+The Go SDKs need no publication: another module can require a commit of `next`.
 
 ```sh
 go get busypeople.tech/server/pkg/api@next       # its latest commit
 go get busypeople.tech/server/pkg/api@<commit>   # a given one
 ```
 
-Go writes it as a version of its own (`v1.9.1-0.20261222075735-e94dc9257bb7`). `pkg/e2ee` and `pkg/realtime` work the same way.
+Go writes it as a version of its own (`v1.9.1-0.20261222075735-e94dc9257bb7`). The other SDKs work the same way.
 
 ## Dependencies on our other repositories
 

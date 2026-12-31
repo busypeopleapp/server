@@ -1,6 +1,6 @@
 # integration
 
-The Go SDK of BusyPeople [integrations](../../internal/pkg/integrations/README.md): services run outside BusyPeople that join workspaces as bots. It is a Go module of its own, `busypeople.tech/server/pkg/integration`, tagged `pkg/integration/vX.Y.Z`: importing it compiles none of the server's dependencies, only the standard library and `github.com/gorilla/websocket`. A bot that takes part in [calls](#calls) imports `pkg/integration/call`, which compiles a WebRTC library ([pion](https://github.com/pion/webrtc)) too.
+The Go SDK of BusyPeople [integrations](../../internal/pkg/integrations/README.md): services run outside BusyPeople that join workspaces as bots. It is a Go module of its own, `busypeople.tech/server/pkg/integration`, versioned with the server: each release `vX.Y.Z` of the server is also tagged `pkg/integration/vX.Y.Z`. Importing it compiles none of the server's dependencies, only the standard library and `github.com/gorilla/websocket`. A bot that takes part in [calls](#calls) imports `pkg/integration/call`, which compiles a WebRTC library ([pion](https://github.com/pion/webrtc)) too.
 
 ```sh
 go get busypeople.tech/server/pkg/integration
@@ -520,7 +520,7 @@ With [`WebSocket`](#websocket) delivery, nothing has to reach your bot but the b
 
 ## Development
 
-The module is checked from the repository's root: `make sdk-lint` (`go mod tidy`, golangci-lint with the root's configuration, funclayout, licenses) and `make sdk-test` (tests with the race detector), both part of `make lint` and `make test`, so of CI. The server's `Test_Settings_SDK_SQL` runs a bot of this package against the server's own routes, on a real database. Releases are tagged `pkg/integration/vX.Y.Z`; the server's own pipeline and version ignore those tags.
+The module is checked from the repository's root: `make sdk-lint` (`go mod tidy`, golangci-lint with the root's configuration, funclayout, licenses) and `make sdk-test` (tests with the race detector), both part of `make lint` and `make test`, so of CI. The server's `Test_Settings_SDK_SQL` runs a bot of this package against the server's own routes, on a real database. The release workflow tags it with each release of the server (see [CONTRIBUTING.md](../../CONTRIBUTING.md#releases)).
 
 ## Dependencies
 

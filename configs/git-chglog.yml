@@ -4,7 +4,7 @@ info:
   title: CHANGELOG
   repository_url: https://github.com/busypeopleapp/server
 options:
-  # The server's releases (v1.2.3), not the integrations SDK's tags
+  # The server's releases (v1.2.3), not the Go SDKs' tags
   # (pkg/integration/v1.2.3).
   tag_filter_pattern: '^v[0-9]'
   commits:
