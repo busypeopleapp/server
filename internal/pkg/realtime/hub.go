@@ -172,26 +172,55 @@ func (i *Instance) register(ctx context.Context, c *client) error {
 	i.subsMtx.Lock()
 	defer i.subsMtx.Unlock()
 	for _, ws := range c.workspaces {
-		i.subs[ws]++
-		if i.subs[ws] > 1 {
-			continue
+		if err := i.holdSubscription(ctx, ws); err != nil {
+			return err
 		}
-		if t, pending := i.unsubTimers[ws]; pending {
-			// Still subscribed: cancel the pending unsubscription.
-			t.Stop()
-			delete(i.unsubTimers, ws)
-			continue
-		}
-		for _, ch := range routedChannels {
-			if err := i.broker.Subscribe(ctx, ch, ws.String()); err != nil {
-				return fmt.Errorf("failed to subscribe to workspace events: %w", err)
-			}
-		}
-		if err := i.pubsub.Subscribe(ctx, i.relayChannel(ws)); err != nil {
-			return fmt.Errorf("failed to subscribe to relayed frames: %w", err)
-		}
+		c.subscribed = append(c.subscribed, ws)
 	}
 	return nil
+}
+
+// holdSubscription counts one more local socket of a workspace, and
+// subscribes this instance to it for the first one. A workspace that could
+// not be subscribed to is not counted. The caller holds subsMtx.
+func (i *Instance) holdSubscription(ctx context.Context, ws types.IDV7) error {
+	if t, pending := i.unsubTimers[ws]; pending {
+		// Still subscribed: cancel the pending unsubscription.
+		t.Stop()
+		delete(i.unsubTimers, ws)
+	} else if i.subs[ws] == 0 {
+		if err := i.subscribe(ctx, ws); err != nil {
+			return err
+		}
+	}
+	i.subs[ws]++
+	return nil
+}
+
+// subscribe subscribes this instance to a workspace's events and relayed
+// frames: all of them, or none.
+func (i *Instance) subscribe(ctx context.Context, ws types.IDV7) error {
+	for n, ch := range routedChannels {
+		if err := i.broker.Subscribe(ctx, ch, ws.String()); err != nil {
+			i.unsubscribe(ws, routedChannels[:n])
+			return fmt.Errorf("failed to subscribe to workspace events: %w", err)
+		}
+	}
+	if err := i.pubsub.Subscribe(ctx, i.relayChannel(ws)); err != nil {
+		i.unsubscribe(ws, routedChannels)
+		return fmt.Errorf("failed to subscribe to relayed frames: %w", err)
+	}
+	return nil
+}
+
+// unsubscribe releases a workspace's events on some channels.
+func (i *Instance) unsubscribe(ws types.IDV7, channels []broker.Channel) {
+	for _, ch := range channels {
+		if err := i.broker.Unsubscribe(i.runningCtx, ch, ws.String()); err != nil {
+			i.logger.Warn("failed to unsubscribe from workspace events",
+				zap.String("workspace", ws.String()), zap.Error(err))
+		}
+	}
 }
 
 // unregister forgets a client and schedules the unsubscription of the
@@ -221,10 +250,8 @@ func (i *Instance) unregister(c *client) {
 
 	i.subsMtx.Lock()
 	defer i.subsMtx.Unlock()
-	for _, ws := range c.workspaces {
-		if i.subs[ws] == 0 {
-			continue
-		}
+	// Only what this socket holds: registering it may have failed halfway.
+	for _, ws := range c.subscribed {
 		i.subs[ws]--
 		if i.subs[ws] > 0 {
 			continue
@@ -234,6 +261,7 @@ func (i *Instance) unregister(c *client) {
 		t = time.AfterFunc(UnsubscribeGrace, func() { i.expireSubscription(ws, t) })
 		i.unsubTimers[ws] = t
 	}
+	c.subscribed = nil
 }
 
 // expireSubscription unsubscribes from a workspace whose grace period
@@ -245,12 +273,7 @@ func (i *Instance) expireSubscription(ws types.IDV7, t *time.Timer) {
 		return
 	}
 	delete(i.unsubTimers, ws)
-	for _, ch := range routedChannels {
-		if err := i.broker.Unsubscribe(i.runningCtx, ch, ws.String()); err != nil {
-			i.logger.Warn("failed to unsubscribe from workspace events",
-				zap.String("workspace", ws.String()), zap.Error(err))
-		}
-	}
+	i.unsubscribe(ws, routedChannels)
 	if err := i.pubsub.Unsubscribe(i.runningCtx, i.relayChannel(ws)); err != nil {
 		i.logger.Warn("failed to unsubscribe from relayed frames",
 			zap.String("workspace", ws.String()), zap.Error(err))
