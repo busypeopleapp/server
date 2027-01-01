@@ -1,13 +1,13 @@
 # BusyPeople gettext template.
-# Copyright (C) 2026 BusyPeople
+# Copyright (C) 2027 BusyPeople
 # This file is distributed under the same license as the busypeople.tech/server package.
-# BusyPeople <contact@busypeople.email>, 2026.
+# BusyPeople <contact@busypeople.email>, 2027.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 19:13+0100\n"
+"POT-Creation-Date: 2027-01-01 11:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -1882,7 +1882,7 @@ msgstr ""
 msgid "a plan with this name already exists"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:290
+#: internal/pkg/rest/resources/chats/module.go:296
 msgid "a poll has 2 to 20 different options of up to 200 characters, no attachments, and closes in the future"
 msgstr ""
 
@@ -1973,7 +1973,7 @@ msgstr ""
 msgid "a user cannot appear in both admins and members"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:297
+#: internal/pkg/rest/resources/chats/module.go:303
 msgid "a voice message is one audio file of up to 15 minutes, no larger than its duration allows"
 msgstr ""
 
@@ -2007,7 +2007,7 @@ msgstr ""
 msgid "account_url: cannot tell the account name"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:436
+#: internal/pkg/rest/resources/chats/module.go:442
 msgid "add a new option of up to 200 characters, to a poll with fewer than 20"
 msgstr ""
 
@@ -2139,7 +2139,7 @@ msgstr ""
 msgid "another channel already has this name"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:478
+#: internal/pkg/rest/resources/chats/module.go:484
 msgid "another commit came first; fetch it and try again"
 msgstr ""
 
@@ -2210,8 +2210,8 @@ msgstr ""
 msgid "at most 50 pages can be pinned to read first"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:274
-#: internal/pkg/rest/resources/chats/module.go:284
+#: internal/pkg/rest/resources/chats/module.go:280
+#: internal/pkg/rest/resources/chats/module.go:290
 msgid "attach ready files you registered for this chat and never attached"
 msgstr ""
 
@@ -2228,7 +2228,7 @@ msgstr ""
 msgid "azure credential: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:403
+#: internal/pkg/rest/resources/chats/module.go:409
 msgid "background does not exist"
 msgstr ""
 
@@ -2346,7 +2346,7 @@ msgid "calendars are disabled in this workspace"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/module.go:231
-#: internal/pkg/rest/resources/chats/module.go:365
+#: internal/pkg/rest/resources/chats/module.go:371
 msgid "call does not exist"
 msgstr ""
 
@@ -2450,15 +2450,15 @@ msgstr ""
 msgid "choose at least one workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:384
+#: internal/pkg/rest/resources/chats/module.go:390
 msgid "choose audio or video"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:362
+#: internal/pkg/rest/resources/chats/module.go:368
 msgid "choose batched, daily or off"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:441
+#: internal/pkg/rest/resources/chats/module.go:447
 msgid "choose existing options, only one unless the poll allows several"
 msgstr ""
 
@@ -2512,7 +2512,7 @@ msgstr ""
 msgid "content must be a ProseMirror doc node"
 msgstr ""
 
-#: internal/pkg/mcp/tools_channels.go:310
+#: internal/pkg/mcp/tools_channels.go:313
 #, go-format
 msgid "conversation call failed: %w"
 msgstr ""
@@ -2787,7 +2787,7 @@ msgstr ""
 
 #: internal/pkg/rest/resources/calendars/module.go:114
 #: internal/pkg/rest/resources/callbots/module.go:75
-#: internal/pkg/rest/resources/chats/module.go:508
+#: internal/pkg/rest/resources/chats/module.go:514
 #: internal/pkg/rest/resources/e2ee/module.go:140
 #: internal/pkg/rest/resources/guest/module.go:83
 #: internal/pkg/rest/resources/guest/module.go:135
@@ -3845,8 +3845,9 @@ msgstr ""
 msgid "failed to decode the status of call node %s: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:475
-#, go-format
+#: internal/pkg/chats/actions.go:401
+#: internal/pkg/chats/actions.go:497
+#, go-format,go-format
 msgid "failed to decode what a message carries: %w"
 msgstr ""
 
@@ -7103,7 +7104,7 @@ msgstr ""
 msgid "failed to read the address of the workspace: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_forms.go:87
+#: internal/pkg/rest/resources/chats/route_forms.go:89
 #, go-format
 msgid "failed to read the answer to a form: %w"
 msgstr ""
@@ -7222,7 +7223,7 @@ msgstr ""
 msgid "failed to read the emoji: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:437
+#: internal/pkg/chats/actions.go:459
 #, go-format
 msgid "failed to read the event of an action: %w"
 msgstr ""
@@ -7242,7 +7243,7 @@ msgstr ""
 msgid "failed to read the family of a task: %w"
 msgstr ""
 
-#: internal/pkg/chats/messages_read.go:211
+#: internal/pkg/chats/messages_read.go:245
 #, go-format
 msgid "failed to read the files of a message version: %w"
 msgstr ""
@@ -7309,9 +7310,9 @@ msgstr ""
 msgid "failed to read the instance's domain: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:262
-#: internal/pkg/chats/actions.go:292
-#: internal/pkg/chats/actions.go:312
+#: internal/pkg/chats/actions.go:267
+#: internal/pkg/chats/actions.go:297
+#: internal/pkg/chats/actions.go:317
 #: internal/pkg/chats/calls_bots.go:451
 #: internal/pkg/chats/forms.go:219
 #: internal/pkg/chats/forms.go:412
@@ -7405,7 +7406,7 @@ msgstr ""
 msgid "failed to read the mermaid-cli path: %w"
 msgstr ""
 
-#: internal/pkg/chats/messages.go:589
+#: internal/pkg/chats/messages.go:630
 #, go-format
 msgid "failed to read the message length limit: %w"
 msgstr ""
@@ -7452,7 +7453,7 @@ msgstr ""
 msgid "failed to read the packages compiled: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:408
+#: internal/pkg/chats/actions.go:430
 #, go-format
 msgid "failed to read the page of an action: %w"
 msgstr ""
@@ -7737,7 +7738,7 @@ msgstr ""
 msgid "failed to read whether integrations are allowed: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:272
+#: internal/pkg/chats/actions.go:277
 #: internal/pkg/rest/resources/workspaces/bots.go:42
 #: internal/pkg/rest/resources/workspaces/route_get_members.go:116
 #: internal/pkg/rest/resources/integrations/route_admin.go:367
@@ -8456,12 +8457,12 @@ msgstr ""
 msgid "failed to subscribe to %s on channel %s: %w"
 msgstr ""
 
-#: internal/pkg/realtime/hub.go:191
+#: internal/pkg/realtime/hub.go:211
 #, go-format
 msgid "failed to subscribe to relayed frames: %w"
 msgstr ""
 
-#: internal/pkg/realtime/hub.go:187
+#: internal/pkg/realtime/hub.go:206
 #, go-format
 msgid "failed to subscribe to workspace events: %w"
 msgstr ""
@@ -8486,7 +8487,7 @@ msgstr ""
 msgid "failed to tell a bot about a form: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:214
+#: internal/pkg/chats/actions.go:219
 #, go-format
 msgid "failed to tell a bot about an action: %w"
 msgstr ""
@@ -9795,7 +9796,7 @@ msgstr ""
 msgid "forbidden"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:322
+#: internal/pkg/rest/resources/chats/module.go:328
 msgid "form does not exist"
 msgstr ""
 
@@ -9834,7 +9835,7 @@ msgstr ""
 msgid "give HH:MM ranges, in order and apart, by week day, at most 6 a day"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:408
+#: internal/pkg/rest/resources/chats/module.go:414
 msgid "give a JPEG, PNG or WebP image of up to 10 MB you registered as a background and uploaded"
 msgstr ""
 
@@ -9846,11 +9847,11 @@ msgstr ""
 msgid "give a chunk of up to 64 KiB"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:468
+#: internal/pkg/rest/resources/chats/module.go:474
 msgid "give a ciphertext of up to 64 KiB, its epoch and its generation"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:488
+#: internal/pkg/rest/resources/chats/module.go:494
 msgid "give a commit and welcomes of up to 1 MiB each, 500 welcomes at most"
 msgstr ""
 
@@ -9859,7 +9860,7 @@ msgid "give a date as YYYY-MM-DD"
 msgstr ""
 
 #: internal/pkg/rest/resources/callbots/module.go:72
-#: internal/pkg/rest/resources/chats/module.go:380
+#: internal/pkg/rest/resources/chats/module.go:386
 #: internal/pkg/rest/resources/guest/module.go:159
 msgid "give a device identifier of up to 64 characters"
 msgstr ""
@@ -9940,7 +9941,7 @@ msgstr ""
 msgid "give an absolute http or https address"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:494
+#: internal/pkg/rest/resources/chats/module.go:500
 msgid "give an active device of yours, and welcomes only for devices of the chat's members"
 msgstr ""
 
@@ -9980,7 +9981,7 @@ msgstr ""
 msgid "give the start of an occurrence of the series, and a scope of one or following"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:334
+#: internal/pkg/rest/resources/chats/module.go:340
 msgid "give the values of the form by input, up to 256 KiB"
 msgstr ""
 
@@ -10014,7 +10015,7 @@ msgid "guests cannot join calls now"
 msgstr ""
 
 #: internal/pkg/chats/calls_guests.go:24
-#: internal/pkg/rest/resources/chats/module.go:371
+#: internal/pkg/rest/resources/chats/module.go:377
 msgid "guests join the calls of public channels only"
 msgstr ""
 
@@ -11182,7 +11183,7 @@ msgid "message id already used"
 msgstr ""
 
 #: internal/pkg/chats/messages.go:45
-#: internal/pkg/rest/resources/chats/module.go:251
+#: internal/pkg/rest/resources/chats/module.go:257
 msgid "message is deleted"
 msgstr ""
 
@@ -11268,8 +11269,8 @@ msgstr ""
 msgid "missing value"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:278
-#: internal/pkg/rest/resources/chats/module.go:286
+#: internal/pkg/rest/resources/chats/module.go:284
+#: internal/pkg/rest/resources/chats/module.go:292
 msgid "more attachments than the workspace allows"
 msgstr ""
 
@@ -11320,7 +11321,7 @@ msgstr ""
 msgid "must be from 1 to 3650 days"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:348
+#: internal/pkg/rest/resources/chats/module.go:354
 #: internal/pkg/rest/resources/documents/comment_outputs.go:81
 msgid "must be one emoji, or :shortcode: of a custom emoji of the workspace"
 msgstr ""
@@ -11450,7 +11451,7 @@ msgstr ""
 msgid "no storage is available to hold this file"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:37
+#: internal/pkg/chats/actions.go:40
 msgid "no such action"
 msgstr ""
 
@@ -12137,7 +12138,7 @@ msgid "not editable for this kind of chat"
 msgstr ""
 
 #: internal/pkg/chats/reads.go:27
-#: internal/pkg/rest/resources/chats/module.go:353
+#: internal/pkg/rest/resources/chats/module.go:359
 msgid "not following this thread"
 msgstr ""
 
@@ -12215,7 +12216,7 @@ msgstr ""
 msgid "only a person can use this button"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:332
+#: internal/pkg/rest/resources/chats/module.go:338
 msgid "only a person can use this button, not an app"
 msgstr ""
 
@@ -12250,6 +12251,14 @@ msgstr ""
 
 #: internal/pkg/rest/resources/integrations/route_public.go:69
 msgid "only an integration may call this route"
+msgstr ""
+
+#: internal/pkg/rest/resources/chats/module.go:248
+msgid "only bots dim their messages, and not their polls"
+msgstr ""
+
+#: internal/pkg/chats/actions.go:37
+msgid "only bots dim their messages, but polls"
 msgstr ""
 
 #: internal/pkg/chats/actions.go:34
@@ -12320,7 +12329,7 @@ msgid "only trashed pages can be deleted for good"
 msgstr ""
 
 #: internal/pkg/chats/calls_guests.go:21
-#: internal/pkg/rest/resources/chats/module.go:369
+#: internal/pkg/rest/resources/chats/module.go:375
 msgid "only who started the call invites guests to it"
 msgstr ""
 
@@ -12456,7 +12465,7 @@ msgstr ""
 msgid "private chats only take encrypted content"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:458
+#: internal/pkg/rest/resources/chats/module.go:464
 msgid "private chats only take encrypted messages and encrypted files, without reactions, voice metadata or polls"
 msgstr ""
 
@@ -12697,7 +12706,7 @@ msgstr ""
 
 #: internal/pkg/projects/search_tasks.go:27
 #: internal/pkg/documents/search.go:26
-#: internal/pkg/rest/resources/chats/module.go:356
+#: internal/pkg/rest/resources/chats/module.go:362
 #: internal/pkg/rest/resources/documents/route_search.go:39
 #: internal/pkg/rest/resources/projects/route_search_tasks.go:30
 msgid "search for at least one word"
@@ -12740,7 +12749,7 @@ msgstr ""
 msgid "set the SaaS public keys first"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:473
+#: internal/pkg/rest/resources/chats/module.go:479
 msgid "set up end-to-end encryption before creating a private chat"
 msgstr ""
 
@@ -13074,7 +13083,7 @@ msgstr ""
 msgid "the TURN secret is set by an instance admin"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:40
+#: internal/pkg/chats/actions.go:43
 msgid "the action can no longer be used"
 msgstr ""
 
@@ -13095,7 +13104,7 @@ msgstr ""
 msgid "the backup key changed; read the backup again"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:44
+#: internal/pkg/chats/actions.go:47
 msgid "the bot does not answer"
 msgstr ""
 
@@ -13135,7 +13144,7 @@ msgstr ""
 msgid "the changes since this event are no longer kept; reload everything"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:484
+#: internal/pkg/rest/resources/chats/module.go:490
 msgid "the chat's encryption group restarted; join its new generation and try again"
 msgstr ""
 
@@ -13210,7 +13219,7 @@ msgstr ""
 msgid "the export may be ready"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:282
+#: internal/pkg/rest/resources/chats/module.go:288
 msgid "the files of a voice message or an encrypted one cannot be changed"
 msgstr ""
 
@@ -13494,13 +13503,13 @@ msgstr ""
 msgid "the workspace name cannot be blank"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:253
+#: internal/pkg/rest/resources/chats/module.go:259
 msgid "the workspace reached its message quota"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/module.go:237
 #: internal/pkg/rest/resources/callbots/module.go:67
-#: internal/pkg/rest/resources/chats/module.go:373
+#: internal/pkg/rest/resources/chats/module.go:379
 msgid "the workspace used up its call hours for this month"
 msgstr ""
 
@@ -13522,7 +13531,7 @@ msgstr ""
 msgid "the workspace's plan does not allow this value"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:387
+#: internal/pkg/rest/resources/chats/module.go:393
 msgid "these changes are no longer kept; reload the latest messages"
 msgstr ""
 
@@ -13530,7 +13539,7 @@ msgstr ""
 msgid "this app has no logo"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:249
+#: internal/pkg/rest/resources/chats/module.go:255
 msgid "this bot does not answer right now"
 msgstr ""
 
@@ -13543,7 +13552,7 @@ msgstr ""
 msgid "this bot only sends messages: you cannot write to it"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:247
+#: internal/pkg/rest/resources/chats/module.go:253
 msgid "this button can no longer be used"
 msgstr ""
 
@@ -13556,12 +13565,12 @@ msgid "this calendar already has a busy event at that time"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/module.go:241
-#: internal/pkg/rest/resources/chats/module.go:375
+#: internal/pkg/rest/resources/chats/module.go:381
 msgid "this call already has as many people as the workspace allows"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/module.go:233
-#: internal/pkg/rest/resources/chats/module.go:367
+#: internal/pkg/rest/resources/chats/module.go:373
 msgid "this call has ended"
 msgstr ""
 
@@ -13573,7 +13582,7 @@ msgstr ""
 msgid "this call takes no bot"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:359
+#: internal/pkg/rest/resources/chats/module.go:365
 msgid "this chat already has 100 pinned messages"
 msgstr ""
 
@@ -13589,7 +13598,7 @@ msgstr ""
 msgid "this email address is not in a domain the workspace allows"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:471
+#: internal/pkg/rest/resources/chats/module.go:477
 msgid "this epoch is ahead of the chat's group"
 msgstr ""
 
@@ -13613,19 +13622,19 @@ msgstr ""
 msgid "this file is attached to a message; delete the message instead"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:324
+#: internal/pkg/rest/resources/chats/module.go:330
 msgid "this form is over"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:326
+#: internal/pkg/rest/resources/chats/module.go:332
 msgid "this form is waiting for an answer"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:336
+#: internal/pkg/rest/resources/chats/module.go:342
 msgid "this form shows no such button"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:328
+#: internal/pkg/rest/resources/chats/module.go:334
 msgid "this form was sent from elsewhere meanwhile"
 msgstr ""
 
@@ -13641,7 +13650,7 @@ msgstr ""
 msgid "this integration has no logo"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:463
+#: internal/pkg/rest/resources/chats/module.go:469
 msgid "this is not a private chat"
 msgstr ""
 
@@ -13669,7 +13678,7 @@ msgstr ""
 msgid "this member already chose a password"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:351
+#: internal/pkg/rest/resources/chats/module.go:357
 msgid "this message already has 50 different reactions"
 msgstr ""
 
@@ -13677,11 +13686,11 @@ msgstr ""
 msgid "this message cannot have a thread"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:245
+#: internal/pkg/rest/resources/chats/module.go:251
 msgid "this message has no such button"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:429
+#: internal/pkg/rest/resources/chats/module.go:435
 msgid "this message is not a poll"
 msgstr ""
 
@@ -13697,11 +13706,11 @@ msgstr ""
 msgid "this person already is a member of the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:431
+#: internal/pkg/rest/resources/chats/module.go:437
 msgid "this poll does not take new options"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:427
+#: internal/pkg/rest/resources/chats/module.go:433
 msgid "this poll is closed"
 msgstr ""
 
@@ -13722,7 +13731,7 @@ msgstr ""
 msgid "this shortcode is used, or was used by a deleted emoji"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:330
+#: internal/pkg/rest/resources/chats/module.go:336
 msgid "this submission was answered, or is not the last one"
 msgstr ""
 
@@ -13734,7 +13743,7 @@ msgstr ""
 msgid "this visibility is not allowed"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:401
+#: internal/pkg/rest/resources/chats/module.go:407
 #: internal/pkg/rest/resources/files/errors.go:152
 msgid "this workspace does not allow custom backgrounds"
 msgstr ""
@@ -14489,7 +14498,7 @@ msgstr ""
 msgid "webhooks not paused"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:497
+#: internal/pkg/rest/resources/chats/module.go:503
 msgid "welcome does not exist"
 msgstr ""
 
@@ -14568,11 +14577,11 @@ msgstr ""
 msgid "you already have 20 devices; revoke one first"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:412
+#: internal/pkg/rest/resources/chats/module.go:418
 msgid "you already have 5 backgrounds; delete one first"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/module.go:415
+#: internal/pkg/rest/resources/chats/module.go:421
 msgid "you already share 3 backgrounds, or the workspace shares 50; stop sharing one first"
 msgstr ""
 

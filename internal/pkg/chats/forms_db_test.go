@@ -50,17 +50,23 @@ func hearingForms() integrations.Integration {
 }
 
 // formWith is a form of one required text, or of the items given, with a
-// button named ok.
+// button named ok, which has okIcon.
 func formWith(t *testing.T, items ...string) *forms.Form {
 	t.Helper()
 	if len(items) == 0 {
 		items = []string{`{"type":"text","id":"title","label":{"en_US":"Title"},"required":true}`}
 	}
 	f, err := forms.Parse([]byte(`{"version":1,"title":{"en_US":"Ask"},"context":"secret","groups":[{"items":[`+
-		strings.Join(items, ",")+`,{"type":"submit","id":"ok","label":{"en_US":"OK"}}]}]}`), forms.MaxFormSize)
+		strings.Join(
+			items,
+			",",
+		)+`,{"type":"submit","id":"ok","label":{"en_US":"OK"},"icon":{"name":"bot","position":"right"}}]}]}`), forms.MaxFormSize)
 	require.NoError(t, err)
 	return f
 }
+
+// okIcon is the icon of the button of a [formWith].
+func okIcon() *forms.Icon { return &forms.Icon{Name: "bot", Position: forms.IconRight} }
 
 func formButton(key string, f *forms.Form) chats.Action {
 	return named(chats.ActionTarget{Type: chats.ActionForm, Key: key, Form: f})
@@ -152,6 +158,7 @@ func Test_BotForms_twoSteps_SQL(t *testing.T) {
 	assert.Equal(t, "Minutes", form.Name)
 	require.NotNil(t, form.Form)
 	assert.Empty(t, form.Form.Context, "the context is for the bot only")
+	assert.Equal(t, okIcon(), form.Form.Groups[0].Items[1].Icon)
 	assert.Empty(t, f.heard, "the bot is not asked for a form it gave")
 
 	again, created, err := f.OpenForm(t.Context(), f.ws, f.channel, f.message, "ask", chats.Actor{User: f.ada})
@@ -206,6 +213,7 @@ func Test_BotForms_twoSteps_SQL(t *testing.T) {
 		Form: formWith(t, `{"type":"number","id":"count","label":{"en_US":"Count"}}`)}))
 	got = f.read(t, form.ID, f.ada)
 	assert.Equal(t, "count", got.Form.Groups[0].Items[0].ID)
+	assert.Equal(t, okIcon(), got.Form.Groups[0].Items[1].Icon)
 	assert.Empty(t, got.Values)
 	assert.Empty(t, got.Errors)
 

@@ -241,6 +241,12 @@ func messageError(ctx context.Context, err error) *resterrors.Error {
 		return field(resterrors.NewInvalidRequest(), "reply_to", loc.Get("quoted message is not in this chat"))
 	case errors.Is(err, module.ErrActionsNotAllowed):
 		return field(resterrors.NewInvalidRequest(), "actions", loc.Get("only bots put buttons on their messages"))
+	case errors.Is(err, module.ErrDimmedNotAllowed):
+		return field(
+			resterrors.NewInvalidRequest(),
+			"dimmed",
+			loc.Get("only bots dim their messages, and not their polls"),
+		)
 	case errors.Is(err, module.ErrNoSuchAction):
 		return resterrors.NewNotFound(loc.Get("this message has no such button"))
 	case errors.Is(err, module.ErrActionOver):

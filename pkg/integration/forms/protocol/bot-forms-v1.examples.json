@@ -46,6 +46,9 @@
             "type": "submit",
             "id": "write",
             "style": "primary",
+            "icon": {
+              "name": "bot"
+            },
             "label": {
               "en_US": "Write the reply",
               "fr_FR": "Rédiger la réponse"
@@ -260,6 +263,10 @@
           {
             "type": "submit",
             "id": "create",
+            "icon": {
+              "name": "arrow-right",
+              "position": "right"
+            },
             "style": "primary",
             "label": {
               "en_US": "Create",

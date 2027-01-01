@@ -44,12 +44,15 @@ type Action struct {
 	Name map[string]string `json:"name"`
 	// Style is how it looks; plain when empty.
 	Style ActionStyle `json:"style,omitempty"`
+	// Icon is beside the name, and only decorates it; none when nil. A server
+	// or an app that does not know it shows the button without.
+	Icon *Icon `json:"icon,omitempty"`
 	// Target is what it does: [OpenPage], [OpenURL], [Callback]... None when
 	// Disabled.
 	Target ActionTarget `json:"target,omitzero"`
 	// Disabled only shows the name, greyed out: to say what happened, in
 	// place of a button that was used ([Client.EditMessage]). It takes only
-	// a Name and a Style.
+	// a Name, a Style and an Icon.
 	Disabled bool `json:"disabled,omitempty"`
 	// ExpiresAt is when it stops working; never when nil.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`

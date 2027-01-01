@@ -24401,7 +24401,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with'
                 thread_root:
                     type: string
                     format: uuid
@@ -24962,7 +24962,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with'
                 thread_root:
                     type: string
                     format: uuid
@@ -25136,6 +25136,19 @@ components:
                         - danger
                         - info
                     description: 'How it looks: primary, danger or info; plain when absent'
+                icon:
+                    type: object
+                    properties:
+                        name:
+                            type: string
+                            description: 'The name of a Lucide icon, such as bot: up to 64 lowercase letters, digits and dashes'
+                        position:
+                            type: string
+                            description: 'The side of the name it is on: left (when absent) or right'
+                    required:
+                        - name
+                    description: 'An icon beside the name: it only decorates, and an app that does not know it leaves it out'
+                    nullable: true
                 target:
                     type: object
                     properties:
@@ -25292,6 +25305,9 @@ components:
                         $ref: '#/components/schemas/chatsActionInput'
                     maxItems: 5
                     description: 'Buttons under the message, up to 5: only for the bot of an integration'
+                dimmed:
+                    type: boolean
+                    description: 'Shows the message greyed, as no longer to be dealt with: only for the bot of an integration, and not on a poll'
             required:
                 - id
                 - body
@@ -25333,6 +25349,10 @@ components:
                         format: uuid
                     maxItems: 100
                     description: 'The attachments, in order, in place of the current ones: an empty list removes them, and they stay when absent. Those the message does not have yet follow the rules of a new message''s. A message keeps text or files; the text may be left out with them. Not for a voice message nor an encrypted one'
+                dimmed:
+                    type: boolean
+                    description: 'Whether a bot''s message is shown greyed, as no longer to be dealt with: false shows it as usual again, and it stays as it is when absent. The text may be left out with it'
+                    nullable: true
         chatsPostActionInput:
             type: object
             properties:
@@ -25540,7 +25560,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with'
                         thread_root:
                             type: string
                             format: uuid
@@ -25803,7 +25823,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with'
                         thread_root:
                             type: string
                             format: uuid
@@ -26075,7 +26095,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with'
                         thread_root:
                             type: string
                             format: uuid

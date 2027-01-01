@@ -140,6 +140,7 @@ func TestInstance_OpenForm(t *testing.T) {
 		opened(1)
 		assert.True(t, created)
 		assert.Empty(t, out.Form.Context)
+		assert.Equal(t, okIcon(), out.Form.Groups[0].Items[1].Icon)
 		assert.Equal(t, "UTC", out.TimeZone)
 		assert.Empty(t, formsTold(m))
 	})

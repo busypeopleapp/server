@@ -174,6 +174,7 @@ type PostMessageInput struct {
 	Epoch      *int64        `          description:"MLS epoch whose keys encrypted the message; required with ciphertext"                                                              json:"epoch,omitempty"`
 	Generation *int64        `          description:"The chat's current MLS group generation (mls_generation), whose keys encrypted the message; required with ciphertext"              json:"generation,omitempty"`
 	Actions    []ActionInput `          description:"Buttons under the message, up to 5: only for the bot of an integration"                                                            json:"actions,omitempty"     validate:"max=5,dive"`
+	Dimmed     bool          `          description:"Shows the message greyed, as no longer to be dealt with: only for the bot of an integration, and not on a poll"                    json:"dimmed,omitempty"`
 }
 
 // VoiceInput describes a voice message, as the client measured it.
@@ -186,10 +187,18 @@ type VoiceInput struct {
 type ActionInput struct {
 	Name      map[string]string  `description:"What the button shows, by locale, en_US required: up to 64 characters each"                                               json:"name"                 validate:"required,max=100"`
 	Style     string             `description:"How it looks: primary, danger or info; plain when absent"                                                                 json:"style,omitempty"      validate:"omitempty,oneof=primary danger info"`
+	Icon      *ActionIconInput   `description:"An icon beside the name: it only decorates, and an app that does not know it leaves it out"                               json:"icon,omitempty"       validate:"omitempty"`
 	Target    *ActionTargetInput `description:"What it does: required, unless disabled"                                                                                  json:"target,omitempty"     validate:"omitempty"`
 	Disabled  bool               `description:"Only shows the name, greyed out, and does nothing: without target, expires_at nor once"                                   json:"disabled,omitempty"`
 	ExpiresAt *time.Time         `description:"When it stops working; never when absent"                                                                                 json:"expires_at,omitempty"`
 	Once      bool               `description:"For a callback or a form: it works for the first person who uses it (or completes the form) only, and then shows who did" json:"once,omitempty"`
+}
+
+// ActionIconInput is the icon of a button. What it holds is checked with the
+// rest of the button, for the integration to get every problem at once.
+type ActionIconInput struct {
+	Name     string `description:"The name of a Lucide icon, such as bot: up to 64 lowercase letters, digits and dashes" json:"name"`
+	Position string `description:"The side of the name it is on: left (when absent) or right"                            json:"position,omitempty"`
 }
 
 // ActionTargetInput is what a button does.
@@ -269,6 +278,7 @@ type PatchMessageInput struct {
 	Generation *int64        `                  description:"The chat's current MLS group generation (mls_generation), whose keys encrypted the new ciphertext; required with ciphertext"                                                                                                                                                                              json:"generation,omitempty"`
 	Actions    []ActionInput `                  description:"The buttons of a bot's message, in place of its current ones: an empty list removes them, and they stay when absent. The text may be left out with them"                                                                                                                                                  json:"actions,omitempty"    validate:"max=5,dive"`
 	Files      []types.IDV7  `                  description:"The attachments, in order, in place of the current ones: an empty list removes them, and they stay when absent. Those the message does not have yet follow the rules of a new message's. A message keeps text or files; the text may be left out with them. Not for a voice message nor an encrypted one" json:"files,omitempty"      validate:"max=100"`
+	Dimmed     *bool         `                  description:"Whether a bot's message is shown greyed, as no longer to be dealt with: false shows it as usual again, and it stays as it is when absent. The text may be left out with it"                                                                                                                               json:"dimmed,omitempty"`
 }
 
 // PostCommitInput posts an MLS commit to a private chat's group.

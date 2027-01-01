@@ -303,6 +303,7 @@ func formIn(f forms.Form, locale repository.Locale) forms.Form {
 		group.Items = slices.Clone(group.Items)
 		for n := range group.Items {
 			it := &group.Items[n]
+			it.Icon = nil // the label says it all
 			for _, t := range []*forms.Text{
 				&it.Label, &it.Placeholder, &it.Help, &it.Text, &it.Waiting, &it.Confirm,
 			} {
@@ -321,18 +322,19 @@ func formIn(f forms.Form, locale repository.Locale) forms.Form {
 	return f
 }
 
-// buttonsOut writes the buttons of a message, but those only workspace
-// admins are shown.
-func buttonsOut(ctx context.Context, m chats.Message, people *people) []Button {
+// payloadOut writes the buttons of a message, but those only workspace admins
+// are shown, and whether it is dimmed.
+func payloadOut(ctx context.Context, m chats.Message, people *people) ([]Button, bool) {
 	if len(m.Payload) == 0 {
-		return nil
+		return nil, false
 	}
 	var payload struct {
 		Actions []chats.Action `json:"actions"`
+		Dimmed  bool           `json:"dimmed"`
 	}
 	if err := json.Unmarshal(m.Payload, &payload); err != nil {
-		people.h.logger.Warn("failed to read the buttons of a message", zap.Error(err))
-		return nil
+		people.h.logger.Warn("failed to read what a message carries", zap.Error(err))
+		return nil, false
 	}
 	locale := people.c.User.Locale().Code()
 	var out []Button
@@ -360,7 +362,7 @@ func buttonsOut(ctx context.Context, m chats.Message, people *people) []Button {
 		}
 		out = append(out, b)
 	}
-	return out
+	return out, payload.Dimmed
 }
 
 // formError tells the app why a call on a form failed.

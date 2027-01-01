@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"net/http"
 
+	"busypeople.tech/server/internal/pkg/auth"
 	module "busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/rest"
@@ -36,7 +38,7 @@ func (r *Resources) HandlePostForm(ctx context.Context, in PostFormInput) (route
 	if created {
 		status = http.StatusCreated
 	}
-	return formResponse(status, f)
+	return formResponse(status, f, in.Session)
 }
 
 // HandleGetForm reads a form of the caller.
@@ -45,7 +47,7 @@ func (r *Resources) HandleGetForm(ctx context.Context, in FormInput) (route.Resp
 	if err != nil {
 		return route.Response{}, handleErr(ctx, err, "read a form")
 	}
-	return formResponse(http.StatusOK, f)
+	return formResponse(http.StatusOK, f, in.Session)
 }
 
 // HandlePostSubmission submits a form of the caller.
@@ -61,7 +63,7 @@ func (r *Resources) HandlePostSubmission(ctx context.Context, in PostSubmissionI
 	if err != nil {
 		return route.Response{}, handleErr(ctx, err, "submit a form")
 	}
-	return formResponse(http.StatusAccepted, f)
+	return formResponse(http.StatusAccepted, f, in.Session)
 }
 
 // HandleDeleteForm cancels a form of the caller.
@@ -155,7 +157,13 @@ func (r *Resources) RegisterFormRoutes(s *rest.Server) {
 	)
 }
 
-func formResponse(status int, f module.BotForm) (route.Response, error) {
+// formResponse answers a form to the app of a session. The command line app
+// gets it without icons: it draws none, and its versions from before them
+// refuse a form with a field they do not know.
+func formResponse(status int, f module.BotForm, session repository.Session) (route.Response, error) {
+	if f.Form != nil && session.ClientKind == auth.ClientKindCli.String() {
+		f.Form = new(f.Form.WithoutIcons())
+	}
 	out, err := newFormOutput(f)
 	if err != nil {
 		return route.Response{}, err

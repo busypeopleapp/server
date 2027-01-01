@@ -370,11 +370,32 @@ bot.OnMessageAction(func(ctx context.Context, e *integration.MessageActionEvent)
 | `Callback`                                                     | Tells the bot who clicked: `OnMessageAction` adds `message.action` to the manifest (needs `chats:read`) |
 | `OpenForm`                                                     | Opens a [form](#forms) in BusyPeople                                                                    |
 
-- `Name` is per locale, `en_US` required, 64 characters each: everyone sees theirs. `Style` is `ActionPrimary`, `ActionDanger`, `ActionInfo` or nothing.
+- `Name` is per locale, `en_US` required, 64 characters each: everyone sees theirs. `Style` is `ActionPrimary`, `ActionDanger`, `ActionInfo` or nothing. `Icon` is [optional](#icons).
 - `Disabled` only shows the name, greyed out, without a target: see [below](#changing-the-buttons).
 - `ExpiresAt` ends an action. `Once` lets a callback work for one person (a form, for the first who completes it): the server then shows who used it.
 - The server refuses the message when an action is wrong or opens what the bot does not see: `APIError.Details` lists why.
 - A server older than the actions posts the message without them: `len(msg.Actions()) == 0` tells it, to put a link in the text instead (`EditMessage`).
+
+### Icons
+
+A button may have an [icon of Lucide](https://lucide.dev/icons) beside its label, on the left unless told otherwise. The buttons of messages, disabled ones too, and the `submit` and `cancel` of forms take the same `Icon`:
+
+```go
+ask := integration.Action{
+	Name:   map[string]string{"en_US": "Ask the assistant", "fr_FR": "Demander à l'assistant"},
+	Icon:   &integration.Icon{Name: "bot"},
+	Target: integration.Callback("ask"),
+}
+next := forms.Item{
+	Type: forms.TypeSubmit, ID: "next", Label: forms.Text{"en_US": "Next", "fr_FR": "Suivant"},
+	Icon: &forms.Icon{Name: "arrow-right", Position: forms.IconRight},
+}
+```
+
+- **It only decorates:** the label must say everything. An app that does not know an icon shows the button without.
+- **Only the shape of the name is checked:** lowercase letters, digits and dashes, 64 at most. Something else is refused, as any mistake in a button.
+- **An older server** ignores the icons of messages' buttons, but refuses a form that has one: `PostMessage`, `EditMessage` and `AnswerForm` then send it again without, by themselves. `Client.Do` does not.
+- In tests, `SetNoIcons(true)` makes the fake server such an older one.
 
 ### Changing the buttons
 
@@ -401,6 +422,22 @@ bot.OnForm("refuse", func(ctx context.Context, e *integration.FormEvent) error {
 - **`Once` may be enough:** the server disables the button and shows who used it, without an edit. It stays used when you give it again with the same key; give it another key to make it work again.
 - **Only the text changes** with a `Body` and no `Actions`.
 - A server older than `Disabled` refuses it (`APIError`, 422): remove the button instead. An older app does not show it.
+
+### Dimmed messages
+
+Once what a message asks for is done, dim it: it stays in place, greyed, so that what is left to do stands out in the chat. Say in the text who did it and when: the server and the apps add nothing.
+
+```go
+_, err := c.EditMessage(ctx, chat, message, integration.MessageEdit{
+	Body:    "Request from Ana. Handled by Bob at 10:32",
+	Dimmed:  new(true),
+	Actions: []integration.Action{}, // Its buttons would keep working.
+})
+```
+
+- **`Dimmed`** is nil to keep the message as it is, and `new(false)` to show it as usual again. `NewMessage` has it too, for a message that asks for nothing.
+- Nobody is notified, and the members see it at once. Not in a poll.
+- **An older server** ignores it (`msg.Dimmed()` tells), but refuses an edit of `Dimmed` alone: change the text with it. An older app shows the message as usual.
 
 ## Files
 

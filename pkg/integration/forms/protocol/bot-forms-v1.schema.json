@@ -822,6 +822,25 @@
       ],
       "additionalProperties": false
     },
+    "icon": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$"
+        },
+        "position": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
     "submit": {
       "type": "object",
       "properties": {
@@ -847,6 +866,9 @@
             "danger",
             "info"
           ]
+        },
+        "icon": {
+          "$ref": "#/$defs/icon"
         },
         "waiting": {
           "allOf": [
@@ -890,6 +912,9 @@
       "properties": {
         "type": {
           "const": "cancel"
+        },
+        "icon": {
+          "$ref": "#/$defs/icon"
         }
       },
       "required": [

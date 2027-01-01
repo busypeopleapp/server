@@ -32,6 +32,9 @@ var (
 	// ErrActionsNotAllowed is returned when someone else than an
 	// integration's bot puts actions on a message.
 	ErrActionsNotAllowed = errors.New("only bots put actions on their messages")
+	// ErrDimmedNotAllowed is returned when dimming a message that is not one
+	// of an integration's bot, or that is a poll or encrypted.
+	ErrDimmedNotAllowed = errors.New("only bots dim their messages, but polls")
 	// ErrNoSuchAction is returned for an action the message does not have,
 	// or that is not a callback.
 	ErrNoSuchAction = errors.New("no such action")
@@ -107,6 +110,8 @@ type Action struct {
 	// to everyone at once, so clients choose the language.
 	Name  integrations.LocalizedText `json:"name"`
 	Style ActionStyle                `json:"style,omitempty"`
+	// Icon only decorates the name; none when nil.
+	Icon *forms.Icon `json:"icon,omitempty"`
 	// Target is what it does; none when Disabled.
 	Target ActionTarget `json:"target,omitzero"`
 	// Disabled only shows the name: the button does nothing.
@@ -387,6 +392,23 @@ func (i *Instance) replaceActions(
 	return raw, true, err
 }
 
+// dim gives what a message carries once it is dimmed, or no longer is, and
+// whether that changes it.
+func dim(raw []byte, dimmed bool) ([]byte, bool, error) {
+	var payload messagePayload
+	if len(raw) > 0 {
+		if err := json.Unmarshal(raw, &payload); err != nil {
+			return nil, false, fmt.Errorf("failed to decode what a message carries: %w", err)
+		}
+	}
+	if payload.Dimmed == dimmed {
+		return raw, false, nil
+	}
+	payload.Dimmed = dimmed
+	out, err := payload.encode()
+	return out, true, err
+}
+
 // locate tells whether a bot sees the item an action opens, and fills in
 // what clients need to link to it.
 func (i *Instance) locate(
@@ -458,7 +480,7 @@ func (i *Instance) seesProject(ctx context.Context, o *op, workspace, project ty
 
 // encode is the payload as stored; nil when it holds nothing.
 func (p messagePayload) encode() ([]byte, error) {
-	if p.Voice == nil && len(p.Actions) == 0 {
+	if p.Voice == nil && len(p.Actions) == 0 && !p.Dimmed {
 		return nil, nil
 	}
 	return json.Marshal(p)
@@ -566,13 +588,15 @@ func cleanAction(a Action, field string, now time.Time) (Action, []string) {
 	default:
 		problems = append(problems, field+".style: primary, danger or info")
 	}
+	icon, wrong := cleanIcon(a.Icon, field+".icon")
+	problems = append(problems, wrong...)
 	if a.Disabled {
 		if a.Target.Type != "" || a.ExpiresAt != nil || a.Once {
 			problems = append(problems, field+".disabled: takes no target, expires_at nor once")
 		}
-		return Action{Name: name, Style: a.Style, Disabled: true}, problems
+		return Action{Name: name, Style: a.Style, Icon: icon, Disabled: true}, problems
 	}
-	clean := Action{Name: name, Style: a.Style, Once: a.Once}
+	clean := Action{Name: name, Style: a.Style, Icon: icon, Once: a.Once}
 	if a.ExpiresAt != nil {
 		clean.ExpiresAt = new(a.ExpiresAt.UTC())
 		if !a.ExpiresAt.After(now) {
@@ -595,6 +619,20 @@ func cleanAction(a Action, field string, now time.Time) (Action, []string) {
 	}
 	clean.Target = target
 	return clean, problems
+}
+
+// cleanIcon gives the icon of an action as stored, and what is wrong with it.
+func cleanIcon(icon *forms.Icon, field string) (*forms.Icon, []string) {
+	if icon == nil {
+		return nil, nil
+	}
+	var problems []string
+	if invalid, ok := errors.AsType[*forms.InvalidError](icon.Validate()); ok {
+		for _, p := range invalid.Problems {
+			problems = append(problems, field+"."+p)
+		}
+	}
+	return new(icon.Normal()), problems
 }
 
 // cleanTarget keeps what a target of its type needs, and tells what is

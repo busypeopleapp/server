@@ -148,7 +148,12 @@ func (c *Client) AnswerForm(ctx context.Context, form string, a forms.Answer) er
 			return fmt.Errorf("failed to answer a form: %w", err)
 		}
 	}
-	err := c.Do(ctx, http.MethodPut, "/forms/"+url.PathEscape(form), a, nil)
+	err := c.doWithIcons(ctx, http.MethodPut, "/forms/"+url.PathEscape(form), a, func() any {
+		if a.Form != nil {
+			a.Form = new(a.Form.WithoutIcons())
+		}
+		return a
+	}, nil)
 	if apiErr, ok := errors.AsType[*APIError](err); ok && apiErr.Status == http.StatusConflict {
 		return fmt.Errorf("%w: %w", ErrFormAnswered, err)
 	}

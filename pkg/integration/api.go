@@ -28,6 +28,8 @@ type NewMessage struct {
 	// other message: then Body may be empty. The error matches
 	// [ErrInvalidFile] for another file, and [ErrTooManyFiles].
 	Files []string `json:"files,omitempty"`
+	// Dimmed shows the message greyed, as [MessageEdit.Dimmed] does.
+	Dimmed bool `json:"dimmed,omitempty"`
 }
 
 // MessageEdit is what [Client.EditMessage] changes.
@@ -44,6 +46,12 @@ type MessageEdit struct {
 	// members but still exists, and may come back in this message: delete it
 	// with [Client.DeleteFile] when it is no use.
 	Files []string `json:"files,omitzero"`
+	// Dimmed shows the message greyed (true), once it is no longer to be
+	// dealt with, or as usual again (false); nil keeps it as it is. It is
+	// only how the message looks: say why in its text, such as who did it.
+	// Its buttons keep working. A server too old for it ignores it
+	// ([Message.Dimmed] tells), but refuses an edit of nothing else.
+	Dimmed *bool `json:"dimmed,omitempty"`
 }
 
 // MembersQuery filters and pages [Client.ListMembers].
@@ -71,14 +79,19 @@ func (c *Client) PostMessage(ctx context.Context, chat string, m NewMessage) (*M
 		m.ID = NewID()
 	}
 	out := &Message{}
-	if err := c.Do(ctx, http.MethodPost, "/chats/"+url.PathEscape(chat)+"/messages", m, out); err != nil {
+	path := "/chats/" + url.PathEscape(chat) + "/messages"
+	if err := c.doWithIcons(ctx, http.MethodPost, path, m, func() any {
+		m.Actions = withoutFormIcons(m.Actions)
+		return m
+	}, out); err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
 // EditMessage changes a message of the bot: its text, its actions, its files,
-// or several of them at once (chats:write). The members see it at once.
+// whether it is dimmed, or several of them at once (chats:write). The members
+// see it at once.
 //
 // A server too old to change the files of a message ignores them: the error is
 // then [ErrFilesNotChanged], once the rest of the edit is made. It refuses an
@@ -86,7 +99,10 @@ func (c *Client) PostMessage(ctx context.Context, chat string, m NewMessage) (*M
 func (c *Client) EditMessage(ctx context.Context, chat, message string, m MessageEdit) (*Message, error) {
 	out := &Message{}
 	path := "/chats/" + url.PathEscape(chat) + "/messages/" + url.PathEscape(message)
-	if err := c.Do(ctx, http.MethodPatch, path, m, out); err != nil {
+	if err := c.doWithIcons(ctx, http.MethodPatch, path, m, func() any {
+		m.Actions = withoutFormIcons(m.Actions)
+		return m
+	}, out); err != nil {
 		return nil, err
 	}
 	// The answer of an edit always has the files, even none.

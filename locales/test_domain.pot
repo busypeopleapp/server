@@ -1,13 +1,13 @@
 # BusyPeople gettext template.
-# Copyright (C) 2026 BusyPeople
+# Copyright (C) 2027 BusyPeople
 # This file is distributed under the same license as the busypeople.tech/server package.
-# BusyPeople <contact@busypeople.email>, 2026.
+# BusyPeople <contact@busypeople.email>, 2027.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 19:13+0100\n"
+"POT-Creation-Date: 2027-01-01 11:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
