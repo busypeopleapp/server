@@ -3267,7 +3267,7 @@ paths:
             tags:
                 - chats
             summary: Use a button of a bot's message
-            description: 'Uses a callback of a bot''s message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.'
+            description: 'Uses a callback of a bot''s message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.'
             operationId: chats-id-messages-message_id-actions-post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -3301,7 +3301,7 @@ paths:
             tags:
                 - chats
             summary: Open the form of a button of a bot's message
-            description: 'Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.'
+            description: 'Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.'
             operationId: chats-id-messages-message_id-forms-post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -3438,7 +3438,7 @@ paths:
             tags:
                 - forms
             summary: Submit a form
-            description: 'Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.'
+            description: 'Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.'
             operationId: forms-id-submissions-post
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'

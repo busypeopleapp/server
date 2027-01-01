@@ -112,7 +112,7 @@ func (r *Resources) RegisterFormRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Open the form of a button of a bot's message")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.",
+			"Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.",
 		)),
 	)
 	rest.AddRoute(s, FormsResourceID, http.MethodGet, "/{id}", gate(r, r.HandleGetForm),
@@ -131,7 +131,7 @@ func (r *Resources) RegisterFormRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Submit a form")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.",
+			"Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.",
 		)),
 	)
 	rest.AddNoOutputRoute(s, FormsResourceID, http.MethodDelete, "/{id}", gate(r, r.HandleDeleteForm),

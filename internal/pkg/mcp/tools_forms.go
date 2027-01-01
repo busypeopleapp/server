@@ -394,7 +394,9 @@ func formError(err error) error {
 	case errors.Is(err, chats.ErrActionOver):
 		return Denied("the button expired, was used or is gone")
 	case errors.Is(err, chats.ErrActionUnheard):
-		return Denied("the integration does not answer now: it is off, or not set up")
+		return Denied(
+			"the integration does not answer now: it is off, not set up, or its bot is no longer in the conversation",
+		)
 	case errors.Is(err, chats.ErrForbidden):
 		return Denied("the user is no longer in the conversation of this form")
 	default:

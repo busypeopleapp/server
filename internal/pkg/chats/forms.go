@@ -152,7 +152,7 @@ func (i *Instance) OpenForm(
 		return BotForm{}, false, err
 	}
 	first := action.Target.Form
-	in, err := i.checkHeard(ctx, o, workspace, row.Author.IDV7, func(in integrations.Integration) bool {
+	in, err := i.checkHeard(ctx, o, workspace, chat, row.Author.IDV7, func(in integrations.Integration) bool {
 		return in.HearsForms(first == nil)
 	})
 	if err != nil {
@@ -548,7 +548,7 @@ func (i *Instance) lockForSubmission(
 		}
 		return nil, none, err
 	}
-	in, err := i.checkHeard(ctx, o, workspace, row.Bot, func(in integrations.Integration) bool {
+	in, err := i.checkHeard(ctx, o, workspace, row.Chat, row.Bot, func(in integrations.Integration) bool {
 		return in.HearsForms(false)
 	})
 	return row, in, err

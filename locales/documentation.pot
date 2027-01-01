@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 11:22+0100\n"
+"POT-Creation-Date: 2027-01-01 14:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -7301,7 +7301,7 @@ msgid "Opens a thread with its first comment; mark the commented text with a com
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_forms.go:113
-msgid "Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later."
+msgid "Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later."
 msgstr ""
 
 #: internal/pkg/rest/statusesrest/inputs.go:18
@@ -9216,7 +9216,7 @@ msgid "Send co-editing steps"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_forms.go:132
-msgid "Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again."
+msgid "Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again."
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/inputs.go:478
@@ -13597,7 +13597,7 @@ msgid "Users whose devices to add to a group, up to 100"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/route_actions.go:44
-msgid "Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request."
+msgid "Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request."
 msgstr ""
 
 #: internal/pkg/rest/resources/storages/route_post_validate.go:50
