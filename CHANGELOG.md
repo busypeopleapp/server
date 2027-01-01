@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### foundation
 - keep workspaces subscribed when opening a socket fails ([#89](https://github.com/busypeopleapp/server/issues/89)) ([eaa728f](https://github.com/busypeopleapp/server/commit/eaa728fc071e83f869a6c57b7168c39617c71d18))
+- refuse the buttons of a bot removed from the chat ([#91](https://github.com/busypeopleapp/server/issues/91)) ([3701d13](https://github.com/busypeopleapp/server/commit/3701d13dcba7bbb87d7d66d2b2ea0a925a4e625e))
 
 
 <a name="v1.20.0"></a>
