@@ -6504,7 +6504,10 @@ paths:
             tags:
                 - documents
             summary: Delete a comment
-            description: 'Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).'
+            description: |-
+                Its author can, with the comment level, and those who manage the page; an integration deletes its own only.
+
+                Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
             operationId: documents-document_id-comments-comment_id-delete
             parameters:
                 - $ref: '#/components/parameters/WorkspaceHeader'
@@ -14768,7 +14771,7 @@ paths:
                 - projects
             summary: Delete a comment of a task
             description: |-
-                Its author, a project admin or a workspace admin can. A thread whose comments are all deleted disappears.
+                Its author, a project admin or a workspace admin can; an integration deletes its own only. A thread whose comments are all deleted disappears.
 
                 Integrations: open to the integration tokens holding the tasks:write scope (a write scope includes its read scope).
             operationId: projects-id-tasks-task_id-comments-comment_id-delete
@@ -21254,6 +21257,18 @@ components:
                                 - name
                             description: 'ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, TaskStatusManagedByGroup: the project group the member, the admin right, the label category or the task statuses come from'
                             nullable: true
+                        invalid_files:
+                            type: array
+                            items:
+                                type: string
+                            description: 'InvalidRequest: the identifiers of the files that this message, page, description or comment cannot have'
+                        max_files:
+                            type: integer
+                            maximum: 9223372036854776000
+                            minimum: -9223372036854776000
+                            format: int64
+                            description: 'InvalidRequest, for a message with too many files: the most the workspace allows'
+                            nullable: true
                     description: Structured values of some errors
                     nullable: true
             required:
@@ -24436,7 +24451,7 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/chatsAttachmentOutput'
-                    description: Attachments, in order; read them through the file routes
+                    description: Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
                 pinned:
                     type: boolean
                     description: Whether the message is pinned
@@ -24997,7 +25012,7 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/chatsAttachmentOutput'
-                    description: Attachments, in order; read them through the file routes
+                    description: Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
                 pinned:
                     type: boolean
                     description: Whether the message is pinned
@@ -25311,6 +25326,13 @@ components:
                         $ref: '#/components/schemas/chatsActionInput'
                     maxItems: 5
                     description: 'The buttons of a bot''s message, in place of its current ones: an empty list removes them, and they stay when absent. The text may be left out with them'
+                files:
+                    type: array
+                    items:
+                        type: string
+                        format: uuid
+                    maxItems: 100
+                    description: 'The attachments, in order, in place of the current ones: an empty list removes them, and they stay when absent. Those the message does not have yet follow the rules of a new message''s. A message keeps text or files; the text may be left out with them. Not for a voice message nor an encrypted one'
         chatsPostActionInput:
             type: object
             properties:
@@ -25568,7 +25590,7 @@ components:
                             type: array
                             items:
                                 $ref: '#/components/schemas/chatsAttachmentOutput'
-                            description: Attachments, in order; read them through the file routes
+                            description: Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
                         pinned:
                             type: boolean
                             description: Whether the message is pinned
@@ -25697,6 +25719,11 @@ components:
                     type: object
                     additionalProperties: true
                     description: What this version carried besides its text, as the payload of a message
+                files:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/chatsAttachmentOutput'
+                    description: The attachments this version had, in order, whether they still exist or not; absent when they were not kept (versions replaced before the server kept them, private chats)
                 ciphertext:
                     type: string
                     format: byte
@@ -25826,7 +25853,7 @@ components:
                             type: array
                             items:
                                 $ref: '#/components/schemas/chatsAttachmentOutput'
-                            description: Attachments, in order; read them through the file routes
+                            description: Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
                         pinned:
                             type: boolean
                             description: Whether the message is pinned
@@ -26098,7 +26125,7 @@ components:
                             type: array
                             items:
                                 $ref: '#/components/schemas/chatsAttachmentOutput'
-                            description: Attachments, in order; read them through the file routes
+                            description: Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
                         pinned:
                             type: boolean
                             description: Whether the message is pinned

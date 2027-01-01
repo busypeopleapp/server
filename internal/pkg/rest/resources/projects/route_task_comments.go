@@ -10,6 +10,7 @@ import (
 	"busypeople.tech/server/internal/pkg/i18n"
 	module "busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/internal/pkg/rest"
+	"busypeople.tech/server/internal/pkg/rest/middlewares/auth"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
 	docsResource "busypeople.tech/server/internal/pkg/rest/resources/documents"
@@ -126,6 +127,10 @@ func (r *Resources) HandleDeleteTaskComment(ctx context.Context, in TaskCommentI
 		return nil, restErr
 	}
 	if !c.Author.Valid || c.Author.IDV7 != in.Session.User {
+		// Even as a project admin.
+		if auth.IsIntegration(ctx) {
+			return nil, resterrors.NewForbidden(locale.Get(ctx).Get("an integration only deletes its own comments"))
+		}
 		admin, errAdmin := r.isProjectOrWorkspaceAdmin(ctx, in.Workspace, p, in.Session.User)
 		if errAdmin != nil {
 			return nil, errAdmin
@@ -244,7 +249,7 @@ func (r *Resources) RegisterTaskCommentRoutes(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Delete a comment of a task")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Its author, a project admin or a workspace admin can. A thread whose comments are all deleted disappears.",
+			"Its author, a project admin or a workspace admin can; an integration deletes its own only. A thread whose comments are all deleted disappears.",
 		)),
 		route.WithScope("tasks:write"),
 	)

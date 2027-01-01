@@ -20,27 +20,7 @@ var mentionPattern = regexp.MustCompile(
 // separated by an empty line, a line break per newline, and a member
 // mention per <@user id>, as messages write them.
 func CommentDoc(text string) json.RawMessage {
-	text = strings.ReplaceAll(text, "\r\n", "\n")
-	paragraphs := make([]pmNode, 0, 1)
-	for p := range strings.SplitSeq(text, "\n\n") {
-		p = strings.Trim(p, "\n")
-		if p == "" {
-			continue
-		}
-		var inline []pmNode
-		for n, line := range strings.Split(p, "\n") {
-			if n > 0 {
-				inline = append(inline, pmNode{Type: "hardBreak"})
-			}
-			inline = append(inline, inlineNodes(line)...)
-		}
-		paragraphs = append(paragraphs, pmNode{Type: "paragraph", Content: inline})
-	}
-	if len(paragraphs) == 0 {
-		paragraphs = append(paragraphs, pmNode{Type: "paragraph"})
-	}
-	b, _ := json.Marshal(pmNode{Type: "doc", Content: paragraphs})
-	return b
+	return commentDoc(CommentBody{Text: text})
 }
 
 // NewID makes a new UUIDv7, such as the id of a message the client
@@ -80,4 +60,37 @@ func inlineNodes(line string) []pmNode {
 		out = append(out, pmNode{Type: "text", Text: line[last:]})
 	}
 	return out
+}
+
+// commentDoc makes a comment's content: its text, as [CommentDoc], then its
+// images.
+func commentDoc(body CommentBody) json.RawMessage {
+	text := strings.ReplaceAll(body.Text, "\r\n", "\n")
+	blocks := make([]pmNode, 0, 1)
+	for p := range strings.SplitSeq(text, "\n\n") {
+		p = strings.Trim(p, "\n")
+		if p == "" {
+			continue
+		}
+		var inline []pmNode
+		for n, line := range strings.Split(p, "\n") {
+			if n > 0 {
+				inline = append(inline, pmNode{Type: "hardBreak"})
+			}
+			inline = append(inline, inlineNodes(line)...)
+		}
+		blocks = append(blocks, pmNode{Type: "paragraph", Content: inline})
+	}
+	for _, img := range body.Images {
+		attrs := map[string]any{"busypeople.file": img.File}
+		if img.Alt != "" {
+			attrs["alt"] = img.Alt
+		}
+		blocks = append(blocks, pmNode{Type: "image", Attrs: attrs})
+	}
+	if len(blocks) == 0 {
+		blocks = append(blocks, pmNode{Type: "paragraph"})
+	}
+	b, _ := json.Marshal(pmNode{Type: "doc", Content: blocks})
+	return b
 }

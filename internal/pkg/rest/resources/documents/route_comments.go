@@ -8,6 +8,7 @@ import (
 	docsModule "busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/i18n"
 	"busypeople.tech/server/internal/pkg/rest"
+	"busypeople.tech/server/internal/pkg/rest/middlewares/auth"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
@@ -128,6 +129,10 @@ func (r *Resources) HandleDeleteComment(ctx context.Context, in CommentInput) (h
 		return nil, err
 	}
 	author := c.Author.Valid && c.Author.IDV7 == in.Session.User
+	// Even as a manager of the page.
+	if !author && auth.IsIntegration(ctx) {
+		return nil, resterrors.NewForbidden(locale.Get(ctx).Get("an integration only deletes its own comments"))
+	}
 	if !author && level < docsModule.LevelManage {
 		return nil, resterrors.NewForbidden(
 			locale.Get(ctx).Get("only its author or a page manager can delete a comment"),
@@ -221,6 +226,10 @@ func (r *Resources) RegisterCommentRoutes(s *rest.Server) {
 		r.HandleDeleteComment,
 		route.WithResponse(http.StatusNoContent, nil, loc.GetD(route.SPECS_DOC_DOMAIN, "Comment deleted")),
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Delete a comment")),
+		route.WithDescription(loc.GetD(
+			route.SPECS_DOC_DOMAIN,
+			"Its author can, with the comment level, and those who manage the page; an integration deletes its own only.",
+		)),
 		route.WithScope("pages:write"),
 	)
 	rest.AddNoOutputRoute(s, ResourceID, http.MethodPut, "/{document_id}/comments/{comment_id}/reactions/{emoji}",

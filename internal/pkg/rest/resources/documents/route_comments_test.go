@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	docsModule "busypeople.tech/server/internal/pkg/documents"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/rest/resources/documents"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
 	"busypeople.tech/server/pkg/types"
@@ -52,6 +53,22 @@ func Test_Resource_Comments(t *testing.T) {
 		in.Session.User = user
 		_, err := r.HandleDeleteComment(t.Context(), in)
 		require.NoError(t, err)
+	})
+
+	t.Run("an integration does not delete another's comment, even as a page manager", func(t *testing.T) {
+		ws := testhelpers.GetTestWorkspace(t)
+		wsID := ws.ID()
+		asMember(ws, user)
+		r, m := getInstance(t)
+		expectPage(m, wsID, id)
+		expectDocumentLevel(m, wsID, id, docsModule.LevelManage)
+		m.documents.On("Comment", mock.Anything, wsID, id, commentID).
+			Return(docsModule.Comment{ID: commentID, Author: types.NewNullIDV7FromIDV7(&other)}, nil).Once()
+
+		in := documents.CommentInput{WorkspaceID: wsID, Workspace: ws, DocumentID: id, CommentID: commentID}
+		in.Session.User = user
+		_, err := r.HandleDeleteComment(integrations.WithAccess(t.Context(), integrations.Access{}), in)
+		requireRestError(t, err, resterrors.Forbidden)
 	})
 
 	t.Run("a commenter cannot delete another's comment", func(t *testing.T) {
