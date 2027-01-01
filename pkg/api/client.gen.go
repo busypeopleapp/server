@@ -22460,7 +22460,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesMessageIdActionsPostWithBody Use a button of a bot's message
 	//
-	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22469,7 +22469,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesMessageIdActionsPost Use a button of a bot's message
 	//
-	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -22494,7 +22494,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesMessageIdFormsPostWithBody Open the form of a button of a bot's message
 	//
-	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -22503,7 +22503,7 @@ type ClientInterface interface {
 
 	// ChatsIdMessagesMessageIdFormsPost Open the form of a button of a bot's message
 	//
-	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -24115,7 +24115,7 @@ type ClientInterface interface {
 
 	// FormsIdSubmissionsPostWithBody Submit a form
 	//
-	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -24124,7 +24124,7 @@ type ClientInterface interface {
 
 	// FormsIdSubmissionsPost Submit a form
 	//
-	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -29750,7 +29750,7 @@ func (c *Client) ChatsIdMessagesMessageIdPatch(ctx context.Context, id ChatIdPat
 
 // ChatsIdMessagesMessageIdActionsPostWithBody Use a button of a bot's message
 //
-// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.
 //
 // Takes any type of body and a specified content type.
 //
@@ -29769,7 +29769,7 @@ func (c *Client) ChatsIdMessagesMessageIdActionsPostWithBody(ctx context.Context
 
 // ChatsIdMessagesMessageIdActionsPost Use a button of a bot's message
 //
-// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -29824,7 +29824,7 @@ func (c *Client) ChatsIdMessagesMessageIdEditsGet(ctx context.Context, id ChatId
 
 // ChatsIdMessagesMessageIdFormsPostWithBody Open the form of a button of a bot's message
 //
-// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.
 //
 // Takes any type of body and a specified content type.
 //
@@ -29843,7 +29843,7 @@ func (c *Client) ChatsIdMessagesMessageIdFormsPostWithBody(ctx context.Context, 
 
 // ChatsIdMessagesMessageIdFormsPost Open the form of a button of a bot's message
 //
-// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -33435,7 +33435,7 @@ func (c *Client) FormsIdPut(ctx context.Context, id FormIdPath, params *FormsIdP
 
 // FormsIdSubmissionsPostWithBody Submit a form
 //
-// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
 //
 // Takes any type of body and a specified content type.
 //
@@ -33454,7 +33454,7 @@ func (c *Client) FormsIdSubmissionsPostWithBody(ctx context.Context, id FormIdPa
 
 // FormsIdSubmissionsPost Submit a form
 //
-// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -71585,7 +71585,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesMessageIdActionsPostWithBodyWithResponse Use a button of a bot's message
 	//
-	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -71594,7 +71594,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesMessageIdActionsPostWithResponse Use a button of a bot's message
 	//
-	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
+	// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -71623,7 +71623,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesMessageIdFormsPostWithBodyWithResponse Open the form of a button of a bot's message
 	//
-	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -71632,7 +71632,7 @@ type ClientWithResponsesInterface interface {
 
 	// ChatsIdMessagesMessageIdFormsPostWithResponse Open the form of a button of a bot's message
 	//
-	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+	// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -73442,7 +73442,7 @@ type ClientWithResponsesInterface interface {
 
 	// FormsIdSubmissionsPostWithBodyWithResponse Submit a form
 	//
-	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -73451,7 +73451,7 @@ type ClientWithResponsesInterface interface {
 
 	// FormsIdSubmissionsPostWithResponse Submit a form
 	//
-	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+	// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -130548,7 +130548,7 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdPatchWithResponse(ctx cont
 
 // ChatsIdMessagesMessageIdActionsPostWithBodyWithResponse Use a button of a bot's message
 //
-// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -130563,7 +130563,7 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdActionsPostWithBodyWithRes
 
 // ChatsIdMessagesMessageIdActionsPostWithResponse Use a button of a bot's message
 //
-// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.
+// Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -130610,7 +130610,7 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdEditsGetWithResponse(ctx c
 
 // ChatsIdMessagesMessageIdFormsPostWithBodyWithResponse Open the form of a button of a bot's message
 //
-// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -130625,7 +130625,7 @@ func (c *ClientWithResponses) ChatsIdMessagesMessageIdFormsPostWithBodyWithRespo
 
 // ChatsIdMessagesMessageIdFormsPostWithResponse Open the form of a button of a bot's message
 //
-// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now: try again later.
+// Opens the form of a button, by its key, or gives back the one the caller is filling in. Without a form in the button, the integration is asked for it (form.opened): the state is waiting until form.updated tells of its answer. Members of the chat only; 409 ButtonOver when the button can no longer be used, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -133623,7 +133623,7 @@ func (c *ClientWithResponses) FormsIdPutWithResponse(ctx context.Context, id For
 
 // FormsIdSubmissionsPostWithBodyWithResponse Submit a form
 //
-// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -133638,7 +133638,7 @@ func (c *ClientWithResponses) FormsIdSubmissionsPostWithBodyWithResponse(ctx con
 
 // FormsIdSubmissionsPostWithResponse Submit a form
 //
-// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
+// Sends what the caller filled in to the integration (form.submitted). 422 when it breaks the rules: fields gives those broken by each input, such as required, format, max_length, not_found (an item the caller does not see) or bot_access (one the bot does not see). 403 when the caller left the chat, or for an AI app using a button for people; 409 FormOver or ButtonOver when it can no longer be sent, BotUnavailable when the integration does not answer now or its bot is no longer in the chat (the form stays open: try again later), and Conflict when the number is not the next one or the form is waiting: read it again.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

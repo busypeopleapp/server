@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 11:22+0100\n"
+"POT-Creation-Date: 2027-01-01 14:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -3845,8 +3845,8 @@ msgstr ""
 msgid "failed to decode the status of call node %s: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:401
-#: internal/pkg/chats/actions.go:497
+#: internal/pkg/chats/actions.go:414
+#: internal/pkg/chats/actions.go:510
 #, go-format,go-format
 msgid "failed to decode what a message carries: %w"
 msgstr ""
@@ -7223,7 +7223,7 @@ msgstr ""
 msgid "failed to read the emoji: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:459
+#: internal/pkg/chats/actions.go:472
 #, go-format
 msgid "failed to read the event of an action: %w"
 msgstr ""
@@ -7310,9 +7310,9 @@ msgstr ""
 msgid "failed to read the instance's domain: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:267
-#: internal/pkg/chats/actions.go:297
-#: internal/pkg/chats/actions.go:317
+#: internal/pkg/chats/actions.go:268
+#: internal/pkg/chats/actions.go:310
+#: internal/pkg/chats/actions.go:330
 #: internal/pkg/chats/calls_bots.go:451
 #: internal/pkg/chats/forms.go:219
 #: internal/pkg/chats/forms.go:412
@@ -7453,7 +7453,7 @@ msgstr ""
 msgid "failed to read the packages compiled: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:430
+#: internal/pkg/chats/actions.go:443
 #, go-format
 msgid "failed to read the page of an action: %w"
 msgstr ""
@@ -7738,7 +7738,7 @@ msgstr ""
 msgid "failed to read whether integrations are allowed: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:277
+#: internal/pkg/chats/actions.go:290
 #: internal/pkg/rest/resources/workspaces/bots.go:42
 #: internal/pkg/rest/resources/workspaces/route_get_members.go:116
 #: internal/pkg/rest/resources/integrations/route_admin.go:367

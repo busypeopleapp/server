@@ -78,6 +78,7 @@ func newBotForms(t *testing.T) *botForms {
 	testhelpers.RunMigration(t, calls.tx, "20261230181511_add_bot_forms.sql")
 	f := &botForms{botCalls: calls, message: types.NewIDV7Random(), bot: chats.Actor{User: calls.minutes, Bot: true}}
 	f.in = hearingForms()
+	f.in.Manifest.Events = append(f.in.Manifest.Events, integrations.EventMessageAction)
 	require.NoError(t, f.tx.QueryRow(t.Context(), `SELECT id FROM integrations WHERE bot = $1`, f.minutes).
 		Scan(&f.in.ID))
 	once := formButton("once", formWith(t))
@@ -105,7 +106,7 @@ func newBotForms(t *testing.T) *botForms {
 	m.integrations.ExpectedCalls = nil
 	m.integrations.EXPECT().Publish(mock.Anything, mock.Anything, mock.Anything).
 		RunAndReturn(func(_ context.Context, _ pgx.Tx, c integrationevents.Change) error {
-			if strings.HasPrefix(c.Type, "form.") {
+			if strings.HasPrefix(c.Type, "form.") || c.Type == integrationevents.MessageAction {
 				f.heard = append(f.heard, c)
 			}
 			return nil
@@ -303,6 +304,70 @@ func Test_BotForms_once_SQL(t *testing.T) {
 	require.NoError(t, f.tx.QueryRow(t.Context(), `SELECT payload::TEXT FROM chats_messages WHERE id = $1`, f.message).
 		Scan(&stored))
 	assert.Contains(t, stored, "secret")
+}
+
+// Test_BotRemoved_SQL: the buttons of a bot that is no longer in the chat
+// are refused, change nothing, and work again once it is back.
+func Test_BotRemoved_SQL(t *testing.T) {
+	f := newBotForms(t)
+	once := callback("click")
+	once.Once = true
+	message := types.NewIDV7Random()
+	f.exec(t, `INSERT INTO chats_messages (workspace, id, chat, seq, author, kind, body, payload)
+		VALUES ($1, $2, $3, 2, $4, 'text', 'hi', $5)`, f.ws, message, f.channel, f.minutes, payloadOf(t, once))
+	f.exec(t, `UPDATE chats SET last_seq = 2 WHERE id = $1`, f.channel)
+	filling := f.open(t, "ask", f.ada)
+
+	use := func() error {
+		return f.UseAction(t.Context(), f.ws, f.channel, message, "click", chats.Actor{User: f.bob})
+	}
+	openForm := func(key string, who types.IDV7) error {
+		_, _, err := f.OpenForm(t.Context(), f.ws, f.channel, f.message, key, chats.Actor{User: who})
+		return err
+	}
+	submit := func() error {
+		_, err := f.submit(t, filling.ID, 1, f.ada, `{"title":"One"}`)
+		return err
+	}
+	refused := func(t *testing.T, want error) {
+		t.Helper()
+		f.heard, f.frames = nil, nil
+		require.ErrorIs(t, use(), want)
+		require.ErrorIs(t, openForm("ask", f.bob), want)
+		require.ErrorIs(t, openForm("asked", f.bob), want)
+		require.ErrorIs(t, submit(), want)
+		assert.Empty(t, f.heard)
+		assert.Empty(t, f.frames)
+		got := f.read(t, filling.ID, f.ada)
+		assert.Equal(t, repository.ChatFormStateOpen, got.State, "the form stays open")
+		assert.Zero(t, got.Submission)
+		var used bool
+		require.NoError(t, f.tx.QueryRow(t.Context(),
+			`SELECT payload::TEXT LIKE '%"used"%' FROM chats_messages WHERE id = $1`, message).Scan(&used))
+		assert.False(t, used, "the button still works")
+	}
+
+	f.exec(t, `DELETE FROM chats_members WHERE chat = $1 AND "user" = $2`, f.channel, f.minutes)
+	refused(t, chats.ErrActionUnheard)
+	f.exec(t, `INSERT INTO chats_members (workspace, chat, "user") VALUES ($1, $2, $3)`, f.ws, f.channel, f.minutes)
+
+	// In an archived chat, where the bot is still a member.
+	f.exec(t, `UPDATE chats SET state = 'archived' WHERE id = $1`, f.channel)
+	refused(t, chats.ErrReadOnly)
+	f.exec(t, `UPDATE chats SET state = 'open' WHERE id = $1`, f.channel)
+
+	require.NoError(t, use())
+	require.NoError(t, openForm("ask", f.bob))
+	require.NoError(t, openForm("asked", f.bob))
+	require.NoError(t, submit())
+	told := make([]string, 0, len(f.heard))
+	for _, c := range f.heard {
+		told = append(told, c.Type)
+	}
+	assert.Equal(t, []string{
+		integrationevents.MessageAction, integrationevents.FormOpened, integrationevents.FormSubmitted,
+	}, told)
+	require.ErrorIs(t, use(), chats.ErrActionOver, "used once")
 }
 
 func Test_BotForms_ends_SQL(t *testing.T) {

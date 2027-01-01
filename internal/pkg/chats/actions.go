@@ -43,7 +43,7 @@ var (
 	ErrActionOver = errors.New("the action can no longer be used")
 	// ErrActionUnheard is returned when the bot does not hear of its
 	// actions now: its integration is off, not set up, or no longer asks
-	// for message.action.
+	// for the event, or the bot is no longer in the chat.
 	ErrActionUnheard = errors.New("the bot does not answer")
 )
 
@@ -198,7 +198,7 @@ func (i *Instance) UseAction(
 		return err
 	}
 	bot := row.Author.IDV7
-	if _, err = i.checkHeard(ctx, o, workspace, bot, integrations.Integration.HearsActions); err != nil {
+	if _, err = i.checkHeard(ctx, o, workspace, chat, bot, integrations.Integration.HearsActions); err != nil {
 		return err
 	}
 	var msg Message
@@ -252,11 +252,12 @@ func (i *Instance) saveActions(
 }
 
 // checkHeard checks that a bot hears now of what people do with its
-// messages, as hears tells, and gives its integration.
+// messages in a chat, as hears tells, and gives its integration. The chat is
+// locked: a bot that sees it here is not removed before the change is made.
 func (i *Instance) checkHeard(
 	ctx context.Context,
 	o *op,
-	workspace, bot types.IDV7,
+	workspace, chat, bot types.IDV7,
 	hears func(integrations.Integration) bool,
 ) (integrations.Integration, error) {
 	in, err := i.callBots.BotIntegration(ctx, workspace, bot, o.tx)
@@ -267,6 +268,18 @@ func (i *Instance) checkHeard(
 		return in, fmt.Errorf("failed to read the integration of a bot: %w", err)
 	}
 	if !hears(in) {
+		return in, ErrActionUnheard
+	}
+	// As the events are filtered: what a bot that does not see the chat is
+	// told would be dropped.
+	sees, err := o.q.IntegrationBotSeesChat(ctx, &repository.IntegrationBotSeesChatParams{
+		Bot: bot, Workspace: workspace, Chat: chat,
+	})
+	if err != nil {
+		i.logger.Warn("failed to check that a bot is in a chat", zap.Error(err))
+		return in, db.Error(err)
+	}
+	if !sees {
 		return in, ErrActionUnheard
 	}
 	err = i.callBots.Availability(ctx, workspace)

@@ -43,7 +43,7 @@ func (r *Resources) RegisterPostActionRoute(s *rest.Server) {
 		route.WithSummary(loc.GetD(route.SPECS_DOC_DOMAIN, "Use a button of a bot's message")),
 		route.WithDescription(loc.GetD(
 			route.SPECS_DOC_DOMAIN,
-			"Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now: try again later. The other buttons need no request.",
+			"Uses a callback of a bot's message, by its key: the integration gets message.action, with who used it. Members of the chat only; 409 ButtonOver when it expired or when someone already used one that works once, BotUnavailable when the integration does not answer now or its bot is no longer in the chat: try again later. The other buttons need no request.",
 		)),
 	)
 }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 11:22+0100\n"
+"POT-Creation-Date: 2027-01-01 14:55+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -3920,7 +3920,7 @@ msgstr "échec du décodage des liens de confidentialité d’un bot : %w"
 msgid "failed to decode the status of call node %s: %w"
 msgstr "échec du décodage de l’état du nœud d’appels %s : %w"
 
-#: internal/pkg/chats/actions.go:401 internal/pkg/chats/actions.go:497
+#: internal/pkg/chats/actions.go:414 internal/pkg/chats/actions.go:510
 #, go-format
 msgid "failed to decode what a message carries: %w"
 msgstr "échec du décodage de ce que porte un message : %w"
@@ -7272,7 +7272,7 @@ msgstr "échec de la lecture du document : %w"
 msgid "failed to read the emoji: %w"
 msgstr "impossible de lire l’emoji : %w"
 
-#: internal/pkg/chats/actions.go:459
+#: internal/pkg/chats/actions.go:472
 #, go-format
 msgid "failed to read the event of an action: %w"
 msgstr "échec de la lecture de l'événement d'une action : %w"
@@ -7361,8 +7361,8 @@ msgstr "impossible de lire l’interrupteur %s de l’instance : %w"
 msgid "failed to read the instance's domain: %w"
 msgstr "impossible de lire le domaine de l'instance : %w"
 
-#: internal/pkg/chats/actions.go:267 internal/pkg/chats/actions.go:297
-#: internal/pkg/chats/actions.go:317 internal/pkg/chats/calls_bots.go:451
+#: internal/pkg/chats/actions.go:268 internal/pkg/chats/actions.go:310
+#: internal/pkg/chats/actions.go:330 internal/pkg/chats/calls_bots.go:451
 #: internal/pkg/chats/forms.go:219 internal/pkg/chats/forms.go:412
 #, go-format
 msgid "failed to read the integration of a bot: %w"
@@ -7500,7 +7500,7 @@ msgstr "échec de la lecture du paquet : %w"
 msgid "failed to read the packages compiled: %w"
 msgstr "échec de la lecture des paquets compilés : %w"
 
-#: internal/pkg/chats/actions.go:430
+#: internal/pkg/chats/actions.go:443
 #, go-format
 msgid "failed to read the page of an action: %w"
 msgstr "échec de la lecture de la page d'une action : %w"
@@ -7787,7 +7787,7 @@ msgstr "impossible de lire si l’accès invité est autorisé : %w"
 msgid "failed to read whether integrations are allowed: %w"
 msgstr "impossible de vérifier si les intégrations sont autorisées : %w"
 
-#: internal/pkg/chats/actions.go:277
+#: internal/pkg/chats/actions.go:290
 #: internal/pkg/rest/resources/workspaces/bots.go:42
 #: internal/pkg/rest/resources/workspaces/route_get_members.go:116
 #: internal/pkg/rest/resources/integrations/route_admin.go:367

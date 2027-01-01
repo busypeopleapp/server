@@ -73,10 +73,11 @@ func (f formCase) expectMessage(m *mocks, payload []byte) {
 		}.rows(m.write))
 }
 
-// expectHeard expects the check that the bot hears.
+// expectHeard expects the check that the bot, in the chat, hears.
 func (f formCase) expectHeard(m *mocks, in integrations.Integration) {
 	in.ID = f.integration
 	expectIntegrationOf(m, f.ws, f.bot, in, nil)
+	expectSees(m, f.ws, f.c.id, f.bot, true)
 	m.callBots.EXPECT().Availability(mock.Anything, f.ws).Return(nil).Maybe()
 }
 
@@ -171,7 +172,7 @@ func TestInstance_OpenForm(t *testing.T) {
 		f.expectMessage(m, payloadOf(t, formButton("ask", nil)))
 		in := hearingForms()
 		in.Manifest.Events = []integrations.Event{integrations.EventFormSubmitted}
-		f.expectHeard(m, in)
+		expectIntegrationOf(m, f.ws, f.bot, in, nil)
 		m.write.ExpectRollback()
 		_, _, err := i.OpenForm(t.Context(), f.ws, f.c.id, f.message, "ask", chats.Actor{User: f.me})
 		require.ErrorIs(t, err, chats.ErrActionUnheard)

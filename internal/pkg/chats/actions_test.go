@@ -43,6 +43,12 @@ func expectIntegrationOf(m *mocks, ws, bot types.IDV7, in integrations.Integrati
 	m.callBots.EXPECT().BotIntegration(mock.Anything, ws, bot, mock.Anything).Return(in, err).Once()
 }
 
+// expectSees expects the check that a bot is in a chat.
+func expectSees(m *mocks, ws, chat, bot types.IDV7, sees bool) {
+	m.write.ExpectQuery("-- name: IntegrationBotSeesChat").WithArgs(bot, ws, chat).
+		WillReturnRows(m.write.NewRows([]string{"exists"}).AddRow(sees))
+}
+
 // named is an action with a name in English.
 func named(target chats.ActionTarget) chats.Action {
 	return chats.Action{Name: integrations.LocalizedText{"en_US": "Go"}, Target: target}
@@ -584,6 +590,7 @@ func TestInstance_UseAction(t *testing.T) {
 		id := types.NewIDV7Random()
 		begin(m, id, payloadOf(t, callback("done"), once))
 		expectIntegrationOf(m, ws, bot, hearing(), nil)
+		expectSees(m, ws, c.id, bot, true)
 		m.callBots.EXPECT().Availability(mock.Anything, ws).Return(nil).Once()
 		expectAttachments(m.write, ws)
 		m.write.ExpectCommit()
@@ -607,6 +614,7 @@ func TestInstance_UseAction(t *testing.T) {
 		id := types.NewIDV7Random()
 		begin(m, id, payloadOf(t, once))
 		expectIntegrationOf(m, ws, bot, hearing(), nil)
+		expectSees(m, ws, c.id, bot, true)
 		m.callBots.EXPECT().Availability(mock.Anything, ws).Return(nil).Once()
 		marked := once
 		marked.Used = &chats.ActionUse{By: me, At: time.Now()}
@@ -652,17 +660,24 @@ func TestInstance_UseAction(t *testing.T) {
 			"no longer asked": func(m *mocks) { expectIntegrationOf(m, ws, bot, integrations.Integration{SetUp: true}, nil) },
 			"switched off": func(m *mocks) {
 				expectIntegrationOf(m, ws, bot, hearing(), nil)
+				expectSees(m, ws, c.id, bot, true)
 				m.callBots.EXPECT().Availability(mock.Anything, ws).Return(integrations.ErrUnavailable).Once()
+			},
+			"no longer in the chat": func(m *mocks) {
+				expectIntegrationOf(m, ws, bot, hearing(), nil)
+				expectSees(m, ws, c.id, bot, false)
 			},
 		} {
 			t.Run(name, func(t *testing.T) {
 				i, m := getInstance(t)
 				id := types.NewIDV7Random()
-				begin(m, id, payloadOf(t, callback("done")))
+				// Not marked as used: nothing is saved.
+				begin(m, id, payloadOf(t, once))
 				expect(m)
 				m.write.ExpectRollback()
-				require.ErrorIs(t, i.UseAction(t.Context(), ws, c.id, id, "done", chats.Actor{User: me}),
+				require.ErrorIs(t, i.UseAction(t.Context(), ws, c.id, id, "once", chats.Actor{User: me}),
 					chats.ErrActionUnheard)
+				assert.Empty(t, told(m))
 			})
 		}
 	})
