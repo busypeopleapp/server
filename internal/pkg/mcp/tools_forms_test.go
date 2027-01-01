@@ -28,7 +28,7 @@ const (
 	dayStep = `{"version":1,"title":{"en_US":"Book a visit","fr_FR":"Réserver une visite"},"groups":[
 		{"items":[{"type":"date","id":"day","label":{"en_US":"Day","fr_FR":"Jour"},"required":true,
 			"messages":{"required":{"en_US":"Choose one","fr_FR":"Choisissez-en un"}}}]},
-		{"items":[{"type":"submit","id":"next","label":{"en_US":"Next","fr_FR":"Suivant"}},{"type":"cancel"}]}]}`
+		{"items":[{"type":"submit","id":"next","label":{"en_US":"Next","fr_FR":"Suivant"},"icon":{"name":"bot"}},{"type":"cancel"}]}]}`
 	timeStep = `{"version":1,"title":{"en_US":"Choose a time"},"groups":[
 		{"items":[{"type":"select","id":"time","label":{"en_US":"Time","fr_FR":"Heure"},"required":true,
 			"options":[{"id":"09:00","label":{"en_US":"9 am","fr_FR":"9 h"}}]}]},
@@ -142,6 +142,8 @@ func Test_Forms_twoSteps(t *testing.T) {
 		assert.Equal(t, "Europe/Paris", got.TimeZone)
 		first := stepOf(t, got)
 		assert.Equal(t, forms.Text{"fr_FR": "Réserver une visite"}, first.Title, "in the user's language only")
+		assert.Nil(t, first.Groups[1].Items[0].Icon, "the label says it all")
+		assert.NotNil(t, b.form.Form.Groups[1].Items[0].Icon, "the form itself is as it was")
 		assert.Equal(t, forms.Text{"fr_FR": "Choisissez-en un"}, first.Groups[0].Items[0].Messages[forms.RuleRequired])
 		require.Len(t, m.calls, 1)
 		assert.Equal(t, &oauth.Target{Type: "message", ID: message.String(), Label: "visits"}, m.calls[0].Target)
@@ -298,7 +300,7 @@ func Test_ReadMessages_buttons(t *testing.T) {
 		{Name: name, Target: chats.ActionTarget{Type: chats.ActionForm, Key: "once"}, Once: true,
 			Used: &chats.ActionUse{By: userID, At: past}},
 		{Name: name, Target: chats.ActionTarget{Type: chats.ActionTask, ID: &task, Number: 12}},
-		{Name: name, Disabled: true},
+		{Name: name, Disabled: true, Icon: &forms.Icon{Name: "check"}},
 		{Name: name, Target: chats.ActionTarget{Type: chats.ActionSettings}},
 	}})
 	require.NoError(t, err)

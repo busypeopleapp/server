@@ -12,6 +12,7 @@ import (
 	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/rest/resources/chats"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
+	"busypeople.tech/server/pkg/integration/forms"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -48,10 +49,12 @@ func Test_Resource_MessageActions(t *testing.T) {
 	ws, me, chat, id := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
 	in := []chats.ActionInput{{
 		Name: map[string]string{"en_US": "Done"}, Style: "info", Once: true,
+		Icon:   &chats.ActionIconInput{Name: "bot", Position: "right"},
 		Target: &chats.ActionTargetInput{Type: "callback", Key: "done"},
 	}, {Name: map[string]string{"en_US": "Thanks"}, Disabled: true}}
 	want := []module.Action{{
 		Name: integrations.LocalizedText{"en_US": "Done"}, Style: module.ActionStyleInfo, Once: true,
+		Icon:   &forms.Icon{Name: "bot", Position: forms.IconRight},
 		Target: module.ActionTarget{Type: module.ActionCallback, Key: "done"},
 	}, {Name: integrations.LocalizedText{"en_US": "Thanks"}, Disabled: true}}
 

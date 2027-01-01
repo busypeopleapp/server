@@ -221,6 +221,9 @@ type Item struct {
 	Text    Text    `json:"text,omitempty"`
 	Callout Callout `json:"callout,omitempty"`
 
+	// Icon is beside the label of a submit or a cancel; none when nil.
+	Icon *Icon `json:"icon,omitempty"`
+
 	// The fields of a submit.
 
 	Style Style `json:"style,omitempty"`

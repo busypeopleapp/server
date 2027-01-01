@@ -135,7 +135,7 @@ Private conversations are end-to-end encrypted: the server cannot read them, so 
 
 ### Forms
 
-The buttons of bots' messages ([actions](../chats/README.md#actions)) come with the messages read, in the user's language: what each does, its key, and whether it is `usable`, `expired`, `used` or `disabled`. Those for workspace admins are left out for others. An app opens [forms](../chats/README.md#forms) only: callbacks are for people.
+The buttons of bots' messages ([actions](../chats/README.md#actions)) come with the messages read, in the user's language: what each does, its key, and whether it is `usable`, `expired`, `used` or `disabled`. Those for workspace admins are left out for others. Icons are never given, in messages nor in forms: they only decorate. An app opens [forms](../chats/README.md#forms) only: callbacks are for people.
 
 `open_form` and `submit_form` ([tools_forms.go](tools_forms.go)) go through the same checks as the apps, and give the same description of the form, its texts in the user's language only:
 

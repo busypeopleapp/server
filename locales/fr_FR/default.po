@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BusyPeople API\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 19:11+0100\n"
+"POT-Creation-Date: 2027-01-01 10:08+0100\n"
 "PO-Revision-Date: 2026-05-03 15:51+0200\n"
 "Last-Translator: BusyPeople <contact@busypeople.email>\n"
 "Language-Team: BusyPeople\n"
@@ -3920,7 +3920,7 @@ msgstr "échec du décodage des liens de confidentialité d’un bot : %w"
 msgid "failed to decode the status of call node %s: %w"
 msgstr "échec du décodage de l’état du nœud d’appels %s : %w"
 
-#: internal/pkg/chats/actions.go:475
+#: internal/pkg/chats/actions.go:477
 #, go-format
 msgid "failed to decode what a message carries: %w"
 msgstr "échec du décodage de ce que porte un message : %w"
@@ -7151,7 +7151,7 @@ msgstr "échec de la lecture du membre ajouté : %w"
 msgid "failed to read the address of the workspace: %w"
 msgstr "échec de la lecture de l’adresse de l’espace de travail : %w"
 
-#: internal/pkg/rest/resources/chats/route_forms.go:87
+#: internal/pkg/rest/resources/chats/route_forms.go:89
 #, go-format
 msgid "failed to read the answer to a form: %w"
 msgstr "échec de la lecture de la réponse à un formulaire : %w"
@@ -7272,7 +7272,7 @@ msgstr "échec de la lecture du document : %w"
 msgid "failed to read the emoji: %w"
 msgstr "impossible de lire l’emoji : %w"
 
-#: internal/pkg/chats/actions.go:437
+#: internal/pkg/chats/actions.go:439
 #, go-format
 msgid "failed to read the event of an action: %w"
 msgstr "échec de la lecture de l'événement d'une action : %w"
@@ -7292,7 +7292,7 @@ msgstr "échec de la lecture de la taille maximale d'export : %w"
 msgid "failed to read the family of a task: %w"
 msgstr "échec de la lecture de la famille d’une tâche : %w"
 
-#: internal/pkg/chats/messages_read.go:211
+#: internal/pkg/chats/messages_read.go:245
 #, go-format
 msgid "failed to read the files of a message version: %w"
 msgstr "échec de la lecture des fichiers d’une version de message : %w"
@@ -7361,8 +7361,8 @@ msgstr "impossible de lire l’interrupteur %s de l’instance : %w"
 msgid "failed to read the instance's domain: %w"
 msgstr "impossible de lire le domaine de l'instance : %w"
 
-#: internal/pkg/chats/actions.go:262 internal/pkg/chats/actions.go:292
-#: internal/pkg/chats/actions.go:312 internal/pkg/chats/calls_bots.go:451
+#: internal/pkg/chats/actions.go:264 internal/pkg/chats/actions.go:294
+#: internal/pkg/chats/actions.go:314 internal/pkg/chats/calls_bots.go:451
 #: internal/pkg/chats/forms.go:219 internal/pkg/chats/forms.go:412
 #, go-format
 msgid "failed to read the integration of a bot: %w"
@@ -7455,7 +7455,7 @@ msgstr "échec de la lecture du membre : %w"
 msgid "failed to read the mermaid-cli path: %w"
 msgstr "échec de la lecture du chemin de mermaid-cli : %w"
 
-#: internal/pkg/chats/messages.go:589
+#: internal/pkg/chats/messages.go:608
 #, go-format
 msgid "failed to read the message length limit: %w"
 msgstr "échec de la lecture de la longueur maximale des messages : %w"
@@ -7500,7 +7500,7 @@ msgstr "échec de la lecture du paquet : %w"
 msgid "failed to read the packages compiled: %w"
 msgstr "échec de la lecture des paquets compilés : %w"
 
-#: internal/pkg/chats/actions.go:408
+#: internal/pkg/chats/actions.go:410
 #, go-format
 msgid "failed to read the page of an action: %w"
 msgstr "échec de la lecture de la page d'une action : %w"
@@ -7787,7 +7787,7 @@ msgstr "impossible de lire si l’accès invité est autorisé : %w"
 msgid "failed to read whether integrations are allowed: %w"
 msgstr "impossible de vérifier si les intégrations sont autorisées : %w"
 
-#: internal/pkg/chats/actions.go:272
+#: internal/pkg/chats/actions.go:274
 #: internal/pkg/rest/resources/workspaces/bots.go:42
 #: internal/pkg/rest/resources/workspaces/route_get_members.go:116
 #: internal/pkg/rest/resources/integrations/route_admin.go:367
@@ -8544,7 +8544,7 @@ msgstr "échec de la prise du verrou %s : %w"
 msgid "failed to tell a bot about a form: %w"
 msgstr "échec de l'envoi d'un formulaire à un bot : %w"
 
-#: internal/pkg/chats/actions.go:214
+#: internal/pkg/chats/actions.go:216
 #, go-format
 msgid "failed to tell a bot about an action: %w"
 msgstr "échec de l'envoi d'une action à un bot : %w"

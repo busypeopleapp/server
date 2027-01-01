@@ -186,10 +186,18 @@ type VoiceInput struct {
 type ActionInput struct {
 	Name      map[string]string  `description:"What the button shows, by locale, en_US required: up to 64 characters each"                                               json:"name"                 validate:"required,max=100"`
 	Style     string             `description:"How it looks: primary, danger or info; plain when absent"                                                                 json:"style,omitempty"      validate:"omitempty,oneof=primary danger info"`
+	Icon      *ActionIconInput   `description:"An icon beside the name: it only decorates, and an app that does not know it leaves it out"                               json:"icon,omitempty"       validate:"omitempty"`
 	Target    *ActionTargetInput `description:"What it does: required, unless disabled"                                                                                  json:"target,omitempty"     validate:"omitempty"`
 	Disabled  bool               `description:"Only shows the name, greyed out, and does nothing: without target, expires_at nor once"                                   json:"disabled,omitempty"`
 	ExpiresAt *time.Time         `description:"When it stops working; never when absent"                                                                                 json:"expires_at,omitempty"`
 	Once      bool               `description:"For a callback or a form: it works for the first person who uses it (or completes the form) only, and then shows who did" json:"once,omitempty"`
+}
+
+// ActionIconInput is the icon of a button. What it holds is checked with the
+// rest of the button, for the integration to get every problem at once.
+type ActionIconInput struct {
+	Name     string `description:"The name of a Lucide icon, such as bot: up to 64 lowercase letters, digits and dashes" json:"name"`
+	Position string `description:"The side of the name it is on: left (when absent) or right"                            json:"position,omitempty"`
 }
 
 // ActionTargetInput is what a button does.

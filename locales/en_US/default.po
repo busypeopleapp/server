@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 19:11+0100\n"
+"POT-Creation-Date: 2027-01-01 10:08+0100\n"
 "PO-Revision-Date: 2026-02-16 13:33+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3787,7 +3787,7 @@ msgstr ""
 msgid "failed to decode the status of call node %s: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:475
+#: internal/pkg/chats/actions.go:477
 #, go-format
 msgid "failed to decode what a message carries: %w"
 msgstr ""
@@ -6994,7 +6994,7 @@ msgstr ""
 msgid "failed to read the address of the workspace: %w"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_forms.go:87
+#: internal/pkg/rest/resources/chats/route_forms.go:89
 #, go-format
 msgid "failed to read the answer to a form: %w"
 msgstr ""
@@ -7112,7 +7112,7 @@ msgstr ""
 msgid "failed to read the emoji: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:437
+#: internal/pkg/chats/actions.go:439
 #, go-format
 msgid "failed to read the event of an action: %w"
 msgstr ""
@@ -7132,7 +7132,7 @@ msgstr ""
 msgid "failed to read the family of a task: %w"
 msgstr ""
 
-#: internal/pkg/chats/messages_read.go:211
+#: internal/pkg/chats/messages_read.go:245
 #, go-format
 msgid "failed to read the files of a message version: %w"
 msgstr ""
@@ -7199,8 +7199,8 @@ msgstr ""
 msgid "failed to read the instance's domain: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:262 internal/pkg/chats/actions.go:292
-#: internal/pkg/chats/actions.go:312 internal/pkg/chats/calls_bots.go:451
+#: internal/pkg/chats/actions.go:264 internal/pkg/chats/actions.go:294
+#: internal/pkg/chats/actions.go:314 internal/pkg/chats/calls_bots.go:451
 #: internal/pkg/chats/forms.go:219 internal/pkg/chats/forms.go:412
 #, go-format
 msgid "failed to read the integration of a bot: %w"
@@ -7291,7 +7291,7 @@ msgstr ""
 msgid "failed to read the mermaid-cli path: %w"
 msgstr ""
 
-#: internal/pkg/chats/messages.go:589
+#: internal/pkg/chats/messages.go:608
 #, go-format
 msgid "failed to read the message length limit: %w"
 msgstr ""
@@ -7336,7 +7336,7 @@ msgstr ""
 msgid "failed to read the packages compiled: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:408
+#: internal/pkg/chats/actions.go:410
 #, go-format
 msgid "failed to read the page of an action: %w"
 msgstr ""
@@ -7613,7 +7613,7 @@ msgstr ""
 msgid "failed to read whether integrations are allowed: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:272
+#: internal/pkg/chats/actions.go:274
 #: internal/pkg/rest/resources/workspaces/bots.go:42
 #: internal/pkg/rest/resources/workspaces/route_get_members.go:116
 #: internal/pkg/rest/resources/integrations/route_admin.go:367
@@ -8357,7 +8357,7 @@ msgstr ""
 msgid "failed to tell a bot about a form: %w"
 msgstr ""
 
-#: internal/pkg/chats/actions.go:214
+#: internal/pkg/chats/actions.go:216
 #, go-format
 msgid "failed to tell a bot about an action: %w"
 msgstr ""

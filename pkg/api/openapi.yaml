@@ -24401,7 +24401,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                 thread_root:
                     type: string
                     format: uuid
@@ -24962,7 +24962,7 @@ components:
                 payload:
                     type: object
                     additionalProperties: true
-                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                    description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                 thread_root:
                     type: string
                     format: uuid
@@ -25136,6 +25136,19 @@ components:
                         - danger
                         - info
                     description: 'How it looks: primary, danger or info; plain when absent'
+                icon:
+                    type: object
+                    properties:
+                        name:
+                            type: string
+                            description: 'The name of a Lucide icon, such as bot: up to 64 lowercase letters, digits and dashes'
+                        position:
+                            type: string
+                            description: 'The side of the name it is on: left (when absent) or right'
+                    required:
+                        - name
+                    description: 'An icon beside the name: it only decorates, and an app that does not know it leaves it out'
+                    nullable: true
                 target:
                     type: object
                     properties:
@@ -25540,7 +25553,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -25803,7 +25816,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                         thread_root:
                             type: string
                             format: uuid
@@ -26075,7 +26088,7 @@ components:
                         payload:
                             type: object
                             additionalProperties: true
-                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
+                            description: 'System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once'
                         thread_root:
                             type: string
                             format: uuid

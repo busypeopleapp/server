@@ -189,6 +189,12 @@ func (s *Server) serveAnswer(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mtx.Lock()
 	defer s.mtx.Unlock()
+	if s.noIcons {
+		if problems := unknownIcons("form", a.Form); len(problems) > 0 {
+			writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", problems...)
+			return
+		}
+	}
 	f := s.forms[r.PathValue("id")]
 	switch {
 	case f == nil || f.installation != caller(r).ID:
@@ -275,14 +281,15 @@ func formButton(message map[string]any, key string) *button {
 	return nil
 }
 
-// buttonProblems tells what is wrong with the buttons posted: their forms,
-// and what the disabled ones have.
-func buttonProblems(actions any) []string {
+// buttonProblems tells what is wrong with the buttons posted: their icons,
+// their forms, and what the disabled ones have.
+func (s *Server) buttonProblems(actions any) []string {
 	raw, _ := json.Marshal(actions) //nolint:errchkjson // decoded from JSON
 	var list []struct {
-		Disabled  bool `json:"disabled"`
-		Once      bool `json:"once"`
-		ExpiresAt any  `json:"expires_at"`
+		Disabled  bool        `json:"disabled"`
+		Once      bool        `json:"once"`
+		ExpiresAt any         `json:"expires_at"`
+		Icon      *forms.Icon `json:"icon"`
 		Target    struct {
 			Type string          `json:"type"`
 			Form json.RawMessage `json:"form"`
@@ -290,7 +297,13 @@ func buttonProblems(actions any) []string {
 	}
 	_ = json.Unmarshal(raw, &list)
 	var problems []string
+	s.mtx.Lock()
+	noIcons := s.noIcons
+	s.mtx.Unlock()
 	for n, a := range list {
+		if a.Icon != nil && !noIcons {
+			problems = append(problems, problemsAt(fmt.Sprintf("actions[%d].icon.", n), a.Icon.Validate())...)
+		}
 		switch {
 		case a.Disabled && (a.Target.Type != "" || a.Once || a.ExpiresAt != nil):
 			problems = append(problems, fmt.Sprintf("actions[%d].disabled: takes no target, expires_at nor once", n))
@@ -303,10 +316,54 @@ func buttonProblems(actions any) []string {
 		if a.Target.Type != "form" || len(a.Target.Form) == 0 {
 			continue
 		}
-		_, err := forms.ParseAt(fmt.Sprintf("actions[%d].target.form", n), a.Target.Form, forms.MaxButtonFormSize)
-		if invalid, ok := errors.AsType[*forms.InvalidError](err); ok {
-			problems = append(problems, invalid.Problems...)
+		path := fmt.Sprintf("actions[%d].target.form", n)
+		form, err := forms.ParseAt(path, a.Target.Form, forms.MaxButtonFormSize)
+		problems = append(problems, problemsAt("", err)...)
+		if noIcons {
+			problems = append(problems, unknownIcons(path, form)...)
 		}
 	}
 	return problems
+}
+
+// problemsAt are the problems of a form or an icon, their paths after prefix.
+func problemsAt(prefix string, err error) []string {
+	invalid, ok := errors.AsType[*forms.InvalidError](err)
+	if !ok {
+		return nil
+	}
+	out := make([]string, len(invalid.Problems))
+	for n, p := range invalid.Problems {
+		out[n] = prefix + p
+	}
+	return out
+}
+
+// unknownIcons is what a server from before the icons says of a form.
+func unknownIcons(path string, form *forms.Form) []string {
+	if form == nil {
+		return nil
+	}
+	var problems []string
+	for g, group := range form.Groups {
+		for n, it := range group.Items {
+			if it.Icon != nil {
+				problems = append(problems, fmt.Sprintf("%s.groups[%d].items[%d].icon: unknown field", path, g, n))
+			}
+		}
+	}
+	return problems
+}
+
+// cleanIcon keeps the icon of an action as the server does: none when it is
+// from before them, and on the left without a position. s.mtx is held.
+func (s *Server) cleanIcon(action any) {
+	a, _ := action.(map[string]any)
+	icon, _ := a["icon"].(map[string]any)
+	switch {
+	case icon == nil || s.noIcons:
+		delete(a, "icon")
+	case icon["position"] == string(forms.IconLeft):
+		delete(icon, "position")
+	}
 }

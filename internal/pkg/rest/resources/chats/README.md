@@ -81,7 +81,9 @@ Who may do what is decided by the domain (see [chats](../../../chats/README.md#p
 
 Call backgrounds: register the image with `POST /files` and `background: true` (see [files](../files/README.md#call-backgrounds)), upload it, then `POST /chats/backgrounds` with its id; a background's id is its file's, read at `/files/{id}/content`. Limits: 5 per person, 3 of them shared, 50 shared per workspace (`409`). See [chats](../../../chats/README.md#call-backgrounds).
 
-`actions`, in `POST` and `PATCH` of messages, are the buttons of a bot's message ([actions](../../../chats/README.md#actions)): `{name, style, target: {type, id, url, key, form}, expires_at, once}`, or `{name, style, disabled}` for one that only shows its name; they are read in the message's `payload.actions`. In `PATCH`, they stay when absent, an empty list removes them, and `body` may be left out with them.
+`actions`, in `POST` and `PATCH` of messages, are the buttons of a bot's message ([actions](../../../chats/README.md#actions)): `{name, style, icon: {name, position}, target: {type, id, url, key, form}, expires_at, once}`, or `{name, style, icon, disabled}` for one that only shows its name; they are read in the message's `payload.actions`. In `PATCH`, they stay when absent, an empty list removes them, and `body` may be left out with them.
+
+The routes of the forms leave the icons of their buttons out for sessions of the command line app: it draws none, and its versions from before the icons refuse a form with a field they do not know.
 
 Every route answers `403` when the workspace does not have chats (workspace setting `chats.enabled` off, or a plan without the `chats` feature): handlers are registered wrapped in `gate`, which checks it first.
 

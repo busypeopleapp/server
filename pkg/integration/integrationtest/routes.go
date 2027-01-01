@@ -144,7 +144,7 @@ func (s *Server) servePost(kind string) http.HandlerFunc {
 			writeError(w, http.StatusBadRequest, "InvalidRequest", "id is required")
 			return
 		}
-		if problems := buttonProblems(m["actions"]); len(problems) > 0 {
+		if problems := s.buttonProblems(m["actions"]); len(problems) > 0 {
 			writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", problems...)
 			return
 		}
@@ -176,7 +176,7 @@ func (s *Server) servePost(kind string) http.HandlerFunc {
 		m["author"] = bot
 		m["kind"] = "text"
 		m["created_at"] = time.Now().UTC()
-		setActions(m, m["actions"])
+		s.setActions(m, m["actions"])
 		s.attach(m, files)
 		s.messages[id] = m
 		writeJSON(w, http.StatusCreated, s.messageOutput(m, false))
@@ -192,7 +192,7 @@ func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 		Files   []string `json:"files"`
 	}
 	_ = json.Unmarshal(s.record(r, "message_edit"), &in)
-	if problems := buttonProblems(in.Actions); len(problems) > 0 {
+	if problems := s.buttonProblems(in.Actions); len(problems) > 0 {
 		writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", problems...)
 		return
 	}
@@ -228,7 +228,7 @@ func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 	}
 	if in.Actions != nil {
 		keepUsed(m, in.Actions)
-		setActions(m, in.Actions)
+		s.setActions(m, in.Actions)
 	}
 	s.attach(m, files)
 	m["edited_at"] = time.Now().UTC()
@@ -357,10 +357,13 @@ func grants(scopes []string, scope string) bool {
 
 // setActions puts the actions of a message where the server answers them:
 // in its payload.
-func setActions(m map[string]any, actions any) {
+func (s *Server) setActions(m map[string]any, actions any) {
 	delete(m, "actions")
 	delete(m, "payload")
 	if list, _ := actions.([]any); len(list) > 0 {
+		for _, one := range list {
+			s.cleanIcon(one)
+		}
 		m["payload"] = map[string]any{"actions": list}
 	}
 }

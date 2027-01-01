@@ -19,6 +19,7 @@ import (
 	"busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/integrationevents"
 	"busypeople.tech/server/internal/pkg/integrations"
+	"busypeople.tech/server/pkg/integration/forms"
 	"busypeople.tech/server/pkg/types"
 	"busypeople.tech/server/testhelpers"
 )
@@ -121,6 +122,24 @@ func TestInstance_Send_invalidActions(t *testing.T) {
 		"an unknown style": {
 			[]chats.Action{link, with(func(a *chats.Action) { a.Style = "pink" })}, "actions[1].style",
 		},
+		"an icon without a name": {
+			[]chats.Action{with(func(a *chats.Action) { a.Icon = &forms.Icon{Position: forms.IconRight} })},
+			"actions[0].icon.name",
+		},
+		"an icon with an address": {
+			[]chats.Action{with(func(a *chats.Action) { a.Icon = &forms.Icon{Name: "https://example.com/a.svg"} })},
+			"actions[0].icon.name",
+		},
+		"an icon with a name too long": {
+			[]chats.Action{with(func(a *chats.Action) { a.Icon = &forms.Icon{Name: strings.Repeat("a", 65)} })},
+			"actions[0].icon.name",
+		},
+		"an icon elsewhere, on a disabled one": {
+			[]chats.Action{link, {
+				Name: link.Name, Disabled: true, Icon: &forms.Icon{Name: "check", Position: "top"},
+			}},
+			"actions[1].icon.position",
+		},
 		"expired already": {
 			[]chats.Action{with(func(a *chats.Action) { a.ExpiresAt = new(time.Now().Add(-time.Second)) })},
 			"actions[0].expires_at",
@@ -212,6 +231,7 @@ func TestInstance_Send_actions(t *testing.T) {
 		})
 		done := callback("done")
 		done.Style, done.Once = chats.ActionStyleInfo, true
+		done.Icon = &forms.Icon{Name: "bot", Position: forms.IconRight}
 		sent := []chats.Action{
 			named(chats.ActionTarget{Type: chats.ActionTask, ID: &task, URL: "https://ignored.example.com"}),
 			named(chats.ActionTarget{Type: chats.ActionPage, ID: &page}),
@@ -374,6 +394,60 @@ func TestInstance_EditMessage_actions(t *testing.T) {
 		require.NoError(t, err)
 	})
 
+	t.Run("the icon", func(t *testing.T) {
+		with := func(a chats.Action, name string, position forms.IconPosition) chats.Action {
+			a.Icon = &forms.Icon{Name: name, Position: position}
+			return a
+		}
+		disabled := chats.Action{Name: integrations.LocalizedText{"en_US": "Thanks"}, Disabled: true}
+		once := callback("once")
+		once.Once = true
+		used := with(once, "check", "")
+		used.Used = &chats.ActionUse{By: types.NewIDV7Random(), At: time.Now().UTC()}
+		moved := with(used, "check", forms.IconRight)
+		asks := formButton("ask", formWith(t))
+		for name, tc := range map[string]struct{ before, given, stored chats.Action }{
+			"added":                    {old, with(old, "bot", forms.IconRight), with(old, "bot", forms.IconRight)},
+			"another":                  {with(old, "bot", ""), with(old, "x", ""), with(old, "x", "")},
+			"another side":             {with(old, "bot", ""), with(old, "bot", "right"), with(old, "bot", "right")},
+			"removed":                  {with(old, "bot", ""), old, old},
+			"on the left, not said":    {old, with(old, "bot", forms.IconLeft), with(old, "bot", "")},
+			"on a disabled one":        {old, with(disabled, "check", ""), with(disabled, "check", "")},
+			"on one that stays used":   {used, with(once, "check", forms.IconRight), moved},
+			"on one that opens a form": {old, with(asks, "pencil", ""), with(asks, "pencil", "")},
+		} {
+			t.Run(name, func(t *testing.T) {
+				i, m := getInstance(t)
+				id := types.NewIDV7Random()
+				given := tc.given
+				if f := given.Target.Form; f != nil {
+					raw, err := json.Marshal(f)
+					require.NoError(t, err)
+					given.Target.Form, given.Target.RawForm = nil, raw
+				}
+				in := hearingForms()
+				in.Manifest.Events = append(in.Manifest.Events, integrations.EventMessageAction)
+				begin(t, m, id, payloadOf(t, tc.before))
+				expectIntegrationOf(m, ws, bot, in, nil)
+				saved(m, id, "x", payloadOf(t, tc.before), payloadOf(t, tc.stored))
+				_, err := i.EditMessage(t.Context(), ws, c.id, id,
+					chats.EditParams{Actions: []chats.Action{given}}, author)
+				require.NoError(t, err)
+			})
+		}
+
+		t.Run("the same one, its side said or not", func(t *testing.T) {
+			i, m := getInstance(t)
+			id := types.NewIDV7Random()
+			begin(t, m, id, payloadOf(t, with(old, "bot", "")))
+			expectIntegrationOf(m, ws, bot, hearing(), nil)
+			m.write.ExpectRollback()
+			_, err := i.EditMessage(t.Context(), ws, c.id, id,
+				chats.EditParams{Actions: []chats.Action{with(old, "bot", forms.IconLeft)}}, author)
+			require.NoError(t, err)
+		})
+	})
+
 	t.Run("one used stays used, unless its key changes", func(t *testing.T) {
 		once := callback("once")
 		once.Once = true
@@ -421,7 +495,7 @@ func TestInstance_UseAction(t *testing.T) {
 	ws, me, bot := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
 	c := actionChannel(ws)
 	once := callback("once")
-	once.Once = true
+	once.Once, once.Icon = true, &forms.Icon{Name: "check", Position: forms.IconRight}
 
 	// begin expects the message read, for a member of its chat.
 	begin := func(m *mocks, id types.IDV7, payload []byte) {
@@ -612,7 +686,7 @@ func TestInstance_BotThatOnlySends(t *testing.T) {
 	})
 }
 
-// usedBy matches a payload whose only action was used by someone.
+// usedBy matches a payload whose only action was used by someone, its icon kept.
 type usedBy types.IDV7
 
 // Match implements pgxmock.Argument.
@@ -622,5 +696,5 @@ func (a usedBy) Match(v any) bool {
 		Actions []chats.Action `json:"actions"`
 	}
 	return ok && json.Unmarshal(b, &p) == nil && len(p.Actions) == 1 && p.Actions[0].Used != nil &&
-		p.Actions[0].Used.By == types.IDV7(a) && !p.Actions[0].Used.At.IsZero()
+		p.Actions[0].Icon != nil && p.Actions[0].Used.By == types.IDV7(a) && !p.Actions[0].Used.At.IsZero()
 }

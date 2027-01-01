@@ -303,6 +303,7 @@ func formIn(f forms.Form, locale repository.Locale) forms.Form {
 		group.Items = slices.Clone(group.Items)
 		for n := range group.Items {
 			it := &group.Items[n]
+			it.Icon = nil // the label says it all
 			for _, t := range []*forms.Text{
 				&it.Label, &it.Placeholder, &it.Help, &it.Text, &it.Waiting, &it.Confirm,
 			} {

@@ -86,6 +86,7 @@ type Server struct {
 	tokenRequests int
 	off           bool
 	rateLimited   int
+	noIcons       bool
 	folders       map[string]*fakeFolder
 	pages         map[string]*fakePage
 	directs       map[string]string
@@ -327,6 +328,15 @@ func (s *Server) RateLimit(n int) {
 	s.mtx.Lock()
 	defer s.mtx.Unlock()
 	s.rateLimited = n
+}
+
+// SetNoIcons makes the server one from before the icons of the buttons, or a
+// current one again: it then ignores those of the actions, and refuses a form
+// that has some.
+func (s *Server) SetNoIcons(on bool) {
+	s.mtx.Lock()
+	defer s.mtx.Unlock()
+	s.noIcons = on
 }
 
 // ExpireTokens drops every access token: the next calls answer 401.

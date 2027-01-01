@@ -119,6 +119,7 @@ func (r *reader) item(path string, v any, b *builder) Item {
 	case it.Type == TypeSubmit:
 		o.submit(&it, b)
 	case it.Type == TypeCancel:
+		it.Icon = o.icon("icon")
 	default:
 		r.addf(o.at("type"), "unknown type")
 		return it
@@ -131,6 +132,7 @@ func (o *object) submit(it *Item, b *builder) {
 	it.ID = o.uniqueID(b)
 	it.Label = o.text("label", true, maxButton)
 	it.Style = oneOf(o, "style", StylePrimary, StyleDanger, StyleInfo)
+	it.Icon = o.icon("icon")
 	it.Waiting = o.text("waiting", false, maxLabel)
 	it.Confirm = o.text("confirm", false, maxMessage)
 	if _, ok := o.get("validate", false); ok {

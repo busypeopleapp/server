@@ -71,7 +71,11 @@ func (c *Client) PostMessage(ctx context.Context, chat string, m NewMessage) (*M
 		m.ID = NewID()
 	}
 	out := &Message{}
-	if err := c.Do(ctx, http.MethodPost, "/chats/"+url.PathEscape(chat)+"/messages", m, out); err != nil {
+	path := "/chats/" + url.PathEscape(chat) + "/messages"
+	if err := c.doWithIcons(ctx, http.MethodPost, path, m, func() any {
+		m.Actions = withoutFormIcons(m.Actions)
+		return m
+	}, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -86,7 +90,10 @@ func (c *Client) PostMessage(ctx context.Context, chat string, m NewMessage) (*M
 func (c *Client) EditMessage(ctx context.Context, chat, message string, m MessageEdit) (*Message, error) {
 	out := &Message{}
 	path := "/chats/" + url.PathEscape(chat) + "/messages/" + url.PathEscape(message)
-	if err := c.Do(ctx, http.MethodPatch, path, m, out); err != nil {
+	if err := c.doWithIcons(ctx, http.MethodPatch, path, m, func() any {
+		m.Actions = withoutFormIcons(m.Actions)
+		return m
+	}, out); err != nil {
 		return nil, err
 	}
 	// The answer of an edit always has the files, even none.

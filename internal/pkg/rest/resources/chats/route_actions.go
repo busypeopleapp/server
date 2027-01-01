@@ -9,6 +9,7 @@ import (
 	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/internal/pkg/rest"
 	"busypeople.tech/server/internal/pkg/rest/route"
+	"busypeople.tech/server/pkg/integration/forms"
 )
 
 //go:generate bptool inputs -in $GOFILE
@@ -61,6 +62,9 @@ func messageActions(in []ActionInput) []module.Action {
 			Disabled:  a.Disabled,
 			ExpiresAt: a.ExpiresAt,
 			Once:      a.Once,
+		}
+		if a.Icon != nil {
+			action.Icon = &forms.Icon{Name: a.Icon.Name, Position: forms.IconPosition(a.Icon.Position)}
 		}
 		if t := a.Target; t != nil {
 			action.Target = module.ActionTarget{

@@ -123,6 +123,50 @@ func Test_Resource_HandleGetForm(t *testing.T) {
 	assert.JSONEq(t, `{"type":"url","url":"https://example.com"}`, string(out.Open))
 }
 
+// The command line app refused the forms with a field it does not know.
+func Test_Resource_FormIcons(t *testing.T) {
+	ws, me, id := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+	form := &forms.Form{Version: 1, Title: forms.Text{"en_US": "Ask"}, Groups: []forms.Group{{Items: []forms.Item{
+		{
+			Type: forms.TypeSubmit, ID: "ok", Label: forms.Text{"en_US": "OK"},
+			Icon: &forms.Icon{Name: "bot", Position: forms.IconRight},
+		},
+		{Type: forms.TypeCancel, Icon: &forms.Icon{Name: "x"}},
+	}}}}
+	state := module.BotForm{ID: id, State: repository.ChatFormStateOpen, Form: form}
+	for kind, shown := range map[string]bool{"web": true, "desktop": true, "unknown": true, "": true, "cli": false} {
+		t.Run(kind, func(t *testing.T) {
+			r, m := getInstance(t)
+			user := wsUser(t, ws, me, false)
+			user.Session.ClientKind = kind
+			m.EXPECT().Form(mock.Anything, ws, id, mock.Anything).Return(state, nil).Once()
+			m.EXPECT().OpenForm(mock.Anything, ws, id, id, "ask", mock.Anything).Return(state, true, nil).Once()
+			m.EXPECT().SubmitForm(mock.Anything, ws, id, mock.Anything, mock.Anything).Return(state, nil).Once()
+
+			read, err := r.HandleGetForm(t.Context(), chats.FormInput{AuthenticatedWorkspaceUser: user, ID: id})
+			require.NoError(t, err)
+			opened, err := r.HandlePostForm(t.Context(), chats.PostFormInput{
+				AuthenticatedWorkspaceUser: user, ID: id, MessageID: id, Key: "ask",
+			})
+			require.NoError(t, err)
+			sent, err := r.HandlePostSubmission(t.Context(), chats.PostSubmissionInput{
+				AuthenticatedWorkspaceUser: user, ID: id, Submission: 1, Button: "ok",
+			})
+			require.NoError(t, err)
+			for _, resp := range []route.Response{read, opened, sent} {
+				got, errParse := forms.Parse(formOutput(t, resp).Form, forms.MaxFormSize)
+				require.NoError(t, errParse)
+				want := *form
+				if !shown {
+					want = form.WithoutIcons()
+				}
+				assert.Equal(t, want, *got)
+			}
+			assert.NotNil(t, form.Groups[0].Items[0].Icon, "the form itself is as it was")
+		})
+	}
+}
+
 func Test_Resource_HandleDeleteForm(t *testing.T) {
 	ws, me, id := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
 	r, m := getInstance(t)

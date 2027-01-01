@@ -2751,6 +2751,373 @@
         "groups[0].items[0].rules.min_length"
       ],
       "refused_by_schema": false
+    },
+    {
+      "name": "icons on buttons",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "name": "bot"
+                }
+              },
+              {
+                "type": "submit",
+                "id": "next",
+                "label": {
+                  "en_US": "Next"
+                },
+                "icon": {
+                  "name": "arrow-down-0-1",
+                  "position": "right"
+                }
+              },
+              {
+                "type": "cancel",
+                "icon": {
+                  "name": "x",
+                  "position": "left"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "the longest name of an icon",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "an icon without a name",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "position": "left"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon.name"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an icon with an empty name",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "name": ""
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon.name"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an icon name that is not one of Lucide's shape",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "name": "ArrowRight"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon.name"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an address as an icon",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "name": "https://example.com/icon.svg"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon.name"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an icon name that is not a string",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "name": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon.name"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an icon name too long",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon.name"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an icon at another position",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "name": "bot",
+                  "position": "top"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon.position"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an icon with an unknown field",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": {
+                  "name": "bot",
+                  "color": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon.color"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an icon that is only a name",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                },
+                "icon": "bot"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon"
+      ],
+      "refused_by_schema": true
+    },
+    {
+      "name": "an icon on an input",
+      "form": {
+        "version": 1,
+        "title": {
+          "en_US": "Form"
+        },
+        "groups": [
+          {
+            "items": [
+              {
+                "type": "text",
+                "id": "a",
+                "label": {
+                  "en_US": "A"
+                },
+                "icon": {
+                  "name": "bot"
+                }
+              },
+              {
+                "type": "submit",
+                "id": "send",
+                "label": {
+                  "en_US": "Send"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "groups[0].items[0].icon"
+      ],
+      "refused_by_schema": true
     }
   ],
   "values": [

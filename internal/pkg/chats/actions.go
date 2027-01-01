@@ -107,6 +107,8 @@ type Action struct {
 	// to everyone at once, so clients choose the language.
 	Name  integrations.LocalizedText `json:"name"`
 	Style ActionStyle                `json:"style,omitempty"`
+	// Icon only decorates the name; none when nil.
+	Icon *forms.Icon `json:"icon,omitempty"`
 	// Target is what it does; none when Disabled.
 	Target ActionTarget `json:"target,omitzero"`
 	// Disabled only shows the name: the button does nothing.
@@ -566,13 +568,15 @@ func cleanAction(a Action, field string, now time.Time) (Action, []string) {
 	default:
 		problems = append(problems, field+".style: primary, danger or info")
 	}
+	icon, wrong := cleanIcon(a.Icon, field+".icon")
+	problems = append(problems, wrong...)
 	if a.Disabled {
 		if a.Target.Type != "" || a.ExpiresAt != nil || a.Once {
 			problems = append(problems, field+".disabled: takes no target, expires_at nor once")
 		}
-		return Action{Name: name, Style: a.Style, Disabled: true}, problems
+		return Action{Name: name, Style: a.Style, Icon: icon, Disabled: true}, problems
 	}
-	clean := Action{Name: name, Style: a.Style, Once: a.Once}
+	clean := Action{Name: name, Style: a.Style, Icon: icon, Once: a.Once}
 	if a.ExpiresAt != nil {
 		clean.ExpiresAt = new(a.ExpiresAt.UTC())
 		if !a.ExpiresAt.After(now) {
@@ -595,6 +599,20 @@ func cleanAction(a Action, field string, now time.Time) (Action, []string) {
 	}
 	clean.Target = target
 	return clean, problems
+}
+
+// cleanIcon gives the icon of an action as stored, and what is wrong with it.
+func cleanIcon(icon *forms.Icon, field string) (*forms.Icon, []string) {
+	if icon == nil {
+		return nil, nil
+	}
+	var problems []string
+	if invalid, ok := errors.AsType[*forms.InvalidError](icon.Validate()); ok {
+		for _, p := range invalid.Problems {
+			problems = append(problems, field+"."+p)
+		}
+	}
+	return new(icon.Normal()), problems
 }
 
 // cleanTarget keeps what a target of its type needs, and tells what is
