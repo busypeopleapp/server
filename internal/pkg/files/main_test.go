@@ -27,6 +27,7 @@ var (
 		"id", "workspace", "storage", "uploader", "status", "name", "mime_type",
 		"declared_bytes", "size_bytes", "path", "content_hash", "created_at", "uploaded_at",
 		"width", "height", "chat", "chat_message", "background", "profile_picture", "emoji",
+		"removed_at",
 	}
 
 	variantColumns = []string{
@@ -106,6 +107,7 @@ func fileRowValues(f *repository.File) []any {
 		f.ID, f.Workspace, f.Storage, f.Uploader, f.Status, f.Name, f.MimeType,
 		f.DeclaredBytes, f.SizeBytes, f.Path, f.ContentHash, f.CreatedAt, f.UploadedAt,
 		f.Width, f.Height, f.Chat, f.ChatMessage, f.Background, f.ProfilePicture, f.Emoji,
+		f.RemovedAt,
 	}
 }
 

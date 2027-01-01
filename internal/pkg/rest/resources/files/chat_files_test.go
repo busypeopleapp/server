@@ -2,12 +2,14 @@ package files_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
 	"busypeople.tech/server/internal/pkg/chats"
+	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	filesPkg "busypeople.tech/server/internal/pkg/files"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
@@ -27,7 +29,19 @@ var (
 // attached to `message` (nil: not sent yet).
 func chatFile(t testing.TB, uploader types.IDV7, message *types.IDV7) *filesPkg.File {
 	t.Helper()
-	row := &repository.File{
+	return filesPkg.FromDB(chatFileRow(uploader, message))
+}
+
+// removedFile is a chatFile that an edit took out of its message.
+func removedFile(t testing.TB, uploader types.IDV7) *filesPkg.File {
+	t.Helper()
+	row := chatFileRow(uploader, &testMessageID)
+	row.RemovedAt = db.FromTime(time.Now())
+	return filesPkg.FromDB(row)
+}
+
+func chatFileRow(uploader types.IDV7, message *types.IDV7) *repository.File {
+	return &repository.File{
 		ID:          testFileID,
 		Workspace:   testWorkspaceID,
 		Storage:     testStorageID,
@@ -39,7 +53,6 @@ func chatFile(t testing.TB, uploader types.IDV7, message *types.IDV7) *filesPkg.
 		Chat:        types.NewNullIDV7FromIDV7(&testChatID),
 		ChatMessage: types.NewNullIDV7FromIDV7(message),
 	}
-	return filesPkg.FromDB(row)
 }
 
 // adminUser is the request user, a workspace admin or not.
@@ -97,6 +110,28 @@ func Test_Resource_ChatFiles(t *testing.T) {
 		m.files.On("Get", mock.Anything, testFileID).Return(chatFile(t, in.User.ID(), &testMessageID), nil).Once()
 		_, err := r.HandleDelete(t.Context(), files.DeleteInput{AuthenticatedWorkspaceUser: in, ID: testFileID})
 		assert.Equal(t, resterrors.Conflict, restType(t, err))
+	})
+
+	t.Run("a file an edit removed from its message", func(t *testing.T) {
+		r, m := getInstance(t)
+		in := adminUser(t, false)
+		f := removedFile(t, in.User.ID())
+		m.files.On("Get", mock.Anything, testFileID).Return(f, nil).Twice()
+		m.chats.On("CheckFileAccess", mock.Anything, chats.ChatFile{
+			Workspace: testWorkspaceID, Chat: testChatID, Message: &testMessageID, Uploader: new(in.User.ID()),
+			Removed: true,
+		}, chats.Actor{User: in.User.ID()}).Return(chats.ErrNoSuchFile).Once()
+		_, err := r.HandleGetByID(t.Context(), files.GetInput{AuthenticatedWorkspaceUser: in, ID: testFileID})
+		assert.Equal(t, resterrors.NotFound, restType(t, err))
+
+		m.files.On("Delete", mock.Anything, testFileID).Return(nil).Once()
+		_, err = r.HandleDelete(t.Context(), files.DeleteInput{AuthenticatedWorkspaceUser: in, ID: testFileID})
+		require.NoError(t, err)
+
+		// Its uploader only.
+		m.files.On("Get", mock.Anything, testFileID).Return(removedFile(t, otherUserID), nil).Once()
+		_, err = r.HandleDelete(t.Context(), files.DeleteInput{AuthenticatedWorkspaceUser: in, ID: testFileID})
+		assert.Equal(t, resterrors.NotFound, restType(t, err))
 	})
 
 	t.Run("registering for a chat needs its membership", func(t *testing.T) {

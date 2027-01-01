@@ -15,25 +15,26 @@ Nothing is credited to the storage counter until the row actually flips, and `Ma
 
 ## Handler Interface
 
-| Method                 | Description                                                                                                                                                                                                  |
-|------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Create`               | Registers a file and reserves its announced size; returns a `pending` row                                                                                                                                    |
-| `CreateProfilePicture` | Checks an image is a valid profile picture and stores it, ready, re-encoded with its `avatar` renditions and dominant color (see [Profile pictures](#profile-pictures))                                      |
-| `CreateEmoji`          | Checks an image is a valid custom emoji and stores it, ready, re-encoded, without renditions (see [Custom emoji](#custom-emoji))                                                                             |
-| `DeleteFiles`          | Deletes files, logging the failures (the pictures a member no longer uses)                                                                                                                                   |
-| `DeleteWorkspaceFiles` | Deletes every file of a workspace with `Delete`, 500 at a time, for the purge of a deleted workspace ([workspacepurge](../workspacepurge/README.md)); stops at the first failure, a later run takes the rest |
-| `Delete`               | Removes a file, its renditions and their bytes, refunding the storage counter                                                                                                                                |
-| `Get`                  | Retrieves a file by ID                                                                                                                                                                                       |
-| `GetContent`           | Opens the stored bytes of a `ready` file (caller closes the reader)                                                                                                                                          |
-| `GetVariant`           | Retrieves one rendition by kind and width                                                                                                                                                                    |
-| `GetVariantContent`    | Opens the stored bytes of a rendition (caller closes the reader)                                                                                                                                             |
-| `GetVariants`          | Lists every rendition of a file                                                                                                                                                                              |
-| `List`                 | Paginated list of a workspace's files, with name, media-type and status filters; chat files, call backgrounds, profile pictures and custom emoji left out                                                    |
-| `Upload`               | Streams a `pending` file's bytes into storage and marks the row `ready`                                                                                                                                      |
-| `UploadToken`          | Signs an upload link token for a `pending` file (see [Upload links](#upload-links))                                                                                                                          |
-| `UploadWithToken`      | Streams the bytes of the file a token names, as `Upload`, at most its declared size                                                                                                                          |
-| `CleanupPendingOnce`   | Runs one abandoned-upload sweep; exported so tests can drive it without the ticker                                                                                                                           |
-| `StorageUsed`          | Bytes a workspace stores (pending files at their declared size), as the storage quota of its plan counts them                                                                                                |
+| Method                  | Description                                                                                                                                                                                                  |
+|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Create`                | Registers a file and reserves its announced size; returns a `pending` row                                                                                                                                    |
+| `CreateProfilePicture`  | Checks an image is a valid profile picture and stores it, ready, re-encoded with its `avatar` renditions and dominant color (see [Profile pictures](#profile-pictures))                                      |
+| `CreateEmoji`           | Checks an image is a valid custom emoji and stores it, ready, re-encoded, without renditions (see [Custom emoji](#custom-emoji))                                                                             |
+| `DeleteFiles`           | Deletes files, logging the failures (the pictures a member no longer uses)                                                                                                                                   |
+| `DeleteWorkspaceFiles`  | Deletes every file of a workspace with `Delete`, 500 at a time, for the purge of a deleted workspace ([workspacepurge](../workspacepurge/README.md)); stops at the first failure, a later run takes the rest |
+| `Delete`                | Removes a file, its renditions and their bytes, refunding the storage counter                                                                                                                                |
+| `Get`                   | Retrieves a file by ID                                                                                                                                                                                       |
+| `GetContent`            | Opens the stored bytes of a `ready` file (caller closes the reader)                                                                                                                                          |
+| `GetVariant`            | Retrieves one rendition by kind and width                                                                                                                                                                    |
+| `GetVariantContent`     | Opens the stored bytes of a rendition (caller closes the reader)                                                                                                                                             |
+| `GetVariants`           | Lists every rendition of a file                                                                                                                                                                              |
+| `List`                  | Paginated list of a workspace's files, with name, media-type and status filters; chat files, call backgrounds, profile pictures and custom emoji left out                                                    |
+| `Upload`                | Streams a `pending` file's bytes into storage and marks the row `ready`                                                                                                                                      |
+| `UploadToken`           | Signs an upload link token for a `pending` file (see [Upload links](#upload-links))                                                                                                                          |
+| `UploadWithToken`       | Streams the bytes of the file a token names, as `Upload`, at most its declared size                                                                                                                          |
+| `CleanupPendingOnce`    | Runs one abandoned-upload sweep; exported so tests can drive it without the ticker                                                                                                                           |
+| `CleanupUnattachedOnce` | Deletes once the chat files of bots that are in no message after 24 hours (see [Abandoned-upload cleaner](#abandoned-upload-cleaner))                                                                        |
+| `StorageUsed`           | Bytes a workspace stores (pending files at their declared size), as the storage quota of its plan counts them                                                                                                |
 
 `DominantColor` gives the color most of an image is (see [Profile pictures](#profile-pictures)). Two helpers are exported for the REST layer: `NormalizeMIME` strips parameters and casing from a media type, and `IsInlineSafe` reports whether one may be served to a browser inline.
 
@@ -93,11 +94,11 @@ The secret is generated at the first start, when the setting is empty (`OnStart`
 
 ## Access rules
 
-`RequireInWorkspace(file, workspace)` reports a file of another workspace as missing (`ErrNoSuchFile`): ids are shared between workspaces, so answering "not yours" would let members probe them. `RequireWriter(file, user)` checks a user may upload a file's content or delete it: a chat file or a call background is its uploader's (`ErrNoSuchFile` to anyone else), and a chat file only until it is sent (`ErrAttached`). Reading a chat file or a background follows the rules of [chats](../chats/README.md) (`CheckFileAccess`, `CheckBackgroundFileAccess`), which imports this package.
+`RequireInWorkspace(file, workspace)` reports a file of another workspace as missing (`ErrNoSuchFile`): ids are shared between workspaces, so answering "not yours" would let members probe them. `RequireWriter(file, user)` checks a user may upload a file's content or delete it: a chat file or a call background is its uploader's (`ErrNoSuchFile` to anyone else), and a chat file only while no message shows it (`ErrAttached`): before it is sent, or once an edit removed it (`File.Removed`), to delete it. Reading a chat file or a background follows the rules of [chats](../chats/README.md) (`CheckFileAccess`, `CheckBackgroundFileAccess`), which imports this package.
 
 ## Chat files
 
-A file registered with `CreateParams.Chat` belongs to that chat (`files.chat`); [chats](../chats/README.md) attaches it to one message (`files.chat_message`). `List` leaves chat files out, and [documents](../documents/README.md) refuses them in file blocks: only the chat's members may read them, a rule the [files resource](../rest/resources/files/README.md) enforces through `chats`, and only their uploader changes them before they are sent (`RequireWriter`). This package only stores the scope; the caller checks the uploader may post in the chat.
+A file registered with `CreateParams.Chat` belongs to that chat (`files.chat`); [chats](../chats/README.md) attaches it to one message (`files.chat_message`). `List` leaves chat files out, and [documents](../documents/README.md) refuses them in file blocks: only the chat's members may read them, a rule the [files resource](../rest/resources/files/README.md) enforces through `chats`, and only their uploader changes them while no message shows them (`RequireWriter`). This package only stores the scope; the caller checks the uploader may post in the chat.
 
 ## Call backgrounds
 
@@ -191,6 +192,8 @@ An hourly ticker sweeps `pending` rows older than 24 hours — comfortably longe
 
 The object is removed before the row: a row deleted while its bytes survive is unreclaimable, whereas an object deleted while the row survives is simply retried on the next sweep. A pending row never credited `used_bytes`, so nothing is debited.
 
+The same ticker deletes the chat files a bot uploaded, or whose uploader is gone, that are in no message 24 hours later (`CleanupUnattachedOnce`, 500 at most), bytes and accounting included. A file attached meanwhile stays: each is checked again under a lock. People's stay, since an app may keep a draft with them.
+
 ## Metrics
 
 Declared in [metrics.go](metrics.go) (`bp_files_<category>_...`).
@@ -225,4 +228,4 @@ fx.New(
 )
 ```
 
-The module registers `OnStart` / `OnStop` hooks driving the abandoned-upload cleaner.
+The module registers `OnStart` / `OnStop` hooks driving the abandoned-upload cleaner, which also deletes the unattached files of bots.

@@ -2,9 +2,11 @@ package files_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
+	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/files"
 	"busypeople.tech/server/pkg/types"
@@ -41,6 +43,13 @@ func Test_RequireWriter(t *testing.T) {
 				Uploader: types.NewNullIDV7FromIDV7(&me),
 			},
 			want: files.ErrAttached,
+		},
+		{
+			name: "my chat file, taken out of its message",
+			file: repository.File{
+				Chat: types.NewNullIDV7FromIDV7(&chat), ChatMessage: types.NewNullIDV7FromIDV7(&message),
+				Uploader: types.NewNullIDV7FromIDV7(&me), RemovedAt: db.FromTime(time.Now()),
+			},
 		},
 		{
 			name: "someone else's chat file is missing, sent or not",

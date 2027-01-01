@@ -174,7 +174,7 @@ func (r *Resources) checkChatFile(
 	if err != nil {
 		return fmt.Errorf("failed to check workspace admin: %w", err)
 	}
-	cf := chats.ChatFile{Workspace: f.Workspace(), Chat: f.Chat().IDV7}
+	cf := chats.ChatFile{Workspace: f.Workspace(), Chat: f.Chat().IDV7, Removed: f.Removed()}
 	if msg := f.ChatMessage(); msg.Valid {
 		cf.Message = &msg.IDV7
 	}

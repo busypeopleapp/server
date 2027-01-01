@@ -24,13 +24,23 @@ func (i *Instance) Delete(ctx context.Context, id types.IDV7) error {
 	if err != nil {
 		return err
 	}
+	return i.remove(ctx, f, nil)
+}
 
+// deleteCheck is run in the transaction deleting a file, before anything is
+// deleted: an error leaves the file as it is.
+type deleteCheck func(ctx context.Context, q repository.TXQuerier) error
+
+// remove deletes a file as [Instance.Delete] does, if check (nil for none)
+// lets it.
+func (i *Instance) remove(ctx context.Context, f *File, check deleteCheck) error {
+	id := f.ID()
 	variants, err := i.GetVariants(ctx, id)
 	if err != nil {
 		return err
 	}
 
-	if err = i.deleteRows(ctx, f); err != nil {
+	if err = i.deleteRows(ctx, f, check); err != nil {
 		return err
 	}
 
@@ -64,7 +74,7 @@ func (i *Instance) deleteObject(ctx context.Context, drv storer.Driver, path str
 // A pending row never credited the counter, so only ready files are
 // debited — subtracting a reservation that was never added would trip the
 // non-negative constraint on used_bytes.
-func (i *Instance) deleteRows(ctx context.Context, f *File) error {
+func (i *Instance) deleteRows(ctx context.Context, f *File, check deleteCheck) error {
 	ownTx, txs, err := db.EnsureTx(ctx, i.db, nil)
 	if err != nil {
 		return err
@@ -72,6 +82,12 @@ func (i *Instance) deleteRows(ctx context.Context, f *File) error {
 	defer db.RollbackIfNeeded(ctx, &ownTx, i.logger)
 
 	q := repository.QWithOptionalTX(i.db.Write().GetRepository(), txs...)
+
+	if check != nil {
+		if err = check(ctx, q); err != nil {
+			return err
+		}
+	}
 
 	variantBytes, err := q.SumFileVariantBytes(ctx, f.ID())
 	if err != nil {
