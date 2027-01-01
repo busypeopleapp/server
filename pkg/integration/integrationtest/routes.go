@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -177,6 +178,7 @@ func (s *Server) servePost(kind string) http.HandlerFunc {
 		m["kind"] = "text"
 		m["created_at"] = time.Now().UTC()
 		s.setActions(m, m["actions"])
+		setDimmed(m, m["dimmed"] == true)
 		s.attach(m, files)
 		s.messages[id] = m
 		writeJSON(w, http.StatusCreated, s.messageOutput(m, false))
@@ -190,6 +192,7 @@ func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 		Body    string   `json:"body"`
 		Actions []any    `json:"actions"`
 		Files   []string `json:"files"`
+		Dimmed  *bool    `json:"dimmed"`
 	}
 	_ = json.Unmarshal(s.record(r, "message_edit"), &in)
 	if problems := s.buttonProblems(in.Actions); len(problems) > 0 {
@@ -207,7 +210,7 @@ func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 	case m["author"] != bot:
 		writeError(w, http.StatusForbidden, "Forbidden")
 		return
-	case in.Body == "" && in.Actions == nil && in.Files == nil:
+	case in.Body == "" && in.Actions == nil && in.Files == nil && in.Dimmed == nil:
 		writeError(w, http.StatusBadRequest, "InvalidRequest", "body: message is empty")
 		return
 	}
@@ -229,6 +232,9 @@ func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 	if in.Actions != nil {
 		keepUsed(m, in.Actions)
 		s.setActions(m, in.Actions)
+	}
+	if in.Dimmed != nil {
+		setDimmed(m, *in.Dimmed)
 	}
 	s.attach(m, files)
 	m["edited_at"] = time.Now().UTC()
@@ -359,12 +365,35 @@ func grants(scopes []string, scope string) bool {
 // in its payload.
 func (s *Server) setActions(m map[string]any, actions any) {
 	delete(m, "actions")
+	list, _ := actions.([]any)
+	for _, one := range list {
+		s.cleanIcon(one)
+	}
+	setPayload(m, "actions", list, len(list) > 0)
+}
+
+// setDimmed puts whether a message is dimmed where the server answers it: in
+// its payload, when it is.
+func setDimmed(m map[string]any, dimmed bool) {
+	delete(m, "dimmed")
+	setPayload(m, "dimmed", true, dimmed)
+}
+
+// setPayload puts a value in the payload of a message, or takes it out: there
+// is none with nothing in it.
+func setPayload(m map[string]any, key string, value any, set bool) {
+	before, _ := m["payload"].(map[string]any)
+	payload := maps.Clone(before)
+	if payload == nil {
+		payload = map[string]any{}
+	}
+	delete(payload, key)
+	if set {
+		payload[key] = value
+	}
 	delete(m, "payload")
-	if list, _ := actions.([]any); len(list) > 0 {
-		for _, one := range list {
-			s.cleanIcon(one)
-		}
-		m["payload"] = map[string]any{"actions": list}
+	if len(payload) > 0 {
+		m["payload"] = payload
 	}
 }
 

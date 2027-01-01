@@ -54,6 +54,7 @@ func (r *Resources) HandlePostMessage(ctx context.Context, in PostMessageInput) 
 		Epoch:      in.Epoch,
 		Generation: in.Generation,
 		Actions:    messageActions(in.Actions),
+		Dimmed:     in.Dimmed,
 		Actor:      a,
 	}
 	if in.Voice != nil {
@@ -86,12 +87,15 @@ func (r *Resources) HandlePatchMessage(ctx context.Context, in PatchMessageInput
 		if in.Files != nil {
 			return route.Response{}, handleErr(ctx, module.ErrFilesFixed, "edit chat message")
 		}
+		if in.Dimmed != nil {
+			return route.Response{}, handleErr(ctx, module.ErrDimmedNotAllowed, "edit chat message")
+		}
 		msg, err = r.chats.EditEncrypted(ctx, in.WorkspaceID, in.ID, in.MessageID, module.EncryptedEdit{
 			Ciphertext: in.Ciphertext, Epoch: in.Epoch, Generation: in.Generation,
 		}, a)
 	} else {
-		p := module.EditParams{Actions: messageActions(in.Actions), Files: in.Files}
-		if in.Body != "" || (in.Actions == nil && in.Files == nil) {
+		p := module.EditParams{Actions: messageActions(in.Actions), Files: in.Files, Dimmed: in.Dimmed}
+		if in.Body != "" || (in.Actions == nil && in.Files == nil && in.Dimmed == nil) {
 			p.Body = &in.Body
 		}
 		msg, err = r.chats.EditMessage(ctx, in.WorkspaceID, in.ID, in.MessageID, p, a)

@@ -294,7 +294,7 @@ func Test_ReadMessages_buttons(t *testing.T) {
 	chatID, bot, task := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
 	name := map[string]string{"en_US": "Refuse", "fr_FR": "Refuser"}
 	past := time.Now().Add(-time.Hour)
-	payload, err := json.Marshal(map[string]any{"actions": []chats.Action{
+	payload, err := json.Marshal(map[string]any{"dimmed": true, "actions": []chats.Action{
 		{Name: name, Target: chats.ActionTarget{Type: chats.ActionForm, Key: "refuse", Form: step(t, dayStep)}},
 		{Name: name, Target: chats.ActionTarget{Type: chats.ActionCallback, Key: "old"}, ExpiresAt: &past},
 		{Name: name, Target: chats.ActionTarget{Type: chats.ActionForm, Key: "once"}, Once: true,
@@ -318,6 +318,7 @@ func Test_ReadMessages_buttons(t *testing.T) {
 		var out mcp.ReadMessagesOutput
 		res := call(t, h, "read_messages", map[string]any{"channel": chatID.String()}, &out)
 		require.False(t, res.IsError, toolText(res))
+		assert.True(t, out.Messages[0].Dimmed)
 		got := out.Messages[0].Buttons
 		if admin {
 			require.Len(t, got, 6)

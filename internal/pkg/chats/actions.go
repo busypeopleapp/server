@@ -32,6 +32,9 @@ var (
 	// ErrActionsNotAllowed is returned when someone else than an
 	// integration's bot puts actions on a message.
 	ErrActionsNotAllowed = errors.New("only bots put actions on their messages")
+	// ErrDimmedNotAllowed is returned when dimming a message that is not one
+	// of an integration's bot, or that is a poll or encrypted.
+	ErrDimmedNotAllowed = errors.New("only bots dim their messages, but polls")
 	// ErrNoSuchAction is returned for an action the message does not have,
 	// or that is not a callback.
 	ErrNoSuchAction = errors.New("no such action")
@@ -389,6 +392,23 @@ func (i *Instance) replaceActions(
 	return raw, true, err
 }
 
+// dim gives what a message carries once it is dimmed, or no longer is, and
+// whether that changes it.
+func dim(raw []byte, dimmed bool) ([]byte, bool, error) {
+	var payload messagePayload
+	if len(raw) > 0 {
+		if err := json.Unmarshal(raw, &payload); err != nil {
+			return nil, false, fmt.Errorf("failed to decode what a message carries: %w", err)
+		}
+	}
+	if payload.Dimmed == dimmed {
+		return raw, false, nil
+	}
+	payload.Dimmed = dimmed
+	out, err := payload.encode()
+	return out, true, err
+}
+
 // locate tells whether a bot sees the item an action opens, and fills in
 // what clients need to link to it.
 func (i *Instance) locate(
@@ -460,7 +480,7 @@ func (i *Instance) seesProject(ctx context.Context, o *op, workspace, project ty
 
 // encode is the payload as stored; nil when it holds nothing.
 func (p messagePayload) encode() ([]byte, error) {
-	if p.Voice == nil && len(p.Actions) == 0 {
+	if p.Voice == nil && len(p.Actions) == 0 && !p.Dimmed {
 		return nil, nil
 	}
 	return json.Marshal(p)

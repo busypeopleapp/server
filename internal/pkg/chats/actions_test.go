@@ -74,6 +74,24 @@ func actionChannel(ws types.IDV7) testChat {
 		visibility: repository.ChatVisibilityPublic, name: "general"}
 }
 
+func TestInstance_Send_dimmedNotAllowed(t *testing.T) {
+	bot := chats.Actor{User: types.NewIDV7Random(), Bot: true}
+	for name, p := range map[string]chats.SendParams{
+		"a person's": {Body: "x", Actor: chats.Actor{User: types.NewIDV7Random()}},
+		"a poll": {Body: "x", Actor: bot, Poll: &chats.PollParams{
+			Options: []string{"a", "b"},
+		}},
+		"encrypted": {Ciphertext: []byte("x"), Epoch: new(int64(1)), Generation: new(int64(1)), Actor: bot},
+	} {
+		t.Run(name, func(t *testing.T) {
+			i, _ := getInstance(t)
+			p.ID, p.Dimmed = types.NewIDV7Random(), true
+			_, err := i.Send(t.Context(), types.NewIDV7Random(), types.NewIDV7Random(), p)
+			require.ErrorIs(t, err, chats.ErrDimmedNotAllowed)
+		})
+	}
+}
+
 func TestInstance_Send_invalidActions(t *testing.T) {
 	ws, bot := types.NewIDV7Random(), types.NewIDV7Random()
 	link := named(chats.ActionTarget{Type: chats.ActionURL, URL: "https://example.com"})
@@ -392,6 +410,49 @@ func TestInstance_EditMessage_actions(t *testing.T) {
 			Name: integrations.LocalizedText{"en_US": "Thanks"}, Style: chats.ActionStyleInfo, Disabled: true,
 		}}}, author)
 		require.NoError(t, err)
+	})
+
+	t.Run("dimmed", func(t *testing.T) {
+		actions := payloadOf(t, old)
+		dimmed := []byte(strings.TrimSuffix(string(actions), "}") + `,"dimmed":true}`)
+		alone := []byte(`{"dimmed":true}`)
+		for name, tc := range map[string]struct {
+			before, after []byte
+			edit          chats.EditParams
+		}{
+			"alone":                     {nil, alone, chats.EditParams{Dimmed: new(true)}},
+			"its buttons stay":          {actions, dimmed, chats.EditParams{Dimmed: new(true)}},
+			"with its buttons removed":  {actions, alone, chats.EditParams{Actions: []chats.Action{}, Dimmed: new(true)}},
+			"its buttons removed later": {dimmed, alone, chats.EditParams{Actions: []chats.Action{}}},
+			"as usual again":            {dimmed, actions, chats.EditParams{Dimmed: new(false)}},
+			"nothing left":              {alone, nil, chats.EditParams{Dimmed: new(false)}},
+		} {
+			t.Run(name, func(t *testing.T) {
+				i, m := getInstance(t)
+				id := types.NewIDV7Random()
+				begin(t, m, id, tc.before)
+				saved(m, id, "x", tc.before, tc.after)
+				msg, err := i.EditMessage(t.Context(), ws, c.id, id, tc.edit, author)
+				require.NoError(t, err)
+				assert.Equal(t, string(tc.after), string(msg.Payload))
+			})
+		}
+		for name, before := range map[string][]byte{"already": alone, "already, with buttons": dimmed} {
+			t.Run(name, func(t *testing.T) {
+				i, m := getInstance(t)
+				id := types.NewIDV7Random()
+				begin(t, m, id, before)
+				m.write.ExpectRollback()
+				_, err := i.EditMessage(t.Context(), ws, c.id, id, chats.EditParams{Dimmed: new(true)}, author)
+				require.NoError(t, err)
+			})
+		}
+		t.Run("not by a person", func(t *testing.T) {
+			i, _ := getInstance(t)
+			_, err := i.EditMessage(t.Context(), ws, c.id, types.NewIDV7Random(),
+				chats.EditParams{Dimmed: new(true)}, chats.Actor{User: bot})
+			require.ErrorIs(t, err, chats.ErrDimmedNotAllowed)
+		})
 	})
 
 	t.Run("the icon", func(t *testing.T) {

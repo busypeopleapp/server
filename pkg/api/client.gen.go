@@ -7167,7 +7167,7 @@ type ChatsMessageHistoryOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -7284,7 +7284,7 @@ type ChatsMessageOutput struct {
 	// Mentions Members mentioned
 	Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
+	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with
 	Payload *map[string]any `json:"payload,omitempty"`
 
 	// Pinned Whether the message is pinned
@@ -7416,6 +7416,9 @@ type ChatsPatchMessageInput struct {
 	// Ciphertext New ciphertext (base64) of an encrypted message
 	Ciphertext *[]byte `json:"ciphertext,omitempty"`
 
+	// Dimmed Whether a bot's message is shown greyed, as no longer to be dealt with: false shows it as usual again, and it stays as it is when absent. The text may be left out with it
+	Dimmed *bool `json:"dimmed"`
+
 	// Epoch MLS epoch whose keys encrypted the new ciphertext
 	Epoch *int64 `json:"epoch,omitempty"`
 
@@ -7492,7 +7495,7 @@ type ChatsPinOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned
@@ -7712,6 +7715,9 @@ type ChatsPostMessageInput struct {
 	// Ciphertext Encrypted message (base64), the only content private chats take: no body, files or poll then
 	Ciphertext *[]byte `json:"ciphertext,omitempty"`
 
+	// Dimmed Shows the message greyed, as no longer to be dealt with: only for the bot of an integration, and not on a poll
+	Dimmed *bool `json:"dimmed,omitempty"`
+
 	// Epoch MLS epoch whose keys encrypted the message; required with ciphertext
 	Epoch *int64 `json:"epoch"`
 
@@ -7915,7 +7921,7 @@ type ChatsSearchResultOutput struct {
 	// Mentions Members mentioned
 	Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
+	// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with
 	Payload *map[string]any `json:"payload,omitempty"`
 
 	// Pinned Whether the message is pinned
@@ -8072,7 +8078,7 @@ type ChatsThreadOutput struct {
 		// Mentions Members mentioned
 		Mentions *[]openapi_types.UUID `json:"mentions,omitempty"`
 
-		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once
+		// Payload System messages: event, users, by and name. Voice messages: voice.duration_ms and voice.waveform. Messages of bots: actions, their buttons, each with name (by locale), style, icon (name of Lucide, and position when it is right), target (as posted, with the number of a task, the calendar of an event, and the form of a button that opens one; none for a disabled button), disabled, expires_at, once, and used (by, at) for a callback or a form that worked once; and dimmed (true) for one to show greyed, as no longer to be dealt with
 		Payload *map[string]any `json:"payload,omitempty"`
 
 		// Pinned Whether the message is pinned

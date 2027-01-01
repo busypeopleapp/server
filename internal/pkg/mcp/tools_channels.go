@@ -87,6 +87,7 @@ type Message struct {
 	EditedAt    *time.Time `json:"edited_at,omitempty"`
 	ViaApp      string     `json:"via_app,omitempty"      jsonschema:"the AI app the message was written with, through MCP, acting as its author; absent when written in BusyPeople"`
 	Buttons     []Button   `json:"buttons,omitempty"      jsonschema:"the buttons under a message of an integration's bot"`
+	Dimmed      bool       `json:"dimmed,omitempty"       jsonschema:"true for a message of an integration's bot shown greyed: it is no longer to be dealt with, its text says why"`
 }
 
 // registerChannelTools adds the tools on conversations.
@@ -262,6 +263,7 @@ func chatActor(c *Caller) chats.Actor {
 
 // messageOut writes a message.
 func messageOut(ctx context.Context, m chats.Message, chatName string, people *people) Message {
+	buttons, dimmed := payloadOut(ctx, m, people)
 	return Message{
 		ID:          m.ID.String(),
 		Channel:     m.Chat.String(),
@@ -275,7 +277,8 @@ func messageOut(ctx context.Context, m chats.Message, chatName string, people *p
 		CreatedAt:   m.CreatedAt,
 		EditedAt:    m.EditedAt,
 		ViaApp:      appName(m.ViaApp),
-		Buttons:     buttonsOut(ctx, m, people),
+		Buttons:     buttons,
+		Dimmed:      dimmed,
 	}
 }
 

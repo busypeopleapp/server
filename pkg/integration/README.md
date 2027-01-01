@@ -423,6 +423,22 @@ bot.OnForm("refuse", func(ctx context.Context, e *integration.FormEvent) error {
 - **Only the text changes** with a `Body` and no `Actions`.
 - A server older than `Disabled` refuses it (`APIError`, 422): remove the button instead. An older app does not show it.
 
+### Dimmed messages
+
+Once what a message asks for is done, dim it: it stays in place, greyed, so that what is left to do stands out in the chat. Say in the text who did it and when: the server and the apps add nothing.
+
+```go
+_, err := c.EditMessage(ctx, chat, message, integration.MessageEdit{
+	Body:    "Request from Ana. Handled by Bob at 10:32",
+	Dimmed:  new(true),
+	Actions: []integration.Action{}, // Its buttons would keep working.
+})
+```
+
+- **`Dimmed`** is nil to keep the message as it is, and `new(false)` to show it as usual again. `NewMessage` has it too, for a message that asks for nothing.
+- Nobody is notified, and the members see it at once. Not in a poll.
+- **An older server** ignores it (`msg.Dimmed()` tells), but refuses an edit of `Dimmed` alone: change the text with it. An older app shows the message as usual.
+
 ## Files
 
 `UploadFile` registers a file and sends its content in one call, streamed from an `io.Reader`. The server checks the name, the media type, the size and the storage quota before any content is sent.

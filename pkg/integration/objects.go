@@ -131,6 +131,8 @@ type MessageFile struct {
 // fields an integration needs most are typed.
 type MessagePayload struct {
 	Actions []Action `json:"actions,omitempty"`
+	// Dimmed is a message of a bot shown greyed.
+	Dimmed bool `json:"dimmed,omitempty"`
 }
 
 // Actions are the buttons under a message of a bot.
@@ -139,6 +141,12 @@ func (m *Message) Actions() []Action {
 		return nil
 	}
 	return m.Payload.Actions
+}
+
+// Dimmed tells whether a message of a bot is shown greyed
+// ([MessageEdit.Dimmed]).
+func (m *Message) Dimmed() bool {
+	return m.Payload != nil && m.Payload.Dimmed
 }
 
 // Chat is a channel, a topic, a group or a direct chat. Only the fields

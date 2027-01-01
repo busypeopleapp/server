@@ -72,7 +72,7 @@ Messages have client-generated UUIDv7 ids, refused when their timestamp is more 
 - **Threads:** a reply has `thread_root`, a top-level, non-system, non-deleted message of the chat. It bumps the root's `thread_replies_count` and `thread_last_reply_at`; its author, the root's author and the people mentioned follow the thread. Reads (`Messages`, `Thread`, `Pins`, `Search`) give each root of a thread the reader follows its `UnreadReplies`: the replies by others after their thread read position (`MarkThreadRead`), up to 100.
 - **Quote reply:** `reply_to`, any message of the chat.
 - **Activity:** a text message bumps `last_message_at` and `messages_count`, and shows the chat again to the members who hid it.
-- **Edit:** the previous body, mentions, payload (a bot's [actions](#actions)) and files (their id, name, media type, size and dimensions) go to `chats_messages_edits` (versions from 1); `edited_at` is set. `EditParams.Files` replaces the attachments (see [Attachments](#attachments)).
+- **Edit:** the previous body, mentions, payload (a bot's [actions](#actions), and whether it is [dimmed](#dimmed-messages)) and files (their id, name, media type, size and dimensions) go to `chats_messages_edits` (versions from 1); `edited_at` is set. `EditParams.Files` replaces the attachments (see [Attachments](#attachments)).
 - **Bots mentioned:** the members a message newly mentions (on an edit, those it did not mention before), its author left out, are told to the workspace's integrations as a `bot.mentioned` change (see [integrationevents](../integrationevents/README.md)): an integration whose bot is among them is asked. A bot not in the chat is never mentioned (plain text, as anyone's), `@channel` and `@here` reach no bot, and encrypted messages tell nothing.
 - **Delete:** a tombstone. `deleted_at`/`deleted_by` are set and reactions removed; body, mentions, attachments and edit history stay for data governance. Members get the message without content nor attachments; only `MessageEdits` reveals them, to workspace admins.
 
@@ -106,6 +106,14 @@ The bot of an integration may put up to 5 buttons under its messages (`SendParam
 - **Editing.** `EditParams.Actions` replaces them: nil keeps them, an empty list removes them. The text may stay as it is. A callback or a form that works once stays used when it is given again with its key; another key makes it work again.
 - **Callbacks.** `UseAction`, for the members of the chat, tells the bot who used it, through [integrationevents](../integrationevents/README.md). One that works once is marked as used in the same transaction (`message.updated`): of two people at once, the second gets `ErrActionOver`. It answers `ErrActionUnheard` when the integration is removed, not set up, off, or no longer asks for the event. Bots use none (`ErrForbidden`).
 - **Events** are found by the [calendars](../calendars/README.md), which use this package: they register with `SetEventLocator`.
+
+### Dimmed messages
+
+A bot dims its message (`payload.dimmed`) once it is no longer to be dealt with: clients show it greyed, so that what is left to do stands out in the chat. It is only about the look: who dealt with it and when are in the bot's own text.
+
+- **Setting it.** `SendParams.Dimmed`, or `EditParams.Dimmed`: nil keeps it as it is, and false shows the message as usual again. It may be the only change of an edit.
+- **Who.** Only a bot, on its own messages, but not on polls (which are never edited) nor encrypted ones: `ErrDimmedNotAllowed`.
+- **Nothing else changes.** The actions keep working, nobody is notified and the unread counts stay. As any edit, it is told live (`message.updated`) and the history keeps the previous version.
 
 ### Forms
 
@@ -488,6 +496,7 @@ The same daily run sweeps orphan chat files (see [Attachments](#attachments)).
 | `ErrReadOnly`                 | Changing an archived chat (other than unarchiving it)                                                                              |
 | `ErrBotOnlySends`             | Writing to, or calling, a bot that only sends messages                                                                             |
 | `ErrActionsNotAllowed`        | Actions on a message that is not a bot's, or is encrypted                                                                          |
+| `ErrDimmedNotAllowed`         | Dimming a message that is not a bot's, or that is a poll or encrypted                                                              |
 | `InvalidActionsError`         | Actions that break the rules, or open what the bot does not see (`Problems`)                                                       |
 | `ErrNoSuchAction`             | Using an action the message does not have, or that is not a callback                                                               |
 | `ErrActionOver`               | Using an action that expired, or works once and was used                                                                           |

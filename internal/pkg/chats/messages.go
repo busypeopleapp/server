@@ -128,7 +128,10 @@ type SendParams struct {
 	// Actions are the buttons under the message: only for a bot, on an
 	// unencrypted message, at most [MaxActions].
 	Actions []Action
-	Actor   Actor
+	// Dimmed has the message shown greyed: only for a bot, on an
+	// unencrypted message that is not a poll.
+	Dimmed bool
+	Actor  Actor
 }
 
 // EditParams is what an edit changes of a message.
@@ -143,6 +146,9 @@ type EditParams struct {
 	// removes them. Those not in the message yet follow the rules of a new
 	// message's; the ones it loses are kept, for its edit history.
 	Files []types.IDV7
+	// Dimmed has a bot's message shown greyed, or as usual again; nil keeps
+	// it as it is.
+	Dimmed *bool
 }
 
 // draft is a new message being checked.
@@ -223,6 +229,12 @@ func (i *Instance) Send(ctx context.Context, workspace, chat types.IDV7, p SendP
 	return msg, nil
 }
 
+// mayBeDimmed tells whether a new message may be shown greyed: only a bot's,
+// neither a poll, which is never edited, nor encrypted.
+func (p SendParams) mayBeDimmed() bool {
+	return p.Actor.Bot && p.Poll == nil && p.Ciphertext == nil
+}
+
 // prepareSend checks what a new message can be checked for without the
 // chat: its id, attachments count, voice shape and body.
 func (i *Instance) prepareSend(ctx context.Context, workspace types.IDV7, p SendParams) (draft, error) {
@@ -232,6 +244,9 @@ func (i *Instance) prepareSend(ctx context.Context, workspace types.IDV7, p Send
 	actions, err := cleanActions(p.Actions, p.Actor, time.Now())
 	if err != nil {
 		return draft{}, err
+	}
+	if p.Dimmed && !p.mayBeDimmed() {
+		return draft{}, ErrDimmedNotAllowed
 	}
 	if p.Ciphertext != nil || p.Epoch != nil || p.Generation != nil {
 		if len(actions) > 0 {
@@ -291,7 +306,7 @@ func (i *Instance) checkSend(ctx context.Context, o *op, c *Chat, p SendParams, 
 	if err = i.checkActionTargets(ctx, o, c, d.actions, p.Actor); err != nil {
 		return err
 	}
-	d.payload, err = messagePayload{Voice: p.Voice, Actions: d.actions}.encode()
+	d.payload, err = messagePayload{Voice: p.Voice, Actions: d.actions, Dimmed: p.Dimmed}.encode()
 	return err
 }
 
@@ -448,6 +463,13 @@ func (i *Instance) applyEdit(
 			return "", nil, false, err
 		}
 		payload, changed = replaced, changed || differ
+	}
+	if p.Dimmed != nil {
+		dimmed, differ, err := dim(payload, *p.Dimmed)
+		if err != nil {
+			return "", nil, false, err
+		}
+		payload, changed = dimmed, changed || differ
 	}
 	if p.Files != nil {
 		differ, err := i.replaceFiles(ctx, o, c, row, files, p.Files, actor)
@@ -877,6 +899,9 @@ func messageKindLabel(d *draft, p *SendParams) string {
 
 // cleanEdit checks what an edit gives, but what its actions open.
 func (i *Instance) cleanEdit(ctx context.Context, workspace types.IDV7, p EditParams, actor Actor) (EditParams, error) {
+	if p.Dimmed != nil && !actor.Bot {
+		return p, ErrDimmedNotAllowed
+	}
 	if p.Body != nil {
 		body, err := i.cleanBody(ctx, workspace, *p.Body, false)
 		if err != nil {

@@ -114,6 +114,9 @@ type ChatFile struct {
 type messagePayload struct {
 	Voice   *Voice   `json:"voice,omitempty"`
 	Actions []Action `json:"actions,omitempty"`
+	// Dimmed has a bot's message shown greyed, once it is no longer to be
+	// dealt with.
+	Dimmed bool `json:"dimmed,omitempty"`
 }
 
 // CheckUpload tells whether the actor may register a file of `mimeType`

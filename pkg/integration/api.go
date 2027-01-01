@@ -28,6 +28,8 @@ type NewMessage struct {
 	// other message: then Body may be empty. The error matches
 	// [ErrInvalidFile] for another file, and [ErrTooManyFiles].
 	Files []string `json:"files,omitempty"`
+	// Dimmed shows the message greyed, as [MessageEdit.Dimmed] does.
+	Dimmed bool `json:"dimmed,omitempty"`
 }
 
 // MessageEdit is what [Client.EditMessage] changes.
@@ -44,6 +46,12 @@ type MessageEdit struct {
 	// members but still exists, and may come back in this message: delete it
 	// with [Client.DeleteFile] when it is no use.
 	Files []string `json:"files,omitzero"`
+	// Dimmed shows the message greyed (true), once it is no longer to be
+	// dealt with, or as usual again (false); nil keeps it as it is. It is
+	// only how the message looks: say why in its text, such as who did it.
+	// Its buttons keep working. A server too old for it ignores it
+	// ([Message.Dimmed] tells), but refuses an edit of nothing else.
+	Dimmed *bool `json:"dimmed,omitempty"`
 }
 
 // MembersQuery filters and pages [Client.ListMembers].
@@ -82,7 +90,8 @@ func (c *Client) PostMessage(ctx context.Context, chat string, m NewMessage) (*M
 }
 
 // EditMessage changes a message of the bot: its text, its actions, its files,
-// or several of them at once (chats:write). The members see it at once.
+// whether it is dimmed, or several of them at once (chats:write). The members
+// see it at once.
 //
 // A server too old to change the files of a message ignores them: the error is
 // then [ErrFilesNotChanged], once the rest of the edit is made. It refuses an
