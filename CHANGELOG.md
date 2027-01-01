@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 #### foundation
 - let bots work with files in messages, descriptions and comments ([#88](https://github.com/busypeopleapp/server/issues/88)) ([8c83a3d](https://github.com/busypeopleapp/server/commit/8c83a3d0afcc002dc28048421093c30d2f6492f3))
+- let bots put icons on their buttons and dim their messages ([#90](https://github.com/busypeopleapp/server/issues/90)) ([2bbd516](https://github.com/busypeopleapp/server/commit/2bbd516b8558504a7623f69cbb3508ac6e535c38))
 
 #### translations
 - let bots work with files in messages, descriptions and comments ([#88](https://github.com/busypeopleapp/server/issues/88)) ([8c83a3d](https://github.com/busypeopleapp/server/commit/8c83a3d0afcc002dc28048421093c30d2f6492f3))
