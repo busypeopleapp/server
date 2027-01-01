@@ -1,5 +1,8 @@
 <p align="center">
-  <img src=".github/assets/logo.svg" alt="BusyPeople" width="120">
+  <picture>
+    <source media="(max-width: 600px)" srcset=".github/assets/banner-mobile.png">
+    <img src=".github/assets/banner.png" alt="BusyPeople Server: your team's workspace, on your own server">
+  </picture>
 </p>
 
 <h1 align="center">BusyPeople Server</h1>
