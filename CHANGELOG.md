@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Feat
+
+#### database
+- let bots work with files in messages, descriptions and comments ([#88](https://github.com/busypeopleapp/server/issues/88)) ([8c83a3d](https://github.com/busypeopleapp/server/commit/8c83a3d0afcc002dc28048421093c30d2f6492f3))
+
+#### documentation
+- let bots work with files in messages, descriptions and comments ([#88](https://github.com/busypeopleapp/server/issues/88)) ([8c83a3d](https://github.com/busypeopleapp/server/commit/8c83a3d0afcc002dc28048421093c30d2f6492f3))
+
+#### foundation
+- let bots work with files in messages, descriptions and comments ([#88](https://github.com/busypeopleapp/server/issues/88)) ([8c83a3d](https://github.com/busypeopleapp/server/commit/8c83a3d0afcc002dc28048421093c30d2f6492f3))
+
+#### translations
+- let bots work with files in messages, descriptions and comments ([#88](https://github.com/busypeopleapp/server/issues/88)) ([8c83a3d](https://github.com/busypeopleapp/server/commit/8c83a3d0afcc002dc28048421093c30d2f6492f3))
+
+
 <a name="v1.20.0"></a>
 
 ## [v1.20.0] - 2026-12-31
