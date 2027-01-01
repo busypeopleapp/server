@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Docs
+
+#### documentation
+- add a banner to the README ([#92](https://github.com/busypeopleapp/server/issues/92)) ([ff514fa](https://github.com/busypeopleapp/server/commit/ff514faff2be103a05155742f20b71461444b643))
+
 ### Feat
 
 #### database
