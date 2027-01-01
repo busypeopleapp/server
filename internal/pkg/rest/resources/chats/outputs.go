@@ -162,7 +162,7 @@ type MessageOutput struct {
 	DeletedAt          *time.Time               `json:"deleted_at,omitempty"                                                                         description:"When the message was deleted"`
 	DeletedBy          *types.IDV7              `json:"deleted_by,omitempty"                                                                         description:"Who deleted it; only in the edit history, for workspace admins"`
 	CreatedAt          time.Time                `json:"created_at"                     validate:"required"`
-	Files              []AttachmentOutput       `json:"files,omitempty"                                                                              description:"Attachments, in order; read them through the file routes"`
+	Files              []AttachmentOutput       `json:"files,omitzero"                                                                               description:"Attachments, in order; read them through the file routes. The answer of an edit always has them, even none"`
 	Pinned             bool                     `json:"pinned,omitempty"                                                                             description:"Whether the message is pinned"`
 	Poll               *PollOutput              `json:"poll,omitempty"                                                                               description:"A poll's options and results"`
 	Reactions          []ReactionOutput         `json:"reactions,omitempty"                                                                          description:"Reactions, in the order the emoji were first used"`
@@ -304,15 +304,16 @@ type ThreadOutput struct {
 
 // MessageEditOutput is a previous version of a message.
 type MessageEditOutput struct {
-	Version    uint32          `json:"version"              description:"Version number, from 1"                                                  validate:"required"`
-	Body       string          `json:"body,omitempty"       description:"Text of this version"`
-	Mentions   []types.IDV7    `json:"mentions,omitempty"   description:"Members mentioned"`
-	Payload    json.RawMessage `json:"payload,omitempty"    description:"What this version carried besides its text, as the payload of a message"`
-	Ciphertext []byte          `json:"ciphertext,omitempty" description:"Encrypted version (base64), in private chats"`
-	Epoch      *uint64         `json:"epoch,omitempty"      description:"MLS epoch whose keys open the ciphertext"`
-	Generation *uint64         `json:"generation,omitempty" description:"MLS group generation whose keys open the ciphertext, with the epoch"`
-	EditedBy   *types.IDV7     `json:"edited_by,omitempty"  description:"Who replaced this version"`
-	EditedAt   time.Time       `json:"edited_at"            description:"When it was replaced"                                                    validate:"required"`
+	Version    uint32             `json:"version"              description:"Version number, from 1"                                                                                                                                                     validate:"required"`
+	Body       string             `json:"body,omitempty"       description:"Text of this version"`
+	Mentions   []types.IDV7       `json:"mentions,omitempty"   description:"Members mentioned"`
+	Payload    json.RawMessage    `json:"payload,omitempty"    description:"What this version carried besides its text, as the payload of a message"`
+	Files      []AttachmentOutput `json:"files,omitzero"       description:"The attachments this version had, in order, whether they still exist or not; absent when they were not kept (versions replaced before the server kept them, private chats)"`
+	Ciphertext []byte             `json:"ciphertext,omitempty" description:"Encrypted version (base64), in private chats"`
+	Epoch      *uint64            `json:"epoch,omitempty"      description:"MLS epoch whose keys open the ciphertext"`
+	Generation *uint64            `json:"generation,omitempty" description:"MLS group generation whose keys open the ciphertext, with the epoch"`
+	EditedBy   *types.IDV7        `json:"edited_by,omitempty"  description:"Who replaced this version"`
+	EditedAt   time.Time          `json:"edited_at"            description:"When it was replaced"                                                                                                                                                       validate:"required"`
 }
 
 // MessageHistoryOutput is a message with its previous versions.
@@ -362,7 +363,7 @@ func getMessageOutput(m module.Message) MessageOutput {
 		DeletedAt:          m.DeletedAt,
 		DeletedBy:          m.DeletedBy,
 		CreatedAt:          m.CreatedAt,
-		Files:              slicesteroid.Map(m.Files, getAttachmentOutput),
+		Files:              getAttachmentOutputs(m.Files),
 		Reactions:          slicesteroid.Map(m.Reactions, getReactionOutput),
 		Pinned:             m.Pinned,
 		Poll:               getPollOutput(m.Poll),
@@ -370,6 +371,14 @@ func getMessageOutput(m module.Message) MessageOutput {
 		Epoch:              numbers.UnsignedPTR[uint64](m.Epoch),
 		Generation:         numbers.UnsignedPTR[uint64](m.Generation),
 	}
+}
+
+// getAttachmentOutputs is nil without files, which leaves them out.
+func getAttachmentOutputs(files []module.Attachment) []AttachmentOutput {
+	if len(files) == 0 {
+		return nil
+	}
+	return slicesteroid.Map(files, getAttachmentOutput)
 }
 
 func getAttachmentOutput(a module.Attachment) AttachmentOutput {
@@ -431,7 +440,7 @@ func getSyncEntryOutput(e module.SyncEntry) SyncEntryOutput {
 }
 
 func getMessageEditOutput(e module.MessageEdit) MessageEditOutput {
-	return MessageEditOutput{
+	out := MessageEditOutput{
 		Version:    numbers.Unsigned[uint32](e.Version),
 		Body:       e.Body,
 		Mentions:   e.Mentions,
@@ -442,6 +451,11 @@ func getMessageEditOutput(e module.MessageEdit) MessageEditOutput {
 		EditedBy:   e.EditedBy,
 		EditedAt:   e.EditedAt,
 	}
+	// None is told apart from not kept.
+	if e.Files != nil {
+		out.Files = slicesteroid.Map(e.Files, getAttachmentOutput)
+	}
+	return out
 }
 
 // CommitOutput is an MLS commit of a private chat.

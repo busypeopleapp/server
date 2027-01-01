@@ -209,6 +209,8 @@ The rich text routes take Markdown instead of ProseMirror JSON, for command line
 
 ## Integrations
 
+A file that a page, a description or a comment cannot show answers `422 InvalidRequest`, its id in `data.invalid_files`. An integration adds one with `files:read` only (`403 IntegrationScope`), and deletes its own comments only, whatever its access.
+
 Integration tokens reach these routes only, as the integration's bot (see [Integration scopes](../../route/README.md#integration-scopes)); every other route refuses them (`403 IntegrationScope`). `POST /documents/resolve` resolves for a bot only what its scopes read: messages need `chats:read`, events `calendars:read`, projects and tasks `tasks:read`, files the scope of the files routes; the rest is `restricted`. The access routes answer an integration only on the pages and folders its bot manages (`403` otherwise), even to read them.
 
 | Method | Path                                                               | Scope         |

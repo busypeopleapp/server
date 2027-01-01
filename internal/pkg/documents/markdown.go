@@ -174,7 +174,7 @@ func (r mdRenderer) renderBlockBody(n *proseMirrorNode, b *strings.Builder, list
 	case nodeImage:
 		r.renderImage(n.Attrs, b)
 	case nodeAttachment:
-		writeAll(b, "[", attrString(n.Attrs, attrName), "](", r.fileURI(n.Attrs), ")")
+		writeAll(b, "[", fileLabel(n.Attrs, attrName), "](", r.fileURI(n.Attrs), ")")
 	default:
 		r.renderRichBlock(n, b, listDepth)
 	}
@@ -462,7 +462,7 @@ func todoFirstLine(line, task string) string {
 // ([LinkBase.ImageWidths]). Alt and title are part of the rendition so
 // that editing them is seen as a change to the block.
 func (r mdRenderer) renderImage(attrs map[string]json.RawMessage, b *strings.Builder) {
-	writeAll(b, "![", attrString(attrs, "alt"), "](", r.fileURI(attrs))
+	writeAll(b, "![", fileLabel(attrs, "alt"), "](", r.fileURI(attrs))
 	if title := attrString(attrs, keyTitle); title != "" {
 		writeAll(b, " ", strconv.Quote(title))
 	}
@@ -474,6 +474,17 @@ func (r mdRenderer) renderImage(attrs map[string]json.RawMessage, b *strings.Bui
 	if err := json.Unmarshal(attrs[attrDisplayWidth], &width); err == nil && width > 0 {
 		writeAll(b, "{width=", strconv.FormatInt(width, 10), "}")
 	}
+}
+
+// fileLabelEscaper escapes what would end or change the label of a file.
+var fileLabelEscaper = strings.NewReplacer(
+	`\`, `\\`, `[`, `\[`, `]`, `\]`, `*`, `\*`, "`", "\\`", `$`, `\$`, `<`, `\<`, "\n", " ",
+)
+
+// fileLabel is the name or the alternative text of a file block, as the label
+// of its link.
+func fileLabel(attrs map[string]json.RawMessage, key string) string {
+	return fileLabelEscaper.Replace(attrString(attrs, key))
 }
 
 // fileURI is the link target of a file block: a link to its file.

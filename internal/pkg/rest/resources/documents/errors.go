@@ -6,16 +6,40 @@ import (
 	"fmt"
 
 	docsModule "busypeople.tech/server/internal/pkg/documents"
+	"busypeople.tech/server/internal/pkg/rest/middlewares/auth"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/locale"
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
 )
+
+// FileError maps a file that a document can't show to an InvalidRequest that
+// names it in invalid_files, and one an integration may not add to a
+// MissingScope; nil for any other error.
+func FileError(ctx context.Context, err error) *resterrors.Error {
+	if errors.Is(err, docsModule.ErrFilesScope) {
+		restErr, _ := errors.AsType[*resterrors.Error](auth.RequireScope(ctx, "files:read"))
+		return restErr
+	}
+	invalid, ok := errors.AsType[*docsModule.InvalidFileError](err)
+	if !ok {
+		return nil
+	}
+	loc := locale.Get(ctx)
+	return resterrors.NewInvalidRequest(
+		loc.Get("invalid document block"),
+		loc.Get("a file cannot be shown here: it does not exist, has no content yet, or is not an image"),
+	).WithInvalidFiles([]string{invalid.File.String()})
+}
 
 // ContentError maps an invalid ProseMirror content to an
 // InvalidDocumentContent REST error: its details tell what is wrong, then
 // where (the path of the node, as doc.content[3].content[0]); nil for any
 // other error. The projects
-// resource uses it for inline task and milestone descriptions too.
+// resource uses it for inline task and milestone descriptions too. It maps
+// the files the content can't show as well ([FileError]).
 func ContentError(ctx context.Context, err error) *resterrors.Error {
+	if restErr := FileError(ctx, err); restErr != nil {
+		return restErr
+	}
 	var contentErr *docsModule.ContentError
 	if !errors.As(err, &contentErr) {
 		return nil

@@ -3,6 +3,7 @@ package chats
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"math"
 	"slices"
 	"time"
@@ -42,6 +43,10 @@ type MessageEdit struct {
 	Mentions []types.IDV7
 	// Payload is what it carried besides its text, as [Message.Payload].
 	Payload json.RawMessage
+	// Files are the attachments it had, in their order, whether they still
+	// exist or not; nil when they were not kept (older versions, private
+	// chats).
+	Files []Attachment
 	// Ciphertext, Epoch and Generation are an encrypted message's previous
 	// version, opened with the keys of that MLS epoch and generation.
 	Ciphertext []byte
@@ -198,13 +203,27 @@ func (i *Instance) MessageEdits(
 	if err = o.commit(ctx); err != nil {
 		return MessageHistory{}, err
 	}
-	out := MessageHistory{Message: revealed[0], Edits: make([]MessageEdit, 0, len(rows))}
+	edits, err := messageEditsFromDB(rows)
+	if err != nil {
+		return MessageHistory{}, err
+	}
+	return MessageHistory{Message: revealed[0], Edits: edits}, nil
+}
+
+// messageEditsFromDB reads the previous versions of a message.
+func messageEditsFromDB(rows []*repository.ChatsMessagesEdit) ([]MessageEdit, error) {
+	out := make([]MessageEdit, 0, len(rows))
 	for _, e := range rows {
-		out.Edits = append(out.Edits, MessageEdit{
+		files, err := versionFiles(e.Files)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, MessageEdit{
 			Version:    e.Version,
 			Body:       db.ToString(e.Body),
 			Mentions:   e.Mentions,
 			Payload:    payloadForApps(e.Payload),
+			Files:      files,
 			Ciphertext: e.Ciphertext,
 			Epoch:      db.ToInt8PTR(e.Epoch),
 			Generation: db.ToInt8PTR(e.MlsGeneration),
@@ -213,6 +232,19 @@ func (i *Instance) MessageEdits(
 		})
 	}
 	return out, nil
+}
+
+// versionFiles reads the files kept with a previous version of a message; nil
+// when they were not kept.
+func versionFiles(kept []byte) ([]Attachment, error) {
+	if len(kept) == 0 {
+		return nil, nil
+	}
+	var files []Attachment
+	if err := json.Unmarshal(kept, &files); err != nil {
+		return nil, fmt.Errorf("failed to read the files of a message version: %w", err)
+	}
+	return files, nil
 }
 
 // around loads the main timeline around a message: half of the page

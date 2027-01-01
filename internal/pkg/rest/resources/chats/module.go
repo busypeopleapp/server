@@ -19,6 +19,8 @@ import (
 	"busypeople.tech/server/internal/pkg/rest/resterrors"
 	"busypeople.tech/server/internal/pkg/rest/viaapprest"
 	"busypeople.tech/server/internal/pkg/workhours"
+	"busypeople.tech/server/pkg/slicesteroid"
+	"busypeople.tech/server/pkg/types"
 )
 
 // ResourceID is the REST resource identifier for chats.
@@ -268,7 +270,16 @@ func fileError(ctx context.Context, err error) *resterrors.Error {
 		e.FieldError(name, message)
 		return e
 	}
+	if invalid, ok := errors.AsType[*module.InvalidFilesError](err); ok {
+		return field("files", loc.Get("attach ready files you registered for this chat and never attached")).
+			WithInvalidFiles(slicesteroid.Map(invalid.Files, types.IDV7.String))
+	}
+	if tooMany, ok := errors.AsType[*module.TooManyFilesError](err); ok {
+		return field("files", loc.Get("more attachments than the workspace allows")).WithMaxFiles(tooMany.Max)
+	}
 	switch {
+	case errors.Is(err, module.ErrFilesFixed):
+		return field("files", loc.Get("the files of a voice message or an encrypted one cannot be changed"))
 	case errors.Is(err, module.ErrInvalidFile):
 		return field("files", loc.Get("attach ready files you registered for this chat and never attached"))
 	case errors.Is(err, module.ErrTooManyFiles):

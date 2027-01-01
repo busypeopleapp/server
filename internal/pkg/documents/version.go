@@ -61,6 +61,9 @@ type CreateVersionParams struct {
 	// quiet notifies none of the members the version newly mentions: a
 	// task comment's body, whose comment notifies them itself.
 	quiet bool
+	// copied is set when the blocks come from another version or page: the
+	// files in them need no scope of an integration.
+	copied bool
 }
 
 // ListVersionsParams carries the pagination for [Instance.ListVersions].
@@ -140,7 +143,7 @@ func (i *Instance) CreateVersion(
 		return Version{}, err
 	}
 
-	blocks, err := i.prepareBlocks(ctx, q, tx[0], docRow, params)
+	blocks, err := i.prepareBlocks(ctx, q, tx[0], docRow, params, prevBlocks)
 	if err != nil {
 		return Version{}, err
 	}
@@ -557,7 +560,8 @@ func (i *Instance) publishVersionCreated(
 }
 
 // prepareBlocks checks a version's blocks against the document's profile,
-// giving block nodes unique ids, refuses quotes of private chats, resolves their files and linked to-dos,
+// giving block nodes unique ids, refuses quotes of private chats and files an
+// integration may not add to the previous version, resolves their files and linked to-dos,
 // records what the version references (and, for a page, the tasks of its
 // to-dos).
 func (i *Instance) prepareBlocks(
@@ -566,6 +570,7 @@ func (i *Instance) prepareBlocks(
 	tx pgx.Tx,
 	doc *repository.Document,
 	params CreateVersionParams,
+	previous []Block,
 ) ([]NewBlock, error) {
 	checked, err := CheckBlocks(Profile(doc.Profile), params.Blocks)
 	if err != nil {
@@ -573,6 +578,11 @@ func (i *Instance) prepareBlocks(
 	}
 	if err = i.refusePrivateQuotes(ctx, q, checked); err != nil {
 		return nil, err
+	}
+	if !params.copied {
+		if err = checkFilesScope(ctx, checked, previous); err != nil {
+			return nil, err
+		}
 	}
 	resolved, err := i.resolveFileBlocks(ctx, tx, doc.Workspace, checked)
 	if err != nil {

@@ -13,6 +13,7 @@ import (
 
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
 
 	"busypeople.tech/server/internal/pkg/db"
 	"busypeople.tech/server/internal/pkg/db/repository"
@@ -330,6 +331,10 @@ func (c *mdConverter) embed(n ast.Node, fallback pmNode) pmNode {
 	kind, target, ours := c.links.target(dest)
 	if !ours {
 		return nil
+	}
+	if kind == schemeFile {
+		// Rendered escaped (fileLabel).
+		label = string(util.UnescapePunctuations([]byte(label)))
 	}
 	if image != nil {
 		if kind != schemeFile {

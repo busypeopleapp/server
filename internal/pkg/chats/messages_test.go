@@ -238,11 +238,18 @@ func TestInstance_Send(t *testing.T) {
 		expectLock(m, c, me, repository.ChatMemberRoleMember)
 		m.write.ExpectQuery("-- name: SelectChatMessage :one").WithArgs(ws, id).
 			WillReturnRows(testMessage{ws: ws, id: id, chat: c.id, seq: 4, author: &me, body: "hi"}.rows(m.write))
+		file := types.NewIDV7Random()
+		m.write.ExpectQuery("-- name: SelectChatMessagesFiles").WithArgs(ws, []types.IDV7{id}).
+			WillReturnRows(m.write.NewRows([]string{"message", "id", "name", "mime_type", "size_bytes", "width", "height"}).
+				AddRow(id, file, "a.pdf", "application/pdf", int64(3), db.FromInt4PTR[int32](nil), db.FromInt4PTR[int32](nil)),
+			)
 		m.write.ExpectRollback()
 
 		msg, err := i.Send(t.Context(), ws, c.id, chats.SendParams{ID: id, Body: "hi", Actor: chats.Actor{User: me}})
 		require.NoError(t, err)
 		assert.Equal(t, int64(4), msg.Seq)
+		require.Len(t, msg.Files, 1)
+		assert.Equal(t, file, msg.Files[0].ID)
 	})
 
 	t.Run("an id used by someone else is refused", func(t *testing.T) {
@@ -391,12 +398,14 @@ func TestInstance_EditMessage(t *testing.T) {
 		expectLock(m, c, me, repository.ChatMemberRoleMember)
 		m.write.ExpectQuery("-- name: SelectChatMessageForUpdate").WithArgs(ws, id).
 			WillReturnRows(testMessage{ws: ws, id: id, chat: c.id, seq: 3, author: &me, body: "x"}.rows(m.write))
+		expectAttachments(m.write, ws)
 		m.write.ExpectExec("-- name: InsertChatMessageEdit").
-			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{}, []byte(nil), types.NewNullIDV7FromIDV7(&me)).
+			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{}, []byte(nil), []byte("[]"), types.NewNullIDV7FromIDV7(&me)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		m.write.ExpectQuery("-- name: UpdateChatMessageBody").
 			WithArgs("y", []types.IDV7{}, false, false, []byte(nil), ws, id).
 			WillReturnRows(testMessage{ws: ws, id: id, chat: c.id, seq: 3, author: &me, body: "y"}.rows(m.write))
+		expectAttachments(m.write, ws)
 		expectMessageEvent(m, c, 11, chats.EventMessageUpdated, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 1)
@@ -626,6 +635,7 @@ func TestInstance_MessageEdits(t *testing.T) {
 		"epoch",
 		"mls_generation",
 		"payload",
+		"files",
 	}
 
 	t.Run("the author cannot read their deleted message", func(t *testing.T) {
@@ -645,7 +655,7 @@ func TestInstance_MessageEdits(t *testing.T) {
 
 	t.Run("a workspace admin reads a deleted message, recorded in the admin log", func(t *testing.T) {
 		i, m := getInstance(t)
-		id := types.NewIDV7Random()
+		id, gone := types.NewIDV7Random(), types.NewIDV7Random()
 		m.write.ExpectBegin()
 		m.write.ExpectQuery("-- name: SelectChat :one").WithArgs(ws, c.id).WillReturnRows(c.countRows(m.write, 2))
 		expectMembership(m.write, c, me, "")
@@ -656,9 +666,11 @@ func TestInstance_MessageEdits(t *testing.T) {
 			WillReturnRows(m.write.NewRows(editColumns).
 				AddRow(ws, id, int32(1), db.FromString("first"), []types.IDV7{}, []byte(nil),
 					types.NewNullIDV7FromIDV7(&other),
-					time.Now(), pgtype.Int8{}, pgtype.Int8{}, []byte(`{"actions":[]}`)).
+					time.Now(), pgtype.Int8{}, pgtype.Int8{}, []byte(`{"actions":[]}`),
+					[]byte(`[{"id":"`+gone.String()+`","name":"a.pdf","mime_type":"application/pdf","size":3}]`)).
 				AddRow(ws, id, int32(2), pgtype.Text{}, []types.IDV7{}, []byte("sealed"),
-					types.NewNullIDV7FromIDV7(&other), time.Now(), db.FromInt8(4), db.FromInt8(1), []byte(nil)))
+					types.NewNullIDV7FromIDV7(&other), time.Now(), db.FromInt8(4), db.FromInt8(1), []byte(nil),
+					[]byte(nil)))
 		expectAttachments(m.write, ws)
 		m.adminLogs.On("Create", mock.Anything, mock.MatchedBy(func(p adminlogs.CreateParams) bool {
 			return p.Action == repository.AdminLogActionRead && p.Metadata["action"] == "read_message_history"
@@ -670,6 +682,9 @@ func TestInstance_MessageEdits(t *testing.T) {
 		assert.Equal(t, "last", h.Message.Body)
 		require.Len(t, h.Edits, 2)
 		assert.JSONEq(t, `{"actions":[]}`, string(h.Edits[0].Payload), "a version keeps its actions")
+		assert.Equal(t, []chats.Attachment{{ID: gone, Name: "a.pdf", MimeType: "application/pdf", Size: 3}},
+			h.Edits[0].Files, "and its files, even deleted since")
+		assert.Nil(t, h.Edits[1].Files)
 		assert.Nil(t, h.Edits[0].Epoch)
 		assert.Nil(t, h.Edits[0].Generation)
 		// An encrypted version comes with the epoch and generation whose

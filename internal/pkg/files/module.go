@@ -47,6 +47,9 @@ const (
 	// longest plausible upload: a client that registered metadata and is
 	// still pushing bytes must not have its row deleted mid-transfer.
 	pendingCleanerGracePeriod = 24 * time.Hour
+	// unattachedGracePeriod is how long a chat file uploaded by a bot waits
+	// for the message that attaches it.
+	unattachedGracePeriod = 24 * time.Hour
 	// pendingCleanerBatchSize caps how many rows one sweep claims, so a
 	// large backlog is drained over several passes instead of holding a
 	// single long-running transaction.

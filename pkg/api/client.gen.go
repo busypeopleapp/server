@@ -7091,6 +7091,9 @@ type ChatsMessageEditOutput struct {
 	// Epoch MLS epoch whose keys open the ciphertext
 	Epoch *int64 `json:"epoch"`
 
+	// Files The attachments this version had, in order, whether they still exist or not; absent when they were not kept (versions replaced before the server kept them, private chats)
+	Files *[]ChatsAttachmentOutput `json:"files,omitempty"`
+
 	// Generation MLS group generation whose keys open the ciphertext, with the epoch
 	Generation *int64 `json:"generation"`
 
@@ -7136,7 +7139,7 @@ type ChatsMessageHistoryOutput struct {
 		// Epoch MLS epoch whose keys open the ciphertext
 		Epoch *int64 `json:"epoch"`
 
-		// Files Attachments, in order; read them through the file routes
+		// Files Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
 		Files *[]ChatsAttachmentOutput `json:"files,omitempty"`
 
 		// Generation MLS group generation whose keys open the ciphertext, with the epoch
@@ -7253,7 +7256,7 @@ type ChatsMessageOutput struct {
 	// Epoch MLS epoch whose keys open the ciphertext
 	Epoch *int64 `json:"epoch"`
 
-	// Files Attachments, in order; read them through the file routes
+	// Files Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
 	Files *[]ChatsAttachmentOutput `json:"files,omitempty"`
 
 	// Generation MLS group generation whose keys open the ciphertext, with the epoch
@@ -7407,6 +7410,9 @@ type ChatsPatchMessageInput struct {
 	// Epoch MLS epoch whose keys encrypted the new ciphertext
 	Epoch *int64 `json:"epoch,omitempty"`
 
+	// Files The attachments, in order, in place of the current ones: an empty list removes them, and they stay when absent. Those the message does not have yet follow the rules of a new message's. A message keeps text or files; the text may be left out with them. Not for a voice message nor an encrypted one
+	Files *[]openapi_types.UUID `json:"files,omitempty"`
+
 	// Generation The chat's current MLS group generation (mls_generation), whose keys encrypted the new ciphertext; required with ciphertext
 	Generation *int64 `json:"generation"`
 }
@@ -7458,7 +7464,7 @@ type ChatsPinOutput struct {
 		// Epoch MLS epoch whose keys open the ciphertext
 		Epoch *int64 `json:"epoch"`
 
-		// Files Attachments, in order; read them through the file routes
+		// Files Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
 		Files *[]ChatsAttachmentOutput `json:"files,omitempty"`
 
 		// Generation MLS group generation whose keys open the ciphertext, with the epoch
@@ -7881,7 +7887,7 @@ type ChatsSearchResultOutput struct {
 	// Epoch MLS epoch whose keys open the ciphertext
 	Epoch *int64 `json:"epoch"`
 
-	// Files Attachments, in order; read them through the file routes
+	// Files Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
 	Files *[]ChatsAttachmentOutput `json:"files,omitempty"`
 
 	// Generation MLS group generation whose keys open the ciphertext, with the epoch
@@ -8038,7 +8044,7 @@ type ChatsThreadOutput struct {
 		// Epoch MLS epoch whose keys open the ciphertext
 		Epoch *int64 `json:"epoch"`
 
-		// Files Attachments, in order; read them through the file routes
+		// Files Attachments, in order; read them through the file routes. The answer of an edit always has them, even none
 		Files *[]ChatsAttachmentOutput `json:"files,omitempty"`
 
 		// Generation MLS group generation whose keys open the ciphertext, with the epoch
@@ -13726,6 +13732,12 @@ type ResterrorsError struct {
 			// Name Name of the project group
 			Name string `json:"name"`
 		} `json:"group"`
+
+		// InvalidFiles InvalidRequest: the identifiers of the files that this message, page, description or comment cannot have
+		InvalidFiles *[]string `json:"invalid_files,omitempty"`
+
+		// MaxFiles InvalidRequest, for a message with too many files: the most the workspace allows
+		MaxFiles *int64 `json:"max_files"`
 
 		// Method SignInMethodRevoked: the session's sign-in method, which the workspace no longer allows
 		Method *string `json:"method"`
@@ -23224,6 +23236,8 @@ type ClientInterface interface {
 
 	// DocumentsDocumentIdCommentsCommentIdDelete Delete a comment
 	//
+	// Its author can, with the comment level, and those who manage the page; an integration deletes its own only.
+	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Corresponds with DELETE /documents/{document_id}/comments/{comment_id} (the `DocumentsDocumentIdCommentsCommentIdDelete` operationId).
@@ -25534,7 +25548,7 @@ type ClientInterface interface {
 
 	// ProjectsIdTasksTaskIdCommentsCommentIdDelete Delete a comment of a task
 	//
-	// Its author, a project admin or a workspace admin can. A thread whose comments are all deleted disappears.
+	// Its author, a project admin or a workspace admin can; an integration deletes its own only. A thread whose comments are all deleted disappears.
 	//
 	// Integrations: open to the integration tokens holding the tasks:write scope (a write scope includes its read scope).
 	//
@@ -31462,6 +31476,8 @@ func (c *Client) DocumentsDocumentIdCollabGet(ctx context.Context, documentId Do
 
 // DocumentsDocumentIdCommentsCommentIdDelete Delete a comment
 //
+// Its author can, with the comment level, and those who manage the page; an integration deletes its own only.
+//
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Corresponds with DELETE /documents/{document_id}/comments/{comment_id} (the `DocumentsDocumentIdCommentsCommentIdDelete` operationId).
@@ -36712,7 +36728,7 @@ func (c *Client) ProjectsIdTasksTaskIdClosedPut(ctx context.Context, id ProjectI
 
 // ProjectsIdTasksTaskIdCommentsCommentIdDelete Delete a comment of a task
 //
-// Its author, a project admin or a workspace admin can. A thread whose comments are all deleted disappears.
+// Its author, a project admin or a workspace admin can; an integration deletes its own only. A thread whose comments are all deleted disappears.
 //
 // Integrations: open to the integration tokens holding the tasks:write scope (a write scope includes its read scope).
 //
@@ -72427,6 +72443,8 @@ type ClientWithResponsesInterface interface {
 
 	// DocumentsDocumentIdCommentsCommentIdDeleteWithResponse Delete a comment
 	//
+	// Its author can, with the comment level, and those who manage the page; an integration deletes its own only.
+	//
 	// Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -75045,7 +75063,7 @@ type ClientWithResponsesInterface interface {
 
 	// ProjectsIdTasksTaskIdCommentsCommentIdDeleteWithResponse Delete a comment of a task
 	//
-	// Its author, a project admin or a workspace admin can. A thread whose comments are all deleted disappears.
+	// Its author, a project admin or a workspace admin can; an integration deletes its own only. A thread whose comments are all deleted disappears.
 	//
 	// Integrations: open to the integration tokens holding the tasks:write scope (a write scope includes its read scope).
 	//
@@ -131958,6 +131976,8 @@ func (c *ClientWithResponses) DocumentsDocumentIdCollabGetWithResponse(ctx conte
 
 // DocumentsDocumentIdCommentsCommentIdDeleteWithResponse Delete a comment
 //
+// Its author can, with the comment level, and those who manage the page; an integration deletes its own only.
+//
 // Integrations: open to the integration tokens holding the pages:write scope (a write scope includes its read scope).
 //
 // Returns a wrapper object for the known response body format(s).
@@ -136340,7 +136360,7 @@ func (c *ClientWithResponses) ProjectsIdTasksTaskIdClosedPutWithResponse(ctx con
 
 // ProjectsIdTasksTaskIdCommentsCommentIdDeleteWithResponse Delete a comment of a task
 //
-// Its author, a project admin or a workspace admin can. A thread whose comments are all deleted disappears.
+// Its author, a project admin or a workspace admin can; an integration deletes its own only. A thread whose comments are all deleted disappears.
 //
 // Integrations: open to the integration tokens holding the tasks:write scope (a write scope includes its read scope).
 //

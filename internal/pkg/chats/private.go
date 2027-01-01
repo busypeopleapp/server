@@ -119,7 +119,10 @@ func (i *Instance) EditEncrypted(
 		i.logger.Warn("failed to edit encrypted message", zap.Error(err))
 		return Message{}, db.Error(err)
 	}
-	msg := messageFromDB(updated, false)
+	msg, err := i.withFiles(ctx, o, workspace, messageFromDB(updated, false))
+	if err != nil {
+		return Message{}, err
+	}
 	if err = o.appendEvent(ctx, workspace, chat, EventMessageUpdated, msg, nil, nil); err != nil {
 		return Message{}, err
 	}

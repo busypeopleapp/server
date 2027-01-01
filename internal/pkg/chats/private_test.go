@@ -387,6 +387,7 @@ func TestInstance_EditEncrypted(t *testing.T) {
 				ciphertext: []byte("new"),
 				epoch:      new(int64(2)),
 			}.rows(m.write))
+		expectAttachments(m.write, ws)
 		expectMessageEvent(m, c, 8, chats.EventMessageUpdated, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 1)

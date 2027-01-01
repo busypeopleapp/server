@@ -27,11 +27,19 @@ type botDirect struct {
 	ada, bob types.IDV7
 	// withAda and withBob are the bot's direct chats, pair is Ada and Bob's.
 	withAda, withBob, pair types.IDV7
+	// onEvent is called with each event told to a chat, unless nil.
+	onEvent func(*messages.ChatEvent)
 	// updated are the chats whose members were told of a change.
 	updated []types.IDV7
 }
 
 func newBotDirect(t *testing.T) *botDirect {
+	t.Helper()
+	f, _ := newBotDirectMocks(t)
+	return f
+}
+
+func newBotDirectMocks(t *testing.T) (*botDirect, *mocks) {
 	t.Helper()
 	tx := testhelpers.RealDBTx(t)
 	handler := db.NewDB(tx, tx)
@@ -48,8 +56,12 @@ func newBotDirect(t *testing.T) *botDirect {
 
 	m.broker.On("Publish", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).
 		Run(func(args mock.Arguments) {
-			if msg, ok := args.Get(2).(*messages.ChatEvent); ok && msg.EventType == chats.EventChatUpdated {
+			msg, ok := args.Get(2).(*messages.ChatEvent)
+			if ok && msg.EventType == chats.EventChatUpdated {
 				f.updated = append(f.updated, msg.ChatID)
+			}
+			if ok && f.onEvent != nil {
+				f.onEvent(msg)
 			}
 		}).Return(types.NewIDV7Random(), nil).Maybe()
 	m.broker.On("Flush", mock.Anything, mock.Anything).Return().Maybe()
@@ -57,7 +69,7 @@ func newBotDirect(t *testing.T) *botDirect {
 	m.broker.On("Flush", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return().Maybe()
 	m.workspaces.On("Get", mock.Anything, f.ws).Return(testhelpers.GetTestWorkspace(t), nil).Maybe()
 	m.workspaceSettings.On("Int", mock.Anything, f.ws, chats.WorkspaceMessageMaxLength).Return(int64(4000), nil).Maybe()
-	return f
+	return f, m
 }
 
 func (f *botDirect) exec(sql string, args ...any) {

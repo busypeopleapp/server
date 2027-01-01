@@ -164,7 +164,7 @@ func (i *Instance) RestoreVersion(
 		}
 		blocks = append(blocks, nb)
 	}
-	return i.CreateVersion(ctx, CreateVersionParams{Document: document, Blocks: blocks, Actor: actor})
+	return i.CreateVersion(ctx, CreateVersionParams{Document: document, Blocks: blocks, Actor: actor, copied: true})
 }
 
 // Approvals lists the decisions on a version of a page, the first first:

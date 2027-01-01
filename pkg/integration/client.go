@@ -96,22 +96,37 @@ func (c *Client) do(ctx context.Context, method, path string, header http.Header
 			return fmt.Errorf("failed to encode the request: %w", err)
 		}
 	}
+	return c.retry(ctx, func(token string) error {
+		return c.send(ctx, method, path, header, token, body, out)
+	}, func() bool { return true })
+}
+
+// retry makes a call with an access token, renewed once when the server
+// refuses it, and again after a rate limit ([WithRateLimitRetries]), as long
+// as again tells the call can be made again.
+func (c *Client) retry(ctx context.Context, call func(token string) error, again func() bool) error {
 	renewed, retries := false, 0
 	for {
 		token, err := c.tokens.get(ctx)
 		if err != nil {
 			return err
 		}
-		err = c.send(ctx, method, path, header, token, body, out)
+		err = call(token)
 		apiErr, ok := errors.AsType[*APIError](err)
 		switch {
 		case !ok:
 			return err
 		case apiErr.Status == http.StatusUnauthorized && !renewed:
-			renewed = true
 			c.tokens.invalidate(token)
+			if !again() {
+				return err
+			}
+			renewed = true
 		case apiErr.Status == http.StatusTooManyRequests && retries < c.opts.rateLimitRetries &&
 			apiErr.RetryAfter <= c.opts.maxRetryWait:
+			if !again() {
+				return err
+			}
 			retries++
 			if err = sleep(ctx, max(apiErr.RetryAfter, time.Second)); err != nil {
 				return err
@@ -131,24 +146,36 @@ func (c *Client) send(
 	body []byte,
 	out any,
 ) error {
-	var reader io.Reader
-	if body != nil {
-		reader = bytes.NewReader(body)
-	}
-	// G704: the API URL is the stored one, that the setup checked.
-	req, err := http.NewRequestWithContext(ctx, method, c.in.APIURL+path, reader) //nolint:gosec // G704
+	req, err := c.request(ctx, method, path, token)
 	if err != nil {
-		return fmt.Errorf("failed to build the request: %w", err)
+		return err
 	}
 	maps.Copy(req.Header, header)
-	req.Header.Set("Authorization", "Bearer "+token)
-	req.Header.Set("Accept", "application/json")
 	if body != nil {
+		req.Body, req.ContentLength = io.NopCloser(bytes.NewReader(body)), int64(len(body))
+		req.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(body)), nil }
 		req.Header.Set("Content-Type", "application/json")
 	}
-	resp, err := c.opts.http.Do(req) //nolint:gosec // G704: the stored API URL
+	return c.answer(c.opts.http, req, path, out)
+}
+
+// request prepares a call, without its body.
+func (c *Client) request(ctx context.Context, method, path, token string) (*http.Request, error) {
+	// G704: the API URL is the stored one, that the setup checked.
+	req, err := http.NewRequestWithContext(ctx, method, c.in.APIURL+path, nil) //nolint:gosec // G704
 	if err != nil {
-		return fmt.Errorf("failed to call %s %s: %w", method, path, err)
+		return nil, fmt.Errorf("failed to build the request: %w", err)
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Accept", "application/json")
+	return req, nil
+}
+
+// answer sends a call and decodes its answer into out when not nil.
+func (c *Client) answer(client *http.Client, req *http.Request, path string, out any) error {
+	resp, err := client.Do(req) //nolint:gosec // G704: the stored API URL
+	if err != nil {
+		return fmt.Errorf("failed to call %s %s: %w", req.Method, path, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
@@ -159,7 +186,7 @@ func (c *Client) send(
 		return nil
 	}
 	if err = json.NewDecoder(io.LimitReader(resp.Body, maxAnswer)).Decode(out); err != nil {
-		return fmt.Errorf("failed to decode the answer of %s %s: %w", method, path, err)
+		return fmt.Errorf("failed to decode the answer of %s %s: %w", req.Method, path, err)
 	}
 	return nil
 }

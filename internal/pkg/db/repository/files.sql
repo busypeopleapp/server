@@ -101,6 +101,31 @@ WHERE status = 'pending' AND created_at < $1
 ORDER BY created_at
 LIMIT $2;
 
+-- name: SelectUnattachedBotFiles :many
+--
+-- Chat files with their content that no message has, uploaded before
+-- @uploaded_before by a bot, or by an account since deleted. Those of people
+-- are left out: they may be in a message still being written.
+--
+SELECT f.* FROM files f
+LEFT JOIN users u ON u.id = f.uploader
+WHERE f.chat IS NOT NULL
+  AND f.chat_message IS NULL
+  AND f.status = 'ready'
+  AND f.uploaded_at < sqlc.arg(uploaded_before)::TIMESTAMPTZ
+  AND (u.id IS NULL OR u.kind = 'bot')
+ORDER BY f.uploaded_at
+LIMIT sqlc.arg(max_rows)::INTEGER;
+
+-- name: LockUnattachedChatFile :execrows
+--
+-- Locks a chat file no message has, so that none takes it until the end of
+-- the transaction. No row: a message took it, or it is gone.
+--
+SELECT 1 FROM files
+WHERE id = $1 AND chat IS NOT NULL AND chat_message IS NULL
+FOR UPDATE;
+
 -- name: SelectWorkspaceFileIDs :many
 --
 -- Files of a workspace, whatever their status, for the purge of a deleted

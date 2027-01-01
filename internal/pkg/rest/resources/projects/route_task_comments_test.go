@@ -12,6 +12,7 @@ import (
 
 	"busypeople.tech/server/internal/pkg/db/repository"
 	docsModule "busypeople.tech/server/internal/pkg/documents"
+	"busypeople.tech/server/internal/pkg/integrations"
 	projectsPkg "busypeople.tech/server/internal/pkg/projects"
 	"busypeople.tech/server/internal/pkg/rest/middlewares/workspace"
 	"busypeople.tech/server/internal/pkg/rest/resources/projects"
@@ -313,6 +314,22 @@ func Test_Resource_TaskComments(t *testing.T) {
 			requireRestError(t, err, resterrors.Forbidden)
 		})
 	}
+
+	t.Run("an integration deletes its own comments only, even as a project admin", func(t *testing.T) {
+		ctx := integrations.WithAccess(t.Context(), integrations.Access{})
+		remove := func(author types.IDV7) error {
+			r, m, in := setup(t, commentCaller{member: true, projectAdmin: true})
+			c := comment(author)
+			m.documents.On("TaskComment", mock.Anything, task, c.ID).Return(c, nil).Once()
+			m.documents.On("DeleteComment", mock.Anything, wsID, c).Return(nil).Maybe()
+			_, err := r.HandleDeleteTaskComment(ctx, projects.TaskCommentInput{
+				AuthenticatedWorkspaceUser: in, ID: pid, TaskID: tid, CommentID: c.ID,
+			})
+			return err
+		}
+		require.NoError(t, remove(uid))
+		requireRestError(t, remove(types.NewIDV7Random()), resterrors.Forbidden)
+	})
 
 	t.Run("reactions are added and removed; a wrong emoji is a 422, too many a 409", func(t *testing.T) {
 		r, m, in := setup(t, commentCaller{member: true})

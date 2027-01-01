@@ -2,6 +2,7 @@ package chats_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/pashagolub/pgxmock/v6"
@@ -18,13 +19,24 @@ import (
 	"busypeople.tech/server/testhelpers"
 )
 
-var attachColumns = []string{"id", "workspace", "chat", "chat_message", "uploader", "status", "mime_type", "size_bytes"}
+var attachColumns = []string{
+	"id",
+	"workspace",
+	"chat",
+	"chat_message",
+	"removed_at",
+	"uploader",
+	"status",
+	"mime_type",
+	"size_bytes",
+}
 
 // attachRow is a file row as the attachment check reads it.
 type attachRow struct {
 	id, ws, chat types.IDV7
 	uploader     types.IDV7
 	message      *types.IDV7
+	removed      bool
 	status       repository.FileStatus
 	mime         string
 	size         int64
@@ -35,7 +47,11 @@ func (a attachRow) values() []any {
 	if status == "" {
 		status = repository.FileStatusReady
 	}
-	return []any{a.id, a.ws, types.NewNullIDV7FromIDV7(&a.chat), types.NewNullIDV7FromIDV7(a.message),
+	var removed pgtype.Timestamptz
+	if a.removed {
+		removed = db.FromTime(time.Now())
+	}
+	return []any{a.id, a.ws, types.NewNullIDV7FromIDV7(&a.chat), types.NewNullIDV7FromIDV7(a.message), removed,
 		types.NewNullIDV7FromIDV7(&a.uploader), status, a.mime, a.size}
 }
 

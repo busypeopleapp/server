@@ -109,8 +109,22 @@ type Message struct {
 	EditedAt  *time.Time `json:"edited_at,omitempty"`
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	CreatedAt time.Time  `json:"created_at"`
+	// Files are the files under the text, in their order.
+	Files []MessageFile `json:"files,omitempty"`
 	// Payload is what the message carries besides its text; nil for most.
 	Payload *MessagePayload `json:"payload,omitempty"`
+}
+
+// MessageFile is a file of a message.
+type MessageFile struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	MimeType string `json:"mime_type"`
+	// Size is in bytes.
+	Size int64 `json:"size"`
+	// Width and Height are those of an image, in pixels; 0 when unknown.
+	Width  int `json:"width,omitempty"`
+	Height int `json:"height,omitempty"`
 }
 
 // MessagePayload is what a message carries besides its text. Only the

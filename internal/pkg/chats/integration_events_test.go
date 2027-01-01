@@ -137,8 +137,10 @@ func TestInstance_EditMessage_mentions(t *testing.T) {
 			WillReturnRows(testMessage{
 				ws: ws, id: id, chat: c.id, seq: 3, author: &me, body: old, mentions: []types.IDV7{before},
 			}.rows(m.write))
+		expectAttachments(m.write, ws)
 		m.write.ExpectExec("-- name: InsertChatMessageEdit").
-			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{before}, []byte(nil), types.NewNullIDV7FromIDV7(&me)).
+			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{before}, []byte(nil), []byte("[]"),
+				types.NewNullIDV7FromIDV7(&me)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		m.write.ExpectQuery("-- name: SelectChatMembersAmong").WithArgs(ws, c.id, []types.IDV7{before, bot}).
 			WillReturnRows(m.write.NewRows([]string{"user"}).AddRow(before).AddRow(bot))
@@ -147,6 +149,7 @@ func TestInstance_EditMessage_mentions(t *testing.T) {
 			WillReturnRows(testMessage{
 				ws: ws, id: id, chat: c.id, seq: 3, author: &me, body: body, mentions: []types.IDV7{before, bot},
 			}.rows(m.write))
+		expectAttachments(m.write, ws)
 		expectMessageEvent(m, c, 11, chats.EventMessageUpdated, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 1)

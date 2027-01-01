@@ -100,6 +100,10 @@ func (f *File) UploadedAt() *time.Time {
 // picture routes.
 func (f *File) ProfilePicture() bool { return f.data.ProfilePicture }
 
+// Removed tells whether an edit took the chat file out of its message
+// ([File.ChatMessage]): the chat's members no longer read it.
+func (f *File) Removed() bool { return f.data.RemovedAt.Valid }
+
 // Emoji tells whether the file is a custom emoji's image, readable by the
 // workspace's members and changed only through the emoji routes.
 func (f *File) Emoji() bool { return f.data.Emoji }

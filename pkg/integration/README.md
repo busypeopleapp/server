@@ -180,37 +180,42 @@ Each `Client` gets its access tokens from the installation's `token_url` (`grant
 
 `bot.Client(ctx, installation)`, or `e.Client()` in a handler, calls the API as the installation's bot. `Do(ctx, method, path, in, out)` calls any route open to integrations (the server's OpenAPI spec gives each one's `x-integration-scope`), with `in` as the JSON body and the answer decoded into `out`. The typed calls cover the common ones:
 
-| Method                                          | Route                                                                                              | Scope         |
-|-------------------------------------------------|----------------------------------------------------------------------------------------------------|---------------|
-| `PostMessage`                                   | `POST /chats/{id}/messages` (makes the message's UUIDv7 id when empty)                             | `chats:write` |
-| `EditMessage`                                   | `PATCH /chats/{id}/messages/{message}` (the text, the [actions](#actions) or both)                 | `chats:write` |
-| `OpenDirectChat`                                | `POST /chats/direct` (creates the chat the first time)                                             | `chats:write` |
-| `OpenTopic`                                     | `POST /chats/topics` (a task's chat, created the first time). Needs `tasks:read` too               | `chats:write` |
-| `CommentTask`                                   | `POST /projects/{id}/tasks/{task}/threads[/{thread}/comments]`                                     | `tasks:write` |
-| `CommentPage`                                   | `POST /documents/{id}/threads[/{thread}/comments]`                                                 | `pages:write` |
-| `IntegrationFolder`                             | `GET /documents/integration-folder`                                                                | `pages:read`  |
-| `CreateFolder`, `CreatePage`                    | `POST /documents/folders`, `POST /documents`                                                       | `pages:write` |
-| `PageAccess`, `SetPageAccess`                   | `GET`, `PUT /documents/{id}/access`                                                                | `pages:write` |
-| `FolderAccess`, `SetFolderAccess`               | `GET`, `PUT /documents/folders/{id}/access`                                                        | `pages:write` |
-| `LatestPageVersion`                             | `GET /documents/{id}/versions` (the first one)                                                     | `pages:read`  |
-| `SavePageLive`, `SavePage`                      | `PUT /documents/{id}/live`, `POST /documents/{id}/versions` (see [Pages](#pages))                  | `pages:write` |
-| `ListCalls`, `GetCall`, `JoinCall`, `LeaveCall` | `GET /calls/bots`, `GET /calls/bots/{id}`, `POST .../join`, `POST .../leave` (see [Calls](#calls)) | `calls:read`  |
-| `RefuseCall`                                    | `POST /calls/bots/{id}/refuse` (tells who invited the bot, with a reason)                          | `calls:read`  |
-| `GetTask`, `GetTaskByNumber`                    | `GET /projects/{id}/tasks/{task}`, `GET /projects/tasks/by_number/{number}`                        | `tasks:read`  |
-| `ListTasks`                                     | `GET /projects/{id}/tasks` (filters, order, `Range`)                                               | `tasks:read`  |
-| `CreateTask`, `UpdateTask`                      | `POST /projects/{id}/tasks`, `PATCH /projects/{id}/tasks/{task}`                                   | `tasks:write` |
-| `CompleteTask`, `CloseTask`, `ReopenTask`       | `PUT /projects/{id}/tasks/{task}/completed`, `PUT .../closed`                                      | `tasks:write` |
-| `ArchiveTask`, `UnarchiveTask`                  | `PUT /projects/{id}/tasks/{task}/archived`                                                         | `tasks:write` |
-| `MoveTask`                                      | `PUT /projects/{id}/tasks/{task}/position` (the order, the status, the parent)                     | `tasks:write` |
-| `ListProjects`                                  | `GET /projects/my` (the bot's)                                                                     | `tasks:read`  |
-| `ListTaskStatuses`, `ListTaskLabels`            | `GET /projects/{id}/task-statuses`, `GET /projects/{id}/labels`                                    | `tasks:read`  |
-| `ListMilestones`                                | `GET /projects/{id}/milestones`                                                                    | `tasks:read`  |
-| `GetMember`                                     | `GET /workspaces/members/{user}`                                                                   | none          |
-| `GetMembers`                                    | `GET /workspaces/members_batch` (50 at most)                                                       | none          |
-| `ListMembers`                                   | `GET /workspaces/members` (`text`, `kind`, `Range`)                                                | none          |
-| `Me`                                            | The bot's own member                                                                               | none          |
-| `ExchangeSettings`                              | `POST /integrations/settings/exchange` (see [Settings](#settings))                                 | none          |
-| `RealtimeTicket`                                | `POST /realtime/tickets`                                                                           | none          |
+| Method                                          | Route                                                                                              | Scope                        |
+|-------------------------------------------------|----------------------------------------------------------------------------------------------------|------------------------------|
+| `PostMessage`                                   | `POST /chats/{id}/messages` (makes the message's UUIDv7 id when empty)                             | `chats:write`                |
+| `EditMessage`                                   | `PATCH /chats/{id}/messages/{message}` (the text, the [actions](#actions), the [files](#files))    | `chats:write`                |
+| `UploadFile`                                    | `POST /files`, `PUT /files/{id}/content` (see [Files](#files)). Needs `chats:write` too for a chat | `files:write`                |
+| `DeleteFile`                                    | `DELETE /files/{id}` (the bot's)                                                                   | `files:write`                |
+| `OpenDirectChat`                                | `POST /chats/direct` (creates the chat the first time)                                             | `chats:write`                |
+| `OpenTopic`                                     | `POST /chats/topics` (a task's chat, created the first time). Needs `tasks:read` too               | `chats:write`                |
+| `CommentTask`                                   | `POST /projects/{id}/tasks/{task}/threads[/{thread}/comments]`                                     | `tasks:write`                |
+| `CommentPage`                                   | `POST /documents/{id}/threads[/{thread}/comments]`                                                 | `pages:write`                |
+| `CreateTaskComment`, `CreatePageComment`        | The same routes, with images. These need `files:read` too                                          | `tasks:write`, `pages:write` |
+| `EditTaskComment`, `EditPageComment`            | `PATCH .../comments/{comment}` (the bot's)                                                         | `tasks:write`, `pages:write` |
+| `DeleteTaskComment`, `DeletePageComment`        | `DELETE .../comments/{comment}` (the bot's)                                                        | `tasks:write`, `pages:write` |
+| `IntegrationFolder`                             | `GET /documents/integration-folder`                                                                | `pages:read`                 |
+| `CreateFolder`, `CreatePage`                    | `POST /documents/folders`, `POST /documents`                                                       | `pages:write`                |
+| `PageAccess`, `SetPageAccess`                   | `GET`, `PUT /documents/{id}/access`                                                                | `pages:write`                |
+| `FolderAccess`, `SetFolderAccess`               | `GET`, `PUT /documents/folders/{id}/access`                                                        | `pages:write`                |
+| `LatestPageVersion`                             | `GET /documents/{id}/versions` (the first one)                                                     | `pages:read`                 |
+| `SavePageLive`, `SavePage`                      | `PUT /documents/{id}/live`, `POST /documents/{id}/versions` (see [Pages](#pages))                  | `pages:write`                |
+| `ListCalls`, `GetCall`, `JoinCall`, `LeaveCall` | `GET /calls/bots`, `GET /calls/bots/{id}`, `POST .../join`, `POST .../leave` (see [Calls](#calls)) | `calls:read`                 |
+| `RefuseCall`                                    | `POST /calls/bots/{id}/refuse` (tells who invited the bot, with a reason)                          | `calls:read`                 |
+| `GetTask`, `GetTaskByNumber`                    | `GET /projects/{id}/tasks/{task}`, `GET /projects/tasks/by_number/{number}`                        | `tasks:read`                 |
+| `ListTasks`                                     | `GET /projects/{id}/tasks` (filters, order, `Range`)                                               | `tasks:read`                 |
+| `CreateTask`, `UpdateTask`                      | `POST /projects/{id}/tasks`, `PATCH /projects/{id}/tasks/{task}`                                   | `tasks:write`                |
+| `CompleteTask`, `CloseTask`, `ReopenTask`       | `PUT /projects/{id}/tasks/{task}/completed`, `PUT .../closed`                                      | `tasks:write`                |
+| `ArchiveTask`, `UnarchiveTask`                  | `PUT /projects/{id}/tasks/{task}/archived`                                                         | `tasks:write`                |
+| `MoveTask`                                      | `PUT /projects/{id}/tasks/{task}/position` (the order, the status, the parent)                     | `tasks:write`                |
+| `ListProjects`                                  | `GET /projects/my` (the bot's)                                                                     | `tasks:read`                 |
+| `ListTaskStatuses`, `ListTaskLabels`            | `GET /projects/{id}/task-statuses`, `GET /projects/{id}/labels`                                    | `tasks:read`                 |
+| `ListMilestones`                                | `GET /projects/{id}/milestones`                                                                    | `tasks:read`                 |
+| `GetMember`                                     | `GET /workspaces/members/{user}`                                                                   | none                         |
+| `GetMembers`                                    | `GET /workspaces/members_batch` (50 at most)                                                       | none                         |
+| `ListMembers`                                   | `GET /workspaces/members` (`text`, `kind`, `Range`)                                                | none                         |
+| `Me`                                            | The bot's own member                                                                               | none                         |
+| `ExchangeSettings`                              | `POST /integrations/settings/exchange` (see [Settings](#settings))                                 | none                         |
+| `RealtimeTicket`                                | `POST /realtime/tickets`                                                                           | none                         |
 
 A `Member` tells how to write to them, without any scope: `EffectiveLocale` is their language (`fr_FR`), else the workspace's default, else `en_US`; `EffectiveTimeZone` is the time zone of their profile (`Europe/Paris`), else the workspace's, else `UTC`. `TimeZone` is their profile's alone, `nil` when they never set one. Both effective fields are empty from a server too old to send them: write in English then, with `TimeZone`, else UTC.
 
@@ -230,21 +235,27 @@ task, err = c.CompleteTask(ctx, project, task.ID, false) // Without its sub-task
 - **Deleting:** integrations cannot delete tasks: archive them.
 - **Events:** the tasks they carry have no `DescriptionDocument` nor `Labels`: read them with `GetTask`.
 
-Comments are ProseMirror documents: `CommentDoc` makes one from plain text (paragraphs, line breaks, `<@user id>` mentions), as `CommentTask` and `CommentPage` do. Messages take Markdown.
+Comments are ProseMirror documents: `CommentDoc` makes one from plain text (paragraphs, line breaks, `<@user id>` mentions), as `CommentTask` and `CommentPage` do; `CreateTaskComment` and `CreatePageComment` add [images](#in-a-comment). Messages take Markdown.
 
-An error answer is an `*APIError` (`Status`, `Type`, `Message`, `Details`, `Fields`, `RetryAfter`), matching with `errors.Is`:
+An error answer is an `*APIError` (`Status`, `Type`, `Message`, `Details`, `Fields`, `Data`, `RetryAfter`), matching with `errors.Is`:
 
-| Answer                     | Matches                | Notes                                                                     |
-|----------------------------|------------------------|---------------------------------------------------------------------------|
-| `403 IntegrationScope`     | `ErrScope`             | `MissingScope()` names the scope; none for a route closed to integrations |
-| `403 IntegrationsOff`      | `ErrUnavailable`       | A switch is off (instance, plan or workspace): nothing is lost meanwhile  |
-| `429 RateLimit`            | `ErrRateLimited`       | `RetryAfter`; `WithRateLimitRetries(n, maxWait)` waits and tries again    |
-| `401 BadAuthentication`    | `ErrUnauthorized`      | After the renewed token was refused too                                   |
-| `404`                      | `ErrNotFound`          | Nothing there, or nothing the bot sees                                    |
-| `501 NoRealtime`           | `ErrNoRealtime`        | The server has no WebSocket (no cache store)                              |
-| `409 PageChanged`          | `ErrPageChanged`       | Someone saved another version of the page since                           |
-| `409 PageLiveEdited`       | `ErrPageLiveEdited`    | Members edit the page, or another integration writes it live              |
-| `410 BotInvitationExpired` | `ErrInvitationExpired` | The bot joined a call over 1 minute after its invitation                  |
+| Answer                     | Matches                | Notes                                                                                           |
+|----------------------------|------------------------|-------------------------------------------------------------------------------------------------|
+| `403 IntegrationScope`     | `ErrScope`             | `MissingScope()` names the scope; none for a route closed to integrations                       |
+| `403 IntegrationsOff`      | `ErrUnavailable`       | A switch is off (instance, plan or workspace): nothing is lost meanwhile                        |
+| `429 RateLimit`            | `ErrRateLimited`       | `RetryAfter`; `WithRateLimitRetries(n, maxWait)` waits and tries again                          |
+| `401 BadAuthentication`    | `ErrUnauthorized`      | After the renewed token was refused too                                                         |
+| `404`                      | `ErrNotFound`          | Nothing there, or nothing the bot sees                                                          |
+| `501 NoRealtime`           | `ErrNoRealtime`        | The server has no WebSocket (no cache store)                                                    |
+| `409 PageChanged`          | `ErrPageChanged`       | Someone saved another version of the page since                                                 |
+| `409 PageLiveEdited`       | `ErrPageLiveEdited`    | Members edit the page, or another integration writes it live                                    |
+| `410 BotInvitationExpired` | `ErrInvitationExpired` | The bot joined a call over 1 minute after its invitation                                        |
+| `413 PayloadTooLarge`      | `ErrFileTooLarge`      | The file is larger than the server takes                                                        |
+| `403 PlanQuota`            | `ErrQuota`             | For a file, the workspace's storage is full                                                     |
+| `415 UnsupportedMediaType` | `ErrFileType`          | The server refuses this media type, or the content is something else                            |
+| `503 NoStorage`            | `ErrNoStorage`         | The workspace has nowhere to store files                                                        |
+| `422 InvalidRequest`       | `ErrInvalidFile`       | A file cannot be used there: `InvalidFiles()` names it. For messages, tasks, pages and comments |
+| `422 InvalidRequest`       | `ErrTooManyFiles`      | More files than a message takes: `MaxFiles()`                                                   |
 
 The typed subset is written by hand rather than generated from the OpenAPI spec: a generated client of every route open to integrations would bring a code generator's runtime and thousands of lines for routes most integrations never call, while `Do` reaches all of them.
 
@@ -390,6 +401,85 @@ bot.OnForm("refuse", func(ctx context.Context, e *integration.FormEvent) error {
 - **`Once` may be enough:** the server disables the button and shows who used it, without an edit. It stays used when you give it again with the same key; give it another key to make it work again.
 - **Only the text changes** with a `Body` and no `Actions`.
 - A server older than `Disabled` refuses it (`APIError`, 422): remove the button instead. An older app does not show it.
+
+## Files
+
+`UploadFile` registers a file and sends its content in one call, streamed from an `io.Reader`. The server checks the name, the media type, the size and the storage quota before any content is sent.
+
+```go
+report, err := os.Open("report.pdf")
+// ...
+info, err := report.Stat()
+// ...
+f, err := c.UploadFile(ctx, integration.NewFile{
+	Name: "report.pdf", MimeType: "application/pdf", Size: info.Size(), Chat: chat,
+}, report)
+if errors.Is(err, integration.ErrScope) || errors.Is(err, integration.ErrFileTooLarge) ||
+	errors.Is(err, integration.ErrQuota) || errors.Is(err, integration.ErrFileType) ||
+	errors.Is(err, integration.ErrNoStorage) {
+	// The server does not take it: name the file in the text instead.
+}
+```
+
+- **Who reads it:** with `Chat`, those who read that chat. Without, it is a file of the workspace, for a description, a page or a comment: **every member can read it**, even when the project or the page is restricted.
+- **After an error**, nothing is left: the file registered is deleted.
+- **Time:** only `ctx` limits an upload, not the timeout of the HTTP client.
+- **Again:** after a rate limit or an expired token, the content is sent again by itself when it is an `io.Seeker`.
+- **Deleting:** files count in the workspace's storage. Delete those no longer used with `DeleteFile`. The server only deletes the ones uploaded for a chat that are in no message after 24 hours.
+
+### In a message
+
+```go
+msg, err := c.PostMessage(ctx, chat, integration.NewMessage{Body: "The report", Files: []string{f.ID}})
+
+// The new list replaces the files, in its order; nil keeps them, an empty list removes them.
+msg, err = c.EditMessage(ctx, chat, msg.ID, integration.MessageEdit{Files: []string{second.ID, f.ID}})
+msg, err = c.EditMessage(ctx, chat, msg.ID, integration.MessageEdit{Body: "No report today", Files: []string{}})
+err = c.DeleteFile(ctx, f.ID) // Once no message shows it.
+```
+
+- **Which files:** those the bot uploaded for this chat, in no other message. `ErrInvalidFile` tells another was given, and `APIError.InvalidFiles()` which ones.
+- **How many:** `ErrTooManyFiles` tells there are more than the workspace allows, and `APIError.MaxFiles()` how many it does.
+- **A text or files:** a message left with neither is refused.
+- **Posting again** with the same `ID` answers the message stored. When a message is refused, its files can go in another one.
+- **A file removed** is no longer shown nor read by the members, but it still exists: its uploader and those who read the edit history still see it. Give it back to the same message, or delete it.
+- **An older server** does not change the files: `ErrFilesNotChanged`, once the rest of the edit is made. It refuses an edit of the files alone.
+
+### In a description or a page
+
+`ImageMarkdown` and `AttachmentMarkdown` write the Markdown of a file uploaded without a chat, its name escaped, in a paragraph of its own:
+
+```go
+image, err := c.UploadFile(ctx, integration.NewFile{Name: "page.png", MimeType: "image/png", Size: size}, screenshot)
+task, err := c.CreateTask(ctx, project, integration.NewTask{
+	Name: "Fix the page",
+	Description: "It looks broken:" + integration.ImageMarkdown(image.ID, "The broken page") +
+		"The logs:" + integration.AttachmentMarkdown(logs.ID, logs.Name),
+})
+if apiErr, ok := errors.AsType[*integration.APIError](err); ok && errors.Is(err, integration.ErrInvalidFile) {
+	log.Printf("not shown: %v", apiErr.InvalidFiles())
+}
+```
+
+- `SavePage` and `SavePageLive` take them too, for a page or a task's `DescriptionDocument`. A file that cannot be shown refuses the whole save.
+- **Scope:** `files:read` (included in `files:write`) to add a file. Those already there stay without it.
+- **Text from elsewhere**, such as an email, may hold a link to a file: alone in its paragraph, it counts as one, and the task or page is refused if the file cannot be shown. Break these links before copying such a text: `strings.ReplaceAll(text, "file:", "file :")`.
+
+### In a comment
+
+```go
+comment, err := c.CreateTaskComment(ctx, project, task, thread, integration.CommentBody{
+	Text:   "Fixed, <@" + alice + ">",
+	Images: []integration.CommentImage{{File: image.ID, Alt: "The page, fixed"}},
+})
+comment, err = c.EditTaskComment(ctx, project, task, comment.ID, integration.CommentBody{Text: "Fixed"})
+err = c.DeleteTaskComment(ctx, project, task, comment.ID)
+```
+
+- `CreatePageComment`, `EditPageComment` and `DeletePageComment` do the same on a page.
+- An empty `thread` opens a new one. Images need no text, and go under it.
+- **An edit replaces everything:** give again the images to keep. The files of those left out stay, until `DeleteFile`.
+- A bot only edits and deletes its own comments, whatever its role in the project. Comments take images, not attachments.
 
 ## Forms
 
@@ -575,7 +665,7 @@ With an [address check](#addresses), a refused address only matters when nothing
 
 ## Tests
 
-Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SetupRequest` (the setup posted by the server, without a browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `EmitMessageAction` (someone uses a callback of a message posted), `OpenForm`, `SubmitForm`, `CancelForm`, `TimeOutForm` and `Form` (someone fills in a form of a message posted), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddProject`, `AddTaskStatus`, `AddTaskLabel`, `AddMilestone` and `AddTask` (the projects, and what their tasks may have), `Tasks` and `TaskDescription` (the tasks as they are now), `Topic` (the topic a bot opened for a task), `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`, `SetCallICEServers` (the STUN and TURN servers of the next calls). Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
+Package `integrationtest` fakes the server over TLS: `NewServer()`, then `AddInstallation`, `SetupRedirect` (the admin's browser), `SetupRequest` (the setup posted by the server, without a browser), `SettingsRedirect` (the browser of the admin given, opening the settings; `RevokeAdmin` and `ExpireSettings` make its exchange fail), `EmitMessageAction` (someone uses a callback of a message posted), `OpenForm`, `SubmitForm`, `CancelForm`, `TimeOutForm` and `Form` (someone fills in a form of a message posted), `AddMember` (in English and UTC, until `SetMemberLocale` and `SetMemberTimeZone`), `AddProject`, `AddTaskStatus`, `AddTaskLabel`, `AddMilestone` and `AddTask` (the projects, and what their tasks may have), `Tasks` and `TaskDescription` (the tasks as they are now), `Topic` (the topic a bot opened for a task), `SetFileRules` (the size, types, quota and number of files accepted, or no storage), `AddFile` (a file someone else uploaded), `Files`, `MessageFiles` and `Comments` (the files, those of a message and the comments, as they are now), `Emit` and `EmitMessageMention` (an event stored and sent to the open sockets), `Deliver` (a webhook signed as the server signs), `Posted` (what the bots wrote), and failures: `ExpireTokens`, `RateLimit`, `SetOff`, `RotateSecret`, `CloseSockets`. For pages: `Pages`, `EditPage` and `SetPageEdited` (a member writes). For calls: `InviteToCall`, `AnswerCall`, `EndCall`, `RemoveFromCall`, `ExpireInvitation`, `CallJoins`, `CallRefused`, `SetCallICEServers` (the STUN and TURN servers of the next calls). Give the bot its client: `integration.WithHTTPClient(fake.Client())`. The SDK's own tests run the examples' bot through it, by webhook and over the WebSocket, and share a signature test vector with the server's `integrations.SignWebhook` test, so both sides keep signing alike.
 
 Package `integrationtest/calltest` adds the media server of the calls, with real WebRTC audio: its WebSocket is on the loopback address, the audio on the machine's own addresses, so a bot with an [address check](#addresses) must accept both. `SetCandidates` gives the bots other addresses for the audio. It is a package of its own, to compile the WebRTC library only where it is needed:
 

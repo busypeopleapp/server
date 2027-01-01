@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 10:04+0100\n"
+"POT-Creation-Date: 2026-12-31 19:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Locale: Nobody <nobody@nomail.com>\n"
 "Language-Team: LANGUAGE <i18n@busypeople.email>\n"
@@ -148,7 +148,7 @@ msgid "A project group with this name or slug already exists in the workspace"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:194
-#: internal/pkg/rest/resources/chats/inputs.go:463
+#: internal/pkg/rest/resources/chats/inputs.go:464
 msgid "A project the call is about, told to the bot when it sees it (project_hidden otherwise); the caller must see it"
 msgstr ""
 
@@ -216,7 +216,7 @@ msgstr ""
 msgid "A storage with this name already exists"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:192
+#: internal/pkg/rest/resources/projects/route_task_comments.go:197
 msgid "A sub-task's threads are its own. Deleted replies are left out; a deleted first comment stays as a placeholder while replies remain."
 msgstr ""
 
@@ -456,11 +456,11 @@ msgstr ""
 msgid "Adds the authenticator app once a code it shows matches. The session then counts as having passed a second factor, which lifts a restriction to adding one. The user's first factor comes with recovery codes, shown once. Needs a recent sign-in"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:260
+#: internal/pkg/rest/resources/projects/route_task_comments.go:265
 msgid "Adds the caller's reaction, one Unicode emoji or :shortcode: of a custom emoji of the workspace (50 distinct ones per comment at most); reacting twice does nothing."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:235
+#: internal/pkg/rest/resources/documents/route_comments.go:244
 msgid "Adds the caller's reaction, one Unicode emoji or :shortcode: of a custom emoji of the workspace (50 distinct ones per comment at most); reacting twice does nothing. Needs the comment level."
 msgstr ""
 
@@ -765,7 +765,7 @@ msgid "Assigned storage identifier (set at creation or via the late-assignment P
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:165
-msgid "Attachments, in order; read them through the file routes"
+msgid "Attachments, in order; read them through the file routes. The answer of an edit always has them, even none"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/outputs.go:450
@@ -957,7 +957,7 @@ msgstr ""
 msgid "Calls over the last 30 days"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:499
+#: internal/pkg/rest/resources/chats/inputs.go:500
 msgid "Calls to skip"
 msgstr ""
 
@@ -1125,7 +1125,7 @@ msgstr ""
 msgid "Changes the session user's own preferences: their IANA time zone (null to use the device's), and their locale, the language of what the server writes for them (emails, .ics feeds and CalDAV). Fields left out are kept. Other tabs follow through the user.updated realtime frame, which carries both."
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:182
+#: internal/pkg/rest/resources/chats/route_messages.go:191
 msgid "Changes the text of the caller's own message, or the buttons of a bot's; the previous version is kept in its edit history"
 msgstr ""
 
@@ -1272,8 +1272,8 @@ msgstr ""
 msgid "Color, #rrggbb; empty clears it"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:222
-#: internal/pkg/rest/resources/projects/route_task_comments.go:241
+#: internal/pkg/rest/resources/documents/route_comments.go:227
+#: internal/pkg/rest/resources/projects/route_task_comments.go:246
 msgid "Comment deleted"
 msgstr ""
 
@@ -1298,7 +1298,7 @@ msgstr ""
 msgid "Commit stored"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:459
+#: internal/pkg/rest/resources/chats/outputs.go:473
 msgid "Commits, oldest first"
 msgstr ""
 
@@ -1314,7 +1314,7 @@ msgstr ""
 msgid "Confirms it is the user of the session with their password (their directory password for a session opened with an LDAP identity provider), a code of their authenticator app, a security key (ceremony and assertion, from POST /sessions/reauth/options), or a sign-in at a provider linked to the account (signin_code, from the callback of POST /auth/{provider}/link with intent reauth). The session then counts as a recent sign-in for five minutes: changes to the second factors need one (RecentAuthRequired otherwise). In a desktop, mobile or command line app, code and code_verifier hand over a confirmation made in the browser: code is the one-time code of POST /sessions/app with intent reauth, code_verifier the verifier of its PKCE challenge. The code must be the same user's, in the same workspace, and works once, a refused one included (BadAuthentication); the session then counts as a recent sign-in from when the browser confirmed, for the rest of its five minutes"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:231
+#: internal/pkg/rest/resources/documents/route_comments.go:240
 msgid "Conflict: the comment already has 50 distinct emoji"
 msgstr ""
 
@@ -1734,15 +1734,15 @@ msgstr ""
 msgid "Delete a chat"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:200
+#: internal/pkg/rest/resources/chats/route_messages.go:209
 msgid "Delete a chat message"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:223
+#: internal/pkg/rest/resources/documents/route_comments.go:228
 msgid "Delete a comment"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:244
+#: internal/pkg/rest/resources/projects/route_task_comments.go:249
 msgid "Delete a comment of a task"
 msgstr ""
 
@@ -2099,15 +2099,15 @@ msgstr ""
 msgid "Ed25519 signature of the credential by the caller's signing key (base64)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:181
+#: internal/pkg/rest/resources/chats/route_messages.go:190
 msgid "Edit a chat message"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:217
+#: internal/pkg/rest/resources/documents/route_comments.go:222
 msgid "Edit a comment"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:234
+#: internal/pkg/rest/resources/projects/route_task_comments.go:239
 msgid "Edit a comment of a task"
 msgstr ""
 
@@ -2147,11 +2147,11 @@ msgstr ""
 msgid "Email addresses of people who are not members of the workspace, ignoring case; 20 at most"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:444
+#: internal/pkg/rest/resources/chats/inputs.go:445
 msgid "Email addresses of people who are not members of the workspace, ignoring case; 5 at most in the call"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:418
+#: internal/pkg/rest/resources/chats/inputs.go:419
 msgid "Emails about unread messages: batched (a little after they arrive, at most hourly, when not online), daily (one digest a day) or off"
 msgstr ""
 
@@ -2191,7 +2191,7 @@ msgstr ""
 msgid "Encrypted message (base64), the only content private chats take: no body, files or poll then"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:311
+#: internal/pkg/rest/resources/chats/outputs.go:312
 msgid "Encrypted version (base64), in private chats"
 msgstr ""
 
@@ -2298,15 +2298,15 @@ msgstr ""
 msgid "Epoch of a private chat's MLS group"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:280
+#: internal/pkg/rest/resources/chats/inputs.go:281
 msgid "Epoch the commit applies to: the chat's current one"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:450
+#: internal/pkg/rest/resources/chats/outputs.go:464
 msgid "Epoch the commit moved the group from"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:474
+#: internal/pkg/rest/resources/chats/outputs.go:488
 msgid "Epoch the device joins the group at"
 msgstr ""
 
@@ -2558,7 +2558,7 @@ msgstr ""
 msgid "First day, YYYY-MM-DD"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:296
+#: internal/pkg/rest/resources/chats/inputs.go:297
 msgid "First epoch"
 msgstr ""
 
@@ -2754,15 +2754,15 @@ msgstr ""
 msgid "Generation of a private chat's MLS group: it restarts, at epoch 0, when no active member is left to add devices"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:279
+#: internal/pkg/rest/resources/chats/inputs.go:280
 msgid "Generation of the group the commit applies to: the chat's current one (mls_generation)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:449
+#: internal/pkg/rest/resources/chats/outputs.go:463
 msgid "Generation of the group the commit belongs to"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:473
+#: internal/pkg/rest/resources/chats/outputs.go:487
 msgid "Generation of the group the device joins"
 msgstr ""
 
@@ -3186,7 +3186,7 @@ msgstr ""
 msgid "Health of the server: the worst of its checks (red: not ready)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:518
+#: internal/pkg/rest/resources/chats/outputs.go:532
 msgid "Height of the image, in pixels"
 msgstr ""
 
@@ -3394,12 +3394,12 @@ msgstr ""
 msgid "Identifier of the authorization request"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:521
-#: internal/pkg/rest/resources/chats/inputs.go:529
+#: internal/pkg/rest/resources/chats/inputs.go:522
+#: internal/pkg/rest/resources/chats/inputs.go:530
 msgid "Identifier of the background (its file's)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:513
+#: internal/pkg/rest/resources/chats/outputs.go:527
 msgid "Identifier of the background, its image file's: read it at /files/{id}/content"
 msgstr ""
 
@@ -3429,23 +3429,23 @@ msgstr ""
 msgid "Identifier of the calendar"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:435
-#: internal/pkg/rest/resources/chats/inputs.go:443
-#: internal/pkg/rest/resources/chats/inputs.go:452
-#: internal/pkg/rest/resources/chats/inputs.go:461
-#: internal/pkg/rest/resources/chats/inputs.go:471
-#: internal/pkg/rest/resources/chats/inputs.go:480
-#: internal/pkg/rest/resources/chats/inputs.go:490
+#: internal/pkg/rest/resources/chats/inputs.go:436
+#: internal/pkg/rest/resources/chats/inputs.go:444
+#: internal/pkg/rest/resources/chats/inputs.go:453
+#: internal/pkg/rest/resources/chats/inputs.go:462
+#: internal/pkg/rest/resources/chats/inputs.go:472
+#: internal/pkg/rest/resources/chats/inputs.go:481
+#: internal/pkg/rest/resources/chats/inputs.go:491
 msgid "Identifier of the call"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:175
 #: internal/pkg/rest/resources/calendars/inputs.go:184
-#: internal/pkg/rest/resources/chats/inputs.go:491
+#: internal/pkg/rest/resources/chats/inputs.go:492
 msgid "Identifier of the caller's device"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:427
+#: internal/pkg/rest/resources/chats/inputs.go:428
 msgid "Identifier of the caller's device, telling their devices apart"
 msgstr ""
 
@@ -3474,24 +3474,24 @@ msgstr ""
 #: internal/pkg/rest/resources/chats/inputs.go:217
 #: internal/pkg/rest/resources/chats/inputs.go:256
 #: internal/pkg/rest/resources/chats/inputs.go:264
-#: internal/pkg/rest/resources/chats/inputs.go:277
-#: internal/pkg/rest/resources/chats/inputs.go:295
-#: internal/pkg/rest/resources/chats/inputs.go:320
-#: internal/pkg/rest/resources/chats/inputs.go:330
-#: internal/pkg/rest/resources/chats/inputs.go:339
-#: internal/pkg/rest/resources/chats/inputs.go:347
-#: internal/pkg/rest/resources/chats/inputs.go:356
-#: internal/pkg/rest/resources/chats/inputs.go:394
-#: internal/pkg/rest/resources/chats/inputs.go:403
-#: internal/pkg/rest/resources/chats/inputs.go:425
-#: internal/pkg/rest/resources/chats/inputs.go:434
-#: internal/pkg/rest/resources/chats/inputs.go:442
-#: internal/pkg/rest/resources/chats/inputs.go:451
-#: internal/pkg/rest/resources/chats/inputs.go:460
-#: internal/pkg/rest/resources/chats/inputs.go:470
-#: internal/pkg/rest/resources/chats/inputs.go:479
-#: internal/pkg/rest/resources/chats/inputs.go:489
-#: internal/pkg/rest/resources/chats/inputs.go:498
+#: internal/pkg/rest/resources/chats/inputs.go:278
+#: internal/pkg/rest/resources/chats/inputs.go:296
+#: internal/pkg/rest/resources/chats/inputs.go:321
+#: internal/pkg/rest/resources/chats/inputs.go:331
+#: internal/pkg/rest/resources/chats/inputs.go:340
+#: internal/pkg/rest/resources/chats/inputs.go:348
+#: internal/pkg/rest/resources/chats/inputs.go:357
+#: internal/pkg/rest/resources/chats/inputs.go:395
+#: internal/pkg/rest/resources/chats/inputs.go:404
+#: internal/pkg/rest/resources/chats/inputs.go:426
+#: internal/pkg/rest/resources/chats/inputs.go:435
+#: internal/pkg/rest/resources/chats/inputs.go:443
+#: internal/pkg/rest/resources/chats/inputs.go:452
+#: internal/pkg/rest/resources/chats/inputs.go:461
+#: internal/pkg/rest/resources/chats/inputs.go:471
+#: internal/pkg/rest/resources/chats/inputs.go:480
+#: internal/pkg/rest/resources/chats/inputs.go:490
+#: internal/pkg/rest/resources/chats/inputs.go:499
 #: internal/pkg/rest/resources/chats/outputs.go:248
 msgid "Identifier of the chat"
 msgstr ""
@@ -3598,7 +3598,7 @@ msgstr ""
 #: internal/pkg/rest/resources/chats/inputs.go:226
 #: internal/pkg/rest/resources/chats/inputs.go:233
 #: internal/pkg/rest/resources/chats/inputs.go:243
-#: internal/pkg/rest/resources/chats/outputs.go:545
+#: internal/pkg/rest/resources/chats/outputs.go:559
 msgid "Identifier of the form"
 msgstr ""
 
@@ -3633,7 +3633,7 @@ msgstr ""
 msgid "Identifier of the identity provider"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:561
+#: internal/pkg/rest/resources/chats/outputs.go:575
 #: internal/pkg/rest/resources/workspaces/outputs.go:118
 #: internal/pkg/rest/resources/integrations/inputs.go:19
 #: internal/pkg/rest/resources/integrations/inputs.go:41
@@ -3658,7 +3658,7 @@ msgstr ""
 msgid "Identifier of the internal document holding the task's description"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:453
+#: internal/pkg/rest/resources/chats/inputs.go:454
 #: internal/pkg/rest/resources/documents/inputs.go:103
 #: internal/pkg/rest/resources/guests/inputs.go:21
 msgid "Identifier of the invitation"
@@ -3701,7 +3701,7 @@ msgstr ""
 #: internal/pkg/rest/resources/chats/inputs.go:218
 #: internal/pkg/rest/resources/chats/inputs.go:257
 #: internal/pkg/rest/resources/chats/inputs.go:265
-#: internal/pkg/rest/resources/chats/inputs.go:331
+#: internal/pkg/rest/resources/chats/inputs.go:332
 msgid "Identifier of the message"
 msgstr ""
 
@@ -3778,8 +3778,8 @@ msgstr ""
 msgid "Identifier of the plan on the instance"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:395
-#: internal/pkg/rest/resources/chats/inputs.go:404
+#: internal/pkg/rest/resources/chats/inputs.go:396
+#: internal/pkg/rest/resources/chats/inputs.go:405
 msgid "Identifier of the poll message"
 msgstr ""
 
@@ -3843,7 +3843,7 @@ msgstr ""
 msgid "Identifier of the project"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:207
+#: internal/pkg/rest/resterrors/errors.go:212
 #: internal/pkg/rest/resources/projectgroups/inputs.go:35
 #: internal/pkg/rest/resources/projectgroups/inputs.go:53
 #: internal/pkg/rest/resources/projectgroups/inputs.go:65
@@ -3943,8 +3943,8 @@ msgstr ""
 msgid "Identifier of the thread"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:321
-#: internal/pkg/rest/resources/chats/inputs.go:348
+#: internal/pkg/rest/resources/chats/inputs.go:322
+#: internal/pkg/rest/resources/chats/inputs.go:349
 msgid "Identifier of the thread root"
 msgstr ""
 
@@ -3989,8 +3989,8 @@ msgstr ""
 msgid "Identifier of the version"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:312
-#: internal/pkg/rest/resources/chats/outputs.go:470
+#: internal/pkg/rest/resources/chats/inputs.go:313
+#: internal/pkg/rest/resources/chats/outputs.go:484
 msgid "Identifier of the welcome"
 msgstr ""
 
@@ -4183,7 +4183,7 @@ msgstr ""
 msgid "Index of the option, to vote for it"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:405
+#: internal/pkg/rest/resources/chats/inputs.go:406
 msgid "Indexes of the chosen options; one unless the poll allows several"
 msgstr ""
 
@@ -4348,9 +4348,17 @@ msgstr ""
 msgid "Invalid workspace, unknown plan or invalid owner, or an owner whose email address is outside the workspace's allowed email domains"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:233
-#: internal/pkg/rest/resources/projects/route_task_comments.go:258
+#: internal/pkg/rest/resterrors/errors.go:200
+msgid "InvalidRequest, for a message with too many files: the most the workspace allows"
+msgstr ""
+
+#: internal/pkg/rest/resources/documents/route_comments.go:242
+#: internal/pkg/rest/resources/projects/route_task_comments.go:263
 msgid "InvalidRequest: emoji is not one emoji nor a live custom emoji"
+msgstr ""
+
+#: internal/pkg/rest/resterrors/errors.go:199
+msgid "InvalidRequest: the identifiers of the files that this message, page, description or comment cannot have"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/route_events.go:264
@@ -4484,8 +4492,12 @@ msgstr ""
 msgid "Its admins removed the integration: show the bot as removed"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:245
-msgid "Its author, a project admin or a workspace admin can. A thread whose comments are all deleted disappears."
+#: internal/pkg/rest/resources/documents/route_comments.go:229
+msgid "Its author can, with the comment level, and those who manage the page; an integration deletes its own only."
+msgstr ""
+
+#: internal/pkg/rest/resources/projects/route_task_comments.go:250
+msgid "Its author, a project admin or a workspace admin can; an integration deletes its own only. A thread whose comments are all deleted disappears."
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/outputs.go:471
@@ -4521,7 +4533,7 @@ msgstr ""
 msgid "Its manifest has no settings_url, or it is not set up yet"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:562
+#: internal/pkg/rest/resources/chats/outputs.go:576
 msgid "Its name"
 msgstr ""
 
@@ -4827,11 +4839,11 @@ msgstr ""
 msgid "Last change of the chat the member has read"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:340
+#: internal/pkg/rest/resources/chats/inputs.go:341
 msgid "Last change read; positions only move forward"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:357
+#: internal/pkg/rest/resources/chats/inputs.go:358
 msgid "Last change the client has"
 msgstr ""
 
@@ -4849,7 +4861,7 @@ msgstr ""
 msgid "Last name"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:349
+#: internal/pkg/rest/resources/chats/inputs.go:350
 msgid "Last reply read; positions only move forward"
 msgstr ""
 
@@ -4897,7 +4909,7 @@ msgstr ""
 msgid "Leaves a channel or a group; the last admin of a channel must name another admin first. Direct chats are hidden instead"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:201
+#: internal/pkg/rest/resources/chats/route_messages.go:210
 msgid "Leaves a tombstone in place of a message: authors delete their own, channel admins and workspace admins any. The content stays readable by workspace admins."
 msgstr ""
 
@@ -5124,7 +5136,7 @@ msgstr ""
 msgid "List chat members"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:151
+#: internal/pkg/rest/resources/chats/route_messages.go:160
 msgid "List chat messages"
 msgstr ""
 
@@ -5338,11 +5350,11 @@ msgstr ""
 msgid "List the changes since an event"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:185
+#: internal/pkg/rest/resources/documents/route_comments.go:190
 msgid "List the comment threads of a page"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:191
+#: internal/pkg/rest/resources/projects/route_task_comments.go:196
 msgid "List the comment threads of a task"
 msgstr ""
 
@@ -5642,8 +5654,8 @@ msgstr ""
 msgid "MLS KeyPackage (base64)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:281
-#: internal/pkg/rest/resources/chats/outputs.go:451
+#: internal/pkg/rest/resources/chats/inputs.go:282
+#: internal/pkg/rest/resources/chats/outputs.go:465
 msgid "MLS commit (base64)"
 msgstr ""
 
@@ -5660,17 +5672,17 @@ msgid "MLS epoch whose keys encrypted the new ciphertext"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:170
-#: internal/pkg/rest/resources/chats/outputs.go:312
+#: internal/pkg/rest/resources/chats/outputs.go:313
 msgid "MLS epoch whose keys open the ciphertext"
 msgstr ""
 
 #: internal/pkg/rest/resources/chats/outputs.go:171
-#: internal/pkg/rest/resources/chats/outputs.go:313
+#: internal/pkg/rest/resources/chats/outputs.go:314
 msgid "MLS group generation whose keys open the ciphertext, with the epoch"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:288
-#: internal/pkg/rest/resources/chats/outputs.go:475
+#: internal/pkg/rest/resources/chats/inputs.go:289
+#: internal/pkg/rest/resources/chats/outputs.go:489
 msgid "MLS welcome (base64)"
 msgstr ""
 
@@ -5874,7 +5886,7 @@ msgstr ""
 msgid "Media type of the content"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:515
+#: internal/pkg/rest/resources/chats/outputs.go:529
 msgid "Media type of the image"
 msgstr ""
 
@@ -5976,15 +5988,15 @@ msgstr ""
 msgid "Mentions the members online (@here)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:230
+#: internal/pkg/rest/resources/chats/route_messages.go:239
 msgid "Message and its previous versions"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:199
+#: internal/pkg/rest/resources/chats/route_messages.go:208
 msgid "Message deleted"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:180
+#: internal/pkg/rest/resources/chats/route_messages.go:189
 msgid "Message edited"
 msgstr ""
 
@@ -5992,7 +6004,7 @@ msgstr ""
 msgid "Message pinned"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:165
+#: internal/pkg/rest/resources/chats/route_messages.go:174
 msgid "Message posted"
 msgstr ""
 
@@ -6004,7 +6016,7 @@ msgstr ""
 msgid "Message unpinned"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:150
+#: internal/pkg/rest/resources/chats/route_messages.go:159
 msgid "Messages"
 msgstr ""
 
@@ -6244,7 +6256,7 @@ msgstr ""
 msgid "Name of the identity provider or connection; null for a password"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:514
+#: internal/pkg/rest/resources/chats/outputs.go:528
 msgid "Name of the image file"
 msgstr ""
 
@@ -6286,7 +6298,7 @@ msgstr ""
 msgid "Name of the parent task; absent once it is deleted"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:208
+#: internal/pkg/rest/resterrors/errors.go:213
 msgid "Name of the project group"
 msgstr ""
 
@@ -6855,7 +6867,7 @@ msgstr ""
 msgid "Number of admins in the project"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:500
+#: internal/pkg/rest/resources/chats/inputs.go:501
 msgid "Number of calls, up to 100"
 msgstr ""
 
@@ -6863,7 +6875,7 @@ msgstr ""
 msgid "Number of changes"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:358
+#: internal/pkg/rest/resources/chats/inputs.go:359
 msgid "Number of changes, up to 1000"
 msgstr ""
 
@@ -6875,7 +6887,7 @@ msgstr ""
 msgid "Number of chunks, up to 500"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:297
+#: internal/pkg/rest/resources/chats/inputs.go:298
 msgid "Number of commits, up to 200"
 msgstr ""
 
@@ -6919,11 +6931,11 @@ msgstr ""
 msgid "Number of projects of the group the caller sees"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:323
+#: internal/pkg/rest/resources/chats/inputs.go:324
 msgid "Number of replies, up to 200"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:377
+#: internal/pkg/rest/resources/chats/inputs.go:378
 msgid "Number of results, up to 100"
 msgstr ""
 
@@ -6992,7 +7004,7 @@ msgstr ""
 msgid "Number of votes"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:305
+#: internal/pkg/rest/resources/chats/inputs.go:306
 msgid "Number of welcomes, up to 200"
 msgstr ""
 
@@ -7033,7 +7045,7 @@ msgstr ""
 msgid "One Unicode emoji, or :shortcode: of a custom emoji"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:332
+#: internal/pkg/rest/resources/chats/inputs.go:333
 #: internal/pkg/rest/resources/documents/inputs.go:405
 #: internal/pkg/rest/resources/projects/inputs.go:835
 msgid "One Unicode emoji, or :shortcode: of a custom emoji of the workspace, URL-encoded"
@@ -7075,7 +7087,7 @@ msgstr ""
 msgid "Only admins add emoji in this workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:372
+#: internal/pkg/rest/resources/chats/inputs.go:373
 msgid "Only by this person"
 msgstr ""
 
@@ -7107,15 +7119,15 @@ msgstr ""
 msgid "Only in the answer to a PATCH that turned completes on: how many tasks in this status are open, and stay so (in every project using it, for a group's)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:371
+#: internal/pkg/rest/resources/chats/inputs.go:372
 msgid "Only in this chat"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:374
+#: internal/pkg/rest/resources/chats/inputs.go:375
 msgid "Only messages before this date"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:373
+#: internal/pkg/rest/resources/chats/inputs.go:374
 msgid "Only messages from this date on"
 msgstr ""
 
@@ -7240,11 +7252,11 @@ msgstr ""
 msgid "Only workspace admins create channels"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:191
+#: internal/pkg/rest/resources/documents/route_comments.go:196
 msgid "Open a comment thread"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:203
+#: internal/pkg/rest/resources/projects/route_task_comments.go:208
 msgid "Open a comment thread on a task"
 msgstr ""
 
@@ -7276,11 +7288,11 @@ msgstr ""
 msgid "Opens a session with the code received by email, entered with the link it was asked with. It works for every link of the same guest (guest in GET /guest/invitation). 401 GuestCodeInvalid for a wrong code, with data.attempts_left; 429 GuestCodeTooManyAttempts and 410 GuestCodeExpired: ask for another code."
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:204
+#: internal/pkg/rest/resources/projects/route_task_comments.go:209
 msgid "Opens a thread with its first comment, optionally on a status change: the activity of the caller's own status change, completion, reopening, archiving or unarchiving of this task, without a thread yet (422 otherwise). Project members and workspace admins comment."
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:192
+#: internal/pkg/rest/resources/documents/route_comments.go:197
 msgid "Opens a thread with its first comment; mark the commented text with a comment mark naming it. Needs the comment level."
 msgstr ""
 
@@ -7367,7 +7379,7 @@ msgstr ""
 msgid "Optional status id (must belong to the same project); one that completes tasks completes the new task"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:382
+#: internal/pkg/rest/resources/chats/inputs.go:383
 msgid "Options, 2 to 20, up to 200 characters each"
 msgstr ""
 
@@ -7780,7 +7792,7 @@ msgstr ""
 msgid "Position too long"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:166
+#: internal/pkg/rest/resources/chats/route_messages.go:175
 msgid "Post a chat message"
 msgstr ""
 
@@ -7788,7 +7800,7 @@ msgstr ""
 msgid "Post an MLS commit"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:167
+#: internal/pkg/rest/resources/chats/route_messages.go:176
 msgid "Posts a message, a thread reply or a quote reply in a chat the caller is a member of, with attachments or as a voice message; the bot of an integration may put buttons under it. The client generates the message id; sending it again returns the stored message."
 msgstr ""
 
@@ -7808,7 +7820,7 @@ msgstr ""
 msgid "Preview an integration"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:321
+#: internal/pkg/rest/resources/chats/outputs.go:322
 msgid "Previous versions, oldest first"
 msgstr ""
 
@@ -7887,15 +7899,15 @@ msgstr ""
 msgid "Project, task, parent task or status does not exist"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:202
-#: internal/pkg/rest/resources/projects/route_task_comments.go:216
-#: internal/pkg/rest/resources/projects/route_task_comments.go:233
-#: internal/pkg/rest/resources/projects/route_task_comments.go:243
-#: internal/pkg/rest/resources/projects/route_task_comments.go:271
+#: internal/pkg/rest/resources/projects/route_task_comments.go:207
+#: internal/pkg/rest/resources/projects/route_task_comments.go:221
+#: internal/pkg/rest/resources/projects/route_task_comments.go:238
+#: internal/pkg/rest/resources/projects/route_task_comments.go:248
+#: internal/pkg/rest/resources/projects/route_task_comments.go:276
 msgid "ProjectArchived: the project is archived"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:255
+#: internal/pkg/rest/resources/projects/route_task_comments.go:260
 msgid "ProjectArchived: the project is archived; Conflict: the comment already has 50 distinct emoji"
 msgstr ""
 
@@ -8021,11 +8033,11 @@ msgstr ""
 msgid "RateLimit, when asking for a guest's code or sending a member's invitation again: seconds to wait before trying again"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:234
+#: internal/pkg/rest/resources/documents/route_comments.go:243
 msgid "React to a comment"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:259
+#: internal/pkg/rest/resources/projects/route_task_comments.go:264
 msgid "React to a comment of a task"
 msgstr ""
 
@@ -8037,8 +8049,8 @@ msgstr ""
 msgid "Reaction added"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:229
-#: internal/pkg/rest/resources/projects/route_task_comments.go:254
+#: internal/pkg/rest/resources/documents/route_comments.go:238
+#: internal/pkg/rest/resources/projects/route_task_comments.go:259
 msgid "Reaction added, or already there"
 msgstr ""
 
@@ -8046,8 +8058,8 @@ msgstr ""
 msgid "Reaction removed"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:244
-#: internal/pkg/rest/resources/projects/route_task_comments.go:269
+#: internal/pkg/rest/resources/documents/route_comments.go:253
+#: internal/pkg/rest/resources/projects/route_task_comments.go:274
 msgid "Reaction removed, or not there"
 msgstr ""
 
@@ -8079,7 +8091,7 @@ msgstr ""
 msgid "Read a form"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:232
+#: internal/pkg/rest/resources/chats/route_messages.go:241
 msgid "Read a message's edit history"
 msgstr ""
 
@@ -8103,7 +8115,7 @@ msgstr ""
 msgid "Read a project group with the projects of it the caller sees"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:214
+#: internal/pkg/rest/resources/chats/route_messages.go:223
 msgid "Read a thread"
 msgstr ""
 
@@ -8228,7 +8240,7 @@ msgstr ""
 msgid "Reads the working days and hours of the session workspace, in its time zone (Monday to Friday, 8:00 to 20:00 until set), what it refuses outside of them and the members exempt"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:513
+#: internal/pkg/rest/resources/chats/inputs.go:514
 msgid "Ready image file the caller registered with background: true"
 msgstr ""
 
@@ -8361,11 +8373,11 @@ msgstr ""
 msgid "Remove a reaction"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:245
+#: internal/pkg/rest/resources/documents/route_comments.go:254
 msgid "Remove a reaction to a comment"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:272
+#: internal/pkg/rest/resources/projects/route_task_comments.go:277
 msgid "Remove a reaction to a comment of a task"
 msgstr ""
 
@@ -8511,7 +8523,7 @@ msgstr ""
 msgid "Rendition content"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:211
+#: internal/pkg/rest/resources/documents/route_comments.go:216
 msgid "Reopen a comment thread"
 msgstr ""
 
@@ -8531,7 +8543,7 @@ msgstr ""
 msgid "Replaces the caller's votes on an open poll by the chosen options"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:235
+#: internal/pkg/rest/resources/projects/route_task_comments.go:240
 msgid "Replaces the comment's body; only its author can."
 msgstr ""
 
@@ -8551,7 +8563,7 @@ msgstr ""
 msgid "Replaces who is invited: the organizer only, for the whole event (scope all)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:322
+#: internal/pkg/rest/resources/chats/inputs.go:323
 msgid "Replies after this seq"
 msgstr ""
 
@@ -8563,11 +8575,11 @@ msgstr ""
 msgid "Replies, oldest first"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:201
+#: internal/pkg/rest/resources/documents/route_comments.go:206
 msgid "Reply in a comment thread"
 msgstr ""
 
-#: internal/pkg/rest/resources/projects/route_task_comments.go:217
+#: internal/pkg/rest/resources/projects/route_task_comments.go:222
 msgid "Reply in a comment thread of a task"
 msgstr ""
 
@@ -8623,7 +8635,7 @@ msgstr ""
 msgid "Resets a user's second factors"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:206
+#: internal/pkg/rest/resources/documents/route_comments.go:211
 msgid "Resolve a comment thread"
 msgstr ""
 
@@ -8702,7 +8714,7 @@ msgstr ""
 msgid "Restrict to these users (repeat the param)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:376
+#: internal/pkg/rest/resources/chats/inputs.go:377
 msgid "Results to skip"
 msgstr ""
 
@@ -8738,7 +8750,7 @@ msgstr ""
 msgid "Returns a device link of the caller, for an existing device to check the public key the new one shows"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:215
+#: internal/pkg/rest/resources/chats/route_messages.go:224
 msgid "Returns a message and the replies of its thread after a seq, oldest first. Members, and anyone in the workspace for a public channel but those banned from it."
 msgstr ""
 
@@ -8746,7 +8758,7 @@ msgstr ""
 msgid "Returns a one-time start URL, valid two minutes, for the signed-in user: link (link an identity at the provider to the account; needs a recent sign-in) or reauth (confirm it is the user; trade the code of the callback at POST /sessions/reauth). The browser navigates there and comes back to the web app's /auth/callback with provider, intent, return, and code or error"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:152
+#: internal/pkg/rest/resources/chats/route_messages.go:161
 msgid "Returns a page of a chat's main timeline (thread replies left out), oldest first: the latest messages, before or after a seq, or around a message. Members, and anyone in the workspace for a public channel but those banned from it."
 msgstr ""
 
@@ -8826,7 +8838,7 @@ msgstr ""
 msgid "Returns the presence of members of the session workspace; users that are not members are left out"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:233
+#: internal/pkg/rest/resources/chats/route_messages.go:242
 msgid "Returns the previous versions of a message, to its author, the chat's admins and workspace admins. Only workspace admins read deleted messages, with their content. Workspace admins' reads are recorded in the admin log."
 msgstr ""
 
@@ -9376,11 +9388,11 @@ msgstr ""
 msgid "Share a call background"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:514
+#: internal/pkg/rest/resources/chats/inputs.go:515
 msgid "Share it with the workspace"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:522
+#: internal/pkg/rest/resources/chats/inputs.go:523
 msgid "Share it with the workspace (true) or stop (false)"
 msgstr ""
 
@@ -9546,7 +9558,7 @@ msgstr ""
 msgid "Size of the content in bytes"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:516
+#: internal/pkg/rest/resources/chats/outputs.go:530
 msgid "Size of the image, in bytes"
 msgstr ""
 
@@ -10401,6 +10413,14 @@ msgstr ""
 msgid "The assertion attribute holding the email; empty looks for email, mail and the emailaddress claim, then an email NameID"
 msgstr ""
 
+#: internal/pkg/rest/resources/chats/outputs.go:311
+msgid "The attachments this version had, in order, whether they still exist or not; absent when they were not kept (versions replaced before the server kept them, private chats)"
+msgstr ""
+
+#: internal/pkg/rest/resources/chats/inputs.go:271
+msgid "The attachments, in order, in place of the current ones: an empty list removes them, and they stay when absent. Those the message does not have yet follow the rules of a new message's. A message keeps text or files; the text may be left out with them. Not for a voice message nor an encrypted one"
+msgstr ""
+
 #: internal/pkg/rest/resources/workspaces/outputs.go:321
 msgid "The attribute holding a user's email"
 msgstr ""
@@ -10478,7 +10498,7 @@ msgid "The bot, a member of the workspace"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:193
-#: internal/pkg/rest/resources/chats/inputs.go:462
+#: internal/pkg/rest/resources/chats/inputs.go:463
 msgid "The bot, a member of the workspace whose bot.can_join_calls is true"
 msgstr ""
 
@@ -10748,12 +10768,12 @@ msgstr ""
 msgid "The caller's color for it, #rrggbb; empty: the calendar's"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:304
-#: internal/pkg/rest/resources/chats/inputs.go:313
+#: internal/pkg/rest/resources/chats/inputs.go:305
+#: internal/pkg/rest/resources/chats/inputs.go:314
 msgid "The caller's device"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:278
+#: internal/pkg/rest/resources/chats/inputs.go:279
 msgid "The caller's device that made the commit"
 msgstr ""
 
@@ -10880,7 +10900,7 @@ msgstr ""
 msgid "The calls the bot is invited to or in now"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:202
+#: internal/pkg/rest/resterrors/errors.go:207
 #: internal/pkg/rest/resources/projects/outputs.go:440
 msgid "The categories it is about, or category::value for value_missing"
 msgstr ""
@@ -11003,10 +11023,10 @@ msgstr ""
 msgid "The codes sent by POST /guest/code"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:200
-#: internal/pkg/rest/resources/documents/route_comments.go:216
-#: internal/pkg/rest/resources/projects/route_task_comments.go:214
-#: internal/pkg/rest/resources/projects/route_task_comments.go:230
+#: internal/pkg/rest/resources/documents/route_comments.go:205
+#: internal/pkg/rest/resources/documents/route_comments.go:221
+#: internal/pkg/rest/resources/projects/route_task_comments.go:219
+#: internal/pkg/rest/resources/projects/route_task_comments.go:235
 msgid "The comment"
 msgstr ""
 
@@ -11079,15 +11099,15 @@ msgstr ""
 msgid "The delivery log of an integration's webhook, newest event first, kept 7 days: each event's type, state (pending, delivered or dropped, and why), attempts, last answer or error."
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:472
+#: internal/pkg/rest/resources/chats/outputs.go:486
 msgid "The device"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:287
+#: internal/pkg/rest/resources/chats/inputs.go:288
 msgid "The device added"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:453
+#: internal/pkg/rest/resources/chats/outputs.go:467
 msgid "The device that made it"
 msgstr ""
 
@@ -11328,7 +11348,7 @@ msgstr ""
 msgid "The form opened"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:549
+#: internal/pkg/rest/resources/chats/outputs.go:563
 msgid "The form to fill in, as described by the JSON Schema of the bot forms (pkg/integration/forms/protocol); null before the first one and at the end"
 msgstr ""
 
@@ -11345,11 +11365,11 @@ msgstr ""
 msgid "The group or the project"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:464
+#: internal/pkg/rest/resources/chats/outputs.go:478
 msgid "The group's generation"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:465
+#: internal/pkg/rest/resources/chats/outputs.go:479
 msgid "The group's new epoch"
 msgstr ""
 
@@ -11389,8 +11409,8 @@ msgstr ""
 #: internal/pkg/rest/callsrest/bots.go:51
 #: internal/pkg/rest/resources/calendars/inputs.go:203
 #: internal/pkg/rest/resources/calendars/inputs.go:212
-#: internal/pkg/rest/resources/chats/inputs.go:472
-#: internal/pkg/rest/resources/chats/inputs.go:481
+#: internal/pkg/rest/resources/chats/inputs.go:473
+#: internal/pkg/rest/resources/chats/inputs.go:482
 #: internal/pkg/rest/resources/guest/inputs.go:88
 msgid "The id of the bot in the call's bots"
 msgstr ""
@@ -11561,11 +11581,11 @@ msgstr ""
 msgid "The last submission known, plus one: it stops a form from being sent twice"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:547
+#: internal/pkg/rest/resources/chats/outputs.go:561
 msgid "The last submission, 0 at first: the next one is this plus one"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:550
+#: internal/pkg/rest/resources/chats/outputs.go:564
 msgid "The last values submitted, by input id; null when there are none"
 msgstr ""
 
@@ -11724,7 +11744,7 @@ msgstr ""
 msgid "The message's kind (text, poll, voice, files, system...)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:320
+#: internal/pkg/rest/resources/chats/outputs.go:321
 msgid "The message; a deleted one with its content"
 msgstr ""
 
@@ -11905,7 +11925,7 @@ msgstr ""
 msgid "The option, trimmed"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:396
+#: internal/pkg/rest/resources/chats/inputs.go:397
 msgid "The option, up to 200 characters"
 msgstr ""
 
@@ -12069,7 +12089,7 @@ msgstr ""
 msgid "The plan's quota; null when unlimited"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:471
+#: internal/pkg/rest/resources/chats/outputs.go:485
 msgid "The private chat it joins"
 msgstr ""
 
@@ -12461,10 +12481,10 @@ msgstr ""
 msgid "The tasks found, best first"
 msgstr ""
 
-#: internal/pkg/rest/resources/documents/route_comments.go:190
-#: internal/pkg/rest/resources/documents/route_comments.go:205
+#: internal/pkg/rest/resources/documents/route_comments.go:195
 #: internal/pkg/rest/resources/documents/route_comments.go:210
-#: internal/pkg/rest/resources/projects/route_task_comments.go:200
+#: internal/pkg/rest/resources/documents/route_comments.go:215
+#: internal/pkg/rest/resources/projects/route_task_comments.go:205
 msgid "The thread"
 msgstr ""
 
@@ -12472,7 +12492,7 @@ msgstr ""
 msgid "The time zone (IANA name) that applies to them: theirs, else the workspace's, else UTC"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:555
+#: internal/pkg/rest/resources/chats/outputs.go:569
 msgid "The time zone (IANA name) that today and now follow in the form: the caller's, else the workspace's, else UTC"
 msgstr ""
 
@@ -12731,7 +12751,7 @@ msgstr ""
 msgid "The workspace's plan; null without one: every feature is included and nothing is limited"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:526
+#: internal/pkg/rest/resources/chats/outputs.go:540
 msgid "The workspace's shared backgrounds and the caller's own, newest first"
 msgstr ""
 
@@ -12814,7 +12834,7 @@ msgstr ""
 msgid "Those the node reported"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/route_messages.go:213
+#: internal/pkg/rest/resources/chats/route_messages.go:222
 msgid "Thread"
 msgstr ""
 
@@ -12823,9 +12843,9 @@ msgid "Thread the message replies in"
 msgstr ""
 
 #: internal/pkg/rest/resources/documents/outputs.go:484
-#: internal/pkg/rest/resources/documents/route_comments.go:184
+#: internal/pkg/rest/resources/documents/route_comments.go:189
 #: internal/pkg/rest/resources/projects/outputs_comments.go:32
-#: internal/pkg/rest/resources/projects/route_task_comments.go:189
+#: internal/pkg/rest/resources/projects/route_task_comments.go:194
 msgid "Threads, oldest first"
 msgstr ""
 
@@ -13677,11 +13697,11 @@ msgstr ""
 msgid "Welcome dropped"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:282
+#: internal/pkg/rest/resources/chats/inputs.go:283
 msgid "Welcomes of the devices the commit adds; their owners stop pending"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:481
+#: internal/pkg/rest/resources/chats/outputs.go:495
 msgid "Welcomes, oldest first"
 msgstr ""
 
@@ -13828,15 +13848,15 @@ msgstr ""
 msgid "What the integration does, from its manifest, in the request's locale, else in English"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:551
+#: internal/pkg/rest/resources/chats/outputs.go:565
 msgid "What the integration says is wrong, by input id; null when nothing is"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:567
+#: internal/pkg/rest/resources/chats/outputs.go:581
 msgid "What the integration says, by locale"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:552
+#: internal/pkg/rest/resources/chats/outputs.go:566
 msgid "What the integration says, by locale; null when it says nothing"
 msgstr ""
 
@@ -13888,7 +13908,7 @@ msgstr ""
 msgid "What this version carried besides its text, as the payload of a message"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:554
+#: internal/pkg/rest/resources/chats/outputs.go:568
 msgid "What to open once done, as the target of a button (type, id or url, number, calendar); null when there is nothing"
 msgstr ""
 
@@ -13958,7 +13978,7 @@ msgstr ""
 msgid "When it stops working; null for the calls of an event that repeats without end"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:521
+#: internal/pkg/rest/resources/chats/outputs.go:535
 #: internal/pkg/rest/resources/workspaces/outputs.go:157
 msgid "When it was added"
 msgstr ""
@@ -14008,7 +14028,7 @@ msgstr ""
 msgid "When it was pinned"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:315
+#: internal/pkg/rest/resources/chats/outputs.go:316
 msgid "When it was replaced"
 msgstr ""
 
@@ -14105,7 +14125,7 @@ msgstr ""
 msgid "When the enrollment expires without its confirmation"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:556
+#: internal/pkg/rest/resources/chats/outputs.go:570
 msgid "When the form is deleted, unless it changes"
 msgstr ""
 
@@ -14145,7 +14165,7 @@ msgstr ""
 msgid "When the node last sent its load"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:387
+#: internal/pkg/rest/resources/chats/inputs.go:388
 #: internal/pkg/rest/resources/chats/outputs.go:204
 msgid "When the poll closes"
 msgstr ""
@@ -14471,7 +14491,7 @@ msgstr ""
 msgid "Whether more results follow"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:383
+#: internal/pkg/rest/resources/chats/inputs.go:384
 #: internal/pkg/rest/resources/chats/outputs.go:201
 msgid "Whether several options can be chosen"
 msgstr ""
@@ -14589,7 +14609,7 @@ msgstr ""
 msgid "Whether the user can skip it (factor skip)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:520
+#: internal/pkg/rest/resources/chats/outputs.go:534
 msgid "Whether the whole workspace sees it"
 msgstr ""
 
@@ -14621,11 +14641,11 @@ msgstr ""
 msgid "Whether those who answer can add options"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:386
+#: internal/pkg/rest/resources/chats/inputs.go:387
 msgid "Whether those who answer can add options, up to 20"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:384
+#: internal/pkg/rest/resources/chats/inputs.go:385
 #: internal/pkg/rest/resources/chats/outputs.go:202
 msgid "Whether voters are hidden"
 msgstr ""
@@ -14634,7 +14654,7 @@ msgstr ""
 msgid "Whether votes are over"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:519
+#: internal/pkg/rest/resources/chats/outputs.go:533
 msgid "Who added it"
 msgstr ""
 
@@ -14646,7 +14666,7 @@ msgstr ""
 msgid "Who approved a page from outside the workspace, instead of actor; null otherwise"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:548
+#: internal/pkg/rest/resources/chats/outputs.go:562
 msgid "Who asks"
 msgstr ""
 
@@ -14723,7 +14743,7 @@ msgstr ""
 msgid "Who pinned it"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:452
+#: internal/pkg/rest/resources/chats/outputs.go:466
 msgid "Who posted it"
 msgstr ""
 
@@ -14740,7 +14760,7 @@ msgstr ""
 msgid "Who reacted with it, earliest first"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:314
+#: internal/pkg/rest/resources/chats/outputs.go:315
 msgid "Who replaced this version"
 msgstr ""
 
@@ -14812,7 +14832,7 @@ msgstr ""
 msgid "Why the setting is not available: plan (the workspace's plan) or instance (turned off on the instance)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:517
+#: internal/pkg/rest/resources/chats/outputs.go:531
 msgid "Width of the image, in pixels"
 msgstr ""
 
@@ -14896,7 +14916,7 @@ msgstr ""
 msgid "With webauthn among the factors, the publicKey object of navigator.credentials.get (W3C JSON form, base64url); null otherwise"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:370
+#: internal/pkg/rest/resources/chats/inputs.go:371
 msgid "Words to find, as prefixes, regardless of case and accents"
 msgstr ""
 
@@ -15185,7 +15205,7 @@ msgid "Y coordinate of the status node in the visual editor; absent when unset"
 msgstr ""
 
 #: internal/pkg/rest/resources/calendars/inputs.go:213
-#: internal/pkg/rest/resources/chats/inputs.go:482
+#: internal/pkg/rest/resources/chats/inputs.go:483
 msgid "accepted (the bot gets the caller's audio) or refused"
 msgstr ""
 
@@ -15234,7 +15254,7 @@ msgid "approved or changes_requested"
 msgstr ""
 
 #: internal/pkg/rest/callsrest/callsrest.go:30
-#: internal/pkg/rest/resources/chats/inputs.go:426
+#: internal/pkg/rest/resources/chats/inputs.go:427
 msgid "audio or video"
 msgstr ""
 
@@ -15242,7 +15262,7 @@ msgstr ""
 msgid "audio or video (default), when it starts"
 msgstr ""
 
-#: internal/pkg/rest/resterrors/errors.go:201
+#: internal/pkg/rest/resterrors/errors.go:206
 msgid "category_name_used, short_name_used, value_missing or single_value"
 msgstr ""
 
@@ -15530,7 +15550,7 @@ msgstr ""
 msgid "public, closed or private"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/inputs.go:375
+#: internal/pkg/rest/resources/chats/inputs.go:376
 msgid "recent (default) or relevant"
 msgstr ""
 
@@ -15599,7 +15619,7 @@ msgstr ""
 msgid "text, system, encrypted, call or poll (gif is reserved)"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:553
+#: internal/pkg/rest/resources/chats/outputs.go:567
 msgid "timeout when the integration did not answer in time; null otherwise"
 msgstr ""
 
@@ -15653,7 +15673,7 @@ msgstr ""
 msgid "view, comment, edit or manage"
 msgstr ""
 
-#: internal/pkg/rest/resources/chats/outputs.go:546
+#: internal/pkg/rest/resources/chats/outputs.go:560
 msgid "waiting (for the integration), open (to fill in), done, canceled or failed (the integration gave no form)"
 msgstr ""
 

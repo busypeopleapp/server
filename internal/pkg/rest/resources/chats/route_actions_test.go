@@ -1,6 +1,7 @@
 package chats_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -65,26 +66,80 @@ func Test_Resource_MessageActions(t *testing.T) {
 		require.NoError(t, err)
 	})
 
+	files := []types.IDV7{types.NewIDV7Random(), types.NewIDV7Random()}
 	for name, tc := range map[string]struct {
 		body    string
 		actions []chats.ActionInput
+		files   []types.IDV7
 		want    module.EditParams
 	}{
-		"the text only":       {"hi", nil, module.EditParams{Body: new("hi")}},
-		"nothing: no text":    {"", nil, module.EditParams{Body: new("")}},
-		"the buttons only":    {"", in, module.EditParams{Actions: want}},
-		"the buttons removed": {"", []chats.ActionInput{}, module.EditParams{Actions: []module.Action{}}},
-		"both":                {"hi", in, module.EditParams{Body: new("hi"), Actions: want}},
+		"the text only":       {"hi", nil, nil, module.EditParams{Body: new("hi")}},
+		"nothing: no text":    {"", nil, nil, module.EditParams{Body: new("")}},
+		"the buttons only":    {"", in, nil, module.EditParams{Actions: want}},
+		"the buttons removed": {"", []chats.ActionInput{}, nil, module.EditParams{Actions: []module.Action{}}},
+		"both":                {"hi", in, nil, module.EditParams{Body: new("hi"), Actions: want}},
+		"the files only":      {"", nil, files, module.EditParams{Files: files}},
+		"the files removed":   {"", nil, []types.IDV7{}, module.EditParams{Files: []types.IDV7{}}},
 	} {
 		t.Run("edited: "+name, func(t *testing.T) {
 			r, m := getInstance(t)
 			m.EXPECT().EditMessage(mock.Anything, ws, chat, id, tc.want, module.Actor{User: me}).
 				Return(module.Message{ID: id}, nil).Once()
-			_, err := r.HandlePatchMessage(t.Context(), chats.PatchMessageInput{
+			resp, err := r.HandlePatchMessage(t.Context(), chats.PatchMessageInput{
 				AuthenticatedWorkspaceUser: wsUser(t, ws, me, false), ID: chat, MessageID: id,
-				Body: tc.body, Actions: tc.actions,
+				Body: tc.body, Actions: tc.actions, Files: tc.files,
 			})
 			require.NoError(t, err)
+			raw, err := json.Marshal(resp.Response)
+			require.NoError(t, err)
+			assert.Contains(t, string(raw), `"files":[]`, "always there, even none")
 		})
 	}
+}
+
+func TestResources_MessageFiles(t *testing.T) {
+	ws, me, chat, id := types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random(), types.NewIDV7Random()
+	file := types.NewIDV7Random()
+	patch := func(t *testing.T, err error) *resterrors.Error {
+		t.Helper()
+		r, m := getInstance(t)
+		m.EXPECT().EditMessage(mock.Anything, ws, chat, id, mock.Anything, mock.Anything).
+			Return(module.Message{}, err).Once()
+		_, err = r.HandlePatchMessage(t.Context(), chats.PatchMessageInput{
+			AuthenticatedWorkspaceUser: wsUser(t, ws, me, false), ID: chat, MessageID: id, Files: []types.IDV7{file},
+		})
+		var restErr *resterrors.Error
+		require.ErrorAs(t, err, &restErr)
+		assert.Equal(t, resterrors.InvalidRequest, restErr.Type)
+		assert.Contains(t, restErr.Fields, "files")
+		return restErr
+	}
+
+	t.Run("the files refused are named", func(t *testing.T) {
+		e := patch(t, &module.InvalidFilesError{Files: []types.IDV7{file}})
+		require.NotNil(t, e.Data)
+		assert.Equal(t, []string{file.String()}, e.Data.InvalidFiles)
+	})
+
+	t.Run("the limit is told", func(t *testing.T) {
+		e := patch(t, &module.TooManyFilesError{Max: 10})
+		require.NotNil(t, e.Data)
+		assert.Equal(t, new(int64(10)), e.Data.MaxFiles)
+		assert.Empty(t, e.Data.InvalidFiles)
+	})
+
+	t.Run("a voice message keeps its file", func(t *testing.T) {
+		patch(t, module.ErrFilesFixed)
+	})
+
+	t.Run("an encrypted message too", func(t *testing.T) {
+		r, _ := getInstance(t)
+		_, err := r.HandlePatchMessage(t.Context(), chats.PatchMessageInput{
+			AuthenticatedWorkspaceUser: wsUser(t, ws, me, false), ID: chat, MessageID: id,
+			Ciphertext: []byte("x"), Files: []types.IDV7{},
+		})
+		var restErr *resterrors.Error
+		require.ErrorAs(t, err, &restErr)
+		assert.Contains(t, restErr.Fields, "files")
+	})
 }
