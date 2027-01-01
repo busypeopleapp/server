@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"net/http"
 	"strconv"
 	"time"
@@ -79,7 +78,10 @@ func (s *Server) EmitMessageMention(installation, author, chat, text string) []b
 // nil without such a message.
 func (s *Server) EmitMessageAction(installation, person, message, key string) []byte {
 	s.mtx.Lock()
-	m := maps.Clone(s.messages[message])
+	m := s.messages[message]
+	if m != nil {
+		m = s.messageOutput(m, false)
+	}
 	s.mtx.Unlock()
 	if m == nil {
 		return nil

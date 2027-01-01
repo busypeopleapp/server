@@ -193,6 +193,11 @@ type ErrorData struct {
 	// (ProjectMoveConflicts).
 	Conflicts []ErrorConflictData `json:"conflicts,omitempty" description:"ProjectMoveConflicts: every label conflict stopping the move"`
 	Group     *ErrorGroupData     `json:"group,omitempty"     description:"ProjectMemberInherited, ProjectAdminInherited, LabelCategoryManagedByGroup, TaskStatusManagedByGroup: the project group the member, the admin right, the label category or the task statuses come from"`
+	// InvalidFiles are the files a message, a page, a description or a
+	// comment can't have, MaxFiles how many files a message may have at most
+	// (InvalidRequest).
+	InvalidFiles []string `json:"invalid_files,omitempty" description:"InvalidRequest: the identifiers of the files that this message, page, description or comment cannot have"`
+	MaxFiles     *int64   `json:"max_files,omitempty"     description:"InvalidRequest, for a message with too many files: the most the workspace allows"`
 }
 
 // ErrorConflictData is a reason a project cannot move to another group
@@ -327,6 +332,25 @@ func (e *Error) WithCallLoad(calls, devices, relays *int64) *Error {
 		e.Data = &ErrorData{}
 	}
 	e.Data.Calls, e.Data.Devices, e.Data.Relays = calls, devices, relays
+	return e
+}
+
+// WithInvalidFiles names the files refused (InvalidRequest).
+func (e *Error) WithInvalidFiles(ids []string) *Error {
+	if e.Data == nil {
+		e.Data = &ErrorData{}
+	}
+	e.Data.InvalidFiles = ids
+	return e
+}
+
+// WithMaxFiles tells how many files a message may have at most
+// (InvalidRequest).
+func (e *Error) WithMaxFiles(n int64) *Error {
+	if e.Data == nil {
+		e.Data = &ErrorData{}
+	}
+	e.Data.MaxFiles = &n
 	return e
 }
 

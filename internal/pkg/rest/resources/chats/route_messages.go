@@ -83,12 +83,15 @@ func (r *Resources) HandlePatchMessage(ctx context.Context, in PatchMessageInput
 	}
 	var msg module.Message
 	if in.Ciphertext != nil {
+		if in.Files != nil {
+			return route.Response{}, handleErr(ctx, module.ErrFilesFixed, "edit chat message")
+		}
 		msg, err = r.chats.EditEncrypted(ctx, in.WorkspaceID, in.ID, in.MessageID, module.EncryptedEdit{
 			Ciphertext: in.Ciphertext, Epoch: in.Epoch, Generation: in.Generation,
 		}, a)
 	} else {
-		p := module.EditParams{Actions: messageActions(in.Actions)}
-		if in.Body != "" || in.Actions == nil {
+		p := module.EditParams{Actions: messageActions(in.Actions), Files: in.Files}
+		if in.Body != "" || (in.Actions == nil && in.Files == nil) {
 			p.Body = &in.Body
 		}
 		msg, err = r.chats.EditMessage(ctx, in.WorkspaceID, in.ID, in.MessageID, p, a)
@@ -96,7 +99,13 @@ func (r *Resources) HandlePatchMessage(ctx context.Context, in PatchMessageInput
 	if err != nil {
 		return route.Response{}, handleErr(ctx, err, "edit chat message")
 	}
-	return route.Response{StatusCode: http.StatusOK, Response: r.messageOutput(ctx, msg)}, nil
+	out := r.messageOutput(ctx, msg)
+	// Always there, even empty: servers that cannot change them leave the
+	// files out of this answer, which is how a client tells.
+	if out.Files == nil {
+		out.Files = []AttachmentOutput{}
+	}
+	return route.Response{StatusCode: http.StatusOK, Response: out}, nil
 }
 
 // HandleDeleteMessage deletes a message.

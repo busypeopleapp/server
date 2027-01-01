@@ -1,11 +1,11 @@
 package integrationtest
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
-	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -132,13 +132,15 @@ func (s *Server) serveTicket(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, map[string]any{"ticket": t, "expires_at": time.Now().Add(30 * time.Second)})
 }
 
-// servePost records a message posted, and answers it.
+// servePost records a message posted, and answers it: the one stored when it
+// was posted already.
 func (s *Server) servePost(kind string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		body := s.record(r, kind)
 		var m map[string]any
 		_ = json.Unmarshal(body, &m)
-		if id, _ := m["id"].(string); id == "" {
+		id, _ := m["id"].(string)
+		if id == "" {
 			writeError(w, http.StatusBadRequest, "InvalidRequest", "id is required")
 			return
 		}
@@ -146,15 +148,38 @@ func (s *Server) servePost(kind string) http.HandlerFunc {
 			writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", problems...)
 			return
 		}
-		m["chat"] = r.PathValue("id")
-		m["author"] = caller(r).BotID
+		var in struct {
+			Files []string `json:"files"`
+		}
+		_ = json.Unmarshal(body, &in)
+		chat, bot := r.PathValue("id"), caller(r).BotID
+		s.mtx.Lock()
+		defer s.mtx.Unlock()
+		if sent := s.messages[id]; sent != nil {
+			if sent["chat"] != chat || sent["author"] != bot {
+				writeError(w, http.StatusConflict, "Conflict", "another message has this identifier")
+				return
+			}
+			writeJSON(w, http.StatusCreated, s.messageOutput(sent, false))
+			return
+		}
+		if text, _ := m["body"].(string); text == "" && len(in.Files) == 0 {
+			writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", "body: message is empty")
+			return
+		}
+		files, refused := s.checkFiles(in.Files, nil, id, chat, bot)
+		if refused != nil {
+			refused.write(w)
+			return
+		}
+		m["chat"] = chat
+		m["author"] = bot
 		m["kind"] = "text"
 		m["created_at"] = time.Now().UTC()
 		setActions(m, m["actions"])
-		s.mtx.Lock()
-		s.messages[fmt.Sprint(m["id"])] = maps.Clone(m)
-		s.mtx.Unlock()
-		writeJSON(w, http.StatusCreated, m)
+		s.attach(m, files)
+		s.messages[id] = m
+		writeJSON(w, http.StatusCreated, s.messageOutput(m, false))
 	}
 }
 
@@ -162,40 +187,52 @@ func (s *Server) servePost(kind string) http.HandlerFunc {
 // answers the message.
 func (s *Server) serveEditMessage(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		Body    string `json:"body"`
-		Actions []any  `json:"actions"`
+		Body    string   `json:"body"`
+		Actions []any    `json:"actions"`
+		Files   []string `json:"files"`
 	}
 	_ = json.Unmarshal(s.record(r, "message_edit"), &in)
 	if problems := buttonProblems(in.Actions); len(problems) > 0 {
 		writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", problems...)
 		return
 	}
+	id, bot := r.PathValue("message"), caller(r).BotID
 	s.mtx.Lock()
-	m := s.messages[r.PathValue("message")]
-	found := m != nil && m["chat"] == r.PathValue("id")
-	mine := found && m["author"] == caller(r).BotID
-	if mine {
-		if in.Body != "" {
-			m["body"] = in.Body
-		}
-		if in.Actions != nil {
-			keepUsed(m, in.Actions)
-			setActions(m, in.Actions)
-		}
-		m["edited_at"] = time.Now().UTC()
-	}
-	out := maps.Clone(m)
-	s.mtx.Unlock()
+	defer s.mtx.Unlock()
+	m := s.messages[id]
 	switch {
-	case !found:
+	case m == nil || m["chat"] != r.PathValue("id"):
 		writeError(w, http.StatusNotFound, "NotFound")
-	case !mine:
+		return
+	case m["author"] != bot:
 		writeError(w, http.StatusForbidden, "Forbidden")
-	case in.Body == "" && in.Actions == nil:
+		return
+	case in.Body == "" && in.Actions == nil && in.Files == nil:
 		writeError(w, http.StatusBadRequest, "InvalidRequest", "body: message is empty")
-	default:
-		writeJSON(w, http.StatusOK, out)
+		return
 	}
+	files, _ := m[keyFileIDs].([]string)
+	if in.Files != nil {
+		var refused *fileRefusal
+		if files, refused = s.checkFiles(in.Files, files, id, r.PathValue("id"), bot); refused != nil {
+			refused.write(w)
+			return
+		}
+	}
+	if text, _ := m["body"].(string); cmp.Or(in.Body, text) == "" && len(files) == 0 {
+		writeError(w, http.StatusUnprocessableEntity, "InvalidRequest", "body: message is empty")
+		return
+	}
+	if in.Body != "" {
+		m["body"] = in.Body
+	}
+	if in.Actions != nil {
+		keepUsed(m, in.Actions)
+		setActions(m, in.Actions)
+	}
+	s.attach(m, files)
+	m["edited_at"] = time.Now().UTC()
+	writeJSON(w, http.StatusOK, s.messageOutput(m, true))
 }
 
 // serveDirect opens the bot's direct chat with a member.
@@ -251,31 +288,6 @@ func (s *Server) serveTopic(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// serveThread records a comment opening a thread, and answers the
-// thread.
-func (s *Server) serveThread(kind string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		c := s.comment(r, kind)
-		if c == nil {
-			writeError(w, http.StatusBadRequest, "InvalidRequest", "content is required")
-			return
-		}
-		writeJSON(w, http.StatusCreated, map[string]any{"id": NewID(), "comments": []any{c}})
-	}
-}
-
-// serveComment records a reply in a thread, and answers the comment.
-func (s *Server) serveComment(kind string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		c := s.comment(r, kind)
-		if c == nil {
-			writeError(w, http.StatusBadRequest, "InvalidRequest", "content is required")
-			return
-		}
-		writeJSON(w, http.StatusCreated, c)
-	}
-}
-
 // serveMember answers a member.
 func (s *Server) serveMember(w http.ResponseWriter, r *http.Request) {
 	s.mtx.Lock()
@@ -327,21 +339,6 @@ func (s *Server) record(r *http.Request, kind string) json.RawMessage {
 	return body
 }
 
-// comment records a comment; nil without content.
-func (s *Server) comment(r *http.Request, kind string) map[string]any {
-	body := s.record(r, kind)
-	var in struct {
-		Content json.RawMessage `json:"content"`
-	}
-	if json.Unmarshal(body, &in) != nil || len(in.Content) == 0 {
-		return nil
-	}
-	return map[string]any{
-		"id": NewID(), "body": NewID(), "author": caller(r).BotID, "content": in.Content,
-		"created_at": time.Now().UTC(), "reactions": []any{},
-	}
-}
-
 // caller is the installation calling.
 func caller(r *http.Request) Installation {
 	in, _ := r.Context().Value(ctxKey{}).(Installation)
@@ -371,6 +368,15 @@ func setActions(m map[string]any, actions any) {
 // writeError answers a REST error.
 func writeError(w http.ResponseWriter, status int, typ string, details ...string) {
 	body := map[string]any{"type": typ, "message": typ}
+	if len(details) > 0 {
+		body["details"] = details
+	}
+	writeJSON(w, status, body)
+}
+
+// writeDataError answers a REST error with values.
+func writeDataError(w http.ResponseWriter, status int, typ string, data map[string]any, details ...string) {
+	body := map[string]any{"type": typ, "message": typ, "data": data}
 	if len(details) > 0 {
 		body["details"] = details
 	}

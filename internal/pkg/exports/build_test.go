@@ -259,10 +259,10 @@ func expectArchive(m mocks, ws, user, page, file, emoji types.IDV7) {
 		WillReturnRows(pgxmock.NewRows([]string{
 			"id", "workspace", "storage", "uploader", "status", "name", "mime_type", "declared_bytes", "size_bytes",
 			"path", "content_hash", "created_at", "uploaded_at", "width", "height", "chat", "chat_message",
-			"background", "profile_picture", "emoji",
+			"background", "profile_picture", "emoji", "removed_at",
 		}).AddRow(file, ws, types.NewIDV7Random(), types.NewNullIDV7FromIDV7(&user), repository.FileStatusReady,
 			"report/v1.txt", "text/plain", int64(10), int64(10), "p", []byte(nil), testNow, testNow, nil, nil,
-			types.NullIDV7{}, types.NullIDV7{}, false, false, false))
+			types.NullIDV7{}, types.NullIDV7{}, false, false, false, nil))
 }
 
 // readArchive returns the files of a ZIP archive, by path.

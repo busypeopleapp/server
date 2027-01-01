@@ -196,12 +196,15 @@ func (i *Instance) UseAction(
 	if _, err = i.checkHeard(ctx, o, workspace, bot, integrations.Integration.HearsActions); err != nil {
 		return err
 	}
-	msg := messageFromDB(row, false)
+	var msg Message
 	if action.Once {
 		action.Used = &ActionUse{By: actor.User, At: now}
-		if msg, err = i.saveActions(ctx, o, c, message, payload); err != nil {
-			return err
-		}
+		msg, err = i.saveActions(ctx, o, c, message, payload)
+	} else {
+		msg, err = i.withFiles(ctx, o, workspace, messageFromDB(row, false))
+	}
+	if err != nil {
+		return err
 	}
 	if err = i.integrations.Publish(ctx, o.tx, integrationevents.Change{
 		Workspace: workspace, Type: integrationevents.MessageAction, Actor: &actor.User, Scope: &chat,
@@ -236,7 +239,10 @@ func (i *Instance) saveActions(
 		i.logger.Warn("failed to mark an action as used", zap.Error(err))
 		return Message{}, db.Error(err)
 	}
-	msg := messageFromDB(row, false)
+	msg, err := i.withFiles(ctx, o, c.Workspace, messageFromDB(row, false))
+	if err != nil {
+		return Message{}, err
+	}
 	return msg, o.appendEvent(ctx, c.Workspace, c.ID, EventMessageUpdated, msg, nil, nil)
 }
 

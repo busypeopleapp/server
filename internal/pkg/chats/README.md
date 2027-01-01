@@ -72,7 +72,7 @@ Messages have client-generated UUIDv7 ids, refused when their timestamp is more 
 - **Threads:** a reply has `thread_root`, a top-level, non-system, non-deleted message of the chat. It bumps the root's `thread_replies_count` and `thread_last_reply_at`; its author, the root's author and the people mentioned follow the thread. Reads (`Messages`, `Thread`, `Pins`, `Search`) give each root of a thread the reader follows its `UnreadReplies`: the replies by others after their thread read position (`MarkThreadRead`), up to 100.
 - **Quote reply:** `reply_to`, any message of the chat.
 - **Activity:** a text message bumps `last_message_at` and `messages_count`, and shows the chat again to the members who hid it.
-- **Edit:** the previous body, mentions and payload (a bot's [actions](#actions)) go to `chats_messages_edits` (versions from 1); `edited_at` is set.
+- **Edit:** the previous body, mentions, payload (a bot's [actions](#actions)) and files (their id, name, media type, size and dimensions) go to `chats_messages_edits` (versions from 1); `edited_at` is set. `EditParams.Files` replaces the attachments (see [Attachments](#attachments)).
 - **Bots mentioned:** the members a message newly mentions (on an edit, those it did not mention before), its author left out, are told to the workspace's integrations as a `bot.mentioned` change (see [integrationevents](../integrationevents/README.md)): an integration whose bot is among them is asked. A bot not in the chat is never mentioned (plain text, as anyone's), `@channel` and `@here` reach no bot, and encrypted messages tell nothing.
 - **Delete:** a tombstone. `deleted_at`/`deleted_by` are set and reactions removed; body, mentions, attachments and edit history stay for data governance. Members get the message without content nor attachments; only `MessageEdits` reveals them, to workspace admins.
 
@@ -174,6 +174,10 @@ Files are registered for a chat through the [files resource](../rest/resources/f
 | attached             | the chat's readers (see [Permissions](#permissions))      |
 | of a deleted message | workspace admins, each download recorded in the admin log |
 | of a deleted chat    | nobody                                                    |
+
+Editing a message may replace its attachments, in the order given: `EditParams.Files` nil keeps them, an empty list removes them. Files the message does not have yet pass the checks of `Send`; a message is left with a text or files (`ErrEmptyMessage`), and the limit only counts when the list grows. A voice message and an encrypted one keep theirs (`ErrFilesFixed`). `InvalidFilesError` names the files refused, and `TooManyFilesError` gives the limit.
+
+A file an edit removed is marked (`files.removed_at`), not deleted. `CheckFileAccess` then lets only these read it: its uploader while in the chat, the chat's admins and workspace admins (recorded in the admin log, `download_removed_file`). Its uploader may delete it, or put it back in the same message; no other message takes it.
 
 Deleting a message keeps its attachments for data governance, hidden from members like its text; the edit history shows them to workspace admins. Deleting a chat deletes its files and their bytes once committed; `SweepOrphanFiles`, run daily with the partitions job, removes any file whose chat no longer exists (a failed or skipped removal).
 
@@ -541,6 +545,7 @@ The same daily run sweeps orphan chat files (see [Attachments](#attachments)).
 | `ErrNoSuchFile`               | A chat file the actor may not read                                                                                                 |
 | `ErrInvalidFile`              | Attaching a file that is not ready, not the sender's, of another chat or already attached                                          |
 | `ErrTooManyFiles`             | More attachments than `chats.message.max_files`                                                                                    |
+| `ErrFilesFixed`               | Changing the files of a voice message or an encrypted one                                                                          |
 | `ErrInvalidVoice`             | A voice message that is not one audio file, or out of bounds                                                                       |
 | `ErrInvalidEmoji`             | A reaction that is neither one emoji nor `:shortcode:` of a custom emoji of the workspace, not deleted                             |
 | `ErrTooManyReactions`         | A 51st distinct emoji on a message                                                                                                 |

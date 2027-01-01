@@ -311,17 +311,19 @@ func TestInstance_EditMessage_actions(t *testing.T) {
 			WillReturnRows(testMessage{
 				ws: ws, id: id, chat: c.id, seq: 3, author: &bot, body: "x", payload: payload,
 			}.rows(m.write))
+		expectAttachments(m.write, ws)
 	}
 	// saved expects the new version stored, the old one kept.
 	saved := func(m *mocks, id types.IDV7, body string, before, after []byte) {
 		m.write.ExpectExec("-- name: InsertChatMessageEdit").
-			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{}, before, types.NewNullIDV7FromIDV7(&bot)).
+			WithArgs(ws, id, pgxmock.AnyArg(), []types.IDV7{}, before, []byte("[]"), types.NewNullIDV7FromIDV7(&bot)).
 			WillReturnResult(pgxmock.NewResult("INSERT", 1))
 		m.write.ExpectQuery("-- name: UpdateChatMessageBody").
 			WithArgs(body, []types.IDV7{}, false, false, after, ws, id).
 			WillReturnRows(testMessage{
 				ws: ws, id: id, chat: c.id, seq: 3, author: &bot, body: body, payload: after,
 			}.rows(m.write))
+		expectAttachments(m.write, ws)
 		expectMessageEvent(m, c, 11, chats.EventMessageUpdated, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 1)
@@ -448,6 +450,7 @@ func TestInstance_UseAction(t *testing.T) {
 		begin(m, id, payloadOf(t, callback("done"), once))
 		expectIntegrationOf(m, ws, bot, hearing(), nil)
 		m.callBots.EXPECT().Availability(mock.Anything, ws).Return(nil).Once()
+		expectAttachments(m.write, ws)
 		m.write.ExpectCommit()
 		used := testhelpers.WatchMetric(t, "bp_chats_messages_actions_total")
 		require.NoError(t, i.UseAction(t.Context(), ws, c.id, id, "done", chats.Actor{User: me}))
@@ -476,6 +479,7 @@ func TestInstance_UseAction(t *testing.T) {
 			WillReturnRows(testMessage{
 				ws: ws, id: id, chat: c.id, seq: 3, author: &bot, body: "x", payload: payloadOf(t, marked),
 			}.rows(m.write))
+		expectAttachments(m.write, ws)
 		expectMessageEvent(m, c, 11, chats.EventMessageUpdated, true)
 		m.write.ExpectCommit()
 		expectFlush(m, 1)
@@ -600,6 +604,7 @@ func TestInstance_BotThatOnlySends(t *testing.T) {
 		expectLock(m, direct, bot, repository.ChatMemberRoleMember)
 		m.write.ExpectQuery("-- name: SelectChatMessageForUpdate").WithArgs(ws, id).
 			WillReturnRows(testMessage{ws: ws, id: id, chat: direct.id, seq: 3, author: &bot, body: "same"}.rows(m.write))
+		expectAttachments(m.write, ws)
 		m.write.ExpectRollback()
 		_, err := i.EditMessage(t.Context(), ws, direct.id, id, chats.EditParams{Body: new("same")},
 			chats.Actor{User: bot, Bot: true})

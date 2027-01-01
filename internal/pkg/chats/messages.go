@@ -139,6 +139,10 @@ type EditParams struct {
 	// removes them. One that works once and was used stays used when given
 	// again with its key.
 	Actions []Action
+	// Files replace the attachments, in this order: nil keeps them, none
+	// removes them. Those not in the message yet follow the rules of a new
+	// message's; the ones it loses are kept, for its edit history.
+	Files []types.IDV7
 }
 
 // draft is a new message being checked.
@@ -353,8 +357,8 @@ func (i *Instance) insertMessage(
 	return msgs[0], nil
 }
 
-// EditMessage changes the body of the actor's own message, and the actions
-// of a bot's. The previous version goes to the edit history.
+// EditMessage changes the body and the files of the actor's own message, and
+// the actions of a bot's. The previous version goes to the edit history.
 func (i *Instance) EditMessage(
 	ctx context.Context,
 	workspace, chat, id types.IDV7,
@@ -379,22 +383,18 @@ func (i *Instance) EditMessage(
 	if err != nil {
 		return Message{}, err
 	}
-	body, payload := db.ToString(row.Body), row.Payload
-	changed := false
-	if p.Body != nil && *p.Body != body {
-		body, changed = *p.Body, true
+	before, err := i.withFiles(ctx, o, workspace, messageFromDB(row, false))
+	if err != nil {
+		return Message{}, err
 	}
-	if p.Actions != nil {
-		var differ bool
-		if payload, differ, err = i.replaceActions(ctx, o, c, row, p.Actions, actor); err != nil {
-			return Message{}, err
-		}
-		changed = changed || differ
+	body, payload, changed, err := i.applyEdit(ctx, o, c, row, before.Files, p, actor)
+	if err != nil {
+		return Message{}, err
 	}
 	if !changed {
-		return messageFromDB(row, false), nil
+		return before, nil
 	}
-	updated, mn, err := i.saveEdit(ctx, o, c, row, body, payload, actor)
+	updated, mn, err := i.saveEdit(ctx, o, c, row, before.Files, body, payload, actor)
 	if err != nil {
 		return Message{}, err
 	}
@@ -404,7 +404,10 @@ func (i *Instance) EditMessage(
 			return Message{}, err
 		}
 	}
-	msg := messageFromDB(updated, false)
+	msg, err := i.withFiles(ctx, o, workspace, messageFromDB(updated, false))
+	if err != nil {
+		return Message{}, err
+	}
 	if err = o.appendEvent(ctx, workspace, chat, EventMessageUpdated, msg, nil, nil); err != nil {
 		return Message{}, err
 	}
@@ -420,6 +423,43 @@ func (i *Instance) EditMessage(
 	}
 	MessagesEditedTotal.Inc()
 	return msg, nil
+}
+
+// applyEdit replaces the files of a message being edited, and gives its new
+// text and payload, and whether anything changed. A message left with neither
+// text nor files is [ErrEmptyMessage].
+func (i *Instance) applyEdit(
+	ctx context.Context,
+	o *op,
+	c *Chat,
+	row *repository.ChatsMessage,
+	files []Attachment,
+	p EditParams,
+	actor Actor,
+) (string, []byte, bool, error) {
+	body, payload := db.ToString(row.Body), row.Payload
+	changed, left := false, len(files)
+	if p.Body != nil && *p.Body != body {
+		body, changed = *p.Body, true
+	}
+	if p.Actions != nil {
+		replaced, differ, err := i.replaceActions(ctx, o, c, row, p.Actions, actor)
+		if err != nil {
+			return "", nil, false, err
+		}
+		payload, changed = replaced, changed || differ
+	}
+	if p.Files != nil {
+		differ, err := i.replaceFiles(ctx, o, c, row, files, p.Files, actor)
+		if err != nil {
+			return "", nil, false, err
+		}
+		changed, left = changed || differ, len(p.Files)
+	}
+	if changed && body == "" && left == 0 {
+		return "", nil, false, ErrEmptyMessage
+	}
+	return body, payload, changed, nil
 }
 
 // DeleteMessage turns a message into a tombstone. Authors delete their own
@@ -658,7 +698,8 @@ func (i *Instance) sentBefore(ctx context.Context, o *op, c *Chat, p SendParams)
 	if row.Chat != c.ID || !isAuthor(row, p.Actor.User) {
 		return Message{}, false, ErrMessageIDUsed
 	}
-	return messageFromDB(row, false), true, nil
+	msg, err := i.withFiles(ctx, o, c.Workspace, messageFromDB(row, false))
+	return msg, err == nil, err
 }
 
 // threadRoot loads the message a reply goes under, nil outside threads.
@@ -886,23 +927,29 @@ func (i *Instance) lockForEdit(
 	return c, row, nil
 }
 
-// saveEdit stores the new version of a message, the current one (row) going
-// to its edit history. It gives whom it mentions too.
+// saveEdit stores the new version of a message, the current one (row, and the
+// files it had) going to its edit history. It gives whom it mentions too.
 func (i *Instance) saveEdit(
 	ctx context.Context,
 	o *op,
 	c *Chat,
 	row *repository.ChatsMessage,
+	files []Attachment,
 	body string,
 	payload []byte,
 	actor Actor,
 ) (*repository.ChatsMessage, mentions, error) {
-	if err := o.q.InsertChatMessageEdit(ctx, &repository.InsertChatMessageEditParams{
+	had, err := json.Marshal(nonNil(files))
+	if err != nil {
+		return nil, mentions{}, err
+	}
+	if err = o.q.InsertChatMessageEdit(ctx, &repository.InsertChatMessageEditParams{
 		Workspace: row.Workspace,
 		Message:   row.ID,
 		Body:      row.Body,
 		Mentions:  nonNil(row.Mentions),
 		Payload:   row.Payload,
+		Files:     had,
 		EditedBy:  types.NewNullIDV7FromIDV7(&actor.User),
 	}); err != nil {
 		i.logger.Warn("failed to store chat message version", zap.Error(err))

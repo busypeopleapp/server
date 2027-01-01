@@ -134,7 +134,7 @@ WHERE workspace = sqlc.arg(workspace)::UUID
 -- Stores the version a message had before an edit, as the next version.
 -- The message row is locked by the caller.
 --
-INSERT INTO chats_messages_edits (workspace, message, version, body, mentions, payload, edited_by)
+INSERT INTO chats_messages_edits (workspace, message, version, body, mentions, payload, files, edited_by)
 SELECT
     sqlc.arg(workspace)::UUID,
     sqlc.arg(message)::UUID,
@@ -142,6 +142,7 @@ SELECT
     sqlc.narg(body)::TEXT,
     sqlc.arg(mentions)::UUID[],
     sqlc.narg(payload)::JSONB,
+    sqlc.arg(files)::JSONB,
     sqlc.narg(edited_by)::UUID
 FROM chats_messages_edits e
 WHERE e.workspace = sqlc.arg(workspace)::UUID AND e.message = sqlc.arg(message)::UUID;
@@ -162,21 +163,24 @@ ON CONFLICT (workspace, root, "user") DO NOTHING;
 -- Attachments ----------------------------------------------------------------
 
 -- name: SelectChatFilesForAttach :many
-SELECT id, workspace, chat, chat_message, uploader, status, mime_type, size_bytes
+SELECT id, workspace, chat, chat_message, removed_at, uploader, status, mime_type, size_bytes
 FROM files
 WHERE id = ANY(sqlc.arg(ids)::UUID[]);
 
 -- name: AttachChatFiles :execrows
 --
--- Attaches ready, unattached files the user registered for the chat to a
--- message. Returns how many were attached: fewer than asked means another
--- message took one meanwhile.
+-- Attaches ready files the user registered for the chat to a message:
+-- unattached ones, and those an edit took out of this very message. Returns
+-- how many were attached: fewer than asked means another message took one
+-- meanwhile.
 --
-UPDATE files SET chat_message = sqlc.arg(message)::UUID
+UPDATE files SET
+    chat_message = sqlc.arg(message)::UUID,
+    removed_at   = NULL
 WHERE workspace = sqlc.arg(workspace)::UUID
   AND chat = sqlc.arg(chat)::UUID
   AND id = ANY(sqlc.arg(ids)::UUID[])
-  AND chat_message IS NULL
+  AND (chat_message IS NULL OR (chat_message = sqlc.arg(message)::UUID AND removed_at IS NOT NULL))
   AND status = 'ready'
   AND uploader = sqlc.arg(uploader)::UUID;
 
@@ -184,6 +188,20 @@ WHERE workspace = sqlc.arg(workspace)::UUID
 INSERT INTO chats_messages_files (workspace, message, file, position)
 SELECT sqlc.arg(workspace)::UUID, sqlc.arg(message)::UUID, t.file, (t.ord - 1)::SMALLINT
 FROM UNNEST(sqlc.arg(files)::UUID[]) WITH ORDINALITY AS t(file, ord);
+
+-- name: DeleteChatMessageFiles :exec
+--
+-- Takes every attachment out of a message, before its new ones are put in.
+--
+DELETE FROM chats_messages_files
+WHERE workspace = sqlc.arg(workspace)::UUID AND message = sqlc.arg(message)::UUID;
+
+-- name: MarkChatFilesRemoved :exec
+--
+-- Marks the files an edit took out of a message.
+--
+UPDATE files SET removed_at = NOW()
+WHERE id = ANY(sqlc.arg(ids)::UUID[]) AND chat_message = sqlc.arg(message)::UUID;
 
 -- name: SelectChatMessagesFiles :many
 --

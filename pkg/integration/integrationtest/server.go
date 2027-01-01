@@ -2,7 +2,7 @@
 // talks to, so that integrations (and the SDK) are tested without one: the
 // setup exchange, the token endpoint, the realtime tickets and WebSocket,
 // webhooks signed the server's way, and a few REST routes (messages,
-// comments, forms, tasks, members, direct chats, pages, calls). Package calltest
+// files, comments, forms, tasks, members, direct chats, pages, calls). Package calltest
 // adds the media server of the calls. It follows the server's answers, status codes
 // and error types, but keeps everything in memory and checks only what an
 // integration relies on.
@@ -55,8 +55,9 @@ type Posted struct {
 	// Installation wrote it, as its bot.
 	Installation string
 	// Kind is message, message_edit, form_answer, task (created), task_edit
-	// (any change of one), task_comment, page_comment, page_live (a live
-	// save) or page_version (a normal one).
+	// (any change of one), task_comment, page_comment, task_comment_edit,
+	// page_comment_edit, page_live (a live save) or page_version (a normal
+	// one).
 	Kind string
 	// Path is the route called.
 	Path string
@@ -92,6 +93,9 @@ type Server struct {
 	messages      map[string]map[string]any
 	calls         map[string]*fakeCall
 	forms         map[string]*fakeForm
+	files         map[string]*fakeFile
+	fileRules     FileRules
+	comments      map[string]*fakeComment
 	media         CallMedia
 	iceServers    []CallICEServer
 }
@@ -135,8 +139,11 @@ func NewServer() *Server {
 		directs:       map[string]string{},
 		topics:        map[string]string{},
 		messages:      map[string]map[string]any{},
+		comments:      map[string]*fakeComment{},
 		calls:         map[string]*fakeCall{},
 		forms:         map[string]*fakeForm{},
+		files:         map[string]*fakeFile{},
+		fileRules:     defaultFileRules(),
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /integrations/exchange", s.serveExchange)
@@ -144,19 +151,16 @@ func NewServer() *Server {
 	mux.HandleFunc("POST /oauth/{slug}/token", s.serveToken)
 	mux.HandleFunc("GET /realtime", s.serveSocket)
 	mux.Handle("POST /realtime/tickets", s.api("*", s.serveTicket))
-	mux.Handle("POST /chats/{id}/messages", s.api("chats:write", s.servePost("message")))
-	mux.Handle("PATCH /chats/{id}/messages/{message}", s.api("chats:write", s.serveEditMessage))
-	mux.Handle("PUT /forms/{id}", s.api("chats:write", s.serveAnswer))
-	mux.Handle("POST /projects/{id}/tasks/{task}/threads", s.api("tasks:write", s.serveThread("task_comment")))
-	mux.Handle("POST /projects/{id}/tasks/{task}/threads/{thread}/comments",
-		s.api("tasks:write", s.serveComment("task_comment")))
-	mux.Handle("POST /documents/{id}/threads", s.api("pages:write", s.serveThread("page_comment")))
-	mux.Handle("POST /documents/{id}/threads/{thread}/comments", s.api("pages:write", s.serveComment("page_comment")))
+	mux.Handle("POST /chats/{id}/messages", s.api(scopeChatsWrite, s.servePost("message")))
+	mux.Handle("PATCH /chats/{id}/messages/{message}", s.api(scopeChatsWrite, s.serveEditMessage))
+	mux.Handle("PUT /forms/{id}", s.api(scopeChatsWrite, s.serveAnswer))
 	mux.Handle("GET /workspaces/members/{user}", s.api("*", s.serveMember))
 	mux.Handle("GET /workspaces/members", s.api("*", s.serveMembers))
 	mux.Handle("GET /workspaces/members_batch", s.api("*", s.serveMembersBatch))
-	mux.Handle("POST /chats/direct", s.api("chats:write", s.serveDirect))
-	mux.Handle("POST /chats/topics", s.api("chats:write", s.serveTopic))
+	mux.Handle("POST /chats/direct", s.api(scopeChatsWrite, s.serveDirect))
+	mux.Handle("POST /chats/topics", s.api(scopeChatsWrite, s.serveTopic))
+	s.routeFiles(mux)
+	s.routeComments(mux)
 	s.routeTasks(mux)
 	s.routePages(mux)
 	s.routeCalls(mux)

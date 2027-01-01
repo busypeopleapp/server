@@ -2,7 +2,6 @@ package integration
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"net/url"
 	"time"
@@ -24,16 +23,27 @@ type NewMessage struct {
 	// server too old for them posts the message without: its answer then
 	// has none ([Message.Actions]).
 	Actions []Action `json:"actions,omitempty"`
+	// Files are the ids of the files shown under the text, in their order,
+	// uploaded by the bot for this chat ([Client.UploadFile]) and in no
+	// other message: then Body may be empty. The error matches
+	// [ErrInvalidFile] for another file, and [ErrTooManyFiles].
+	Files []string `json:"files,omitempty"`
 }
 
 // MessageEdit is what [Client.EditMessage] changes.
 type MessageEdit struct {
-	// Body is the new text; empty keeps it.
+	// Body is the new text; empty keeps it. A message needs a text or files.
 	Body string `json:"body,omitempty"`
 	// Actions replace the message's: nil keeps them, an empty slice
 	// removes them. One with Once that was used stays used when given again
 	// with its key; another key makes it work again.
 	Actions []Action `json:"actions,omitzero"`
+	// Files replace the message's, in this order: nil keeps them, an empty
+	// slice removes them. They are ids of files the message has already, or
+	// that a [NewMessage] could have. One removed is no longer shown to the
+	// members but still exists, and may come back in this message: delete it
+	// with [Client.DeleteFile] when it is no use.
+	Files []string `json:"files,omitzero"`
 }
 
 // MembersQuery filters and pages [Client.ListMembers].
@@ -54,7 +64,8 @@ type Ticket struct {
 	ExpiresAt time.Time `json:"expires_at"`
 }
 
-// PostMessage posts a message in a chat the bot is in (chats:write).
+// PostMessage posts a message in a chat the bot is in (chats:write). When it
+// is refused, its files stay as they were: another message may have them.
 func (c *Client) PostMessage(ctx context.Context, chat string, m NewMessage) (*Message, error) {
 	if m.ID == "" {
 		m.ID = NewID()
@@ -66,13 +77,21 @@ func (c *Client) PostMessage(ctx context.Context, chat string, m NewMessage) (*M
 	return out, nil
 }
 
-// EditMessage changes a message of the bot, its text, its actions or both
-// (chats:write).
+// EditMessage changes a message of the bot: its text, its actions, its files,
+// or several of them at once (chats:write). The members see it at once.
+//
+// A server too old to change the files of a message ignores them: the error is
+// then [ErrFilesNotChanged], once the rest of the edit is made. It refuses an
+// edit of the files alone.
 func (c *Client) EditMessage(ctx context.Context, chat, message string, m MessageEdit) (*Message, error) {
 	out := &Message{}
 	path := "/chats/" + url.PathEscape(chat) + "/messages/" + url.PathEscape(message)
 	if err := c.Do(ctx, http.MethodPatch, path, m, out); err != nil {
 		return nil, err
+	}
+	// The answer of an edit always has the files, even none.
+	if m.Files != nil && out.Files == nil {
+		return nil, ErrFilesNotChanged
 	}
 	return out, nil
 }
@@ -108,16 +127,17 @@ func (c *Client) OpenTopic(ctx context.Context, task string) (*Chat, error) {
 
 // CommentTask comments on a task (tasks:write): a reply in a thread, or
 // a new thread when thread is empty. text is plain text with <@user id>
-// mentions ([CommentDoc]).
+// mentions ([CommentDoc]); [Client.CreateTaskComment] takes images too.
 func (c *Client) CommentTask(ctx context.Context, project, task, thread, text string) (*Comment, error) {
-	return c.comment(ctx, taskPath(project, task)+"/threads", thread, text)
+	return c.CreateTaskComment(ctx, project, task, thread, CommentBody{Text: text})
 }
 
 // CommentPage comments on a page (pages:write): a reply in a thread, or
 // a new thread on the whole page when thread is empty. text is plain
-// text with <@user id> mentions ([CommentDoc]).
+// text with <@user id> mentions ([CommentDoc]); [Client.CreatePageComment]
+// takes images too.
 func (c *Client) CommentPage(ctx context.Context, page, thread, text string) (*Comment, error) {
-	return c.comment(ctx, "/documents/"+url.PathEscape(page)+"/threads", thread, text)
+	return c.CreatePageComment(ctx, page, thread, CommentBody{Text: text})
 }
 
 // GetTask reads a task of a project (tasks:read).
@@ -184,26 +204,4 @@ func (c *Client) RealtimeTicket(ctx context.Context) (*Ticket, error) {
 		return nil, err
 	}
 	return out, nil
-}
-
-// comment posts a comment: in thread, or as a new thread under base.
-func (c *Client) comment(ctx context.Context, base, thread, text string) (*Comment, error) {
-	body := struct {
-		Content json.RawMessage `json:"content"`
-	}{Content: CommentDoc(text)}
-	if thread != "" {
-		out := &Comment{}
-		if err := c.Do(ctx, http.MethodPost, base+"/"+url.PathEscape(thread)+"/comments", body, out); err != nil {
-			return nil, err
-		}
-		return out, nil
-	}
-	out := &Thread{}
-	if err := c.Do(ctx, http.MethodPost, base, body, out); err != nil {
-		return nil, err
-	}
-	if len(out.Comments) == 0 {
-		return &Comment{}, nil
-	}
-	return &out.Comments[0], nil
 }
