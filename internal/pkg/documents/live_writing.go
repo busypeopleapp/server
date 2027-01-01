@@ -293,7 +293,7 @@ func (i *Instance) replaceLiveVersion(
 	}
 	blocks, err := i.prepareBlocks(ctx, q, tx, doc, CreateVersionParams{
 		Document: doc.ID, Blocks: incoming, Actor: &mark.Writer,
-	})
+	}, current)
 	if err != nil {
 		return Version{}, err
 	}

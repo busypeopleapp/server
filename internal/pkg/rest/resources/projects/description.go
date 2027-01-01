@@ -54,6 +54,9 @@ func (r *Resources) createDescription(
 	_, err = r.documents.CreateVersion(ctx, docsModule.CreateVersionParams{
 		Document: d.ID, Blocks: blocks, Actor: &actor,
 	}, tx)
+	if restErr := docsResource.FileError(ctx, err); restErr != nil {
+		return types.IDV7{}, restErr
+	}
 	if errors.Is(err, docsModule.ErrInvalidBlock) {
 		return types.IDV7{}, resterrors.NewInvalidRequest(locale.Get(ctx).Get("invalid document block"))
 	}

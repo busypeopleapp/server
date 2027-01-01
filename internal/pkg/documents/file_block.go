@@ -9,10 +9,12 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 
 	"busypeople.tech/server/internal/pkg/files"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -34,6 +36,25 @@ const (
 	// size. It is validated against the file but never written from it.
 	attrDisplayWidth = "displayWidth"
 )
+
+// ErrFilesScope is returned when an integration without files:read adds a
+// file to a document. It keeps those the document has already.
+var ErrFilesScope = errors.New("files:read is required to add a file")
+
+// InvalidFileError is an [ErrInvalidBlock] about a file a document can't
+// show: it doesn't exist (for this document), has no content yet, or isn't
+// an image where one is needed.
+type InvalidFileError struct {
+	File   types.IDV7
+	reason string
+}
+
+func (e *InvalidFileError) Error() string {
+	return fmt.Sprintf("%s: file %s %s", ErrInvalidBlock.Error(), e.File, e.reason)
+}
+
+// Is makes the error an [ErrInvalidBlock].
+func (e *InvalidFileError) Is(target error) bool { return target == ErrInvalidBlock }
 
 // isFileBlock reports whether a block type embeds a file.
 func isFileBlock(t BlockType) bool {
@@ -144,7 +165,7 @@ func (r *fileResolver) resolve(ctx context.Context, t BlockType, node map[string
 	if !ok {
 		f, err = r.i.files.Get(ctx, fileID, r.tx)
 		if errors.Is(err, files.ErrNoSuchFile) {
-			return types.IDV7{}, fmt.Errorf("%w: file %s does not exist", ErrInvalidBlock, fileID)
+			return types.IDV7{}, &InvalidFileError{File: fileID, reason: "does not exist"}
 		}
 		if err != nil {
 			return types.IDV7{}, err
@@ -154,10 +175,10 @@ func (r *fileResolver) resolve(ctx context.Context, t BlockType, node map[string
 	// A chat file is readable by its chat's members only: a document must
 	// not expose it to the whole workspace.
 	if f.Workspace() != r.workspace || f.Chat().Valid || f.Background() || f.ProfilePicture() || f.Emoji() {
-		return types.IDV7{}, fmt.Errorf("%w: file %s does not exist", ErrInvalidBlock, fileID)
+		return types.IDV7{}, &InvalidFileError{File: fileID, reason: "does not exist"}
 	}
 	if !f.IsReady() {
-		return types.IDV7{}, fmt.Errorf("%w: file %s has no content yet", ErrInvalidBlock, fileID)
+		return types.IDV7{}, &InvalidFileError{File: fileID, reason: "has no content yet"}
 	}
 	meta, err := fileBlockMeta(t, attrs, f)
 	if err != nil {
@@ -180,11 +201,11 @@ func fileBlockMeta(t BlockType, attrs map[string]any, f *files.File) (map[string
 	}
 
 	if !files.IsInlineSafe(f.MimeType()) {
-		return nil, fmt.Errorf("%w: file %s is not an inline image", ErrInvalidBlock, f.ID())
+		return nil, &InvalidFileError{File: f.ID(), reason: "is not an inline image"}
 	}
 	width, height, ok := f.Dimensions()
 	if !ok {
-		return nil, fmt.Errorf("%w: file %s has no known dimensions", ErrInvalidBlock, f.ID())
+		return nil, &InvalidFileError{File: f.ID(), reason: "has no known dimensions"}
 	}
 	if err := checkDisplayWidth(attrs[attrDisplayWidth], width); err != nil {
 		return nil, err
@@ -215,4 +236,56 @@ func checkDisplayWidth(value any, originalWidth int32) error {
 			ErrInvalidBlock, attrDisplayWidth, originalWidth)
 	}
 	return nil
+}
+
+// checkFilesScope refuses, with [ErrFilesScope], files an integration without
+// files:read adds to a document: those its previous version doesn't have.
+// Before looking at the files, so that nothing tells which exist.
+func checkFilesScope(ctx context.Context, blocks []NewBlock, previous []Block) error {
+	access, ok := integrations.GetAccess(ctx)
+	if !ok || access.Grants(integrations.ScopeFilesRead) {
+		return nil
+	}
+	had := map[string]bool{}
+	for _, b := range previous {
+		for _, id := range fileRefs(b.Content) {
+			had[id] = true
+		}
+	}
+	for _, b := range blocks {
+		if slices.ContainsFunc(fileRefs(b.Content), func(id string) bool { return !had[id] }) {
+			return ErrFilesScope
+		}
+	}
+	return nil
+}
+
+// fileRefs lists the files that a block's content names, as they are written.
+func fileRefs(content []byte) []string {
+	if !bytes.Contains(content, []byte(BlockFileAttr)) {
+		return nil
+	}
+	node, err := decodeNode(content)
+	if err != nil {
+		return nil
+	}
+	return nodeFileRefs(node)
+}
+
+// nodeFileRefs lists the files named by a node and by what it holds.
+func nodeFileRefs(node map[string]any) []string {
+	var refs []string
+	if typ, _ := node["type"].(string); typ == nodeImage || typ == nodeAttachment {
+		attrs, _ := node["attrs"].(map[string]any)
+		if id, ok := attrs[BlockFileAttr].(string); ok {
+			refs = append(refs, strings.ToLower(id))
+		}
+	}
+	children, _ := node["content"].([]any)
+	for _, raw := range children {
+		if child, ok := raw.(map[string]any); ok {
+			refs = append(refs, nodeFileRefs(child)...)
+		}
+	}
+	return refs
 }

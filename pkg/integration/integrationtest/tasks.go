@@ -285,6 +285,10 @@ func (s *Server) servePostTask(w http.ResponseWriter, r *http.Request) {
 		writeError(w, refused.status, refused.typ, refused.detail)
 		return
 	}
+	if refused := s.checkShown(r, markdownFiles(description), nil); refused != nil {
+		refused.write(w)
+		return
+	}
 	writeJSON(w, http.StatusCreated, s.addTask(p.id, t, description))
 }
 

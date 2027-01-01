@@ -165,7 +165,9 @@ func (res *resolver) fileReadable(ctx context.Context, f *files.File) (bool, err
 		uploader = &up.IDV7
 	}
 	if f.Chat().Valid {
-		cf := chats.ChatFile{Workspace: f.Workspace(), Chat: f.Chat().IDV7, Uploader: uploader}
+		cf := chats.ChatFile{
+			Workspace: f.Workspace(), Chat: f.Chat().IDV7, Uploader: uploader, Removed: f.Removed(),
+		}
 		if msg := f.ChatMessage(); msg.Valid {
 			cf.Message = &msg.IDV7
 		}

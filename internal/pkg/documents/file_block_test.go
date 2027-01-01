@@ -2,6 +2,7 @@ package documents_test
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"testing"
@@ -18,6 +19,7 @@ import (
 	"busypeople.tech/server/internal/pkg/db/repository"
 	"busypeople.tech/server/internal/pkg/documents"
 	"busypeople.tech/server/internal/pkg/files"
+	"busypeople.tech/server/internal/pkg/integrations"
 	"busypeople.tech/server/pkg/types"
 )
 
@@ -319,6 +321,9 @@ func Test_Instance_CreateVersion_FileBlocks(t *testing.T) {
 				return
 			}
 			require.ErrorIs(t, err, documents.ErrInvalidBlock)
+			if invalid, ok := errors.AsType[*documents.InvalidFileError](err); ok {
+				assert.Equal(t, f.ID(), invalid.File)
+			}
 		})
 	}
 
@@ -455,6 +460,45 @@ func Test_Instance_CreateVersion_FileBlocks(t *testing.T) {
 			assert.Equal(t, markdown, *entry.From)
 			assert.Equal(t, markdown, *entry.To)
 		}
+	})
+
+	t.Run("an integration needs files:read to add a file, not to keep one", func(t *testing.T) {
+		img := readyFile(wsID, "image/png", db.FromInt4(640), db.FromInt4(480))
+		blockID := types.NewIDV7Random()
+		// save saves a file block over a version that has img.
+		save := func(t *testing.T, scopes []integrations.Scope, file *files.File, ok bool) error {
+			t.Helper()
+			i, m := getInstance(t)
+			prev := prevBlock{
+				id: blockID, blockType: repository.DocumentBlockTypeImage,
+				content: `{"type":"image","attrs":{"busypeople.id":"` + blockID.String() +
+					`","busypeople.file":"` + img.ID().String() + `","alt":"a cat","width":640,"height":480}}`,
+				file: types.NewNullIDV7FromIDV7(new(img.ID())),
+			}
+			expectPrevVersion(m, docID, wsID, prev)
+			if ok {
+				m.files.On("Get", mock.Anything, file.ID(), mock.Anything).Return(file, nil).Once()
+				expectReferences(m, docID)
+				expectVersion(m, docID, 2, &captureArg{}, blockID)
+			} else {
+				// The file is not even looked at.
+				m.write.ExpectRollback()
+			}
+			block := fileBlock(t, documents.BlockTypeImage, file.ID(), map[string]any{
+				documents.BlockIDAttr: blockID.String(), "alt": "a cat",
+			})
+			block.ID = types.NewNullIDV7FromIDV7(&blockID)
+			_, err := i.CreateVersion(
+				integrations.WithAccess(t.Context(), integrations.Access{Scopes: scopes}),
+				documents.CreateVersionParams{Document: docID, Blocks: []documents.NewBlock{block}},
+			)
+			return err
+		}
+		other := readyFile(wsID, "image/png", db.FromInt4(640), db.FromInt4(480))
+		without := []integrations.Scope{integrations.ScopePagesWrite}
+		require.NoError(t, save(t, without, img, true))
+		require.ErrorIs(t, save(t, without, other, false), documents.ErrFilesScope)
+		require.NoError(t, save(t, []integrations.Scope{integrations.ScopeFilesWrite}, img, true))
 	})
 
 	t.Run("rejects a file block without a file id", func(t *testing.T) {

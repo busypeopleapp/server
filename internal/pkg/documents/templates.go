@@ -108,7 +108,11 @@ func (i *Instance) CreateFromTemplate(ctx context.Context, params CreateParams, 
 			}
 			content = append(content, NewBlock{BlockType: b.BlockType, Content: stripped})
 		}
-		_, err = i.CreateVersion(ctx, CreateVersionParams{Document: out.ID, Blocks: content, Actor: params.Actor}, tx)
+		_, err = i.CreateVersion(
+			ctx,
+			CreateVersionParams{Document: out.ID, Blocks: content, Actor: params.Actor, copied: true},
+			tx,
+		)
 		return err
 	})
 	return out, err

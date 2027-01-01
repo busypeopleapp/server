@@ -290,6 +290,12 @@ func (s *Server) serveSave(live bool) http.HandlerFunc {
 			writeError(w, http.StatusConflict, "PageLiveEdited")
 			return
 		}
+		shown := append(markdownFiles(in.Markdown), contentFiles(in.Content)...)
+		before := append(markdownFiles(p.Markdown), contentFiles(p.Content)...)
+		if refused := s.checkShown(r, shown, before); refused != nil {
+			refused.write(w)
+			return
+		}
 		p.save(in.Markdown, in.Content, live)
 		writeJSON(w, status, p.version())
 	}

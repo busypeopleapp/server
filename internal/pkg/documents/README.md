@@ -221,11 +221,13 @@ The same `BlockMarkdown` derivation feeds the diff's `from` / `to` values, so wh
 
 Common requirements are that the file exists, is `ready`, and belongs to the document's workspace. A file from another workspace, a chat file, a call background or a profile picture is reported exactly like a missing one, so file ids cannot be probed across workspaces.
 
+A file that cannot be shown is an `InvalidFileError`, an `ErrInvalidBlock` that names it. An integration needs `files:read` to add a file its document does not have yet (`ErrFilesScope`, checked before the file is looked up); restoring a version or using a template is exempt.
+
 Every file a block references, at any depth, is recorded in `documents_blocks_files` (block, file), whose rows go with the block or the file. A top-level `image` or `attachment` block also stores its file in the `documents_blocks.file` column, exposed as `Block.File`. That column is a foreign key to `files` with `ON DELETE SET NULL`. Every version is kept forever, so `RESTRICT` would make a file undeletable once it had been embedded. A block whose file was deleted keeps its content and points at a file that no longer exists.
 
 An image's `displayWidth` attr is the width, in pixels, the image is displayed at in this document; absent or `null` means its original size. It is owned by the client: `CreateVersion` keeps it as sent and never writes it from the file. It only has to be a positive integer no larger than the file's original `width`, otherwise the block is rejected with `ErrInvalidBlock`. Resizing an image changes the document only: the file, its renditions and the server-stamped `width` / `height` stay as they are.
 
-Image blocks render to Markdown as `![alt](file:<id> "title")` and attachments as `[name](file:<id>)`. Client-side attrs the Markdown leaves out (`displayWidth`, alignment, ...) are still part of the block: changing them stores a new row like any other edit (see [Block immutability](#block-immutability)).
+Image blocks render to Markdown as `![alt](file:<id> "title")` and attachments as `[name](file:<id>)`, the characters that would end or format the label escaped (`\]`); imports read a label back without its backslashes. Client-side attrs the Markdown leaves out (`displayWidth`, alignment, ...) are still part of the block: changing them stores a new row like any other edit (see [Block immutability](#block-immutability)).
 
 ## Validation
 
@@ -267,6 +269,7 @@ Writes made with an AI app through MCP (see [viaapp](../viaapp/README.md)) are m
 | `ErrInvalidDocumentName`           | Document name is empty or exceeds `MaxDocumentNameLength` (256). Mapped to a 422.                                                                                                           |
 | `ErrNoSuchVersion`                 | The requested version does not exist. Mapped to a 404.                                                                                                                                      |
 | `ErrInvalidBlock`                  | A `NewBlock` in `CreateVersionParams.Blocks` violates a structural invariant (invalid type, empty `Content`, too many blocks) or a file block references an unusable file. Mapped to a 422. |
+| `ErrFilesScope`                    | An integration without `files:read` adds a file to a document. Mapped to a 403 naming the scope.                                                                                            |
 | `ErrInvalidContent`                | `ParseProseMirror` got something else than a doc of known blocks: a `*ContentError` with the problem and the block                                                                          |
 | `ErrNoSuchFolder`                  | The folder is not in the workspace                                                                                                                                                          |
 | `ErrSystemFolder`                  | Changing `/projects`, `/integrations` or the folder of a project or an integration, or creating something directly in `/projects` or `/integrations`                                        |
