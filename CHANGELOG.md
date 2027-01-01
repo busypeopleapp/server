@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 #### translations
 - let bots work with files in messages, descriptions and comments ([#88](https://github.com/busypeopleapp/server/issues/88)) ([8c83a3d](https://github.com/busypeopleapp/server/commit/8c83a3d0afcc002dc28048421093c30d2f6492f3))
 
+### Fix
+
+#### documentation
+- keep workspaces subscribed when opening a socket fails ([#89](https://github.com/busypeopleapp/server/issues/89)) ([eaa728f](https://github.com/busypeopleapp/server/commit/eaa728fc071e83f869a6c57b7168c39617c71d18))
+
+#### foundation
+- keep workspaces subscribed when opening a socket fails ([#89](https://github.com/busypeopleapp/server/issues/89)) ([eaa728f](https://github.com/busypeopleapp/server/commit/eaa728fc071e83f869a6c57b7168c39617c71d18))
+
 
 <a name="v1.20.0"></a>
 
