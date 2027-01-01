@@ -32,6 +32,8 @@ broker (routed by workspace) ──► handler ──► SendToWorkspace / SendT
 
 Each workspace counts its local sockets. When the count drops to zero, the instance unsubscribes after `UnsubscribeGrace` (60 s), unless a socket of that workspace connects in the meantime; a reconnect therefore does not churn broker bindings.
 
+A workspace is counted only once subscribed to, on every channel: when the broker refuses one, the channels already subscribed are released and the socket is not served. That socket then releases only the workspaces it holds, never those of the others.
+
 ## Sockets
 
 | Constant             | Value | Role                                                               |

@@ -64,6 +64,9 @@ type client struct {
 	user       types.IDV7
 	session    types.IDV7
 	workspaces []types.IDV7
+	// subscribed lists the workspaces whose subscription this socket holds,
+	// under the instance's subsMtx.
+	subscribed []types.IDV7
 	// watched are the chats the socket watches, oldest first, under the
 	// instance's clientsMtx.
 	watched []watchKey
