@@ -4,7 +4,7 @@ Structured logging built on [zap](https://pkg.go.dev/go.uber.org/zap), with a cu
 
 ## Overview
 
-The `log` package provides the application's `*zap.Logger` as an fx module. It reads configuration from environment variables, builds a zap logger (development or production), and wires it into the fx dependency graph. It also replaces the default fx event logger with a custom `ZapLogger` that routes lifecycle events through zap.
+The `log` package provides the application's `*zap.Logger` as an fx module. It reads configuration from environment variables, builds a zap logger (development or production), and wires it into the fx dependency graph. Logs go to the standard output, whatever their level: storing them is the job of what runs the server. Only the errors that stop it before or outside the logger (an invalid configuration, a start that fails) go to the standard error. It also replaces the default fx event logger with a custom `ZapLogger` that routes lifecycle events through zap.
 
 ## Configuration
 

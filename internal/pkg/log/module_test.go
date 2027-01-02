@@ -1,6 +1,7 @@
 package log_test
 
 import (
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -67,6 +68,28 @@ func TestNew_ProductionConfig(t *testing.T) {
 	assert.True(t, logger.Core().Enabled(zap.InfoLevel))
 }
 
+// zap writes to stderr by default: the logs go to stdout, whatever their
+// level and the configuration.
+func TestNew_WritesToStdout(t *testing.T) {
+	for _, production := range []string{"false", "true"} {
+		t.Run("production="+production, func(t *testing.T) {
+			t.Setenv("LOG_LEVEL", "info")
+			t.Setenv("LOG_PRODUCTION", production)
+
+			stdout := capture(t, &os.Stdout)
+			stderr := capture(t, &os.Stderr)
+			logger := newLogger(t)
+			logger.Info("all is well")
+			logger.Error("all is not well")
+
+			out := stdout()
+			assert.Contains(t, out, "all is well")
+			assert.Contains(t, out, "all is not well")
+			assert.Empty(t, stderr())
+		})
+	}
+}
+
 // The invalid-level case is rejected when the configuration is parsed, which
 // the module does in its fx provider rather than in New.
 func TestConfig_RejectsInvalidLevel(t *testing.T) {
@@ -74,4 +97,25 @@ func TestConfig_RejectsInvalidLevel(t *testing.T) {
 
 	_, err := config.Parse[log.Config]("LOG")
 	require.ErrorIs(t, err, config.ErrValidation)
+}
+
+// capture replaces a standard output with a file until the test ends, and
+// returns a function that reads what was written to it.
+func capture(t *testing.T, std **os.File) func() string {
+	t.Helper()
+
+	file, err := os.CreateTemp(t.TempDir(), "std")
+	require.NoError(t, err)
+	original := *std
+	*std = file
+	t.Cleanup(func() {
+		*std = original
+		_ = file.Close()
+	})
+
+	return func() string {
+		data, readErr := os.ReadFile(file.Name())
+		require.NoError(t, readErr)
+		return string(data)
+	}
 }

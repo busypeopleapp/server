@@ -30,6 +30,9 @@ func New(cfg Config) (*zap.Logger, error) {
 	} else {
 		zapCfg = zap.NewDevelopmentConfig()
 	}
+	// zap's default is stderr. The logs are the program's output: whatever
+	// runs it collects them from there. zap's own failures stay on stderr.
+	zapCfg.OutputPaths = []string{"stdout"}
 
 	switch strings.ToLower(cfg.Level) {
 	case "debug":

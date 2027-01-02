@@ -12,6 +12,7 @@ import (
 	"os"
 
 	"go.uber.org/fx"
+	"go.uber.org/zap"
 
 	"busypeople.tech/server/cmd/server/app"
 	"busypeople.tech/server/internal/pkg/i18n"
@@ -54,7 +55,9 @@ func run(out, jsonOut, version string) error {
 		}
 	}
 	var server *rest.Server
-	fxApp := fx.New(append(app.Server(false), fx.Populate(&server))...)
+	// No logs: they go to the standard output, where the document may go too.
+	// What makes the graph fail is returned by Err.
+	fxApp := fx.New(append(app.Server(false), fx.Decorate(zap.NewNop), fx.Populate(&server))...)
 	if err := fxApp.Err(); err != nil {
 		return fmt.Errorf("failed to build the routes: %w", err)
 	}
