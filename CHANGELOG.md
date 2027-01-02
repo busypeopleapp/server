@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Docs
 
 #### documentation
+- changelog of v1.21.0 ([0f31c5c](https://github.com/busypeopleapp/server/commit/0f31c5cb06253411fbfc64e1b896a96e18b10b2e))
 - add a banner to the README ([#92](https://github.com/busypeopleapp/server/issues/92)) ([ff514fa](https://github.com/busypeopleapp/server/commit/ff514faff2be103a05155742f20b71461444b643))
 
 ### Feat
